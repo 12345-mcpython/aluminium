@@ -144,9 +144,17 @@ final class TriggerTargets {
                 // attack lands somewhere - hence the fallback to the whole side, which is the one difference between this
                 // and a `target_when` filter.
                 CanHit preferred = preferredRandomEnemy(ctx);
-                yield preferred != null ? preferred
-                        : require(ctx.battle() == null ? null : ctx.battle().randomOpponent(ctx.owner()),
-                        TriggerVocabulary.TARGET_RANDOM_ENEMY, ctx);
+                // ⚠ The draw answers NULL when the other side is already empty, and that is a battlefield STATE, not an
+                // authoring mistake: 「随后造成 5 次伤害，每次对随机单体」 (1511's Ultimate) can spend its last repetition on
+                // a side it just cleared. It used to go through `require(...)`, which threw "this event has no such party"
+                // mid-settlement - measured, the first rider killed the only enemy and the second one aborted the cast.
+                // Note: Still loud when there is NO battle at all; that one is an engine fault.
+                if (ctx.battle() == null) {
+                    throw new IllegalStateException(
+                            "Effect targets \"" + TriggerVocabulary.TARGET_RANDOM_ENEMY
+                                    + "\" but this event carries no battle to draw from");
+                }
+                yield preferred != null ? preferred : ctx.battle().randomOpponent(ctx.owner());
             }
             // 「对陷入【负债证明】状态下的敌方单体造成…」 (1112 托帕&账账): a random enemy HOLDING the state named by `require_state`,
             // not just any enemy. `random_enemy` draws from the whole side and would hit a target the sentence excludes - the
@@ -463,7 +471,11 @@ final class TriggerTargets {
                 return one == null ? List.of() : List.of(one);
             }
         }
-        return List.of(resolveTarget(effect, ctx));
+        CanHit single = resolveTarget(effect, ctx);
+        // A single-target selector may legitimately answer "nobody": `random_enemy` on a side that is already empty
+        // (1511's last rider hits a battlefield it just cleared). An empty list is that answer; `List.of(null)` would be
+        // an NPE dressed as a bug report.
+        return single == null ? List.of() : List.of(single);
     }
 
     /**
