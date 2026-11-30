@@ -3426,6 +3426,19 @@ public class Battle implements BattlePort {
     }
 
     /**
+     * How much HP {@code unit} lost in the <b>last</b> settled damage instance.
+     *
+     * <p>Note: The per-instance number, not the action's sum - 「等同于损失的生命值 X%」 is a share of what this hit took
+     * off. It is kept because no event carries it across sides: {@code HP_LOST} does carry it, but only for our own units.
+     *
+     * @param unit the unit
+     * @return the HP it lost in the last instance ({@code 0} when none has settled yet)
+     */
+    public double hpLostInLastInstance(CanHit unit) {
+        return damageMarks.hpLostInLastInstance(unit);
+    }
+
+    /**
      * Queues a combatant to join its camp and enter the action bar at the next settle.
      *
      * <p><b>Why this is the entry point.</b> A unit that joins after construction used to be put in

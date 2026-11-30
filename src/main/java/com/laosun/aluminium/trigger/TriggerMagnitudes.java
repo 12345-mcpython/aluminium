@@ -485,6 +485,17 @@ final class TriggerMagnitudes {
             }
             return victim.getMaxHp() * percent;
         }
+        // 「等同于损失的生命值#1[i]%」 (4.7's 阿哈正传): the HP the target lost in the instance being settled - the
+        // per-instance number, not the action's sum, and the honest one across sides (HP_LOST carries it for our units
+        // only, so an enemy victim would otherwise have to be approximated by the settled damage).
+        if ("target_hp_lost".equals(key)) {
+            CanHit victim = ctx.target();
+            if (victim == null || ctx.battle() == null) {
+                throw new IllegalStateException(
+                        "a magnitude scales off the HP the target just lost, but this event carries no target");
+            }
+            return ctx.battle().hpLostInLastInstance(victim) * percent;
+        }
         com.laosun.aluminium.entity.Character owner = requireCharacterOwner(null, ctx);
         if ("self_max_energy".equals(key) || "owner_max_energy".equals(key)) {
             return percent * owner.getMaxEnergy();
@@ -1143,6 +1154,12 @@ final class TriggerMagnitudes {
             // table has no slot for (see the `self_max_energy` condition variable).
             return shareOf(effect, ctx) * owner.getMaxEnergy() + constantTerm(effect, ctx);
         }
+        // 「等同于损失的生命值#1[i]%」 (4.7's 阿哈正传): the HP the EVENT'S TARGET lost in the instance being settled, as a
+        // magnitude. Routed through `resolveScale` for the same reason the two counter branches above are - that reader is
+        // where "share x something" lives, and a second copy here is where the two would drift.
+        if ("target_hp_lost".equals(effect.getScale().trim())) {
+            return resolveScale(effect.getScale(), shareOf(effect, ctx), ctx) + constantTerm(effect, ctx);
+        }
         AttributeType source = TriggerMagnitudes.scaleAttribute(effect, effect.getOp(), null);
         if (source == null) {
             throw new IllegalStateException("MODIFY_ATTR derives its value from null source");
@@ -1222,7 +1239,11 @@ final class TriggerMagnitudes {
                 || raw.startsWith(TriggerInterpreter.PARTY_RESOURCE_PREFIX) || raw.startsWith(MAX_PARTY_RESOURCE_PREFIX)
                 || raw.startsWith(TriggerTable.HOLDER_ATTR_PREFIX)
                 || raw.startsWith(TriggerInterpreter.SELF_RESOURCE_PREFIX)
-                || TriggerInterpreter.COUNTED_LAUGHS.equals(raw) || "elation_base".equals(raw)) {
+                || TriggerInterpreter.COUNTED_LAUGHS.equals(raw) || "elation_base".equals(raw)
+                // `target_hp_lost` names the HP the EVENT'S TARGET lost in the instance being settled (4.7's 阿哈正传:
+                // 「等同于损失的生命值#1[i]%的【欢愉负债】」). Like `event_amount` it is a magnitude some ops resolve but
+                // not one of the rule owner's attributes, so "which attribute does it name" has no answer.
+                || "target_hp_lost".equals(raw)) {
             // `holder_attr:` joins them for the same reason `summon_attr:`/`actor_attr:` are not here: it names a
             // SUBJECT, and the magnitude is read from that subject's attribute by its own branch of
             // `derivedMagnitude`/`literalBase`. (Those two leave this method through the early return below as

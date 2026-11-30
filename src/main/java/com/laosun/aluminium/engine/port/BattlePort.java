@@ -90,6 +90,7 @@ public interface BattlePort {
     public double grantShield(CanHit target, double amount);
     public double heal(CanHit healer, CanHit target, double baseAmount);
     public double hpLostThisAction(CanHit unit);
+    public double hpLostInLastInstance(CanHit unit);
     public double settledDamageThisEvent();
     public double tickDotStateNow(CanHit target, DamageElement element, double percent);
     public int attackSequence();
