@@ -225,6 +225,13 @@ final class TriggerMagnitudes {
             double value = resolveScale(scale, share, ctx);
             return flat == 0 ? value : value + flat;
         }
+        // 「基于本次阿哈时刻我方目标造成的非真实伤害总和的 20%」 (1511's Elation skill): a share of a PARTY counter as the
+        // BASE of an instance. Same resolver as the `max_party_resource:` branch above - `resolveScale` is where "share x a
+        // counter" lives, so a second copy here is where the two would drift.
+        if (scale != null && scale.trim().startsWith(TriggerInterpreter.PARTY_RESOURCE_PREFIX)) {
+            double value = resolveScale(scale, share, ctx);
+            return flat == 0 ? value : value + flat;
+        }
         AttributeType attribute = TriggerMagnitudes.scaleAttribute(effect, "DAMAGE", null);
         if (attribute == null) {
             throw new IllegalStateException("a literal-ratio DAMAGE needs a derived scale like self_attr:ATTACK or a Max HP share like owner_max_hp, got '"
