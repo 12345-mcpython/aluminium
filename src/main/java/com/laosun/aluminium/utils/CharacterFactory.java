@@ -65,7 +65,8 @@ public final class CharacterFactory {
             1407,   // Castorice (遐蝶): [新蕊] (max_energy is null; there was never an energy bar)
             1408,   // Phainon (白厄): [火种] (cap 12)
             1415,   // Cyrene (昔涟): [追忆]
-            1506    // Silver Wolf LV.999 (银狼LV.999): the Elation (欢愉) system
+            1506,   // Silver Wolf LV.999 (银狼LV.999): the Elation (欢愉) system
+            1511    // Aeon * Aha (星神★阿哈): [愿力] (8 unlocks the Ultimate, 3 more may overflow)
     );
 
     /**
