@@ -67,11 +67,12 @@ public class AhaEmissaryTest {
     public void theHoldersTurnStartPaysAhaOneWill() {
         Run run = new Run();
         run.castSkillOnAlly();
-        Assertions.assertEquals(0.0, run.will(), 1e-9, "precondition: the cast itself pays no 愿力");
+        // The Skill cast itself already pays 1 will (the talent's 「施放战技…后」), so this measures the DELTA.
+        double afterCast = run.will();
 
         run.startTurnOf(run.ally);
 
-        Assertions.assertEquals(1.0, run.will(), 1e-9, "「回合开始时…获得 1 点愿力」");
+        Assertions.assertEquals(afterCast + 1.0, run.will(), 1e-9, "「回合开始时…获得 1 点愿力」");
     }
 
     /** The control: a turn start of somebody WITHOUT the state pays nothing. */
@@ -79,11 +80,12 @@ public class AhaEmissaryTest {
     public void aTurnStartWithoutTheStatePaysNothing() {
         Run run = new Run();
         run.castSkillOnAlly();
+        double afterCast = run.will();
 
         run.startTurnOf(run.aha);
 
-        Assertions.assertEquals(0.0, run.will(), 1e-9,
-                "only the holder's turn start pays - Aha holding it herself is not this clause");
+        Assertions.assertEquals(afterCast, run.will(), 1e-9,
+                "only the holder's turn start pays - Aha's own turn start is not this clause");
     }
 
     // ==================================================================

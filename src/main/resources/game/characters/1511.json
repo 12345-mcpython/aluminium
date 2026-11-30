@@ -283,9 +283,30 @@
       ],
       "source": "1511 终结技 啊哈！宇宙笑点大爆炸: 「星神★阿哈获得【欢愉万相】状态，持续#6[i]回合，星神★阿哈每回合开始时持续回合数减1。」+ 被动 槽 29: 「【欢愉万相】期间，星神★阿哈暴击率提高#3[i]%，造成的伤害无视敌方目标#2[i]%的防御力。」—— `skills.json` 槽 3 Lv10 param[5] = 3；槽 29 param = [0.1, 0.3, 0.12]",
       "_note": "⭐ 状态 + 两条修饰写在**同一条规则的 `do` 里**，顺序是「先挂状态、再挂修饰」：`while_state` 是**挂上那一刻**问一次「持有者在不在这个状态里」，所以在 `BATTLE_START` 写它会当场被拒（那时状态还不存在，实测：暴击率一点没动）。这与 1203 星魂 1 的差别是语序——他的结界在开局就有。\n⚠ **「期间」用同一个 3 回合时钟表达，不是 `while_state`**：实测 `while_state` 只在**挂上那一刻**问一次（在 `BATTLE_START` 写它会被当场拒；挂上之后手动摘掉状态，修饰**不会**跟着走）—— 所以两条修饰与状态共用 `turns: 3`，同一回合起算、同一回合结束。已知差异：若状态被**提前**摘掉（驱逐/替换），两条修饰仍会挂到 3 回合满（登记）。\n⚠ 那一发 AoE（「对敌方全体造成 #2 量子欢愉伤害」）**不写**：槽 3 的 `skill_effect` 是 `AoEAttack`，数据侧已经交付（23008 的「常数归引擎」）。判据：`AhaUltimateTest`。"
+    },
+    {
+      "on": "ALLY_ATTACK",
+      "id": "talent_will_after_a_basic_attack",
+      "when": ["actor == self", "from_skill COMMON"],
+      "do": [
+        { "op": "GAIN_RESOURCE", "resource": "char:1511/will", "amount": 1, "target": "self" }
+      ],
+      "source": "1511 星神★阿哈 天赋 与祂共演，奇迹新篇 (槽 4): 「星神★阿哈在施放普攻、战技、欢愉技后获得#7[i]点【愿力】。」—— `skills.json` 槽 4 Lv10 param[6] = 1",
+      "_note": "⭐ 「施放**普攻**后」= `ALLY_ATTACK` + `from_skill COMMON`（1111 的同法：`from_skill` 只认一个槽，所以一个槽一条规则）。⚠ 不写 `per_attack`/`per_turn`：句子没有次数上限。⚠ 这条与 `talent_will_after_a_skill` 合起来覆盖三个槽（普攻 / 战技 / 欢愉技），终结技不在其列 ✓。判据：`AhaTalentWillTest`。"
+    },
+    {
+      "on": "SKILL_CAST",
+      "id": "talent_will_after_a_skill",
+      "when": ["actor == self"],
+      "do": [
+        { "op": "GAIN_RESOURCE", "resource": "char:1511/will", "amount": 1, "target": "self" }
+      ],
+      "source": "1511 天赋: 「…施放普攻、战技、欢愉技后获得#7[i]点【愿力】」—— 战技与欢愉技都走 `SKILL_CAST`（终结技走 `ULT_CAST`，不在此列）",
+      "_note": "⭐ 一条 `SKILL_CAST` 覆盖**战技与欢愉技**两个槽：它们的施放广播同为 `SKILL_CAST`（`SkillExecutor` 对 `ELATION_SKILL` 走同一条路径），而终结技走的是另一条事件 ⇒ 不需要按槽拆。判据：`AhaTalentWillTest`。"
     }
   ],
   "_gaps": [
+    "⛔ **天赋后半「我方笑点首次达到 #2[i] = 40 点后…」未写**：这一句要的是「**这一次变化跨过了 40 的倍数**」（首次达到那一点），而引擎没有这种读数 —— `steps:<counter>:40` 回答的是「一共有几步」（floor），不是「这一步是否跨过」；`RESOURCE_CHANGED` + `party_resource:elation:punchline >= 40` 会在 40 以上**每一次**变动都触发（过于频繁）。⇒ 需要「边界跨越」这个读数（或一个按倍数计数的计数器），届时两条效果（+1 愿力、全体暴击伤害 +40% 3 回合）一起落。",
     "⛔ **终结技「随后造成 #3[i] 次伤害，每次对敌方随机单体」未写**：这条已经在 `DEALING_DAMAGE`（`damage_is_attack` + `from_skill ULTRA` + `once_per_attack`）上试过 —— 装载通过，但**开火期**抛 `Effect targets \"random_enemy\" but this event has no such party`（`ULT_CAST` 上同样抛）。引擎里 `random_enemy` 只在「事件载荷带着目标群体」时可解析（1003 星魂 6 是单发；1511 的终结技行是 AoE），所以这一句要等「在 AoE 行的事件上抽单体」这个能力。⚠ 一并记住：`CastDamageDeliveryInventoryTest` 要求「会重复结算技能行」的规则要么交接（`DELEGATE_DAMAGE`）要么登记成 EXTRA —— 落地时两处都要动。",
     "⛔ **「阿哈时刻」这个阶段不存在**（读者：欢愉技槽 20「无视参演编号，始终在阿哈时刻最后施放」、天赋「阿哈回合结束后可再次触发」）。引擎没有「一轮里按参演编号依次行动、末尾由槽 20 收尾」的编排 ⇒ 需要新相位或给队列加排序键。**它卡住欢愉技的伤害两句**（「基于本次阿哈时刻我方非真实伤害总和的#2[i]%造成真实伤害」这个量读不到）。",
     "⛔ **【欢愉万相】的升格换套**（终结技「获得【欢愉万相】状态，持续#6[i]回合」+ 被动槽 29「使我方「欢愉」命途升格，笑点与【好活当赏】强化为爽点和【绝活共赏】；爽点在阿哈时刻结束时重新获得消耗爽点的#1[i]%」+ 星魂 2）。状态本身可写 ✓，但**升格后换一套资源与状态身份**没有词汇（`elation:punchline` / `elation:certified_banger` 是两套已声明的东西，`MODIFY_RULE` 改不了身份）。",
