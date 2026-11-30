@@ -298,6 +298,7 @@ _note  _source  _status  _gaps  _divergences  _changelog  _literal_reason  _comm
 | `self_attr:` | `self_attr:ATTACK >= 1000` |
 | `self_stacks:` / `actor_stacks:` / `target_stacks:` | `self_stacks:白花之刻 >= 2` |
 | `self_resource:` / `self_resource_before:` / `summon_resource:` | `self_resource:充能 >= 3` / `self_resource_before:热意 < 20`（**这一次变化之前**的值；只在 `RESOURCE_CHANGED` 且资源同名时可读，否则判假） |
+| `party_resource:` / `party_resource_before:` | 全队计数器（如 `party_resource:elation:punchline >= 40`）/ 它**在这次变化之前**的值（阈值跨越用，读者 1511 天赋「我方笑点首次达到 40 点」） |
 | `allies_with_path:` | 按命途数我方 |
 | `enemy_state_count:` | `enemy_state_count:冻结 >= 1` |
 
