@@ -12,6 +12,14 @@
       "note": "上限 **8** 与溢出 **2**（= 10 − 8）都是文档原话 ⇒ `max: 8` + `overflow: 2`（1506 的【隐藏分】60 + 240 是同一形状 ✓）。⚠ **订正**：最初按「溢出至 #11」的字面写成 3，但 `#11` 的值是 **10**，不是 11 —— 参数表的编号（#11）与它的值（10）不是一个数，这一条正是「读参数行而不是读编号」的例子。⚠ 初始值文档没说 ⇒ 默认 **0**。⚠ 它不是能量：`CharacterFactory` 把 1511 列入 `SPECIAL_RESOURCE_CHARACTERS` ⇒ 常规回能被关掉，终结技能不能放只看 `sys:ultimate_activated`（1415 的【追忆】同法 ✓）。"
     },
     {
+      "id": "elation:aha_damage",
+      "max": 2147483647,
+      "initial": 0,
+      "scope": "PARTY",
+      "source": "1511 欢愉技 满月，是神在的时间 (槽 20): 「基于本次阿哈时刻我方目标造成的**非真实伤害总和**的#2[i]%造成真实伤害，由敌方全体均分」—— 需要「这一时刻内我方打了多少非真实伤害」这个累计，所以声明一个队伍级计数器。",
+      "note": "上限不设（`Integer.MAX_VALUE`）：文档从未给这个累计设上限，与 `elation:punchline` 同一判断。⚠ 它是**每场战斗一份**的队伍计数器（scope PARTY），由 `moment_damage_accumulates` 累加、`moment_total_resets_when_it_ends` 在时刻结束时清零。"
+    },
+    {
       "id": "elation:punchline",
       "max": 2147483647,
       "initial": 0,
@@ -338,10 +346,50 @@
       ],
       "source": "1511 天赋: 「…随后使我方全体暴击伤害提高#9[i]%，持续#10[i]回合，**阿哈回合结束后可再次触发**。」",
       "_note": "⭐ 「可再次触发」按**阿哈自己的回合结束**读：`TURN_END` + `actor == self` + 笑点仍 ≥ 40 ⇒ 再付一次。这是句子里唯一给出的时点，也是 `TURN_END` 本来就有的粒度。⚠ 与上一条的分工：上一条付「首次跨越」，本条付「之后每个阿哈回合结束」。判据：`AhaPunchlineCrossingTest`。"
+    },
+    {
+      "on": "CAST_SETUP",
+      "id": "moment_starts_with_an_elation_skill",
+      "when": ["actor == self", "from_category ElationDamage"],
+      "do": [
+        { "op": "APPLY_BUFF", "buff": "elation:aha_instant", "turns": 1, "target": "self" }
+      ],
+      "source": "文档：「阿哈时刻持续至本次最后一个欢愉技施放结束」—— 与 1513 的 `elation_moment_start` 同一拼法（`from_category ElationDamage` 是「这一发是欢愉技」的判据）",
+      "_note": "⭐ 阿哈时刻在引擎里**是一个 1 回合的状态**（`elation:aha_instant`），不是新相位：1513 就是这么挂的，1501 行迹也靠它的 `STATE_ENDED` 收尾。⚠ 本文件自己也挂一份，因为 1511 的欢愉技要**读**这个状态（`any_ally has_state`）来界定「本次阿哈时刻」。⚠ 1 回合：实测只有**到期**才公告 `STATE_ENDED`（显式 `REMOVE_STATE` 不公告），与 1513 的注释一致。判据：`AhaMomentTest`。"
+    },
+    {
+      "on": "DAMAGE_SETTLED",
+      "id": "moment_damage_accumulates",
+      "when": ["actor is_ally", "self has_state elation:aha_instant"],
+      "do": [
+        { "op": "GAIN_RESOURCE", "resource": "elation:aha_damage", "amountFromEvent": true, "amountPercent": 1 }
+      ],
+      "source": "1511 欢愉技 (槽 20): 「基于**本次阿哈时刻**我方目标造成的**非真实伤害总和**的#2[i]%造成真实伤害」—— 累计的就是这句话里的「总和」",
+      "_note": "⭐ 两个条件各管一件事：`actor is_ally`（我方造成的）、`self has_state elation:aha_instant`（**阿哈自己的时刻之内** —— 用 `self` 而不是 `any_ally`：1511 与 1513 会各挂一份同名状态，`any_ally` 会把别人的时刻算进来）。⭐ 累加量用 `amountFromEvent` / `amountPercent`（**必须驼峰** —— `EffectSpec` 对这两个字段没有 `@SerializedName`，蛇形键会被 Gson 静默丢弃；1312 的注释记过这个坑）；`DAMAGE_SETTLED` 的 `amount` 就是这一发**已结算**的值。⚠ **「非真实伤害」排除不了**：`damage_type_is` 只吃一个类型且不能取反（`!damage_type_is TRUE` 被装载器拒绝），所以真伤也计入 —— 实测影响可忽略：本时刻只有一发骑手，它在**读取之后**才结算，累计又在时刻结束时清零 ⇒ 不漏进下一个时刻。⚠ 护盾吸收的那一段也在 `settled` 里，与负债那条同一处差异。判据：`AhaMomentTest`。"
+    },
+    {
+      "on": "STATE_ENDED",
+      "id": "moment_total_resets_when_it_ends",
+      "when": ["self state_ended elation:aha_instant"],
+      "do": [
+        { "op": "SPEND_RESOURCE", "resource": "elation:aha_damage", "spendAll": true }
+      ],
+      "source": "阿哈时刻的边界：时刻结束时把累计清零，下一次时刻从 0 开始（文档：「本次阿哈时刻」）",
+      "_note": "⭐ 清零挂在状态的**结束**上（`STATE_ENDED` + `self state_ended`），与 1501/1513 读同一时刻用同一事件 ✓。⚠ `spendAll: true` 读的是**队伍**计数器（`scope: PARTY`）⇒ 不需要 `target`。判据：`AhaMomentTest`。"
+    },
+    {
+      "on": "CAST_SETUP",
+      "id": "elation_skill_true_damage_rider",
+      "when": ["actor == self", "from_category ElationDamage"],
+      "do": [
+        { "op": "DAMAGE", "scale": "party_resource:elation:aha_damage", "percent_from_skill_param": "ELATION_SKILL:1", "damage_type": "TRUE", "split": true, "element": "QUANTUM", "target": "all_enemies" }
+      ],
+      "source": "1511 欢愉技 满月，是神在的时间 (槽 20): 「对敌方全体造成#1[i]%的量子属性欢愉伤害，并基于本次阿哈时刻我方目标造成的非真实伤害总和的#2[i]%造成真实伤害，由敌方全体均分。」—— `skills.json` 槽 20 Lv10 param = [0.6, 0.2]",
+      "_note": "⭐ 两个量：前方 #1 = 0.6 那一发由**技能数据**结算（槽 20 的 `skill_effect` 是 `AoEAttack`）⇒ 不写；本条只写「基于总和的 #2」那一段真实伤害。⭐ `split: true` = 「由敌方全体均分」。⭐ 份额读技能行（`ELATION_SKILL:1` = #2 = 0.2，实测该槽位可作 `percent_from_skill_param` 的槽名）；基数读队伍计数器 `party_resource:elation:aha_damage`（`DAMAGE` 的 `literalBase` 本轮新增这条基数，与 `max_party_resource:` 走同一个解析器）。⚠ 「真实伤害」= `damage_type: TRUE`。⚠ **挂在 `CAST_SETUP` 而不是伤害事件上**：`from_skill ELATION_SKILL` 被装载器拒绝（「not an in-battle cast」），`from_category ElationDamage` 在 `DEALING_DAMAGE` 上又匹配不到那一发，而 `CAST_SETUP` 能匹配（时刻状态就挂在那里）。**代价已登记**：基数因此是**施放之前**的累计，不含本次欢愉技那一发 AoE。判据：`AhaMomentTest`。"
     }
   ],
   "_gaps": [
-    "⛔ **「阿哈时刻」这个阶段不存在**（读者：欢愉技槽 20「无视参演编号，始终在阿哈时刻最后施放」、天赋「阿哈回合结束后可再次触发」）。引擎没有「一轮里按参演编号依次行动、末尾由槽 20 收尾」的编排 ⇒ 需要新相位或给队列加排序键。**它卡住欢愉技的伤害两句**（「基于本次阿哈时刻我方非真实伤害总和的#2[i]%造成真实伤害」这个量读不到）。",
+    "⛔ **「参演编号」的排序没有词汇**（欢愉技槽 20「无视参演编号，始终在阿哈时刻**最后**施放」）：时刻本身已经落地 —— 它是 1 回合的状态 `elation:aha_instant`（1513 的拼法，1501 的行迹也靠它的 `STATE_ENDED` 收尾），「本次时刻我方的伤害总和」也已可读（`elation:aha_damage` + `party_resource:`）；缺的只是「时刻内多个施放的**先后**」：引擎没有「参演编号」这个排序键，而一个时刻里通常只有一发欢愉技，所以这一句暂时不影响任何数字。",
     "⛔ **【欢愉万相】的升格换套**（终结技「获得【欢愉万相】状态，持续#6[i]回合」+ 被动槽 29「使我方「欢愉」命途升格，笑点与【好活当赏】强化为爽点和【绝活共赏】；爽点在阿哈时刻结束时重新获得消耗爽点的#1[i]%」+ 星魂 2）。状态本身可写 ✓，但**升格后换一套资源与状态身份**没有词汇（`elation:punchline` / `elation:certified_banger` 是两套已声明的东西，`MODIFY_RULE` 改不了身份）。",
     "⛔ **「阶段转换时保留负债」没有相位可依**（阿哈正传「敌方目标阶段转换时会保留【欢愉负债】」）：负债本身已经落地（`RESERVE_MAX_HP` + `target_hp_lost`，判据 `AhaDebtTest`），它占的是**生命上限的分量**，活在同一场战斗里；引擎没有「敌方阶段转换」这个相位（换阶段时敌方实例是否重建、上限修饰是否随之消失都没有答案）⇒ 这一句只能等那套相位。",
     "⛔ **额外回合「不消耗笑点」**（秘技槽 7）：`EXTRA_TURN` 存在 ✓，但「这个额外回合里笑点不被消耗」需要对 `SPEND_RESOURCE` 加一个上下文豁免开关 ✗。",
