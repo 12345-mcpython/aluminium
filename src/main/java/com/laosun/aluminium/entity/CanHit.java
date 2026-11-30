@@ -97,6 +97,34 @@ public abstract class CanHit implements BattleEvent, MoveEvent, DamageEvent, Att
     }
 
     /**
+     * Lowers this unit's <b>maximum</b> HP by {@code amount} and brings the current value down with it.
+     *
+     * <p>「欢愉负债会占据生命上限，占据部分若包含当前生命值，则该部分当前生命值立即流失。」 — the ceiling drops, and whatever
+     * of the current HP it no longer covers is lost at once.
+     *
+     * <p><b>Why this is a method and not a raw modifier.</b> A {@code HEALTH} modifier already lowers {@code getMaxHp()}
+     * (that is how every max-HP debuff is spelled), but nothing brings the CURRENT value down with the ceiling: measured,
+     * a unit at full HP kept all of it while its ceiling fell. The clamp is the part no modifier can express.
+     *
+     * <p>Note: This is <b>not damage</b> - no shield absorbs it, no {@code HP_LOST} fires, no death is rolled - and the
+     * current value never goes below 1: a stat change that killed would be a death nobody threw. The reservation itself
+     * is a permanent {@code PURE_VALUE} modifier, so the ceiling stays down until something removes it.
+     *
+     * @param amount how many HP of ceiling to occupy (ignored when not positive)
+     */
+    public void reserveMaxHp(double amount) {
+        if (amount <= 0) {
+            return;
+        }
+        getAttribute(com.laosun.aluminium.enums.AttributeType.HEALTH)
+                .addModifier(com.laosun.aluminium.DoubleValue.Modifier.pure(-amount));
+        double ceiling = getMaxHp();
+        if (getCurrentHp() > ceiling) {
+            health.hp(Math.max(1, ceiling));
+        }
+    }
+
+    /**
      * Whether this unit is present but cannot be <b>selected</b> as a target right now.
      *
      * <p>Distinct from invulnerability: an invulnerable unit still absorbs what reaches it, while an untargetable one is

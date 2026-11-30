@@ -109,6 +109,21 @@ public enum TriggerOperator {
     RESET_RESOURCE_CAP(true),
     RESET_RULE_CHANCE(true),
     RESET_TRIGGER_LIMIT(true),
+    /**
+     * 「欢愉负债会占据生命上限，占据部分若包含当前生命值，则该部分当前生命值立即流失。」 (glossary, 4.7.0's Elation system):
+     * the target's <b>maximum</b> HP drops by the stated amount, and any current HP that the new ceiling no longer covers is
+     * lost at once.
+     *
+     * <p><b>Why this cannot be {@code MODIFY_ATTR HEALTH}.</b> A {@code HEALTH} modifier does lower {@code getMaxHp()}
+     * (that is how max-HP debuffs are spelled), but nothing in the engine brings the CURRENT value down with it - measured:
+     * a target at full HP kept every point of it while its ceiling fell, so "the occupied part of the current HP is lost"
+     * had no spelling at all. The clamp is the whole op; the modifier is what makes it stick.
+     *
+     * <p>Note: The reservation is <b>not damage</b>. It does not settle through the zones, it does not roll a death, and it
+     * never takes the target below 1 HP (the same floor {@code CONSUME_HP} uses) - a stat change that kills would be a death
+     * nobody threw.
+     */
+    RESERVE_MAX_HP(true),
     RESIST_DEBUFF(true),
     RETURN(true),
     /**
