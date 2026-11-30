@@ -2100,6 +2100,25 @@ public class TriggerTable {
                 return ownerAttribute(ctx.owner(), attribute);
             }
             if (resource != null) {
+                // `party_resource:` / `party_resource_before:` read a counter the BATTLE owns (笑点 is `scope: PARTY`),
+                // so they are answered before the owner's own store is consulted - the party-side twin of the
+                // `self_resource:` family, including its "NaN when this firing was about another resource" rule.
+                if (variable.startsWith(TriggerConditionParser.PARTY_RESOURCE_PREFIX)
+                        || variable.startsWith(TriggerConditionParser.PARTY_RESOURCE_BEFORE_PREFIX)) {
+                    if (ctx.battle() == null || ctx.battle().partyResource(resource) == null) {
+                        return Double.NaN;
+                    }
+                    double party = ctx.battle().partyResourceValue(resource);
+                    if (variable.startsWith(TriggerConditionParser.PARTY_RESOURCE_BEFORE_PREFIX)) {
+                        // 「我方笑点首次达到 40 点」 is the CROSSING: `current - this change`, and NaN when the firing is
+                        // about a different resource - the same convention `self_resource_before:` documents.
+                        if (!resource.equals(ctx.battle().lastChangedResource())) {
+                            return Double.NaN;
+                        }
+                        return party - ctx.amount();
+                    }
+                    return party;
+                }
                 // `summon_resource:` reaches through the owner to its summon: the engine's `RESOURCE_CHANGED` names the RULE'S OWNER, so this is the only way to ask about
                 // the memosprite's own counter.
                 CanHit resourceHolder = variable.startsWith(TriggerConditionParser.SUMMON_RESOURCE_PREFIX) && ctx.battle() != null
