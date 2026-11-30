@@ -249,6 +249,28 @@
       ],
       "source": "1511 星魂 5 台前幕后，是我非我: 「战技等级+2，最多不超过15级；天赋等级+2，最多不超过15级；欢愉技等级+1，最多不超过15级。」",
       "_note": "欢愉技在星魂 3 与 5 各 +1（合计 +2）—— 两条规则各自写在自己的 `min_eidolon` 下，不会互相盖掉（`RAISE_SKILL_LEVEL` 是**累加**的 `skillLevelBonus`）。判据：`AhaSkillLevelsTest`。"
+    },
+    {
+      "on": "SKILL_CAST",
+      "id": "skill_emissary_and_its_follow_up",
+      "when": ["actor == self", "target is_ally", "target != self"],
+      "do": [
+        { "op": "APPLY_BUFF", "buff": "char:1511/emissary", "permanent": true, "target": "target" },
+        { "op": "MODIFY_ATTR", "attribute": "ELATION_DAMAGE_BOOST", "percent_from_skill_param": "SKILL:0", "permanent": true, "target": "target" },
+        { "op": "DAMAGE", "scale": "elation_base", "percent_from_skill_param": "SKILL:1", "element": "QUANTUM", "damage_type": "ELATION", "target": "all_enemies" }
+      ],
+      "source": "1511 星神★阿哈 战技 此乃令使，阿哈认证™ (槽 2): 「使除自身以外的指定我方单体角色获得【「欢愉」令使】状态，随后立即发动追加攻击，对敌方全体造成#2[i]%的量子属性欢愉伤害。【「欢愉」令使】状态持续整场战斗直至切换到下一个目标，持有【「欢愉」令使】状态的目标欢愉度提高#1[i]%并在回合开始时使星神★阿哈获得#6[i]点【愿力】。」—— `skills.json` 槽 2 Lv10 param = [0.2, 0.5, 0, 0, 1, 1]",
+      "_note": "⭐ 「除自身以外的指定我方单体」 = `actor == self` + `target is_ally` + `target != self` ✓（与 114 的「对己方角色施放」同法）。⭐ 「欢愉度提高 #1%」 = `ELATION_DAMAGE_BOOST` ✓（1501 的 `_gaps` 已订正：欢愉度就是它）。⭐ 「持续整场战斗」 = `permanent: true` ✓。⭐ 三件事按句子顺序写在同一条规则的 `do` 里（挂状态 → 加欢愉度 → 立刻那发追加伤害），因为它们是**同一个时刻**。⚠ 两个数字都读**技能行**（`percent_from_skill_param: SKILL:0` = 槽 2 的 #1、`SKILL:1` = #2），不写死 0.2 / 0.5 —— `HardcodedSkillRowRatchetTest` 会拒绝冻结等级行。\n⛔ **「直至切换到下一个目标」未写**：本引擎的同名状态是**按目标各自替换**，旧持有者身上的【令使】不会因为新目标获得而消失 —— 没有「上一个持有者」这个概念（登记）。\n⚠ **「追加攻击」的身份**：这一发写的是 `damage_type: ELATION`（欢愉伤害的三个因子靠它带入，1503 用过同法），而 `ADDITIONAL` 是另一个 `damage_type` —— 两者只能选一个，选了欢愉伤害 ⇒ 「这是追加攻击」这一点读不到（追击增伤区不会作用在这一发上）。登记。\n判据：`AhaEmissaryTest`。"
+    },
+    {
+      "on": "TURN_START",
+      "id": "emissary_pays_a_will_at_that_allies_turn_start",
+      "when": ["actor has_state char:1511/emissary"],
+      "do": [
+        { "op": "GAIN_RESOURCE", "resource": "char:1511/will", "amount": 1, "target": "self" }
+      ],
+      "source": "1511 战技: 「持有【「欢愉」令使】状态的目标…在回合开始时使星神★阿哈获得#6[i]点【愿力】」—— param[5] = 1",
+      "_note": "⭐ 主语是**别人**：规则在阿哈的表里，`actor` 是那个持有者 ⇒ 用 `actor has_state`（1108 的同法），资源给 `target: self`（阿哈）。⚠ 不写 `actor == self`：那一版会在阿哈自己的回合也加，而句子说的是持有者（可能正是阿哈以外的人）。判据：`AhaEmissaryTest`。"
     }
   ],
   "_gaps": [

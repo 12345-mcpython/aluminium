@@ -1882,6 +1882,16 @@
         "zh": "愿力",
         "key": "char:1511/will"
       },
+      {
+        "name": "char:1511/emissary",
+        "owner": "1511",
+        "kind": "char",
+        "used_by": [
+          "1511"
+        ],
+        "zh": "「欢愉」令使",
+        "key": "char:1511/emissary"
+      },
     {
       "name": "char:1506/invincible_control_immunity",
       "owner": "1506",
