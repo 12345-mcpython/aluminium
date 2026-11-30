@@ -227,6 +227,28 @@
       ],
       "source": "1511 技能 阿哈正传 (槽 31): 「星神★阿哈与队友造成伤害时，对敌方目标额外造成等同于损失的生命值#1[i]%的【欢愉负债】效果，敌方目标阶段转换时会保留【欢愉负债】，最高不超过目标生命上限的#3[i]%。」—— `skills.json` 1511 槽 31 param = [0.25, 1, 0.1]",
       "_note": "「损失的生命值 25%，一次最多 10% 上限」：⭐ `scale: target_hp_lost` 是本轮新增的读数——读「被结算的那一发真实掉了多少血」，不是 `DAMAGE_SETTLED` 的 `settled`（含护盾吸收那段），也不是 `hp_lost_this_action_percent`（一次行动内的累计）。`HP_LOST` 带的正是这个数，但它只对我方受害播报 ⇒ 由 `DamageMarks` 记「最近一发」。⭐ `cap_scale: target_max_hp` + `cap_percent: 0.1` 用 `MODIFY_ATTR` 那套派生量封顶 ✓。⚠ 封顶读**当前**上限（负债已占掉一部分）。⭐ 「阿哈与队友造成伤害时」= `actor is_ally`。⛔ 「阶段转换时保留」未写（见 `_gaps`）。"
+    },
+    {
+      "on": "BATTLE_START",
+      "id": "eidolon3_ultimate_common_and_elation_levels",
+      "min_eidolon": 3,
+      "do": [
+        { "op": "RAISE_SKILL_LEVEL", "skill": "ULTRA", "amount": 2 },
+        { "op": "RAISE_SKILL_LEVEL", "skills": ["COMMON", "ELATION_SKILL"], "amount": 1 }
+      ],
+      "source": "1511 星魂 3 牌叠起，令悲喜轮回: 「终结技等级+2，最多不超过15级；普攻等级+1，最多不超过10级；欢愉技等级+1，最多不超过15级。」",
+      "_note": "三个槽位、两个增量 ⇒ 两条 `RAISE_SKILL_LEVEL`（`skills` 数组只在增量相同时可以合并）。上限（15 / 10）由引擎的槽位上限管，不在这里写。判据：`AhaSkillLevelsTest`。"
+    },
+    {
+      "on": "BATTLE_START",
+      "id": "eidolon5_skill_talent_and_elation_levels",
+      "min_eidolon": 5,
+      "do": [
+        { "op": "RAISE_SKILL_LEVEL", "skills": ["SKILL", "TALENT"], "amount": 2 },
+        { "op": "RAISE_SKILL_LEVEL", "skill": "ELATION_SKILL", "amount": 1 }
+      ],
+      "source": "1511 星魂 5 台前幕后，是我非我: 「战技等级+2，最多不超过15级；天赋等级+2，最多不超过15级；欢愉技等级+1，最多不超过15级。」",
+      "_note": "欢愉技在星魂 3 与 5 各 +1（合计 +2）—— 两条规则各自写在自己的 `min_eidolon` 下，不会互相盖掉（`RAISE_SKILL_LEVEL` 是**累加**的 `skillLevelBonus`）。判据：`AhaSkillLevelsTest`。"
     }
   ],
   "_gaps": [
