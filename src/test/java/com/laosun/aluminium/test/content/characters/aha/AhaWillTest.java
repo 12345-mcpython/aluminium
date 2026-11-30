@@ -66,8 +66,8 @@ public class AhaWillTest {
         gainWill(battle, aha, 8);
         gainWill(battle, aha, 10);
 
-        Assertions.assertEquals(11.0, aha.getResources().value(WILL), 1e-9,
-                "8 + 3 = 11 is the absolute ceiling; the extra 7 points are dropped, not stored");
+        Assertions.assertEquals(10.0, aha.getResources().value(WILL), 1e-9,
+                "8 + 2 = 10 is the absolute ceiling; the extra points are dropped, not stored");
     }
 
     /** Casting spends the activation tier: 8 of 8/11 are gone, and the gate closes again. */
@@ -75,14 +75,14 @@ public class AhaWillTest {
     public void theUltimateSpendsEightAndClosesTheGate() {
         Battle battle = newBattle();
         Character aha = ahaOf(battle);
-        gainWill(battle, aha, 11);
+        gainWill(battle, aha, 10);
         Assertions.assertTrue(battle.isUltraReady(aha), "precondition: the gate is open");
 
         Assertions.assertTrue(battle.castUltra(aha, new ArrayList<>(battle.enemies())), "the Ultimate is cast");
 
-        Assertions.assertEquals(3.0, aha.getResources().value(WILL), 1e-9,
-                "11 - 8 = 3: the overflow rides through the cast");
-        Assertions.assertFalse(battle.isUltraReady(aha), "3 < 8: the gate is closed until it fills again");
+        Assertions.assertEquals(2.0, aha.getResources().value(WILL), 1e-9,
+                "10 - 8 = 2: the overflow rides through the cast");
+        Assertions.assertFalse(battle.isUltraReady(aha), "2 < 8: the gate is closed until it fills again");
     }
 
     // ==================================================================
