@@ -2870,6 +2870,17 @@
       "zh": "欢愉度"
     },
     {
+      "name": "elation:aha_damage",
+      "owner": "1511",
+      "kind": "battle",
+      "used_by": [
+        "1511"
+      ],
+      "key": "elation:aha_damage",
+      "en": "Aha Moment Damage",
+      "zh": "阿哈时刻伤害累计"
+    },
+    {
       "name": "elation:punchline",
       "owner": "battle",
       "kind": "battle",
