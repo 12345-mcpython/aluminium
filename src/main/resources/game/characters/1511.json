@@ -1,0 +1,85 @@
+{
+  "schema": 1,
+  "character": 1511,
+  "_status": "partial",
+  "resources": [
+    {
+      "id": "char:1511/will",
+      "max": 8,
+      "initial": 0,
+      "overflow": 3,
+      "source": "星神★阿哈 1511 终结技 与祂共演，奇迹新篇: 「【愿力】达到#8[i]点后可激活终结技，达到上限后还可溢出至#11[i]点。星神★阿哈在施放普攻、战技、欢愉技后获得#7[i]点【愿力】。」（skills.json 1511 槽 4 的 Lv1 = [.., 8, .., 11, ..]）",
+      "note": "上限 **8** 与溢出 **3**（= 11 − 8）都是文档原话 ⇒ `max: 8` + `overflow: 3`（`Resource` 的两档：`max` 是激活线，`max + maxOverflow` 是绝对上限 ✓，1506 的【隐藏分】60/240 同一形状 ✓）。⚠ 初始值文档没说 ⇒ 默认 **0**。⚠ 它**不是能量**：`CharacterFactory` 把 1511 列入 `SPECIAL_RESOURCE_CHARACTERS` ⇒ 常规回能被关掉，终结技能不能放只看 `sys:ultimate_activated` 状态（1415 的【追忆】是同一套）。"
+    }
+  ],
+  "rules": [
+    {
+      "on": "BATTLE_START",
+      "id": "level_convention",
+      "do": [
+        {
+          "op": "RAISE_SKILL_LEVEL",
+          "skills": [
+            "SKILL",
+            "ULTRA",
+            "TALENT"
+          ],
+          "amount": 9
+        },
+        {
+          "op": "RAISE_SKILL_LEVEL",
+          "skill": "COMMON",
+          "amount": 5
+        }
+      ],
+      "source": "1511 星神★阿哈 技能表的等级口径: 文档引用的是 Lv10/Lv15 行（普攻 #1、战技 #1/#2/#6、终结技 #2/#3/#4/#5/#6、天赋 #7/#8/#11）",
+      "_note": "本文件说明自己的数字来自哪一行（M-32）。⚠ **欢愉技（槽 20「满月，是神在的时间」）没有算进这条** ✗：它的等级口径与结算顺序都挂在「阿哈时刻」上，而那套相位还没有（见 `_gaps`）。"
+    },
+    {
+      "on": "RESOURCE_CHANGED",
+      "id": "will_activates_ultimate",
+      "when": [
+        "self_resource:char:1511/will >= 8"
+      ],
+      "do": [
+        {
+          "op": "APPLY_BUFF",
+          "buff": "sys:ultimate_activated",
+          "permanent": true,
+          "target": "self"
+        }
+      ],
+      "source": "1511 终结技 与祂共演，奇迹新篇: 「【愿力】达到#8[i]点后可激活终结技」",
+      "_note": "⭐ 「达到 N 点**可激活终结技**」不是一种效果，是一个**门**——引擎的写法是 `sys:ultimate_activated`（`Battle.ULTIMATE_ACTIVATED_STATE`，`UltimateService.isReady` 认它）✓，1415 的【追忆】12/24 就是同一拼法 ✓，所以**不需要改引擎**。\n⚠ 挂 `RESOURCE_CHANGED`：`GAIN_RESOURCE` 播报它（actor = 持有者）✓，这正是「愿力涨到 8 的那一刻」；用 `TURN_START` 之类的时点会漏掉「在别人回合里涨满」的情形。⚠ 到 11（溢出档）时条件仍成立 ⇒ 状态重挂一次，不叠加（同名状态替换 ✓）。"
+    },
+    {
+      "on": "ULT_CAST",
+      "id": "will_is_spent_by_the_ultimate",
+      "when": [
+        "actor == self"
+      ],
+      "do": [
+        {
+          "op": "SPEND_RESOURCE",
+          "resource": "char:1511/will",
+          "amount": 8,
+          "target": "self"
+        },
+        {
+          "op": "REMOVE_STATE",
+          "buff": "sys:ultimate_activated",
+          "target": "self"
+        }
+      ],
+      "source": "1511 终结技 与祂共演，奇迹新篇: 「【愿力】达到#8[i]点后可激活终结技」—— 花掉的是这 8 点，溢出部分（最多 11 − 8 = 3）留着",
+      "_note": "「花掉 8 点」是这句话的逆否：文档没说「消耗」，但不消耗就能连放 ⇒ 把激活线当成本钱扣。⚠ 溢出档处理：11 − 8 = 3 留着，与【隐藏分】那套「溢出也算数」一致 ✓。⚠ `SPEND_RESOURCE` 自己会播报 `RESOURCE_CHANGED` ⇒ 扣完再判 `>= 8` 不成立，激活状态不会被重新挂上 ✓（这也是为什么先把状态摘掉、再靠条件收敛也没问题：两条路径同结果，这里写成显式摘除，读起来更直）。"
+    }
+  ],
+  "_gaps": [
+    "⛔ **「阿哈时刻」这个阶段不存在**（读者：欢愉技槽 20「无视参演编号，始终在阿哈时刻最后施放」、天赋「阿哈回合结束后可再次触发」、被动槽 31 前半）。引擎的相位表里没有「一轮里按参演编号依次行动、末尾由槽 20 收尾」的编排 ⇒ 需要新相位或给队列加排序键。**它卡住欢愉技的伤害两句**（「基于本次阿哈时刻我方非真实伤害总和的#2[i]%造成真实伤害」这个量读不到）。",
+    "⛔ **【欢愉万相】的升格换套**（终结技「获得【欢愉万相】状态，持续#6[i]回合」+ 被动槽 29「使我方「欢愉」命途升格，笑点与【好活当赏】状态强化为爽点和【绝活共赏】状态；爽点在阿哈时刻结束时重新获得消耗爽点的#1[i]%」+ 星魂 2）。状态本身可写 ✓，但**升格后换一套资源与状态身份**没有词汇（`elation:punchline` / `elation:certified_banger` 是已声明的两套，`MODIFY_RULE` 改不了资源的身份）。",
+    "⛔ **【欢愉负债】**（被动槽 31「造成伤害时对敌方目标额外造成等同于已损失生命值#1[i]%的【欢愉负债】，阶段转换保留，最高不超过目标生命上限#3[i]%」+ 星魂 6「始终拥有至少等同于生命上限#1[i]%的【欢愉负债】」）：每一下的伤害可用 `DAMAGE` 写 ✓，但「累计 + 跨阶段保留 + 上限封顶」是挂在敌方身上的有状态量 ✗。",
+    "⛔ **额外回合「不消耗笑点」**（秘技槽 7）：`EXTRA_TURN` 存在 ✓，但「这个额外回合里笑点不被消耗」需要对 `SPEND_RESOURCE` 加一个上下文豁免开关 ✗。",
+    "⭐ **可写但未写**（按句列，等上面四套机制定型后一并落，避免同一句写两遍）：① 战技「使除自身以外的指定我方单体获得【「欢愉」令使】状态，持有者欢愉度提高#1[i]%」= `APPLY_BUFF` + `MODIFY_ATTR ELATION_DAMAGE_BOOST` ✓（「回合开始时使阿哈获得#6[i]点愿力」现在**有资源了** ✓，还差「谁的回合开始 + 只对持有者」的写法核对）；② 终结技「阿哈行动提前#5[i]%」= `ADVANCE` ✓、「对敌方全体#2[i]%…随后#3[i]次随机单体#4[i]%」= 两条 `DAMAGE` ✓；③ 行迹「盒中蕴藏的世界」整条 ✓（两档 `self_attr:SPEED` 窗口 + `BATTLE_START` 的 `ADVANCE`）；④ 行迹「戏中人的异想国」「受到队友治疗效果或护盾时获得#1[i]点愿力，最多#2[i]次，终结技后重置」——**愿力有了** ✓，还差「每次终结技重置可触发次数」的计数器（可用 `per_turn`/`once_per_battle` 族核对）；⑤ 行迹「愚弄众神的玩笑」后半「恢复#3[i]点战技点」= `GAIN_SKILL_POINT` ✓（前半挂在战技的追加攻击上）；⑥ 星魂 3 / 5 的等级提升 = `RAISE_SKILL_LEVEL` ✓；⑦ 星魂 6 后半「首次终结技后，阿哈行动提前#3[i]%并获得#2[i]笑点」= `once_per_battle` + `ADVANCE` + `GAIN_RESOURCE` ✓；⑧ 星魂 1 后半「阿哈在场时，我方全体欢愉伤害增笑#2[i]%」= `MODIFY_ATTR ELATION_DAMAGE_AMP target: all_allies` ✓（前半「进战获得#1[i]点愿力」现在也可写 ✓）。"
+  ]
+}
