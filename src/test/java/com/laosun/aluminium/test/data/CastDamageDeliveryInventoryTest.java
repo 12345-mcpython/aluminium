@@ -77,6 +77,9 @@ public class CastDamageDeliveryInventoryTest {
                     "eidolon6_other_ult_talent_damage_boost")), // 天赋追击 + 星魂 6 的「提高 729%」
             Map.entry("1504", Set.of("skill_strikes_the_existing_bait_twice",
                     "ult_every_four_layers_add_one_more_hit")), // 战技「额外对其造成…」/ 终结技「每 4 层额外 1 次」
+            // 1511 终结技「随后造成#3[i]次伤害，每次伤害对敌方随机单体造成#4[i]%的量子属性欢愉伤害」——
+            // 5 发**叠加**在技能行那发 AoE 之上（行照打），所以是 EXTRA 而不是交接。
+            Map.entry("1511", Set.of("ultimate_five_random_rider_hits")),
             // 8003/8004 星魂 1「施放普攻时，**额外**造成等同于开拓者25%防御力的火属性伤害；施放强化普攻时…50%」——
             // 一段**叠加**在普攻之上的防御力伤害，不是接管那一发（普攻行仍然要打），所以是 EXTRA 而不是交接。
             Map.entry("8003", Set.of("eidolon1_plain_basic_adds_defence_damage",
