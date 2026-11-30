@@ -1892,6 +1892,16 @@
         "zh": "「欢愉」令使",
         "key": "char:1511/emissary"
       },
+      {
+        "name": "char:1511/elation_all",
+        "owner": "1511",
+        "kind": "char",
+        "used_by": [
+          "1511"
+        ],
+        "zh": "欢愉万相",
+        "key": "char:1511/elation_all"
+      },
     {
       "name": "char:1506/invincible_control_immunity",
       "owner": "1506",
