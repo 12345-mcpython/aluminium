@@ -662,6 +662,7 @@ final class TriggerConditionParser {
         }
         if (!NUMERIC_VARIABLES.contains(variable) && !variable.startsWith(SELF_ATTR_PREFIX)
                 && !variable.startsWith(SELF_RESOURCE_PREFIX) && !variable.startsWith(SELF_RESOURCE_BEFORE_PREFIX) && !variable.startsWith(SELF_STACKS_PREFIX)
+                && !variable.startsWith(PARTY_RESOURCE_PREFIX) && !variable.startsWith(PARTY_RESOURCE_BEFORE_PREFIX)
                 && !variable.startsWith(TARGET_STACKS_PREFIX) && !variable.startsWith(ACTOR_STACKS_PREFIX)
                 && !variable.startsWith(SUMMON_RESOURCE_PREFIX)
                 && !variable.startsWith(ALLIES_WITH_PATH_PREFIX)
@@ -811,6 +812,8 @@ final class TriggerConditionParser {
     private static String selfResourceOf(String variable, String raw, TriggerSpec spec) {
         String prefix = variable.startsWith(SELF_RESOURCE_PREFIX) ? SELF_RESOURCE_PREFIX
                 : variable.startsWith(SELF_RESOURCE_BEFORE_PREFIX) ? SELF_RESOURCE_BEFORE_PREFIX
+                : variable.startsWith(PARTY_RESOURCE_BEFORE_PREFIX) ? PARTY_RESOURCE_BEFORE_PREFIX
+                : variable.startsWith(PARTY_RESOURCE_PREFIX) ? PARTY_RESOURCE_PREFIX
                 : variable.startsWith(SUMMON_RESOURCE_PREFIX) ? SUMMON_RESOURCE_PREFIX : null;
         if (prefix == null) {
             return null;
@@ -983,6 +986,7 @@ final class TriggerConditionParser {
             // `self_energy` did not exist), resolve to NaN and make the whole comparison silently always false.
             if (!NUMERIC_VARIABLES.contains(variable) && !variable.startsWith(SELF_ATTR_PREFIX)
                     && !variable.startsWith(SELF_RESOURCE_PREFIX) && !variable.startsWith(SELF_RESOURCE_BEFORE_PREFIX) && !variable.startsWith(SELF_STACKS_PREFIX)
+                && !variable.startsWith(PARTY_RESOURCE_PREFIX) && !variable.startsWith(PARTY_RESOURCE_BEFORE_PREFIX)
                     && !variable.startsWith(TARGET_STACKS_PREFIX) && !variable.startsWith(ACTOR_STACKS_PREFIX)
                     && !variable.startsWith(SUMMON_RESOURCE_PREFIX) && !variable.startsWith(ALLIES_WITH_PATH_PREFIX)
                     && !variable.startsWith(ENEMY_STATE_COUNT_PREFIX)) {
@@ -1051,6 +1055,7 @@ final class TriggerConditionParser {
         String name = token == null ? "" : token.trim();
         return NUMERIC_VARIABLES.contains(name) || name.startsWith(SELF_ATTR_PREFIX)
                 || name.startsWith(SELF_RESOURCE_PREFIX) || name.startsWith(SELF_RESOURCE_BEFORE_PREFIX) || name.startsWith(SELF_STACKS_PREFIX)
+                || name.startsWith(PARTY_RESOURCE_PREFIX) || name.startsWith(PARTY_RESOURCE_BEFORE_PREFIX)
                 || name.startsWith(TARGET_STACKS_PREFIX) || name.startsWith(ACTOR_STACKS_PREFIX)
                 || name.startsWith(ALLIES_WITH_PATH_PREFIX)
                 || name.startsWith(ENEMY_STATE_COUNT_PREFIX);
@@ -2641,6 +2646,23 @@ final class TriggerConditionParser {
      * <p>Reader: 1513 Aventurine · Waveflair Eidolon 1, whose 10/20/30 tiers are three crossings of one counter.
      */
     static final String SELF_RESOURCE_BEFORE_PREFIX = "self_resource_before:";
+
+    /**
+     * The battle's <b>PARTY-scoped</b> counter (「我方笑点」), read as a condition variable.
+     *
+     * <p>Why a second spelling rather than a subject: `party_resource:` already exists as a <b>magnitude</b> (「按本方最
+     * 高的【好活当赏】算」), and its counter lives on the battle, not on the rule owner - so `self_resource:` cannot reach it.
+     * Reader: 1511 星神★阿哈's talent 「我方笑点首次达到 40 点后」.
+     */
+    static final String PARTY_RESOURCE_PREFIX = com.laosun.aluminium.trigger.TriggerInterpreter.PARTY_RESOURCE_PREFIX;
+
+    /**
+     * The same party counter <b>before this event's change</b> - the CROSSING spelling, the party-side twin of
+     * {@link #SELF_RESOURCE_BEFORE_PREFIX}: 「笑点首次达到 40 点」 is "was below 40, is not now", while a bare
+     * `>= 40` fires on every later gain as well. Answers {@code NaN} on any other event, or on a change of a
+     * different resource.
+     */
+    static final String PARTY_RESOURCE_BEFORE_PREFIX = "party_resource_before:";
 
     /**
      * A resource read off the rule owner's <b>summon</b> (1141526's [故事], which the sentence puts on the memosprite: "使德谬歌获得 1 点[故事]").
