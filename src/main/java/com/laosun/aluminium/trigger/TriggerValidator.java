@@ -144,17 +144,19 @@ final class TriggerValidator {
         validateWhileStacks(effect, spec);
         validateWhileSummonCount(effect, spec);
         validatePrefer(effect, spec);
-        // Note: A derived ceiling is read by APPLY_DOT (a DoT's cap), MODIFY_ATTR and - since 1414's 「护盾量可以叠加」 - SHIELD.
+        // Note: A derived ceiling is read by APPLY_DOT (a DoT's cap), MODIFY_ATTR, SHIELD (1414's 「护盾量可以叠加」) and
+        // RESERVE_MAX_HP (4.7's 「最高不超过目标生命上限的 10%」, the per-application cap on 欢愉负债).
         // Every other op refuses it: silently ignoring a field is exactly the kind of mistake these closed sets exist to prevent.
         // ⚠ `cap_amount` (a CONSTANT ceiling) is deliberately not in this check: it is read by MODIFY_DAMAGE_TAKEN as well (1218's
         // 【烬煨】 and 1306's 【幻相】 state one), and listing it here would reject two files that have been correct for months.
         if ((effect.getCapScale() != null || effect.getCapPercent() != null)
                 && !"APPLY_DOT".equalsIgnoreCase(String.valueOf(effect.getOp()).trim())
                 && !"MODIFY_ATTR".equalsIgnoreCase(String.valueOf(effect.getOp()).trim())
-                && !"SHIELD".equalsIgnoreCase(String.valueOf(effect.getOp()).trim())) {
+                && !"SHIELD".equalsIgnoreCase(String.valueOf(effect.getOp()).trim())
+                && !"RESERVE_MAX_HP".equalsIgnoreCase(String.valueOf(effect.getOp()).trim())) {
             throw new IllegalArgumentException(
                     "Op " + effect.getOp() + " states a derived ceiling (\"cap_scale\"/\"cap_percent\"), which only "
-                            + "APPLY_DOT, MODIFY_ATTR and SHIELD read today (source: " + spec.getSource() + ")");
+                            + "APPLY_DOT, MODIFY_ATTR, SHIELD and RESERVE_MAX_HP read today (source: " + spec.getSource() + ")");
         }
         // 「最高不超过…的 300%」 only means something for a shield that ADDS to the standing one: a replacing shield has nothing
         // to clamp against, so a ceiling without `add_to_shield` would be a field nobody reads.

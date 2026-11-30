@@ -133,6 +133,9 @@ public final class DamageService {
         }
         double hpLoss = hpBefore - target.getCurrentHp();
         double shieldAbsorbed = target.getLastShieldAbsorbed();
+        // Every settled instance writes the per-instance loss, including the fully-shielded one (0): a rule that asks "how
+        // much did THIS hit take off" must not be able to read the previous hit's number.
+        marks.recordInstanceLoss(target, hpLoss);
         bus.fireForAlly(TriggerPayload.AllySubject.of(TriggerEvent.TAKING_HIT, damage.getAttacker(), target,
                 settled));
         if (hpLoss > 0) {

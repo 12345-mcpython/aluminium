@@ -67,7 +67,42 @@ public final class DamageMarks {
     }
 
     /**
+     * How much HP {@code target} lost in the <b>last</b> settled instance - not the action's sum.
+     *
+     * <p><b>Why the last one is a different question.</b> 「对敌方目标额外造成等同于损失的生命值#1[i]%的【欢愉负债】」 (4.7's
+     * 阿哈正传) is per instance: 25% of what <b>this</b> hit took off, not of everything the action took. The action's sum
+     * ({@link #hpLostThisAction}) cannot answer it, and no event carries the per-instance number to the other side: {@code
+     * HP_LOST} does, but it is fired for our own units only, so an enemy victim never announces it.
+     *
+     * <p>Note: The slot is written on <b>every</b> settled instance, including one a shield absorbed completely (0), so a
+     * shielded hit cannot leave the previous hit's number behind.
+     */
+    private final java.util.Map<CanHit, Double> lastLoss = new java.util.LinkedHashMap<>();
+
+    /**
+     * Records the HP lost by the instance being settled - called for every instance, with {@code 0} when nothing was lost.
+     *
+     * @param target the unit that was hit
+     * @param amount how much HP it lost ({@code >= 0})
+     */
+    public void recordInstanceLoss(CanHit target, double amount) {
+        lastLoss.put(target, Math.max(0, amount));
+    }
+
+    /**
+     * @param target the unit
+     * @return how much HP it lost in the last settled instance ({@code 0} if none recorded)
+     */
+    public double hpLostInLastInstance(CanHit target) {
+        return lastLoss.getOrDefault(target, 0.0);
+    }
+
+    /**
      * Clears both marks at the start of a new action.
+     *
+     * <p>Note: {@link #lastLoss} is deliberately <b>not</b> cleared here: "the last instance" is a fact about the most
+     * recent settlement, and a rule that reads it between actions (a BATTLE_START hook, say) would otherwise see a number
+     * that was thrown away by a boundary it has nothing to do with.
      */
     public void clear() {
         lethal.clear();
