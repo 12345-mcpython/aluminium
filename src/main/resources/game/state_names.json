@@ -1872,6 +1872,16 @@
       "zh": "隐藏分",
       "key": "char:1506/hidden_score"
     },
+      {
+        "name": "char:1511/will",
+        "owner": "1511",
+        "kind": "char",
+        "used_by": [
+          "1511"
+        ],
+        "zh": "愿力",
+        "key": "char:1511/will"
+      },
     {
       "name": "char:1506/invincible_control_immunity",
       "owner": "1506",
