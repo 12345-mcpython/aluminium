@@ -313,10 +313,34 @@
       ],
       "source": "1511 终结技: 「随后造成#3[i]次伤害，每次伤害对敌方随机单体造成#4[i]%的量子属性欢愉伤害。」—— `skills.json` 槽 3 Lv10 param[2] = 5（各等级都是 5）、param[3] = 0.6",
       "_note": "⭐ `times: 5` + `target: random_enemy`：`DAMAGE` 的 `times` 重复**整次结算**且每次**重新抽目标** ✓。⚠ 5 各等级不变 ⇒ 字面量；0.6 随等级变 ⇒ 读 `ULTRA:3`。⚠ 这一条是 `CastDamageDeliveryInventoryTest` 要求的 **EXTRA** 类型（叠加在技能行那发 AoE 之上，不接管它）。⚠ 抽签抽到空阵营时不再抛（`TriggerTargets.TARGET_RANDOM_ENEMY` 已改：空阵营是战场状态，不是拼写错误）—— 否则最后一个敌人被前一发打死时，本次施放会中断。判据：`AhaUltimateTest`。"
+    },
+    {
+      "on": "RESOURCE_CHANGED",
+      "id": "talent_punchline_crossing_pays",
+      "when": [
+        "party_resource:elation:punchline >= 40",
+        "party_resource_before:elation:punchline < 40"
+      ],
+      "do": [
+        { "op": "GAIN_RESOURCE", "resource": "char:1511/will", "amount": 1, "target": "self" },
+        { "op": "MODIFY_ATTR", "attribute": "CRIT_ATTACK", "percent_from_skill_param": "TALENT:8", "turns": 3, "target": "all_allies" }
+      ],
+      "source": "1511 天赋 与祂共演，奇迹新篇: 「我方笑点首次达到#2[i]点后，星神★阿哈将立即获得#3[i]点【愿力】，随后使我方全体暴击伤害提高#9[i]%，持续#10[i]回合，阿哈回合结束后可再次触发。」—— `skills.json` 槽 4 Lv10 param = [1, 40, 1, 0, 20, 8, 1, 8, 0.4, 3, 10]",
+      "_note": "⭐ 「**首次达到** 40 点」= 一次**跨越**：`party_resource:笑点 >= 40` + `party_resource_before:笑点 < 40`（`self_resource_before:` 的 party 版，本轮加上）⇒ 只在「从 40 以下跨到 40 以上」那一次成立，之后再加不重复 ✓。\n⚠ 两个数字：0.4 读**技能行**（`TALENT:8` = #9）；3 回合是 #10，各等级不变 ⇒ 字面量。\n⚠ 「**阿哈回合结束后可再次触发**」单独一条（`talent_punchline_repays_after_aha_turn`）：句子把它挂在**阿哈的回合结束**上，所以本条只负责第一次跨越，之后由那条按回合边界再触发。判据：`AhaPunchlineCrossingTest`。"
+    },
+    {
+      "on": "TURN_END",
+      "id": "talent_punchline_repays_after_aha_turn",
+      "when": ["actor == self", "party_resource:elation:punchline >= 40"],
+      "do": [
+        { "op": "GAIN_RESOURCE", "resource": "char:1511/will", "amount": 1, "target": "self" },
+        { "op": "MODIFY_ATTR", "attribute": "CRIT_ATTACK", "percent_from_skill_param": "TALENT:8", "turns": 3, "target": "all_allies" }
+      ],
+      "source": "1511 天赋: 「…随后使我方全体暴击伤害提高#9[i]%，持续#10[i]回合，**阿哈回合结束后可再次触发**。」",
+      "_note": "⭐ 「可再次触发」按**阿哈自己的回合结束**读：`TURN_END` + `actor == self` + 笑点仍 ≥ 40 ⇒ 再付一次。这是句子里唯一给出的时点，也是 `TURN_END` 本来就有的粒度。⚠ 与上一条的分工：上一条付「首次跨越」，本条付「之后每个阿哈回合结束」。判据：`AhaPunchlineCrossingTest`。"
     }
   ],
   "_gaps": [
-    "⛔ **天赋后半「我方笑点首次达到 #2[i] = 40 点后…」未写**：这一句要的是「**这一次变化跨过了 40 的倍数**」（首次达到那一点），而引擎没有这种读数 —— `steps:<counter>:40` 回答的是「一共有几步」（floor），不是「这一步是否跨过」；`RESOURCE_CHANGED` + `party_resource:elation:punchline >= 40` 会在 40 以上**每一次**变动都触发（过于频繁）。⇒ 需要「边界跨越」这个读数（或一个按倍数计数的计数器），届时两条效果（+1 愿力、全体暴击伤害 +40% 3 回合）一起落。",
     "⛔ **「阿哈时刻」这个阶段不存在**（读者：欢愉技槽 20「无视参演编号，始终在阿哈时刻最后施放」、天赋「阿哈回合结束后可再次触发」）。引擎没有「一轮里按参演编号依次行动、末尾由槽 20 收尾」的编排 ⇒ 需要新相位或给队列加排序键。**它卡住欢愉技的伤害两句**（「基于本次阿哈时刻我方非真实伤害总和的#2[i]%造成真实伤害」这个量读不到）。",
     "⛔ **【欢愉万相】的升格换套**（终结技「获得【欢愉万相】状态，持续#6[i]回合」+ 被动槽 29「使我方「欢愉」命途升格，笑点与【好活当赏】强化为爽点和【绝活共赏】；爽点在阿哈时刻结束时重新获得消耗爽点的#1[i]%」+ 星魂 2）。状态本身可写 ✓，但**升格后换一套资源与状态身份**没有词汇（`elation:punchline` / `elation:certified_banger` 是两套已声明的东西，`MODIFY_RULE` 改不了身份）。",
     "⛔ **「阶段转换时保留负债」没有相位可依**（阿哈正传「敌方目标阶段转换时会保留【欢愉负债】」）：负债本身已经落地（`RESERVE_MAX_HP` + `target_hp_lost`，判据 `AhaDebtTest`），它占的是**生命上限的分量**，活在同一场战斗里；引擎没有「敌方阶段转换」这个相位（换阶段时敌方实例是否重建、上限修饰是否随之消失都没有答案）⇒ 这一句只能等那套相位。",
