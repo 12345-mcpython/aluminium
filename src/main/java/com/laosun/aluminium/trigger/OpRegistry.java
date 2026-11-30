@@ -60,6 +60,7 @@ public final class OpRegistry {
             new DismissSummonOp(),
             new BoostDotOp(),
             new ResistDebuffOp(),
+            new ReserveMaxHpOp(),
             new ModifyRuleOp(),
             new RaiseSkillLevelOp(),
             new RaiseSkillHitsOp(),
