@@ -67,6 +67,7 @@ public final class OpRegistry {
             new StartCountdownOp(),
             new SpendStepsOp(),
             new ExtraTurnOp(),
+        new CreditLaughPointsOp(),
             new InsertActionOp(),
             new IgnoreWeaknessOp(),
             new ResetResourceCapOp(),

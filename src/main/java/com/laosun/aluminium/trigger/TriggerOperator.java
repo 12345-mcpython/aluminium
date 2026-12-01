@@ -58,6 +58,18 @@ public enum TriggerOperator {
     DISPEL(true),
     EXTEND_BUFF(true),
     EXTRA_TURN(true),
+    /**
+     * 「固定计入 N 点笑点的额外回合」 (1511's technique): freeze an EXPLICIT laugh count onto the target, instead of the
+     * count the party pool happens to hold.
+     *
+     * <p>The gap this closes: every existing 〈好活当赏〉 grant reads the pool at the moment it is applied
+     * ({@code noteElationGift} freezes {@code value(笑点)}), so a clause that credits a NUMBER - 「固定计入 20 点」 - had no
+     * spelling. The game's own text shows that number is raisable by other content (a light cone: 「终结技触发的阿哈的额外
+     * 回合固定计入笑点数提高至 #2[i] 个」), so it is a value of its own rather than a restatement of the pool.
+     *
+     * <p>Reads {@code amount} (the count) and {@code turns} (how many of the holder's turns it lasts, default 1).
+     */
+    CREDIT_LAUGH_POINTS(true),
     GAIN_ENERGY(true),
     GAIN_RESOURCE(true),
     GAIN_SKILL_POINT(true),
