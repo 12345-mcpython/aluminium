@@ -54,6 +54,23 @@ public class AhaMomentTest {
         Assertions.assertTrue(run.aha.getBuffManager().hasState(MOMENT), "「阿哈时刻」 opened by the Elation skill");
     }
 
+    /**
+     * 「对敌方全体造成 60% 的量子属性欢愉伤害」: the row's own AoE lands on EVERY enemy.
+     *
+     * <p>This is the guard for a mistake that was measured, not imagined: before {@code skill_effects.json} curated this row,
+     * the engine's {@code ElationDamage} branch read the two-parameter row as 「segment count = round(0.6) = 1, per-segment
+     * share = #2」 and settled <b>nothing at all</b> - the Elation skill dealt 0 damage, and only the 20% true rider landed.
+     */
+    @Test
+    public void theRowsAoeLandsOnEveryEnemy() {
+        Run run = new Run();
+
+        run.castElationSkill();
+
+        Assertions.assertEquals(2, run.elationInstances(),
+                "one AoE instance per enemy: " + run.elationInstances());
+    }
+
     /** 「本次阿哈时刻我方目标造成的…伤害总和」: an ally's damage while the moment runs is added up. */
     @Test
     public void allyDamageDuringTheMomentIsAddedUp() {
@@ -109,6 +126,7 @@ public class AhaMomentTest {
         private final Character ally;
         private final Battle battle;
         private int trueSettled;
+        private int elationSettled;
 
         private Run() {
             aha = CharacterFactory.create(AHA, LEVEL);
@@ -120,8 +138,13 @@ public class AhaMomentTest {
             battle.startBattle();
             battle.processRequests();
             battle.addDamageObserver((Damage damage, double applied, double hpLost, double shield, boolean died) -> {
-                if (damage.isOnAttackerSide(aha) && damage.getType() == DamageType.TRUE) {
+                if (!damage.isOnAttackerSide(aha)) {
+                    return;
+                }
+                if (damage.getType() == DamageType.TRUE) {
                     trueSettled++;
+                } else if (damage.getType() == DamageType.ELATION) {
+                    elationSettled++;
                 }
             });
         }
@@ -149,6 +172,10 @@ public class AhaMomentTest {
 
         private int trueInstances() {
             return trueSettled;
+        }
+
+        private int elationInstances() {
+            return elationSettled;
         }
     }
 }
