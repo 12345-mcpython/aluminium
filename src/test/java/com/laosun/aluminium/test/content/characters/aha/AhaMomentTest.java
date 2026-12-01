@@ -25,7 +25,8 @@ import java.util.List;
  * it says 「阿哈时刻结束时」. So the moment's boundary is a state boundary, and the accumulator rides on it:
  *
  * <ul>
- *   <li>{@code moment_starts_with_an_elation_skill} - apply the state on the Elation-skill cast;</li>
+ *   <li>the moment itself is opened by the ENGINE on any Elation-skill cast ({@code Battle.openAhaMoment}), so no rule in
+ *       this file does it - see {@code ElationMomentIsSystemTest};</li>
  *   <li>{@code moment_damage_accumulates} - while AHA holds it, every ally's settled damage is added to
  *       {@code elation:aha_damage};</li>
  *   <li>{@code moment_total_resets_when_it_ends} - clear that counter when the state ends;</li>
