@@ -1482,6 +1482,17 @@ public class Battle implements BattlePort {
     }
 
     /**
+     * The same with an EXPLICIT count - 「固定计入 N 点笑点的额外回合」 (1511's technique).
+     *
+     * @param holder the unit the count is frozen onto
+     * @param count  the laugh points it counts
+     * @param turns  how many of its own turns it lasts
+     */
+    public void noteElationGift(CanHit holder, int count, int turns) {
+        partyResources.noteElationGift(holder, count, turns);
+    }
+
+    /**
      * One holder's frozen count, 0 when it holds none. For judges, and for the demo's output.
      */
     public int laughSnapshotOf(CanHit holder) {

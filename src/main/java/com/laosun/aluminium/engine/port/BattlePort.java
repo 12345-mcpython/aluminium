@@ -143,6 +143,15 @@ public interface BattlePort {
     public void gainSkillPoint(int n);
     public void markNextCastCountedLaughs(int laughs);
     public void noteElationGift(CanHit holder, int turns);
+
+    /**
+     * The same, counting a STATED number of laugh points instead of the party pool's.
+     *
+     * @param holder the unit the count is frozen onto
+     * @param count  the laugh points it counts
+     * @param turns  how many of its own turns it lasts
+     */
+    public void noteElationGift(CanHit holder, int count, int turns);
     public void recordCastApplied(String stateName);
     Random getRng();
 }

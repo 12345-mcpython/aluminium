@@ -114,6 +114,20 @@ public final class PartyResources {
     }
 
     /**
+     * The same, with the count stated instead of read: 「固定计入 20 点笑点」.
+     *
+     * @param holder the unit receiving the count
+     * @param count  the laugh points it counts, whatever the party pool holds
+     * @param turns  how many of the holder's turns it lasts
+     */
+    public void noteElationGift(CanHit holder, int count, int turns) {
+        if (holder == null || holder.isDeath()) {
+            return;
+        }
+        laughSnapshots.put(holder, new Snapshot(count, Math.max(1, turns)));
+    }
+
+    /**
      * @return the merged, unexpired laugh count of every holder
      */
     public int countedLaughPoints() {
