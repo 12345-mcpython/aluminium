@@ -12,6 +12,13 @@
       "note": "上限 **8** 与溢出 **2**（= 10 − 8）都是文档原话 ⇒ `max: 8` + `overflow: 2`（1506 的【隐藏分】60 + 240 是同一形状 ✓）。⚠ **订正**：最初按「溢出至 #11」的字面写成 3，但 `#11` 的值是 **10**，不是 11 —— 参数表的编号（#11）与它的值（10）不是一个数，这一条正是「读参数行而不是读编号」的例子。⚠ 初始值文档没说 ⇒ 默认 **0**。⚠ 它不是能量：`CharacterFactory` 把 1511 列入 `SPECIAL_RESOURCE_CHARACTERS` ⇒ 常规回能被关掉，终结技能不能放只看 `sys:ultimate_activated`（1415 的【追忆】同法 ✓）。"
     },
     {
+      "id": "char:1511/trace_wish_triggers",
+      "max": 3,
+      "initial": 0,
+      "source": "1511 行迹 戏中人的异想国 (1511102): 「受到队友提供的治疗效果或护盾时，获得#1[i]点【愿力】，最多触发#2[i]次，施放终结技后重置可触发次数。」—— `skill_traces.json` param = [1, 3, 0]",
+      "note": "上限 **3** 就是「最多触发 #2 = 3 次」的计数；`施放终结技后重置` = `ULT_CAST` 上 `SPEND_RESOURCE spendAll`。⚠ 它是**计数**不是资源语义：所以上限写成参数里的 3，而不是 `Integer.MAX_VALUE`。"
+    },
+    {
       "id": "elation:aha_damage",
       "max": 2147483647,
       "initial": 0,
@@ -397,12 +404,44 @@
       ],
       "source": "1511 被动 欢愉万相★无中生有 (槽 29): 「…笑点与【好活当赏】状态强化为爽点和【绝活共赏】状态。**爽点会在阿哈时刻结束时，重新获得消耗爽点的#1[i]%**。」—— `skills.json` 槽 29 param[0] = 0.1",
       "_note": "⭐ 返还的基数是「这一刻**消耗了**多少」，只有时刻的关闭知道 ⇒ 引擎在 `Battle.closeAhaMoment` 里记下 `lastAhaMomentSpent`，本条用 `amount_from_moment_spent` 读它（`amountPercent` = #1 = 0.1）。⚠ 触发用 `actor state_ended` 而不是 `self state_ended`：时刻的参与者可能是**别人**（1513 施放时持有者是她）。⚠ `per_turn: 1`：一个时刻可能有多个参与者、状态逐个结束，不限制会按人数返还多次。⚠ 升格本身**不换身份**（笑点/爽点是同一个计数器），见 `_gaps`。判据：`AhaAscensionRefundTest`。"
+    },
+    {
+      "on": "HEALED",
+      "id": "trace_wish_on_a_teammates_heal",
+      "when": ["target == self", "actor is_other_ally", "self_resource:char:1511/trace_wish_triggers < 3"],
+      "do": [
+        { "op": "GAIN_RESOURCE", "resource": "char:1511/will", "amount": 1, "target": "self" },
+        { "op": "GAIN_RESOURCE", "resource": "char:1511/trace_wish_triggers", "amount": 1, "target": "self" }
+      ],
+      "source": "1511 行迹 戏中人的异想国 (1511102): 「受到队友提供的治疗效果或护盾时，获得#1[i]点【愿力】，最多触发#2[i]次，施放终结技后重置可触发次数。」—— param = [1, 3, 0]",
+      "_note": "⭐ 两个条件：`target == self`（**我**受到）与 `actor is_other_ally`（**队友**给的 —— `is_ally` 会把自己算进去，1111 的注释记过这个区别）。⭐ 次数上限用**资源**承载（`max: 3`），条件 `self_resource:… < 3` 在**付之前**读它，所以第 4 次不再付 ✓。判据：`AhaTraceWishTest`。"
+    },
+    {
+      "on": "SHIELD_GRANTED",
+      "id": "trace_wish_on_a_teammates_shield",
+      "when": ["target == self", "actor is_other_ally", "self_resource:char:1511/trace_wish_triggers < 3"],
+      "do": [
+        { "op": "GAIN_RESOURCE", "resource": "char:1511/will", "amount": 1, "target": "self" },
+        { "op": "GAIN_RESOURCE", "resource": "char:1511/trace_wish_triggers", "amount": 1, "target": "self" }
+      ],
+      "source": "1511 行迹 戏中人的异想国: 「受到队友提供的治疗**效果或护盾**时…」—— 护盾那一半走 `SHIELD_GRANTED`（`HEALED` 只覆盖治疗）",
+      "_note": "⭐ 句子给的是「治疗**或**护盾」两个来源 ⇒ 两条规则，各挂一个事件（引擎有两个事件：`HEALED` / `SHIELD_GRANTED`；1162 的同族句子就是这么读的）。⚠ 两条共用**同一个**计数器 ⇒ 合计最多 3 次，不是各 3 次。判据：`AhaTraceWishTest`。"
+    },
+    {
+      "on": "ULT_CAST",
+      "id": "trace_wish_resets_after_the_ultimate",
+      "when": ["actor == self"],
+      "do": [
+        { "op": "SPEND_RESOURCE", "resource": "char:1511/trace_wish_triggers", "spendAll": true, "target": "self" }
+      ],
+      "source": "1511 行迹 戏中人的异想国: 「…施放终结技后重置可触发次数。」",
+      "_note": "⭐ 重置 = 把计数器清零（`SPEND_RESOURCE spendAll`），不是「减 3」：句子说的是**重置**。⚠ 挂在 `ULT_CAST` 上而不是「终结技结算后」：计数只影响后续的触发，与那一发的伤害无关。判据：`AhaTraceWishTest`。"
     }
   ],
   "_gaps": [
     "⛔ **「参演编号」的排序没有词汇**（欢愉技槽 20「无视参演编号，始终在阿哈时刻**最后**施放」）：时刻本身已经落地 —— 它是 1 回合的状态 `elation:aha_instant`（1513 的拼法，1501 的行迹也靠它的 `STATE_ENDED` 收尾），「本次时刻我方的伤害总和」也已可读（`elation:aha_damage` + `party_resource:`）；缺的只是「时刻内多个施放的**先后**」：引擎没有「参演编号」这个排序键，而一个时刻里通常只有一发欢愉技，所以这一句暂时不影响任何数字。",
     "⛔ **升格只剩「换名」这一半没有落点，而它在本模型里刻意不换**：**标识换装（笑点→爽点、【好活当赏】→【绝活共赏】）不做** —— 它们读的是同一个计数器与同一个状态，换成第二个名字会让「持有【好活当赏】时…」（1513 行迹、天赋）这类句子**静默失效**。**返还已经落地**：「爽点会在阿哈时刻结束时，重新获得消耗爽点的 #1 = 10%」由 `ascension_refunds_a_tenth_of_the_moment_spend` 实现（引擎在 `Battle.closeAhaMoment` 里记下 `lastAhaMomentSpent`，规则用 `amount_from_moment_spent` 读它；判据 `AhaAscensionRefundTest`）。⚠ 这条留在这里是因为「升格」在文档里还包含**换名**这件事：若将来的引擎需要区分爽点与笑点（例如某条内容按名字判断），才需要真正的第二套身份。",
     "⛔ **「阶段转换时保留负债」没有相位可依**（阿哈正传「敌方目标阶段转换时会保留【欢愉负债】」）：负债本身已经落地（`RESERVE_MAX_HP` + `target_hp_lost`，判据 `AhaDebtTest`），它占的是**生命上限的分量**，活在同一场战斗里；引擎没有「敌方阶段转换」这个相位（换阶段时敌方实例是否重建、上限修饰是否随之消失都没有答案）⇒ 这一句只能等那套相位。",
-    "⭐ **可写但未写**（按句列，等上面四套机制定型后一并落，避免同一句写两遍）：① 战技「使除自身以外的指定我方单体获得【「欢愉」令使】状态，持有者欢愉度提高#1[i]%」= `APPLY_BUFF` + `MODIFY_ATTR ELATION_DAMAGE_BOOST` ✓，同句「回合开始时使阿哈获得#6[i]点愿力」现在**有资源了** ✓（被 `TURN_START` + 「持有者」条件卡住，需要核对「谁的回合开始」怎么选）；② 战技/终结技/欢愉技的伤害本身（数据侧 `skills.json` 已给倍率与元素，「欢愉伤害」= `DamageType.ELATION` ✓，随机单体 `random_enemy` ✓，`split` + `true_damage` ✓）——终结技的「随后 #3[i] 次随机单体 #4[i]%」也在此列；③ 终结技的【欢愉万相】状态本身（`APPLY_BUFF` 3 回合 #6[i]）与槽 29 的「暴击率提高#3[i]% / 无视#2[i]%防御」两句（等升格机制一起，因为它和「爽点」挂在同一个状态上）；④ 天赋的「我方笑点首次达 #2[i] 后…全体暴击伤害提高#9[i]%、持续#10[i]回合，阿哈回合结束后可再次触发」（`ELATION_DAMAGE_BOOST` 的阈值条件族可写，但「阿哈回合结束后可再次触发」依赖阿哈时刻）；⑤ 行迹「愚弄众神的玩笑」（前半挂在战技的追加攻击上，后半「恢复#3[i]点战技点」= `GAIN_SKILL_POINT` ✓）；⑥ 行迹「戏中人的异想国」（「受到队友治疗效果或护盾时获得#1[i]点愿力，最多#2[i]次，终结技后重置」——愿力有了 ✓，还差「每次终结技重置可触发次数」的计数器）；⑦ 星魂 3 / 5 的等级提升 = `RAISE_SKILL_LEVEL` ✓；⑧ 星魂 4 的两句。"
+    "⛔ **行迹「愚弄众神的玩笑」的那一发没有元素可指**（1511101:「战技的追加攻击额外造成持有【「欢愉」令使】状态的目标 #1 = 20% 的**对应属性**欢愉伤害，并恢复 #3 = 1 点战技点。本次额外造成的欢愉伤害不视为 1 次攻击」）：句子要求元素随**持有令使的那名队友**的属性走，而 `DAMAGE` 的 `element` 只接受字面元素名（没有 `element_from: holder` / `actor_element` 这类拼法，实测全库无此词）。「恢复 1 点战技点」那一半本可以写（`GAIN_SKILL_POINT 1`），但它与那发伤害是**同一句**、同一个触发，拆开会让「这一发不视为 1 次攻击」失去上下文 ⇒ 整条一起等元素来源。"
   ]
 }
