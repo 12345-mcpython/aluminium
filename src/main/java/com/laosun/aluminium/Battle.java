@@ -1771,6 +1771,37 @@ public class Battle implements BattlePort {
     }
 
     /**
+     * The state that IS the Aha moment (「阿哈时刻」): a one-turn state on whoever cast the Elation skill.
+     *
+     * <p><b>Why the engine opens it and not a content rule.</b> Every Elation skill row opens this moment - the corpus has 13
+     * files whose casts are {@code ElationDamage} - but only two of them stated it ({@code 1511}, {@code 1513}), so a party
+     * without those two had no moment at all, and every 「阿哈时刻期间」 clause silently read false. A system fact belongs in
+     * one place: here.
+     */
+    public static final String AHA_MOMENT_STATE = "elation:aha_instant";
+
+    /**
+     * Opens 「阿哈时刻」 if this cast is an Elation skill and it is not already open.
+     *
+     * <p>Idempotent while open: the moment lasts until its own turn-boundary expiry (only EXPIRY announces
+     * {@code STATE_ENDED}, which is what 1501's trace and 1513's reward hang on), so a re-application must not shorten the
+     * countdown that other rules are already reading.
+     *
+     * @param caster   the unit that cast
+     * @param category the cast's category, from the skill's own data
+     */
+    public void openAhaMoment(CanHit caster, com.laosun.aluminium.enums.SkillCategory category) {
+        if (caster == null || caster.isDeath() || category != com.laosun.aluminium.enums.SkillCategory.ELATION_DAMAGE) {
+            return;
+        }
+        if (caster.getBuffManager().hasState(AHA_MOMENT_STATE)) {
+            return;
+        }
+        caster.getBuffManager().addBuff(new com.laosun.aluminium.buff.StateBuff(AHA_MOMENT_STATE, 1, false));
+    }
+
+
+    /**
      * The current round: derived from the action bar's accumulated action value; the first round = 1.
      *
      * <p>One round = 100 action value, the first round = 150 (see {@code Queue.initialize()}).

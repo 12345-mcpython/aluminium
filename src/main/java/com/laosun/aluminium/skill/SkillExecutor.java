@@ -76,6 +76,10 @@ public final class SkillExecutor {
                 ? SkillCategory.UNSPECIFIED
                 : skill.getData().getCategory();
         Battle.PendingCast cast = battle.beginCast(skill, user);
+        // 「阿哈时刻」 opens on ANY Elation-skill cast - a system fact (13 rows are ElationDamage), applied before the
+        // pre-cast hook so a rule on CAST_SETUP already sees the moment it is opening.
+        battle.openAhaMoment(user, category);
+
         try {
             // The AIMED unit, not null: `targets` is the caller's selection and only its first entry is
             // the main target (see the method's javadoc), so this is exactly the unit the cast is aimed at -- the ally,
