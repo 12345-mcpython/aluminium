@@ -1883,6 +1883,16 @@
         "key": "char:1511/will"
       },
       {
+        "name": "char:1511/trace_wish_triggers",
+        "owner": "1511",
+        "kind": "char",
+        "used_by": [
+          "1511"
+        ],
+        "zh": "戏中人的异想国·已触发次数",
+        "key": "char:1511/trace_wish_triggers"
+      },
+      {
         "name": "char:1511/emissary",
         "owner": "1511",
         "kind": "char",
