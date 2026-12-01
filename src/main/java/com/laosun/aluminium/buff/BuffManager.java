@@ -788,7 +788,14 @@ public class BuffManager {
                 // reader that looked for the state on this unit would already see it gone. `battle` is null for a
                 // unit built outside a battle, and then there is nobody to tell.
                 if (battle != null && buff instanceof StateBuff ended) {
-                    battle.fireStateEnded(instance, ended.getState());
+                    // 「阿哈时刻」 is ONE moment however many units cast in it: the engine closes it here, for every
+                    // participant at once, and announces each of them (so the close must not be fire()d again).
+                    if (com.laosun.aluminium.Battle.AHA_MOMENT_STATE.equals(ended.getState())
+                            && battle.closeAhaMoment(instance)) {
+                        // handled by the close
+                    } else {
+                        battle.fireStateEnded(instance, ended.getState());
+                    }
                 }
                 // `remove` by identity: AbstractBuff does not override equals, and a buff that already
                 // removed itself during the tick simply is not there any more.

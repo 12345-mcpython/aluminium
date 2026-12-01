@@ -806,12 +806,14 @@ final class TriggerValidator {
                 && !Boolean.TRUE.equals(effect.getAmountFromPrevious())
                 && effect.getAmountFromSkillParam() == null
                 && effect.getAmountFromCastParam() == null
-                && effect.getAmountFromSummonParam() == null) {
+                && effect.getAmountFromSummonParam() == null
+        && !Boolean.TRUE.equals(effect.getAmountFromMomentSpent())) {
             throw new IllegalArgumentException(
                     "Op " + op + " requires \"amount\" -- a literal, or one of \"amount_from_attr\" / "
                             + "\"amount_from_resource\" / \"amount_from_skill_param\" / \"amount_from_cast_param\" / "
                             + "\"amount_from_summon_param\" / \"amount_from_event\" / "
-                            + "\"amount_from_previous\" (source: " + spec.getSource() + ")");
+                            + "\"amount_from_previous\" / \"amount_from_moment_spent\" "
+                            + "(source: " + spec.getSource() + ")");
         }
     }
 
