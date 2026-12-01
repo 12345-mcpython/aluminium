@@ -87,6 +87,21 @@ public class BladeTest {
     private static final String CHARGE = "char:1205/charge";
 
     // ==================================================================
+    /**
+     * 「该战技**无法恢复能量**」: the statement used to be registered as unwritable because the note said
+     * {@code blocks: energy_gain} had no reader. It HAS one ({@code Battle.grantSkillEnergy} asks
+     * {@code BuffManager.suppresses("energy_gain")}), and 1315 already spells it, so the clause is one field - pinned here.
+     */
+    @Test
+    public void theStateAlsoBlocksTheCastsOwnEnergy() {
+        Fixture f = new Fixture();
+        f.enterHellscape();
+
+        Assertions.assertTrue(f.blade.getBuffManager().suppresses("energy_gain"),
+                "「该战技无法恢复能量」 rides the same `blocks` list as 「无法施放战技」");
+        Assertions.assertTrue(f.blade.getBuffManager().suppresses("skill"), "and the Skill slot is still banned");
+    }
+
     // 【地狱变】 - the state and its three clauses
     // ==================================================================
 
