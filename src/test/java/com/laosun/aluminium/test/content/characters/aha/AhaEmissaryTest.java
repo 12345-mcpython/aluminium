@@ -50,7 +50,27 @@ public class AhaEmissaryTest {
         Assertions.assertEquals(0.2, run.allyElatonBoost(), 1e-9, "「持有者欢愉度提高 #1 = 20%」");
     }
 
-    /** 「随后立即发动追加攻击，对敌方全体造成 50% 的量子属性欢愉伤害」 - every enemy is hit. */
+    /**
+     * 行迹「愚弄众神的玩笑」: the follow-up ALSO deals 20% of the EMMISARY'S element, and pays one skill point.
+     *
+     * <p>The element is what makes this clause special: 「持有【令使】状态的目标 #1% 的**对应属性**欢愉伤害」 means the damage
+     * borrows the holder's element, so it is stated as {@code attacker: holder_of:...} + {@code element: attacker} - the two
+     * existing spellings that together say "the damage is his, and it takes his element". The ally in this test is 1001 (Ice).
+     */
+    @Test
+    public void theFollowUpAlsoDealsTheEmissarysElementAndPaysASkillPoint() {
+        Run run = new Run();
+        double skillPointsBefore = run.skillPoints();
+
+        run.castSkillOnAlly();
+
+        Assertions.assertTrue(run.settledOfElement(com.laosun.aluminium.enums.DamageElement.ICE) > 0,
+                "the trace's extra hit takes the emissary holder's element (Ice, 1001's own)");
+        Assertions.assertEquals(skillPointsBefore + 1, run.skillPoints(), 1e-9,
+                "「并恢复 1 点战技点」 on top of what the cast itself cost");
+    }
+
+    /** 「随后立即发动追加攻击」 - every enemy is hit. */
     @Test
     public void everyEnemyIsHitByTheFollowUp() {
         Run run = new Run();
@@ -95,6 +115,7 @@ public class AhaEmissaryTest {
         private final Character ally;
         private final Enemy enemy;
         private final Battle battle;
+        private final java.util.List<com.laosun.aluminium.damage.Damage> settled = new java.util.ArrayList<>();
 
         private Run() {
             aha = CharacterFactory.create(AHA, LEVEL);
@@ -104,6 +125,16 @@ public class AhaEmissaryTest {
                     new ArrayList<>(List.of(enemy)), BattleFixture.seeded());
             battle.startBattle();
             battle.processRequests();
+            battle.addDamageObserver((com.laosun.aluminium.damage.Damage damage, double applied, double hpLost,
+                                      double shield, boolean died) -> settled.add(damage));
+        }
+
+        private double skillPoints() {
+            return battle.getSkillPoints();
+        }
+
+        private long settledOfElement(com.laosun.aluminium.enums.DamageElement element) {
+            return settled.stream().filter(damage -> damage.getElement() == element).count();
         }
 
         private void castSkillOnAlly() {
