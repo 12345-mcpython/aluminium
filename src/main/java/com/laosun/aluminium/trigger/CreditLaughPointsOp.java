@@ -13,6 +13,12 @@ import com.laosun.aluminium.entity.CanHit;
  * other content (a light cone: 「终结技触发的阿哈的额外回合固定计入笑点数提高至 #2[i] 个」), so it cannot be read off the pool.
  *
  * <p>It freezes a snapshot and does not touch the pool: the clause says the extra turn counts 20, not that the party gained 20.
+ *
+ * <p><b>Three ways to state a laugh count, deliberately.</b> {@code CAST_SKILL}'s {@code cast_counted_laughs} claims a count for
+ * ONE commanded cast (1513's 「固定计入 20 笑点的欢愉技」); {@code GAIN_RESOURCE 好活当赏} freezes the POOL's value onto a holder
+ * for its own turns (the moment-start gift); this op freezes a STATED number for a window of turns (1511's extra turn, which is
+ * a turn and not a cast, so neither of the other two can say it). All three land in the same reader -
+ * {@code Battle.elationLaughMultiplier()}, which prefers the cast's claim and otherwise merges the frozen snapshots.
  */
 final class CreditLaughPointsOp implements OpHandler<CreditLaughArgs> {
 
