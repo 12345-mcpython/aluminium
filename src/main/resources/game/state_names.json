@@ -2031,6 +2031,16 @@
       "key": "char:1513/heat"
     },
     {
+      "name": "char:1513/elation_casts",
+      "owner": "1513",
+      "kind": "char",
+      "used_by": [
+        "1513"
+      ],
+      "zh": "已施放欢愉技次数",
+      "key": "char:1513/elation_casts"
+    },
+    {
       "name": "char:20022/remembrance",
       "owner": "20022",
       "kind": "char",
