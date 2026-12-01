@@ -18,7 +18,7 @@ import java.util.List;
  * 嗤笑 (20023): 「阿哈时刻发动时，使装备者的欢愉度提高 16~32%，持续到阿哈时刻结束。」
  *
  * <p><b>How the two halves of the sentence become one effect.</b> 「发动时」 is a cast of an Elation skill (that is the
- * event the engine's 阿哈时刻 hangs on - 1513's {@code elation_moment_start}), and 「持续到…结束」 is that state's
+ * event the engine's 阿哈时刻 hangs on - the moment is opened by {@code Battle.openAhaMoment}, and 1513 used to state it as {@code elation_moment_start} before it became a system fact), and 「持续到…结束」 is that state's
  * lifetime: `while_state` has the buff asked about at every turn boundary and dropped when the state is gone. Note that
  * the gate is ONE-WAY - a dropped buff never comes back - which is exactly why the effect is installed per cast rather
  * than once at battle start; otherwise only the first moment would ever be covered.
