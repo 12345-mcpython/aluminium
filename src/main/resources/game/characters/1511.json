@@ -272,10 +272,12 @@
       "do": [
         { "op": "APPLY_BUFF", "buff": "char:1511/emissary", "permanent": true, "target": "target" },
         { "op": "MODIFY_ATTR", "attribute": "ELATION_DAMAGE_BOOST", "percent_from_skill_param": "SKILL:0", "permanent": true, "target": "target" },
-        { "op": "DAMAGE", "scale": "elation_base", "percent_from_skill_param": "SKILL:1", "element": "QUANTUM", "damage_type": "ELATION", "target": "all_enemies" }
+        { "op": "DAMAGE", "scale": "elation_base", "percent_from_skill_param": "SKILL:1", "element": "QUANTUM", "damage_type": "ELATION", "target": "all_enemies" },
+        { "op": "DAMAGE", "attacker": "holder_of:char:1511/emissary", "element": "attacker", "scale": "elation_base", "percent": 0.2, "damage_type": "ELATION", "target": "all_enemies" },
+        { "op": "GAIN_SKILL_POINT", "amount": 1 }
       ],
       "source": "1511 星神★阿哈 战技 此乃令使，阿哈认证™ (槽 2): 「使除自身以外的指定我方单体角色获得【「欢愉」令使】状态，随后立即发动追加攻击，对敌方全体造成#2[i]%的量子属性欢愉伤害。【「欢愉」令使】状态持续整场战斗直至切换到下一个目标，持有【「欢愉」令使】状态的目标欢愉度提高#1[i]%并在回合开始时使星神★阿哈获得#6[i]点【愿力】。」—— `skills.json` 槽 2 Lv10 param = [0.2, 0.5, 0, 0, 1, 1]",
-      "_note": "⭐ 「除自身以外的指定我方单体」 = `actor == self` + `target is_ally` + `target != self` ✓（与 114 的「对己方角色施放」同法）。⭐ 「欢愉度提高 #1%」 = `ELATION_DAMAGE_BOOST` ✓（1501 的 `_gaps` 已订正：欢愉度就是它）。⭐ 「持续整场战斗」 = `permanent: true` ✓。⭐ 三件事按句子顺序写在同一条规则的 `do` 里（挂状态 → 加欢愉度 → 立刻那发追加伤害），因为它们是**同一个时刻**。⚠ 两个数字都读**技能行**（`percent_from_skill_param: SKILL:0` = 槽 2 的 #1、`SKILL:1` = #2），不写死 0.2 / 0.5 —— `HardcodedSkillRowRatchetTest` 会拒绝冻结等级行。\n⛔ **「直至切换到下一个目标」未写**：本引擎的同名状态是**按目标各自替换**，旧持有者身上的【令使】不会因为新目标获得而消失 —— 没有「上一个持有者」这个概念（登记）。\n⚠ **「追加攻击」的身份**：这一发写的是 `damage_type: ELATION`（欢愉伤害的三个因子靠它带入，1503 用过同法），而 `ADDITIONAL` 是另一个 `damage_type` —— 两者只能选一个，选了欢愉伤害 ⇒ 「这是追加攻击」这一点读不到（追击增伤区不会作用在这一发上）。登记。\n判据：`AhaEmissaryTest`。"
+      "_note": "⭐ 「除自身以外的指定我方单体」 = `actor == self` + `target is_ally` + `target != self` ✓（与 114 的「对己方角色施放」同法）。⭐ 「欢愉度提高 #1%」 = `ELATION_DAMAGE_BOOST` ✓（1501 的 `_gaps` 已订正：欢愉度就是它）。⭐ 「持续整场战斗」 = `permanent: true` ✓。⭐ 三件事按句子顺序写在同一条规则的 `do` 里（挂状态 → 加欢愉度 → 立刻那发追加伤害），因为它们是**同一个时刻**。⚠ 两个数字都读**技能行**（`percent_from_skill_param: SKILL:0` = 槽 2 的 #1、`SKILL:1` = #2），不写死 0.2 / 0.5 —— `HardcodedSkillRowRatchetTest` 会拒绝冻结等级行。\n⛔ **「直至切换到下一个目标」未写**：本引擎的同名状态是**按目标各自替换**，旧持有者身上的【令使】不会因为新目标获得而消失 —— 没有「上一个持有者」这个概念（登记）。\n⭐ **行迹「愚弄众神的玩笑」** 的额外那一发也在本条里（同一个触发、同一句语义）：`attacker: holder_of:char:1511/emissary`（这一发**属于持有【令使】的队友**）+ `element: attacker`（元素随**他**走 = 「对应属性」✓，`ATTACKER_ELEMENT` 是既有拼法）+ 20%（行迹行 `param[0]`，各等级不变 ⇒ 字面量）+ 恢复 1 点战技点（`GAIN_SKILL_POINT`）。⚠ 「本次额外造成的欢愉伤害**不视为 1 次攻击**」自动成立：这一发没有 `as_attack`，所以不触发「施放攻击后」那一族事件。\n⚠ **「追加攻击」的身份**：这一发写的是 `damage_type: ELATION`（欢愉伤害的三个因子靠它带入，1503 用过同法），而 `ADDITIONAL` 是另一个 `damage_type` —— 两者只能选一个，选了欢愉伤害 ⇒ 「这是追加攻击」这一点读不到（追击增伤区不会作用在这一发上）。登记。\n判据：`AhaEmissaryTest`。"
     },
     {
       "on": "TURN_START",
@@ -441,7 +443,6 @@
   "_gaps": [
     "⛔ **「参演编号」的排序没有词汇**（欢愉技槽 20「无视参演编号，始终在阿哈时刻**最后**施放」）：时刻本身已经落地 —— 它是 1 回合的状态 `elation:aha_instant`（1513 的拼法，1501 的行迹也靠它的 `STATE_ENDED` 收尾），「本次时刻我方的伤害总和」也已可读（`elation:aha_damage` + `party_resource:`）；缺的只是「时刻内多个施放的**先后**」：引擎没有「参演编号」这个排序键，而一个时刻里通常只有一发欢愉技，所以这一句暂时不影响任何数字。",
     "⛔ **升格只剩「换名」这一半没有落点，而它在本模型里刻意不换**：**标识换装（笑点→爽点、【好活当赏】→【绝活共赏】）不做** —— 它们读的是同一个计数器与同一个状态，换成第二个名字会让「持有【好活当赏】时…」（1513 行迹、天赋）这类句子**静默失效**。**返还已经落地**：「爽点会在阿哈时刻结束时，重新获得消耗爽点的 #1 = 10%」由 `ascension_refunds_a_tenth_of_the_moment_spend` 实现（引擎在 `Battle.closeAhaMoment` 里记下 `lastAhaMomentSpent`，规则用 `amount_from_moment_spent` 读它；判据 `AhaAscensionRefundTest`）。⚠ 这条留在这里是因为「升格」在文档里还包含**换名**这件事：若将来的引擎需要区分爽点与笑点（例如某条内容按名字判断），才需要真正的第二套身份。",
-    "⛔ **「阶段转换时保留负债」没有相位可依**（阿哈正传「敌方目标阶段转换时会保留【欢愉负债】」）：负债本身已经落地（`RESERVE_MAX_HP` + `target_hp_lost`，判据 `AhaDebtTest`），它占的是**生命上限的分量**，活在同一场战斗里；引擎没有「敌方阶段转换」这个相位（换阶段时敌方实例是否重建、上限修饰是否随之消失都没有答案）⇒ 这一句只能等那套相位。",
-    "⛔ **行迹「愚弄众神的玩笑」的那一发没有元素可指**（1511101:「战技的追加攻击额外造成持有【「欢愉」令使】状态的目标 #1 = 20% 的**对应属性**欢愉伤害，并恢复 #3 = 1 点战技点。本次额外造成的欢愉伤害不视为 1 次攻击」）：句子要求元素随**持有令使的那名队友**的属性走，而 `DAMAGE` 的 `element` 只接受字面元素名（没有 `element_from: holder` / `actor_element` 这类拼法，实测全库无此词）。「恢复 1 点战技点」那一半本可以写（`GAIN_SKILL_POINT 1`），但它与那发伤害是**同一句**、同一个触发，拆开会让「这一发不视为 1 次攻击」失去上下文 ⇒ 整条一起等元素来源。"
+    "⛔ **「阶段转换时保留负债」没有相位可依**（阿哈正传「敌方目标阶段转换时会保留【欢愉负债】」）：负债本身已经落地（`RESERVE_MAX_HP` + `target_hp_lost`，判据 `AhaDebtTest`），它占的是**生命上限的分量**，活在同一场战斗里；引擎没有「敌方阶段转换」这个相位（换阶段时敌方实例是否重建、上限修饰是否随之消失都没有答案）⇒ 这一句只能等那套相位。"
   ]
 }
