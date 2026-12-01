@@ -36,6 +36,17 @@ public class AhaTechniqueTest {
                 "the extra turn is Aha's - 「使阿哈立即获得 1 个额外回合」");
     }
 
+    /** 「固定计入 20 点笑点的额外回合」: the count is 20 whatever the party pool holds - here, nothing. */
+    @Test
+    public void theExtraTurnCountsATwentyPointPunchline() {
+        Board board = new Board();
+
+        Assertions.assertEquals(0.0, board.battle.partyResourceValue("elation:punchline"), 1e-9,
+                "precondition: the party pool is empty, so 20 cannot be read off it");
+        Assertions.assertEquals(20, board.battle.countedLaughPoints(),
+                "「固定计入 20 点笑点」: the frozen count is the number the sentence states");
+    }
+
     /** The control: without Aha's technique rule the queue owes nothing. Nothing else in this file grants one at start. */
     @Test
     public void theExtraTurnIsNotGrantedByAnyOtherClause() {
