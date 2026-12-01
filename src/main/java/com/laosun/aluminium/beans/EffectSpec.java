@@ -65,6 +65,7 @@ public class EffectSpec implements Magnitude {
         copy.elationFrom = elationFrom;
         copy.countedLaughs = countedLaughs;
         copy.castCountedLaughs = castCountedLaughs;
+        copy.amountFromMomentSpent = amountFromMomentSpent;
         copy.perSteps = perSteps;
         copy.perStepsCap = this.perStepsCap;
         copy.steps = steps;
@@ -437,6 +438,20 @@ public class EffectSpec implements Magnitude {
      */
     @com.google.gson.annotations.SerializedName("cast_counted_laughs")
     private Integer castCountedLaughs;
+
+    /**
+     * 「消耗爽点的 #1%」: the amount the last CLOSED 「阿哈时刻」 consumed, as a gain's amount. Only the moment's close knows
+     * that number, so the clause cannot read a counter for it. Reader: 1511's ascended 爽点 refund.
+     */
+    @com.google.gson.annotations.SerializedName("amount_from_moment_spent")
+    private Boolean amountFromMomentSpent;
+
+    /**
+     * @return whether this effect's amount is the laugh points the last closed moment consumed
+     */
+    public Boolean getAmountFromMomentSpent() {
+        return amountFromMomentSpent;
+    }
 
     /**
      * How many times THIS effect repeats, written {@code "<counter>:<step>"} - 「每 120 隐藏分 1 个额外回合」 owes THREE extra

@@ -912,6 +912,13 @@ public final class TriggerInterpreter {
             // It takes the credited amount of the previous effect after the cap has truncated it.
             amount = (int) Math.round(previousCredited
                     * (args.amountPercent() == null ? 1 : args.amountPercent()));
+        } else if (args.magnitude() instanceof com.laosun.aluminium.beans.EffectSpec spentSpec
+                && Boolean.TRUE.equals(spentSpec.getAmountFromMomentSpent())) {
+            // 「消耗爽点的 #1%」 (1511's ascended refund): the amount is what the last closed moment consumed, a number
+            // only the close knows - the pool is already empty by the time this fires, so no counter can answer it.
+            amount = (int) Math.round(ctx.battle() == null ? 0
+                    : ctx.battle().lastAhaMomentSpent()
+                    * (args.amountPercent() == null ? 1 : args.amountPercent()));
         } else if (Boolean.TRUE.equals(args.amountFromEvent())) {
             // The event's own magnitude: "when energy is gained, an equal amount of [好活当赏] is gained at the same
             // time" is exactly this -- the amount is not a literal and not an attribute, it is what the trigger reported.

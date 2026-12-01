@@ -1794,10 +1794,109 @@ public class Battle implements BattlePort {
         if (caster == null || caster.isDeath() || category != com.laosun.aluminium.enums.SkillCategory.ELATION_DAMAGE) {
             return;
         }
+        // The participant list is the moment: a unit that casts during it belongs to it even if it already carries the
+        // state (two Elation casts in one moment must not lose the second caster).
+        if (!ahaMomentParticipants.contains(caster)) {
+            ahaMomentParticipants.add(caster);
+        }
         if (caster.getBuffManager().hasState(AHA_MOMENT_STATE)) {
             return;
         }
         caster.getBuffManager().addBuff(new com.laosun.aluminium.buff.StateBuff(AHA_MOMENT_STATE, 1, false));
+    }
+
+    /** The shared 笑点 counter, as the engine spells it (declared `scope: PARTY` by the content that uses it). */
+    private static final String PUNCHLINE = "elation:punchline";
+
+    /** 「好活当赏」: the state the moment pays its participants, whose INSTANCES are the laugh points it carries. */
+    private static final String ELATION_GIFT = "elation:certified_banger";
+
+    /** Two of the holder's turns, the duration the document states for the gift. */
+    private static final int ELATION_GIFT_TURNS = 2;
+
+    /** Who casts during the open 「阿哈时刻」. Cleared when the moment closes. */
+    private final java.util.List<CanHit> ahaMomentParticipants = new java.util.ArrayList<>();
+
+    /** How much 笑点 the last CLOSED moment consumed: 「消耗爽点的 #1%」 needs the number, and only the close knows it. */
+    private int lastAhaMomentSpent;
+
+    /** Set while the close is running, so the per-holder announcements do not re-enter it. */
+    private boolean closingAhaMoment;
+
+    /** @return the 笑点 the last closed moment consumed, or 0 when none has closed */
+    public int lastAhaMomentSpent() {
+        return lastAhaMomentSpent;
+    }
+
+    /**
+     * Closes the open 「阿哈时刻」: ONE moment, however many units cast in it.
+     *
+     * <p><b>Why the engine owns this.</b> The document's loop is a system rule - 「阿哈时刻结束时，使参演的角色获得本次计入笑点的
+     * 【好活当赏】状态」, then 「阿哈行动后会消耗全部笑点」 - and it used to live in 1513's file, so a party without her never paid the
+     * gift and never spent the pool. Two orders are load-bearing and stated here rather than left to file order: the gift reads
+     * the pool BEFORE the spend (otherwise every participant is paid zero), and the spend happens ONCE for the moment, not once
+     * per participant.
+     *
+     * @param expiring the participant whose state expired
+     * @return {@code true} when a moment was closed (the caller must not announce this expiry itself)
+     */
+    public boolean closeAhaMoment(CanHit expiring) {
+        if (closingAhaMoment) {
+            return false;
+        }
+        // The holders ARE the moment: a unit that carries the state takes part in it, whether the engine opened it for
+        // that unit (the ordinary path) or a judge/content put it there by hand. Reading the state rather than only the
+        // recorded list is what keeps both paths one behaviour.
+        java.util.List<CanHit> holders = new java.util.ArrayList<>();
+        for (CanHit ally : allies()) {
+            if (ally != null && !ally.isDeath() && ally.getBuffManager().hasState(AHA_MOMENT_STATE)
+                    && !holders.contains(ally)) {
+                holders.add(ally);
+            }
+        }
+        if (expiring != null && expiring.getBuffManager().hasState(AHA_MOMENT_STATE)
+                && !holders.contains(expiring)) {
+            holders.add(expiring);
+        }
+        ahaMomentParticipants.removeIf(participant -> !holders.contains(participant));
+        if (holders.isEmpty()) {
+            ahaMomentParticipants.clear();
+            return false;
+        }
+        closingAhaMoment = true;
+        try {
+            // 1) The gift, carrying the laugh points the moment accumulated. Layered exactly as the rule it replaces was:
+            //    one instance per point (at least one), so the state's own count is the number.
+            int pool = partyResources.value(PUNCHLINE);
+            for (CanHit holder : holders) {
+                int layers = Math.max(1, pool);
+                for (int layer = 0; layer < layers; layer++) {
+                    holder.getBuffManager().addBuff(new com.laosun.aluminium.buff.StackableStateBuff(
+                            ELATION_GIFT, ELATION_GIFT_TURNS, false, Integer.MAX_VALUE));
+                }
+            }
+            // 2) Record what the moment consumes, then consume it - BEFORE any announcement. The refund clause reads this
+            //    number when it hears the end, so recording it after the firing would always pay zero (measured).
+            com.laosun.aluminium.state.Resource counter = partyResources.resource(PUNCHLINE);
+            int spent = counter == null ? 0 : counter.value();
+            if (counter != null && spent > 0) {
+                counter.spendExactly(spent);
+            }
+            lastAhaMomentSpent = spent;
+            // 3) The moment's end, announced for EVERY participant before any state leaves: the documents' readers
+            //    (1501's extra turn, 1511's damage-total reset, the ascension refund) hang on that event and would miss it
+            //    on an explicit removal.
+            for (CanHit holder : holders) {
+                fireStateEnded(holder, AHA_MOMENT_STATE, 0);
+            }
+            for (CanHit holder : holders) {
+                holder.getBuffManager().removeState(AHA_MOMENT_STATE);
+            }
+            return true;
+        } finally {
+            closingAhaMoment = false;
+            ahaMomentParticipants.clear();
+        }
     }
 
 
@@ -2923,6 +3022,12 @@ public class Battle implements BattlePort {
      * place early left `ctx.amount` at zero -- which is what "50% of it" reads.
      */
     public void fireStateEnded(CanHit carrier, String stateName, int magnitude) {
+        // 「阿哈时刻」 ends as ONE moment: an explicit removal has to close it exactly the way an expiry does, or the
+        // gift and the spend would only happen on the clock. The close announces every participant itself, so this call
+        // is answered by it when it ran.
+        if (AHA_MOMENT_STATE.equals(stateName) && closeAhaMoment(carrier)) {
+            return;
+        }
         fire(TriggerPayload.StateEnded.of(TriggerEvent.STATE_ENDED, carrier, stateName, magnitude));
     }
 

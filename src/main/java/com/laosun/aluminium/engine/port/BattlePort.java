@@ -152,6 +152,15 @@ public interface BattlePort {
      * @param turns  how many of its own turns it lasts
      */
     public void noteElationGift(CanHit holder, int count, int turns);
+
+    /**
+     * The 笑点 the last CLOSED 「阿哈时刻」 consumed - the number 「消耗爽点的 #1%」 is a share of.
+     *
+     * <p>Only the moment's close knows it: by the time the clause runs the pool is already empty, so no counter can answer.
+     *
+     * @return the amount consumed, or 0 when no moment has closed
+     */
+    public int lastAhaMomentSpent();
     public void recordCastApplied(String stateName);
     Random getRng();
 }
