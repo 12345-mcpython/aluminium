@@ -56,11 +56,20 @@ public class HyacineMemospritesTest {
     private static final double EPS = 1e-9;
     /** The charity case measures a difference between two battles, so it keeps its own looser delta. */
     private static final double CHARITY_EPS = 1e-6;
-    /** 风堇's skill row {@code 1409/2} at Lv10: {@code #3} and {@code #4} belong to 小伊卡 alone. */
-    private static final double IKACHI_SHARE_AT_LV10 = 0.10;
-    private static final double IKACHI_FLAT_AT_LV10 = 200;
-    /** 「#1」 at the memosprite skill's level 10 row. */
-    private static final double RAINCLOUDS_SHARE_AT_LV10 = 0.28;
+    /**
+     * Item #3 of HER OWN Skill's row (1409 slot 2) - the heal's 「为小伊卡回复 #3% + #4」 clause lives on her Skill, not on the
+     * memosprite, so it reads her `skill_levels.SKILL` (the E0 maximum, 10).
+     */
+    private static double ikachiShare() {
+        return herSkillRow(2);
+    }
+    // Read lazily: a static initialiser that touches the data tables turns one load error into a dead class.
+    private static double ikachiFlat() {
+        return herSkillRow(3);
+    }
+    private static double raincloudsShare() {
+        return rowValue(1, 0);
+    }
     /** The data-driven instance's floor with ATK = 0 (measured). */
     private static final double DATA_FLOOR = 1.0;
 
@@ -176,9 +185,9 @@ public class HyacineMemospritesTest {
         battle.processRequests();
 
         // Both clauses land on it: it is 我方一员 (0.08/160) AND the one 「为小伊卡」 names (0.10/200).
-        double expected = (0.08 + IKACHI_SHARE_AT_LV10) * herMaxHpBefore + 160 + IKACHI_FLAT_AT_LV10;
+        double expected = (0.08 + ikachiShare()) * herMaxHpBefore + 160 + ikachiFlat();
         Assertions.assertEquals(expected, ika.getCurrentHp() - ikaBefore, Math.max(1e-6, expected * 1e-9),
-                "「为小伊卡回复 #3% + #4」 on top of 「我方全体 #1% + #2」 at Lv10 = 0.18 x " + herMaxHpBefore + " + 360");
+                "「为小伊卡回复 #3% + #4」 on top of 「我方全体 #1% + #2」 at the row the spec declares = 0.18 x " + herMaxHpBefore + " + 360");
     }
 
     /**
@@ -353,10 +362,10 @@ public class HyacineMemospritesTest {
         // +80% per layer (one layer, from the heal that fed the tally) lands on it.
         Assertions.assertAll("忆灵技1: damage and cleanup",
                 () -> Assertions.assertTrue(DATA_FLOOR > 0, "kept for the note: the floor is gone"),
-                () -> Assertions.assertEquals(tally * RAINCLOUDS_SHARE_AT_LV10 * 1.8, dealt,
+                () -> Assertions.assertEquals(tally * raincloudsShare() * 1.8, dealt,
                         Math.max(1e-6, tally * 1e-9),
                         "「造成等同于累计治疗数值 #1% 的风属性伤害」 by 小伊卡: tally=" + tally + ", dealt=" + dealt
-                                + " (expected tally x " + RAINCLOUDS_SHARE_AT_LV10
+                                + " (expected tally x " + raincloudsShare()
                                 + " x 1.8 for one talent layer, no data floor)"),
                 () -> Assertions.assertEquals(Math.round(tally * 0.5), tallyAfter,
                         "「清空累计治疗数值的 50%」 removes half of what the damage just read (was " + tally + ", now "
@@ -376,6 +385,27 @@ public class HyacineMemospritesTest {
         Assertions.assertEquals(Math.round(tally * 0.88), f.tally(),
                 "Stars 6: 「清空改为 12%」 REPLACES the 50%, it does not stack with it (was " + tally + ", now "
                         + f.tally() + ")");
+    }
+
+    /** Item {@code column} of Hyacine's own Skill row at the level the data declares. */
+    private static double herSkillRow(int column) {
+        int level = CharacterFactory.create(HYACINE, 80).getSkills().get(SkillType.SKILL).getLevel();
+        return com.laosun.aluminium.data.SkillData.init(HYACINE, 2).getSkills().get(level - 1).get(column);
+    }
+
+    /**
+     * Item {@code column} of a memosprite skill's row, read at the level the spec declares - the E0 maximum, 6.
+     *
+     * <p>Read rather than hard-coded: the spec used to declare the table's last row (10), so every expectation was written
+     * against row 10; when the convention moved to the E0 maximum, those literals would have pinned the old row.
+     */
+    private static double rowValue(int slot, int column) {
+        int level = com.laosun.aluminium.data.Memosprites.of(HYACINE).skills().stream()
+                .filter(entry -> entry.slot() == slot)
+                .findFirst()
+                .orElseThrow()
+                .level();
+        return com.laosun.aluminium.data.SkillData.init(11409, slot).getSkills().get(level - 1).get(column);
     }
 
     private static Battle battle(Character hyacine) {

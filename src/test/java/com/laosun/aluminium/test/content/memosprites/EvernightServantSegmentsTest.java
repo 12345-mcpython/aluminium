@@ -43,9 +43,6 @@ public class EvernightServantSegmentsTest {
     private static final int EVERNIGHT = 1413;
     private static final int SKILL_SLOT = 1;
 
-    /** 1141301's Lv10 row: #1 = 0.7 (the memosprite spec gives its skills level 10). */
-    private static final double LV10_SHARE = 0.7;
-
     /** The ability's HitSplitRatio list, in order. */
     private static final double[] SPLITS = {0.1, 0.1, 0.1, 0.1, 0.1, 0.5};
 
@@ -74,10 +71,13 @@ public class EvernightServantSegmentsTest {
         // 0.06 × 2960.0287 five times plus 0.30 × 2960.0287 once, i.e. 长夜月's panel, and the game's ServantConfig
         // keeps the servant's Max HP synced with hers (Summon.damageBase).
         double maxHp = evernight.getMaxHp();
+        // The row is whichever row the engine reads: the spec's declared level (the E0 maximum, 6) plus this battle's raises.
+        int level = evey.skillLevel(skill);
+        double share = skill.getData().getSkills().get(level - 1).get(0);
         for (int i = 0; i < SPLITS.length; i++) {
             Damage hit = hits.get(i);
-            Assertions.assertEquals(SPLITS[i] * LV10_SHARE * maxHp, hit.breakdown().get("base"), 1e-6,
-                    "instance " + (i + 1) + " carries HitSplitRatio " + SPLITS[i] + " of #1 (Lv10 = 0.7) × the "
+            Assertions.assertEquals(SPLITS[i] * share * maxHp, hit.breakdown().get("base"), 1e-6,
+                    "instance " + (i + 1) + " carries HitSplitRatio " + SPLITS[i] + " of #1 (" + share + ") × the "
                             + "summoner's Max HP");
             Assertions.assertSame(battle.enemies().get(0), hit.getDefender(),
                     "all six are the single-target skill's own target");

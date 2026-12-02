@@ -344,15 +344,10 @@ public class SummonCommandTest {
         Assertions.assertNull(command.getDamageLevel(),
                 "⚠ no `damage_level` any more: the row is not pinned per effect but stated as the skill's own"
                         + "level, so an Eidolon's \"Ultimate Lv. +2\" composes with it instead of being ignored");
-        // ...and the file really does state that level, as a BATTLE_START raise of the ULTRA slot (10 - 1).
-        TriggerTable table = TriggerTables.of(OWNER);
-        Assertions.assertTrue(table.matching(TriggerEvent.BATTLE_START,
-                                new TriggerTable.TriggerContext(owner, owner, null, 0, 0, null, battle)).stream()
-                        .flatMap(rule -> rule.effects().stream())
-                        .anyMatch(effect -> "RAISE_SKILL_LEVEL".equals(effect.getOp())
-                                && effect.getAmount() != null && effect.getAmount() == 9.0
-                                && namesUltra(effect)),
-                "her file states \"quoted at Lv10\" as a ULTRA +9 battle-start raise");
+        // ...and the file really does state that level - as DATA now: the row convention is `skill_levels.ULTRA`, applied at
+        // assembly (2026-12-02), not a BATTLE_START raise.
+        Assertions.assertEquals(10, TriggerTables.skillLevels(OWNER).get(com.laosun.aluminium.enums.SkillType.ULTRA),
+                "her file states \"quoted at Lv10\" as `skill_levels.ULTRA` = 10");
         Assertions.assertEquals("HEALTH", command.getAttribute());
         Assertions.assertNull(command.getPercent(), "the multiplier is the skill's, not a second copy here");
         Assertions.assertNull(command.getTarget(), "the victims come from the skill's shape");

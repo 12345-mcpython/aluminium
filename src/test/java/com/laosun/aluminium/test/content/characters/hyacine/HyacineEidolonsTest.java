@@ -257,8 +257,8 @@ public class HyacineEidolonsTest {
         Assertions.assertNotNull(ikachi, "precondition: her talent summons 小伊卡");
         Assertions.assertEquals(1, hyacine.memospriteSkillLevelBonus(1),
                 "Rank 3: 「忆灵技等级+1」 is filed on the summoner at data slot 1");
-        Assertions.assertEquals(10, ikachi.skillLevel(ikachi.skillAt(1)),
-                "…and the read stays 10 because the spec's level is already the table's cap 「最多不超过10级」");
+        Assertions.assertEquals(7, ikachi.skillLevel(ikachi.skillAt(1)),
+                "…and the read is 7: the spec quotes the E0 row (6) and this Eidolon is the +1 that climbs past it");
         Assertions.assertEquals(12, hyacine.skillLevel(hyacine.getSkills().get(SkillType.SKILL)),
                 "Rank 5: 「战技等级+2」 (10 + 2)");
         Assertions.assertEquals(12, hyacine.skillLevel(hyacine.getSkills().get(SkillType.TALENT)),

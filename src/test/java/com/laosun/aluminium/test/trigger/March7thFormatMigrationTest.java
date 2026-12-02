@@ -148,34 +148,39 @@ public class March7thFormatMigrationTest {
         Assertions.assertNull(effect.getAmount(), "nor the old constant");
     }
 
-    /**
-     * The level convention is one effect with a {@code skills} list, and the engine files the raise on every slot.
-     */
-    @Test
-    public void theLevelConventionIsOneSkillsEffect() {
-        JsonObject convention = ruleById("level_convention");
-        JsonArray effects = convention.getAsJsonArray("do");
-        Assertions.assertEquals(2, effects.size(), "the four slots used to be one effect; the basic is pinned to row 6");
-        JsonObject effect = effects.get(0).getAsJsonObject();
-        Assertions.assertEquals("RAISE_SKILL_LEVEL", effect.get("op").getAsString());
-        Assertions.assertFalse(effect.has("skill"), "the singular spelling is gone");
-
-        List<String> slots = new ArrayList<>();
-        effect.getAsJsonArray("skills").forEach(slot -> slots.add(slot.getAsString()));
-        Assertions.assertEquals(List.of("SKILL", "ULTRA", "TALENT"), slots, "the basic moved to its own effect");
-        Assertions.assertEquals(9, effect.get("amount").getAsInt(), "the three leveled slots go to row 10");
-        JsonObject basic = effects.get(1).getAsJsonObject();
-        Assertions.assertEquals("COMMON", basic.get("skill").getAsString(), "the basic is its own effect");
-        Assertions.assertEquals(5, basic.get("amount").getAsInt(), "and it goes to row 6");
-
-        var compiled = TriggerTables.of(MARCH_7TH).rulesFor(TriggerEvent.BATTLE_START).stream()
-                .filter(rule -> "level_convention".equals(rule.id()))
-                .toList();
-        Assertions.assertEquals(1, compiled.size(), "one compiled convention rule");
-        var first = compiled.getFirst().effects().getFirst();
-        Assertions.assertEquals(slots, first.getSkills(), "the loader read the list");
-        Assertions.assertNull(first.getSkill(), "and not the singular field");
+/**
+ * The row convention is DATA now: {@code skill_levels} at the top level, one entry per slot, applied at assembly.
+ *
+ * <p>This case used to read the {@code level_convention} rule's two {@code RAISE_SKILL_LEVEL} effects. That rule is gone
+ * (2026-12-02): the row a file's numbers were quoted at is a property of the character, not a battle event, and the loader
+ * refuses an unknown top-level key - so the file has to state it where {@code TriggerTables} reads it.
+ */
+@Test
+public void theRowConventionIsATopLevelMap() {
+    Path file = Path.of("src", "main", "resources", "game", "characters", "1001.json");
+    try (Reader reader = Files.newBufferedReader(file, StandardCharsets.UTF_8)) {
+        JsonObject root = JsonParser.parseReader(reader).getAsJsonObject();
+        JsonObject levels = root.getAsJsonObject("skill_levels");
+        Assertions.assertNotNull(levels, "the file states the row each slot is quoted at");
+        Assertions.assertEquals(6, levels.get("COMMON").getAsInt(), "the basic attack is quoted at the E0 maximum, 6");
+        Assertions.assertEquals(10, levels.get("SKILL").getAsInt(), "and the three leveled slots at 10");
+        Assertions.assertEquals(10, levels.get("ULTRA").getAsInt());
+        Assertions.assertEquals(10, levels.get("TALENT").getAsInt());
+        boolean survives = false;
+        for (JsonElement rule : root.getAsJsonArray("rules")) {
+            if (rule.isJsonObject() && rule.getAsJsonObject().has("id")
+                    && "level_convention".equals(rule.getAsJsonObject().get("id").getAsString())) {
+                survives = true;
+            }
+        }
+        Assertions.assertFalse(survives, "no rule with that id survives (a note may still MENTION it)");
+    } catch (java.io.IOException e) {
+        throw new IllegalStateException("cannot read " + file.toAbsolutePath(), e);
     }
+    Assertions.assertEquals(6, TriggerTables.skillLevels(MARCH_7TH).get(com.laosun.aluminium.enums.SkillType.COMMON));
+    Assertions.assertEquals(10, TriggerTables.skillLevels(MARCH_7TH).get(com.laosun.aluminium.enums.SkillType.SKILL));
+}
+
 
     /**
      * 星魂 5 raises two slots by the same amount, so it uses the same shape.

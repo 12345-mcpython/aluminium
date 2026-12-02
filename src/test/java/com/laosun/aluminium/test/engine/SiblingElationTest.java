@@ -85,7 +85,7 @@ public class SiblingElationTest {
                     "cid " + cid + ": the talent pays 3 elation:punchline on its own attack");
             // Four since 2026-11-02: the technique joined them on BATTLE_START (「下一次战斗开始时，使我方全体提高对应数值的
             // 欢愉度，持续3回合」).
-            Assertions.assertEquals(4, table.ruleCount(TriggerEvent.BATTLE_START), "cid " + cid);
+            Assertions.assertEquals(3, table.ruleCount(TriggerEvent.BATTLE_START), "cid " + cid);
         }
     }
 

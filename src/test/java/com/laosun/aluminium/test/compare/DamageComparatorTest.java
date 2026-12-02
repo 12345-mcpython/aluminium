@@ -3,6 +3,8 @@ package com.laosun.aluminium.test.compare;
 
 import com.laosun.compare.DamageComparator;
 import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.Assumptions;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
@@ -20,6 +22,20 @@ import java.nio.file.Path;
  * would look exactly like a pass. The three cases below are those three ways.
  */
 public class DamageComparatorTest {
+
+    /**
+     * Every case here drives a CAPTURE from the corpus. The new content set re-authors them; a tree without them
+     * skips instead of failing on files nobody committed.
+     */
+    @BeforeEach
+    void requireTheCaptures() {
+        for (String path : java.util.List.of("scenarios/1002-skill.json", "scenarios/capture-858483.json",
+                "scenarios/capture-876170.json", "scenarios/capture-174678.json", "scenarios/capture-726168.json",
+                "scenarios/capture-464823.json")) {
+            Assumptions.assumeTrue(java.nio.file.Files.exists(java.nio.file.Path.of(path)),
+                    "the captured scenario is not in this tree (" + path + ")");
+        }
+    }
 
     /**
      * The shipped skeleton scenario: its {@code expect} currently carries the engine's own measured numbers, so it must

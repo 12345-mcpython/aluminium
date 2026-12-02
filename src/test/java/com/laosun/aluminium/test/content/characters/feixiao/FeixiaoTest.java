@@ -194,12 +194,11 @@ public class FeixiaoTest {
     private static double damage(boolean fullContent, boolean broken) {
         Character feixiao = CharacterFactory.create(FEIXIAO, LEVEL);
         if (!fullContent) {
-            EffectSpec raise = new EffectSpec();
-            TriggerSpecs.set(raise, "op", "RAISE_SKILL_LEVEL");
-            TriggerSpecs.set(raise, "skill", "ULTRA");
-            TriggerSpecs.set(raise, "amount", 9.0);
-            feixiao.setTriggerTable(new TriggerTable(9970, List.of(TriggerSpecs.rule(
-                    TriggerEvent.BATTLE_START.name(), List.of(), raise))));
+            // The control arm is her Ultimate WITHOUT the file's rules - and, since 2026-12-02, without any level hack: the
+            // base row is the data's `skill_levels`, so both arms read the same row and the +30% clause is the only
+            // difference. (This used to raise ULTRA by 9 on the control arm to bring level 1 up to the file's row 10; with
+            // the row in the data that raise would move the control arm PAST the arm under test.)
+            feixiao.setTriggerTable(TriggerTable.EMPTY);
         }
         Enemy victim = EnemyFactory.create(VICTIM, 90, 1);
         victim.setAttribute(AttributeType.HEALTH, new DoubleValue(900000));

@@ -51,9 +51,13 @@ public class SkillLevelTest {
     public void theResolverAddsTheRaiseToTheBase() {
         Fixture f = new Fixture(RAISE, SkillType.ULTRA);
         Skill ultimate = f.hero.getSkills().get(SkillType.ULTRA);
+        int rows = ultimate.getData().getSkills().size();
 
-        Assertions.assertEquals(ultimate.getLevel() + RAISE, f.hero.skillLevel(ultimate),
-                "「终结技等级+9」 (Ultimate Lv. +9) raises what the engine reads");
+        // The base is the data's E0 maximum now (10 for ULTRA), not 1: 「终结技等级+9」 is a battle raise on top of it, and
+        // the resolver clamps the sum to the table it reads.
+        Assertions.assertEquals(10, ultimate.getLevel(), "the base level is the data's E0 maximum");
+        Assertions.assertEquals(Math.min(rows, ultimate.getLevel() + RAISE), f.hero.skillLevel(ultimate),
+                "「终结技等级+9」 (Ultimate Lv. +9) raises what the engine reads, clamped to the table");
         Assertions.assertEquals(RAISE, f.hero.skillLevelBonus(SkillType.ULTRA), "…filed for this battle");
         Assertions.assertEquals(0, f.hero.skillLevelBonus(SkillType.SKILL), "…and only that slot");
     }
@@ -89,7 +93,7 @@ public class SkillLevelTest {
         double dataRatio = rowRatio(slot);
 
         Assertions.assertEquals(dataRatio, ruleRaised / ruleBase, 0.02,
-                slot + ": the rule read row " + (RAISE + 1) + " (data ratio " + dataRatio + ", measured " + ruleBase
+                slot + ": the rule read the raised row (data ratio " + dataRatio + ", measured " + ruleBase
                         + "→" + ruleRaised + ")");
     }
 
@@ -97,8 +101,11 @@ public class SkillLevelTest {
      * How much one slot's first parameter grows between level 1 and level {@code RAISE + 1}, from the data itself.
      */
     private static double rowRatio(SkillType slot) {
-        List<List<Double>> rows = CharacterFactory.create(HIMEKO, LEVEL).getSkills().get(slot).getData().getSkills();
-        return rows.get(RAISE).getFirst() / rows.getFirst().getFirst();
+        Skill skill = CharacterFactory.create(HIMEKO, LEVEL).getSkills().get(slot);
+        List<List<Double>> rows = skill.getData().getSkills();
+        int baseRow = skill.getLevel();
+        int raisedRow = Math.min(rows.size(), baseRow + RAISE);
+        return rows.get(raisedRow - 1).getFirst() / rows.get(baseRow - 1).getFirst();
     }
 
     /**

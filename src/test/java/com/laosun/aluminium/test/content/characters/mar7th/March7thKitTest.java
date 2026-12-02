@@ -444,7 +444,7 @@ public class March7thKitTest {
         Assertions.assertEquals(2, TriggerTables.of(MARCH).ruleCount(TriggerEvent.ULT_CAST),
                 "the ultimate's freeze (its damage is the engine's own path, so there is no damage rule) and Eidolon 1's "
                         + "energy per landed freeze");
-        Assertions.assertEquals(7, TriggerTables.of(MARCH).ruleCount(TriggerEvent.BATTLE_START),
+        Assertions.assertEquals(6, TriggerTables.of(MARCH).ruleCount(TriggerEvent.BATTLE_START),
                 "Eidolon 2's battle-start shield; the two amendments (Eidolon 4 raising the talent's per-turn cap, the Traces (行迹) \"Ice Spell\" (「冰咒」) "
                         + "raising the ultimate's base chance); Eidolon 3's and Eidolon 5's skill levels plus the talent's "
                         + "base level (three rules); and the technique's freeze (「进入战斗后…使随机敌方单体陷入冻结状态」), "
@@ -467,8 +467,8 @@ public class March7thKitTest {
         Character march = CharacterFactory.create(MARCH, LEVEL, true, null, null, 0);
         new Battle(List.of(march), List.of(dummy()), fixed()).startBattle();
 
-        Assertions.assertEquals(9, march.skillLevelBonus(SkillType.TALENT),
-                "the base rule states 「the document quotes Lv10」 as +9 (level 1 -> 10)");
+        Assertions.assertEquals(0, march.skillLevelBonus(SkillType.TALENT),
+                "no battle-start raise: the row is the data's `skill_levels.TALENT` (10), applied at assembly");
         Assertions.assertEquals(10, march.skillLevel(march.getSkills().get(SkillType.TALENT)),
                 "…so every effect that reads her talent indexes row 10");
     }
@@ -506,9 +506,9 @@ public class March7thKitTest {
 
         Assertions.assertEquals(2, bonus(atFive, SkillType.SKILL) - bonus(atZero, SkillType.SKILL),
                 "\"Skill Lv. +2\" (「战技等级+2」)");
-        Assertions.assertEquals(9, bonus(atZero, SkillType.TALENT),
-                "the file's own `level_convention` states 「the document quotes Lv10」 as +9");
-        Assertions.assertEquals(11, bonus(atFive, SkillType.TALENT), "+9 base and +2 from this Eidolon (星魂)");
+        Assertions.assertEquals(0, bonus(atZero, SkillType.TALENT),
+                "no battle-start raise: 「the document quotes Lv10」 is the data's `skill_levels.TALENT` now");
+        Assertions.assertEquals(2, bonus(atFive, SkillType.TALENT), "only this Eidolon's +2: the base level of 10 is data");
         Assertions.assertEquals(12, atFive.skillLevel(atFive.getSkills().get(SkillType.TALENT)),
                 "so her talent is read at level 12 — its table has 15 rows, and this is the number the game means");
     }

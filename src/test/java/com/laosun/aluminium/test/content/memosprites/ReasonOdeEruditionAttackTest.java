@@ -48,7 +48,15 @@ public class ReasonOdeEruditionAttackTest {
         // The gain is a SHARE OF EACH ALLY'S OWN BASE - so the invariant is `gain == share x base`, not "the same
         // percentage of the current attack": an ally whose kit already carries attack percentages (Jing Yuan's traces do)
         // would report a smaller ratio even though the raise is exactly the same rule.
-        double share = com.laosun.aluminium.data.SkillData.init(11415, ODE_SLOT).getSkills().get(9).get(2);
+        // The row is the one the engine reads: the memosprite spec's declared level (the E0 maximum, 6) plus this battle's
+        // raises, not a hard-coded Lv10 index.
+        int declaredLevel = com.laosun.aluminium.data.Memosprites.of(CYRENE).skills().stream()
+                .filter(entry -> entry.slot() == ODE_SLOT)
+                .findFirst()
+                .orElseThrow()
+                .level();
+        double share = com.laosun.aluminium.data.SkillData.init(11415, ODE_SLOT).getSkills()
+                .get(declaredLevel - 1).get(2);
         Assertions.assertEquals(share * base[1], with[1] - without[1], 1e-9,
                 "the one the ode names gains the row's #3 of its own base: " + share);
         Assertions.assertEquals(share * base[2], with[2] - without[2], 1e-9,

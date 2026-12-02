@@ -298,9 +298,9 @@ public class PelaTest {
                         "「佩拉在场时，我方全体的效果命中提高 10%」"),
                 () -> Assertions.assertTrue(fixtureAllyEffectHit > 0,
                         "「while Pela is on the field, the effect hit rate of all of our side is increased by 10%」"),
-                () -> Assertions.assertEquals(4, battleStartRules,
-                        "census: the Secret Strategy (秘策) rule, the level-convention rule, and (2026-09-29) the technique's "
-                                + "「defence reduced by 20%」 which rolls a base chance"));
+                () -> Assertions.assertEquals(3, battleStartRules,
+                        "census: the Secret Strategy (秘策) rule and (2026-09-29) the technique's "
+                                + "「defence reduced by 20%」 which rolls a base chance (the row convention is data now)"));
     }
 
     @Test
