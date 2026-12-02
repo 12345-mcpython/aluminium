@@ -1,6 +1,6 @@
 package com.laosun.aluminium.test.support;
 
-import com.laosun.aluminium.Battle;
+import com.laosun.aluminium.engine.Battle;
 import com.laosun.aluminium.entity.CanHit;
 import com.laosun.aluminium.entity.Character;
 import com.laosun.aluminium.enemy.Enemy;

@@ -1,8 +1,8 @@
 package com.laosun.aluminium.test.content.enemies;
 
 
-import com.laosun.aluminium.Battle;
-import com.laosun.aluminium.Constant;
+import com.laosun.aluminium.engine.Battle;
+import com.laosun.aluminium.content.Constant;
 import com.laosun.aluminium.beans.EffectSpec;
 import com.laosun.aluminium.beans.TriggerSpec;
 import com.laosun.aluminium.enums.AttributeType;

@@ -1,7 +1,7 @@
 package com.laosun.aluminium.test.content.characters.herta1401;
 
-import com.laosun.aluminium.Battle;
-import com.laosun.aluminium.Signal;
+import com.laosun.aluminium.engine.Battle;
+import com.laosun.aluminium.engine.Signal;
 import com.laosun.aluminium.entity.Character;
 import com.laosun.aluminium.enemy.Enemy;
 import com.laosun.aluminium.enums.AttributeType;

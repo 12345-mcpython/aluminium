@@ -1,7 +1,7 @@
 package com.laosun.aluminium.test.content.characters.pearl;
 
-import com.laosun.aluminium.Battle;
-import com.laosun.aluminium.Constant;
+import com.laosun.aluminium.engine.Battle;
+import com.laosun.aluminium.content.Constant;
 import com.laosun.aluminium.buff.DotBuff;
 import com.laosun.aluminium.buff.SkillSwapBuff;
 import com.laosun.aluminium.buff.StateBuff;

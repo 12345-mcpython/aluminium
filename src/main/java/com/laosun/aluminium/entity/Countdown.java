@@ -14,7 +14,7 @@ import com.laosun.aluminium.enums.Camp;
  * move the order around).
  *
  * <p>So the countdown is an ordinary {@link CanHit} with a speed and no life: it is scheduled by the same
- * {@link com.laosun.aluminium.Queue} as everybody else, which means every mechanic that already moves the action order (advance, delay,
+ * {@link com.laosun.aluminium.engine.Queue} as everybody else, which means every mechanic that already moves the action order (advance, delay,
  * break) moves it too - for free and by construction.
  *
  * <p>Note: <b>What it deliberately is not.</b>
@@ -63,14 +63,14 @@ public class Countdown extends CanHit {
     /**
      * A sheet with just the speed (and a harmless HEALTH of 1) - see the class comment for why nothing else.
      */
-    private static com.laosun.aluminium.DoubleValue[] blankSheet(double speed) {
-        com.laosun.aluminium.DoubleValue[] attributes =
-                new com.laosun.aluminium.DoubleValue[AttributeType.values().length];
+    private static com.laosun.aluminium.model.DoubleValue[] blankSheet(double speed) {
+        com.laosun.aluminium.model.DoubleValue[] attributes =
+                new com.laosun.aluminium.model.DoubleValue[AttributeType.values().length];
         for (int i = 0; i < attributes.length; i++) {
-            attributes[i] = new com.laosun.aluminium.DoubleValue(0);
+            attributes[i] = new com.laosun.aluminium.model.DoubleValue(0);
         }
-        attributes[AttributeType.HEALTH.ordinal()] = new com.laosun.aluminium.DoubleValue(1);
-        attributes[AttributeType.SPEED.ordinal()] = new com.laosun.aluminium.DoubleValue(speed);
+        attributes[AttributeType.HEALTH.ordinal()] = new com.laosun.aluminium.model.DoubleValue(1);
+        attributes[AttributeType.SPEED.ordinal()] = new com.laosun.aluminium.model.DoubleValue(speed);
         return attributes;
     }
 

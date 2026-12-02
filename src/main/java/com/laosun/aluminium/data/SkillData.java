@@ -1,6 +1,6 @@
 package com.laosun.aluminium.data;
 
-import com.laosun.aluminium.GameData;
+import com.laosun.aluminium.content.GameData;
 import com.laosun.aluminium.beans.Skill;
 import com.laosun.aluminium.enums.DamageElement;
 import com.laosun.aluminium.enums.SkillCategory;
@@ -209,7 +209,7 @@ public class SkillData {
      * Note: <b>Not a fixed slot.</b> The chance is <b>not</b> the 3rd {@code param_list}
      * entry: against the real data that is wrong for <b>every</b> skill examined, and wrong
      * in the worst way - for Himeko's technique (1003/) index 3 holds {@code 15}, so the "chance"
-     * would be 1500%, clamped to 1.0 by {@link com.laosun.aluminium.Battle#hitChance}, i.e. "always lands" and nothing
+     * would be 1500%, clamped to 1.0 by {@link com.laosun.aluminium.engine.Battle#hitChance}, i.e. "always lands" and nothing
      * would look broken.
      *
      * <p>The description <b>says</b> which index it is: the placeholder that directly precedes the
@@ -227,7 +227,7 @@ public class SkillData {
      *
      * <p>So the rule is textual, and the two wordings are <b>not</b> interchangeable in game terms:
      * base chance (基础概率) is scaled by the caster's effect hit rate and reduced by the target's resistance
-     * (what {@link com.laosun.aluminium.Battle#hitChance} computes), while fixed chance (固定概率) is applied as-is. Both are returned
+     * (what {@link com.laosun.aluminium.engine.Battle#hitChance} computes), while fixed chance (固定概率) is applied as-is. Both are returned
      * here, because both are "the chance this skill states"; a caller that feeds a fixed chance (固定概率) through
      * {@code hitChance} will over-apply it. Distinguishing them is left to whoever builds the
      * Impair dispatch - the data needed to know <i>which</i> debuff is applied is still missing,

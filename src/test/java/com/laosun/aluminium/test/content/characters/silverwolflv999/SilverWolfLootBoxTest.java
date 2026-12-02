@@ -1,6 +1,6 @@
 package com.laosun.aluminium.test.content.characters.silverwolflv999;
 
-import com.laosun.aluminium.Battle;
+import com.laosun.aluminium.engine.Battle;
 import com.laosun.aluminium.enemy.Enemy;
 import com.laosun.aluminium.enums.SkillType;
 import com.laosun.aluminium.enums.TriggerEvent;

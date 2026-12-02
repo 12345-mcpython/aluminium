@@ -1,6 +1,6 @@
 package com.laosun.aluminium.trigger;
 
-import com.laosun.aluminium.Constant;
+import com.laosun.aluminium.content.Constant;
 import com.laosun.aluminium.beans.EffectSpec;
 import com.laosun.aluminium.beans.NumberProvider;
 import com.laosun.aluminium.beans.TriggerSpec;

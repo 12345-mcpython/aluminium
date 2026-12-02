@@ -592,7 +592,7 @@ if (OpRegistry.find(operator) == null) {
 
 `engine/port/BattlePort.java`：87 个声明 / 142 行，**不是设计的，是从 `Battle` 里抽出来的**——扫一遍 `trigger/` 对 `battle.*` 的全部调用（74 个名字），把对应签名原样搬进接口。`Battle implements BattlePort`，一个方法体都没改。
 
-于是 `trigger/` 里现在 **0 个文件**再写 `com.laosun.aluminium.Battle`。`EngineBoundaryTest` 的 `KNOWN` 里删掉了 `trigger`（原来是最大的持有者，8 个文件）。
+于是 `trigger/` 里现在 **0 个文件**再写 `com.laosun.aluminium.engine.Battle`（2026-12-02 起 `Battle` 已从根包搬进 `engine/`）。`EngineBoundaryTest` 的 `KNOWN` 里删掉了 `trigger`（原来是最大的持有者，8 个文件）。
 
 **唯一的口子：`BattlePort.engine()`**。两个调用点要把整场战斗交给 `Skill.execute` / `AttackSequence.execute`，而它们的参数类型是具体的 `Battle`（阶段 5 才轮到它们）。口子放在接口上、`Battle` 实现为 `return this;`，注释写明"这是唯一要删的铸造点，grep `engine()` 能找到所有调用者"。
 

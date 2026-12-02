@@ -1,6 +1,6 @@
 package com.laosun.aluminium.state;
 
-import com.laosun.aluminium.DoubleValue;
+import com.laosun.aluminium.model.DoubleValue;
 import com.laosun.aluminium.enums.AttributeType;
 
 /**

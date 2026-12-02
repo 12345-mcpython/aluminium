@@ -1,7 +1,7 @@
 package com.laosun.aluminium.battle;
 
-import com.laosun.aluminium.Battle;
-import com.laosun.aluminium.GameData;
+import com.laosun.aluminium.engine.Battle;
+import com.laosun.aluminium.content.GameData;
 import com.laosun.aluminium.beans.StageBean;
 import com.laosun.aluminium.enemy.Enemy;
 import com.laosun.aluminium.enemy.EnemyFactory;

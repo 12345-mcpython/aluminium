@@ -1,7 +1,7 @@
 package com.laosun.aluminium.utils;
 
-import com.laosun.aluminium.Constant;
-import com.laosun.aluminium.GameData;
+import com.laosun.aluminium.content.Constant;
+import com.laosun.aluminium.content.GameData;
 import com.laosun.aluminium.beans.CharacterData;
 import com.laosun.aluminium.beans.ResourceSpec;
 import com.laosun.aluminium.data.Memosprites;

@@ -1,6 +1,6 @@
 package com.laosun.aluminium.test.engine;
 
-import com.laosun.aluminium.Battle;
+import com.laosun.aluminium.engine.Battle;
 import com.laosun.aluminium.beans.EffectSpec;
 import com.laosun.aluminium.beans.MemospriteSpec;
 import com.laosun.aluminium.data.RelicTriggerTables;
@@ -26,7 +26,7 @@ import java.util.List;
 import com.laosun.aluminium.entity.CanHit;
 import com.laosun.aluminium.entity.Summon;
 import com.laosun.aluminium.damage.Damage;
-import com.laosun.aluminium.DoubleValue;
+import com.laosun.aluminium.model.DoubleValue;
 
 /**
  * A content pass over the {@code Writable now:} backlog - five relic abilities whose every clause

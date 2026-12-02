@@ -1,7 +1,7 @@
 package com.laosun.aluminium.test.content.lightcones;
 
 
-import com.laosun.aluminium.Battle;
+import com.laosun.aluminium.engine.Battle;
 import com.laosun.aluminium.enums.DamageElement;
 import com.laosun.aluminium.enums.DamageType;
 import com.laosun.aluminium.enums.TriggerEvent;
@@ -94,9 +94,9 @@ public class SheAlreadyShutHerEyesTest {
      */
     @Test
     public void aRealWaveBoundaryFiresTheHeal() {
-        org.junit.jupiter.api.Assumptions.assumeFalse(com.laosun.aluminium.Constant.stages().isEmpty(),
+        org.junit.jupiter.api.Assumptions.assumeFalse(com.laosun.aluminium.content.Constant.stages().isEmpty(),
                 "stage.json has not been generated");
-        var stage = com.laosun.aluminium.Constant.stages().get(310030);
+        var stage = com.laosun.aluminium.content.Constant.stages().get(310030);
         Assertions.assertNotNull(stage, "310030 is a multi-wave stage");
         // Note: Its own party: the fixture fields belong to the other cases, and a unit must not be in two battles.
         Character waveWearer = CharacterFactory.create(WEARER, LEVEL, true, Weapon.build(CONE, LEVEL, false, 1));

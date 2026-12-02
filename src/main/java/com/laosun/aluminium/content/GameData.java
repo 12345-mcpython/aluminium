@@ -1,4 +1,6 @@
-package com.laosun.aluminium;
+package com.laosun.aluminium.content;
+
+import com.laosun.aluminium.content.Constant;
 
 import com.google.gson.reflect.TypeToken;
 import com.laosun.aluminium.beans.*;

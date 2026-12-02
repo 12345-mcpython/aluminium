@@ -1,6 +1,6 @@
 package com.laosun.aluminium.test.content.characters.castorice;
 
-import com.laosun.aluminium.Battle;
+import com.laosun.aluminium.engine.Battle;
 import com.laosun.aluminium.beans.MemospriteSpec;
 import com.laosun.aluminium.data.Memosprites;
 import com.laosun.aluminium.damage.Damage;

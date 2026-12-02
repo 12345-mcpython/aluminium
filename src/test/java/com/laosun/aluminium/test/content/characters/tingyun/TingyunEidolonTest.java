@@ -1,6 +1,6 @@
 package com.laosun.aluminium.test.content.characters.tingyun;
 
-import com.laosun.aluminium.Battle;
+import com.laosun.aluminium.engine.Battle;
 import com.laosun.aluminium.buff.StateBuff;
 import com.laosun.aluminium.entity.Character;
 import com.laosun.aluminium.enemy.Enemy;
@@ -107,7 +107,7 @@ public class TingyunEidolonTest {
     private static double[] extraDamageAtAlliedAttack(double allyAttack, boolean blessed) {
         Character tingyun = CharacterFactory.create(TINGYUN, LEVEL);
         Character ally = CharacterFactory.create(1001, LEVEL);
-        ally.setAttribute(AttributeType.ATTACK, new com.laosun.aluminium.DoubleValue(allyAttack));
+        ally.setAttribute(AttributeType.ATTACK, new com.laosun.aluminium.model.DoubleValue(allyAttack));
         if (blessed) {
             ally.getBuffManager().addBuff(new StateBuff(BLESSING, 3));
         }

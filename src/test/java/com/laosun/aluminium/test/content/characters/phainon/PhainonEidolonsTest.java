@@ -1,7 +1,7 @@
 package com.laosun.aluminium.test.content.characters.phainon;
 
-import com.laosun.aluminium.Battle;
-import com.laosun.aluminium.Constant;
+import com.laosun.aluminium.engine.Battle;
+import com.laosun.aluminium.content.Constant;
 import com.laosun.aluminium.damage.Damage;
 import com.laosun.aluminium.enums.AttributeType;
 import com.laosun.aluminium.enums.DamageType;

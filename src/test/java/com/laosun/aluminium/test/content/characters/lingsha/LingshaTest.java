@@ -1,7 +1,7 @@
 package com.laosun.aluminium.test.content.characters.lingsha;
 
-import com.laosun.aluminium.Battle;
-import com.laosun.aluminium.Signal;
+import com.laosun.aluminium.engine.Battle;
+import com.laosun.aluminium.engine.Signal;
 import com.laosun.aluminium.buff.DotBuff;
 import com.laosun.aluminium.buff.StateBuff;
 import com.laosun.aluminium.buff.VulnerabilityBuff;

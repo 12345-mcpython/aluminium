@@ -1,7 +1,7 @@
 package com.laosun.aluminium.test.trigger;
 
 
-import com.laosun.aluminium.Battle;
+import com.laosun.aluminium.engine.Battle;
 import com.laosun.aluminium.beans.EffectSpec;
 import com.laosun.aluminium.beans.TriggerSpec;
 import com.laosun.aluminium.data.TriggerTables;
@@ -17,7 +17,7 @@ import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
-import com.laosun.aluminium.DoubleValue;
+import com.laosun.aluminium.model.DoubleValue;
 
 /**
  * {@code TAUNT} - "使目标陷入嘲讽状态，持续N回合" (make the target enter the taunted state for N turns).
@@ -119,7 +119,7 @@ public class TauntOpTest {
         // effect resistance (效果抵抗)), so the fixture states the other side of that roll: Ice Edge (冰锋)'s own 30% effect resistance would otherwise make
         // every case here a coin flip. The pipeline itself is pinned by DebuffResistTest.
         enemy.setAttribute(com.laosun.aluminium.enums.AttributeType.EFFECT_RESISTANCE,
-                new com.laosun.aluminium.DoubleValue(0));
+                new com.laosun.aluminium.model.DoubleValue(0));
         return enemy;
     }
 }

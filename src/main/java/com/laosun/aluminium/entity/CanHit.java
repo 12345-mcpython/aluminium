@@ -1,7 +1,7 @@
 package com.laosun.aluminium.entity;
 
-import com.laosun.aluminium.Battle;
-import com.laosun.aluminium.DoubleValue;
+import com.laosun.aluminium.engine.Battle;
+import com.laosun.aluminium.model.DoubleValue;
 import com.laosun.aluminium.buff.AbstractBuff;
 import com.laosun.aluminium.buff.BuffManager;
 import com.laosun.aluminium.damage.Damage;
@@ -117,7 +117,7 @@ public abstract class CanHit implements BattleEvent, MoveEvent, DamageEvent, Att
             return;
         }
         getAttribute(com.laosun.aluminium.enums.AttributeType.HEALTH)
-                .addModifier(com.laosun.aluminium.DoubleValue.Modifier.pure(-amount));
+                .addModifier(com.laosun.aluminium.model.DoubleValue.Modifier.pure(-amount));
         double ceiling = getMaxHp();
         if (getCurrentHp() > ceiling) {
             health.hp(Math.max(1, ceiling));

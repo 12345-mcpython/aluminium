@@ -2,7 +2,7 @@ package com.laosun.aluminium.test.content.characters.argenti;
 
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
-import com.laosun.aluminium.Battle;
+import com.laosun.aluminium.engine.Battle;
 import com.laosun.aluminium.beans.EffectSpec;
 import com.laosun.aluminium.beans.TriggerSpec;
 import com.laosun.aluminium.buff.StateBuff;

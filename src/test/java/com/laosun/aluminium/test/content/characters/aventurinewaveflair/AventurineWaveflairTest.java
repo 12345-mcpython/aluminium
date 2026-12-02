@@ -1,6 +1,6 @@
 package com.laosun.aluminium.test.content.characters.aventurinewaveflair;
 
-import com.laosun.aluminium.Battle;
+import com.laosun.aluminium.engine.Battle;
 import com.laosun.aluminium.beans.EffectSpec;
 import com.laosun.aluminium.beans.TriggerSpec;
 import com.laosun.aluminium.entity.Character;
@@ -674,7 +674,7 @@ public class AventurineWaveflairTest {
         wolf.setEidolonRank(eidolon);
         // A crit roll would make every damage ratio below a coin toss, so it is pinned off.
         wolf.setAttribute(com.laosun.aluminium.enums.AttributeType.CRIT_CHANCE,
-                new com.laosun.aluminium.DoubleValue(0));
+                new com.laosun.aluminium.model.DoubleValue(0));
         ally = CharacterFactory.create(ELATION_ALLY, 80);
         enemy = BattleFixture.monster();
         battle = new Battle(List.of(wolf, ally), List.of(enemy), BattleFixture.seeded());

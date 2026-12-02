@@ -1,6 +1,6 @@
 package com.laosun.aluminium.test.content.memosprites;
 
-import com.laosun.aluminium.Battle;
+import com.laosun.aluminium.engine.Battle;
 import com.laosun.aluminium.entity.CanHit;
 import com.laosun.aluminium.entity.Character;
 import com.laosun.aluminium.entity.Summon;
@@ -74,7 +74,7 @@ public class OdeToStrifeCritTest {
         // ⚠ Times the toughness damage reduction: the enemy is unbroken, so 10% of the strike is removed on the way in
         // (the author's ruling). The constant below stays the measurement WITHOUT it, so the two facts stay separable.
         Assertions.assertEquals(EXPECTED_BEFORE_TOUGHNESS
-                        * (1 - com.laosun.aluminium.Constant.TOUGHNESS_DAMAGE_REDUCTION), strike, EXPECTED_BEFORE_TOUGHNESS * 1e-9,
+                        * (1 - com.laosun.aluminium.content.Constant.TOUGHNESS_DAMAGE_REDUCTION), strike, EXPECTED_BEFORE_TOUGHNESS * 1e-9,
                 "「本次攻击中万敌的暴击伤害提高 #1[i]%」 (in this attack Mydei's CRIT DMG is raised by #1[i]%)-- on a crit, the boost is what this number is");
     }
 

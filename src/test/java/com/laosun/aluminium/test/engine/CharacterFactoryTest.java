@@ -128,7 +128,7 @@ public class CharacterFactoryTest {
      */
     @Test
     public void generatedDataDescribesEveryCharacter() {
-        Map<Integer, Long> distribution = com.laosun.aluminium.Constant.CHARACTERS.values().stream()
+        Map<Integer, Long> distribution = com.laosun.aluminium.content.Constant.CHARACTERS.values().stream()
                 .collect(java.util.stream.Collectors.groupingBy(
                         CharacterData::rarity, java.util.stream.Collectors.counting()));
 
@@ -197,7 +197,7 @@ public class CharacterFactoryTest {
                 () -> Assertions.assertNull(DamageElement.fromString(null), "null is not an element"));
 
         Assertions.assertAll("every character's attribute parses to an element", () ->
-                com.laosun.aluminium.Constant.CHARACTERS.forEach((cid, data) -> {
+                com.laosun.aluminium.content.Constant.CHARACTERS.forEach((cid, data) -> {
                     DamageElement element = DamageElement.fromString(data.attribute());
                     Assertions.assertNotNull(element,
                             "character " + cid + "'s attribute=" + data.attribute() + " does not parse to an element");
@@ -386,7 +386,7 @@ public class CharacterFactoryTest {
         Enemy enemy =
                 EnemyFactory.create(1002011, 90, 1);
 
-        com.laosun.aluminium.Battle battle = new com.laosun.aluminium.Battle(
+        com.laosun.aluminium.engine.Battle battle = new com.laosun.aluminium.engine.Battle(
                 java.util.List.of(jingYuan, seele), java.util.List.of(enemy), new java.util.Random(0));
         battle.startBattle();
 
@@ -396,7 +396,7 @@ public class CharacterFactoryTest {
         Assertions.assertAll("battle entry",
                 () -> Assertions.assertEquals(battle.allies().size() + battle.enemies().size(), battle.queue().size(),
                         "one queue entry per combatant on either side (summons included)"),
-                () -> Assertions.assertEquals(com.laosun.aluminium.Battle.Status.RUNNING, battle.getStatus(),
+                () -> Assertions.assertEquals(com.laosun.aluminium.engine.Battle.Status.RUNNING, battle.getStatus(),
                         "the battle is running"),
                 () -> Assertions.assertEquals(75, battle.aggroOf(jingYuan), "Jing Yuan's aggro comes from the data"),
                 () -> Assertions.assertEquals(75, battle.aggroOf(seele), "Seele's aggro comes from the data"));

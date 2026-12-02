@@ -2,7 +2,7 @@ package com.laosun.aluminium.test.engine;
 
 
 import com.google.gson.Gson;
-import com.laosun.aluminium.Battle;
+import com.laosun.aluminium.engine.Battle;
 import com.laosun.aluminium.beans.ResourceSpec;
 import com.laosun.aluminium.beans.TriggerSpec;
 import com.laosun.aluminium.data.TriggerTables;

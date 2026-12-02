@@ -1,6 +1,6 @@
 package com.laosun.aluminium.trigger;
 
-import com.laosun.aluminium.DoubleValue;
+import com.laosun.aluminium.model.DoubleValue;
 import com.laosun.aluminium.beans.TriggerSpec;
 import com.laosun.aluminium.engine.port.BattlePort;
 import com.laosun.aluminium.entity.CanHit;

@@ -1,6 +1,6 @@
 package com.laosun.aluminium.test.trigger;
 
-import com.laosun.aluminium.Battle;
+import com.laosun.aluminium.engine.Battle;
 import com.laosun.aluminium.beans.EffectSpec;
 import com.laosun.aluminium.entity.Character;
 import com.laosun.aluminium.enums.TriggerEvent;

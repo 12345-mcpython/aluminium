@@ -1,6 +1,6 @@
 package com.laosun.aluminium.test.engine;
 
-import com.laosun.aluminium.Battle;
+import com.laosun.aluminium.engine.Battle;
 import com.laosun.aluminium.beans.Skill.StanceList;
 import com.laosun.aluminium.data.SkillData;
 import com.laosun.aluminium.enums.DamageElement;

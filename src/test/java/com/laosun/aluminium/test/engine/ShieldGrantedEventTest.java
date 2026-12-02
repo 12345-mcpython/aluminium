@@ -1,7 +1,7 @@
 package com.laosun.aluminium.test.engine;
 
 
-import com.laosun.aluminium.Battle;
+import com.laosun.aluminium.engine.Battle;
 import com.laosun.aluminium.beans.EffectSpec;
 import com.laosun.aluminium.beans.TriggerSpec;
 import com.laosun.aluminium.data.TriggerTables;
@@ -18,7 +18,7 @@ import org.junit.jupiter.api.Test;
 
 import java.util.List;
 import java.util.Random;
-import com.laosun.aluminium.DoubleValue;
+import com.laosun.aluminium.model.DoubleValue;
 
 /**
  * {@code SHIELD_GRANTED} - "a shield was granted" as an event, and Dahlia (大丽花)'s trace that needs it.
@@ -251,7 +251,7 @@ public class ShieldGrantedEventTest {
 
     private static Enemy enemy() {
         Enemy enemy = BattleFixture.monster();
-        enemy.setAttribute(AttributeType.EFFECT_RESISTANCE, new com.laosun.aluminium.DoubleValue(0));
+        enemy.setAttribute(AttributeType.EFFECT_RESISTANCE, new com.laosun.aluminium.model.DoubleValue(0));
         return enemy;
     }
 

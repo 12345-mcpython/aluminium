@@ -1,7 +1,7 @@
 package com.laosun.aluminium.battle;
 
-import com.laosun.aluminium.Battle;
-import com.laosun.aluminium.Constant;
+import com.laosun.aluminium.engine.Battle;
+import com.laosun.aluminium.content.Constant;
 import com.laosun.aluminium.damage.BattleDamage;
 import com.laosun.aluminium.damage.BreakDamageCalculator;
 import com.laosun.aluminium.damage.Damage;

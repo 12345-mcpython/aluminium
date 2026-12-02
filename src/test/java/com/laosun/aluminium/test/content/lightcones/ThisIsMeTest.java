@@ -1,6 +1,6 @@
 package com.laosun.aluminium.test.content.lightcones;
 
-import com.laosun.aluminium.Battle;
+import com.laosun.aluminium.engine.Battle;
 import com.laosun.aluminium.enums.AttributeType;
 import com.laosun.aluminium.enums.SkillCategory;
 import com.laosun.aluminium.enums.SkillType;
@@ -17,7 +17,7 @@ import org.junit.jupiter.api.Test;
 import java.util.ArrayList;
 import java.util.List;
 import com.laosun.aluminium.damage.Damage;
-import com.laosun.aluminium.DoubleValue;
+import com.laosun.aluminium.model.DoubleValue;
 
 /**
  * Light cone 21030: the wearer's Ultimate carries extra damage equal to 60% of its own DEFENCE.
@@ -44,8 +44,8 @@ public class ThisIsMeTest {
         Battle battle = new Battle(List.of(wearer), List.of(enemy), BattleFixture.seeded());
         battle.startBattle();
         wearer.getAttribute(AttributeType.CRIT_CHANCE)
-                .addModifier(com.laosun.aluminium.DoubleValue.Modifier.pure(-1.0,
-                        com.laosun.aluminium.DoubleValue.Modifier.ModifierSource.BUFF, 210301));
+                .addModifier(com.laosun.aluminium.model.DoubleValue.Modifier.pure(-1.0,
+                        com.laosun.aluminium.model.DoubleValue.Modifier.ModifierSource.BUFF, 210301));
         return battle;
     }
 
@@ -109,7 +109,7 @@ public class ThisIsMeTest {
         // ⚠ And the extra instance takes the toughness damage reduction too: the enemy is unbroken, so the reduction zone
         // multiplies it by 0.9 as well (the author's ruling; the 2% band below still covers the level wobble above).
         double expected = 0.6 * defence * (1 - defence / (defence + 200 + 10 * 90))
-                * (1 - com.laosun.aluminium.Constant.TOUGHNESS_DAMAGE_REDUCTION);
+                * (1 - com.laosun.aluminium.content.Constant.TOUGHNESS_DAMAGE_REDUCTION);
         System.out.println("[21030] defence=" + defence + " extra=" + extra + " expected=" + expected);
         Assertions.assertEquals(expected, extra, expected * 0.02,
                 "60% of the wearer's defence, through the defence zone");

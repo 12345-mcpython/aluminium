@@ -2,7 +2,7 @@ package com.laosun.aluminium.equipment;
 
 import com.google.gson.Gson;
 import com.google.gson.annotations.SerializedName;
-import com.laosun.aluminium.Constant;
+import com.laosun.aluminium.content.Constant;
 import com.laosun.aluminium.enums.AttributeType;
 import com.laosun.aluminium.enums.RelicType;
 import com.laosun.aluminium.exceptions.RelicException;

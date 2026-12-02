@@ -1,6 +1,6 @@
 package com.laosun.aluminium.test.content.lightcones;
 
-import com.laosun.aluminium.Battle;
+import com.laosun.aluminium.engine.Battle;
 import com.laosun.aluminium.entity.Character;
 import com.laosun.aluminium.enemy.Enemy;
 import com.laosun.aluminium.equipment.Weapon;
@@ -46,7 +46,7 @@ public class TimeWaitsForNoOneTest {
         // The payment half: an ally's attack pays 36% of the record as an UNBOOSTED instance. A huge all-type boost on the
         // wearer must not move it - that is what 「该伤害不受加成影响」 says, and it is the whole point of the `unboosted` flag.
         wearer.getAttribute(com.laosun.aluminium.enums.AttributeType.ALL_DAMAGE_TYPE_BOOST)
-                .addModifier(com.laosun.aluminium.DoubleValue.Modifier.pure(5.0));
+                .addModifier(com.laosun.aluminium.model.DoubleValue.Modifier.pure(5.0));
         List<com.laosun.aluminium.damage.Damage> paid = new ArrayList<>();
         battle.addDamageObserver((com.laosun.aluminium.damage.Damage damage, double applied, double hpLost,
                                   double shield, boolean died) -> {

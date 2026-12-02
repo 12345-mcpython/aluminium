@@ -1,8 +1,8 @@
 package com.laosun.aluminium.test.engine;
 
 
-import com.laosun.aluminium.Battle;
-import com.laosun.aluminium.Constant;
+import com.laosun.aluminium.engine.Battle;
+import com.laosun.aluminium.content.Constant;
 import com.laosun.aluminium.enums.AttributeType;
 import com.laosun.aluminium.enums.DamageElement;
 import com.laosun.aluminium.enums.RelicType;
@@ -23,8 +23,8 @@ import com.laosun.aluminium.entity.CanHit;
 import com.laosun.aluminium.equipment.RelicSuit;
 import com.laosun.aluminium.damage.Damage;
 import com.laosun.aluminium.equipment.Relic;
-import com.laosun.aluminium.Signal;
-import com.laosun.aluminium.DoubleValue;
+import com.laosun.aluminium.engine.Signal;
+import com.laosun.aluminium.model.DoubleValue;
 
 /**
  * Relic set abilities, end to end: a set whose bonus is an <em>ability</em> rather than stats now

@@ -1,7 +1,7 @@
 package com.laosun.aluminium.buff;
 
-import com.laosun.aluminium.Battle;
-import com.laosun.aluminium.Constant;
+import com.laosun.aluminium.engine.Battle;
+import com.laosun.aluminium.content.Constant;
 import com.laosun.aluminium.damage.Damage;
 import com.laosun.aluminium.entity.CanHit;
 import com.laosun.aluminium.enums.AttributeType;
@@ -45,13 +45,13 @@ public class BuffManager {
      * The battle this unit is in, so a state that leaves the unit can be announced (the
      * {@code STATE_ENDED} event, from 1211's "[生息]结束时…").
      *
-     * <p>Set by {@link com.laosun.aluminium.Battle} when it takes the roster. It may stay {@code null} in a
+     * <p>Set by {@link com.laosun.aluminium.engine.Battle} when it takes the roster. It may stay {@code null} in a
      * unit built outside a battle, which is why every use of it guards for that: a state still leaves the
      * unit, there is simply nobody to tell.
      */
-    private com.laosun.aluminium.Battle battle;
+    private com.laosun.aluminium.engine.Battle battle;
 
-    public void setBattle(com.laosun.aluminium.Battle battle) {
+    public void setBattle(com.laosun.aluminium.engine.Battle battle) {
         this.battle = battle;
     }
 
@@ -790,7 +790,7 @@ public class BuffManager {
                 if (battle != null && buff instanceof StateBuff ended) {
                     // 「阿哈时刻」 is ONE moment however many units cast in it: the engine closes it here, for every
                     // participant at once, and announces each of them (so the close must not be fire()d again).
-                    if (com.laosun.aluminium.Battle.AHA_MOMENT_STATE.equals(ended.getState())
+                    if (com.laosun.aluminium.engine.Battle.AHA_MOMENT_STATE.equals(ended.getState())
                             && battle.closeAhaMoment(instance)) {
                         // handled by the close
                     } else {

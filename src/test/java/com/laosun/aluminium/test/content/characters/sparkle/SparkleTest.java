@@ -1,6 +1,6 @@
 package com.laosun.aluminium.test.content.characters.sparkle;
 
-import com.laosun.aluminium.Battle;
+import com.laosun.aluminium.engine.Battle;
 import com.laosun.aluminium.data.TriggerTables;
 import com.laosun.aluminium.damage.Damage;
 import com.laosun.aluminium.entity.Character;
@@ -226,7 +226,7 @@ public class SparkleTest {
 
         run.ally.getBuffManager().removeState(PHANTASM);
         // A `while_holder_state` modifier is pruned at the next turn boundary, like every read-time gate.
-        run.battle.setCurrentMove(new com.laosun.aluminium.Signal(run.ally));
+        run.battle.setCurrentMove(new com.laosun.aluminium.engine.Signal(run.ally));
         run.battle.beforeMove();
         run.battle.processRequests();
 

@@ -1,7 +1,7 @@
 package com.laosun.aluminium.test.engine;
 
-import com.laosun.aluminium.Battle;
-import com.laosun.aluminium.GameData;
+import com.laosun.aluminium.engine.Battle;
+import com.laosun.aluminium.content.GameData;
 import com.laosun.aluminium.enums.SkillType;
 import com.laosun.aluminium.entity.Character;
 import com.laosun.aluminium.skill.Skill;

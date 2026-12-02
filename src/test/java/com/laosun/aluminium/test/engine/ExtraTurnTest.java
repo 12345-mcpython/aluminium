@@ -1,10 +1,10 @@
 package com.laosun.aluminium.test.engine;
 
-import com.laosun.aluminium.Battle;
-import com.laosun.aluminium.Queue;
+import com.laosun.aluminium.engine.Battle;
+import com.laosun.aluminium.engine.Queue;
 import com.laosun.aluminium.entity.CanHit;
 import com.laosun.aluminium.entity.Character;
-import com.laosun.aluminium.Signal;
+import com.laosun.aluminium.engine.Signal;
 import com.laosun.aluminium.enemy.Enemy;
 import com.laosun.aluminium.enemy.EnemyFactory;
 import com.laosun.aluminium.test.support.BattleFixture;

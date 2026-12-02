@@ -1,6 +1,6 @@
 package com.laosun.aluminium.skill;
 
-import com.laosun.aluminium.Battle;
+import com.laosun.aluminium.engine.Battle;
 import com.laosun.aluminium.beans.SkillEffectSpec;
 import com.laosun.aluminium.buff.SuperBreakBuff;
 import com.laosun.aluminium.damage.BreakDamageCalculator;

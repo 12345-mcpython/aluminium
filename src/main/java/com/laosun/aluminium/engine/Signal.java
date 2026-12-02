@@ -1,4 +1,7 @@
-package com.laosun.aluminium;
+package com.laosun.aluminium.engine;
+
+import com.laosun.aluminium.engine.Queue;
+import com.laosun.aluminium.content.Constant;
 
 import com.laosun.aluminium.entity.CanHit;
 import com.laosun.aluminium.enums.AttributeType;
@@ -12,7 +15,7 @@ import java.util.concurrent.atomic.AtomicLong;
  * A combatant's position in the turn-based action queue.
  *
  * <p>Stores the <b>absolute global time</b> of the next action ({@link #nextActionTime})
- * rather than relative remaining time. This enables the {@link com.laosun.aluminium.Queue}
+ * rather than relative remaining time. This enables the {@link com.laosun.aluminium.engine.Queue}
  * to use a {@link java.util.PriorityQueue} ordered by {@code nextActionTime} for O(log n)
  * operations instead of O(n log n) full re-sorts.
  *
@@ -43,7 +46,7 @@ public final class Signal implements Comparable<Signal>, Cloneable {
      * <p>Why it is needed: when {@link #nextActionTime} ties, the order of a {@code PriorityQueue} is undefined
      * (it only guarantees the heap top is the smallest element, not the relative order of equal elements). So "which
      * of two equal-speed units acts first" turns into a coin flip, and since
-     * {@link com.laosun.aluminium.Queue#snapshot()} does a stable sort over the heap array -
+     * {@link com.laosun.aluminium.engine.Queue#snapshot()} does a stable sort over the heap array -
      * <b>the displayed order may not equal the actual acting order</b>.
      *
      * <p>The tie-break semantics: "whoever was enqueued first acts first": {@link #markScheduled()} takes a
@@ -187,7 +190,7 @@ public final class Signal implements Comparable<Signal>, Cloneable {
 
     /**
      * Time advance: the remaining distance shrinks by the same amount (called when
-     * {@link com.laosun.aluminium.Queue#move()} moves the clock).
+     * {@link com.laosun.aluminium.engine.Queue#move()} moves the clock).
      *
      * <p>The distance is speed-independent, so this method does not need to know the speed, nor does it need a
      * first-round conversion - advance 5 seconds and the action bar moves forward 5 squares.
@@ -230,10 +233,10 @@ public final class Signal implements Comparable<Signal>, Cloneable {
      * {@link #nextActionTime}.
      *
      * <p>{@code remaining} and {@code nextActionTime} are two ledgers of the same state
-     * (see {@link com.laosun.aluminium.Queue}), so changing one of them means the other must be synchronised -
+     * (see {@link com.laosun.aluminium.engine.Queue}), so changing one of them means the other must be synchronised -
      * this method exists precisely so that callers do not have to guarantee that themselves.
      *
-     * <p>The only caller at the moment is {@link com.laosun.aluminium.Queue#grantExtraTurn}:
+     * <p>The only caller at the moment is {@link com.laosun.aluminium.engine.Queue#grantExtraTurn}:
      * an extra turn temporarily pins the actor's action time onto {@code elapsed}, and restores it through here
      * afterwards, so that "an extra turn does not consume action value".
      *
@@ -269,7 +272,7 @@ public final class Signal implements Comparable<Signal>, Cloneable {
     }
 
     /**
-     * Takes a new scheduling sequence number (Pfix E4). Called by {@link com.laosun.aluminium.Queue} when
+     * Takes a new scheduling sequence number (Pfix E4). Called by {@link com.laosun.aluminium.engine.Queue} when
      * "this signal is (re)scheduled": creating a Signal and enqueueing it ({@code addCombatant()}),
      * {@code setTopZero()} after acting, and {@code resetSignal()}.
      *

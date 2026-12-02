@@ -1,12 +1,12 @@
 package com.laosun.aluminium.utils;
 
-import com.laosun.aluminium.DoubleValue;
+import com.laosun.aluminium.model.DoubleValue;
 import com.laosun.aluminium.enums.AttributeType;
 
 import java.util.EnumMap;
 import java.util.Map;
 
-import static com.laosun.aluminium.Constant.PERCENT_TO_BASE;
+import static com.laosun.aluminium.content.Constant.PERCENT_TO_BASE;
 
 /**
  * A fluent builder for accumulating combat attributes and computing final values.

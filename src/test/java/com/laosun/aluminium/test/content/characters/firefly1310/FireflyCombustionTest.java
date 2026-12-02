@@ -1,6 +1,6 @@
 package com.laosun.aluminium.test.content.characters.firefly1310;
 
-import com.laosun.aluminium.Battle;
+import com.laosun.aluminium.engine.Battle;
 import com.laosun.aluminium.entity.Character;
 import com.laosun.aluminium.enemy.Enemy;
 import com.laosun.aluminium.enums.AttributeType;
@@ -77,7 +77,7 @@ public class FireflyCombustionTest {
 
         // The `while_state` modifiers are pruned at the next TURN BOUNDARY (the rule 1205 地狱变 follows), so the panel
         // has to cross one before it reads the baseline.
-        run.battle.setCurrentMove(new com.laosun.aluminium.Signal(run.firefly));
+        run.battle.setCurrentMove(new com.laosun.aluminium.engine.Signal(run.firefly));
         run.battle.beforeMove();
         run.battle.processRequests();
         Assertions.assertEquals(before, run.firefly.getAttribute(AttributeType.SPEED).get(), 1e-6,

@@ -1,6 +1,6 @@
 package com.laosun.aluminium.test.content.characters.bailu;
 
-import com.laosun.aluminium.Battle;
+import com.laosun.aluminium.engine.Battle;
 import com.laosun.aluminium.buff.ReductionBuff;
 import com.laosun.aluminium.buff.StateBuff;
 import com.laosun.aluminium.enums.AttributeType;

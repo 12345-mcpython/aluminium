@@ -1,4 +1,6 @@
-package com.laosun.aluminium;
+package com.laosun.aluminium.content;
+
+import com.laosun.aluminium.content.GameData;
 
 import com.google.gson.reflect.TypeToken;
 import com.laosun.aluminium.beans.*;
@@ -627,8 +629,8 @@ public final class Constant {
      *
      * <p>In this project "action value (AV)" is a time dimension: a unit with speed 100 covers
      * 100 action value in one period, so the {@code elapsed} advanced by
-     * {@link com.laosun.aluminium.Queue#move()} is accumulated action value, and
-     * {@link com.laosun.aluminium.Queue#getRound()} splits it into rounds directly.
+     * {@link com.laosun.aluminium.engine.Queue#move()} is accumulated action value, and
+     * {@link com.laosun.aluminium.engine.Queue#getRound()} splits it into rounds directly.
      */
     public static final double ROUND_ACTION_VALUE = 100;
 
@@ -642,10 +644,10 @@ public final class Constant {
      * can act more often (a speed-240 unit has a period of 41.6 and can act 3 times within the first round's
      * 150).
      *
-     * <p>Note: Only {@link com.laosun.aluminium.Queue#initialize()} (battle start) applies this multiplier;
+     * <p>Note: Only {@link com.laosun.aluminium.engine.Queue#initialize()} (battle start) applies this multiplier;
      * after {@code setTopZero()} / {@code addCombatant()} everything is queued with the normal period.
      * When speed changes mid-battle it is preserved by accounting through
-     * {@link com.laosun.aluminium.Signal#isFirstRound()}.
+     * {@link com.laosun.aluminium.engine.Signal#isFirstRound()}.
      */
     public static final double FIRST_ROUND_MULTIPLIER = 1.5;
 

@@ -1,9 +1,9 @@
 package com.laosun.aluminium.damage;
 
-import com.laosun.aluminium.Constant;
-import com.laosun.aluminium.DoubleValue;
-import com.laosun.aluminium.DoubleValue.Modifier;
-import com.laosun.aluminium.DoubleValue.Modifier.ModifierSource;
+import com.laosun.aluminium.content.Constant;
+import com.laosun.aluminium.model.DoubleValue;
+import com.laosun.aluminium.model.DoubleValue.Modifier;
+import com.laosun.aluminium.model.DoubleValue.Modifier.ModifierSource;
 import com.laosun.aluminium.entity.CanHit;
 import com.laosun.aluminium.enums.DamageElement;
 import com.laosun.aluminium.enums.DamageType;

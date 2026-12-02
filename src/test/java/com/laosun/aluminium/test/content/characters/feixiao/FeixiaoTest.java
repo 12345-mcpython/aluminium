@@ -1,6 +1,6 @@
 package com.laosun.aluminium.test.content.characters.feixiao;
 
-import com.laosun.aluminium.Battle;
+import com.laosun.aluminium.engine.Battle;
 import com.laosun.aluminium.beans.EffectSpec;
 import com.laosun.aluminium.data.TriggerTables;
 import com.laosun.aluminium.damage.Damage;
@@ -19,7 +19,7 @@ import com.laosun.aluminium.trigger.TriggerInterpreter;
 import com.laosun.aluminium.trigger.TriggerPayload;
 import com.laosun.aluminium.trigger.TriggerTable;
 import com.laosun.aluminium.utils.CharacterFactory;
-import com.laosun.aluminium.DoubleValue;
+import com.laosun.aluminium.model.DoubleValue;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 
@@ -177,7 +177,7 @@ public class FeixiaoTest {
         double broken = damage(true, true);
         // ⚠ The two runs differ in one more way than the branch: the broken target has toughness 0, so it does NOT take
         // the 10% toughness damage reduction and the unbroken one does. Normalizing by it is what leaves "the same +30%".
-        double normalized = unbroken / (1 - com.laosun.aluminium.Constant.TOUGHNESS_DAMAGE_REDUCTION);
+        double normalized = unbroken / (1 - com.laosun.aluminium.content.Constant.TOUGHNESS_DAMAGE_REDUCTION);
 
         Assertions.assertAll("「伤害倍率提高30%」: both weakness-broken branches against the level-only control",
                 () -> Assertions.assertTrue(control > 0, "precondition (control arm): the ultimate landed"),
@@ -253,8 +253,8 @@ public class FeixiaoTest {
         // NOT fixedCrit: that path bypasses the crit zone, so an instance's extra crit damage stays invisible
         // (measured: the ratio stayed exactly 1.0). A guaranteed crit instead -- the zone runs and the roll cannot fail.
         unit.getAttribute(com.laosun.aluminium.enums.AttributeType.CRIT_CHANCE)
-                .addModifier(com.laosun.aluminium.DoubleValue.Modifier.pure(
-                        2.0, com.laosun.aluminium.DoubleValue.Modifier.ModifierSource.BUFF, 122001));
+                .addModifier(com.laosun.aluminium.model.DoubleValue.Modifier.pure(
+                        2.0, com.laosun.aluminium.model.DoubleValue.Modifier.ModifierSource.BUFF, 122001));
         boolean alwaysCrits = unit.getAttribute(com.laosun.aluminium.enums.AttributeType.CRIT_CHANCE).get() >= 1.0;
         double normal = battle.applyDamage(enemy, new Damage(unit, enemy, DamageElement.WIND, DamageType.NORMAL, 1000));
         double additional = battle.applyAdditionalDamage(unit, enemy, DamageElement.WIND, 1000, null, null);

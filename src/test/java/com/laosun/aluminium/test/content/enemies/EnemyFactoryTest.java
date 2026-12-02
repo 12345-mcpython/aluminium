@@ -1,7 +1,7 @@
 package com.laosun.aluminium.test.content.enemies;
 
-import com.laosun.aluminium.Battle;
-import com.laosun.aluminium.Constant;
+import com.laosun.aluminium.engine.Battle;
+import com.laosun.aluminium.content.Constant;
 import com.laosun.aluminium.beans.MonsterConfig;
 import com.laosun.aluminium.beans.MonsterTemplate;
 import com.laosun.aluminium.enums.AttributeType;
@@ -69,7 +69,7 @@ public class EnemyFactoryTest {
         // ⚠ And the toughness damage reduction: Ice Edge HAS a toughness bar and is not broken, so 10% of every hit is
         // removed inside the reduction zone (the author's ruling; see Constant.TOUGHNESS_DAMAGE_REDUCTION).
         Assertions.assertEquals(1000.0 * 1000.0 / (defence + 1000.0) * 0.8
-                * (1 - com.laosun.aluminium.Constant.TOUGHNESS_DAMAGE_REDUCTION), settled, EPS);
+                * (1 - com.laosun.aluminium.content.Constant.TOUGHNESS_DAMAGE_REDUCTION), settled, EPS);
     }
 
     @Test
