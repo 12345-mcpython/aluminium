@@ -1,7 +1,7 @@
 package com.laosun.aluminium.trigger;
 
-import com.laosun.aluminium.beans.EffectSpec;
-import com.laosun.aluminium.beans.TriggerSpec;
+import com.laosun.aluminium.model.EffectSpec;
+import com.laosun.aluminium.model.TriggerSpec;
 
 /**
  * {@code GAIN_SKILL_POINT}: add points to the party's shared pool.

@@ -137,8 +137,8 @@ public class TheDayTheCosmosFellTest {
         return fired;
     }
 
-    private com.laosun.aluminium.beans.EffectSpec probe(String name, int amount) {
-        var effect = new com.laosun.aluminium.beans.EffectSpec();
+    private com.laosun.aluminium.model.EffectSpec probe(String name, int amount) {
+        var effect = new com.laosun.aluminium.model.EffectSpec();
         TriggerSpecs.set(effect, "op", "ADD_STACK");
         TriggerSpecs.set(effect, "buff", name);
         TriggerSpecs.set(effect, "amount", (double) amount);

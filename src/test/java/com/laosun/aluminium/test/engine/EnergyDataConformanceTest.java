@@ -63,9 +63,9 @@ public class EnergyDataConformanceTest {
     public void everyCastRestoresItsOwnRowsSpBase() {
         List<String> problems = new ArrayList<>();
         int checked = 0;
-        for (Map.Entry<Integer, Map<Integer, com.laosun.aluminium.beans.Skill>> byCid : Constant.SKILLS.entrySet()) {
+        for (Map.Entry<Integer, Map<Integer, com.laosun.aluminium.model.Skill>> byCid : Constant.SKILLS.entrySet()) {
             int cid = byCid.getKey();
-            for (Map.Entry<Integer, com.laosun.aluminium.beans.Skill> bySlot : byCid.getValue().entrySet()) {
+            for (Map.Entry<Integer, com.laosun.aluminium.model.Skill> bySlot : byCid.getValue().entrySet()) {
                 int slot = bySlot.getKey();
                 if (!TIER.containsKey(slot)) {
                     continue;
@@ -109,8 +109,8 @@ public class EnergyDataConformanceTest {
     @Test
     public void theOffTierRowsAreExactlyTheRegisteredThree() {
         TreeSet<String> offTier = new TreeSet<>();
-        for (Map.Entry<Integer, Map<Integer, com.laosun.aluminium.beans.Skill>> byCid : Constant.SKILLS.entrySet()) {
-            for (Map.Entry<Integer, com.laosun.aluminium.beans.Skill> bySlot : byCid.getValue().entrySet()) {
+        for (Map.Entry<Integer, Map<Integer, com.laosun.aluminium.model.Skill>> byCid : Constant.SKILLS.entrySet()) {
+            for (Map.Entry<Integer, com.laosun.aluminium.model.Skill> bySlot : byCid.getValue().entrySet()) {
                 int slot = bySlot.getKey();
                 if (!TIER.containsKey(slot)) {
                     continue;

@@ -1,7 +1,7 @@
 package com.laosun.aluminium.trigger;
 
-import com.laosun.aluminium.beans.EffectSpec;
-import com.laosun.aluminium.beans.TriggerSpec;
+import com.laosun.aluminium.model.EffectSpec;
+import com.laosun.aluminium.model.TriggerSpec;
 
 /**
  * {@code APPLY_CONTROL}: a control state, resisted through the effect's own chance pipeline.

@@ -2,7 +2,7 @@ package com.laosun.aluminium.test.engine;
 
 
 import com.laosun.aluminium.engine.Battle;
-import com.laosun.aluminium.beans.EffectSpec;
+import com.laosun.aluminium.model.EffectSpec;
 import com.laosun.aluminium.entity.Character;
 import com.laosun.aluminium.trigger.TriggerTable;
 import com.laosun.aluminium.test.support.BattleFixture;
@@ -70,7 +70,7 @@ public class HandBuiltStackProbeTest {
 
     private static int stacksAfter(int rules, boolean withResource, boolean withStateEndedRule) {
         Character owner = CharacterFactory.create(OWNER, LEVEL, false, null, null, 0);
-        List<com.laosun.aluminium.beans.TriggerSpec> specs = new java.util.ArrayList<>();
+        List<com.laosun.aluminium.model.TriggerSpec> specs = new java.util.ArrayList<>();
         for (int i = 0; i < rules; i++) {
             specs.add(TriggerSpecs.rule("BATTLE_START", List.of(), stack()));
         }
@@ -83,7 +83,7 @@ public class HandBuiltStackProbeTest {
         }
         if (withResource) {
             owner.setTriggerTable(new TriggerTable(OWNER, specs,
-                    List.of(new com.laosun.aluminium.beans.ResourceSpec("probeRecord", 2147483647, 0,
+                    List.of(new com.laosun.aluminium.model.ResourceSpec("probeRecord", 2147483647, 0,
                             null, null, "hand-built probe", null))));
         } else {
             owner.setTriggerTable(new TriggerTable(OWNER, specs));

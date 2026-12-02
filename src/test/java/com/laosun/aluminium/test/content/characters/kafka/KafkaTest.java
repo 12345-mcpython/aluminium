@@ -2,8 +2,8 @@ package com.laosun.aluminium.test.content.characters.kafka;
 
 import com.laosun.aluminium.engine.Battle;
 import com.laosun.aluminium.engine.Signal;
-import com.laosun.aluminium.beans.EffectSpec;
-import com.laosun.aluminium.beans.TriggerSpec;
+import com.laosun.aluminium.model.EffectSpec;
+import com.laosun.aluminium.model.TriggerSpec;
 import com.laosun.aluminium.buff.DotBuff;
 import com.laosun.aluminium.damage.Damage;
 import com.laosun.aluminium.entity.Character;

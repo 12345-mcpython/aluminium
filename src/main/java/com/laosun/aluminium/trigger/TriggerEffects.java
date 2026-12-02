@@ -4,7 +4,7 @@ import com.laosun.aluminium.engine.port.BattlePort;
 
 import com.laosun.aluminium.content.Constant;
 import com.laosun.aluminium.model.DoubleValue;
-import com.laosun.aluminium.beans.EffectSpec;
+import com.laosun.aluminium.model.EffectSpec;
 import com.laosun.aluminium.buff.*;
 import com.laosun.aluminium.damage.Damage;
 import com.laosun.aluminium.entity.EnemySkill;

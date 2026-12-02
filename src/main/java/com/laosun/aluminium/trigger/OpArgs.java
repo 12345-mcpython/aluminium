@@ -11,7 +11,7 @@ package com.laosun.aluminium.trigger;
  *
  * <p><b>Why several ops return {@link NoArgs} for now.</b> Their whole vocabulary is a magnitude and a selector, and
  * both are resolved today by {@code TriggerMagnitudes} / {@code TriggerTargets} straight off the {@link
- * com.laosun.aluminium.beans.EffectSpec}. Those two resolvers are the next thing to be replaced by parsed value
+ * com.laosun.aluminium.model.EffectSpec}. Those two resolvers are the next thing to be replaced by parsed value
  * objects; until then an args record for such an op would be an empty box with a comment claiming otherwise. The
  * migration order is deliberate: dispatch first (this class), the spelling second.
  */

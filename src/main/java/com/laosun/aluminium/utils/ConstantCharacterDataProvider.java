@@ -1,7 +1,7 @@
 package com.laosun.aluminium.utils;
 
 import com.laosun.aluminium.content.Constant;
-import com.laosun.aluminium.beans.CharacterData;
+import com.laosun.aluminium.model.CharacterData;
 
 /**
  * Default {@link CharacterDataProvider} implementation backed by the global

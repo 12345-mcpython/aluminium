@@ -102,7 +102,7 @@ public class RealTeamTest {
         List<Character> team = StageFactory.realTeam();
 
         var highestRarity = Constant.WEAPONS.values().stream()
-                .mapToInt(com.laosun.aluminium.beans.WeaponData::rarity)
+                .mapToInt(com.laosun.aluminium.model.WeaponData::rarity)
                 .max().orElse(0);
 
         Assertions.assertAll("every member carries the best cone of its own path",
@@ -116,7 +116,7 @@ public class RealTeamTest {
                         // exactly why Path is the join key.
                         int pathRarity = Constant.WEAPONS.values().stream()
                                 .filter(w -> Path.fromMt(w.type()) == character.getPath())
-                                .mapToInt(com.laosun.aluminium.beans.WeaponData::rarity)
+                                .mapToInt(com.laosun.aluminium.model.WeaponData::rarity)
                                 .max().orElse(0);
 
                         Assertions.assertAll(character.getName() + "'s light cone",

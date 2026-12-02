@@ -5,7 +5,7 @@ import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import com.google.gson.reflect.TypeToken;
-import com.laosun.aluminium.beans.TriggerSpec;
+import com.laosun.aluminium.model.TriggerSpec;
 import com.laosun.aluminium.trigger.TriggerTable;
 
 import java.io.InputStream;
@@ -79,12 +79,12 @@ public final class WeaponTriggerTables {
      * {@code CharacterFactory} already registers whatever the merged table declares -- so the only missing piece was a
      * loader that reads them.
      */
-    private static List<com.laosun.aluminium.beans.ResourceSpec> resources(int weaponId, JsonObject file) {
+    private static List<com.laosun.aluminium.model.ResourceSpec> resources(int weaponId, JsonObject file) {
         if (file == null || !file.has("resources") || file.get("resources").isJsonNull()) {
             return List.of();
         }
         try {
-            List<com.laosun.aluminium.beans.ResourceSpec> declared =
+            List<com.laosun.aluminium.model.ResourceSpec> declared =
                     GSON.fromJson(file.get("resources"), RESOURCE_LIST);
             return declared == null ? List.of() : declared;
         } catch (RuntimeException unreadable) {
@@ -94,7 +94,7 @@ public final class WeaponTriggerTables {
     }
 
     private static final java.lang.reflect.Type RESOURCE_LIST =
-            new com.google.gson.reflect.TypeToken<List<com.laosun.aluminium.beans.ResourceSpec>>() {
+            new com.google.gson.reflect.TypeToken<List<com.laosun.aluminium.model.ResourceSpec>>() {
             }.getType();
 
     private static List<TriggerSpec> rules(int weaponId, int rank, JsonObject file) {

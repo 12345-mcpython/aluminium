@@ -1,4 +1,4 @@
-package com.laosun.aluminium.beans;
+package com.laosun.aluminium.model;
 
 import com.google.gson.JsonDeserializationContext;
 import com.google.gson.JsonDeserializer;

@@ -1,10 +1,10 @@
 package com.laosun.aluminium.test.content.enemies;
 
 import com.laosun.aluminium.content.Constant;
-import com.laosun.aluminium.beans.EliteGroup;
-import com.laosun.aluminium.beans.HardLevelGroup;
-import com.laosun.aluminium.beans.MonsterConfig;
-import com.laosun.aluminium.beans.MonsterTemplate;
+import com.laosun.aluminium.model.EliteGroup;
+import com.laosun.aluminium.model.HardLevelGroup;
+import com.laosun.aluminium.model.MonsterConfig;
+import com.laosun.aluminium.model.MonsterTemplate;
 import com.laosun.aluminium.entity.EnemyScaler;
 import com.laosun.aluminium.entity.EnemyStats;
 import org.junit.jupiter.api.Assertions;

@@ -43,7 +43,7 @@ public class ConeEventsTest {
         // Note: The wearer's OWN file already has TAKING_HIT rules, so counting rules would be wrong (measured: 2).
         // Count the op instead: only our cone applies a burn.
         int burns = 0;
-        var dot = (com.laosun.aluminium.beans.EffectSpec) null;
+        var dot = (com.laosun.aluminium.model.EffectSpec) null;
         for (var rule : unit.getTriggerTable().matching(TriggerEvent.TAKING_HIT,
                 new TriggerTable.TriggerContext(unit, enemy, unit, 0, 0))) {
             for (var effect : rule.effects()) {

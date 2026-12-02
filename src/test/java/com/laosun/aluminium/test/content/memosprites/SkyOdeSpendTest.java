@@ -2,7 +2,7 @@ package com.laosun.aluminium.test.content.memosprites;
 
 
 import com.laosun.aluminium.engine.Battle;
-import com.laosun.aluminium.beans.EffectSpec;
+import com.laosun.aluminium.model.EffectSpec;
 import com.laosun.aluminium.enums.SkillType;
 import com.laosun.aluminium.enums.TriggerEvent;
 import com.laosun.aluminium.entity.Character;

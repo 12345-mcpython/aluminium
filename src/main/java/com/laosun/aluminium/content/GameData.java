@@ -3,8 +3,8 @@ package com.laosun.aluminium.content;
 import com.laosun.aluminium.content.Constant;
 
 import com.google.gson.reflect.TypeToken;
-import com.laosun.aluminium.beans.*;
-import com.laosun.aluminium.beans.CharacterData;
+import com.laosun.aluminium.model.*;
+import com.laosun.aluminium.model.CharacterData;
 import com.laosun.aluminium.data.RelicSets;
 import com.laosun.aluminium.data.RelicTriggerTables;
 import com.laosun.aluminium.data.TriggerTables;
@@ -50,7 +50,7 @@ public final class GameData {
     private final Map<Integer, MonsterConfig> monsterConfigs;
     private final Map<Integer, Double> breakingRate;
     private final Map<Integer, EnemySkillData> enemySkills;
-    private final Map<String, com.laosun.aluminium.beans.PredicateSpec> predicates;
+    private final Map<String, com.laosun.aluminium.model.PredicateSpec> predicates;
     private final TriggerTableProvider triggerTables;
     private final RelicTriggerTableProvider relicTriggerTables;
     private final WeaponTriggerTableProvider weaponTriggerTables;
@@ -98,7 +98,7 @@ public final class GameData {
         // The named predicates: one registry file, so a guard is written once and referenced by name. Shipped (not
         // generated): hand-written data, the same shape a data pack would add, and `{}` is a legal empty registry.
         predicates = frozen(JSONReader.fromJSON("predicates.json",
-                new TypeToken<Map<String, com.laosun.aluminium.beans.PredicateSpec>>() {
+                new TypeToken<Map<String, com.laosun.aluminium.model.PredicateSpec>>() {
                 }.getType()));
         triggerTables = TriggerTables::of;
         relicTriggerTables = (setId, wornPieces) -> RelicTriggerTables.of(setId).at(wornPieces);
@@ -283,7 +283,7 @@ public final class GameData {
     /**
      * @return the named predicates by name (the {@code predicates.json} registry)
      */
-    public Map<String, com.laosun.aluminium.beans.PredicateSpec> predicates() {
+    public Map<String, com.laosun.aluminium.model.PredicateSpec> predicates() {
         return predicates;
     }
 

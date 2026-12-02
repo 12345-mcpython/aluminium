@@ -187,7 +187,7 @@ public class TribbieTest {
     private static double followUpLoss(boolean useReference) {
         Character tribbie = CharacterFactory.create(TRIBBIE, LEVEL);
         if (useReference) {
-            com.laosun.aluminium.beans.EffectSpec effect = new com.laosun.aluminium.beans.EffectSpec();
+            com.laosun.aluminium.model.EffectSpec effect = new com.laosun.aluminium.model.EffectSpec();
             TriggerSpecs.set(effect, "op", "DAMAGE");
             TriggerSpecs.set(effect, "scale", "owner_max_hp");
             TriggerSpecs.set(effect, "percent", 0.50);

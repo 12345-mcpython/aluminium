@@ -2,7 +2,7 @@ package com.laosun.aluminium.test.content.characters.cyrene;
 
 import com.laosun.aluminium.engine.Battle;
 import com.laosun.aluminium.engine.Signal;
-import com.laosun.aluminium.beans.EffectSpec;
+import com.laosun.aluminium.model.EffectSpec;
 import com.laosun.aluminium.entity.Character;
 import com.laosun.aluminium.entity.Enemy;
 import com.laosun.aluminium.entity.EnemyFactory;

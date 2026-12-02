@@ -2,7 +2,7 @@ package com.laosun.aluminium.test.support;
 
 import com.google.gson.JsonElement;
 import com.google.gson.JsonParser;
-import com.laosun.aluminium.beans.EffectSpec;
+import com.laosun.aluminium.model.EffectSpec;
 
 import java.io.InputStream;
 import java.io.InputStreamReader;

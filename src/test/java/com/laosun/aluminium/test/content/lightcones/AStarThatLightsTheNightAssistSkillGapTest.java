@@ -2,7 +2,7 @@ package com.laosun.aluminium.test.content.lightcones;
 
 import com.laosun.aluminium.engine.Battle;
 import com.laosun.aluminium.content.Constant;
-import com.laosun.aluminium.beans.TriggerSpec;
+import com.laosun.aluminium.model.TriggerSpec;
 import com.laosun.aluminium.entity.Character;
 import com.laosun.aluminium.enums.SkillCategory;
 import com.laosun.aluminium.enums.SkillType;
@@ -65,7 +65,7 @@ public class AStarThatLightsTheNightAssistSkillGapTest {
     @Test
     public void theCategoryNameItselfIsAccepted() {
         Assertions.assertNotNull(SkillCategory.fromString("Assist"), "the data spelling is known");
-        com.laosun.aluminium.beans.EffectSpec effect = new com.laosun.aluminium.beans.EffectSpec();
+        com.laosun.aluminium.model.EffectSpec effect = new com.laosun.aluminium.model.EffectSpec();
         TriggerSpecs.set(effect, "op", "APPLY_BUFF");
         TriggerSpecs.set(effect, "buff", "见证");
         TriggerSpecs.set(effect, "permanent", Boolean.TRUE);

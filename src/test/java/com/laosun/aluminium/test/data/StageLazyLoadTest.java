@@ -1,7 +1,7 @@
 package com.laosun.aluminium.test.data;
 
 import com.laosun.aluminium.content.Constant;
-import com.laosun.aluminium.beans.StageBean;
+import com.laosun.aluminium.model.StageBean;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Assumptions;
 import org.junit.jupiter.api.Test;

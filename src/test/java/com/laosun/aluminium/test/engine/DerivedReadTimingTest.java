@@ -1,7 +1,7 @@
 package com.laosun.aluminium.test.content.characters;
 
 import com.laosun.aluminium.engine.Battle;
-import com.laosun.aluminium.beans.EffectSpec;
+import com.laosun.aluminium.model.EffectSpec;
 import com.laosun.aluminium.enums.AttributeType;
 import com.laosun.aluminium.enums.TriggerEvent;
 import com.laosun.aluminium.entity.Character;
@@ -73,7 +73,7 @@ public class DerivedReadTimingTest {
     // Helpers
     // ==================================================================
 
-    private static com.laosun.aluminium.beans.TriggerSpec grant(String attribute, double percent) {
+    private static com.laosun.aluminium.model.TriggerSpec grant(String attribute, double percent) {
         EffectSpec effect = new EffectSpec();
         TriggerSpecs.set(effect, "op", "MODIFY_ATTR");
         TriggerSpecs.set(effect, "attribute", attribute);
@@ -83,7 +83,7 @@ public class DerivedReadTimingTest {
         return TriggerSpecs.rule("BATTLE_START", List.of(), effect);
     }
 
-    private static com.laosun.aluminium.beans.TriggerSpec derive(String attribute, String scale, double percent) {
+    private static com.laosun.aluminium.model.TriggerSpec derive(String attribute, String scale, double percent) {
         EffectSpec effect = new EffectSpec();
         TriggerSpecs.set(effect, "op", "MODIFY_ATTR");
         TriggerSpecs.set(effect, "attribute", attribute);

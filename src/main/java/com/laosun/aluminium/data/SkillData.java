@@ -1,7 +1,7 @@
 package com.laosun.aluminium.data;
 
 import com.laosun.aluminium.content.GameData;
-import com.laosun.aluminium.beans.Skill;
+import com.laosun.aluminium.model.Skill;
 import com.laosun.aluminium.enums.DamageElement;
 import com.laosun.aluminium.enums.SkillCategory;
 import com.laosun.aluminium.enums.SkillEffectType;

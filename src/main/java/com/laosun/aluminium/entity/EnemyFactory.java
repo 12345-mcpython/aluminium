@@ -1,10 +1,10 @@
 package com.laosun.aluminium.entity;
 
 import com.laosun.aluminium.content.GameData;
-import com.laosun.aluminium.beans.EnemySkillData;
-import com.laosun.aluminium.beans.HardLevelGroup;
-import com.laosun.aluminium.beans.MonsterConfig;
-import com.laosun.aluminium.beans.MonsterTemplate;
+import com.laosun.aluminium.model.EnemySkillData;
+import com.laosun.aluminium.model.HardLevelGroup;
+import com.laosun.aluminium.model.MonsterConfig;
+import com.laosun.aluminium.model.MonsterTemplate;
 import com.laosun.aluminium.enums.DamageElement;
 import com.laosun.aluminium.enums.DamageType;
 import com.laosun.aluminium.enums.SkillEffectType;
@@ -168,7 +168,7 @@ public final class EnemyFactory {
      * {@code stance_type} to physical ({@code stance_type} may also be null; the data really does
      * contain such entries).
      *
-     * <p>Note: The multipliers are guesses, see {@link com.laosun.aluminium.beans.EnemySkillData}.
+     * <p>Note: The multipliers are guesses, see {@link com.laosun.aluminium.model.EnemySkillData}.
      *
      * @param monsterId the monster the data is keyed by (a summon passes its own id, not its master's)
      * @param template  the monster's template, for the element fallback

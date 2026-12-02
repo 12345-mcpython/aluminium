@@ -1,6 +1,6 @@
 package com.laosun.aluminium.battle;
 
-import com.laosun.aluminium.beans.ResourceSpec;
+import com.laosun.aluminium.model.ResourceSpec;
 import com.laosun.aluminium.entity.CanHit;
 import com.laosun.aluminium.entity.Character;
 import com.laosun.aluminium.enums.ResourceScope;
@@ -66,8 +66,8 @@ public final class PartyResources {
      *
      * @param declared the battle-scoped declarations
      */
-    public void registerGlobal(Iterable<com.laosun.aluminium.beans.ResourceSpec> declared) {
-        for (com.laosun.aluminium.beans.ResourceSpec spec : declared) {
+    public void registerGlobal(Iterable<com.laosun.aluminium.model.ResourceSpec> declared) {
+        for (com.laosun.aluminium.model.ResourceSpec spec : declared) {
             resources.putIfAbsent(spec.id(), new Resource(spec.id(), ResourceScope.PARTY, spec.max(),
                     spec.initial() == null ? 0 : spec.initial()));
             if (spec.overflow() != null) {

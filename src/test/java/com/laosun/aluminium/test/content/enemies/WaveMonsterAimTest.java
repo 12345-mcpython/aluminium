@@ -3,7 +3,7 @@ package com.laosun.aluminium.test.content.enemies;
 
 import com.laosun.aluminium.engine.Battle;
 import com.laosun.aluminium.content.Constant;
-import com.laosun.aluminium.beans.EffectSpec;
+import com.laosun.aluminium.model.EffectSpec;
 import com.laosun.aluminium.enums.AttributeType;
 import com.laosun.aluminium.enums.TriggerEvent;
 import com.laosun.aluminium.entity.CanHit;

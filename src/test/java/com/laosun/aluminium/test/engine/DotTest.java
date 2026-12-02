@@ -381,7 +381,7 @@ public class DotTest {
         private final Enemy enemy;
         private final Battle battle;
 
-        private Fixture(com.laosun.aluminium.beans.EffectSpec effect) {
+        private Fixture(com.laosun.aluminium.model.EffectSpec effect) {
             this.hero = character("applier", 0.0);
             this.enemy = dummy(100_000, 100, 100);
             this.hero.setTriggerTable(new TriggerTable(0,
@@ -408,7 +408,7 @@ public class DotTest {
      * Compiles one effect into a table, which is where its validation runs.
      */
     private static TriggerTable tableOf(
-            com.laosun.aluminium.beans.EffectSpec effect) {
+            com.laosun.aluminium.model.EffectSpec effect) {
         return new TriggerTable(0,
                 List.of(TriggerSpecs.rule("ALLY_ATTACK", null, effect)));
     }

@@ -1,6 +1,6 @@
 package com.laosun.aluminium.trigger;
 
-import com.laosun.aluminium.beans.EffectSpec;
+import com.laosun.aluminium.model.EffectSpec;
 import com.laosun.aluminium.buff.AbstractBuff;
 import com.laosun.aluminium.trigger.TriggerTable.TriggerContext;
 import java.util.EnumSet;

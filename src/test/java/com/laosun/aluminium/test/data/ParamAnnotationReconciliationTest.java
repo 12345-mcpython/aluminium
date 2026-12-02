@@ -5,7 +5,7 @@ import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import com.laosun.aluminium.content.Constant;
-import com.laosun.aluminium.beans.Skill;
+import com.laosun.aluminium.model.Skill;
 import com.laosun.aluminium.enums.SkillType;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;

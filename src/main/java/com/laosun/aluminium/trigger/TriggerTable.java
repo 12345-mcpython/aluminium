@@ -4,10 +4,10 @@ import com.laosun.aluminium.engine.port.BattlePort;
 
 import com.laosun.aluminium.content.Constant;
 import com.laosun.aluminium.model.DoubleValue;
-import com.laosun.aluminium.beans.EffectSpec;
-import com.laosun.aluminium.beans.NumberProvider;
-import com.laosun.aluminium.beans.ResourceSpec;
-import com.laosun.aluminium.beans.TriggerSpec;
+import com.laosun.aluminium.model.EffectSpec;
+import com.laosun.aluminium.model.NumberProvider;
+import com.laosun.aluminium.model.ResourceSpec;
+import com.laosun.aluminium.model.TriggerSpec;
 import com.laosun.aluminium.damage.Damage;
 import com.laosun.aluminium.entity.CanHit;
 import com.laosun.aluminium.entity.Character;
@@ -509,8 +509,8 @@ public class TriggerTable {
         }
         // Two files may each own a counter (the character's 充能, the light cone's 虹光累计消耗), so the declarations
         // MERGE - but an id declared twice has no defined owner, and that is still refused.
-        java.util.List<com.laosun.aluminium.beans.ResourceSpec> declarations = new java.util.ArrayList<>(resources);
-        for (com.laosun.aluminium.beans.ResourceSpec declared : other.resources) {
+        java.util.List<com.laosun.aluminium.model.ResourceSpec> declarations = new java.util.ArrayList<>(resources);
+        for (com.laosun.aluminium.model.ResourceSpec declared : other.resources) {
             boolean duplicate = declarations.stream().anyMatch(each -> each.id().equals(declared.id()));
             if (duplicate) {
                 throw new IllegalArgumentException(

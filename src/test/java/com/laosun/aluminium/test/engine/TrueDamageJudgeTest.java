@@ -2,7 +2,7 @@ package com.laosun.aluminium.test.engine;
 
 
 import com.laosun.aluminium.engine.Battle;
-import com.laosun.aluminium.beans.EffectSpec;
+import com.laosun.aluminium.model.EffectSpec;
 import com.laosun.aluminium.enums.SkillType;
 import com.laosun.aluminium.entity.Character;
 import com.laosun.aluminium.entity.Enemy;
@@ -73,7 +73,7 @@ public class TrueDamageJudgeTest {
         return before - enemy.getCurrentHp();
     }
 
-    private static com.laosun.aluminium.beans.TriggerSpec rider(String damageType) {
+    private static com.laosun.aluminium.model.TriggerSpec rider(String damageType) {
         EffectSpec effect = new EffectSpec();
         TriggerSpecs.set(effect, "op", "DAMAGE");
         TriggerSpecs.set(effect, "scale", "self_attr:ATTACK");

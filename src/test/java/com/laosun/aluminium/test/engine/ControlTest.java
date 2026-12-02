@@ -434,7 +434,7 @@ public class ControlTest {
      */
     @Test
     public void theMagnitudeFieldsAreRejectedOnAControl() {
-        com.laosun.aluminium.beans.EffectSpec effect = TriggerSpecs.applyControl("ctrl:frozen", 1, null, "target");
+        com.laosun.aluminium.model.EffectSpec effect = TriggerSpecs.applyControl("ctrl:frozen", 1, null, "target");
         TriggerSpecs.set(effect, "amount", 100.0);
 
         IllegalArgumentException rejected = Assertions.assertThrows(IllegalArgumentException.class,
@@ -446,7 +446,7 @@ public class ControlTest {
      * Compiles one {@code APPLY_CONTROL} effect into a table, which is where its validation runs.
      */
     private static TriggerTable tableOf(
-            com.laosun.aluminium.beans.EffectSpec effect) {
+            com.laosun.aluminium.model.EffectSpec effect) {
         return new TriggerTable(0,
                 java.util.List.of(TriggerSpecs.rule("ALLY_ATTACK", null, effect)));
     }
@@ -462,11 +462,11 @@ public class ControlTest {
         private final Enemy enemy;
         private final Battle battle;
 
-        private Applied(com.laosun.aluminium.beans.TriggerSpec... rules) {
+        private Applied(com.laosun.aluminium.model.TriggerSpec... rules) {
             this(EnemyFactory.create(1003010, 90, 1), rules);
         }
 
-        private Applied(Enemy enemy, com.laosun.aluminium.beans.TriggerSpec... rules) {
+        private Applied(Enemy enemy, com.laosun.aluminium.model.TriggerSpec... rules) {
             this.hero = Character.fromAttributes("caster", 10_000, 100, 100, 100);
             this.enemy = enemy;
             // Note: The fixture STATES the two sides of the probability pipeline instead of inheriting them: every
@@ -498,11 +498,11 @@ public class ControlTest {
     /**
      * A rule that freezes the event's subject with the given base chance ({@code null} = always).
      */
-    private static com.laosun.aluminium.beans.TriggerSpec control(Double baseChance) {
+    private static com.laosun.aluminium.model.TriggerSpec control(Double baseChance) {
         return control("ctrl:frozen", baseChance);
     }
 
-    private static com.laosun.aluminium.beans.TriggerSpec control(String name, Double baseChance) {
+    private static com.laosun.aluminium.model.TriggerSpec control(String name, Double baseChance) {
         return TriggerSpecs.rule("ALLY_ATTACK", null, TriggerSpecs.applyControl(name, 1, baseChance, "target"));
     }
 
@@ -512,8 +512,8 @@ public class ControlTest {
      * <p>Note: The payload is stated on the <b>same</b> effect, which is what makes it land only when the freeze does
      * (see {@link #theStateCarriesItsPayloadAndRemovalTakesIt}).
      */
-    private static com.laosun.aluminium.beans.TriggerSpec controlWithDamage(Double baseChance) {
-        com.laosun.aluminium.beans.EffectSpec effect =
+    private static com.laosun.aluminium.model.TriggerSpec controlWithDamage(Double baseChance) {
+        com.laosun.aluminium.model.EffectSpec effect =
                 TriggerSpecs.applyControl("ctrl:frozen", 1, baseChance, "target");
         TriggerSpecs.set(effect, "element", "Ice");
         TriggerSpecs.set(effect, "scale", "self_attr:ATTACK");

@@ -58,7 +58,7 @@ public class ImpairDebuffGapTest {
     public void noImpairSkillCarriesAnEffectRow() {
         List<String> withRows = new ArrayList<>();
         int impairSkills = 0;
-        for (Map.Entry<Integer, Map<Integer, com.laosun.aluminium.beans.Skill>> byCid : Constant.SKILLS.entrySet()) {
+        for (Map.Entry<Integer, Map<Integer, com.laosun.aluminium.model.Skill>> byCid : Constant.SKILLS.entrySet()) {
             int cid = byCid.getKey();
             for (int slot : byCid.getValue().keySet()) {
                 SkillData data = SkillData.init(cid, slot);
@@ -89,7 +89,7 @@ public class ImpairDebuffGapTest {
     @Test
     public void theSkillsThatNameAnInBattleStateAreTheRegisteredGap() {
         List<String> named = new ArrayList<>();
-        for (Map.Entry<Integer, Map<Integer, com.laosun.aluminium.beans.Skill>> byCid : Constant.SKILLS.entrySet()) {
+        for (Map.Entry<Integer, Map<Integer, com.laosun.aluminium.model.Skill>> byCid : Constant.SKILLS.entrySet()) {
             int cid = byCid.getKey();
             for (int slot : byCid.getValue().keySet()) {
                 SkillData data = SkillData.init(cid, slot);

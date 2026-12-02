@@ -2,8 +2,8 @@ package com.laosun.aluminium.equipment;
 
 import com.laosun.aluminium.content.Constant;
 import com.laosun.aluminium.model.DoubleValue;
-import com.laosun.aluminium.beans.Translate;
-import com.laosun.aluminium.beans.WeaponData;
+import com.laosun.aluminium.model.Translate;
+import com.laosun.aluminium.model.WeaponData;
 import com.laosun.aluminium.enums.AttributeType;
 import com.laosun.aluminium.utils.AttributeBuilder;
 import com.laosun.aluminium.utils.LevelPromotionCalc;

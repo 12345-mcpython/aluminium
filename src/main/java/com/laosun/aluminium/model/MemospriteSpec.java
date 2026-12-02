@@ -1,4 +1,4 @@
-package com.laosun.aluminium.beans;
+package com.laosun.aluminium.model;
 
 import com.google.gson.annotations.SerializedName;
 
@@ -54,7 +54,7 @@ public record MemospriteSpec(@SerializedName("name") String name,
                               *
                               * <p>Without a declaration site, a `GAIN_RESOURCE` aimed at a summon is accepted by the loader and then silently grants nothing -- measured.
                               */
-                             @SerializedName("resources") List<com.laosun.aluminium.beans.ResourceSpec> resources) {
+                             @SerializedName("resources") List<com.laosun.aluminium.model.ResourceSpec> resources) {
 
     /**
      * One Memosprite skill (忆灵技能) of this memosprite, as the game states it: a SLOT and the level its row is read at.

@@ -3,9 +3,9 @@ package com.laosun.aluminium.test.trigger;
 
 import com.laosun.aluminium.engine.Battle;
 import com.laosun.aluminium.content.Constant;
-import com.laosun.aluminium.beans.EffectSpec;
-import com.laosun.aluminium.beans.RelicSet;
-import com.laosun.aluminium.beans.TriggerSpec;
+import com.laosun.aluminium.model.EffectSpec;
+import com.laosun.aluminium.model.RelicSet;
+import com.laosun.aluminium.model.TriggerSpec;
 import com.laosun.aluminium.data.RelicTriggerTables;
 import com.laosun.aluminium.enums.AttributeType;
 import com.laosun.aluminium.enums.TriggerEvent;

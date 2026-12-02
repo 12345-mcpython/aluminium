@@ -187,29 +187,33 @@ public class StaleRegistrationTest {
      */
     private static Set<String> vocabulary() throws IOException {
         Set<String> words = new LinkedHashSet<>();
-        Path beans = Path.of("src", "main", "java", "com", "laosun", "aluminium", "beans");
-        Path trigger = Path.of("src", "main", "java", "com", "laosun", "aluminium", "trigger");
-        for (Path file : List.of(beans.resolve("EffectSpec.java"), beans.resolve("SkillEffectSpec.java"),
-                beans.resolve("SkillData.java"), beans.resolve("ResourceSpec.java"), trigger.resolve("Magnitude.java"))) {
-            if (!Files.exists(file)) {
-                continue;
-            }
-            List<String> lines = Files.readAllLines(file, StandardCharsets.UTF_8);
-            for (int i = 0; i < lines.size(); i++) {
-                Matcher field = Pattern.compile("^\\s*private\\s+[\\w<>\\[\\], .]+\\s+([a-zA-Z_][\\w]*)\\s*;")
-                        .matcher(lines.get(i));
-                if (!field.find()) {
+        // Found by NAME, not by path: the beans moved once already (2026-12-02, beans -> model), and a harvester that reads a
+        // fixed path silently shrinks the vocabulary - which turns this guard into a false alarm (measured: two hits that were
+        // really vocabulary, not stale ids).
+        Set<String> wanted = Set.of("EffectSpec.java", "SkillEffectSpec.java", "SkillData.java",
+                "ResourceSpec.java", "Magnitude.java");
+        Path main = Path.of("src", "main", "java");
+        try (var stream = Files.walk(main)) {
+            for (Path file : stream.filter(path -> path.toString().endsWith(".java")).toList()) {
+                if (!wanted.contains(file.getFileName().toString())) {
                     continue;
                 }
-                Matcher serialized = Pattern.compile("SerializedName\\(\"([^\"]+)\"\\)")
-                        .matcher(i == 0 ? "" : lines.get(i - 1));
-                words.add((serialized.find() ? serialized.group(1) : field.group(1)).toLowerCase());
+                List<String> body = Files.readAllLines(file, StandardCharsets.UTF_8);
+                for (int i = 0; i < body.size(); i++) {
+                    Matcher field = FIELD.matcher(body.get(i));
+                    if (!field.find()) {
+                        continue;
+                    }
+                    Matcher serialized = SERIALIZED.matcher(i == 0 ? "" : body.get(i - 1));
+                    words.add((serialized.find() ? serialized.group(1) : field.group(1)).toLowerCase());
+                }
             }
         }
+        Path trigger = Path.of("src", "main", "java", "com", "laosun", "aluminium", "trigger");
         try (var stream = Files.walk(trigger)) {
             for (Path file : stream.filter(path -> path.toString().endsWith(".java")).toList()) {
                 for (String line : Files.readAllLines(file, StandardCharsets.UTF_8)) {
-                    Matcher literal = Pattern.compile("\"([a-z][a-z0-9_]{2,40})\"").matcher(line);
+                    Matcher literal = LITERAL.matcher(line);
                     while (literal.find()) {
                         words.add(literal.group(1));
                     }
@@ -218,6 +222,11 @@ public class StaleRegistrationTest {
         }
         return words;
     }
+
+    /** A bean's private field, and the {@code @SerializedName} above it when there is one. */
+    private static final Pattern FIELD = Pattern.compile("^\\s*private\\s+[\\w<>\\[\\], .]+\\s+([a-zA-Z_][\\w]*)\\s*;");
+    private static final Pattern SERIALIZED = Pattern.compile("SerializedName\\(\"([^\"]+)\"\\)");
+    private static final Pattern LITERAL = Pattern.compile("\"([a-z][a-z0-9_]{2,40})\"");
 
     // ==================================================================
 

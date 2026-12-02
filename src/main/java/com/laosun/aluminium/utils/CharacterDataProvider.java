@@ -1,6 +1,6 @@
 package com.laosun.aluminium.utils;
 
-import com.laosun.aluminium.beans.CharacterData;
+import com.laosun.aluminium.model.CharacterData;
 
 /**
  * Provider interface for character base data.

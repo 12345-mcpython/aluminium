@@ -320,9 +320,9 @@ public class TalentTest {
     /**
      * Builds a {@code DAMAGE} effect for the tests (the beans are read-only, so this uses reflection).
      */
-    private static com.laosun.aluminium.beans.EffectSpec damageEffect(String skill, int damageParam,
+    private static com.laosun.aluminium.model.EffectSpec damageEffect(String skill, int damageParam,
                                                                       String target) {
-        var effect = new com.laosun.aluminium.beans.EffectSpec();
+        var effect = new com.laosun.aluminium.model.EffectSpec();
         set(effect, "op", "DAMAGE");
         set(effect, "skill", skill);
         set(effect, "damageParam", damageParam);
@@ -333,9 +333,9 @@ public class TalentTest {
     /**
      * Builds a trigger rule for the tests.
      */
-    private static com.laosun.aluminium.beans.TriggerSpec rule(
-            String on, List<String> when, com.laosun.aluminium.beans.EffectSpec effect) {
-        var spec = new com.laosun.aluminium.beans.TriggerSpec();
+    private static com.laosun.aluminium.model.TriggerSpec rule(
+            String on, List<String> when, com.laosun.aluminium.model.EffectSpec effect) {
+        var spec = new com.laosun.aluminium.model.TriggerSpec();
         set(spec, "on", on);
         if (when != null) {
             set(spec, "when", when);

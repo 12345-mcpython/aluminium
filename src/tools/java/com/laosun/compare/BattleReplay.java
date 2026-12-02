@@ -970,11 +970,11 @@ public final class BattleReplay {
      * What share of its summoner's Max HP a memosprite's own sheet takes, from the same file the engine reads.
      */
     private static double servantHealthRatio(int ownerCid) {
-        com.laosun.aluminium.beans.MemospriteSpec spec = com.laosun.aluminium.data.Memosprites.of(ownerCid);
+        com.laosun.aluminium.model.MemospriteSpec spec = com.laosun.aluminium.data.Memosprites.of(ownerCid);
         if (spec == null || spec.panel() == null) {
             return 1.0;
         }
-        for (com.laosun.aluminium.beans.MemospriteSpec.Panel panel : spec.panel()) {
+        for (com.laosun.aluminium.model.MemospriteSpec.Panel panel : spec.panel()) {
             if ("HEALTH".equalsIgnoreCase(panel.attribute()) && panel.percent() != null) {
                 return panel.percent();
             }

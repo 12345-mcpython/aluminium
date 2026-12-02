@@ -2,7 +2,7 @@ package com.laosun.aluminium.test.content.characters.blade;
 
 import com.laosun.aluminium.engine.Battle;
 import com.laosun.aluminium.engine.Signal;
-import com.laosun.aluminium.beans.EffectSpec;
+import com.laosun.aluminium.model.EffectSpec;
 import com.laosun.aluminium.buff.StateBuff;
 import com.laosun.aluminium.damage.Damage;
 import com.laosun.aluminium.entity.Character;

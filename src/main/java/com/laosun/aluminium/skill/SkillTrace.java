@@ -13,7 +13,7 @@ import static com.laosun.aluminium.content.Constant.PERCENT_TO_BASE;
  * A node in a character's skill trace tree (a trace node).
  *
  * <p>Each trace node may grant an attribute bonus. The tree is built from raw
- * {@link com.laosun.aluminium.beans.SkillTraceData} beans with parent-child relationships
+ * {@link com.laosun.aluminium.model.SkillTraceData} beans with parent-child relationships
  * determined by {@code prevTrace} references. The tree is constructed once per character
  * and cached for subsequent use.
  *
@@ -42,7 +42,7 @@ public final class SkillTrace {
     /**
      * Optional attribute bonus granted by this node.
      */
-    public com.laosun.aluminium.beans.SkillTraceData.Attribute attribute;
+    public com.laosun.aluminium.model.SkillTraceData.Attribute attribute;
     /**
      * Whether this node is a root (has no parent).
      */
@@ -81,20 +81,20 @@ public final class SkillTrace {
      * @param cid    the character id
      * @return the root nodes, or an empty list
      */
-    public static List<SkillTrace> init(Map<Integer, List<com.laosun.aluminium.beans.SkillTraceData>> traces, int cid) {
+    public static List<SkillTrace> init(Map<Integer, List<com.laosun.aluminium.model.SkillTraceData>> traces, int cid) {
         return buildTree(traces, cid);
     }
 
     private static List<SkillTrace> buildTree(
-            Map<Integer, List<com.laosun.aluminium.beans.SkillTraceData>> traces, int cid) {
-        List<com.laosun.aluminium.beans.SkillTraceData> beanList = traces.get(cid);
+            Map<Integer, List<com.laosun.aluminium.model.SkillTraceData>> traces, int cid) {
+        List<com.laosun.aluminium.model.SkillTraceData> beanList = traces.get(cid);
         if (beanList == null || beanList.isEmpty()) {
             return java.util.Collections.emptyList();
         }
 
         java.util.Map<Integer, SkillTrace> nodeMap = new java.util.HashMap<>();
 
-        for (com.laosun.aluminium.beans.SkillTraceData bean : beanList) {
+        for (com.laosun.aluminium.model.SkillTraceData bean : beanList) {
             SkillTrace node = new SkillTrace();
             node.traceId = bean.traceId();
             node.traceType = bean.traceType();
@@ -104,7 +104,7 @@ public final class SkillTrace {
             nodeMap.put(node.traceId, node);
         }
 
-        for (com.laosun.aluminium.beans.SkillTraceData bean : beanList) {
+        for (com.laosun.aluminium.model.SkillTraceData bean : beanList) {
             int traceId = bean.traceId();
             SkillTrace node = nodeMap.get(traceId);
             List<Integer> preIds = bean.prevTrace();
