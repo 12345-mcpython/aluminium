@@ -1,6 +1,7 @@
 {
   "schema": 1,
   "character": 1204,
+  "skill_levels": {"COMMON": 6, "SKILL": 10, "TALENT": 10, "ULTRA": 10},
   "_status": "implemented",
   "_gaps": [
     "⭐ **「段数变成攻击次数」已落地（2026-11-08）**：`the_lord_strikes_on_its_turn` —— `TURN_START` + `actor is_summon` + `actor_stacks:攻击段数 >= 1` → `DAMAGE { percent: 0.66, times_from: \"steps:actor_stacks:攻击段数/1\", blast: 0.25 }`。「谁出的手」用 `attacker: actor`（规则打出的伤害默认记在规则主人头上，这是本条的关键）。⚠ 已知近似：每段重新抽主目标 ⇒ 相邻也逐段变（引擎没有「一次行动锁定一个主目标」这个概念）。",
@@ -11,28 +12,6 @@
     "⭐ **星魂 2 与「天赋」的归因已更正（2026-11-09）**：`talent_after_the_lord_acts` 的 `source` 原先写「天赋 抱朴守拙」，但文档的**天赋原文里没有「【神君】行动后…伤害提高 20%」这句** —— 那是**星魂 2**（戎戈动地开天阵）。已改 `source` 为星魂 2。⚠ **行为暂不设 `min_eidolon: 2`**：这是「【神君】行动后」唯一一次实现，加了门之后星魂 0/1 的景元就完全没有这个增伤，而文档并没有说「星魂 2 之前神君行动后什么都不发生」。⇒ 读法登记在此：要么给星魂 2 的门（并接受 E0/E1 少了它），要么认为它是天赋的一部分（现状）。星魂 2 的**判据**因此仍缺。"
   ],
   "rules": [
-    {
-      "on": "BATTLE_START",
-      "id": "level_convention",
-      "do": [
-        {
-          "op": "RAISE_SKILL_LEVEL",
-          "skills": [
-            "SKILL",
-            "ULTRA",
-            "TALENT"
-          ],
-          "amount": 9
-        },
-        {
-          "op": "RAISE_SKILL_LEVEL",
-          "skill": "COMMON",
-          "amount": 5
-        }
-      ],
-      "source": "1204 景元 技能表的等级口径: 文档引用的是 Lv10/Lv15 行",
-      "_note": "与本项目其它角色文件一致：把技能等级抬到文档所引用的那一档。 ⚠ **普攻钉第 6 行，其余三槽第 10 行**：文档里每个角色的普攻都写「100% 攻击力」，而普攻表的**第 6 行**才是 1.0（第 10 行是 1.4）—— 逐角色比对，文档数值全部等于第 6 行（AGENT §0.2 第 29 条）。"
-    },
     {
       "on": "SKILL_CAST",
       "id": "trace_dispatch_crit_chance",

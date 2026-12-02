@@ -1,6 +1,7 @@
 {
   "schema": 1,
   "character": 1313,
+  "skill_levels": {"COMMON": 6, "SKILL": 10, "TALENT": 10, "ULTRA": 10},
   "_status": "implemented",
   "_gaps": [],
 
@@ -111,28 +112,6 @@
       ],
       "source": "1313 星期日 秘技 荣光之秘: 「…星期日首次对我方目标施放技能时，使目标造成的伤害提高50%，持续2回合。」 参数 = [0.5, 2]",
       "_note": "「**首次对我方目标施放技能时**，使目标造成的伤害提高 50%，持续 2 回合」—— `SKILL_CAST` + 记号仍在（= 首次）+ `target`（被指定的队友）+ `MODIFY_ATTR ALL_DAMAGE_TYPE_BOOST 0.5 / turns: 2` ✓；随后 `REMOVE_STATE` 摘掉记号 ⇒ 同场第二次施放不再给。⚠ 50% 与 2 回合都是**秘技**的数字（没有等级轴）⇒ 字面值 ✓。"
-    },
-    {
-      "on": "BATTLE_START",
-      "id": "level_convention",
-      "do": [
-        {
-          "op": "RAISE_SKILL_LEVEL",
-          "skills": [
-            "SKILL",
-            "ULTRA",
-            "TALENT"
-          ],
-          "amount": 9
-        },
-        {
-          "op": "RAISE_SKILL_LEVEL",
-          "skill": "COMMON",
-          "amount": 5
-        }
-      ],
-      "source": "1313 技能表的等级口径: 文档引用的是 Lv10 行（本文件其余规则的数值都取自那一行）",
-      "_note": "**本文件原先没有等级口径** ⇒ 技能自身走 Lv1 行、而规则写的是 Lv10 的数字：两套口径并存 ✗。补上后四个槽都在 Lv10 ✓（与其余文件一致）。 ⚠ **普攻钉第 6 行，其余三槽第 10 行**：文档里每个角色的普攻都写「100% 攻击力」，而普攻表的**第 6 行**才是 1.0（第 10 行是 1.4）—— 逐角色比对，文档数值全部等于第 6 行（AGENT §0.2 第 29 条）。"
     },
     {
       "on": "SKILL_CAST",

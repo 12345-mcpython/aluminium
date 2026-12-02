@@ -1,6 +1,7 @@
 {
   "schema": 1,
   "character": 1306,
+  "skill_levels": {"COMMON": 6, "SKILL": 10, "TALENT": 10, "ULTRA": 10},
   "_status": "partial",
   "_gaps": [
     "✅ **战技「对自身施放时不触发行动提前」已落地（2026-11-09）**：`ADVANCE` 那条效果带 **`target_when: [\"target != self\"]`** —— 效果级筛选器，所以同一条规则里「暴击伤害照给、行动提前跳过」可以分开表达（当初登记说这不可能，是因为没查 `target_when`）。判据 `SparkleClauseCoverageTest#theSkillAdvancesOnlyWhenCastOnSomeoneElse`（对自身施放：暴伤照给、行动值不动；对队友施放：行动值前移）。",
@@ -13,28 +14,6 @@
     "⛔ ⚠ 星魂 2（强化前已写）+ 强化后形态未写（强化形态整体未建模）"
   ],
   "rules": [
-    {
-      "on": "BATTLE_START",
-      "id": "level_convention",
-      "do": [
-        {
-          "op": "RAISE_SKILL_LEVEL",
-          "skills": [
-            "SKILL",
-            "ULTRA",
-            "TALENT"
-          ],
-          "amount": 9
-        },
-        {
-          "op": "RAISE_SKILL_LEVEL",
-          "skill": "COMMON",
-          "amount": 5
-        }
-      ],
-      "source": "1306 花火 技能表的等级口径: 文档引用的是 Lv10/Lv15 行（普攻 100% 攻击力、战技 24.00% 暴伤 + 45.00%、终结技 4 个战技点、天赋每点 6.00%）",
-      "_note": "本文件说明自己的数字来自哪一行（M-32）。⚠ **登记**：① 本角色的文档**通篇给了\"强化前/强化后\"两套** ✗ ⇒ 本文件一律写**强化前** ✓（基准 ✓），所有**强化后**的从句逐条登记在上面的规则注释里 ✓（不混用、不取平均 ✗）；② **行迹**段落**为空** ✓（文档未列 ✓）⇒ 无可写 ✓；③ **星魂**未读 ✗。 ⚠ **普攻钉第 6 行，其余三槽第 10 行**：文档里每个角色的普攻都写「100% 攻击力」，而普攻表的**第 6 行**才是 1.0（第 10 行是 1.4）—— 逐角色比对，文档数值全部等于第 6 行（AGENT §0.2 第 29 条）。"
-    },
     {
       "on": "SKILL_CAST",
       "id": "skill_crit_damage_share_and_advance",

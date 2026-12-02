@@ -1,6 +1,7 @@
 {
   "schema": 1,
   "character": 1112,
+  "skill_levels": {"COMMON": 6, "SKILL": 10, "TALENT": 10, "ULTRA": 10},
   "_status": "implemented",
   "_gaps": [
     "✅ **星魂 1 已落地**（2026-11-02）：`eidolon1_executed_on_debt_target` + 新引擎属性 `CRIT_DAMAGE_TAKEN`。⚠ 近似：「单次攻击内最多生效 1 次」未表达。",
@@ -14,29 +15,6 @@
     "✅ **战技的伤害「结算两次」已修好（2026-11-09）**：`CAST_SETUP` + `actor == self` + `from_skill_id == 2` → `DELEGATE_DAMAGE { skill: SKILL }` ⇒ 技能行那 7 段**不再结算**，只留规则那一发；同时规则那条补了 `attacker: summon`（句子说的是**账账**造成这次伤害）与 `stance: 60`（数据 `stance_list` 的单体值，因为**被交接的施放不展开伤害、也就不削韧性**）。⚠ 实测对照：修之前对 90 级冰锋施放战技掉 **11424.77**（她攻击力 620.93、150% 只有 931.39）；修之后那一发是 **732.87**，而随后账账的一击 **1099.31** = 732.87 × 1.5 —— 差的正好是【负债证明】的「追加攻击伤害 +50%」（规则先结算自己的伤害、再把状态挂上去）。判据 `TopazSkillDamageTest`：两发之比 = 1.5（钉住「只结算一次」与「+50%」两件事），以及【涨幅惊人！】能把这一发抬高（证明确实记在账账头上）。⚠ 调试过程留一条教训：一开始量到的「10502」里有一发 **BREAK 9688** —— 测试夹具只 `setMaxStance` 没 `setStance`，韧性条是空的，60 点削韧当场击破；`setMaxStance` **不会**把 bar 填满。"
   ],
   "rules": [
-    {
-      "on": "BATTLE_START",
-      "id": "level_convention",
-      "when": null,
-      "do": [
-        {
-          "op": "RAISE_SKILL_LEVEL",
-          "skills": [
-            "SKILL",
-            "ULTRA",
-            "TALENT"
-          ],
-          "amount": 9
-        },
-        {
-          "op": "RAISE_SKILL_LEVEL",
-          "skill": "COMMON",
-          "amount": 5
-        }
-      ],
-      "source": "项目约定：面板按满级给出 ⇒ 与其余角色文件一致地在开局把技能等级抬高",
-      "_note": "与所有已出货角色一致的约定 ✓。 ⚠ **普攻钉第 6 行，其余三槽第 10 行**：文档里每个角色的普攻都写「100% 攻击力」，而普攻表的**第 6 行**才是 1.0（第 10 行是 1.4）—— 逐角色比对，文档数值全部等于第 6 行（AGENT §0.2 第 29 条）。"
-    },
     {
       "on": "DEALING_DAMAGE",
       "id": "trace_damage_vs_fire_weakness",

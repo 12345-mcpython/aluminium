@@ -1,6 +1,7 @@
 {
   "schema": 1,
   "character": 1314,
+  "skill_levels": {"COMMON": 6, "SKILL": 10, "TALENT": 10, "ULTRA": 10},
   "_status": "partial",
   "_gaps": [
     "⛔ 战技剩余一句：「当场上存在【收债人】时，翡翠**无法施放战技**」未写 —— 需要「场上有该状态的角色 ⇒ 禁用某槽位」的写法",
@@ -10,28 +11,6 @@
     "✅ **星魂已读，1 / 2 / 3 / 4 / 5 / 6 全部落地（2026-11-11）**：1 = 三条（`eidolon1_two_targets_pay_one_more` / `eidolon1_one_target_pays_two_more` 两条充能档 + `eidolon1_the_talent_follow_up_hits_harder` 的 `effect_percent_scale: 1.32`）；2 = `eidolon2_crit_chance_at_fifteen_goods`（**早就在**）；3/5 = 等级（早就在）；4 = `eidolon4_ult`（`DEFENCE_IGNORE 0.12` 3 回合，**早就在**）；6 = `eidolon6_she_becomes_a_collector`（`APPLY_BUFF 收债人` + `DAMAGE_PENETRATION_QUANTUM 0.2`）。判据 `JadeTalentAndEidolonsTest`。⚠ **星魂 2 的近似仍在**：「叠加至 15 层时」只在 `BATTLE_START` 判一次（引擎没有 `STACK_CHANGED` 事件；她涨层的路径里只有秘技那条是开场就给 15 层 ✓）。"
   ],
   "rules": [
-    {
-      "on": "BATTLE_START",
-      "id": "level_convention",
-      "do": [
-        {
-          "op": "RAISE_SKILL_LEVEL",
-          "skills": [
-            "SKILL",
-            "ULTRA",
-            "TALENT"
-          ],
-          "amount": 9
-        },
-        {
-          "op": "RAISE_SKILL_LEVEL",
-          "skill": "COMMON",
-          "amount": 5
-        }
-      ],
-      "source": "1314 技能表的等级口径: 文档引用的是 Lv10 行（本文件其余规则的数值都取自那一行）",
-      "_note": "**本文件原先没有等级口径** ⇒ 技能自身走 Lv1 行、而规则写的是 Lv10 的数字：两套口径并存 ✗。补上后四个槽都在 Lv10 ✓（与其余文件一致）。 ⚠ **普攻钉第 6 行，其余三槽第 10 行**：文档里每个角色的普攻都写「100% 攻击力」，而普攻表的**第 6 行**才是 1.0（第 10 行是 1.4）—— 逐角色比对，文档数值全部等于第 6 行（AGENT §0.2 第 29 条）。"
-    },
     {
       "on": "ULT_CAST",
       "when": [

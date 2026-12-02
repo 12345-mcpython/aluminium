@@ -246,6 +246,7 @@ public final class CharacterFactory {
         return character;
     }
 
+
     /**
      * The character's own trigger rules plus those of every relic set it wears enough pieces of.
      *

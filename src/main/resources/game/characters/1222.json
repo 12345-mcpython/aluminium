@@ -1,6 +1,7 @@
 {
   "schema": 1,
   "character": 1222,
+  "skill_levels": {"COMMON": 6, "SKILL": 10, "TALENT": 10, "ULTRA": 10},
   "_status": "implemented",
   "_gaps": [
     "⭐ **2026-11-08：天赋的【浮元】、星魂 6、行迹 遗爇、以及「优先选择韧性值大于0且有火属性弱点的目标」都落地了** —— 旧的登记「引擎的 `Summon` 是**忆灵**模型，`summonOf(owner)` 对浮元解析不到单位，所以『行动提前』写不出来」已**被证伪**：`SUMMON { panel_less: true }` 就是「非忆灵召唤物」的入口（`SummonService.panelLess` → `addCombatant`）。本轮共 21 条规则：召唤（`self_summon_count == 0` 的门，因为非忆灵路径**不幂等**）、行动次数（上限 5）、它自己回合的两发伤害、解除 1 个负面 + 回复 12%+360、星魂 4 的 40%、星魂 6 的两半（`while_summon_count` 活门槛 / `times` + `stance`）、遗爇的两半（`TAKING_HIT` / `HP_CONSUMED` + `lowest_ally_hp_percent`）、每行动一次扣 1 并在归零时 `DISMISS_SUMMON`、战技 20% 与终结技 100% 的行动提前、秘技开场召唤 + 【醇醉】。四处「随机单体」都带 `prefer`（新字段：优先抽、空池退回全体）。判据 `LingshaFuyuanTest`、`SummonCountGateTest`、`LowestAllyHpConditionTest`、`TargetPreferenceTest`。⚠ **只剩下面一条**。",
@@ -8,28 +9,6 @@
     "⭐ **以下不登记为缺口**：普攻 / 战技 / 终结技的**伤害与破韧**由技能行数据驱动（`skills.json` 的 `param_list` 与 `stance_list`），不写规则也不会漏；「灵砂陷入**无法战斗状态**时【浮元】消失」由 `DeathService.perishOrphanedSummons` 承担（引擎内置，主人死亡时召唤物随之下场）。"
   ],
   "rules": [
-    {
-      "on": "BATTLE_START",
-      "id": "level_convention",
-      "do": [
-        {
-          "op": "RAISE_SKILL_LEVEL",
-          "skills": [
-            "SKILL",
-            "ULTRA",
-            "TALENT"
-          ],
-          "amount": 9
-        },
-        {
-          "op": "RAISE_SKILL_LEVEL",
-          "skill": "COMMON",
-          "amount": 5
-        }
-      ],
-      "source": "1222 灵砂 技能表的等级口径: 文档引用的是 Lv10/Lv15 行（战技 Lv10 = [0.8, 0.14, 420, 0.2]）",
-      "_note": "与本项目其它角色文件一致：把技能等级抬到文档所引用的那一档，使数据行的数值与正文一致。 ⚠ **普攻钉第 6 行，其余三槽第 10 行**：文档里每个角色的普攻都写「100% 攻击力」，而普攻表的**第 6 行**才是 1.0（第 10 行是 1.4）—— 逐角色比对，文档数值全部等于第 6 行（AGENT §0.2 第 29 条）。"
-    },
     {
       "on": "SKILL_CAST",
       "id": "skill_refreshes_the_action_budget",

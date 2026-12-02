@@ -1,6 +1,7 @@
 {
   "schema": 1,
   "character": 1004,
+  "skill_levels": {"COMMON": 6, "SKILL": 10, "TALENT": 10, "ULTRA": 10},
   "_status": "partial",
   "_gaps": [
     "⭐ **行迹三条已落地（2026-11-03）**：惩戒 = `APPLY_BUFF base_chance: 1` + `MODIFY_DAMAGE_TAKEN 0.12`（`while_state` 只给真挂上的）；审判 = `GAIN_ENERGY 10`；裁决 = `DEALING_DAMAGE` + **`target has_state 弱点击破`**（`BuffManager.BROKEN_STATE` 的名字）→ 实例 +20%。判据 `WeltTest` 的 census 更新。",
@@ -8,28 +9,6 @@
     "✅ **这一条整体都是过期的（2026-11-10 订正）**：① 「**受到攻击的每一个**」⇒ `target: all_hit_enemies`（1006/1103 早已在用）✓；② 天赋「击中**处于减速状态**的目标时额外造成 60% 攻击力虚数附加伤害」⇒ 规则 `talent_additional_damage_on_slowed` **早就在**，条件正是 **`target is_slowed`**（1002 用的同一个谓词）✓。⇒ 原文说「弹射到的那几个没有任何选择器能取到」与「需要一个『处于减速』的可问状态」**两条都不成立** —— 都只是当时没查。"
   ],
   "rules": [
-    {
-      "on": "BATTLE_START",
-      "id": "level_convention",
-      "do": [
-        {
-          "op": "RAISE_SKILL_LEVEL",
-          "skills": [
-            "SKILL",
-            "ULTRA",
-            "TALENT"
-          ],
-          "amount": 9
-        },
-        {
-          "op": "RAISE_SKILL_LEVEL",
-          "skill": "COMMON",
-          "amount": 5
-        }
-      ],
-      "source": "1004 瓦尔特 技能表的等级口径: 文档引用的是 Lv10/Lv15 行（普攻 100%、战技 72%×3 段、终结技 150%、天赋 60%/100%）",
-      "_note": "本文件说明自己的数字来自哪一行（M-32）。⚠ **这条不是可有可无的**：第 142 轮实测过，缺了它技能会停在 Lv1，而 Lv1 行若参数为空则整次施放**一点伤害都没有** ✓（引擎自己的注释写着 `param_list = [[]]` 存在 ✗）。 ⚠ **普攻钉第 6 行，其余三槽第 10 行**：文档里每个角色的普攻都写「100% 攻击力」，而普攻表的**第 6 行**才是 1.0（第 10 行是 1.4）—— 逐角色比对，文档数值全部等于第 6 行（AGENT §0.2 第 29 条）。"
-    },
     {
       "on": "ULT_CAST",
       "id": "ult_imprison",

@@ -81,6 +81,17 @@ public class TriggerTable {
     private final int cid;
 
     /**
+     * The slot → base level map the character's file declares (「文档的数字引的是第几行」), or an empty map.
+     *
+     * <p>Carried by the table for the same reason {@link #resources} is: the loader has it in hand, and a second static
+     * cache of "levels by cid" would be one more thing that can disagree with {@code of(cid)} - which it did: a
+     * {@code clearCache()} emptied the side map while the table stayed cached, and the character silently fell back to
+     * level 1.
+     */
+    @Getter
+    private final Map<com.laosun.aluminium.enums.SkillType, Integer> skillLevels;
+
+    /**
      * Builds a table from raw specs, validating everything.
      *
      * @param cid   the owning character id (informational; the engine never branches on it)
@@ -102,6 +113,20 @@ public class TriggerTable {
      *                                  an unknown op or a missing required argument
      */
     public TriggerTable(int cid, List<TriggerSpec> specs, List<ResourceSpec> resources) {
+        this(cid, specs, resources, Map.of());
+    }
+
+    /**
+     * The same, with the row convention the file declares.
+     *
+     * @param cid         the owning character id
+     * @param specs       the raw rules, may be {@code null}
+     * @param resources   the declared resources, may be {@code null} (= none)
+     * @param skillLevels the slot → base level map, may be {@code null} (= none declared)
+     */
+    public TriggerTable(int cid, List<TriggerSpec> specs, List<ResourceSpec> resources,
+            Map<com.laosun.aluminium.enums.SkillType, Integer> skillLevels) {
+        this.skillLevels = skillLevels == null ? Map.of() : Map.copyOf(skillLevels);
         this.cid = cid;
         this.resources = resources == null ? List.of() : List.copyOf(resources);
         Set<String> declaredIds = new HashSet<>();
