@@ -2230,7 +2230,7 @@ public class TriggerTable {
                 // pool, which is the same distinction the damage factor itself makes. A context with no battle answers
                 // NaN, like every other unreadable variable here.
                 case "counted_laughs" -> ctx.battle() == null ? Double.NaN : ctx.battle().countedLaughPoints();
-                case "target_weakness_count" -> ctx.target() instanceof com.laosun.aluminium.enemy.Enemy weak
+                case "target_weakness_count" -> ctx.target() instanceof com.laosun.aluminium.entity.Enemy weak
                         ? weak.weaknessCount() : 0;
                 case "target_debuff_count", "target_dot_count" -> ctx.target() == null ? Double.NaN
                         : ("target_dot_count".equals(variable)
@@ -2247,7 +2247,7 @@ public class TriggerTable {
                 // 「如果敌方目标**当前韧性大于等于其自身韧性上限的 50%**」 (1214 Xueyi (雪衣) 行迹 摧锋轴承): the toughness bar as a
                 // fraction. A separate name because the HP fraction above cannot answer it, and an enemy with no bar answers
                 // NaN (no bar = no percentage, and comparing against NaN is false - the clause simply does not hold).
-                case "target_toughness_percent" -> ctx.target() instanceof com.laosun.aluminium.enemy.Enemy enemy
+                case "target_toughness_percent" -> ctx.target() instanceof com.laosun.aluminium.entity.Enemy enemy
                         && enemy.getMaxStance() > 0
                         ? enemy.getStance() / enemy.getMaxStance()
                         : Double.NaN;

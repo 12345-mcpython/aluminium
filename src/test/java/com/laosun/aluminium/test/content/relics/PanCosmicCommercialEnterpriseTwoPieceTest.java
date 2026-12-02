@@ -2,7 +2,7 @@ package com.laosun.aluminium.test.content.relics;
 
 import com.laosun.aluminium.data.RelicTriggerTables;
 import com.laosun.aluminium.enums.TriggerEvent;
-import com.laosun.aluminium.enemy.Enemy;
+import com.laosun.aluminium.entity.Enemy;
 import com.laosun.aluminium.trigger.TriggerTable;
 import com.laosun.aluminium.test.support.BattleFixture;
 import com.laosun.aluminium.utils.CharacterFactory;

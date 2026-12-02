@@ -3,7 +3,7 @@ package com.laosun.aluminium.test.engine;
 import com.laosun.aluminium.content.GameData;
 import com.laosun.aluminium.enums.Camp;
 import com.laosun.aluminium.entity.Summon;
-import com.laosun.aluminium.enemy.SummonFactory;
+import com.laosun.aluminium.entity.SummonFactory;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 

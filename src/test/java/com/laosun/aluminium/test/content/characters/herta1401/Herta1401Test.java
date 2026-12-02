@@ -3,7 +3,7 @@ package com.laosun.aluminium.test.content.characters.herta1401;
 import com.laosun.aluminium.engine.Battle;
 import com.laosun.aluminium.engine.Signal;
 import com.laosun.aluminium.entity.Character;
-import com.laosun.aluminium.enemy.Enemy;
+import com.laosun.aluminium.entity.Enemy;
 import com.laosun.aluminium.enums.AttributeType;
 import com.laosun.aluminium.enums.SkillType;
 import com.laosun.aluminium.enums.TriggerEvent;

@@ -7,7 +7,7 @@ import com.laosun.aluminium.enums.DamageElement;
 import com.laosun.aluminium.enums.SkillEffectType;
 import com.laosun.aluminium.entity.CanHit;
 import com.laosun.aluminium.entity.Character;
-import com.laosun.aluminium.enemy.Enemy;
+import com.laosun.aluminium.entity.Enemy;
 import com.laosun.aluminium.skill.DefaultSkill;
 import com.laosun.aluminium.skill.Skill;
 import com.laosun.aluminium.skill.SkillExecutor;

@@ -6,7 +6,7 @@ import com.laosun.aluminium.beans.NumberProvider;
 import com.laosun.aluminium.beans.TriggerSpec;
 import com.laosun.aluminium.buff.DotBuff;
 import com.laosun.aluminium.entity.Character;
-import com.laosun.aluminium.enemy.Enemy;
+import com.laosun.aluminium.entity.Enemy;
 import com.laosun.aluminium.enums.DamageElement;
 import com.laosun.aluminium.enums.TriggerEvent;
 import com.laosun.aluminium.test.support.BattleFixture;

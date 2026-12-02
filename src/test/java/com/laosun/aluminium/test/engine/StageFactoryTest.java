@@ -5,7 +5,7 @@ import com.laosun.aluminium.content.Constant;
 import com.laosun.aluminium.beans.StageBean;
 import com.laosun.aluminium.entity.Character;
 import com.laosun.aluminium.battle.WaveManager;
-import com.laosun.aluminium.enemy.Enemy;
+import com.laosun.aluminium.entity.Enemy;
 import com.laosun.aluminium.utils.StageFactory;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Assumptions;

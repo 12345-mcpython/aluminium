@@ -4,9 +4,9 @@ import com.laosun.aluminium.enums.AttributeType;
 import com.laosun.aluminium.enums.DamageElement;
 import com.laosun.aluminium.enums.DamageType;
 import com.laosun.aluminium.model.DoubleValue;
-import com.laosun.aluminium.enemy.Enemy;
-import com.laosun.aluminium.enemy.EnemyFactory;
-import com.laosun.aluminium.enemy.EnemySkill;
+import com.laosun.aluminium.entity.Enemy;
+import com.laosun.aluminium.entity.EnemyFactory;
+import com.laosun.aluminium.entity.EnemySkill;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 

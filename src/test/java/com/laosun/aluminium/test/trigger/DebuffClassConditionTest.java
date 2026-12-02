@@ -5,7 +5,7 @@ import com.laosun.aluminium.engine.Battle;
 import com.laosun.aluminium.beans.EffectSpec;
 import com.laosun.aluminium.enums.AttributeType;
 import com.laosun.aluminium.entity.Character;
-import com.laosun.aluminium.enemy.EnemyFactory;
+import com.laosun.aluminium.entity.EnemyFactory;
 import com.laosun.aluminium.trigger.TriggerTable;
 import com.laosun.aluminium.test.support.BattleFixture;
 import com.laosun.aluminium.test.support.TriggerSpecs;

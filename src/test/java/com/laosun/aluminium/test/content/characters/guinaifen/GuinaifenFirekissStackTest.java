@@ -1,7 +1,7 @@
 package com.laosun.aluminium.test.content.characters.guinaifen;
 
 import com.laosun.aluminium.engine.Battle;
-import com.laosun.aluminium.enemy.Enemy;
+import com.laosun.aluminium.entity.Enemy;
 import com.laosun.aluminium.entity.Character;
 import com.laosun.aluminium.enums.TriggerEvent;
 import com.laosun.aluminium.test.support.BattleFixture;

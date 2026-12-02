@@ -5,7 +5,7 @@ import com.laosun.aluminium.beans.MemospriteSpec;
 import com.laosun.aluminium.data.Memosprites;
 import com.laosun.aluminium.entity.Character;
 import com.laosun.aluminium.entity.Summon;
-import com.laosun.aluminium.enemy.SummonFactory;
+import com.laosun.aluminium.entity.SummonFactory;
 import com.laosun.aluminium.skill.Skill;
 import com.laosun.aluminium.skill.SkillExecutor;
 import com.laosun.aluminium.test.support.BattleFixture;

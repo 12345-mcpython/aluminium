@@ -2,7 +2,7 @@ package com.laosun.aluminium.test.content.characters.anaxa;
 
 import com.laosun.aluminium.engine.Battle;
 import com.laosun.aluminium.damage.Damage;
-import com.laosun.aluminium.enemy.Enemy;
+import com.laosun.aluminium.entity.Enemy;
 import com.laosun.aluminium.entity.Character;
 import com.laosun.aluminium.enums.AttributeType;
 import com.laosun.aluminium.enums.DamageElement;
@@ -111,7 +111,7 @@ public class AnaxaNecessaryBlankTest {
     @Test
     public void theSublimationStopsAnUnresistingTarget() {
         Character anaxa = CharacterFactory.create(ANAXA, LEVEL);
-        Enemy bare = com.laosun.aluminium.enemy.Enemy.fromAttributes("Test Dummy", 20000, 100, 100, 90);
+        Enemy bare = com.laosun.aluminium.entity.Enemy.fromAttributes("Test Dummy", 20000, 100, 100, 90);
         Battle battle = new Battle(List.of(anaxa), List.of(bare), BattleFixture.alwaysRoll(0.0));
         battle.startBattle();
         anaxa.setCurrentEnergy(anaxa.getMaxEnergy());

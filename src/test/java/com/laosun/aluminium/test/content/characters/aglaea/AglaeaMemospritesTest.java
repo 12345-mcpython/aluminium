@@ -2,7 +2,7 @@ package com.laosun.aluminium.test.content.characters.aglaea;
 
 import com.laosun.aluminium.engine.Battle;
 import com.laosun.aluminium.damage.Damage;
-import com.laosun.aluminium.enemy.Enemy;
+import com.laosun.aluminium.entity.Enemy;
 import com.laosun.aluminium.entity.Character;
 import com.laosun.aluminium.entity.Summon;
 import com.laosun.aluminium.enums.DamageElement;

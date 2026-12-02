@@ -7,7 +7,7 @@ import com.laosun.aluminium.battle.AutoPolicy;
 import com.laosun.aluminium.battle.BattleDriver;
 import com.laosun.aluminium.battle.BattleListener;
 import com.laosun.aluminium.battle.SkillPolicy;
-import com.laosun.aluminium.enemy.Enemy;
+import com.laosun.aluminium.entity.Enemy;
 import com.laosun.aluminium.test.support.BattleFixture;
 import com.laosun.aluminium.utils.CharacterFactory;
 import org.junit.jupiter.api.Assertions;

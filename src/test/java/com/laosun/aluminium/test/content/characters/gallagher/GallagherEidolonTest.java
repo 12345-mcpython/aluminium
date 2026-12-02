@@ -68,7 +68,7 @@ public class GallagherEidolonTest {
     /** How many turns 【酩酊】 has right after his ultimate, at the given Eidolon rank. */
     private static int tipsyTurns(int eidolon) {
         Character gallagher = CharacterFactory.create(GALLAGHER, LEVEL, false, null, null, eidolon);
-        com.laosun.aluminium.enemy.Enemy enemy = BattleFixture.dummy();
+        com.laosun.aluminium.entity.Enemy enemy = BattleFixture.dummy();
         Battle battle = new Battle(List.of(gallagher), List.of(enemy), BattleFixture.seeded());
         battle.startBattle();
         // Clear whatever the technique put there, so the reading is the Ultimate's own state.
@@ -95,7 +95,7 @@ public class GallagherEidolonTest {
     /** How much of the enemy bar one {@code points}-sized reduction takes at the given Eidolon rank. */
     private static double stanceTaken(int eidolon, double points) {
         Character gallagher = CharacterFactory.create(GALLAGHER, LEVEL, false, null, null, eidolon);
-        com.laosun.aluminium.enemy.Enemy enemy = BattleFixture.monster();
+        com.laosun.aluminium.entity.Enemy enemy = BattleFixture.monster();
         enemy.setMaxStance(1000);
         enemy.setStance(1000);
         Battle battle = new Battle(List.of(gallagher), List.of(enemy), BattleFixture.seeded());

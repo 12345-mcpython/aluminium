@@ -1303,7 +1303,7 @@ public final class TriggerInterpreter {
             // "for each character on the field holding a shield" (cone 21043): OUR units currently holding a shield. A LIVE count,
             // read where the effect is evaluated -- it needs the battlefield because a unit does not know its own side.
             case "target_weakness_count" -> {
-                int weak = target instanceof com.laosun.aluminium.enemy.Enemy enemy ? enemy.weaknessCount() : -1;
+                int weak = target instanceof com.laosun.aluminium.entity.Enemy enemy ? enemy.weaknessCount() : -1;
                 yield Math.max(weak, 0);
             }
             case "shielded_count" -> ctx == null || ctx.battle() == null ? 0
@@ -2225,7 +2225,7 @@ public final class TriggerInterpreter {
         // CENTRE's magnitude, not of the attacker's ATK - that is what 「等同于主目标 25%」 says - so the neighbours are settled
         // from the same effect with the magnitude scaled down. Stated on the effect rather than as a second DAMAGE rule because
         // the centre is drawn INSIDE this settlement: a separate rule cannot know which enemy the instance picked.
-        if (blastShare == 1.0 && args.blast() != null && victim instanceof com.laosun.aluminium.enemy.Enemy centre) {
+        if (blastShare == 1.0 && args.blast() != null && victim instanceof com.laosun.aluminium.entity.Enemy centre) {
             double share = args.blast();
             for (CanHit neighbour : battle.adjacentEnemies(centre)) {
                 if (neighbour != null && !neighbour.isDeath()) {
@@ -2341,7 +2341,7 @@ public final class TriggerInterpreter {
         // "天赋的追加攻击**无视弱点属性**削减敌方韧性" (1214's Eidolon 2 / Ultimate): a rule-driven instance never touched
         // toughness before, so a clause that wants it to had no spelling. Opt-in through the effect, and the weakness
         // gate is lifted only when the author says so.
-        if (args.stance() != null && victim instanceof com.laosun.aluminium.enemy.Enemy enemy
+        if (args.stance() != null && victim instanceof com.laosun.aluminium.entity.Enemy enemy
                 && battle != null && battle.enemies().contains(enemy)) {
             battle.reduceToughness(attacker, enemy, TriggerMagnitudes.elementOf(magnitude, skill, attacker),
                     args.stance(), null, Boolean.TRUE.equals(args.ignoreWeakness()));

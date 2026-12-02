@@ -8,7 +8,7 @@ import com.laosun.aluminium.enums.TriggerEvent;
 import com.laosun.aluminium.entity.Character;
 import com.laosun.aluminium.damage.Damage;
 import com.laosun.aluminium.equipment.Weapon;
-import com.laosun.aluminium.enemy.Enemy;
+import com.laosun.aluminium.entity.Enemy;
 import com.laosun.aluminium.test.support.BattleFixture;
 import com.laosun.aluminium.utils.CharacterFactory;
 import org.junit.jupiter.api.Assertions;
@@ -204,7 +204,7 @@ public class LightConeAuditBatchSeventeenTest {
             Weapon weapon = cone == null ? null : Weapon.build(cone, LEVEL, false, 1);
             this.wearer = CharacterFactory.create(WEARER, LEVEL, false, weapon);
             this.ally = CharacterFactory.create(1204, LEVEL);
-            List<com.laosun.aluminium.enemy.Enemy> foes = enemies == 1
+            List<com.laosun.aluminium.entity.Enemy> foes = enemies == 1
                     ? List.of(BattleFixture.dummy())
                     : List.of(BattleFixture.dummy(), BattleFixture.dummy());
             this.battle = new Battle(List.of(wearer, ally), foes, BattleFixture.alwaysRoll(0.9999));

@@ -2,7 +2,7 @@ package com.laosun.aluminium.damage;
 
 import com.laosun.aluminium.engine.Battle;
 import com.laosun.aluminium.content.Constant;
-import com.laosun.aluminium.enemy.Enemy;
+import com.laosun.aluminium.entity.Enemy;
 import com.laosun.aluminium.entity.CanHit;
 import com.laosun.aluminium.enums.AttributeType;
 import com.laosun.aluminium.enums.DamageElement;

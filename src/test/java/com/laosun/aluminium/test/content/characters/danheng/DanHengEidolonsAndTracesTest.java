@@ -5,7 +5,7 @@ import com.laosun.aluminium.model.DoubleValue;
 import com.laosun.aluminium.buff.StatModifierBuff;
 import com.laosun.aluminium.damage.Damage;
 import com.laosun.aluminium.data.SkillData;
-import com.laosun.aluminium.enemy.Enemy;
+import com.laosun.aluminium.entity.Enemy;
 import com.laosun.aluminium.entity.Character;
 import com.laosun.aluminium.enums.AttributeType;
 import com.laosun.aluminium.enums.DamageElement;
@@ -165,7 +165,7 @@ public class DanHengEidolonsAndTracesTest {
      */
     private static Object breakingUltimateKillActor() {
         Character danHeng = CharacterFactory.create(DANHENG, LEVEL, true, null, null, 4);
-        com.laosun.aluminium.enemy.Enemy enemy =
+        com.laosun.aluminium.entity.Enemy enemy =
                 BattleFixture.enemy(100201602, 90);              // weak to Wind: his ultimate can break it
         Battle battle = new Battle(new ArrayList<>(List.of(danHeng)), new ArrayList<>(List.of(enemy)),
                 BattleFixture.seeded());
@@ -190,7 +190,7 @@ public class DanHengEidolonsAndTracesTest {
     /** The ultimate's settled normal damage against that monster, measured rather than assumed. */
     private static double ultimateDamageAgainst(int monsterId) {
         Character danHeng = CharacterFactory.create(DANHENG, LEVEL, true, null, null, 4);
-        com.laosun.aluminium.enemy.Enemy enemy = BattleFixture.enemy(monsterId, 90);
+        com.laosun.aluminium.entity.Enemy enemy = BattleFixture.enemy(monsterId, 90);
         Battle battle = new Battle(new ArrayList<>(List.of(danHeng)), new ArrayList<>(List.of(enemy)),
                 BattleFixture.seeded());
         battle.startBattle();

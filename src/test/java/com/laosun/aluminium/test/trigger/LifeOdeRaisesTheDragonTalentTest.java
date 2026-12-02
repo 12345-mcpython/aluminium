@@ -56,7 +56,7 @@ public class LifeOdeRaisesTheDragonTalentTest {
     private static double hits(boolean castTheOde, int enemies) {
         Character her = CharacterFactory.create(CASTORICE, LEVEL);
         Character cyrene = CharacterFactory.create(CYRENE, LEVEL);
-        List<com.laosun.aluminium.enemy.Enemy> pack = new java.util.ArrayList<>();
+        List<com.laosun.aluminium.entity.Enemy> pack = new java.util.ArrayList<>();
         for (int i = 0; i < enemies; i++) {
             pack.add(BattleFixture.monster());
         }

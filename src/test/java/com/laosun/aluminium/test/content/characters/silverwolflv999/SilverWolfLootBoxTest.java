@@ -1,7 +1,7 @@
 package com.laosun.aluminium.test.content.characters.silverwolflv999;
 
 import com.laosun.aluminium.engine.Battle;
-import com.laosun.aluminium.enemy.Enemy;
+import com.laosun.aluminium.entity.Enemy;
 import com.laosun.aluminium.enums.SkillType;
 import com.laosun.aluminium.enums.TriggerEvent;
 import com.laosun.aluminium.entity.Character;
@@ -342,7 +342,7 @@ public class SilverWolfLootBoxTest {
             // The rider lands on ONE enemy, so it shows up as an UNEVEN loss: the box's own damage is split evenly, so
             // the other two branches leave the two losses identical. (Measured: the rider is only ~29 beside the box's
             // ~73 per enemy - an absolute threshold read "nothing landed".)
-            List<com.laosun.aluminium.enemy.Enemy> enemies = battle.enemyUnits();
+            List<com.laosun.aluminium.entity.Enemy> enemies = battle.enemyUnits();
             double first = enemyHp[0] - enemies.get(0).getCurrentHp();
             double second = enemyHp[1] - enemies.get(1).getCurrentHp();
             Assertions.assertTrue(Math.abs(first - second) > 1e-6,
@@ -575,7 +575,7 @@ public class SilverWolfLootBoxTest {
      * The same, with however many identical enemies the case needs.
      */
     private static Battle pickBattle(PickRng rng, int enemies) {
-        List<com.laosun.aluminium.enemy.Enemy> roster = new java.util.ArrayList<>();
+        List<com.laosun.aluminium.entity.Enemy> roster = new java.util.ArrayList<>();
         for (int i = 0; i < enemies; i++) {
             roster.add(BattleFixture.monster());
         }

@@ -54,7 +54,7 @@ public class EngineBoundaryTest {
      *   <li>{@code buff} - {@code AbstractBuff}/{@code BuffManager} and four buff classes, for {@code fireStateEnded};</li>
      *   <li>{@code event} - the eleven hooks take {@code Battle} as their first argument;</li>
      *   <li>{@code entity} - {@code CanHit.onKill(Battle, ...)} and friends;</li>
-     *   <li>{@code damage} / {@code skill} / {@code enemy} / {@code data} / {@code ai} - one or two files each.</li>
+     *   <li>{@code damage} / {@code skill} / {@code data} / {@code ai} - one or two files each.</li>
      * </ul>
      *
      * <p><b>{@code trigger} is no longer here</b>: it was the largest holder (eight files) and now reaches the engine
@@ -62,7 +62,7 @@ public class EngineBoundaryTest {
      * shows.
      */
     private static final Set<String> KNOWN = Set.of(
-            "ai", "buff", "damage", "data", "enemy", "entity", "event", "skill");
+            "ai", "buff", "damage", "data", "entity", "event", "skill");
 
     @Test
     public void noPackageOutsideTheEngineHoldsABattle() throws IOException {

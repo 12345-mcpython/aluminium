@@ -2,7 +2,7 @@ package com.laosun.aluminium.test.engine;
 
 import com.laosun.aluminium.engine.Battle;
 import com.laosun.aluminium.entity.Character;
-import com.laosun.aluminium.enemy.EnemyFactory;
+import com.laosun.aluminium.entity.EnemyFactory;
 import com.laosun.aluminium.test.support.BattleFixture;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
