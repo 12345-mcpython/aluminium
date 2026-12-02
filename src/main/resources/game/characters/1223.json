@@ -1,6 +1,7 @@
 {
   "schema": 1,
   "character": 1223,
+  "skill_levels": {"COMMON": 6, "SKILL": 10, "TALENT": 10, "ULTRA": 10},
   "_status": "implemented",
   "_gaps": [
     "✅ **【充能】机制已落地（2026-11-09）**：文件头声明资源 `充能`（`max: 2147483647` = **不设上限**，按 1408 【毁伤】的既有约定）＋ 四条规则 —— `skill_marks_prey` 追加 `GAIN_RESOURCE 9`、`talent_spends_a_charge_on_every_hit`（打【猎物】后 `REMOVE_RESOURCE 1` + `ADD_STACK 充能计数 +1`）、`talent_followup_every_third_charge`（`self_stacks:充能计数 >= 3` → `DAMAGE` × `TALENT:2`=160% + `REMOVE_STACK 充能计数 3`）、`talent_prey_leaves_at_zero_charge`（`self_resource:充能 <= 0` → `REMOVE_STATE 猎物` + 计数清零）。判据 `MozeChargeTest`：战技后 **8 点**（9 点入账、战技自己那一下就是第一次消耗）、每命中 -1、**第 3/6/9 次消耗**各带一发追加攻击（实测逐次伤害 `213, 1349, 213, 213, 1349, 213, 213, 1349`）、充能归零时【猎物】被解除。⚠ 两个实测出来的坑：① 计数器复位**不能**用 `REMOVE_BUFF`（层数不会归零 ⇒ 从第 3 次起**每一击**都触发追加攻击），要用 **`REMOVE_STACK { amount: 3 }`**；② 读充能要读**他自己的** store（`moze.getResources()`），`partyResourceValue` 是 0 —— 声明在单位上、不是队伍池。",
@@ -17,28 +18,6 @@
       "note": "文档通篇**没写上限**（战技只写「获得 9 点」、天赋只写「消耗 1 点」「每 3 点」）⇒ 按本库既有约定（1408 的【毁伤】）用 `Integer.MAX_VALUE` 表示「不设上限」，不臆造数值。⚠ 2026-11-09 之前这里登记的是「充能没有上限 ⇒ 不能声明 ⇒ 每一句都写不了」—— **那个结论是错的**：`ResourceSpec.max` 可以是 `Integer.MAX_VALUE`，1408 早就这么做了。"
     }
   ],  "rules": [
-    {
-      "on": "BATTLE_START",
-      "id": "level_convention",
-      "do": [
-        {
-          "op": "RAISE_SKILL_LEVEL",
-          "skills": [
-            "SKILL",
-            "ULTRA",
-            "TALENT"
-          ],
-          "amount": 9
-        },
-        {
-          "op": "RAISE_SKILL_LEVEL",
-          "skill": "COMMON",
-          "amount": 5
-        }
-      ],
-      "source": "1223 貊泽 技能表的等级口径: 文档引用的是 Lv10/Lv15 行（普攻 100% 攻击力、战技 150%、终结技 270%、天赋 附加伤害 30% 与追加攻击 160%）",
-      "_note": "本文件说明自己的数字来自哪一行（M-32）。⚠ **登记**：① 「当充能为 **0** 时，**解除**目标【猎物】状态，并**重置**计入发动追加攻击所需的充能点数」✗（**资源的耗尽即解除状态** ✗ —— 与第 209 轮 1317 的\"寿命由资源决定\"同族 ✗）；② **行迹**段落**为空** ✓（文档未列 ✓）⇒ 无可写 ✓；③ **星魂 2**「我方全体目标对成为【猎物】的敌方目标造成伤害时，**暴击伤害提高 40%**」✗ —— ⭐ 加成在**攻击者**身上 ✓ 而条件是**被打目标**的状态 ✗（**跨单位条件** ✗，与第 205/211 轮同一条判定线 ✓）⇒ 登记 ✓；④ 其余星魂未读 ✗。 ⚠ **普攻钉第 6 行，其余三槽第 10 行**：文档里每个角色的普攻都写「100% 攻击力」，而普攻表的**第 6 行**才是 1.0（第 10 行是 1.4）—— 逐角色比对，文档数值全部等于第 6 行（AGENT §0.2 第 29 条）。"
-    },
     {
       "on": "SKILL_CAST",
       "id": "skill_marks_prey",

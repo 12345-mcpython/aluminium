@@ -1,6 +1,7 @@
 {
   "schema": 1,
   "character": 1110,
+  "skill_levels": {"COMMON": 6, "SKILL": 10, "TALENT": 10, "ULTRA": 10},
   "_status": "implemented",
   "_gaps": [
     "✅ **秘技已实现**（2026-11-02）：`technique_regen_on_the_party`。✅ **星魂 4 已实现**：`eidolon4_attack_on_survival_response`。",
@@ -10,28 +11,6 @@
     "⭐ **星魂 6 已落地（2026-11-06）**：`eidolon6_the_response_lifts_max_hp_and_effect_res` —— `SKILL_CAST` + E6 → `MODIFY_ATTR HEALTH { value: 0.06 × 我自己的 HEALTH }`（固定量，provider 代数写法）+ `MODIFY_ATTR EFFECT_RESISTANCE 0.3`，都落在持【求生反应】的目标上。"
   ],
   "rules": [
-    {
-      "on": "BATTLE_START",
-      "do": [
-        {
-          "op": "RAISE_SKILL_LEVEL",
-          "skills": [
-            "SKILL",
-            "ULTRA",
-            "TALENT"
-          ],
-          "amount": 9
-        },
-        {
-          "op": "RAISE_SKILL_LEVEL",
-          "skill": "COMMON",
-          "amount": 5
-        }
-      ],
-      "source": "1110 玲可 技能表的等级口径: 文档引用的是 Lv10 行",
-      "_note": "本文件说明自己的数字来自哪一行（M-32）：她的战技与终结技是 Restore 技能，引擎会读这些行。⚠ **尚未分类**：秘技、三条行迹与星魂 1 到 6 都还没逐句读。 ⚠ **普攻钉第 6 行，其余三槽第 10 行**：文档里每个角色的普攻都写「100% 攻击力」，而普攻表的**第 6 行**才是 1.0（第 10 行是 1.4）—— 逐角色比对，文档数值全部等于第 6 行（AGENT §0.2 第 29 条）。",
-      "id": "level_convention"
-    },
     {
       "on": "SKILL_CAST",
       "id": "skill_survival_response",

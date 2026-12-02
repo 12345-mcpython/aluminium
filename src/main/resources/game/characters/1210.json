@@ -1,6 +1,7 @@
 {
   "schema": 1,
   "character": 1210,
+  "skill_levels": {"COMMON": 6, "SKILL": 10, "TALENT": 10, "ULTRA": 10},
   "_status": "implemented",
   "_gaps": [
     "⭐ **秘技已落地（2026-11-06）**：`technique_four_random_hits_and_a_firekiss` —— `BATTLE_START` + `self has_state 秘技` → `DAMAGE { times: 4, target: random_enemy, percent: 0.5 }` + `APPLY_BUFF 吞火`。⚠ 【吞火】的归属是**近似**（四次结算**不能**逐次指向「那一次打中的是谁」，只能再抽一个 \random_enemy：期望分布一致、逐次归属不同）。",
@@ -8,28 +9,6 @@
     "⭐ **【吞火】的「最多 3 层」已落地（2026-11-06）**：`talent_firekiss_on_burn_tick` 改成**计数器 + 实时读** —— 先 `ADD_STACK 吞火 1 max_stacks 3`，再挂**同一条**易伤但带 `per_stack: target_stacks:吞火` + `per_stack_live: true` + `per_stack_cap: 3` ⇒ 易伤 = 7% × 层数（最多 +21%）。判据 `GuinaifenFirekissStackTest`（真实灼烧结算后计数 ≥1 且**永不超过 3**）。⚠ 为什么不是「挂三个易伤」：`VulnerabilityBuff.isSameKind` 只保留一份同源易伤 ⇒ 必须让那一份随层数变大（1009 艾丝妲的同一套）。"
   ],
   "rules": [
-    {
-      "on": "BATTLE_START",
-      "id": "level_convention",
-      "do": [
-        {
-          "op": "RAISE_SKILL_LEVEL",
-          "skills": [
-            "SKILL",
-            "ULTRA",
-            "TALENT"
-          ],
-          "amount": 9
-        },
-        {
-          "op": "RAISE_SKILL_LEVEL",
-          "skill": "COMMON",
-          "amount": 5
-        }
-      ],
-      "source": "1210 技能表的等级口径: 文档引用的是 Lv10 行（本文件其余规则的数值都取自那一行）",
-      "_note": "**本文件原先没有等级口径** ⇒ 技能自身走 Lv1 行、而规则写的是 Lv10 的数字：两套口径并存 ✗。补上后四个槽都在 Lv10 ✓（与其余文件一致）。 ⚠ **普攻钉第 6 行，其余三槽第 10 行**：文档里每个角色的普攻都写「100% 攻击力」，而普攻表的**第 6 行**才是 1.0（第 10 行是 1.4）—— 逐角色比对，文档数值全部等于第 6 行（AGENT §0.2 第 29 条）。"
-    },
     {
       "on": "BATTLE_START",
       "do": [

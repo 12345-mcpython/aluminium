@@ -1,6 +1,7 @@
 {
   "schema": 1,
   "character": 1202,
+  "skill_levels": {"COMMON": 6, "SKILL": 10, "TALENT": 10, "ULTRA": 10},
   "_status": "implemented",
   "_gaps": [
     "✅ **逐句核过（2026-11-11）**：普攻 / 战技 / 终结技 / 天赋 / 秘技，行迹 驻晴·止厄·亨通，星魂 1–6 —— 每一句都指得到规则或数据行。判据：`TingyunTest`（战技上限、终结技、天赋、最新持有者、驻晴的寿命、亨通）、`TingyunEidolonTest`（秘技、星魂 1/2/4/6、星魂 3/5 的等级行）。",
@@ -9,28 +10,6 @@
     "⭐ **星魂 1 的「持续 1 回合」与秘技的「使用后立即」** 都按引擎自己的回合边界读：前者 `turns: 1`，后者 `BATTLE_START` + `self has_state 秘技`。不建模的是**大地图**事实（秘技的施放动作本身）。"
   ],
   "rules": [
-    {
-      "on": "BATTLE_START",
-      "id": "level_convention",
-      "do": [
-        {
-          "op": "RAISE_SKILL_LEVEL",
-          "skills": [
-            "SKILL",
-            "ULTRA",
-            "TALENT"
-          ],
-          "amount": 9
-        },
-        {
-          "op": "RAISE_SKILL_LEVEL",
-          "skill": "COMMON",
-          "amount": 5
-        }
-      ],
-      "source": "1202 停云 技能表的等级口径: 文档引用的是 Lv10/Lv15 行（普攻 100%、战技 +50%/上限 25%、终结技 50 能量/+50% 伤害、天赋 60%）",
-      "_note": "本文件说明自己的数字来自哪一行（M-32）。⚠ 普攻钉第 6 行，其余三槽第 10 行：文档里每个角色的普攻都写「100% 攻击力」，而普攻表的**第 6 行**才是 1.0（第 10 行是 1.4）—— 逐角色比对，文档数值全部等于第 6 行（AGENT §0.2 第 29 条）。⭐ **2026-11-11 三条旧注记作废**：① 「秘技缺『用过秘技』门槛」—— 那个门一直有（`self has_state 秘技`）；② 「星魂未读」—— 星魂 1–6 已全部落地；③ 「战技的【赐福】攻击力上限写不了」—— `MODIFY_ATTR` 自 2026-09-29 起读 `cap_scale`/`cap_percent` 并**逐目标换算单位**，见战技那条。"
-    },
     {
       "on": "SKILL_CAST",
       "id": "skill_benediction",

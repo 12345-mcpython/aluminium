@@ -1,6 +1,7 @@
 {
   "schema": 1,
   "character": 1305,
+  "skill_levels": {"COMMON": 6, "SKILL": 10, "TALENT": 10, "ULTRA": 10},
   "_status": "implemented",
   "_gaps": [
     "⭐ ⚠ **量纲差异（登记，不装作等价）**：终结技【智者的短见】「**最多触发 2 次**」被实现成 **`per_turn: 2`**（每回合 2 次）—— 文档没有「每回合」这一层，而引擎里唯一的多次上限就是 `per_turn`。星魂 6 把上限抬到 **3** 也用同一量纲。判据 `DrRatioClauseCoverageTest.eidolon6AllowsOneMoreTriggerOfTheMark`（2 → 3）。",
@@ -10,28 +11,6 @@
     "✅ **其余全部落地（2026-11-03 起，2026-11-11 逐句复核）**：行迹 归纳/演绎/推理、星魂 1/2/4、天赋「概率随负面数」（`chance_from`）与「目标被消灭则打随机单体」（`target_else_random_enemy`）、终结技的「仅对最新目标生效」（先摘后挂）。判据 `DrRatioClauseCoverageTest`（9 例）与 `ChanceFromTest`。"
   ],
   "rules": [
-    {
-      "on": "BATTLE_START",
-      "id": "level_convention",
-      "do": [
-        {
-          "op": "RAISE_SKILL_LEVEL",
-          "skills": [
-            "SKILL",
-            "ULTRA",
-            "TALENT"
-          ],
-          "amount": 9
-        },
-        {
-          "op": "RAISE_SKILL_LEVEL",
-          "skill": "COMMON",
-          "amount": 5
-        }
-      ],
-      "source": "1305 真理医生 技能表的等级口径: 文档引用的是 Lv10/Lv15 行（普攻 100% 攻击力、战技 150%、终结技 240%、天赋 追加攻击 270%）",
-      "_note": "本文件说明自己的数字来自哪一行（M-32）。⭐ **2026-11-11 四条旧注记作废**：① 行迹**不是**空的（归纳 / 演绎 / 推理三条各有规则）；② 星魂 1「上限提高 4 层 + 开局 4 层」已落地（`MODIFY_RULE effect_max_stacks` + `ADD_STACK`）；③ 星魂 2「每 1 个负面额外 20%，最多 4 次」已落地（`times_from: target_debuffs` + `times: 4`）；④ 星魂 3/4/5/6 全部已读并落地。⚠ **普攻钉第 6 行，其余三槽第 10 行**：文档里每个角色的普攻都写「100% 攻击力」，而普攻表的**第 6 行**才是 1.0（第 10 行是 1.4）—— 逐角色比对，文档数值全部等于第 6 行（AGENT §0.2 第 29 条）。"
-    },
     {
       "on": "ALLY_ATTACK",
       "id": "talent_chance_followup",

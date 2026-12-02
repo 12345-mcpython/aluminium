@@ -16,19 +16,19 @@
   "skills": [
     {
       "slot": 1,
-      "level": 10
+      "level": 6
     },
     {
       "slot": 3,
-      "level": 10
+      "level": 6
     },
     {
       "slot": 5,
-      "level": 10
+      "level": 6
     },
     {
       "slot": 6,
-      "level": 10
+      "level": 6
     }
   ]
 }

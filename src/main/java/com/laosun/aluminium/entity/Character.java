@@ -260,6 +260,23 @@ public class Character extends CanHit {
 
         private final EnumMap<SkillType, Integer> skillLevel = new EnumMap<>(SkillType.class);
 
+        /**
+         * The slots whose level the CALLER stated. The data's {@code skill_levels} fills only the rest, so an explicit
+         * {@link #skillLevel(SkillType, int)} (a test pinning a row, a variant assembly) is never overwritten by it.
+         */
+        private final java.util.Set<SkillType> explicitLevels = new java.util.HashSet<>();
+
+        /**
+         * Where a slot's BASE level comes from - 「文档的数字引的是第几行」.
+         *
+         * <p>A supplier rather than a map, and a field rather than a hard call: the default reads the character's own file
+         * through {@code TriggerTables}, which is what makes the levels apply on every assembly path (the factory, the
+         * replay harness, a test that builds with {@code builder()}). A test can replace it.
+         */
+        private java.util.function.IntFunction<java.util.Map<SkillType, Integer>> skillLevels =
+                cid -> com.laosun.aluminium.data.TriggerTables.skillLevels(cid);
+
+
         private final EnumMap<SkillType, Skill> customSkills = new EnumMap<>(SkillType.class);
 
         // init default skill level for 1
@@ -287,6 +304,22 @@ public class Character extends CanHit {
 
         public Builder skillLevel(SkillType skillType) {
             skillLevel.put(skillType, skillLevel.get(skillType) + 1);
+            return this;
+        }
+
+        /**
+         * Sets a slot's BASE level: 「文档的数字引的是第几行」, a fact about the data rather than a battle event.
+         *
+         * <p>Distinct from {@link #skillLevel(SkillType)}, which raises the current value by one - the spelling 星魂 3/5 use
+         * ({@code RAISE_SKILL_LEVEL}).
+         *
+         * @param skillType the slot
+         * @param level     the base level, at least 1
+         * @return this builder
+         */
+        public Builder skillLevel(SkillType skillType, int level) {
+            skillLevel.put(skillType, level);
+            explicitLevels.add(skillType);
             return this;
         }
 
@@ -395,12 +428,68 @@ public class Character extends CanHit {
         }
 
         /**
+         * Replaces where the base levels come from (tests and unusual assemblies).
+         *
+         * @param provider cid → slot → level
+         * @return this builder
+         */
+        public Builder skillLevels(java.util.function.IntFunction<java.util.Map<SkillType, Integer>> provider) {
+            this.skillLevels = provider;
+            return this;
+        }
+
+        /**
+         * Applies the declared base levels, refusing one the slot's own table cannot express.
+         *
+         * <p>Runs inside {@code build()} on purpose: the base level is a property of the character, not of the battle, so it
+         * must be right the first time a skill row is read - a rule compiling its parameters, a panel passive, a replay's
+         * pre-zone base. It used to be a {@code BATTLE_START} rule, which left the base at 1 until the battle started.
+         *
+         * <p>A level past the last row is refused rather than clamped: the run-time clamp would silently answer a different
+         * row than the file quotes - "a wrong number with nothing to report".
+         */
+        private void applyDeclaredLevels() {
+            java.util.Map<SkillType, Integer> declared = cid <= 0 || skillLevels == null
+                    ? java.util.Map.of()
+                    : skillLevels.apply(cid);
+            if (declared == null || declared.isEmpty()) {
+                return;
+            }
+            Map<Integer, com.laosun.aluminium.model.Skill> rows = skills == null ? null : skills.get(cid);
+            for (Map.Entry<SkillType, Integer> entry : declared.entrySet()) {
+                SkillType slot = entry.getKey();
+                if (explicitLevels.contains(slot)) {
+                    continue;            // the caller stated this slot; the file only fills the slots nobody named
+                }
+                int level = entry.getValue() == null ? 0 : entry.getValue();
+                if (level < 1) {
+                    throw new IllegalStateException(
+                            "character " + cid + " declares a skill level of " + level + " for " + slot
+                                    + "; a slot level is at least 1");
+                }
+                Integer slotNumber = Constant.SKILL_SLOT.get(slot);
+                com.laosun.aluminium.model.Skill row = rows == null || slotNumber == null
+                        ? null
+                        : rows.get(slotNumber);
+                int rowCount = row == null || row.paramList() == null ? 0 : row.paramList().size();
+                if (rowCount > 0 && level > rowCount) {
+                    throw new IllegalStateException(
+                            "character " + cid + " declares skill_levels." + slot + " = " + level
+                                    + ", but that slot's table has only " + rowCount + " rows");
+                }
+                skillLevel.put(slot, level);
+            }
+        }
+
+
+        /**
          * Builds the character with all accumulated configuration.
          *
          * @return the fully computed character
          * @throws CharacterException if the character ID is zero or not found
          */
         public Character build() {
+            applyDeclaredLevels();
             CharacterData characterData = validateAndGet(cid);
             double rate = LevelPromotionCalc.calcCharacterRate(level, isPromote);
             AttributeBuilder calcData = new Calculator(characterData, weapon, relicSuit, extraBasicPromote).calculate(rate);

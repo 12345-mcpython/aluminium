@@ -2,6 +2,7 @@ package com.laosun.aluminium.data;
 
 import com.google.gson.Gson;
 import com.google.gson.JsonElement;
+import com.laosun.aluminium.enums.SkillType;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import com.google.gson.reflect.TypeToken;
@@ -99,6 +100,7 @@ public final class TriggerTables {
      */
     private static final Map<Integer, TriggerTable> CACHE = new HashMap<>();
 
+
     /**
      * Gson instance for this loader.
      *
@@ -142,8 +144,13 @@ public final class TriggerTables {
 
     /**
      * The keys the object form may carry. Anything else is refused - see the class docs.
+     *
+     * <p>{@code skill_levels} is the SLOT → LEVEL map (「文档的数字引的是第几行」), which used to be a
+     * {@code BATTLE_START} rule in every file ({@code level_convention}). It is a fact about the DATA, so it belongs
+     * next to {@code rules} rather than inside one - see {@link #skillLevels(int)}.
      */
-    private static final Set<String> OBJECT_KEYS = withAnnotations("resources", "rules", "schema", "character");
+    private static final Set<String> OBJECT_KEYS =
+            withAnnotations("resources", "rules", "schema", "character", "skill_levels");
 
     private static Set<String> withAnnotations(String... keys) {
         Set<String> all = new java.util.TreeSet<>(List.of(keys));
@@ -247,14 +254,73 @@ public final class TriggerTables {
     }
 
     /**
+     * Reads {@code "skill_levels"} ({@code {"COMMON": 6, "SKILL": 10, ...}}) with a closed vocabulary: an unknown slot name
+     * or a level below 1 is refused here rather than becoming "a level nobody applies". The upper bound (the slot's own row
+     * count) is checked at ASSEMBLY time by {@code CharacterFactory}, which is where the skill table is in hand.
+     */
+    private static Map<SkillType, Integer> skillLevelsOf(JsonObject object, int cid) {
+        JsonElement declared = object.get("skill_levels");
+        if (declared == null || declared.isJsonNull()) {
+            return Map.of();
+        }
+
+    /**
      * Drops the cache. For tests that need to re-read a file they just changed, and for callers that
      * want a clean slate; not used by the engine itself.
      */
+        if (!declared.isJsonObject()) {
+            throw new IllegalArgumentException(
+                    "\"skill_levels\" must be an object of slot → level, e.g. {\"COMMON\": 6, \"SKILL\": 10} (cid "
+                            + cid + ")");
+        }
+        Map<SkillType, Integer> levels = new java.util.EnumMap<>(SkillType.class);
+        for (Map.Entry<String, JsonElement> entry : declared.getAsJsonObject().entrySet()) {
+            String slot = entry.getKey().trim();
+            SkillType skillType;
+            try {
+                skillType = SkillType.valueOf(slot.toUpperCase(java.util.Locale.ROOT));
+            } catch (IllegalArgumentException notASlot) {
+                throw new IllegalArgumentException(
+                        "\"skill_levels\" names \"" + slot + "\", which is not a skill slot; use one of "
+                                + java.util.Arrays.toString(SkillType.values()) + " (cid " + cid + ")");
+            }
+            JsonElement value = entry.getValue();
+            if (!value.isJsonPrimitive() || !value.getAsJsonPrimitive().isNumber()) {
+                throw new IllegalArgumentException(
+                        "\"skill_levels\".\"" + slot + "\" must be a number (cid " + cid + ")");
+            }
+            int level = value.getAsInt();
+            if (level < 1) {
+                throw new IllegalArgumentException(
+                        "\"skill_levels\".\"" + slot + "\" = " + level + "; a skill level is at least 1 (cid "
+                                + cid + ")");
+            }
+            levels.put(skillType, level);
+        }
+        return Map.copyOf(levels);
+    }
+
     public static void clearCache() {
         synchronized (CACHE) {
             CACHE.clear();
+    
             loadCount = 0;
         }
+    }
+
+    /**
+     * The slot → base level map a character's file declares, or an empty map when it declares none.
+     *
+     * <p>「文档的数字引的是第几行」 is a build-time fact: 96 of the 97 character files quote the Lv10 row for
+     * SKILL / ULTRA / TALENT and the Lv6 row for the basic attack (1506 quotes its own set). It used to be spelled as a
+     * {@code BATTLE_START} {@code RAISE_SKILL_LEVEL} rule named {@code level_convention} in every file, which left the
+     * base level at 1 until the battle started - so a clause reading {@code skill_level} saw 1 while the damage saw 10.
+     *
+     * @param cid the character id
+     * @return the declared levels by slot, never {@code null} (empty when the file declares none)
+     */
+    public static Map<SkillType, Integer> skillLevels(int cid) {
+        return of(cid).getSkillLevels();
     }
 
     private static TriggerTable load(int cid) {
@@ -288,6 +354,7 @@ public final class TriggerTables {
             }
             List<TriggerSpec> specs;
             List<ResourceSpec> resources = List.of();
+            Map<SkillType, Integer> levels = Map.of();
             try (Reader reader = new InputStreamReader(stream, StandardCharsets.UTF_8)) {
                 // Gson's parser is lenient, which is what lets a source file carry comments (and a trailing comma):
                 // the annotation lives next to the rule it explains instead of in a second file that can drift.
@@ -309,6 +376,7 @@ public final class TriggerTables {
                         }
                     }
                     requireFileHeader(object, cid);
+                    levels = skillLevelsOf(object, cid);
                     requireStatusObject(object, "status annotations in file " + cid);
                     JsonElement rules = object.get("rules");
                     if (rules == null || rules.isJsonNull()) {
@@ -342,9 +410,13 @@ public final class TriggerTables {
                             "the file must be a JSON array of rules or an object with \"rules\"");
                 }
             }
+            // The slot levels come from the SAME parse, so a file can never have a table and a different level map.
+            synchronized (CACHE) {
+        
+            }
             // Construction validates every rule (unknown event, unwired event, malformed condition,
             // unknown op); a bad file therefore fails here rather than at battle time.
-            return new TriggerTable(cid, specs, resources);
+            return new TriggerTable(cid, specs, resources, levels);
         } catch (java.io.IOException e) {
             throw new IllegalStateException("Failed to read trigger table for cid " + cid, e);
         } catch (RuntimeException e) {
