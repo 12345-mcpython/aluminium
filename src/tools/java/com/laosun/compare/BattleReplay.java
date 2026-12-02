@@ -704,22 +704,27 @@ public final class BattleReplay {
             // cone 23042's burst, or a TRUE one such as 1415's zone) is booked by the engine under the same cast but is not
             // one of the skill's own hits, so it must not turn a matching row into DIFFERS. It is counted, printed, and
             // matched separately as the folded groups are.
-            List<Double> engineBases = counted.stream()
-                    .filter(each -> each.damage().getType() == com.laosun.aluminium.enums.DamageType.NORMAL)
+            List<Double> allBases = counted.stream()
                     .map(each -> each.damage().breakdown().getOrDefault("base", 0.0))
                     .toList();
+
+            // The engine names a damage INSTANCE by HOW it was delivered (NORMAL for a skill's own hit, ADDITIONAL for a
+            // rule's rider, TRUE for true damage), while the payload names the ATTACK (Servant / Additional / …). The two
+            // vocabularies do not line up: measured, a `Servant` group settles as NORMAL on one cast and as ADDITIONAL on
+            // another. What does line up is the CAST: every instance settled under this cast belongs to this row. So the
+            // rule-delivered rows (no share to compare) take all of them, and a row with a share takes the skill's own hits.
+            List<Double> engineBases = (row.group != null && row.group.percentage() == 0 ? allBases : counted.stream()
+                    .filter(each -> each.damage().getType() == com.laosun.aluminium.enums.DamageType.NORMAL)
+                    .map(each -> each.damage().breakdown().getOrDefault("base", 0.0))
+                    .toList());
             long ruleInstances = window.stream()
                     .filter(each -> each.damage().getType() != com.laosun.aluminium.enums.DamageType.NORMAL)
                     .count();
             // The folded groups (derived hits, breaks) are matched against EVERY instance: they ARE the rule-delivered
             // ones the row comparison just excluded.
-            List<Double> allBases = counted.stream()
-                    .map(each -> each.damage().breakdown().getOrDefault("base", 0.0))
-                    .toList();
             // A rule-delivered row states no share, and the engine books it as ADDITIONAL rather than NORMAL - so it is
             // compared against EVERY instance of the cast, not just the NORMAL ones.
-            BaseVerdict verdict = compareBases(row.group,
-                    row.group != null && row.group.percentage() == 0 ? allBases : engineBases);
+            BaseVerdict verdict = compareBases(row.group, engineBases);
             // The folded groups (derived hits, breaks) carry their own bases: match each against the engine instances
             // this cast settled, so "18 groups" means 18 numbers checked rather than 13 checked and 5 summed.
             List<Double> spare = new ArrayList<>(allBases);
@@ -752,6 +757,12 @@ public final class BattleReplay {
                 differed++;
             } else {
                 notComparable++;
+            }
+            if (System.getenv("REPLAY_DEBUG") != null && !verdict.agrees()) {
+                System.out.println("     debug: settled types="
+                        + window.stream().map(each -> String.valueOf(each.damage().getType())).toList()
+                        + " capture bases=" + row.group.hitBases()
+                        + " engine bases=" + allBases);
             }
             System.out.printf(Locale.ROOT, "%-4d %-6d %-10s %-10s %16.2f %16d %16.2f %10s%n",
                     row.cast, row.actor, row.kind, captureCell, row.captureDamage, window.size(), settled,
@@ -988,7 +999,13 @@ public final class BattleReplay {
      * @param slot  the row's data slot
      */
     private static void seedPrefix(CastSpec spec, CaptureFlow.Cast group, int cid, int slot) {
-        if (group.base() <= 0 || cid <= 0 || slot <= 0 || spec.getLevel() == null) {
+        if (group.base() <= 0 || cid <= 0 || slot <= 0) {
+            return;
+        }
+        // The row the GAME multiplied by: its own `skill_level`, which already includes the Eidolon raise the engine will
+        // apply for itself. Using the plan's (pre-raise) level here would derive the seed against a row nobody read.
+        int level = group.skillLevel() > 0 ? group.skillLevel() : (spec.getLevel() == null ? 0 : spec.getLevel());
+        if (level <= 0) {
             return;
         }
         for (com.laosun.aluminium.enums.TriggerEvent event : com.laosun.aluminium.enums.TriggerEvent.values()) {
@@ -1004,10 +1021,10 @@ public final class BattleReplay {
                         continue;
                     }
                     com.google.gson.JsonArray rows = parameterRows(cid, slot);
-                    if (rows == null || spec.getLevel() < 1 || spec.getLevel() > rows.size()) {
+                    if (rows == null || level < 1 || level > rows.size()) {
                         continue;
                     }
-                    com.google.gson.JsonArray row = rows.get(spec.getLevel() - 1).getAsJsonArray();
+                    com.google.gson.JsonArray row = rows.get(level - 1).getAsJsonArray();
                     if (from.getIndex() >= row.size()) {
                         continue;
                     }
@@ -1063,6 +1080,8 @@ public final class BattleReplay {
         }
         return 1.0;
     }
+
+
 
     /**
      * The verdict on one cast's bases: whether they agree, and - when they do not - whether the difference is the
@@ -1396,11 +1415,11 @@ public final class BattleReplay {
                     default -> null;
                 });
             }
-            // The payload states the row it read (`skill_level`); the account's training level is only the fallback, because
-            // an Eidolon's 「忆灵技等级+1」 makes the two differ (1409 E6: the archive says 6, the fight reads row 7).
-            if (group.skillLevel() > 0) {
-                spec.setLevel(group.skillLevel());
-            } else if (plan.getLevels() != null && plan.getLevels().containsKey(group.index())) {
+            // The plan states the level the TRAINING gave, not the one the capture read: the engine applies its own Eidolon
+            // raise on top (1409 E6's 「忆灵技等级+1」), so storing the captured 7 here would have the engine raise it again to
+            // 8 - measured as a base 12/11 of the capture's on cast 9. The payload's level is what the seed is derived from
+            // (see seedPrefix), because that is the row the game actually multiplied by.
+            if (plan.getLevels() != null && plan.getLevels().containsKey(group.index())) {
                 spec.setLevel(plan.getLevels().get(group.index()));
             } else {
                 spec.setLevel(accountLevel(spec.getActor(), spec.getCaster(), slot));
