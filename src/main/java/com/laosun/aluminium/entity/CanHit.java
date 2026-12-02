@@ -174,6 +174,16 @@ public abstract class CanHit implements BattleEvent, MoveEvent, DamageEvent, Att
     }
 
     /**
+     * Takes a death back, resuming at {@code hp}: the game's 贪饕 revives an enemy it would otherwise have destroyed, and a
+     * scenario driver restoring a recorded bar needs the same transition.
+     *
+     * @param hp the bar to resume at, at least 1
+     */
+    public void revive(double hp) {
+        health.revive(hp);
+    }
+
+    /**
      * @return whether the unit is invulnerable
      */
     public boolean isInvulnerable() {

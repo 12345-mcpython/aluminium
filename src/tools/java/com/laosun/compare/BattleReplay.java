@@ -698,6 +698,15 @@ public final class BattleReplay {
             }
             syncBars(row, capture, enemies, plan);
             driven++;
+            if (System.getenv("REPLAY_DEBUG") != null && window.isEmpty()) {
+                System.out.println("     debug: nothing settled - caster=" + (caster == null ? "null" : caster.getName())
+                        + " casterDead=" + (caster != null && caster.isDeath())
+                        + " target=" + (target == null ? "null" : target.getName())
+                        + " targetDead=" + (target != null && target.isDeath())
+                        + " onStage=" + (target != null && !target.isDeath())
+                        + " skill=" + skill.getSkillSlot() + " level=" + row.spec.getLevel()
+                        + " casterKind=" + row.spec.getCaster());
+            }
             List<Settled> counted = own.isEmpty() ? window : own;
             double settled = counted.stream().mapToDouble(Settled::applied).sum();
             // The capture's group lists what the SKILL's row dealt; a rule-delivered rider (an ADDITIONAL instance such as
@@ -2024,6 +2033,17 @@ public final class BattleReplay {
                 // same way the replay retires anything else, by emptying its bar, so every later target list leaves it out.
                 if (!enemy.isDeath()) {
                     enemy.takeDamage(enemy.getCurrentHp(), true);
+                }
+                continue;
+            }
+            if (enemy.isDeath() && bar.getValue() > 0) {
+                // The capture still had it alive: the engine killed it earlier (its own damage at some cast exceeded the
+                // recorded one), and a dead unit is not healed back - `takeDamage` refuses once `dead`, so the bar record
+                // could never catch up. Revive it and put it back on the field, which is the transition the game itself has
+                // (贪饕: 「立即回复一定比例的生命值」 rather than being destroyed).
+                enemy.revive(bar.getValue());
+                if (CURRENT_BATTLE != null && !CURRENT_BATTLE.enemyUnits().contains(enemy)) {
+                    CURRENT_BATTLE.addEnemy(enemy);
                 }
                 continue;
             }
