@@ -14,7 +14,6 @@ import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
-import com.laosun.aluminium.model.DoubleValue;
 
 /**
  * "equal to <b>the original damage</b> X%" - the rider settles to the share the text states.

@@ -22,7 +22,7 @@ import java.util.Set;
  * {@code until} names the EVENT that ends a buff, {@code ticks_on} names WHOSE TURN boundary spends
  * it. A rule may state either.
  */
-final class TriggerLifetimes {
+public final class TriggerLifetimes {
 
     private TriggerLifetimes() {
     }
@@ -44,11 +44,11 @@ final class TriggerLifetimes {
      * {@code getTurns()} into an {@code int} would throw at fire time - inside a battle, where the project
      * puts nothing.
      */
-    static boolean unticked(EffectSpec effect) {
+    public static boolean unticked(EffectSpec effect) {
         return Boolean.TRUE.equals(effect.getPermanent()) || eventBound(effect);
     }
 
-    static boolean eventBound(EffectSpec effect) {
+    public static boolean eventBound(EffectSpec effect) {
         return effect.getUntil() != null && !effect.getUntil().isEmpty();
     }
 
@@ -58,7 +58,7 @@ final class TriggerLifetimes {
      * <p>A no-op when the effect states no lifetime, so every buff that does not ask for one behaves exactly
      * as before - the field's default is an <b>empty</b> set of ending events.
      */
-    static AbstractBuff withLifetime(AbstractBuff buff, EffectSpec effect) {
+    public static AbstractBuff withLifetime(AbstractBuff buff, EffectSpec effect) {
         buff.setLifetimes(lifetimesOf(effect));
         buff.setUntilSkillSlots(skillSlotsOf(effect));
         return buff;
@@ -85,7 +85,7 @@ final class TriggerLifetimes {
      * "my memosprite's turns" is meaningless when there is none, and a rule that quietly anchored to herself instead
      * would keep a buff alive for the rest of the battle.
      */
-    static AbstractBuff withTickOwner(AbstractBuff buff, EffectSpec effect, TriggerContext ctx) {
+    public static AbstractBuff withTickOwner(AbstractBuff buff, EffectSpec effect, TriggerContext ctx) {
         if (effect.getTicksOn() != null) {
             buff.setTickOwner("summon".equals(effect.getTicksOn().trim()) ? TriggerTargets.requireSummon(ctx) : ctx.owner());
         }

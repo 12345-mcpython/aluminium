@@ -45,7 +45,7 @@ import java.util.TreeSet;
  * {@code BATTLE_START} has no target, a summon's event may have no actor). The answer there is "no", never "yes": the
  * same rule the condition DSL follows, and the reason a composed guard cannot accidentally pass on an empty event.
  */
-final class EntityPredicates {
+public final class EntityPredicates {
 
     /** The subjects a predicate may be asked about. */
     static final Set<String> SUBJECTS = Set.of("self", "actor", "target", "summon");

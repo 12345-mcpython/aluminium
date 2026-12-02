@@ -1,4 +1,31 @@
 package com.laosun.aluminium.engine;
+import com.laosun.aluminium.battle.BattleObservers;
+import com.laosun.aluminium.battle.Battlefield;
+import com.laosun.aluminium.battle.BreakService;
+import com.laosun.aluminium.battle.ChanceService;
+import com.laosun.aluminium.battle.Countdowns;
+import com.laosun.aluminium.battle.DamageMarks;
+import com.laosun.aluminium.battle.DamageService;
+import com.laosun.aluminium.battle.DeathService;
+import com.laosun.aluminium.battle.DebuffService;
+import com.laosun.aluminium.battle.EnergyService;
+import com.laosun.aluminium.battle.PendingCombatants;
+import com.laosun.aluminium.battle.PreBattle;
+import com.laosun.aluminium.battle.SummonedBuffer;
+import com.laosun.aluminium.battle.SustainService;
+import com.laosun.aluminium.battle.TickService;
+import com.laosun.aluminium.battle.TriggerBus;
+import com.laosun.aluminium.battle.TriggerFacts;
+import com.laosun.aluminium.battle.UltimateService;
+import com.laosun.aluminium.battle.WaveManager;
+import com.laosun.aluminium.battle.WaveState;
+import com.laosun.aluminium.enums.AttributeType;
+import com.laosun.aluminium.enums.Camp;
+import com.laosun.aluminium.enums.DamageElement;
+import com.laosun.aluminium.enums.DamageType;
+import com.laosun.aluminium.enums.SkillCategory;
+import com.laosun.aluminium.enums.SkillType;
+import com.laosun.aluminium.enums.TriggerEvent;
 
 import com.laosun.aluminium.engine.Queue;
 import com.laosun.aluminium.engine.Signal;
@@ -6,12 +33,10 @@ import com.laosun.aluminium.engine.BattleEvents;
 import com.laosun.aluminium.content.Constant;
 import com.laosun.aluminium.content.GameData;
 
-import com.laosun.aluminium.ai.TargetSelector;
 import com.laosun.aluminium.battle.*;
 import com.laosun.aluminium.buff.AbstractBuff;
 import com.laosun.aluminium.damage.BattleDamage;
 import com.laosun.aluminium.damage.Damage;
-import com.laosun.aluminium.data.SkillData;
 import com.laosun.aluminium.entity.Enemy;
 import com.laosun.aluminium.energy.EnergyGain;
 import com.laosun.aluminium.engine.port.BattlePort;
@@ -22,9 +47,7 @@ import com.laosun.aluminium.entity.Summon;
 import com.laosun.aluminium.enums.*;
 import com.laosun.aluminium.skill.DefaultSkill;
 import com.laosun.aluminium.skill.Skill;
-import com.laosun.aluminium.skill.SkillExecutor;
 import com.laosun.aluminium.skillpoint.SkillPointPolicy;
-import com.laosun.aluminium.skillpoint.StandardSkillPointPolicy;
 import com.laosun.aluminium.trigger.TriggerPayload;
 import com.laosun.aluminium.trigger.TriggerTable;
 import lombok.Getter;
@@ -850,7 +873,7 @@ public class Battle implements BattlePort {
      * {@code Battle} would fill up with "because of some character" conditionals, violating the three-way split.
      * See {@link com.laosun.aluminium.skillpoint.SkillPointPolicy}.
      *
-     * <p>The default is {@link StandardSkillPointPolicy} (start 3 / max 5 / our basic attack +1 / skill -1 /
+     * <p>The default is {@link com.laosun.aluminium.skillpoint.StandardSkillPointPolicy} (start 3 / max 5 / our basic attack +1 / skill -1 /
      * everything else neutral). To swap in another rule set for the team (e.g. Sparkle (花火) raising the max),
      * call {@link #setSkillPointPolicy}; it rewires the event reports, which a plain field assignment could not.
      */
@@ -1364,7 +1387,7 @@ public class Battle implements BattlePort {
      * enough, it does not have to be filled to the maximum.
      *
      * <p>The threshold comes from the skill data's {@code spNeed} (tbgd {@code AvatarSkillConfig.SPNeed},
-     * see {@link SkillData#getSpNeed()}).
+     * see {@link com.laosun.aluminium.data.SkillData#getSpNeed()}).
      * 5 of the 93 characters have a threshold below the maximum -- Yunli (云璃) 120/240,
      * Argenti (银枝) 90/180, Evanescia (绯英) 240/480, Feixiao (飞霄) 6/12, Cyrene (昔涟) 12/24. When the data is missing
      * it falls back to "fill {@code maxEnergy}" (the old behaviour).
@@ -2327,7 +2350,7 @@ public class Battle implements BattlePort {
     }
 
     /**
-     * Skill energy gain hook point: called by {@link SkillExecutor} where the skill is executed -- only
+     * Skill energy gain hook point: called by {@link com.laosun.aluminium.skill.SkillExecutor} where the skill is executed -- only
      * there does it know the actual hit set (AOE hits everyone, BLAST hits three slots, BOUNCE switches
      * target every instance).
      *
@@ -2351,7 +2374,7 @@ public class Battle implements BattlePort {
 
     /*
      * Toughness reduction + weakness break trigger: the only toughness reduction entry point in
-     * battle, called by {@link SkillExecutor} after each damage instance settles.
+     * battle, called by {@link com.laosun.aluminium.skill.SkillExecutor} after each damage instance settles.
      *
      * <p>The rules (HSR.md §3.2 / §3.1):
      * <ul>
@@ -2384,7 +2407,7 @@ public class Battle implements BattlePort {
      * @param element      the element of this damage instance (decides the weakness, and is also the break
      *                     element)
      * @param stanceDamage the toughness reduction points (the skill's {@code stance_list} value, in units of
-     *  "points"; not a fixed per-instance value -- for bounces {@link SkillExecutor}
+     *  "points"; not a fixed per-instance value -- for bounces {@link com.laosun.aluminium.skill.SkillExecutor}
      *                     spreads the total evenly over each instance)
      * @return the toughness reduction result of this instance (how much was actually reduced / how much
      * exceeded / whether a break was triggered)
@@ -2498,7 +2521,7 @@ public class Battle implements BattlePort {
      * <p>This is the stated weight of {@link com.laosun.aluminium.battle.AggroTable} with the unit's {@link AttributeType#AGGRO_ADDED_RATIO}
      * applied - "the probability of being attacked is greatly increased" is a <b>soft</b> modifier on the same weighted draw, which is why it is an
      * attribute and not a {@code TauntBuff} (a taunt is the hard "can only be selected", and
-     * {@link TargetSelector} is where that lives).
+     * {@link com.laosun.aluminium.ai.TargetSelector} is where that lives).
      *
      * @param entity the unit to query
      * @return the aggro value (&gt; 0)
@@ -3479,7 +3502,7 @@ public class Battle implements BattlePort {
     /**
      * The enemy camp's units that may be selected as attack targets (= alive), in battlefield order.
      *
-     * <p>Single source of truth for "who can be hit": {@link SkillExecutor} uses it today,
+     * <p>Single source of truth for "who can be hit": {@link com.laosun.aluminium.skill.SkillExecutor} uses it today,
      * the target selector and wave handling must use the same judgement so
      * that no caller ever picks a corpse (that is where corpse-hitting comes from).
      *

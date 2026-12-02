@@ -14,7 +14,6 @@ import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
-import com.laosun.aluminium.damage.BattleDamage;
 
 /**
  * The multiplicative factors the game's damage chain has beside the additive DMG-boost bucket

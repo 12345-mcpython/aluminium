@@ -11,7 +11,6 @@ import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
-import com.laosun.aluminium.damage.Damage;
 
 /**
  * Light cone 2301: when any ally casts an ultimate, the wearer heals the ally with the LOWEST HP percentage for 10% of

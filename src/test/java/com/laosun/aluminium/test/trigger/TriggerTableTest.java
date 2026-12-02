@@ -16,14 +16,12 @@ import com.laosun.aluminium.entity.EnemyFactory;
 import com.laosun.aluminium.trigger.TriggerInterpreter;
 import com.laosun.aluminium.trigger.TriggerTable;
 import com.laosun.aluminium.test.support.BattleFixture;
-import com.laosun.aluminium.test.support.TestCharacters;
 import com.laosun.aluminium.utils.CharacterFactory;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 
 import java.util.Arrays;
 import java.util.List;
-import com.laosun.aluminium.equipment.RelicSuit;
 
 /**
  * Trigger tables: character mechanics expressed as data.

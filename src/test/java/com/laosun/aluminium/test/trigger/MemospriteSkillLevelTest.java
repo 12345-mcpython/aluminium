@@ -19,7 +19,6 @@ import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
-import com.laosun.aluminium.entity.CanHit;
 
 /**
  * A <b>memosprite's</b> skill level: 「忆灵技等级+1」, and reading one of its rows from somebody else's event.

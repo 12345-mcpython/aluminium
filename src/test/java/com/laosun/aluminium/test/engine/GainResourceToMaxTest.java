@@ -12,7 +12,6 @@ import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
-import com.laosun.aluminium.state.Resource;
 
 /**
  * {@code GAIN_RESOURCE} with {@code to_max} raises a counter to its declared maximum, and does NOT spill into overflow.

@@ -2,7 +2,6 @@ package com.laosun.aluminium.test.engine;
 
 import com.laosun.aluminium.engine.Battle;
 import com.laosun.aluminium.model.EffectSpec;
-import com.laosun.aluminium.model.TriggerSpec;
 import com.laosun.aluminium.buff.StackBuff;
 import com.laosun.aluminium.entity.Character;
 import com.laosun.aluminium.entity.Enemy;

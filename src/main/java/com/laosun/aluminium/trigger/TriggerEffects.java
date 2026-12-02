@@ -1,9 +1,41 @@
 package com.laosun.aluminium.trigger;
+import com.laosun.aluminium.buff.AbstractBuff;
+import com.laosun.aluminium.buff.BuffManager;
+import com.laosun.aluminium.buff.ControlBuff;
+import com.laosun.aluminium.buff.DeferredDeathBuff;
+import com.laosun.aluminium.buff.DotBuff;
+import com.laosun.aluminium.buff.StackableStateBuff;
+import com.laosun.aluminium.buff.StateBuff;
+import com.laosun.aluminium.buff.TauntBuff;
+import com.laosun.aluminium.enums.AttributeType;
+import com.laosun.aluminium.enums.DamageElement;
+import com.laosun.aluminium.enums.DamageType;
+import com.laosun.aluminium.enums.SkillType;
+import com.laosun.aluminium.enums.TriggerEvent;
+import com.laosun.aluminium.op.AddDamageArgs;
+import com.laosun.aluminium.op.AddStackArgs;
+import com.laosun.aluminium.op.ApplyBuffArgs;
+import com.laosun.aluminium.op.ApplyControlArgs;
+import com.laosun.aluminium.op.ApplyDotArgs;
+import com.laosun.aluminium.op.ApplyRegenArgs;
+import com.laosun.aluminium.op.BoostToughnessArgs;
+import com.laosun.aluminium.op.CastSkillArgs;
+import com.laosun.aluminium.op.CommandSummonArgs;
+import com.laosun.aluminium.op.DispelArgs;
+import com.laosun.aluminium.op.ExtendBuffArgs;
+import com.laosun.aluminium.op.MagnitudeArgs;
+import com.laosun.aluminium.op.ModifyAttrArgs;
+import com.laosun.aluminium.op.OpContext;
+import com.laosun.aluminium.op.RemoveStackArgs;
+import com.laosun.aluminium.op.RemoveStateArgs;
+import com.laosun.aluminium.op.ReplaceSkillArgs;
+import com.laosun.aluminium.op.SetStacksArgs;
+import com.laosun.aluminium.op.TauntArgs;
+import com.laosun.aluminium.op.TickDotArgs;
 
 import com.laosun.aluminium.engine.port.BattlePort;
 
 import com.laosun.aluminium.content.Constant;
-import com.laosun.aluminium.model.DoubleValue;
 import com.laosun.aluminium.model.EffectSpec;
 import com.laosun.aluminium.buff.*;
 import com.laosun.aluminium.damage.Damage;
@@ -38,7 +70,7 @@ import java.util.Locale;
  * the load-time side reads them too. They are package-private for that reason rather than
  * duplicated here.
  */
-final class TriggerEffects {
+public final class TriggerEffects {
 
     private TriggerEffects() {
     }
@@ -52,7 +84,7 @@ final class TriggerEffects {
      * buff / enhance talent, and before this op the only way to express one was a new Java buff
      * class per character. With it, "ATK +33% for 2 turns" is data, and the engine gained no
      * character-specific knowledge at all: it forwards (attribute, value, turns) to
-     * {@link StatModifierBuff}.
+     * {@link com.laosun.aluminium.buff.StatModifierBuff}.
      *
      * <p><b>The sign decides buff or debuff.</b> {@code percent >= 0} is applied as a
      * {@code BUFF}, a negative one as a {@code DEBUFF}. The distinction is not cosmetic: it decides
@@ -67,7 +99,7 @@ final class TriggerEffects {
      *   <li>For a <b>base</b> attribute ({@code HEALTH / ATTACK / DEFENCE / SPEED}) it is an
      *       {@code ADD_PERCENT} modifier, so it sums with the character's other add-percent bonuses
      *       (traces, relics, light cones) rather than multiplying on top of them -- see
-     *       {@link DoubleValue} for the formula.</li>
+     *       {@link com.laosun.aluminium.model.DoubleValue} for the formula.</li>
      *   <li>For a <b>ratio</b> attribute ({@code CRIT_CHANCE}, {@code CRIT_ATTACK}, the damage
      *       boosts, {@code BREAKING_EFFECT}, {@code ENERGY_REGENERATION_RATE}, ...) it is the value
      *       <b>itself</b>: {@code 0.25} on {@code CRIT_ATTACK} means +25 percentage points. This is
@@ -80,11 +112,11 @@ final class TriggerEffects {
      * </ul>
      *
      * @param battle the running battle
-     * @param effect the effect ({@code attribute} / {@code percent} / {@code turns} or
+     * @param spec the effect ({@code attribute} / {@code percent} / {@code turns} or
      *               {@code permanent}, optional {@code max_stacks}, {@code target})
      * @param ctx    the context
      */
-    static void modifyAttr(ModifyAttrArgs args, Magnitude spec, BattlePort battle, TriggerContext ctx, EffectSpec lifetime) {
+    public static void modifyAttr(ModifyAttrArgs args, Magnitude spec, BattlePort battle, TriggerContext ctx, EffectSpec lifetime) {
         AttributeType attribute = AttributeType.fromString(args.attribute());
         // A derived magnitude - "the raise is equal to X% + Y% of <somebody's attribute>". It is computed once,
         // when the rule fires, and it is an ABSOLUTE number in the target attribute's units: the documents that
@@ -365,7 +397,7 @@ final class TriggerEffects {
      * <p>Note: <b>toughness must be carried by itself</b> -  - the precedent's own words: *when a cast is DELEGATED the executor expands no damage of its
      * own, so the stance would otherwise be dropped on the floor*. Note: Do not drop {@code stanceFor(true)}.
      */
-    static void castSkill(OpContext opCtx, CastSkillArgs args) {
+    public static void castSkill(OpContext opCtx, CastSkillArgs args) {
         CanHit actor = TriggerTargets.require(TriggerTargets.resolveTarget(opCtx.effect(), opCtx.firing()), "target", opCtx.firing());
         SkillType slot = args.skill() == null || args.skill().isBlank()
                 ? null
@@ -510,7 +542,7 @@ final class TriggerEffects {
      * is registered rather than folded in here as a field nobody else can use. What this op attaches is the state
      * itself, so "cannot act" is complete.
      */
-    static void applyControl(OpContext ctx, ApplyControlArgs args) {
+    public static void applyControl(OpContext ctx, ApplyControlArgs args) {
         Constant.ControlEffect control = Constant.CONTROL_STATES.get(args.control().trim());
         if (control == null) {
             // Load-time validation already refused this; reaching here means the table changed under a compiled
@@ -571,11 +603,11 @@ final class TriggerEffects {
      * <b>different</b> state does not evict this one - {@code StateBuff.isSameKind} compares names, not
      * classes.
      *
-     * @param effect the effect ({@code buff}, exactly one of {@code turns} / {@code permanent}, optional
+     * @param args the effect ({@code buff}, exactly one of {@code turns} / {@code permanent}, optional
      *               {@code target})
      * @param ctx    the context
      */
-    static void applyState(OpContext ctx, ApplyBuffArgs args) {
+    public static void applyState(OpContext ctx, ApplyBuffArgs args) {
         boolean permanent = args.permanent();
         int turns = args.turns();
         // 「植入 1 个随机【缺陷】」: one name out of the list, chosen with the battle's RNG (same source as every other
@@ -695,7 +727,7 @@ final class TriggerEffects {
      * state is its element - which the four-element family has no key for. (That is a fact about the data, not a
      * shortcut: adding one later is passing a key here.)
      */
-    static void applyDot(OpContext ctx, ApplyDotArgs args) {
+    public static void applyDot(OpContext ctx, ApplyDotArgs args) {
         // No element named = EVERY DoT on the target ("所有持续伤害"), one instance each.
         DamageElement element = args.element() == null || args.element().isBlank()
                 ? null
@@ -731,7 +763,7 @@ final class TriggerEffects {
      * directions - a unit below the goal gains layers, one above loses them - and layers already equal are left alone,
      * which is what "set" means. Reader: 1218 Jiaoqiu's Ultimate (「把敌方目标的层数统一设置为场上最高值」).
      */
-    static void setStacks(OpContext ctx, SetStacksArgs args) {
+    public static void setStacks(OpContext ctx, SetStacksArgs args) {
         String name = args.buffName() == null ? "" : args.buffName().trim();
         double wanted = TriggerMagnitudes.resolveScale(args.magnitude().getScale(),
                 args.magnitude().getPercent() == null ? 1 : args.magnitude().getPercent(), ctx.firing());
@@ -764,7 +796,7 @@ final class TriggerEffects {
      * with {@code target_stacks:<name> >= 2}, and without a cap a stray extra event would push the count past it and
      * the rule that resets it would fire twice in a row.
      */
-    static void addStack(OpContext ctx, AddStackArgs args) {
+    public static void addStack(OpContext ctx, AddStackArgs args) {
         // "the sentence states no ceiling" is not "one layer": `unbounded_stacks` asks for the largest cap the engine can
         // hold, so the counter keeps every layer the rules give it.
         int cap = args.maxStacks() != null ? args.maxStacks()
@@ -844,10 +876,10 @@ final class TriggerEffects {
      * every zone, "伤害值提高") or after all of them ({@code Damage.addSettledFlat}, "伤害额外提高，提高数值等同于…").
      * The corpus states both, and they are different numbers unless the zones happen to multiply to 1.
      *
-     * @param effect the effect ({@code percent})
+     * @param args the effect ({@code percent})
      * @param ctx    the context, which must carry the instance (guaranteed by the load-time event check)
      */
-    static void addDamageFlat(OpContext ctx, AddDamageArgs args) {
+    public static void addDamageFlat(OpContext ctx, AddDamageArgs args) {
         Damage damage = ctx.firing().damage();
         if (damage == null) {
             throw new IllegalStateException(
@@ -902,7 +934,7 @@ final class TriggerEffects {
      * <p>Note: Its name is required, and not for bookkeeping: "the regeneration effect produced by casting the Skill is extended by 1 turn" (1105 trace 调理) and any
      * removal by name reach it through that string, exactly as a relic set's temporary buff does.
      */
-    static void applyRegen(OpContext ctx, ApplyRegenArgs args) {
+    public static void applyRegen(OpContext ctx, ApplyRegenArgs args) {
         for (CanHit target : ctx.targets()) {
             if (target == null || target.isDeath()) {
                 continue;
@@ -918,7 +950,7 @@ final class TriggerEffects {
         }
     }
 
-    static void taunt(OpContext ctx, TauntArgs args) {
+    public static void taunt(OpContext ctx, TauntArgs args) {
         for (CanHit target : ctx.targets()) {
             // Note: Through the resist pipeline like every other negative state: "make the target enter the taunt state" states no
             // probability, which means a 100% BASE chance - the game still runs it through Effect Hit Rate / Effect RES. Writing
@@ -940,10 +972,10 @@ final class TriggerEffects {
      * <p>Nothing to dispel is <b>not</b> an error, for the same reason as {@code REMOVE_STACK}: the shape
      * "when attacked, remove 1 negative effect from oneself" fires on every hit, including the ones where nothing is on you.
      *
-     * @param effect the effect ({@code amount}, optional {@code target})
+     * @param args the effect ({@code amount}, optional {@code target})
      * @param ctx    the context
      */
-    static void dispel(OpContext ctx, DispelArgs args) {
+    public static void dispel(OpContext ctx, DispelArgs args) {
         // A CLASS may be named: "remove ... all control-class negative states". With a class and no amount it means ALL
         // of that class -- "all" spells no count -- which is why validation accepts either.
         com.laosun.aluminium.enums.DebuffClass kind = args.kind() == null || args.kind().isBlank()
@@ -975,10 +1007,10 @@ final class TriggerEffects {
      * "at the start of the wearer's turn, removes 1 stack" and fires on every turn, including the ones where
      * the counter is already at zero. Making that an exception would break the common case.
      *
-     * @param effect the effect ({@code attribute}, {@code amount}, optional {@code target})
+     * @param args the effect ({@code attribute}, {@code amount}, optional {@code target})
      * @param ctx    the context
      */
-    static void removeStacks(OpContext ctx, RemoveStackArgs args) {
+    public static void removeStacks(OpContext ctx, RemoveStackArgs args) {
         int amount = args.magnitude().getValue() != null
                 ? (int) Math.round(TriggerMagnitudes.valueOf(args.magnitude(), ctx.firing()))
                 : (int) Math.round(args.magnitude().getAmount());
@@ -993,7 +1025,7 @@ final class TriggerEffects {
         }
     }
 
-    static void removeState(OpContext ctx, RemoveStateArgs args) {
+    public static void removeState(OpContext ctx, RemoveStateArgs args) {
         AttributeType byAttribute = args.attribute() == null || args.attribute().isBlank()
                 ? null
                 : AttributeType.fromString(args.attribute().trim());
@@ -1017,7 +1049,7 @@ final class TriggerEffects {
      * "negative effects on the carrier", and the two sentences mean opposite things about the same word ("remove"). Keeping
      * them apart is also what lets each one be validated and tested on its own.
      */
-    static void removeBuffs(OpContext ctx, MagnitudeArgs args) {
+    public static void removeBuffs(OpContext ctx, MagnitudeArgs args) {
         int amount = args.magnitude().getValue() != null
                 ? (int) Math.round(TriggerMagnitudes.valueOf(args.magnitude(), ctx.firing()))
                 : (int) Math.round(args.magnitude().getAmount());
@@ -1038,7 +1070,7 @@ final class TriggerEffects {
      * <p>Note: The replacement is built ONCE per rule firing and shared by every resolved target: it is a skill, not state, and
      * the buff restores whatever each target had in that slot.
      */
-    static void replaceSkill(OpContext ctx, ReplaceSkillArgs args) {
+    public static void replaceSkill(OpContext ctx, ReplaceSkillArgs args) {
         com.laosun.aluminium.entity.Character owner =
                 TriggerMagnitudes.requireCharacterOwner(ctx.effect(), ctx.firing());
         SkillType slot;
@@ -1093,7 +1125,7 @@ final class TriggerEffects {
     /**
      * {@code TICK_DOT}: "immediately produce 1 instance of ... damage" - one extra instance of the named state, at the stated share.
      */
-    static void tickDot(OpContext ctx, TickDotArgs args) {
+    public static void tickDot(OpContext ctx, TickDotArgs args) {
         DamageElement element = DamageElement.fromString(args.element());
         // Note: The share comes from `shareOf`, not from `percent` directly: a rule may state it as `percent_from_resource`, and unboxing `percent` here
         // NPEs. `shareOf` is the engine's own resolver for every share spelling.
@@ -1124,7 +1156,7 @@ final class TriggerEffects {
      * <p>Nothing to lengthen is <b>not</b> an error: the rule fires whenever its event happens (usually the same
      * cast that applied the buff), and "the target carries nothing of mine" is an ordinary empty case.
      */
-    static void extendBuff(OpContext ctx, ExtendBuffArgs args) {
+    public static void extendBuff(OpContext ctx, ExtendBuffArgs args) {
         for (CanHit target : ctx.targets()) {
             if (target == null || target.isDeath()) {
                 continue;
@@ -1152,7 +1184,7 @@ final class TriggerEffects {
      * settled as one {@link DamageType#SUPER_BREAK} instance, taking the zones and resistance of the element the
      * triggering attack used.
      */
-    static void superBreak(OpContext ctx, MagnitudeArgs args) {
+    public static void superBreak(OpContext ctx, MagnitudeArgs args) {
         Damage source = ctx.firing().damage();
         if (source == null || source.getStance() <= 0) {
             return;                                   // nothing to convert: an instance that reduces no toughness
@@ -1176,7 +1208,7 @@ final class TriggerEffects {
      * alternative (a field on the damage instance) would need the reduction to be part of the instance, which is exactly
      * what the engine's split (damage first, then a second number) avoids.
      */
-    static void boostToughness(OpContext ctx, BoostToughnessArgs args) {
+    public static void boostToughness(OpContext ctx, BoostToughnessArgs args) {
         for (CanHit target : ctx.targets()) {
             if (target == null) {
                 continue;
@@ -1217,7 +1249,7 @@ final class TriggerEffects {
      * thing this method adds - and it must filter to the <b>living</b>, because {@code EnemySkill} takes the
      * first entry of the list it is handed as the main target.
      */
-    static void commandSummon(OpContext ctx, CommandSummonArgs args) {
+    public static void commandSummon(OpContext ctx, CommandSummonArgs args) {
         CanHit summon = TriggerTargets.requireSummon(ctx.firing());
         Character owner = TriggerMagnitudes.requireCharacterOwner(args.magnitude(), ctx.firing());
         SkillType slot = SkillType.valueOf(args.skill().toUpperCase(Locale.ROOT));
@@ -1264,11 +1296,11 @@ final class TriggerEffects {
     /**
      * The duration handed to a permanent modifier.
      *
-     * <p>Deliberately {@code 1} and not a large number: {@link StatModifierBuff} marks the buff
+     * <p>Deliberately {@code 1} and not a large number: {@link com.laosun.aluminium.buff.StatModifierBuff} marks the buff
      * permanent, and {@code BuffManager.processBuffTick} never counts a permanent buff down, so this
      * value is never read. It exists only because {@code AbstractBuff}'s constructor takes a turn count.
      * Spelling it as {@code Integer.MAX_VALUE} would suggest the engine relies on a big number, which
      * is exactly the misconception the flag removes.
      */
-    static final int UNBOUNDED_DURATION_PLACEHOLDER = 1;
+    public static final int UNBOUNDED_DURATION_PLACEHOLDER = 1;
 }

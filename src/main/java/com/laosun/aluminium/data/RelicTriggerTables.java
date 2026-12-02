@@ -345,7 +345,7 @@ public final class RelicTriggerTables {
             if (HEADER_KEYS.contains(key) || annotations.contains(key)) {
                 continue;
             }
-            if (key == null || key.isEmpty() || !key.chars().allMatch(Character::isDigit)) {
+            if (key == null || key.isEmpty() || !key.chars().allMatch(java.lang.Character::isDigit)) {
                 throw new IllegalStateException(origin + ": unknown key \"" + key
                         + "\"; a relic file is keyed by piece count (\"2\" / \"4\") and may state "
                         + HEADER_KEYS.stream().sorted().toList() + " plus annotations");

@@ -25,7 +25,6 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
 import java.util.Set;
-import com.laosun.aluminium.damage.Damage;
 
 /**
  * "when casting the <b>Skill</b> and breaking an enemy target's weakness" - an event that says <b>who</b>, and now also <b>which skill</b>.

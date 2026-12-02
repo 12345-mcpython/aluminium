@@ -1,7 +1,6 @@
 package com.laosun.aluminium.test.content.characters.playergirl;
 
 import com.laosun.aluminium.engine.Battle;
-import com.laosun.aluminium.data.TriggerTables;
 import com.laosun.aluminium.enums.AttributeType;
 import com.laosun.aluminium.enums.TriggerEvent;
 import com.laosun.aluminium.entity.Character;
@@ -13,7 +12,6 @@ import org.junit.jupiter.api.Test;
 
 import java.util.List;
 import java.util.Random;
-import com.laosun.aluminium.damage.Damage;
 
 /**
  * 8002, the sibling id of 8001: the same Trailblazer (Destruction) kit, verified number by number.

@@ -10,7 +10,6 @@ import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
-import com.laosun.aluminium.entity.Summon;
 
 /**
  * GAIN_RESOURCE captures the CAST skill parameter.

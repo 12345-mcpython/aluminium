@@ -17,7 +17,6 @@ import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
-import com.laosun.aluminium.entity.CanHit;
 
 /**
  * Light cone 23044: damage always ignores 18% of the target's defence, and while [烈阳] is up (granted by an Ultimate,

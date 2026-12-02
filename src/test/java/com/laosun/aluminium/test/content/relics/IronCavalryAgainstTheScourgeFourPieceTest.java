@@ -18,7 +18,6 @@ import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
-import com.laosun.aluminium.equipment.Relic;
 
 /**
  * Relic 119's four-piece: "击破特攻 >=150% 时，造成的击破伤害无视其 10% 防御力；>=250% 时，超击破伤害额外无视 15%".

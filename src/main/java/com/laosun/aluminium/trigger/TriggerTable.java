@@ -1,4 +1,6 @@
 package com.laosun.aluminium.trigger;
+import com.laosun.aluminium.op.OpArgs;
+import com.laosun.aluminium.op.TriggerOperator;
 
 import com.laosun.aluminium.engine.port.BattlePort;
 
@@ -10,7 +12,6 @@ import com.laosun.aluminium.model.ResourceSpec;
 import com.laosun.aluminium.model.TriggerSpec;
 import com.laosun.aluminium.damage.Damage;
 import com.laosun.aluminium.entity.CanHit;
-import com.laosun.aluminium.entity.Character;
 import com.laosun.aluminium.enums.AttributeType;
 import com.laosun.aluminium.enums.SkillCategory;
 import com.laosun.aluminium.enums.TriggerEvent;
@@ -477,7 +478,7 @@ public class TriggerTable {
      * character's own {@code resources/game/characters/<cid>.json} supplies its kit, and every relic set
      * worn in sufficient numbers supplies its own rules
      * ({@code resources/game/relic_sets/<setId>.json}). The assembly point
-     * ({@code CharacterFactory}) needs one table on {@link Character#getTriggerTable()}, and the
+     * ({@code CharacterFactory}) needs one table on {@link com.laosun.aluminium.entity.Character#getTriggerTable()}, and the
      * alternative - teaching {@code Battle} to consult several tables - would spread the composition
      * across the hot path instead of doing it once, at build time.
      *

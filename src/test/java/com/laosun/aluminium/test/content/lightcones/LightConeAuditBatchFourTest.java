@@ -14,7 +14,6 @@ import org.junit.jupiter.api.Test;
 
 import java.util.ArrayList;
 import java.util.List;
-import com.laosun.aluminium.entity.Summon;
 
 /**
  * The fourth audit batch of light cones (20018-20024), each clause read as a BATTLE.

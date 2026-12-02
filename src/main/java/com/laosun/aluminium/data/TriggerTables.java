@@ -388,7 +388,7 @@ public final class TriggerTables {
      * array may be empty, and anything else is not a shape this file understands.
      */
     /**
-     * The keys {@link EffectSpec} actually maps, read from its own annotations.
+     * The keys {@link com.laosun.aluminium.model.EffectSpec} actually maps, read from its own annotations.
      *
      * <p>Reflection rather than a hand-kept list: the failure this guards is exactly a key the loader "knows" and Gson does
      * not, so the two must be the same source of truth.

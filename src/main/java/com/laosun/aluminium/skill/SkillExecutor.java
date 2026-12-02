@@ -1,4 +1,10 @@
 package com.laosun.aluminium.skill;
+import com.laosun.aluminium.enums.AttributeType;
+import com.laosun.aluminium.enums.DamageElement;
+import com.laosun.aluminium.enums.DamageType;
+import com.laosun.aluminium.enums.SkillCategory;
+import com.laosun.aluminium.enums.SkillEffectType;
+import com.laosun.aluminium.enums.TriggerEvent;
 
 import com.laosun.aluminium.engine.Battle;
 import com.laosun.aluminium.model.SkillEffectSpec;

@@ -11,7 +11,6 @@ import org.junit.jupiter.api.Test;
 
 import java.util.List;
 import java.util.Map;
-import com.laosun.aluminium.entity.CanHit;
 
 /**
  * acceptance: path aggro values, the aggro table, and "taunt does not change the numbers".

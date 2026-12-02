@@ -12,7 +12,6 @@ import com.laosun.aluminium.entity.Character;
 import com.laosun.aluminium.entity.Enemy;
 import com.laosun.aluminium.trigger.TriggerTable;
 import com.laosun.aluminium.test.support.BattleFixture;
-import com.laosun.aluminium.test.support.TestCharacters;
 import com.laosun.aluminium.test.support.TriggerSpecs;
 import com.laosun.aluminium.utils.CharacterFactory;
 import org.junit.jupiter.api.Assertions;
@@ -20,7 +19,6 @@ import org.junit.jupiter.api.Test;
 
 import java.util.List;
 import java.util.Set;
-import com.laosun.aluminium.state.ResourceManager;
 
 /**
  * A character's <b>declared resources</b> and the {@code self_resource:<NAME>} condition that reads them.

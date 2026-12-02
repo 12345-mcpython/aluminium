@@ -1,4 +1,5 @@
 package com.laosun.aluminium.trigger;
+import com.laosun.aluminium.op.TriggerOperator;
 
 
 import java.util.Set;
@@ -6,7 +7,7 @@ import java.util.Set;
 /**
  * The closed vocabularies of the trigger language.
  */
-final class TriggerVocabulary {
+public final class TriggerVocabulary {
 
     private TriggerVocabulary() {
     }
@@ -20,7 +21,7 @@ final class TriggerVocabulary {
      * skill text names the rule: "preferentially add the weakness of the attribute held by the first character in our line-up".
      * <p>`random_absent` -- "add 1 random attribute weakness, preferentially adding a weakness the target does not yet have" (character 1405).
      */
-    static final Set<String> SPECIAL_ELEMENTS = Set.of("party_first", "random_absent");
+    public static final Set<String> SPECIAL_ELEMENTS = Set.of("party_first", "random_absent");
     /**
      * Ops the engine can perform, derived from {@link TriggerOperator}.
      *
@@ -233,7 +234,7 @@ final class TriggerVocabulary {
      * them ({@code DAMAGE} skips a dead victim on its own). It needs a battle, which is why it is resolved in
      * the list resolver and not the single-target one.
      */
-    static final String TARGET_ALL_ENEMIES = "all_enemies";
+    public static final String TARGET_ALL_ENEMIES = "all_enemies";
     /**
      * "a <b>random</b> 1 of the ... enemy targets" (reader: 1505's ultimate rider, and the family of
      * "random 1" sentences this project had registered as unexpressible: 21029 / 21021 / 21032).

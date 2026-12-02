@@ -1,4 +1,9 @@
 package com.laosun.aluminium.test.engine;
+import com.laosun.aluminium.utils.AttributeBuilder;
+import com.laosun.aluminium.utils.CharacterFactory;
+import com.laosun.aluminium.utils.LevelPromotionCalc;
+import com.laosun.aluminium.utils.RelicFactory;
+import com.laosun.aluminium.utils.StageFactory;
 
 import com.laosun.aluminium.content.Constant;
 import com.laosun.aluminium.model.RelicSet;

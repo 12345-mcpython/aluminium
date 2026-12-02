@@ -16,7 +16,6 @@ import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
-import com.laosun.aluminium.model.DoubleValue;
 
 /**
  * A Bounce skill's share and hit count come out of its row <b>at the level it is cast at</b>.

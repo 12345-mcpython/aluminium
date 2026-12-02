@@ -18,7 +18,6 @@ import org.junit.jupiter.api.Test;
 
 import java.util.List;
 import java.util.Random;
-import com.laosun.aluminium.model.DoubleValue;
 
 /**
  * {@code SHIELD_GRANTED} - "a shield was granted" as an event, and Dahlia (大丽花)'s trace that needs it.

@@ -17,7 +17,6 @@ import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
-import com.laosun.aluminium.entity.CanHit;
 
 /**
  * Firing limits on a trigger rule: {@code cooldown} (in the owner's own turns), {@code per_turn} (a count

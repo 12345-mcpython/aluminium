@@ -2,7 +2,6 @@ package com.laosun.aluminium.model;
 
 import com.google.gson.annotations.SerializedName;
 import com.laosun.aluminium.enums.AttributeType;
-import com.laosun.aluminium.skill.SkillTrace;
 
 import java.util.List;
 
@@ -11,7 +10,7 @@ import java.util.List;
  *
  * <p>Deserialized from {@code skill_traces.json}. Each node has a unique id, the ids of its
  * prerequisites, a type string, and an optional attribute bonus. The tree structure is assembled in
- * {@link SkillTrace#init(int)}.
+ * {@link com.laosun.aluminium.skill.SkillTrace#init(int)}.
  *
  * <p><b>Naming.</b> This used to be {@code SkillPoint} - the same name as the <b>battle</b> resource
  * (skill points, {@code models.skillpoint.SkillPointPolicy}), which is a different concept entirely. The trace

@@ -12,7 +12,6 @@ import org.junit.jupiter.api.Test;
 
 import java.util.List;
 import java.util.Random;
-import com.laosun.aluminium.damage.Damage;
 
 /**
  * The technique gate: a technique happens outside the battle, so the caller declares it and the engine turns it into a state.

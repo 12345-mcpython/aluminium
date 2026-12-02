@@ -1,4 +1,9 @@
 package com.laosun.aluminium.test.content.memosprites;
+import com.laosun.aluminium.enums.AttributeType;
+import com.laosun.aluminium.enums.Camp;
+import com.laosun.aluminium.enums.DamageElement;
+import com.laosun.aluminium.enums.SkillEffectType;
+import com.laosun.aluminium.enums.TriggerEvent;
 
 
 import com.laosun.aluminium.engine.Battle;

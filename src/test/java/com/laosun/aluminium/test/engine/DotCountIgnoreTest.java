@@ -14,7 +14,6 @@ import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
-import com.laosun.aluminium.equipment.Relic;
 
 /**
  * Relic 116, 4 pieces: "每承受 1 个持续伤害效果…无视其 6% 防御力，最多计入 3 个" -- instance-scoped, counted per DoT.

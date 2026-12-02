@@ -1,4 +1,28 @@
 package com.laosun.aluminium.trigger;
+import com.laosun.aluminium.buff.AbstractBuff;
+import com.laosun.aluminium.buff.ReductionBuff;
+import com.laosun.aluminium.buff.StatModifierBuff;
+import com.laosun.aluminium.buff.VulnerabilityBuff;
+import com.laosun.aluminium.enums.AttributeType;
+import com.laosun.aluminium.enums.DamageType;
+import com.laosun.aluminium.enums.SkillType;
+import com.laosun.aluminium.enums.TriggerEvent;
+import com.laosun.aluminium.op.BoostDotArgs;
+import com.laosun.aluminium.op.DamageArgs;
+import com.laosun.aluminium.op.DelegateDamageArgs;
+import com.laosun.aluminium.op.MagnitudeArgs;
+import com.laosun.aluminium.op.ModifyAttrArgs;
+import com.laosun.aluminium.op.ModifyAttrOp;
+import com.laosun.aluminium.op.ModifyDamageTakenArgs;
+import com.laosun.aluminium.op.ModifyDamageTakenOp;
+import com.laosun.aluminium.op.OpArgs;
+import com.laosun.aluminium.op.OpContext;
+import com.laosun.aluminium.op.OpHandler;
+import com.laosun.aluminium.op.OpRegistry;
+import com.laosun.aluminium.op.RaiseSkillLevelArgs;
+import com.laosun.aluminium.op.ResourceMoveArgs;
+import com.laosun.aluminium.op.SpendStepsArgs;
+import com.laosun.aluminium.op.TriggerOperator;
 
 import com.laosun.aluminium.engine.port.BattlePort;
 
@@ -721,7 +745,7 @@ public final class TriggerInterpreter {
      */
 
 
-    static void delegateDamage(OpContext opCtx, DelegateDamageArgs args) {
+    public static void delegateDamage(OpContext opCtx, DelegateDamageArgs args) {
         BattlePort battle = opCtx.firing().battle();
         var cast = battle == null ? null : battle.currentCast();
         if (cast == null) {
@@ -760,7 +784,7 @@ public final class TriggerInterpreter {
      * @param effect the effect to inspect
      * @return {@code true} when the amount is read from the producing skill's parameter table
      */
-    static boolean isCastParamScale(Magnitude effect) {
+    public static boolean isCastParamScale(Magnitude effect) {
         return effect.getScale() != null
                 && effect.getScale().trim().startsWith(TriggerTable.CAST_SKILL_PARAM_PREFIX);
     }
@@ -774,7 +798,7 @@ public final class TriggerInterpreter {
      * impossible, and the fix cannot be "pay the resolved unit N times": the amount differs per recipient, so the
      * resolution - not the amount - had to become a list.
      */
-    static void gainEnergy(OpContext ctx, MagnitudeArgs args) {
+    public static void gainEnergy(OpContext ctx, MagnitudeArgs args) {
         for (CanHit target : ctx.targets()) {
             gainEnergyFor(ctx.battle(), args.magnitude(), ctx.firing(), target);
         }
@@ -884,7 +908,7 @@ public final class TriggerInterpreter {
      * @return the resource
      * @throws IllegalStateException when neither the unit nor the party declares it
      */
-    static com.laosun.aluminium.state.Resource resourceFor(BattlePort battle, CanHit holder, String id, String op) {
+    public static com.laosun.aluminium.state.Resource resourceFor(BattlePort battle, CanHit holder, String id, String op) {
         com.laosun.aluminium.state.Resource resource = holder.getResources().get(id);
         if (resource == null) {
             resource = battle == null ? null : battle.partyResource(id);
@@ -902,7 +926,7 @@ public final class TriggerInterpreter {
     /**
      * The same, told which unit receives: the caller has already resolved it, and it announces on the same one.
      */
-    static void gainResource(ResourceMoveArgs args, Magnitude magnitude, TriggerContext ctx, double previousCredited, CanHit holder) {
+    public static void gainResource(ResourceMoveArgs args, Magnitude magnitude, TriggerContext ctx, double previousCredited, CanHit holder) {
         // A gain whose amount is a SHARE of an attribute (reader: 1505's talent "gain an Elation degree equal to
         // 50% of CRIT DMG"). `scaledAmount` stays literal-only on purpose: this share is read off the HOLDER, which only
         // this method has resolved. Unknown attribute names are refused loudly rather than silently adding zero.
@@ -1059,7 +1083,7 @@ public final class TriggerInterpreter {
     /**
      * The same, told which unit's store gives the points back: the caller has already resolved it.
      */
-    static int removeResource(ResourceMoveArgs args, Magnitude magnitude, TriggerContext ctx, CanHit holder) {
+    public static int removeResource(ResourceMoveArgs args, Magnitude magnitude, TriggerContext ctx, CanHit holder) {
         String id = args.resource();
         int asked = percentOfOwnCounter(magnitude, ctx);
         if (asked <= 0) {
@@ -1085,7 +1109,7 @@ public final class TriggerInterpreter {
     /**
      * The same, told which unit's store pays: the caller has already resolved it (see the SPEND_RESOURCE arm).
      */
-    static void spendResource(ResourceMoveArgs args, Magnitude magnitude, TriggerContext ctx, CanHit holder) {
+    public static void spendResource(ResourceMoveArgs args, Magnitude magnitude, TriggerContext ctx, CanHit holder) {
         String id = args.resource();
         // A PARTY counter has no home on the unit (the same fact `gainResource` records), so a spend has to fall back to the
         // battle-level one -- measured: [笑点] is declared `scope: PARTY` ("Punchline (笑点) is shared by the whole team")
@@ -1137,7 +1161,7 @@ public final class TriggerInterpreter {
      * spend from, and saying so beats silently keeping the milestones and paying them again on the next change. Nothing
      * to spend (fewer than one whole step) is a no-op, because this rule fires on every change of the counter.
      */
-    static void spendSteps(OpContext ctx, SpendStepsArgs args) {
+    public static void spendSteps(OpContext ctx, SpendStepsArgs args) {
         CounterSteps counter = parseCounterSteps(args.steps(), "SPEND_STEPS steps");
         int milestones = counter.wholeSteps(ctx.firing());
         if (milestones <= 0) {
@@ -1193,7 +1217,7 @@ public final class TriggerInterpreter {
         return (int) Math.round(TriggerMagnitudes.selfResourceOf(scale, ctx) * share);
     }
 
-    static double scaledAmount(Magnitude effect, TriggerContext ctx) {
+    public static double scaledAmount(Magnitude effect, TriggerContext ctx) {
         double amount = flatAmount(effect, ctx);
         return Boolean.TRUE.equals(effect.getPerTarget()) ? amount * ctx.hitCount() : amount;
     }
@@ -1215,7 +1239,7 @@ public final class TriggerInterpreter {
     }
 
 
-    static String normalizeOp(EffectSpec effect, TriggerSpec spec) {
+    public static String normalizeOp(EffectSpec effect, TriggerSpec spec) {
         if (effect == null || effect.getOp() == null || effect.getOp().isBlank()) {
             throw new IllegalArgumentException(
                     "Trigger effect without an op" + (spec == null ? "" : " (source: " + spec.getSource() + ")"));
@@ -1330,11 +1354,11 @@ public final class TriggerInterpreter {
      * readings of one number - a content author writing {@code -0.08} means damage reduction, and both buffs enforce
      * their own sign so a mistake cannot end up as the other zone.
      *
-     * @param effect the effect ({@code percent}, exactly one of {@code turns} / {@code permanent}, optional
+     * @param args the effect ({@code percent}, exactly one of {@code turns} / {@code permanent}, optional
      *               {@code target})
-     * @param ctx    the context
+     * @param opCtx  the context
      */
-    static void modifyDamageTaken(OpContext opCtx, ModifyDamageTakenArgs args) {
+    public static void modifyDamageTaken(OpContext opCtx, ModifyDamageTakenArgs args) {
         Magnitude magnitude = args.magnitude();
         // Note: A DERIVED magnitude, not `percent`: "at 1 stack raise the damage the enemy takes by 15.00%, and thereafter
         // each additional 1 stack raises it by 5.00%" is `amount + percent x layers`, so a zone reads its own value the
@@ -1441,7 +1465,7 @@ public final class TriggerInterpreter {
     }
 
 
-    static void boostDamage(OpContext opCtx, MagnitudeArgs args) {
+    public static void boostDamage(OpContext opCtx, MagnitudeArgs args) {
         Damage damage = opCtx.firing().damage();
         if (damage == null) {
             // Unreachable through a validated table (requireEvent pins the event), but `apply` is public and a
@@ -1590,7 +1614,7 @@ public final class TriggerInterpreter {
      * @param target the unit about to receive the heal or shield
      * @param ctx    the context ({@code owner_max_hp} reads the rule owner, i.e. the healer)
      */
-    static double grantAmount(Magnitude effect, CanHit target, TriggerContext ctx) {
+    public static double grantAmount(Magnitude effect, CanHit target, TriggerContext ctx) {
         if (effect.getValue() != null) {
             return TriggerMagnitudes.valueOf(effect, ctx);
         }
@@ -1638,7 +1662,7 @@ public final class TriggerInterpreter {
      * cast, and most of those casts find the state on somebody (or nobody) whose removal is simply nothing to do.
      * The op that <i>applies</i> a state to a unit that does not exist is loud ({@code "target": "summon"}); this one
      * has no such unit to miss.
-     * {@code TAUNT}: puts the engine's {@link TauntBuff} on every resolved target - "make the target enter the taunt state, lasting 1 turn".
+     * {@code TAUNT}: puts the engine's {@link com.laosun.aluminium.buff.TauntBuff} on every resolved target - "make the target enter the taunt state, lasting 1 turn".
      * <p>The buff is a pure marker, and the constraint it carries is a <b>hard one</b> implemented at target
      * selection (`TargetSelector`): as long as it is attached to a living unit, single-target attacks and the centre
      * of a blast attack can only pick that unit. Note: That is the "taunt" the corpus asks for (Yunli (云璃)'s ultimate puts it
@@ -1738,7 +1762,7 @@ public final class TriggerInterpreter {
      * @param id     the resource id
      * @return the total, summing both stores when there is a battle to ask
      */
-    static int resourceAmount(BattlePort battle, CanHit owner, String id) {
+    public static int resourceAmount(BattlePort battle, CanHit owner, String id) {
         int total = (owner == null || !owner.getResources().has(id)) ? 0 : owner.getResources().value(id);
         return battle == null ? total : total + battle.partyResourceValue(id);
     }
@@ -1757,7 +1781,7 @@ public final class TriggerInterpreter {
      * @param resource the resource whose value moved
      * @param delta    how much it moved (positive for a gain, negative for a spend)
      */
-    static void fireResourceChanged(BattlePort battle, TriggerContext ctx, String resource, int delta) {
+    public static void fireResourceChanged(BattlePort battle, TriggerContext ctx, String resource, int delta) {
         fireResourceChanged(battle, ctx, ctx.owner(), resource, delta);
     }
 
@@ -1766,7 +1790,7 @@ public final class TriggerInterpreter {
      *
      * @param holder the unit the moved store belongs to (its own counter, or its copy of a PARTY one)
      */
-    static void fireResourceChanged(BattlePort battle, TriggerContext ctx, CanHit holder, String resource,
+    public static void fireResourceChanged(BattlePort battle, TriggerContext ctx, CanHit holder, String resource,
                                             int delta) {
         if (battle == null || holder == null) {
             return;
@@ -1796,7 +1820,7 @@ public final class TriggerInterpreter {
      * <p>Note: <b>{@code BATTLE_START} only</b>, like {@code MODIFY_RULE}: a level raise is a passive fact of the loadout,
      * and a raise applied mid-battle would have to be taken back at a point nobody states.
      */
-    static void raiseSkillLevel(RaiseSkillLevelArgs args, TriggerContext ctx) {
+    public static void raiseSkillLevel(RaiseSkillLevelArgs args, TriggerContext ctx) {
         CanHit owner = ctx.owner();
         if (owner == null) {
             throw new IllegalStateException(
@@ -1830,7 +1854,7 @@ public final class TriggerInterpreter {
      * for. Only the owner's own applications are touched - the sentence is about the burn SHE applied - and only the element the
      * rule names.
      */
-    static void boostDot(OpContext ctx, BoostDotArgs args) {
+    public static void boostDot(OpContext ctx, BoostDotArgs args) {
         double factor = 1 + TriggerMagnitudes.shareOf(args.magnitude(), ctx.firing());
         com.laosun.aluminium.enums.DamageElement onlyElement =
                 args.element() == null || args.element().isBlank()
@@ -1856,7 +1880,7 @@ public final class TriggerInterpreter {
      * <p>Note: Unnamed is the normal case and stays exactly as it was: {@code BuffManager.removeState} skips modifiers and
      * resistances with no name, so only the content that asks for a name gets the "removable by that name" lifetime.
      */
-    static <T extends AbstractBuff> T named(T buff, String name) {
+    public static <T extends AbstractBuff> T named(T buff, String name) {
         if (name != null && !name.isBlank()) {
             buff.setBuffName(name.trim());
         }
@@ -1872,7 +1896,7 @@ public final class TriggerInterpreter {
      * means "the one <i>I</i> gave" - and an anonymous buff would make that filter silently extend nothing at all.
      * Recorded here once, for every op that creates a buff, rather than in each of them.
      */
-    static AbstractBuff withSource(AbstractBuff buff, TriggerContext ctx) {
+    public static AbstractBuff withSource(AbstractBuff buff, TriggerContext ctx) {
         buff.setSource(ctx.owner());
         // ...and WHICH RULE created it, so a condition can ask "the shield provided by the Skill" rather than "the shield March 7th (三月七) gave" (see
         // AbstractBuff.ruleId). Stamped here, at the one place every buff-creating op already passes through.
@@ -2062,7 +2086,7 @@ public final class TriggerInterpreter {
      * @param ctx    the trigger context
      * @return the repetition count, or {@code 0} when {@code times_from} resolves to zero
      */
-    static int timesCount(BattlePort battle, EffectSpec effect, TriggerContext ctx) {
+    public static int timesCount(BattlePort battle, EffectSpec effect, TriggerContext ctx) {
         int times = effect.getTimes() == null ? 1 : effect.getTimes();
         String from = effect.getTimesFrom();
         if (from == null) {
@@ -2162,7 +2186,7 @@ public final class TriggerInterpreter {
      * @param divisor how many victims are sharing the stated magnitude ({@code 1} = the ordinary per-victim reading;
      *                see {@link EffectSpec#getSplit()})
      */
-    static void damage(DamageArgs args, Magnitude magnitude, BattlePort battle, TriggerContext ctx, CanHit victim, int divisor) {
+    public static void damage(DamageArgs args, Magnitude magnitude, BattlePort battle, TriggerContext ctx, CanHit victim, int divisor) {
         damage(args, magnitude, battle, ctx, victim, divisor, 1.0);
     }
 
@@ -2366,7 +2390,7 @@ public final class TriggerInterpreter {
      * <p>Note: It is refused on anything but true damage, because the value is already settled - see the DAMAGE
      * validation.
      */
-    static final String SETTLED_DAMAGE_THIS_EVENT = "settled_damage_this_event";
+    public static final String SETTLED_DAMAGE_THIS_EVENT = "settled_damage_this_event";
 
     static final String ATTACKER_ELEMENT = "attacker";
 

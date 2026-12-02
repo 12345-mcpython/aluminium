@@ -1,6 +1,7 @@
 package com.laosun.aluminium.test.trigger;
+import com.laosun.aluminium.op.TriggerOperator;
 
-import com.laosun.aluminium.trigger.TriggerOperator;
+import com.laosun.aluminium.op.TriggerOperator;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 

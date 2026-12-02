@@ -10,7 +10,6 @@ import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
-import com.laosun.aluminium.entity.CanHit;
 
 /**
  * 1415's memosprite skill 18 "献予'理性'之诗": "为我方恢复 #4 个战技点并使那刻夏立即行动".

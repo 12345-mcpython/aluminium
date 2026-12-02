@@ -20,7 +20,6 @@ import org.junit.jupiter.api.Test;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
-import com.laosun.aluminium.entity.CanHit;
 
 /**
  * "raise the number of times the talent's counter effect can trigger per turn by <b>1</b>" / "raise the <b>base chance</b> to freeze the enemy target by 15%" - a rule that raises a number on

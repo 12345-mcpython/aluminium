@@ -31,7 +31,6 @@ import java.util.Random;
 import com.laosun.aluminium.entity.CanHit;
 import com.laosun.aluminium.equipment.RelicSuit;
 import com.laosun.aluminium.entity.Summon;
-import com.laosun.aluminium.damage.Damage;
 import com.laosun.aluminium.equipment.ExtraBasicPromote;
 import com.laosun.aluminium.equipment.Relic;
 import com.laosun.aluminium.equipment.Weapon;

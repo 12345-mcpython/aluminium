@@ -13,7 +13,6 @@ import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
-import com.laosun.aluminium.equipment.Relic;
 
 /**
  * Relic set 315 (2 pieces): an ally's follow-up grants a stack of Merit (功勋) (capped), each stack raises follow-up damage, and a FULL stack adds crit damage.

@@ -1,6 +1,5 @@
 package com.laosun.aluminium.test.compare;
 
-import com.laosun.aluminium.engine.Battle;
 import com.laosun.aluminium.damage.BreakDamageCalculator;
 import com.laosun.aluminium.damage.Damage;
 import com.laosun.aluminium.entity.Character;
@@ -12,7 +11,6 @@ import com.laosun.aluminium.utils.CharacterFactory;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 
-import java.util.List;
 
 /**
  * The break formula, anchored on the <b>one break the recorded fight actually contains</b>.

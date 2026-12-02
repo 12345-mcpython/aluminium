@@ -28,7 +28,7 @@ import java.util.stream.Stream;
  * new holder shows both facts at once.
  *
  * <p><b>Scope.</b> It reads the source, not the class files: a reference is an {@code import} of {@code Battle} or the
- * inline fully-qualified name. Javadoc mentions are deliberately not counted - a {@code {@link Battle#aggroOf}} line
+ * inline fully-qualified name. Javadoc mentions are deliberately not counted - a {@code {@link com.laosun.aluminium.engine.Battle#aggroOf}} line
  * is prose about the engine, not a dependency on it.
  */
 public class EngineBoundaryTest {

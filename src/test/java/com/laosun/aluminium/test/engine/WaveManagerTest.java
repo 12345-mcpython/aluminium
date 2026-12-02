@@ -8,7 +8,6 @@ import com.laosun.aluminium.entity.Character;
 import com.laosun.aluminium.battle.WaveManager;
 import com.laosun.aluminium.entity.Enemy;
 import com.laosun.aluminium.entity.EnemyFactory;
-import com.laosun.aluminium.test.data.StageLazyLoadTest;
 import com.laosun.aluminium.test.support.BattleFixture;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Assumptions;
@@ -18,7 +17,6 @@ import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
-import com.laosun.aluminium.engine.Signal;
 
 /**
  * P-4 acceptance: stage data ({@code stage.json}) + waves.

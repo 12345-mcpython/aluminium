@@ -1,7 +1,6 @@
 package com.laosun.aluminium.test.trigger;
 
 import com.laosun.aluminium.engine.Battle;
-import com.laosun.aluminium.model.EffectSpec;
 import com.laosun.aluminium.model.PredicateSpec;
 import com.laosun.aluminium.model.TriggerSpec;
 import com.laosun.aluminium.entity.Character;

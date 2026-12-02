@@ -227,7 +227,7 @@ public class Character extends CanHit {
 
 
     /**
-     * Fluent builder for constructing a {@link Character} with full combat stats.
+     * Fluent builder for constructing a {@link com.laosun.aluminium.entity.Character} with full combat stats.
      */
     public static class Builder {
         private int cid;

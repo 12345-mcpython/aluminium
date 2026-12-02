@@ -1,7 +1,11 @@
 package com.laosun.aluminium.entity;
+import com.laosun.aluminium.enums.AttributeType;
+import com.laosun.aluminium.enums.DamageElement;
+import com.laosun.aluminium.enums.DamageType;
+import com.laosun.aluminium.enums.SkillEffectType;
+import com.laosun.aluminium.enums.TriggerEvent;
 
 import com.laosun.aluminium.engine.Battle;
-import com.laosun.aluminium.model.EnemySkillData;
 import com.laosun.aluminium.damage.Damage;
 import com.laosun.aluminium.data.SkillData;
 import com.laosun.aluminium.entity.CanHit;
@@ -33,7 +37,7 @@ import java.util.Set;
  * 冰属性伤害" - so the only thing that had to change was naming the attribute ({@link #getBaseAttribute()})
  * and taking the target side from the caster's camp rather than assuming "the enemy is casting".
  *
- * <p>Note: For the origin of the multipliers see {@link EnemySkillData}: the data source has no enemy
+ * <p>Note: For the origin of the multipliers see {@link com.laosun.aluminium.model.EnemySkillData}: the data source has no enemy
  * skill table, so these values are guesses.
  */
 public class EnemySkill extends Skill {

@@ -15,7 +15,6 @@ import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
-import com.laosun.aluminium.entity.CanHit;
 
 /**
  * 1305 Dr. Ratio: "若追加攻击施放前目标被消灭则对敌方随机单体发动" -- the fallback selector.
