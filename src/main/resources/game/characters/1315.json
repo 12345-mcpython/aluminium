@@ -3,6 +3,7 @@
   "character": 1315,
   "skill_levels": {"COMMON": 6, "SKILL": 10, "TALENT": 10, "ULTRA": 10},
   "_status": "partial",
+  "_note": "（原 `level_convention` 规则的 `_note`，2026-12-02 随 `skill_levels` 迁移并入 `_gaps`：其中「本文件说明自己的数字来自哪一行」那部分已由 `skill_levels` 取代，其余是登记。）\n本文件说明自己的数字来自哪一行（M-32）。⚠⚠ **登记（附源码证据）**：① **终结技的\"行动延后 40%\"** ✗ —— ⭐⭐ 它**不能**写成 `ADVANCE percent: -0.4` ✓：`Queue.advanceActionByPercent` 的**第一行就是**`if (target == null || percent < 0 || percent > 1) return false;` ✓ ⇒ **负数被直接拒绝** ✗ ⇒ \"延后\"在这个引擎里**不是\"负的提前\"** ✗ ⇒ 按**未实现**登记 ✓，而**不是**写一个**静默什么都不做**的调用 ✗；② 「为指定敌方单体**添加物理弱点**，持续 2 回合」✗（**弱点植入** ✗ —— 与 1006/1408 同一族 ✓）；③ **秘技**「下一次战斗**首次施放战技时**，为目标添加与终结技**相同**的物理弱点，持续 2 回合」✗（**弱点** ✗ + 按\"首次施放\" ✗ + 按名字复用 ✓ 但无处可写 ✗）；④ **行迹**段落**为空** ✓（文档未列 ✓）⇒ 无可写 ✓；⑤ **星魂**未读 ✗。 ⚠ **普攻钉第 6 行，其余三槽第 10 行**：文档里每个角色的普攻都写「100% 攻击力」，而普攻表的**第 6 行**才是 1.0（第 10 行是 1.4）—— 逐角色比对，文档数值全部等于第 6 行（AGENT §0.2 第 29 条）。",
   "_gaps": [
     "⛔ 战技：「本回合不结束」未写",
     "✅ **「每层【优势口袋】削韧 +50%」已落地（2026-11-09）**：`talent_pocket_raises_the_enhanced_toughness`（`CAST_SETUP` + `from_skill_id == 8` → `BOOST_TOUGHNESS { percent: 0.5, per_stack: 优势口袋, per_stack_cap: 3, turns: 1 }`）。引擎这一轮给 `BOOST_TOUGHNESS` 补了 **`per_stack` / `per_stack_cap`**（`ToughnessBoostBuff.effectivePercent` 在**结算那一刻**读层数 —— 句子说的是「每层」= 当前层数）。判据 `BoothillPocketToughnessTest`：0 / 1 / 3 层的削韧量 **60 / 90 / 150**（= 1× / 1.5× / 2.5×）。",

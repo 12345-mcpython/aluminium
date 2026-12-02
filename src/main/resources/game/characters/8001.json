@@ -3,6 +3,7 @@
   "character": 8001,
   "skill_levels": {"COMMON": 6, "SKILL": 10, "TALENT": 10, "ULTRA": 10},
   "_status": "partial",
+  "_note": "（原 `level_convention` 规则的 `_note`，2026-12-02 随 `skill_levels` 迁移并入 `_gaps`：其中「本文件说明自己的数字来自哪一行」那部分已由 `skill_levels` 取代，其余是登记。）\n本文件说明自己的数字来自哪一行（M-32）。⚠ **登记**：① 终结技「**在两种攻击模式中选择其一**」✗ —— 需要\"**二选一**\"的双形态 （引擎有 `REPLACE_SKILL` ✓ 与强化攻击数据 ✓，但\"由玩家选择分支\"不是数据能表达的 ✗）；② 秘技「立即为我方全体回复等同于**各自生命上限 15%** 的生命值」✗ —— 形状其实**可写** ✓（`HEAL` + `scale: target_max_hp` + `percent: 0.15` + `target: all_allies` ✓，\"各自生命上限\"正是 `target_max_hp` ✓），**缺的只是\"用过秘技\"这个门槛** ✗；③ 战技与终结技的**伤害**不写规则 ✓（由技能数据结算 ✓，含扩散两侧的第二个倍率 ✓，第 169 轮已修 ✓）；④ 星魂未读 ✗。 ⚠ **普攻钉第 6 行，其余三槽第 10 行**：文档里每个角色的普攻都写「100% 攻击力」，而普攻表的**第 6 行**才是 1.0（第 10 行是 1.4）—— 逐角色比对，文档数值全部等于第 6 行（AGENT §0.2 第 29 条）。",
   "_gaps": [
     "⛔ 终结技「在两种攻击模式中选择其一」：二选一双形态未写",
     "⭐ **行迹已全部落地（2026-11-06）**：蓄势 = `trace_momentum_starts_with_energy`（`BATTLE_START` → `GAIN_ENERGY 15`）、坚韧 = `trace_tough_defence_per_stack`（原有）、斗志 = `trace_fighting_spirit_lifts_the_aimed_damage`（`DEALING_DAMAGE` + `from_skill_id == 2` → `BOOST_DAMAGE 0.25`，只覆盖战技那一半）。⚠ ⚠ 两份文档的措辞不同：8001 写「**立即**恢复」、8002 写「**立刻**恢复」—— QuotedSourceExistsTest 逐字核对，引文必须按各自文档抄。",
