@@ -1,7 +1,7 @@
 package com.laosun.aluminium.test.trigger;
 
 import com.laosun.aluminium.engine.Battle;
-import com.laosun.aluminium.beans.PredicateSpec;
+import com.laosun.aluminium.model.PredicateSpec;
 import com.laosun.aluminium.entity.Character;
 import com.laosun.aluminium.enums.AttributeType;
 import com.laosun.aluminium.enums.SkillCategory;

@@ -1,7 +1,7 @@
 package com.laosun.aluminium.trigger;
 
-import com.laosun.aluminium.beans.EffectSpec;
-import com.laosun.aluminium.beans.TriggerSpec;
+import com.laosun.aluminium.model.EffectSpec;
+import com.laosun.aluminium.model.TriggerSpec;
 
 /**
  * {@code DRAW_ENERGY_BANK}: empty the banked overflow back into the energy bar.

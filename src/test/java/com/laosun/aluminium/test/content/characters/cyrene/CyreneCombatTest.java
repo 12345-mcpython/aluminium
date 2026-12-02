@@ -3,7 +3,7 @@ package com.laosun.aluminium.test.content.characters.cyrene;
 import com.google.gson.reflect.TypeToken;
 import com.laosun.aluminium.engine.Battle;
 import com.laosun.aluminium.model.DoubleValue;
-import com.laosun.aluminium.beans.SkillEffectSpec;
+import com.laosun.aluminium.model.SkillEffectSpec;
 import com.laosun.aluminium.damage.Damage;
 import com.laosun.aluminium.data.SkillEffects;
 import com.laosun.aluminium.entity.CanHit;

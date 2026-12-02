@@ -2,7 +2,7 @@ package com.laosun.aluminium.test.trigger;
 
 
 import com.laosun.aluminium.engine.Battle;
-import com.laosun.aluminium.beans.EffectSpec;
+import com.laosun.aluminium.model.EffectSpec;
 import com.laosun.aluminium.enums.SkillType;
 import com.laosun.aluminium.enums.TriggerEvent;
 import com.laosun.aluminium.entity.Character;
@@ -190,7 +190,7 @@ public class CastSkillTest {
      */
     private static double elationCastDamage(boolean elationVulnerability) {
         Character owner = CharacterFactory.create(OWNER, LEVEL);
-        java.util.List<com.laosun.aluminium.beans.TriggerSpec> rules = new java.util.ArrayList<>();
+        java.util.List<com.laosun.aluminium.model.TriggerSpec> rules = new java.util.ArrayList<>();
         if (elationVulnerability) {
             EffectSpec taken = new EffectSpec();
             TriggerSpecs.set(taken, "op", "MODIFY_DAMAGE_TAKEN");
@@ -375,7 +375,7 @@ public class CastSkillTest {
     /**
      * A rule that commands the resolved target to cast {@code slot}, right now.
      */
-    private static com.laosun.aluminium.beans.TriggerSpec command(String slot) {
+    private static com.laosun.aluminium.model.TriggerSpec command(String slot) {
         EffectSpec effect = new EffectSpec();
         TriggerSpecs.set(effect, "op", "CAST_SKILL");
         TriggerSpecs.set(effect, "skill", slot);

@@ -5,8 +5,8 @@ import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import com.google.gson.reflect.TypeToken;
-import com.laosun.aluminium.beans.ResourceSpec;
-import com.laosun.aluminium.beans.TriggerSpec;
+import com.laosun.aluminium.model.ResourceSpec;
+import com.laosun.aluminium.model.TriggerSpec;
 import com.laosun.aluminium.trigger.TriggerTable;
 
 import java.io.InputStream;
@@ -167,7 +167,7 @@ public final class TriggerTables {
     }
 
     /**
-     * The keys a predicate object may carry; see {@link com.laosun.aluminium.beans.PredicateSpec}. Its
+     * The keys a predicate object may carry; see {@link com.laosun.aluminium.model.PredicateSpec}. Its
      * {@code json} map is the entity vocabulary's, checked when the predicate is compiled.
      */
     private static final Set<String> PREDICATE_KEYS = Set.of("type", "terms", "term", "ref", "entity", "json");
@@ -397,7 +397,7 @@ public final class TriggerTables {
 
     private static Set<String> effectKeys() {
         Set<String> keys = new java.util.HashSet<>();
-        for (java.lang.reflect.Field field : com.laosun.aluminium.beans.EffectSpec.class.getDeclaredFields()) {
+        for (java.lang.reflect.Field field : com.laosun.aluminium.model.EffectSpec.class.getDeclaredFields()) {
             com.google.gson.annotations.SerializedName name =
                     field.getAnnotation(com.google.gson.annotations.SerializedName.class);
             // Gson's own rule: an annotated field is keyed by the annotation, a plain one by the field's
@@ -415,7 +415,7 @@ public final class TriggerTables {
     }
 
     /**
-     * The keys {@link com.laosun.aluminium.beans.TriggerSpec} actually maps, read from its own annotations.
+     * The keys {@link com.laosun.aluminium.model.TriggerSpec} actually maps, read from its own annotations.
      *
      * <p>The same reflection the effect guard uses, for the same reason: a key the loader "knows" and Gson does not is a value
      * that vanishes without a word.
@@ -425,7 +425,7 @@ public final class TriggerTables {
     private static Set<String> ruleKeys() {
         Set<String> keys = new java.util.HashSet<>();
         for (java.lang.reflect.Field field
-                : com.laosun.aluminium.beans.TriggerSpec.class.getDeclaredFields()) {
+                : com.laosun.aluminium.model.TriggerSpec.class.getDeclaredFields()) {
             com.google.gson.annotations.SerializedName name =
                     field.getAnnotation(com.google.gson.annotations.SerializedName.class);
             keys.add(name != null ? name.value() : field.getName());

@@ -1,8 +1,8 @@
 package com.laosun.aluminium.test.trigger;
 
 import com.laosun.aluminium.engine.Battle;
-import com.laosun.aluminium.beans.EffectSpec;
-import com.laosun.aluminium.beans.TriggerSpec;
+import com.laosun.aluminium.model.EffectSpec;
+import com.laosun.aluminium.model.TriggerSpec;
 import com.laosun.aluminium.entity.Character;
 import com.laosun.aluminium.entity.Enemy;
 import com.laosun.aluminium.enums.DamageElement;

@@ -1,7 +1,7 @@
 package com.laosun.aluminium.trigger;
 
-import com.laosun.aluminium.beans.EffectSpec;
-import com.laosun.aluminium.beans.TriggerSpec;
+import com.laosun.aluminium.model.EffectSpec;
+import com.laosun.aluminium.model.TriggerSpec;
 
 /**
  * {@code APPLY_REGEN}: a heal-over-time state, the healing twin of {@code APPLY_DOT}.

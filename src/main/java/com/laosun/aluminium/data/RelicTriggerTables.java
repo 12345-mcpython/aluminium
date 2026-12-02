@@ -5,8 +5,8 @@ import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import com.google.gson.reflect.TypeToken;
-import com.laosun.aluminium.beans.RelicSet;
-import com.laosun.aluminium.beans.TriggerSpec;
+import com.laosun.aluminium.model.RelicSet;
+import com.laosun.aluminium.model.TriggerSpec;
 import com.laosun.aluminium.trigger.TriggerTable;
 
 import java.io.IOException;

@@ -1,7 +1,7 @@
 package com.laosun.aluminium.entity;
 
 import com.laosun.aluminium.engine.Battle;
-import com.laosun.aluminium.beans.EnemySkillData;
+import com.laosun.aluminium.model.EnemySkillData;
 import com.laosun.aluminium.damage.Damage;
 import com.laosun.aluminium.data.SkillData;
 import com.laosun.aluminium.entity.CanHit;

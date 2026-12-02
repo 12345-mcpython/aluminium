@@ -3,8 +3,8 @@ package com.laosun.aluminium.content;
 import com.laosun.aluminium.content.GameData;
 
 import com.google.gson.reflect.TypeToken;
-import com.laosun.aluminium.beans.*;
-import com.laosun.aluminium.beans.CharacterData;
+import com.laosun.aluminium.model.*;
+import com.laosun.aluminium.model.CharacterData;
 import com.laosun.aluminium.enums.AttributeType;
 import com.laosun.aluminium.enums.DamageElement;
 import com.laosun.aluminium.enums.SkillType;
@@ -91,7 +91,7 @@ public final class Constant {
      *
      * <p>Note: The multipliers in this table are guessed (the data source has no enemy skill table);
      * every entry carries a {@code guessed} flag. See
-     * {@link com.laosun.aluminium.beans.EnemySkillData}.
+     * {@link com.laosun.aluminium.model.EnemySkillData}.
      */
     public static final Map<Integer, EnemySkillData> ENEMY_SKILLS;
 
@@ -101,7 +101,7 @@ public final class Constant {
      *
      * <p>Shipped with the data, not with the code: the same file a data pack would add.
      */
-    public static final Map<String, com.laosun.aluminium.beans.PredicateSpec> PREDICATES;
+    public static final Map<String, com.laosun.aluminium.model.PredicateSpec> PREDICATES;
 
     /**
      * Stage table ({@code stage.json}): {@code stage_id to }{@link StageBean}. Lazily loaded.

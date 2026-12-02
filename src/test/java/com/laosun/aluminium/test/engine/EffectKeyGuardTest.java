@@ -1,7 +1,7 @@
 package com.laosun.aluminium.test.engine;
 
 import com.google.gson.Gson;
-import com.laosun.aluminium.beans.EffectSpec;
+import com.laosun.aluminium.model.EffectSpec;
 import com.laosun.aluminium.data.TriggerTables;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;

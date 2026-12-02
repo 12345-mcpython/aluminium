@@ -2,7 +2,7 @@ package com.laosun.aluminium.test.content.characters.hysilens1410;
 
 
 import com.laosun.aluminium.engine.Battle;
-import com.laosun.aluminium.beans.EffectSpec;
+import com.laosun.aluminium.model.EffectSpec;
 import com.laosun.aluminium.damage.Damage;
 import com.laosun.aluminium.entity.Enemy;
 import com.laosun.aluminium.entity.CanHit;

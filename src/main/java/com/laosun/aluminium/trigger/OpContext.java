@@ -1,7 +1,7 @@
 package com.laosun.aluminium.trigger;
 
 import com.laosun.aluminium.engine.port.BattlePort;
-import com.laosun.aluminium.beans.EffectSpec;
+import com.laosun.aluminium.model.EffectSpec;
 import com.laosun.aluminium.entity.CanHit;
 
 import java.util.List;

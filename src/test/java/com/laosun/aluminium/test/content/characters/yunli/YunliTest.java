@@ -78,7 +78,7 @@ public class YunliTest {
     private static double counterLoss(boolean shipped) {
         Character yunli = CharacterFactory.create(YUNLI, LEVEL);
         if (!shipped) {
-            com.laosun.aluminium.beans.EffectSpec effect = new com.laosun.aluminium.beans.EffectSpec();
+            com.laosun.aluminium.model.EffectSpec effect = new com.laosun.aluminium.model.EffectSpec();
             TriggerSpecs.set(effect, "op", "DAMAGE");
             TriggerSpecs.set(effect, "scale", "self_attr:ATTACK");
             TriggerSpecs.set(effect, "percent", 2.4);

@@ -1,7 +1,7 @@
 package com.laosun.aluminium.skill;
 
 import com.laosun.aluminium.engine.Battle;
-import com.laosun.aluminium.beans.SkillEffectSpec;
+import com.laosun.aluminium.model.SkillEffectSpec;
 import com.laosun.aluminium.buff.SuperBreakBuff;
 import com.laosun.aluminium.damage.BreakDamageCalculator;
 import com.laosun.aluminium.damage.Damage;
@@ -494,7 +494,7 @@ public final class SkillExecutor {
         // the ROW is the ultimate's while the HIT is the servant's). Attribution matters: 「长夜造成的伤害提高 60%」 and the
         // 24% zone rider key off the attacker, and the recorded fight stamps these instances with the servant as attacker.
         CanHit attacker = user;
-        com.laosun.aluminium.beans.SkillEffectSpec rowSpec = com.laosun.aluminium.data.SkillEffects.forSkill(skill);
+        com.laosun.aluminium.model.SkillEffectSpec rowSpec = com.laosun.aluminium.data.SkillEffects.forSkill(skill);
         if (rowSpec != null && "summon".equalsIgnoreCase(rowSpec.getExecutor())) {
             CanHit executedBy = battle.summonOf(user);
             // No summon on the field: the cast is DELEGATED (1415's ultimate activates another unit's ultimate) and such a
@@ -868,12 +868,12 @@ public final class SkillExecutor {
      * The damage segments a skill states, as fractions of its own multiplier row - {@code [1.0]} when it states none.
      *
      * <p>Note: The list comes from {@code data/skill_effects.json} (see
-     * {@link com.laosun.aluminium.beans.SkillEffectSpec#getSegments()}), which is the same generated table that says how
+     * {@link com.laosun.aluminium.model.SkillEffectSpec#getSegments()}), which is the same generated table that says how
      * to read a non-damaging skill. A skill with no entry keeps the single-instance shape - that is the answer for every
      * row whose segment table has not been derived, and it is what the engine did before the field existed.
      */
     private static List<Double> segmentsOf(Skill skill) {
-        com.laosun.aluminium.beans.SkillEffectSpec spec =
+        com.laosun.aluminium.model.SkillEffectSpec spec =
                 com.laosun.aluminium.data.SkillEffects.forSkill(skill);
         List<Double> segments = spec == null ? null : spec.getSegments();
         if (segments == null || segments.size() <= 1) {

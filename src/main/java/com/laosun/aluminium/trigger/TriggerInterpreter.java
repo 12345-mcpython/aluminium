@@ -3,8 +3,8 @@ package com.laosun.aluminium.trigger;
 import com.laosun.aluminium.engine.port.BattlePort;
 
 import com.laosun.aluminium.content.Constant;
-import com.laosun.aluminium.beans.EffectSpec;
-import com.laosun.aluminium.beans.TriggerSpec;
+import com.laosun.aluminium.model.EffectSpec;
+import com.laosun.aluminium.model.TriggerSpec;
 import com.laosun.aluminium.buff.*;
 import com.laosun.aluminium.damage.Damage;
 import com.laosun.aluminium.entity.CanHit;
@@ -912,7 +912,7 @@ public final class TriggerInterpreter {
             // It takes the credited amount of the previous effect after the cap has truncated it.
             amount = (int) Math.round(previousCredited
                     * (args.amountPercent() == null ? 1 : args.amountPercent()));
-        } else if (args.magnitude() instanceof com.laosun.aluminium.beans.EffectSpec spentSpec
+        } else if (args.magnitude() instanceof com.laosun.aluminium.model.EffectSpec spentSpec
                 && Boolean.TRUE.equals(spentSpec.getAmountFromMomentSpent())) {
             // 「消耗爽点的 #1%」 (1511's ascended refund): the amount is what the last closed moment consumed, a number
             // only the close knows - the pool is already empty by the time this fires, so no counter can answer it.

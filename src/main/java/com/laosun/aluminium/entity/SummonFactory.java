@@ -2,7 +2,7 @@ package com.laosun.aluminium.entity;
 
 import com.laosun.aluminium.model.DoubleValue;
 import com.laosun.aluminium.content.GameData;
-import com.laosun.aluminium.beans.MemospriteSpec;
+import com.laosun.aluminium.model.MemospriteSpec;
 import com.laosun.aluminium.data.Memosprites;
 import com.laosun.aluminium.entity.Character;
 import com.laosun.aluminium.entity.Summon;
@@ -93,7 +93,7 @@ public final class SummonFactory {
         if (spec.resources() == null) {
             return;
         }
-        for (com.laosun.aluminium.beans.ResourceSpec declared : spec.resources()) {
+        for (com.laosun.aluminium.model.ResourceSpec declared : spec.resources()) {
             if (declared == null || declared.id() == null || declared.id().isBlank()) {
                 throw new IllegalStateException(
                         "a memosprite spec declares a resource without an id; the id is what a rule names");
@@ -159,7 +159,7 @@ public final class SummonFactory {
      * it being repeated here.
      *
      * <p>Only what the spec states is set. Everything else stays at the builder's default of 0 - see
-     * {@link com.laosun.aluminium.beans.MemospriteSpec} for why that is the honest choice and which gaps it
+     * {@link com.laosun.aluminium.model.MemospriteSpec} for why that is the honest choice and which gaps it
      * leaves.
      *
      * @param master the summoning character (a {@link Character}: the spec is keyed by its cid)

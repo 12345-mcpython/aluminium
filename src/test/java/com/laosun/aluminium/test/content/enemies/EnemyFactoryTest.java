@@ -2,8 +2,8 @@ package com.laosun.aluminium.test.content.enemies;
 
 import com.laosun.aluminium.engine.Battle;
 import com.laosun.aluminium.content.Constant;
-import com.laosun.aluminium.beans.MonsterConfig;
-import com.laosun.aluminium.beans.MonsterTemplate;
+import com.laosun.aluminium.model.MonsterConfig;
+import com.laosun.aluminium.model.MonsterTemplate;
 import com.laosun.aluminium.enums.AttributeType;
 import com.laosun.aluminium.enums.DamageElement;
 import com.laosun.aluminium.enums.DamageType;

@@ -38,7 +38,7 @@ public class DebuffOnConditionTest {
         enemy = BattleFixture.monster();
         // The proven spelling: a bare EffectSpec filled through TriggerSpecs.set (TriggerSpecs.effect has no
         // (op, key, value) overload -- measured).
-        var pay = new com.laosun.aluminium.beans.EffectSpec();
+        var pay = new com.laosun.aluminium.model.EffectSpec();
         TriggerSpecs.set(pay, "op", "GAIN_ENERGY");
         TriggerSpecs.set(pay, "amount", 7.0);
         TriggerSpecs.set(pay, "target", "self");

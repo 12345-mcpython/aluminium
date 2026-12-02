@@ -1,4 +1,4 @@
-package com.laosun.aluminium.beans;
+package com.laosun.aluminium.model;
 
 /**
  * A bilingual text record with Chinese and English translations.

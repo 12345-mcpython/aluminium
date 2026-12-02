@@ -2,9 +2,9 @@ package com.laosun.aluminium.entity;
 
 import com.laosun.aluminium.content.Constant;
 import com.laosun.aluminium.model.DoubleValue;
-import com.laosun.aluminium.beans.CharacterData;
-import com.laosun.aluminium.beans.SkillTraceData;
-import com.laosun.aluminium.beans.Translate;
+import com.laosun.aluminium.model.CharacterData;
+import com.laosun.aluminium.model.SkillTraceData;
+import com.laosun.aluminium.model.Translate;
 import com.laosun.aluminium.enums.Camp;
 import com.laosun.aluminium.enums.DamageElement;
 import com.laosun.aluminium.enums.Path;
@@ -245,7 +245,7 @@ public class Character extends CanHit {
         /**
          * The skill table; {@code null} = {@link Constant#SKILLS}.
          */
-        private Map<Integer, Map<Integer, com.laosun.aluminium.beans.Skill>> skills;
+        private Map<Integer, Map<Integer, com.laosun.aluminium.model.Skill>> skills;
         /**
          * An explicitly specified path; {@code null} = derive it from {@code mt} in the character data
          * (the default route).
@@ -363,7 +363,7 @@ public class Character extends CanHit {
          * @param skills the table; {@code null} = {@link Constant#SKILLS}
          * @return this builder
          */
-        public Builder skills(Map<Integer, Map<Integer, com.laosun.aluminium.beans.Skill>> skills) {
+        public Builder skills(Map<Integer, Map<Integer, com.laosun.aluminium.model.Skill>> skills) {
             this.skills = skills;
             return this;
         }

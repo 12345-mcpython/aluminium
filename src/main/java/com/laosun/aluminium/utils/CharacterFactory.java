@@ -2,8 +2,8 @@ package com.laosun.aluminium.utils;
 
 import com.laosun.aluminium.content.Constant;
 import com.laosun.aluminium.content.GameData;
-import com.laosun.aluminium.beans.CharacterData;
-import com.laosun.aluminium.beans.ResourceSpec;
+import com.laosun.aluminium.model.CharacterData;
+import com.laosun.aluminium.model.ResourceSpec;
 import com.laosun.aluminium.data.Memosprites;
 import com.laosun.aluminium.energy.EnergyProvider;
 import com.laosun.aluminium.energy.NoConventionalEnergyProvider;
@@ -370,7 +370,7 @@ public final class CharacterFactory {
             int summonEffects = 0;
             for (com.laosun.aluminium.enums.TriggerEvent event : com.laosun.aluminium.enums.TriggerEvent.values()) {
                 for (TriggerTable.CompiledRule rule : table.rulesFor(event)) {
-                    for (com.laosun.aluminium.beans.EffectSpec effect : rule.effects()) {
+                    for (com.laosun.aluminium.model.EffectSpec effect : rule.effects()) {
                         if (!"SUMMON".equalsIgnoreCase(effect.getOp())) {
                             continue;
                         }

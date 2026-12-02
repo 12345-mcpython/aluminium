@@ -150,7 +150,7 @@ onSummoned.accept(memosprite);
                         "Character " + master.getName() + " (" + master.getCid() + ") has no memosprite named \""
                                 + name + "\"; its file states "
                                 + com.laosun.aluminium.data.Memosprites.allOf(master.getCid()).stream()
-                                .map(com.laosun.aluminium.beans.MemospriteSpec::name).toList()));
+                                .map(com.laosun.aluminium.model.MemospriteSpec::name).toList()));
         for (CanHit each : summonsOf(master)) {
             if (each instanceof Summon summon && name.trim().equals(summon.getName())) {
                 return summon;

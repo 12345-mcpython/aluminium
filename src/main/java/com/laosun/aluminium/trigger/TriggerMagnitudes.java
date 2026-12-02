@@ -1,8 +1,8 @@
 package com.laosun.aluminium.trigger;
 
 import com.laosun.aluminium.model.DoubleValue;
-import com.laosun.aluminium.beans.EffectSpec;
-import com.laosun.aluminium.beans.TriggerSpec;
+import com.laosun.aluminium.model.EffectSpec;
+import com.laosun.aluminium.model.TriggerSpec;
 import com.laosun.aluminium.entity.CanHit;
 import com.laosun.aluminium.entity.Character;
 import com.laosun.aluminium.entity.Summon;
@@ -420,7 +420,7 @@ final class TriggerMagnitudes {
                 // The one place this layer needs the bean rather than a Magnitude: resolving a selector walks the
                 // selector vocabulary, which lives on EffectSpec. The cast is explicit so it is greppable, and it
                 // disappears when a parsed Magnitude carries its resolved unit instead of the spelling.
-                victim = TriggerTargets.resolveTarget((com.laosun.aluminium.beans.EffectSpec) effect, ctx);
+                victim = TriggerTargets.resolveTarget((com.laosun.aluminium.model.EffectSpec) effect, ctx);
             }
             if (victim == null) {
                 throw new IllegalStateException(

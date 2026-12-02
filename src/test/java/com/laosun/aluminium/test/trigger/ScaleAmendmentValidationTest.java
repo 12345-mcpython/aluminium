@@ -1,6 +1,6 @@
 package com.laosun.aluminium.test.trigger;
 
-import com.laosun.aluminium.beans.EffectSpec;
+import com.laosun.aluminium.model.EffectSpec;
 import com.laosun.aluminium.test.support.TriggerSpecs;
 import com.laosun.aluminium.trigger.TriggerTable;
 import org.junit.jupiter.api.Assertions;
@@ -26,7 +26,7 @@ public class ScaleAmendmentValidationTest {
         return effect;
     }
 
-    private static com.laosun.aluminium.beans.TriggerSpec stackRule(String id, boolean withPercent) {
+    private static com.laosun.aluminium.model.TriggerSpec stackRule(String id, boolean withPercent) {
         EffectSpec apply = new EffectSpec();
         TriggerSpecs.set(apply, "op", "ADD_STACK");
         TriggerSpecs.set(apply, "buff", "标记");

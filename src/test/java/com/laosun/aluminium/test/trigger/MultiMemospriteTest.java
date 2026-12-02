@@ -36,11 +36,11 @@ public class MultiMemospriteTest {
     @Test
     public void aFileMayStateSeveralAndOfStillAnswersTheFirst() {
         Memosprites.clearCache();
-        List<com.laosun.aluminium.beans.MemospriteSpec> all = Memosprites.allOf(OWNER);
+        List<com.laosun.aluminium.model.MemospriteSpec> all = Memosprites.allOf(OWNER);
 
         Assertions.assertEquals(2, all.size(), "the fixture states two memosprites");
         Assertions.assertEquals(List.of("贝茜", "啾米"), all.stream()
-                .map(com.laosun.aluminium.beans.MemospriteSpec::name).toList(), "in file order");
+                .map(com.laosun.aluminium.model.MemospriteSpec::name).toList(), "in file order");
         Assertions.assertEquals("贝茜", Memosprites.of(OWNER).name(), "of() keeps its old meaning: the first");
     }
 

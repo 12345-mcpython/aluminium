@@ -2,7 +2,7 @@ package com.laosun.aluminium.battle;
 
 import com.laosun.aluminium.engine.Battle;
 import com.laosun.aluminium.content.GameData;
-import com.laosun.aluminium.beans.StageBean;
+import com.laosun.aluminium.model.StageBean;
 import com.laosun.aluminium.entity.Enemy;
 import com.laosun.aluminium.entity.EnemyFactory;
 import com.laosun.aluminium.entity.CanHit;

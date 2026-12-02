@@ -1,7 +1,7 @@
 package com.laosun.aluminium.data;
 
 import com.google.gson.Gson;
-import com.laosun.aluminium.beans.MemospriteSpec;
+import com.laosun.aluminium.model.MemospriteSpec;
 import com.laosun.aluminium.enums.AttributeType;
 import com.laosun.aluminium.enums.DamageElement;
 import com.laosun.aluminium.enums.SkillEffectType;

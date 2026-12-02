@@ -2,7 +2,7 @@ package com.laosun.aluminium.test.content.characters.cipher;
 
 import com.laosun.aluminium.engine.Battle;
 import com.laosun.aluminium.model.DoubleValue;
-import com.laosun.aluminium.beans.EffectSpec;
+import com.laosun.aluminium.model.EffectSpec;
 import com.laosun.aluminium.damage.Damage;
 import com.laosun.aluminium.enums.AttributeType;
 import com.laosun.aluminium.enums.DamageElement;

@@ -1,8 +1,8 @@
 package com.laosun.aluminium.test.engine;
 
 import com.laosun.aluminium.engine.Battle;
-import com.laosun.aluminium.beans.EffectSpec;
-import com.laosun.aluminium.beans.TriggerSpec;
+import com.laosun.aluminium.model.EffectSpec;
+import com.laosun.aluminium.model.TriggerSpec;
 import com.laosun.aluminium.buff.StackBuff;
 import com.laosun.aluminium.entity.Character;
 import com.laosun.aluminium.entity.Enemy;
@@ -102,7 +102,7 @@ public class StacksRankingTest {
             EffectSpec effect = new EffectSpec();
             TriggerSpecs.set(effect, "op", "ADD_STACK");
             TriggerSpecs.set(effect, "buff", "副本");
-            com.laosun.aluminium.beans.NumberProvider provider = new com.laosun.aluminium.beans.NumberProvider();
+            com.laosun.aluminium.model.NumberProvider provider = new com.laosun.aluminium.model.NumberProvider();
             TriggerSpecs.set(provider, "type", "stacks");
             TriggerSpecs.set(provider, "whose", "highest_enemy");
             TriggerSpecs.set(provider, "buff", MARK);

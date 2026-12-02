@@ -2,7 +2,7 @@ package com.laosun.aluminium.data;
 
 import com.google.gson.Gson;
 import com.google.gson.reflect.TypeToken;
-import com.laosun.aluminium.beans.RelicSet;
+import com.laosun.aluminium.model.RelicSet;
 
 import java.io.InputStream;
 import java.io.InputStreamReader;

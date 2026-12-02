@@ -2,7 +2,7 @@ package com.laosun.aluminium.test.engine;
 
 import com.laosun.aluminium.engine.Battle;
 import com.laosun.aluminium.content.Constant;
-import com.laosun.aluminium.beans.StageBean;
+import com.laosun.aluminium.model.StageBean;
 import com.laosun.aluminium.entity.Character;
 import com.laosun.aluminium.battle.WaveManager;
 import com.laosun.aluminium.entity.Enemy;

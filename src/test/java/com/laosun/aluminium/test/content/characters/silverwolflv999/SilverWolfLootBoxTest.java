@@ -514,7 +514,7 @@ public class SilverWolfLootBoxTest {
     /**
      * The compiled box rule's own damage effect.
      */
-    private static com.laosun.aluminium.beans.EffectSpec compileBoxEffect() {
+    private static com.laosun.aluminium.model.EffectSpec compileBoxEffect() {
         Character wolf = CharacterFactory.create(WOLF, 80);
         return wolf.getTriggerTable().rulesFor(TriggerEvent.SKILL_POINT_SPENT).stream()
                 .filter(rule -> rule.id().equals("p1506_zone_loot_box_on_a_spent_point"))

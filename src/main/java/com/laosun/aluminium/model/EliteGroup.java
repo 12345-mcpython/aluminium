@@ -1,4 +1,4 @@
-package com.laosun.aluminium.beans;
+package com.laosun.aluminium.model;
 
 /**
  * Elite-group multipliers (tbgd {@code EliteGroup} / {@code InfiniteEliteGroup}).

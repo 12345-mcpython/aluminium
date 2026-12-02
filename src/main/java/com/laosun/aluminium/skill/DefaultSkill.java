@@ -33,7 +33,7 @@ public class DefaultSkill extends Skill {
     /**
      * A skill table supplied by the caller; {@code null} = the static {@code Constant.SKILLS}.
      */
-    private final Map<Integer, Map<Integer, com.laosun.aluminium.beans.Skill>> skills;
+    private final Map<Integer, Map<Integer, com.laosun.aluminium.model.Skill>> skills;
     private volatile SkillData dataFromTable;
 
     private static final ConcurrentMap<String, SkillData> DATA_CACHE = new ConcurrentHashMap<>();
@@ -49,7 +49,7 @@ public class DefaultSkill extends Skill {
      * @param skills  the skill table, or {@code null} for the static default
      */
     public DefaultSkill(int cid, int skillId, int level,
-                        Map<Integer, Map<Integer, com.laosun.aluminium.beans.Skill>> skills) {
+                        Map<Integer, Map<Integer, com.laosun.aluminium.model.Skill>> skills) {
         this.cid = cid;
         this.skillId = skillId;
         this.level = level;

@@ -1,7 +1,7 @@
 package com.laosun.aluminium.test.content.characters.silverwolflv999;
 
 import com.laosun.aluminium.engine.Battle;
-import com.laosun.aluminium.beans.EffectSpec;
+import com.laosun.aluminium.model.EffectSpec;
 import com.laosun.aluminium.enums.AttributeType;
 import com.laosun.aluminium.enums.SkillType;
 import com.laosun.aluminium.enums.TriggerEvent;
@@ -256,7 +256,7 @@ public class SilverWolfLV999EidolonLevelsTest {
     }
 
     private static void assertTerm(Object effect, String resource, int threshold, double percent, String why) {
-        var spec = (com.laosun.aluminium.beans.EffectSpec) effect;
+        var spec = (com.laosun.aluminium.model.EffectSpec) effect;
         Assertions.assertEquals("self_attr_above:" + resource + ":" + threshold, spec.getScale(), why);
         Assertions.assertEquals(percent, spec.getPercent(), 1e-9, why);
         Assertions.assertEquals(Boolean.TRUE, spec.getCoexist(),

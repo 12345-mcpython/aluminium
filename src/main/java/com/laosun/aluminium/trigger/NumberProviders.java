@@ -1,8 +1,8 @@
 package com.laosun.aluminium.trigger;
 
 import com.laosun.aluminium.entity.CanHit;
-import com.laosun.aluminium.beans.NumberProvider;
-import com.laosun.aluminium.beans.TriggerSpec;
+import com.laosun.aluminium.model.NumberProvider;
+import com.laosun.aluminium.model.TriggerSpec;
 import com.laosun.aluminium.trigger.TriggerTable.TriggerContext;
 import com.laosun.aluminium.entity.Character;
 

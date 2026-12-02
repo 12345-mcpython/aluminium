@@ -1,6 +1,6 @@
 package com.laosun.aluminium.test.trigger;
 
-import com.laosun.aluminium.beans.EffectSpec;
+import com.laosun.aluminium.model.EffectSpec;
 import com.laosun.aluminium.trigger.Magnitude;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;

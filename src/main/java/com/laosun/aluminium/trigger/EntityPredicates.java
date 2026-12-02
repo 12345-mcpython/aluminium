@@ -2,8 +2,8 @@ package com.laosun.aluminium.trigger;
 
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
-import com.laosun.aluminium.beans.PredicateSpec;
-import com.laosun.aluminium.beans.TriggerSpec;
+import com.laosun.aluminium.model.PredicateSpec;
+import com.laosun.aluminium.model.TriggerSpec;
 import com.laosun.aluminium.entity.CanHit;
 import com.laosun.aluminium.entity.Character;
 import com.laosun.aluminium.entity.Summon;

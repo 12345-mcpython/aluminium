@@ -1,7 +1,7 @@
 package com.laosun.aluminium.test.engine;
 
 import com.laosun.aluminium.engine.Battle;
-import com.laosun.aluminium.beans.EffectSpec;
+import com.laosun.aluminium.model.EffectSpec;
 import com.laosun.aluminium.enums.TriggerEvent;
 import com.laosun.aluminium.entity.Character;
 import com.laosun.aluminium.trigger.TriggerTable;
@@ -55,7 +55,7 @@ public class ElationBaseScaleTest {
         TriggerSpecs.set(instance, "damageType", "ELATION");
 
         // Raise attack through a RULE rather than the attribute API, which has no add() here.
-        var rules = new java.util.ArrayList<com.laosun.aluminium.beans.TriggerSpec>();
+        var rules = new java.util.ArrayList<com.laosun.aluminium.model.TriggerSpec>();
         if (attackBoost > 0) {
             rules.add(TriggerSpecs.rule("TURN_START", List.of("actor == self"),
                     TriggerSpecs.modifyAttr("ATTACK", attackBoost, 999)));

@@ -1,9 +1,9 @@
 package com.laosun.aluminium.entity;
 
-import com.laosun.aluminium.beans.EliteGroup;
-import com.laosun.aluminium.beans.HardLevelGroup;
-import com.laosun.aluminium.beans.MonsterConfig;
-import com.laosun.aluminium.beans.MonsterTemplate;
+import com.laosun.aluminium.model.EliteGroup;
+import com.laosun.aluminium.model.HardLevelGroup;
+import com.laosun.aluminium.model.MonsterConfig;
+import com.laosun.aluminium.model.MonsterTemplate;
 
 /**
  * Enemy attribute value formula: multiplies "template base value / stage level group /

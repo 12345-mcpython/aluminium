@@ -2,7 +2,7 @@ package com.laosun.aluminium.test.content.memosprites;
 
 import com.laosun.aluminium.engine.Battle;
 import com.laosun.aluminium.content.Constant;
-import com.laosun.aluminium.beans.MemospriteSpec;
+import com.laosun.aluminium.model.MemospriteSpec;
 import com.laosun.aluminium.data.Memosprites;
 import com.laosun.aluminium.enums.AttributeType;
 import com.laosun.aluminium.enums.Camp;
