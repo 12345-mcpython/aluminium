@@ -44,7 +44,7 @@ import java.util.Random;
  * <p><b>What the documents say.</b> Eidolon 3 = "<b>终结技</b>等级+2，最多不超过15级；<b>普攻</b>等级+1，最多不超过10级" (data row
  * {@code {'100103': 2, '100101': 1}}), Eidolon 5 = "<b>战技</b>等级+2，最多不超过15级；<b>天赋</b>等级+2，最多不超过15级" (row
  * {@code {'100102': 2, '100104': 2}}). Every one of her four slots is quoted at Lv10 in the prose (her shield's #1 and #4,
- * her ultimate's #1 and #4, her talent's #1), which the file states once as a `level_convention` rule (+9), so the
+ * her ultimate's #1 and #4, her talent's #1), which the file states once as `skill_levels` (the E0 maximum), so the
  * Eidolon raises compose with it instead of being pinned per effect.
  *
  * <p>Note: The last case is why that composition matters: at Eidolon 5 her counter reads a row that no fixed
@@ -174,7 +174,7 @@ public class March7thKitTest {
      * <p>Note: Asserted exactly, off her own DEFENCE as the engine resolves it: that is the whole point of
      * {@code scale: "owner_def"} -- a literal would be wrong for every build and every skill level.
      *
-     * <p>Note: The 57% / 760 are <b>row 10</b> of her Skill, which is the row the file's {@code level_convention} puts
+     * <p>Note: The 57% / 760 are <b>row 10</b> of her Skill, which is the row the file's {@code skill_levels} puts
      * the slot on. The row itself is read at the skill's current level, so the next case (星魂 5) moves it.
      *
      * <p>Note: The +1 turn is a <b>separate rule</b> from the Skill's shield, and it has to run after it in the same

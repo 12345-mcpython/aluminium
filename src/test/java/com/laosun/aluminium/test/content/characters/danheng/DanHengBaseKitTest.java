@@ -32,7 +32,7 @@ import java.util.Random;
  * <b>[4.0, 1.2]</b>, 天赋 <b>[0.36, 2]</b>.
  *
  * <p>⚠ The document's 普攻 prose says 100%: that is the <b>Lv6</b> row of a ten-row table, and this file follows the
- * repository-wide Lv10 convention (`RAISE_SKILL_LEVEL +9`, recorded in the file's `level_convention` note). The
+ * repository-wide row convention (recorded in the file's `skill_levels`, the E0 maximum per slot note). The
  * <b>140%</b> asserted below is therefore the documented row, not a disagreement with the prose.
  *
  * <h2>天赋: who may trigger it</h2>
