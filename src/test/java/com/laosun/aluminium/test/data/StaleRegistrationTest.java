@@ -11,8 +11,10 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -45,6 +47,13 @@ public class StaleRegistrationTest {
     private static final Pattern CLAIM = Pattern.compile(
             "(?<!有)(没有|缺少|缺|未接线|未支持|不支持|无法|无)\\s*`([A-Z][A-Z0-9_]{2,40})`");
 
+    /** 「已落地 = `rule_id`」: the other direction - a LANDED claim has to name a rule that exists. */
+    private static final Pattern LANDED = Pattern.compile(
+            "`([a-z][a-z0-9]*(?:_[a-z0-9]+){2,6})`");
+
+    /** The words a claim of "this shipped" uses. */
+    private static final List<String> LANDED_WORDS = List.of("已落地", "已出货", "已写出", "已实现");
+
     /** A sentence that records a correction is history, not a live claim. */
     private static final List<String> HISTORY_MARKERS =
             List.of("作废", "此前", "曾经", "曾写", "旧登记", "已落地", "被证伪");
@@ -70,6 +79,144 @@ public class StaleRegistrationTest {
                 "a _note or _gaps entry says an op is missing, but the engine has it - the registration is stale, and a stale "
                         + "registration stops the next reader from writing the clause:\n  "
                         + String.join("\n  ", stale));
+    }
+
+    /**
+     * The other direction: 「已落地 = `rule_id`」 must name a rule that still exists (here or in another file).
+     *
+     * <p><b>Why it needs a wide vocabulary.</b> The first draft flagged 24 tokens and <b>all 24 were vocabulary</b> - field and
+     * scale names such as {@code owner_max_hp}, {@code once_per_battle}, {@code add_to_shield} - because the token shape is the
+     * same as a rule id's. Reading every declaration site (EffectSpec, Magnitude, SkillEffectSpec, SkillData, ResourceSpec) plus
+     * every string literal in {@code trigger/} brought that to <b>2 hits, both real</b>: 8003/8004 claimed
+     * 「星魂 1 的叠层已落地 = {@code eidolon1_four_stacks_at_battle_start}」 while the rule is called
+     * {@code eidolon4_four_stacks_at_battle_start} and is 星魂 4. A claim that names the wrong id sends the next reader hunting for
+     * a rule that was never there.
+     */
+    @Test
+    public void everyLandedClaimNamesARuleThatExists() throws IOException {
+        Set<String> vocabulary = vocabulary();
+        Map<String, Set<String>> idsByFile = new HashMap<>();
+        Map<String, List<String>> textsByFile = new HashMap<>();
+        Set<String> everyId = new LinkedHashSet<>();
+        for (Path file : jsonFiles()) {
+            JsonElement root;
+            try {
+                root = JsonParser.parseString(Files.readString(file, StandardCharsets.UTF_8));
+            } catch (RuntimeException notJson) {
+                continue;
+            }
+            String name = file.getFileName().toString();
+            Set<String> ids = ruleIds(root);
+            idsByFile.put(name, ids);
+            everyId.addAll(ids);
+            List<String> texts = new ArrayList<>();
+            collectTexts(root, texts);
+            textsByFile.put(name, texts);
+        }
+
+        List<String> stale = new ArrayList<>();
+        for (var entry : idsByFile.entrySet()) {
+            for (String text : textsByFile.getOrDefault(entry.getKey(), List.of())) {
+                considerLanded(text, entry.getKey(), entry.getValue(), everyId, vocabulary, stale);
+            }
+        }
+
+        Assertions.assertTrue(stale.isEmpty(),
+                "a registration says a clause has LANDED and names a rule id that exists nowhere - the id is stale (renamed, "
+                        + "removed, or never written):\n  " + String.join("\n  ", stale));
+    }
+
+    private static void considerLanded(String text, String where, Set<String> ownIds, Set<String> everyId,
+                                       Set<String> vocabulary, List<String> stale) {
+        for (String sentence : text.split("[。；\\n]")) {
+            if (!LANDED_WORDS.stream().anyMatch(sentence::contains)) {
+                continue;
+            }
+            Matcher matcher = LANDED.matcher(sentence);
+            while (matcher.find()) {
+                String token = matcher.group(1);
+                if (vocabulary.contains(token) || ownIds.contains(token) || everyId.contains(token)) {
+                    continue;
+                }
+                stale.add(where + " | " + token + " | " + sentence.strip());
+            }
+        }
+    }
+
+    /** Every rule id in one file. */
+    private static Set<String> ruleIds(JsonElement root) {
+        Set<String> ids = new LinkedHashSet<>();
+        if (root.isJsonObject()) {
+            JsonElement rules = root.getAsJsonObject().get("rules");
+            if (rules != null && rules.isJsonArray()) {
+                for (JsonElement rule : rules.getAsJsonArray()) {
+                    if (rule.isJsonObject() && rule.getAsJsonObject().has("id")) {
+                        ids.add(rule.getAsJsonObject().get("id").getAsString());
+                    }
+                }
+            }
+        }
+        return ids;
+    }
+
+    private static void collectTexts(JsonElement node, List<String> texts) {
+        if (node.isJsonObject()) {
+            for (var entry : node.getAsJsonObject().entrySet()) {
+                if (("_note".equals(entry.getKey()) || "note".equals(entry.getKey())) && entry.getValue().isJsonPrimitive()) {
+                    texts.add(entry.getValue().getAsString());
+                } else if ("_gaps".equals(entry.getKey()) && entry.getValue().isJsonArray()) {
+                    for (JsonElement gap : entry.getValue().getAsJsonArray()) {
+                        if (gap.isJsonPrimitive()) {
+                            texts.add(gap.getAsString());
+                        }
+                    }
+                } else {
+                    collectTexts(entry.getValue(), texts);
+                }
+            }
+        } else if (node.isJsonArray()) {
+            for (JsonElement child : node.getAsJsonArray()) {
+                collectTexts(child, texts);
+            }
+        }
+    }
+
+    /**
+     * Every name the loader knows, from the declarations themselves rather than from a hand-kept list: the serialized fields of the
+     * beans, and every lower-case string literal in {@code trigger/} (selectors, scales, condition keywords).
+     */
+    private static Set<String> vocabulary() throws IOException {
+        Set<String> words = new LinkedHashSet<>();
+        Path beans = Path.of("src", "main", "java", "com", "laosun", "aluminium", "beans");
+        Path trigger = Path.of("src", "main", "java", "com", "laosun", "aluminium", "trigger");
+        for (Path file : List.of(beans.resolve("EffectSpec.java"), beans.resolve("SkillEffectSpec.java"),
+                beans.resolve("SkillData.java"), beans.resolve("ResourceSpec.java"), trigger.resolve("Magnitude.java"))) {
+            if (!Files.exists(file)) {
+                continue;
+            }
+            List<String> lines = Files.readAllLines(file, StandardCharsets.UTF_8);
+            for (int i = 0; i < lines.size(); i++) {
+                Matcher field = Pattern.compile("^\\s*private\\s+[\\w<>\\[\\], .]+\\s+([a-zA-Z_][\\w]*)\\s*;")
+                        .matcher(lines.get(i));
+                if (!field.find()) {
+                    continue;
+                }
+                Matcher serialized = Pattern.compile("SerializedName\\(\"([^\"]+)\"\\)")
+                        .matcher(i == 0 ? "" : lines.get(i - 1));
+                words.add((serialized.find() ? serialized.group(1) : field.group(1)).toLowerCase());
+            }
+        }
+        try (var stream = Files.walk(trigger)) {
+            for (Path file : stream.filter(path -> path.toString().endsWith(".java")).toList()) {
+                for (String line : Files.readAllLines(file, StandardCharsets.UTF_8)) {
+                    Matcher literal = Pattern.compile("\"([a-z][a-z0-9_]{2,40})\"").matcher(line);
+                    while (literal.find()) {
+                        words.add(literal.group(1));
+                    }
+                }
+            }
+        }
+        return words;
     }
 
     // ==================================================================
