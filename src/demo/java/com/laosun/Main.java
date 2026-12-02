@@ -103,6 +103,7 @@ public class Main {
             // Compares one scenario file against the original game's numbers, zone by zone. Deliberately NOT part of
             // `all`: it is a diagnostic, not a demo, and its exit code is a gate (see `DamageComparator`).
             case "compare" -> System.exit(com.laosun.compare.DamageComparator.run(args));
+            case "derive" -> System.exit(com.laosun.compare.CaptureDerive.run(args));
             case "compare-capture" -> System.exit(com.laosun.compare.CaptureComparator.run(args));
             case "capture-flow" -> System.exit(com.laosun.compare.CaptureFlow.run(args));
             case "derive-casts" -> System.exit(com.laosun.compare.DerivedCasts.run(args));
