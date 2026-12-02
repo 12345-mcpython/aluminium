@@ -323,7 +323,7 @@ public class SilverWolfLV999KitTest {
         double laughs = held.elationLaughMultiplier();
         var skill = wolf.getSkills().get(slot);
         double row = skill.getData().getSkills().get(wolf.skillLevel(skill) - 1).getFirst();
-        // The rider's share is no longer a literal: it is item #3 of HER TALENT row, read at the level `level_convention`
+        // The rider's share is no longer a literal: it is item #3 of HER TALENT row, read at the level `skill_levels`
         // raises the talent to. The document's prose prints 40% because the page generator substitutes the Lv10 display row
         // (export_battle.py: `min(10, rows)` for everything that is not a Normal attack) - her talent is a 15-row table.
         var talent = wolf.getSkills().get(SkillType.TALENT);

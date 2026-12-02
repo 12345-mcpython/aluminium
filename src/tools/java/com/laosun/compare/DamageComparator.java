@@ -197,10 +197,10 @@ public final class DamageComparator {
         Battle battle = new Battle(new ArrayList<>(List.of(attacker)), new ArrayList<>(List.of(enemy)),
                 roll(scenario.getCrit()));
         battle.startBattle();
-        // The skill is installed AFTER the battle starts, on purpose: a character file's `level_convention` raises the
-        // slots at BATTLE_START (1002's is +9, i.e. "the document quotes Lv10"), so installing the scenario's level before
-        // that would let the raise win and the cast would use another row - measured: 4.8 instead of 4.0 on his ultimate,
-        // a 20% error that showed up as a base 20% above the capture's `damage_value`.
+        // The skill is installed AFTER the battle starts, on purpose: the character's base level comes from its own data
+        // (`skill_levels`, applied at assembly) and any BATTLE_START raise is applied by then, so installing the scenario's
+        // level before the battle would let that raise win and the cast would use another row - measured: 4.8 instead of 4.0
+        // on his ultimate, a 20% error that showed up as a base 20% above the capture's `damage_value`.
         int level = stated.getSkillLevel() == null
                 ? (int) attacker.skillLevel(attacker.getSkills().get(slot))
                 : stated.getSkillLevel();
@@ -211,10 +211,10 @@ public final class DamageComparator {
         if (stated.getBase() != null) {
             // Solve ATK from the game's own base: the comparison must start where the capture starts.
             //
-            // The multiplier comes from the row the engine will ACTUALLY cast with - `skillLevel(skill)` includes the
-            // per-battle raises, and a character file's `level_convention` raises every slot at BATTLE_START (1002's is
-            // +9, "the document quotes Lv10"). Measured: using the requested level instead read row 10's 4.0 while the cast
-            // used row 15's 4.8, and the base came out 20% above the capture - a wrong ATK that looks like a wrong formula.
+            // The multiplier comes from the row the engine will ACTUALLY cast with - `skillLevel(skill)` is the data's base
+            // level (the E0 maximum this file declares) plus the per-battle raises. Measured: using the requested level
+            // instead read row 10's 4.0 while the cast used row 15's 4.8, and the base came out 20% above the capture - a
+            // wrong ATK that looks like a wrong formula.
             Double statedMultiplier = multiplierOf(attacker.getSkills().get(slot), effectiveLevel);
             if (statedMultiplier == null || statedMultiplier == 0) {
                 throw new IllegalArgumentException("cannot read the multiplier of " + slot + " at level " + effectiveLevel);

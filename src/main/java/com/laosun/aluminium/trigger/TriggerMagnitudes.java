@@ -117,7 +117,7 @@ public final class TriggerMagnitudes {
         // the shared zone factor). Dividing by the triggering instance's own factor -- `toValue() / skillBaseValue`,
         // both on the instance the event hands over -- makes the rider SETTLE to exactly the share the text states.
         // Note: That detour was my own error, not the engine's: my first probes replaced the character's table with a
-        // hand-built one to control variables, which also dropped `level_convention`, so the cast ran at the Lv1 row
+        // hand-built one to control variables, which also dropped the file's row convention, so the cast ran at the Lv1 row
         // (0.5) while my rider used the full ATK (1.0) -- a clean factor 2 that I read as a zone discrepancy and rolled
         // a CORRECT implementation back three times (the trap the judge springs).
         if (TriggerInterpreter.SETTLED_DAMAGE_THIS_EVENT.equals(scale)) {

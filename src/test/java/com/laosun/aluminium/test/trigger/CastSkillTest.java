@@ -306,7 +306,7 @@ public class CastSkillTest {
 
         double expected = 0.2 * attackBefore + 400;   // the Lv10 row the document quotes (20% ATK + 400)
         Assertions.assertEquals(expected, him.getShield(), 1e-6,
-                "the shield is the skill's OWN Lv10 row -- which also pins that `level_convention` ran BEFORE the "
+                "the shield is the skill's OWN Lv10 row -- which also pins that the row was applied BEFORE the "
                         + "commanded cast (at Lv1 the row would be 0.14 x ATK + 100)");
         Assertions.assertEquals(expected, ally.getShield(), 1e-6, "「为我方全体提供…char:1001/shield」 (provides a shield to all allies): the ally too");
         // Note: THE discriminating assertion for the op's side choice: a non-damaging cast reaches OUR camp. The ally's

@@ -51,7 +51,7 @@ import java.util.Random;
  *
  * <p><b>The level rows.</b> Three numbers the file used to write as literals now follow the skill row, and each is
  * pinned at BOTH ends of its level - the only way to tell a row read from a literal. Her file's
- * {@code level_convention} is 「语料页引用 Lv10」 (+9), and her Eidolons raise the slots on top of it: E3 adds +2 to
+ * {@code skill_levels} states 「语料页引用 Lv10」 (10) and her Eidolons raise the slots on top: E3 adds +2 to
  * ULTRA and TALENT, E5 adds +2 to SKILL.
  *
  * <p><b>The ultimate and the trace.</b> Each case drives the rule through the engine and asserts the <b>observable</b>

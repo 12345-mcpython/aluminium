@@ -21,7 +21,7 @@ import java.util.List;
  * The first content file on the new trigger skeleton: 1001 March 7th.
  *
  * <p><b>Why this file is the sample.</b> It already carried the most annotation text and the most
- * {@code when_predicates}, and its {@code level_convention} was four identical {@code RAISE_SKILL_LEVEL} effects.
+ * {@code when_predicates}, and its old {@code level_convention} was four identical {@code RAISE_SKILL_LEVEL} effects.
  * Migrating it pins the three shapes the loader gained ({@code _note}, predicate objects in {@code when}, and
  * {@code skills}) against a real, shipped rule table rather than only against fixtures.
  *

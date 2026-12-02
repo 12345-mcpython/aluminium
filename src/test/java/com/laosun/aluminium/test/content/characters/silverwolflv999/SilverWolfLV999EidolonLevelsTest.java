@@ -23,7 +23,8 @@ import java.util.Random;
  *
  * <h2>What this case found, which matters more than the batch</h2>
  *
- * <p>The project pins a character's skill levels with one {@code level_convention} rule, because a skill STARTS at level 1
+ * <p>The project pins a character's skill levels with one {@code skill_levels} map in the data (it used to be a
+ * {@code level_convention} rule), because a skill STARTS at level 1
  * and nothing else raises it - 63 of the other 94 characters carry one. <b>1506 had none</b>, so every number of hers was
  * being computed at Lv1: 战技 0.8 instead of 2.0, 强化普攻 1.2 instead of 3.36, 欢愉技·强化 0.45 instead of 1.125. Silent,
  * because her judges read states and counters rather than multipliers.
@@ -327,7 +328,7 @@ public class SilverWolfLV999EidolonLevelsTest {
      */
     @Test
     public void theSlot21RowIsShareFirstAndSettlesOneBigInstance() {
-        // Note: Through a started battle, because her level comes from her own `level_convention` rule (a table read at level
+        // Note: Through a started battle, because her level comes from her own data (`skill_levels`) plus the per-battle raises (a table read at level
         // 1 would answer [0.45, 6.0] and hide which column is which - measured).
         Battle battle = new Battle(List.of(CharacterFactory.create(WOLF, 80)), List.of(BattleFixture.monster()),
                 new NoCrit());

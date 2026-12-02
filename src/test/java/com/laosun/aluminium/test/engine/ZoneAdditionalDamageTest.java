@@ -74,7 +74,7 @@ public class ZoneAdditionalDamageTest {
         battle.processRequests();
 
         if (!withRider) {
-            // EVERY rule stays loaded (level_convention included) and the ultimate has already been cast, so the vulnerability is on the enemies in both scenes.
+            // EVERY rule stays loaded (the row convention is data, so it cannot be lost) and the ultimate has already been cast, so the vulnerability is on the enemies in both scenes.
             // The one thing taken away is the STATE the rider's gate reads -- `removeState` takes the state name off him and touches nothing else.
             int taken = tribbie.getBuffManager().removeState(ZONE);
             Assertions.assertTrue(taken > 0, "precondition: the zone state was on him to remove");
