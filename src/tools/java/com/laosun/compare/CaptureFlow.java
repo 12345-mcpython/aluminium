@@ -72,7 +72,8 @@ public final class CaptureFlow {
      * @param defence        the first hit's {@code attacker_defence}
      */
     record Cast(int index, long actor, String kind, String classification, double base, int hits, int targets,
-                double damage, double companion, int covered, double firstTarget, List<Double> hitBases,
+                double damage, double companion, int covered, double firstTarget, long firstTargetUid,
+                List<Double> hitBases,
                 double percentage, double attack, double health, double defence, long skillId) {
     }
 
@@ -98,6 +99,7 @@ public final class CaptureFlow {
         private double companion;
         private int covered;
         private double firstTarget;
+        private long firstTargetUid;
         private long skillId;
 
         private Group(int index, long actor, String kind, String classification, int attackType) {
@@ -110,7 +112,7 @@ public final class CaptureFlow {
 
         private Cast toCast() {
             return new Cast(index, actor, kind, classification, base, hits, targets.size(), damage, companion, covered,
-                    firstTarget, List.copyOf(hitBases), percentage, attack, health, defence, skillId);
+                    firstTarget, firstTargetUid, List.copyOf(hitBases), percentage, attack, health, defence, skillId);
         }
     }
 
@@ -232,6 +234,9 @@ public final class CaptureFlow {
             if (current.hits == 0) {
                 current.base = base;
                 current.firstTarget = numberOr(zones, "target_max_hp", 0);
+            com.google.gson.JsonElement target = event.get("target");
+            current.firstTargetUid = target != null && target.isJsonObject() && target.getAsJsonObject().has("uid")
+                    ? target.getAsJsonObject().get("uid").getAsLong() : 0L;
                 // The panel the game itself used for this hit: BattleReplay installs it before driving the cast, so a
                 // window whose panel moved mid-fight is replayed at the panel the capture's own arithmetic used.
                 current.percentage = numberOr(zones, "damage_percentage", 0);
@@ -298,6 +303,9 @@ public final class CaptureFlow {
             if (current.hits == 0) {
                 current.base = base;
                 current.firstTarget = numberOr(zones, "target_max_hp", 0);
+            com.google.gson.JsonElement target = event.get("target");
+            current.firstTargetUid = target != null && target.isJsonObject() && target.getAsJsonObject().has("uid")
+                    ? target.getAsJsonObject().get("uid").getAsLong() : 0L;
                 current.percentage = numberOr(zones, "damage_percentage", 0);
                 current.attack = numberOr(zones, "attacker_attack_lp", 0);
                 current.health = numberOr(zones, "attacker_hp_lp", 0);
