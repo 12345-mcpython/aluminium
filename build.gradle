@@ -221,7 +221,10 @@ def gateCompares = fileTree('scenarios') { include 'capture-*.json' }.files.sort
         group = 'verification'
         classpath = sourceSets.demo.runtimeClasspath
         mainClass = 'com.laosun.Main'
-        args = ['compare', "scenarios/${scenario.name}"]
+        // A `capture-*.json` is the flat `damage_events` list the capture driver reads; a `1002-skill.json`-style file is
+        // one hand-authored scenario. The two are different input shapes, so the task picks the command by name rather
+        // than letting `compare` fail on a capture (which has no attacker/target block) or vice versa.
+        args = [scenario.name.startsWith('capture-') ? 'compare-capture' : 'compare', "scenarios/${scenario.name}"]
     }
 }
 

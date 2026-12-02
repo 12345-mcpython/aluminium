@@ -161,6 +161,18 @@ public final class CaptureComparator {
                 ok++;
             } else {
                 off++;
+                if (System.getenv("CAPTURE_DEBUG") != null) {
+                    System.out.println("    engine zones: " + engine);
+                    System.out.println("    payload     : reduce=" + number(zones, "all_damage_reduce")
+                            + " taken=" + number(zones, "all_damage_type_taken_ratio")
+                            + " pct=" + number(zones, "damage_percentage")
+                            + " netRes=" + number(zones, "net_resistance")
+                            + " crit=" + text(zones, "is_critical")
+                            + " def=" + number(zones, "target_defence")
+                            + " defEff=" + number(zones, "target_defence_effective")
+                            + " toughness=" + number(event, "target_toughness_current") + "/"
+                            + number(event, "target_toughness_max"));
+                }
             }
         }
         System.out.println("-".repeat(74));
@@ -175,6 +187,9 @@ public final class CaptureComparator {
      * Builds the scenario that asks the engine for one capture event.
      */
     private static DamageScenario scenarioOf(int index, String type, double damage, JsonObject zones, String element) {
+        if (numberOr(zones, "attacker_fatigue_ratio", 0) != 0) {
+            return null;              // see skipReason: the engine has no fatigue zone
+        }
         double base = baseOf(zones, element);
         if (Double.isNaN(base) || base <= 0) {
             return null;
