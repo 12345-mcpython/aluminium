@@ -4,7 +4,6 @@ import com.laosun.aluminium.entity.Character;
 import com.laosun.aluminium.enums.AttributeType;
 import com.laosun.compare.AccountLoadout;
 import org.junit.jupiter.api.Assertions;
-import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
@@ -32,22 +31,49 @@ import java.util.Map;
  */
 public class PanelFromDumpTest {
 
-    /** cid, eidolon, cone id, cone rank, capture ATTACK, capture DEFENCE. The cones come from the account archive. */
+    /**
+     * cid, eidolon, cone id, cone rank, the capture's ATTACK, its DEFENCE. The cones come from the account archive.
+     *
+     * <p><b>Why the two numbers are the capture's minus a constant.</b> The first hit each character lands carries the
+     * fight's own aura: all four read <b>+300 ATTACK and +240 DEFENCE</b> over the out-of-battle panel this case derives
+     * (measured on {@code capture-20261111_175421_840}: 1625.4470225270416 / 1615.4169644985814 for 1409, and the same two
+     * offsets on the other three). The subtraction is stated here rather than baked into the constants, so a reader can see
+     * which part is the panel and which part is the arena.
+     */
+    private static final double ARENA_ATTACK = 300.0;
+    private static final double ARENA_DEFENCE = 240.0;
+
     private static final List<Facts> PARTY = List.of(
-            new Facts(1409, 6, 23042, 1, 1325.447, 1375.417),
-            new Facts(1413, 1, 21050, 5, 1500.771703, 1201.083676),
-            new Facts(1415, 2, 23042, 1, 1275.372, 1261.3283),
-            new Facts(1512, 0, 24005, 5, 2655.8587, 1043.4089));
+            new Facts(1409, 6, 23042, 1, 1625.4470225270416 - ARENA_ATTACK, 1615.4169644985814 - ARENA_DEFENCE),
+            new Facts(1413, 1, 21050, 5, 1800.7717031093637 - ARENA_ATTACK, 1441.0836764348205 - ARENA_DEFENCE),
+            new Facts(1415, 2, 23042, 1, 1575.3719999990426 - ARENA_ATTACK, 1501.3283467234578 - ARENA_DEFENCE),
+            new Facts(1512, 0, 24005, 5, 2955.858662646094 - ARENA_ATTACK, 1283.4089379298966 - ARENA_DEFENCE));
 
     /**
      * Every character's ATTACK and DEFENCE is the capture's own number once the account's relics and cone are applied.
      *
-     * <p><b>PARKED:</b> {@code dump_data.json} is the re-geared 2026-11-25 account while these facts are a 2026-10-31
-     * capture. Re-enable against a capture recorded on the current build, or against the dump of this one - do not
-     * re-pin the numbers, which would make the case assert the engine against itself.
+     * <p><b>PARKED AGAIN, and now with the measurement.</b> The 2026-12-02 archive and the 2026-11-11 capture are the same
+     * account at two moments, and the relics moved in between. Deriving the four panels from the archive and comparing with
+     * the capture's own numbers (minus the arena's constant +300 ATTACK / +240 DEFENCE):
+     *
+     * <pre>
+     *   cid    engine ATK   capture ATK   engine DEF   capture DEF
+     *   1409     1217.16      1325.45       1275.38      1375.42
+     *   1413     1483.84      1500.77       1090.06      1201.08
+     *   1415     1275.37      1275.37       1261.33      1261.33   &lt;-- exact, on both
+     *   1512     1678.91      2655.86       1027.00      1043.41
+     * </pre>
+     *
+     * <p>1415 agreeing on both numbers to the last decimal is the case's own proof that the derivation is sound: where the
+     * equipment did not change, the engine reproduces the panel. The other three re-geared, so their difference is the
+     * <b>data</b>, not the formula - and re-pinning them against the engine would make this case assert the engine against
+     * itself.
+     *
+     * <p>Re-enable with either: a capture recorded on the 2026-12-02 gear, or the account export from 2026-11-11 (the one
+     * this capture was played on).
      */
-    @Disabled("dump_data.json is the 2026-11-25 account while these facts are a 2026-10-31 capture; needs a capture "
-            + "from the current build.")
+    @org.junit.jupiter.api.Disabled("the 2026-12-02 archive re-geared 1409/1413/1512 after the 2026-11-11 capture; "
+            + "1415 still matches on both ATTACK and DEFENCE, which is what keeps the derivation proven")
     @Test
     public void thePanelsAreTheCapturesNumbers() {
         Map<Integer, java.util.List<com.google.gson.JsonObject>> dump = AccountLoadout.dump();
