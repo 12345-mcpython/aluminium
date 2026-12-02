@@ -282168,5 +282168,381 @@
         "target_max_hp": 49802044.273951635
       }
     }
-  ]
+  ],
+  "enemies": {
+    "100013": {
+      "name": "万色返空主，归寂",
+      "properties": {
+        "Attack": 705.437310668407,
+        "BaseHP": 16768365.062311755,
+        "CriticalDamage": 0.20000000018626451,
+        "CurrentHP": 16768365.062311755,
+        "CurrentStance": 1200.0,
+        "DefaultMaxHP": 16768365.062311755,
+        "Defence": 1200.000060244929,
+        "Level": 100.0,
+        "MaxHP": 16768365.062311755,
+        "MaxStance": 1200.0,
+        "Speed": 184.80000004172325,
+        "StatusResistance": 0.10000000009313226
+      }
+    },
+    "100018": {
+      "name": "喜剧学家",
+      "properties": {
+        "Attack": 705.437310668407,
+        "BaseHP": 1537099.852082939,
+        "CriticalDamage": 0.20000000018626451,
+        "CurrentHP": 1537099.852082939,
+        "CurrentStance": 120.0,
+        "DefaultMaxHP": 1537099.852082939,
+        "Defence": 1200.000060244929,
+        "Level": 100.0,
+        "MaxHP": 1537099.852082939,
+        "MaxStance": 120.0,
+        "Speed": 220.44000004976988,
+        "StatusResistance": 0.20000000018626451
+      }
+    },
+    "100022": {
+      "name": "喜剧学家",
+      "properties": {
+        "Attack": 705.437310668407,
+        "BaseHP": 1537099.852082939,
+        "CriticalDamage": 0.20000000018626451,
+        "CurrentHP": 1537099.852082939,
+        "CurrentStance": 120.0,
+        "DefaultMaxHP": 1537099.852082939,
+        "Defence": 1200.000060244929,
+        "Level": 100.0,
+        "MaxHP": 1537099.852082939,
+        "MaxStance": 120.0,
+        "Speed": 220.44000004976988,
+        "StatusResistance": 0.20000000018626451
+      }
+    },
+    "100024": {
+      "name": "喜剧学家",
+      "properties": {
+        "Attack": 705.437310668407,
+        "BaseHP": 1537099.852082939,
+        "CriticalDamage": 0.20000000018626451,
+        "CurrentHP": 1537099.852082939,
+        "CurrentStance": 120.0,
+        "DefaultMaxHP": 1537099.852082939,
+        "Defence": 1200.000060244929,
+        "Level": 100.0,
+        "MaxHP": 1537099.852082939,
+        "MaxStance": 120.0,
+        "Speed": 220.44000004976988,
+        "StatusResistance": 0.20000000018626451
+      }
+    },
+    "100026": {
+      "name": "喜剧学家",
+      "properties": {
+        "Attack": 705.437310668407,
+        "BaseHP": 1537099.852082939,
+        "CriticalDamage": 0.20000000018626451,
+        "CurrentHP": 1537099.852082939,
+        "CurrentStance": 120.0,
+        "DefaultMaxHP": 1537099.852082939,
+        "Defence": 1200.000060244929,
+        "Level": 100.0,
+        "MaxHP": 1537099.852082939,
+        "MaxStance": 120.0,
+        "Speed": 220.44000004976988,
+        "StatusResistance": 0.20000000018626451
+      }
+    },
+    "100040": {
+      "name": "喜剧学家",
+      "properties": {
+        "Attack": 705.437310668407,
+        "BaseHP": 1537099.852082939,
+        "CriticalDamage": 0.20000000018626451,
+        "CurrentHP": 1537099.852082939,
+        "CurrentStance": 120.0,
+        "DefaultMaxHP": 1537099.852082939,
+        "Defence": 1200.000060244929,
+        "Level": 100.0,
+        "MaxHP": 1537099.852082939,
+        "MaxStance": 120.0,
+        "Speed": 220.44000004976988,
+        "StatusResistance": 0.20000000018626451
+      }
+    },
+    "100044": {
+      "name": "喜剧学家",
+      "properties": {
+        "Attack": 705.437310668407,
+        "BaseHP": 1537099.852082939,
+        "CriticalDamage": 0.20000000018626451,
+        "CurrentHP": 1537099.852082939,
+        "CurrentStance": 120.0,
+        "DefaultMaxHP": 1537099.852082939,
+        "Defence": 1200.000060244929,
+        "Level": 100.0,
+        "MaxHP": 1537099.852082939,
+        "MaxStance": 120.0,
+        "Speed": 220.44000004976988,
+        "StatusResistance": 0.20000000018626451
+      }
+    },
+    "100046": {
+      "name": "喜剧学家",
+      "properties": {
+        "Attack": 705.437310668407,
+        "BaseHP": 1537099.852082939,
+        "CriticalDamage": 0.20000000018626451,
+        "CurrentHP": 1537099.852082939,
+        "CurrentStance": 120.0,
+        "DefaultMaxHP": 1537099.852082939,
+        "Defence": 1200.000060244929,
+        "Level": 100.0,
+        "MaxHP": 1537099.852082939,
+        "MaxStance": 120.0,
+        "Speed": 220.44000004976988,
+        "StatusResistance": 0.20000000018626451
+      }
+    },
+    "100048": {
+      "name": "喜剧学家",
+      "properties": {
+        "Attack": 705.437310668407,
+        "BaseHP": 1537099.852082939,
+        "CriticalDamage": 0.20000000018626451,
+        "CurrentHP": 1537099.852082939,
+        "CurrentStance": 120.0,
+        "DefaultMaxHP": 1537099.852082939,
+        "Defence": 1200.000060244929,
+        "Level": 100.0,
+        "MaxHP": 1537099.852082939,
+        "MaxStance": 120.0,
+        "Speed": 220.44000004976988,
+        "StatusResistance": 0.20000000018626451
+      }
+    },
+    "100052": {
+      "name": "喜剧学家",
+      "properties": {
+        "Attack": 705.437310668407,
+        "BaseHP": 1537099.852082939,
+        "CriticalDamage": 0.20000000018626451,
+        "CurrentHP": 1537099.852082939,
+        "CurrentStance": 120.0,
+        "DefaultMaxHP": 1537099.852082939,
+        "Defence": 1200.000060244929,
+        "Level": 100.0,
+        "MaxHP": 1537099.852082939,
+        "MaxStance": 120.0,
+        "Speed": 220.44000004976988,
+        "StatusResistance": 0.20000000018626451
+      }
+    },
+    "100054": {
+      "name": "喜剧学家",
+      "properties": {
+        "Attack": 705.437310668407,
+        "BaseHP": 1537099.852082939,
+        "CriticalDamage": 0.20000000018626451,
+        "CurrentHP": 1537099.852082939,
+        "CurrentStance": 120.0,
+        "DefaultMaxHP": 1537099.852082939,
+        "Defence": 1200.000060244929,
+        "Level": 100.0,
+        "MaxHP": 1537099.852082939,
+        "MaxStance": 120.0,
+        "Speed": 220.44000004976988,
+        "StatusResistance": 0.20000000018626451
+      }
+    },
+    "100059": {
+      "name": "喜剧学家",
+      "properties": {
+        "Attack": 705.437310668407,
+        "BaseHP": 1537099.852082939,
+        "CriticalDamage": 0.20000000018626451,
+        "CurrentHP": 1537099.852082939,
+        "CurrentStance": 120.0,
+        "DefaultMaxHP": 1537099.852082939,
+        "Defence": 1200.000060244929,
+        "Level": 100.0,
+        "MaxHP": 1537099.852082939,
+        "MaxStance": 120.0,
+        "Speed": 220.44000004976988,
+        "StatusResistance": 0.20000000018626451
+      }
+    },
+    "100061": {
+      "name": "喜剧学家",
+      "properties": {
+        "Attack": 705.437310668407,
+        "BaseHP": 1537099.852082939,
+        "CriticalDamage": 0.20000000018626451,
+        "CurrentHP": 1537099.852082939,
+        "CurrentStance": 120.0,
+        "DefaultMaxHP": 1537099.852082939,
+        "Defence": 1200.000060244929,
+        "Level": 100.0,
+        "MaxHP": 1537099.852082939,
+        "MaxStance": 120.0,
+        "Speed": 220.44000004976988,
+        "StatusResistance": 0.20000000018626451
+      }
+    },
+    "100065": {
+      "name": "万色返空主，归寂•「住」",
+      "properties": {
+        "Attack": 705.437310668407,
+        "BaseHP": 16768365.062311755,
+        "CriticalDamage": 0.20000000018626451,
+        "CurrentHP": 16768365.062311755,
+        "CurrentStance": 1080.0,
+        "DefaultMaxHP": 16768365.062311755,
+        "Defence": 1200.000060244929,
+        "Level": 100.0,
+        "MaxHP": 16768365.062311755,
+        "MaxStance": 1080.0,
+        "Speed": 184.80000004172325,
+        "StatusResistance": 0.10000000009313226
+      }
+    },
+    "100067": {
+      "name": "万色返空主，归寂•「坏」",
+      "properties": {
+        "Attack": 705.437310668407,
+        "BaseHP": 16768365.062311755,
+        "CriticalDamage": 0.20000000018626451,
+        "CurrentHP": 16768365.062311755,
+        "CurrentStance": 1200.0,
+        "DefaultMaxHP": 16768365.062311755,
+        "Defence": 1200.000060244929,
+        "Level": 100.0,
+        "MaxHP": 16768365.062311755,
+        "MaxStance": 1200.0,
+        "Speed": 184.80000004172325,
+        "StatusResistance": 0.10000000009313226
+      }
+    },
+    "100072": {
+      "name": "喜剧学家",
+      "properties": {
+        "Attack": 705.437310668407,
+        "BaseHP": 1537099.852082939,
+        "CriticalDamage": 0.20000000018626451,
+        "CurrentHP": 1537099.852082939,
+        "CurrentStance": 120.0,
+        "DefaultMaxHP": 1537099.852082939,
+        "Defence": 1200.000060244929,
+        "Level": 100.0,
+        "MaxHP": 1537099.852082939,
+        "MaxStance": 120.0,
+        "Speed": 220.44000004976988,
+        "StatusResistance": 0.20000000018626451
+      }
+    },
+    "100076": {
+      "name": "喜剧学家",
+      "properties": {
+        "Attack": 705.437310668407,
+        "BaseHP": 1537099.852082939,
+        "CriticalDamage": 0.20000000018626451,
+        "CurrentHP": 1537099.852082939,
+        "CurrentStance": 120.0,
+        "DefaultMaxHP": 1537099.852082939,
+        "Defence": 1200.000060244929,
+        "Level": 100.0,
+        "MaxHP": 1537099.852082939,
+        "MaxStance": 120.0,
+        "Speed": 220.44000004976988,
+        "StatusResistance": 0.20000000018626451
+      }
+    },
+    "100078": {
+      "name": "喜剧学家",
+      "properties": {
+        "Attack": 705.437310668407,
+        "BaseHP": 1537099.852082939,
+        "CriticalDamage": 0.20000000018626451,
+        "CurrentHP": 1537099.852082939,
+        "CurrentStance": 120.0,
+        "DefaultMaxHP": 1537099.852082939,
+        "Defence": 1200.000060244929,
+        "Level": 100.0,
+        "MaxHP": 1537099.852082939,
+        "MaxStance": 120.0,
+        "Speed": 220.44000004976988,
+        "StatusResistance": 0.20000000018626451
+      }
+    },
+    "100080": {
+      "name": "喜剧学家",
+      "properties": {
+        "Attack": 705.437310668407,
+        "BaseHP": 1537099.852082939,
+        "CriticalDamage": 0.20000000018626451,
+        "CurrentHP": 1537099.852082939,
+        "CurrentStance": 120.0,
+        "DefaultMaxHP": 1537099.852082939,
+        "Defence": 1200.000060244929,
+        "Level": 100.0,
+        "MaxHP": 1537099.852082939,
+        "MaxStance": 120.0,
+        "Speed": 220.44000004976988,
+        "StatusResistance": 0.20000000018626451
+      }
+    },
+    "100083": {
+      "name": "喜剧学家",
+      "properties": {
+        "Attack": 705.437310668407,
+        "BaseHP": 1537099.852082939,
+        "CriticalDamage": 0.20000000018626451,
+        "CurrentHP": 1537099.852082939,
+        "CurrentStance": 120.0,
+        "DefaultMaxHP": 1537099.852082939,
+        "Defence": 1200.000060244929,
+        "Level": 100.0,
+        "MaxHP": 1537099.852082939,
+        "MaxStance": 120.0,
+        "Speed": 220.44000004976988,
+        "StatusResistance": 0.20000000018626451
+      }
+    },
+    "100085": {
+      "name": "喜剧学家",
+      "properties": {
+        "Attack": 705.437310668407,
+        "BaseHP": 1537099.852082939,
+        "CriticalDamage": 0.20000000018626451,
+        "CurrentHP": 1537099.852082939,
+        "CurrentStance": 120.0,
+        "DefaultMaxHP": 1537099.852082939,
+        "Defence": 1200.000060244929,
+        "Level": 100.0,
+        "MaxHP": 1537099.852082939,
+        "MaxStance": 120.0,
+        "Speed": 220.44000004976988,
+        "StatusResistance": 0.20000000018626451
+      }
+    },
+    "100087": {
+      "name": "喜剧学家",
+      "properties": {
+        "Attack": 705.437310668407,
+        "BaseHP": 1537099.852082939,
+        "CriticalDamage": 0.20000000018626451,
+        "CurrentHP": 1537099.852082939,
+        "CurrentStance": 120.0,
+        "DefaultMaxHP": 1537099.852082939,
+        "Defence": 1200.000060244929,
+        "Level": 100.0,
+        "MaxHP": 1537099.852082939,
+        "MaxStance": 120.0,
+        "Speed": 220.44000004976988,
+        "StatusResistance": 0.20000000018626451
+      }
+    }
+  }
 }
