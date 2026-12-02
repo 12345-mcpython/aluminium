@@ -134,6 +134,11 @@ public final class BattleDamage {
         // 1c) The defender's side of the same chain: its own vulnerability, which sits OUTSIDE the vulnerability
         //     cap, and per-element absorb, which is a SUBTRACTION after every multiplier (not a zone).
         damage.addMonsterTaken(defender.getAttribute(AttributeType.MONSTER_DAMAGE_TAKEN).get());
+        // 1d) 「虚弱」: the attacker's fatigue, floored by the defender's minimum. Its own zone because it is a separate
+        //     factor in the game's chain (FatigueRatio 0x540 / MinimumFatigueRatio 0x508), and because the capture driver can
+        //     then state the two numbers the payload reports instead of declaring the hit out of scope.
+        damage.addFatigue(attacker.getAttribute(AttributeType.FATIGUE_RATIO).get(),
+                defender.getAttribute(AttributeType.MINIMUM_FATIGUE_RATIO).get());
         AttributeType absorbOf = AttributeType.getAbsorbByElement(damage.getElement());
         if (absorbOf != null) {
             damage.addAbsorb(defender.getAttribute(absorbOf).get());

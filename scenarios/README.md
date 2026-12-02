@@ -33,13 +33,14 @@ gradlew gate
 `capture-20261111_175421_840.json`（547 条伤害事件）：
 
 ```
-reproduced: 534 / 534 (skipped 13)
+reproduced: 547 / 547 (skipped 0)
 RESULT: every event reproduces
 ```
 
-被跳过的 13 条全部是**虚弱/贪饕疲劳**（`attacker_fatigue_ratio = 0.3` ⇒ 游戏乘 `1 - 0.3 = 0.7`）：
-`veritas/docs/damage_formula.md` 的公式表里这一区叫「削弱/疲劳（FatigueRatio / MinimumFatigueRatio）」，
-而**本引擎还没有这个区**。跳过是显式的、带原因的，不是静默忽略；补上这个区就能把这 13 条也纳入判据。
+其中 13 条一开始**差 30%**，全是**虚弱/贪饕疲劳**（`attacker_fatigue_ratio = 0.3` ⇒ 游戏乘 `1 - 0.3 = 0.7`）：
+`veritas/docs/damage_formula.md` 的公式表里这一区叫「削弱/疲劳（FatigueRatio / MinimumFatigueRatio）」。
+现在引擎有了这个区（`Damage.FatigueArea` + `FATIGUE_RATIO` / `MINIMUM_FATIGUE_RATIO` 两个属性，
+判据 `FatigueZoneTest`），13 条全部复现，一条不跳。
 
 ## 还缺的捕获（新版本重新提供）
 

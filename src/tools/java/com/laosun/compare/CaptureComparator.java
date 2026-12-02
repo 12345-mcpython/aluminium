@@ -187,9 +187,6 @@ public final class CaptureComparator {
      * Builds the scenario that asks the engine for one capture event.
      */
     private static DamageScenario scenarioOf(int index, String type, double damage, JsonObject zones, String element) {
-        if (numberOr(zones, "attacker_fatigue_ratio", 0) != 0) {
-            return null;              // see skipReason: the engine has no fatigue zone
-        }
         double base = baseOf(zones, element);
         if (Double.isNaN(base) || base <= 0) {
             return null;
@@ -216,6 +213,7 @@ public final class CaptureComparator {
         Map<String, Double> targetAttributes = new LinkedHashMap<>();
         targetAttributes.put("DEFENCE", zones.has("target_defence") ? number(zones, "target_defence") : number(zones, "target_defence_effective"));
         targetAttributes.put("HEALTH", Math.max(1.0e9, numberOr(zones, "target_max_hp", 1.0e9) * 4));
+        targetAttributes.put("MINIMUM_FATIGUE_RATIO", numberOr(zones, "defender_minimum_fatigue_ratio", 0));
         target.setAttributes(targetAttributes);
         List<DamageScenario.Target.Modifier> buffs = new ArrayList<>();
         double vulnerable = numberOr(zones, "all_damage_type_taken_ratio", 0)
@@ -276,6 +274,7 @@ public final class CaptureComparator {
         attributes.put("CRIT_ATTACK", numberOr(zones, "critical_damage", 0));
         attributes.put("DEFENCE_IGNORE", defenceIgnore(zones));
         attributes.put("DAMAGE_PENETRATION", Math.max(0.0, resistance(zones, element) - numberOr(zones, "net_resistance", 0)));
+        attributes.put("FATIGUE_RATIO", numberOr(zones, "attacker_fatigue_ratio", 0));
         return attributes;
     }
 
