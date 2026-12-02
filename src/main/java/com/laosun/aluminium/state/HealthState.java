@@ -50,6 +50,17 @@ public final class HealthState {
     }
 
     /**
+     * Takes a death back and sets the bar: 「立即回复一定比例的生命值」 - the 贪饕 (StageInvasion) mechanic revives an enemy
+     * instead of destroying it, and a scenario driver that has to put a capture's bar back needs the same transition.
+     *
+     * @param hp the bar to resume at, at least 1
+     */
+    public void revive(double hp) {
+        this.dead = false;
+        this.hp = Math.max(1, hp);
+    }
+
+    /**
      * Marks the unit dead without touching HP.
      */
     public void perish() {
