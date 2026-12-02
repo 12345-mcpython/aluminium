@@ -73,6 +73,7 @@ public final class CaptureFlow {
      */
     record Cast(int index, long actor, String kind, String classification, double base, int hits, int targets,
                 double damage, double companion, int covered, double firstTarget, long firstTargetUid,
+                int skillLevel,
                 List<Double> hitBases,
                 double percentage, double attack, double health, double defence, long skillId) {
     }
@@ -100,6 +101,7 @@ public final class CaptureFlow {
         private int covered;
         private double firstTarget;
         private long firstTargetUid;
+        private int skillLevel;
         private long skillId;
 
         private Group(int index, long actor, String kind, String classification, int attackType) {
@@ -112,7 +114,7 @@ public final class CaptureFlow {
 
         private Cast toCast() {
             return new Cast(index, actor, kind, classification, base, hits, targets.size(), damage, companion, covered,
-                    firstTarget, firstTargetUid, List.copyOf(hitBases), percentage, attack, health, defence, skillId);
+                    firstTarget, firstTargetUid, skillLevel, List.copyOf(hitBases), percentage, attack, health, defence, skillId);
         }
     }
 
@@ -234,6 +236,7 @@ public final class CaptureFlow {
             if (current.hits == 0) {
                 current.base = base;
                 current.firstTarget = numberOr(zones, "target_max_hp", 0);
+            current.skillLevel = (int) numberOr(event, "skill_level", 0);
             com.google.gson.JsonElement target = event.get("target");
             current.firstTargetUid = target != null && target.isJsonObject() && target.getAsJsonObject().has("uid")
                     ? target.getAsJsonObject().get("uid").getAsLong() : 0L;
@@ -303,6 +306,7 @@ public final class CaptureFlow {
             if (current.hits == 0) {
                 current.base = base;
                 current.firstTarget = numberOr(zones, "target_max_hp", 0);
+            current.skillLevel = (int) numberOr(event, "skill_level", 0);
             com.google.gson.JsonElement target = event.get("target");
             current.firstTargetUid = target != null && target.isJsonObject() && target.getAsJsonObject().has("uid")
                     ? target.getAsJsonObject().get("uid").getAsLong() : 0L;
