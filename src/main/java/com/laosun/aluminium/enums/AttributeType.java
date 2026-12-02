@@ -47,6 +47,21 @@ public enum AttributeType {
     @SerializedName("effect_hit_rate") EFFECT_HIT_RATE("effect_hit_rate"),
     @SerializedName("effect_resistance") EFFECT_RESISTANCE("effect_resistance"),
 
+    /**
+     * 「虚弱」 - the ATTACKER's fatigue: the game multiplies the hit by {@code 1 - FATIGUE_RATIO}
+     * ({@code FatigueRatio}, 0x540 in the game's formula). 0 by default, so a character that is never weakened carries no
+     * extra zone.
+     *
+     * <p>Why an attribute rather than a buff: the game stores it on the attacker's damage formula, next to the crit numbers,
+     * and a rule that says 「伤害降低 X%」 is a modifier on the unit - the same shape as every other boost here.
+     */
+    @SerializedName("fatigue_ratio") FATIGUE_RATIO("fatigue_ratio"),
+    /**
+     * The DEFENDER's floor for {@link #FATIGUE_RATIO}: the fatigue multiplier never drops below this
+     * ({@code MinimumFatigueRatio}, 0x508). 0 means "no floor stated".
+     */
+    @SerializedName("minimum_fatigue_ratio") MINIMUM_FATIGUE_RATIO("minimum_fatigue_ratio"),
+
     @SerializedName("outgoing_healing_boost") OUTGOING_HEALING_BOOST("outgoing_healing_boost"),
     @SerializedName("heal_taken_ratio") HEAL_TAKEN_RATIO("heal_taken_ratio"),
 

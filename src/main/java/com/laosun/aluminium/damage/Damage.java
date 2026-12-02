@@ -307,6 +307,8 @@ public class Damage {
     @Getter(AccessLevel.NONE)
     private ReductionArea reductionArea;
     @Getter(AccessLevel.NONE)
+    private FatigueArea fatigueArea;
+    @Getter(AccessLevel.NONE)
     private WeaknessArea weaknessArea;
     @Getter(AccessLevel.NONE)
     private CritArea critArea;
@@ -421,6 +423,33 @@ public class Damage {
             damageArea.add(reductionArea = new ReductionArea());
         }
         return reductionArea;
+    }
+
+    /**
+     * Fatigue zone: 「虚弱」 scales the whole hit by {@code 1 - FatigueRatio}, floored by the defender's
+     * {@code MinimumFatigueRatio} (the game's 0x540 / 0x508). Created only when a fatigue is stated, so an ordinary hit's
+     * breakdown does not grow a row that is always 1.
+     *
+     * @param fatigue  the attacker's fatigue ratio (0.3 = the hit loses 30%)
+     * @param minimum  the defender's floor for the multiplier, 0 for none
+     * @return this damage
+     */
+    public Damage addFatigue(double fatigue, double minimum) {
+        if (fatigue == 0) {
+            return this;
+        }
+        fatigueArea().set(fatigue, minimum);
+        return this;
+    }
+
+    /**
+     * The fatigue zone (created if it does not exist).
+     */
+    public FatigueArea fatigueArea() {
+        if (fatigueArea == null) {
+            damageArea.add(fatigueArea = new FatigueArea());
+        }
+        return fatigueArea;
     }
 
     /**
@@ -1128,6 +1157,38 @@ public class Damage {
         public ReductionArea add(double r, ModifierSource source, int roleId) {
             multiplyPercent(-Math.clamp(r, 0, 1), source, roleId);
             return this;
+        }
+    }
+
+    /**
+     * 「虚弱」: {@code clamp(1 - FatigueRatio, MinimumFatigueRatio, 1)}.
+     *
+     * <p>One place, like every zone: the attacker's number and the defender's floor meet here so no caller can apply the
+     * fatigue without the floor, or the floor without the fatigue.
+     */
+    public static final class FatigueArea extends Area {
+        private double fatigue;
+        private double minimum;
+
+        FatigueArea set(double fatigue, double minimum) {
+            this.fatigue = fatigue;
+            this.minimum = minimum;
+            return this;
+        }
+
+        @Override
+        protected double min() {
+            return 0.0;
+        }
+
+        @Override
+        protected double max() {
+            return 1.0;
+        }
+
+        @Override
+        protected double rate() {
+            return Math.clamp(1 - fatigue, Math.clamp(minimum, 0.0, 1.0), 1.0);
         }
     }
 
