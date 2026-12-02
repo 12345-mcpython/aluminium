@@ -971,6 +971,57 @@ public final class BattleReplay {
         }
     }
 
+
+    /**
+     * Derives the <b>prefix</b> a counter-based hit already held when this cast happened - the one number a replay cannot
+     * earn, because the capture is a window of a fight already in progress.
+     *
+     * <p><b>How it is derived, not guessed.</b> The rule that multiplies the counter is in the actor's own file
+     * ({@code scale: "self_resource:<name>"} with a {@code percent_from} of type {@code cast_param}), so the seed is the
+     * capture's own arithmetic read backwards: {@code base = param[index] x counter} at the cast's row. For 1409's 忆灵技1
+     * that is {@code 13210.9227 / 0.22 = 60049.6487} points of 「本场战斗累计治疗数值」 on cast 9 - a number nobody had to
+     * guess, and the reason the plan's javadoc demands the derivation rather than a literal.
+     *
+     * @param spec  the entry being built
+     * @param group the capture group
+     * @param cid   the row's character or servant id
+     * @param slot  the row's data slot
+     */
+    private static void seedPrefix(CastSpec spec, CaptureFlow.Cast group, int cid, int slot) {
+        if (group.base() <= 0 || cid <= 0 || slot <= 0 || spec.getLevel() == null) {
+            return;
+        }
+        for (com.laosun.aluminium.enums.TriggerEvent event : com.laosun.aluminium.enums.TriggerEvent.values()) {
+            for (com.laosun.aluminium.trigger.TriggerTable.CompiledRule rule
+                    : com.laosun.aluminium.data.TriggerTables.of((int) group.actor()).rulesFor(event)) {
+                for (com.laosun.aluminium.model.EffectSpec effect : rule.effects()) {
+                    String scale = effect.getScale();
+                    if (scale == null || !scale.startsWith("self_resource:")) {
+                        continue;
+                    }
+                    com.laosun.aluminium.model.NumberProvider from = effect.getPercentFrom();
+                    if (from == null || !"cast_param".equals(from.getType()) || from.getIndex() == null) {
+                        continue;
+                    }
+                    com.google.gson.JsonArray rows = parameterRows(cid, slot);
+                    if (rows == null || spec.getLevel() < 1 || spec.getLevel() > rows.size()) {
+                        continue;
+                    }
+                    com.google.gson.JsonArray row = rows.get(spec.getLevel() - 1).getAsJsonArray();
+                    if (from.getIndex() >= row.size()) {
+                        continue;
+                    }
+                    double multiplier = row.get(from.getIndex()).getAsDouble();
+                    if (multiplier <= 0) {
+                        continue;
+                    }
+                    spec.setResources(Map.of(scale.substring("self_resource:".length()), group.base() / multiplier));
+                    return;
+                }
+            }
+        }
+    }
+
     /**
      * Writes the counters the capture already held when this cast happened - the window's <b>prefix</b>, which the
      * payload does not carry and a replay cannot earn.
@@ -1345,7 +1396,11 @@ public final class BattleReplay {
                     default -> null;
                 });
             }
-            if (plan.getLevels() != null && plan.getLevels().containsKey(group.index())) {
+            // The payload states the row it read (`skill_level`); the account's training level is only the fallback, because
+            // an Eidolon's 「忆灵技等级+1」 makes the two differ (1409 E6: the archive says 6, the fight reads row 7).
+            if (group.skillLevel() > 0) {
+                spec.setLevel(group.skillLevel());
+            } else if (plan.getLevels() != null && plan.getLevels().containsKey(group.index())) {
                 spec.setLevel(plan.getLevels().get(group.index()));
             } else {
                 spec.setLevel(accountLevel(spec.getActor(), spec.getCaster(), slot));
@@ -1373,6 +1428,7 @@ public final class BattleReplay {
             Integer targetIndex = main == null ? null : TARGET_UIDS.indexOf(main);
             spec.setTarget(targetIndex == null || targetIndex < 0 || targetIndex >= plan.getEnemies().size()
                     ? null : targetIndex + 1);
+            seedPrefix(spec, group, skillId == 0 ? -1 : cid, slot);
             spec.setNote("derived from cast_index " + group.index() + " (" + group.kind() + ") / skill " + skillId);
             casts.add(spec);
             seenGroups.add(specKey(group.index(), group.kind()));
