@@ -1,4 +1,4 @@
-package com.laosun.aluminium.enemy;
+package com.laosun.aluminium.entity;
 
 import com.laosun.aluminium.engine.Battle;
 import com.laosun.aluminium.beans.EnemySkillData;
@@ -202,7 +202,7 @@ public class EnemySkill extends Skill {
             // clause of the form "when an enemy attacks" had no event at all. The victim is passed as the target
             // (unlike the summon event, which passes null), because "an enemy attacked ME" is the clause that gets
             // written; a memosprite attacking through this same class raises SUMMON_ATTACK only.
-            if (user instanceof com.laosun.aluminium.enemy.Enemy) {
+            if (user instanceof com.laosun.aluminium.entity.Enemy) {
                 battle.fire(TriggerPayload.Simple.of(TriggerEvent.ENEMY_ATTACK, user, victim,
                         hitTargets.size(), 0));
             }

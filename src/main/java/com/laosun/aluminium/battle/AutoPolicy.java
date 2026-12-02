@@ -3,7 +3,7 @@ package com.laosun.aluminium.battle;
 import com.laosun.aluminium.engine.Battle;
 import com.laosun.aluminium.ai.TargetSelector;
 import com.laosun.aluminium.buff.TauntBuff;
-import com.laosun.aluminium.enemy.Enemy;
+import com.laosun.aluminium.entity.Enemy;
 import com.laosun.aluminium.entity.CanHit;
 import com.laosun.aluminium.enums.SkillEffectType;
 import com.laosun.aluminium.enums.SkillType;
@@ -352,7 +352,7 @@ public final class AutoPolicy implements SkillPolicy {
             CanHit worst = worstHurt(battle, actor);
             return List.of(worst == null ? main : worst);
         }
-        if (!(skill instanceof com.laosun.aluminium.enemy.EnemySkill)
+        if (!(skill instanceof com.laosun.aluminium.entity.EnemySkill)
                 && category == SkillEffectType.Category.DAMAGE
                 && skill.getData() != null
                 && skill.getData().getEffect() == SkillEffectType.AOE_ATTACK) {

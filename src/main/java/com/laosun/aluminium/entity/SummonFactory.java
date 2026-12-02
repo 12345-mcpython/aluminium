@@ -1,4 +1,4 @@
-package com.laosun.aluminium.enemy;
+package com.laosun.aluminium.entity;
 
 import com.laosun.aluminium.model.DoubleValue;
 import com.laosun.aluminium.content.GameData;

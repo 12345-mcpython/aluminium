@@ -3,7 +3,7 @@ package com.laosun.aluminium.test.content.lightcones;
 import com.laosun.aluminium.engine.Battle;
 import com.laosun.aluminium.entity.Character;
 import com.laosun.aluminium.equipment.Weapon;
-import com.laosun.aluminium.enemy.EnemyFactory;
+import com.laosun.aluminium.entity.EnemyFactory;
 import com.laosun.aluminium.test.support.BattleFixture;
 import com.laosun.aluminium.utils.CharacterFactory;
 import org.junit.jupiter.api.Assertions;

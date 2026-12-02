@@ -7,7 +7,7 @@ import com.laosun.aluminium.model.DoubleValue;
 import com.laosun.aluminium.beans.EffectSpec;
 import com.laosun.aluminium.buff.*;
 import com.laosun.aluminium.damage.Damage;
-import com.laosun.aluminium.enemy.EnemySkill;
+import com.laosun.aluminium.entity.EnemySkill;
 import com.laosun.aluminium.entity.CanHit;
 import com.laosun.aluminium.entity.Character;
 import com.laosun.aluminium.entity.Summon;

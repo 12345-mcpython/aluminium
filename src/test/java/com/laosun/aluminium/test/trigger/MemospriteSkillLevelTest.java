@@ -94,7 +94,7 @@ public class MemospriteSkillLevelTest {
         Character cyrene = CharacterFactory.create(CYRENE, LEVEL);
         MemospriteSpec declaredAtFive = withDeclaredLevel(Memosprites.of(CYRENE), ODE, 5);
 
-        Summon plain = com.laosun.aluminium.enemy.SummonFactory.memosprite(cyrene, declaredAtFive);
+        Summon plain = com.laosun.aluminium.entity.SummonFactory.memosprite(cyrene, declaredAtFive);
         // Note: The factory builds, the BATTLE links (`Battle.summonMemosprite` sets the master). A test that skips the
         // battle has to set it itself, or the level resolver has no summoner to ask.
         plain.setMaster(cyrene);
@@ -102,7 +102,7 @@ public class MemospriteSkillLevelTest {
                 "no raise, so the level is exactly what the spec declares");
 
         cyrene.raiseMemospriteSkillLevel(ODE, 1);
-        Summon raised = com.laosun.aluminium.enemy.SummonFactory.memosprite(cyrene, declaredAtFive);
+        Summon raised = com.laosun.aluminium.entity.SummonFactory.memosprite(cyrene, declaredAtFive);
         raised.setMaster(cyrene);
         // Note: The RECEIVER is the memosprite - that is who casts, and `skillLevel` is the resolver `SkillExecutor`
         // calls on the caster. Asking the character instead finds no such skill in its own map and answers the bare
@@ -121,13 +121,13 @@ public class MemospriteSkillLevelTest {
     public void aRaisePastTheTableIsClampedToTheTablesRows() {
         Character cyrene = CharacterFactory.create(CYRENE, LEVEL);
         MemospriteSpec shipped = Memosprites.of(CYRENE);
-        Summon atTen = com.laosun.aluminium.enemy.SummonFactory.memosprite(cyrene, shipped);
+        Summon atTen = com.laosun.aluminium.entity.SummonFactory.memosprite(cyrene, shipped);
         int rows = atTen.skillAt(ODE).getData().getSkills().size();
         Assertions.assertEquals(rows, atTen.skillLevel(atTen.skillAt(ODE)),
                 "precondition: the shipped spec declares the last row");
 
         cyrene.raiseMemospriteSkillLevel(ODE, 1);
-        Summon afterRaise = com.laosun.aluminium.enemy.SummonFactory.memosprite(cyrene, shipped);
+        Summon afterRaise = com.laosun.aluminium.entity.SummonFactory.memosprite(cyrene, shipped);
         Assertions.assertEquals(rows, afterRaise.skillLevel(afterRaise.skillAt(ODE)),
                 "a raise cannot read a row the data does not have");
     }

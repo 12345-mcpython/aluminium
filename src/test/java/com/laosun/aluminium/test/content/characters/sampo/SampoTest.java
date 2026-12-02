@@ -5,7 +5,7 @@ import com.laosun.aluminium.buff.DotBuff;
 import com.laosun.aluminium.buff.StateBuff;
 import com.laosun.aluminium.damage.Damage;
 import com.laosun.aluminium.entity.Character;
-import com.laosun.aluminium.enemy.Enemy;
+import com.laosun.aluminium.entity.Enemy;
 import com.laosun.aluminium.enums.DamageElement;
 import com.laosun.aluminium.enums.DamageType;
 import com.laosun.aluminium.enums.SkillType;

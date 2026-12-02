@@ -1145,7 +1145,7 @@ final class TriggerConditionParser {
 
         @Override
         public boolean test(TriggerContext ctx) {
-            return ctx != null && ctx.target() instanceof com.laosun.aluminium.enemy.Enemy enemy
+            return ctx != null && ctx.target() instanceof com.laosun.aluminium.entity.Enemy enemy
                     && enemy.hasAddedWeakness();
         }
 
@@ -1159,11 +1159,11 @@ final class TriggerConditionParser {
      * Weakness test: {@code target has_weakness Fire} - "命中具有火属性弱点的敌人时" (relic set 316).
      *
      * <p><b>Why it needs a word of its own.</b> A weakness is a property of the <b>enemy</b>
-     * ({@link com.laosun.aluminium.enemy.Enemy#isWeakTo}), not a buff and not an attribute: no existing
+     * ({@link com.laosun.aluminium.entity.Enemy#isWeakTo}), not a buff and not an attribute: no existing
      * condition can ask about it, and the sentences that need it are otherwise pure data
      * ("命中具有 X 属性弱点的敌人时，装备者的击破特攻提高 20%，持续 2 回合").
      *
-     * <p>Note: Only an {@link com.laosun.aluminium.enemy.Enemy} answers: a character (or a summon) has no weakness
+     * <p>Note: Only an {@link com.laosun.aluminium.entity.Enemy} answers: a character (or a summon) has no weakness
      * bar, so the condition is <b>false</b> for one - the "cannot read it, therefore it fails" rule the whole family
      * follows, rather than "no weakness means no weakness to Fire".
      */
@@ -1191,7 +1191,7 @@ final class TriggerConditionParser {
 
         @Override
         public boolean test(TriggerContext ctx) {
-            return partyOf(ctx) instanceof com.laosun.aluminium.enemy.Enemy enemy
+            return partyOf(ctx) instanceof com.laosun.aluminium.entity.Enemy enemy
                     && enemy.isWeakTo(element);
         }
 

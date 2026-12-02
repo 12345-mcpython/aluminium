@@ -1,7 +1,7 @@
 package com.laosun.aluminium.test.content.enemies;
 
-import com.laosun.aluminium.enemy.Enemy;
-import com.laosun.aluminium.enemy.EnemyFactory;
+import com.laosun.aluminium.entity.Enemy;
+import com.laosun.aluminium.entity.EnemyFactory;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 

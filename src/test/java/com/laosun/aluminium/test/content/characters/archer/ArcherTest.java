@@ -5,7 +5,7 @@ import com.laosun.aluminium.buff.AbstractBuff;
 import com.laosun.aluminium.buff.StateBuff;
 import com.laosun.aluminium.damage.Damage;
 import com.laosun.aluminium.entity.Character;
-import com.laosun.aluminium.enemy.Enemy;
+import com.laosun.aluminium.entity.Enemy;
 import com.laosun.aluminium.enums.AttributeType;
 import com.laosun.aluminium.enums.DamageType;
 import com.laosun.aluminium.enums.SkillType;
@@ -510,7 +510,7 @@ public class ArcherTest {
      * A battle whose Charge pool is topped up, so the talent's follow-up is available whatever the Eidolon rank.
      */
     private static Battle eidolonBattle(int eidolonRank, int enemies, boolean topUpCharge) {
-        List<com.laosun.aluminium.enemy.Enemy> foes = new ArrayList<>();
+        List<com.laosun.aluminium.entity.Enemy> foes = new ArrayList<>();
         for (int i = 0; i < enemies; i++) {
             // Note: a REAL monster rather than the 0-DEF dummy: the defence-ignore reading needs a defence factor that is
             // not 1.0 (measured: with the dummy it reads 1.0 -> 1.0 and proves nothing).

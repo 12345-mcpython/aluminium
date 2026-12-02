@@ -14,11 +14,11 @@ import lombok.ToString;
  * {@code Battle.enemies}, and a player-side summon would join our own side.
  *
  * <p><b>Where they come from.</b> {@code SummonFactory} builds one from the same monster data
- * ({@code monster_config.json}) an {@link com.laosun.aluminium.enemy.Enemy} is built from, and
+ * ({@code monster_config.json}) an {@link com.laosun.aluminium.entity.Enemy} is built from, and
  * {@code Battle.summon(master, summonId, group)} is what puts it on the field - into <b>the master's own
  * camp</b>: an enemy's minion joins {@code Battle.enemies}, ours joins {@code Battle.allies}. The roster of
  * "which monsters may be summoned" lives on the master
- * ({@link com.laosun.aluminium.enemy.Enemy#getSummonIds()}).
+ * ({@link com.laosun.aluminium.entity.Enemy#getSummonIds()}).
  *
  * <p><b>What a summon is not (yet).</b> It is a {@code CanHit}, not an {@code Enemy}, so it has a stat
  * sheet, a level, a skill and buffs, but <b>none of the monster-only mechanics</b>: no toughness bar

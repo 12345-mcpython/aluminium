@@ -6,7 +6,7 @@ import com.google.gson.JsonParser;
 import com.laosun.aluminium.engine.Battle;
 import com.laosun.aluminium.buff.StateBuff;
 import com.laosun.aluminium.damage.Damage;
-import com.laosun.aluminium.enemy.Enemy;
+import com.laosun.aluminium.entity.Enemy;
 import com.laosun.aluminium.enums.AttributeType;
 import com.laosun.aluminium.enums.DamageElement;
 import com.laosun.aluminium.enums.SkillType;
@@ -545,7 +545,7 @@ public class RobinSummerettoTest {
         Battle battle = new Battle(List.of(robin, ally), List.of(BattleFixture.monster()), BattleFixture.seeded());
         battle.startBattle();
         battle.processRequests();
-        ((com.laosun.aluminium.enemy.Enemy) battle.enemies().get(0)).breakEnemy(DamageElement.ICE);
+        ((com.laosun.aluminium.entity.Enemy) battle.enemies().get(0)).breakEnemy(DamageElement.ICE);
         if (withCone) {
             // The aura is up on BOTH sides of the cone measurement: the cone adds to it, it does not replace it.
             battle.summonMemosprite(robin);

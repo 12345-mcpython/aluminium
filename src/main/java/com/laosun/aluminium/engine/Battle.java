@@ -12,7 +12,7 @@ import com.laosun.aluminium.buff.AbstractBuff;
 import com.laosun.aluminium.damage.BattleDamage;
 import com.laosun.aluminium.damage.Damage;
 import com.laosun.aluminium.data.SkillData;
-import com.laosun.aluminium.enemy.Enemy;
+import com.laosun.aluminium.entity.Enemy;
 import com.laosun.aluminium.energy.EnergyGain;
 import com.laosun.aluminium.engine.port.BattlePort;
 import com.laosun.aluminium.entity.CanHit;
@@ -565,7 +565,7 @@ public class Battle implements BattlePort {
         if (!(center instanceof Enemy)) {
             throw new IllegalArgumentException("Can't adjacent enemies of type " + center.getClass());
         }
-        List<com.laosun.aluminium.enemy.Enemy> enemies = enemyUnits().stream()
+        List<com.laosun.aluminium.entity.Enemy> enemies = enemyUnits().stream()
                 .filter(unit -> !unit.isDeath()).toList();
         int index = enemies.indexOf(center);
         if (index < 0) {
@@ -2099,7 +2099,7 @@ public class Battle implements BattlePort {
             // "at the end of the turn": the turn is over HERE -- after the actor's own hook and the late tick, so a rule
             // sees the state the turn ended in.
             // A timed weakness is counted in the TARGET's own turns, so it runs down when that unit's turn ends.
-            if (actor instanceof com.laosun.aluminium.enemy.Enemy ticking) {
+            if (actor instanceof com.laosun.aluminium.entity.Enemy ticking) {
                 ticking.tickTimedWeaknesses();
             }
             // 「各个【好活当赏】的持续时间各自独立计算」: a laugh snapshot is counted in ITS HOLDER's own turns, exactly like

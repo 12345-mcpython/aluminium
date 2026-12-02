@@ -1,4 +1,4 @@
-package com.laosun.aluminium.enemy;
+package com.laosun.aluminium.entity;
 
 import com.laosun.aluminium.beans.EliteGroup;
 import com.laosun.aluminium.beans.HardLevelGroup;

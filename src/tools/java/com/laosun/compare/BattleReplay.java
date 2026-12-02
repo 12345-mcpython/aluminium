@@ -15,7 +15,7 @@ import com.laosun.aluminium.damage.Damage;
 import com.laosun.aluminium.model.DoubleValue;
 import com.laosun.aluminium.state.Resource;
 import com.laosun.aluminium.entity.Summon;
-import com.laosun.aluminium.enemy.Enemy;
+import com.laosun.aluminium.entity.Enemy;
 import com.laosun.aluminium.skill.DefaultSkill;
 import com.laosun.aluminium.skill.Skill;
 import com.laosun.aluminium.utils.CharacterFactory;

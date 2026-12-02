@@ -370,7 +370,7 @@ public enum TriggerEvent {
      * null and {@code SkillExecutor} must not be reused for it. So an enemy attack told nobody, and a clause of
      * the form "when an enemy attacks" had no event to hang off. That is the lead half of F-5.
      *
-     * <p>Fired only when the user is an {@link com.laosun.aluminium.enemy.Enemy} -- a memosprite
+     * <p>Fired only when the user is an {@link com.laosun.aluminium.entity.Enemy} -- a memosprite
      * attacking through the same class raises {@link #SUMMON_ATTACK} instead -- and only when something was
      * really hit. Its subject is the attacker and its target is the VICTIM, so "an enemy attacked me" is
      * expressible as {@code target == self}.

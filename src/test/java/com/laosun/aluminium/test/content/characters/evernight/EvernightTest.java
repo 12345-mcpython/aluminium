@@ -3,8 +3,8 @@ package com.laosun.aluminium.test.content.characters.evernight;
 import com.laosun.aluminium.engine.Battle;
 import com.laosun.aluminium.model.DoubleValue;
 import com.laosun.aluminium.damage.Damage;
-import com.laosun.aluminium.enemy.Enemy;
-import com.laosun.aluminium.enemy.EnemyFactory;
+import com.laosun.aluminium.entity.Enemy;
+import com.laosun.aluminium.entity.EnemyFactory;
 import com.laosun.aluminium.entity.Character;
 import com.laosun.aluminium.entity.Summon;
 import com.laosun.aluminium.enums.AttributeType;
@@ -215,7 +215,7 @@ public class EvernightTest {
         Battle battle = new Battle(List.of(evernight, ally), List.of(BattleFixture.monster()), BattleFixture.seeded());
         battle.startBattle();
         battle.processRequests();
-        ((com.laosun.aluminium.enemy.Enemy) battle.enemies().get(0)).breakEnemy(DamageElement.ICE);
+        ((com.laosun.aluminium.entity.Enemy) battle.enemies().get(0)).breakEnemy(DamageElement.ICE);
 
         double before = allyHit(battle, ally);
         SkillExecutor.execute(battle, evernight.getSkills().get(SkillType.ULTRA), evernight,

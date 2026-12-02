@@ -374,7 +374,7 @@ public class PhainonEidolonsTest {
      * this one is the dummy board the ratio and the Kindling readings need, with the enemy count made explicit.
      */
     private static Battle newDummyBattle(int eidolonRank, int enemies) {
-        List<com.laosun.aluminium.enemy.Enemy> foes = new ArrayList<>();
+        List<com.laosun.aluminium.entity.Enemy> foes = new ArrayList<>();
         for (int i = 0; i < enemies; i++) {
             // Note: a 1,000,000-HP, 0-DEF dummy, and no crits. Both are load-bearing for the ratio this class asserts:
             //   * a REAL monster can be over-killed, and the engine accumulates what the victim TOOK while the observer

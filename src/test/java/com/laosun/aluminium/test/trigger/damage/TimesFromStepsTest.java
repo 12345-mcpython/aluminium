@@ -2,7 +2,7 @@ package com.laosun.aluminium.test.trigger.damage;
 
 import com.laosun.aluminium.engine.Battle;
 import com.laosun.aluminium.beans.EffectSpec;
-import com.laosun.aluminium.enemy.Enemy;
+import com.laosun.aluminium.entity.Enemy;
 import com.laosun.aluminium.entity.Character;
 import com.laosun.aluminium.enums.TriggerEvent;
 import com.laosun.aluminium.test.support.BattleFixture;

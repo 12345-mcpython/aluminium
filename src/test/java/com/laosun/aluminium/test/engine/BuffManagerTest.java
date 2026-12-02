@@ -12,7 +12,7 @@ import com.laosun.aluminium.buff.AbstractBuff;
 import com.laosun.aluminium.buff.BoostDamageBuff;
 import com.laosun.aluminium.buff.BuffManager;
 import com.laosun.aluminium.buff.StunBuff;
-import com.laosun.aluminium.enemy.Enemy;
+import com.laosun.aluminium.entity.Enemy;
 import com.laosun.aluminium.event.DamageEvent;
 import com.laosun.aluminium.test.support.BattleFixture;
 import org.junit.jupiter.api.Assertions;

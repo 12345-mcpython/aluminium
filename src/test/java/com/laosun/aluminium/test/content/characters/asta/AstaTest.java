@@ -4,7 +4,7 @@ import com.laosun.aluminium.engine.Battle;
 import com.laosun.aluminium.buff.StackBuff;
 import com.laosun.aluminium.damage.Damage;
 import com.laosun.aluminium.entity.Character;
-import com.laosun.aluminium.enemy.Enemy;
+import com.laosun.aluminium.entity.Enemy;
 import com.laosun.aluminium.enums.AttributeType;
 import com.laosun.aluminium.enums.DamageElement;
 import com.laosun.aluminium.enums.DamageType;
@@ -108,7 +108,7 @@ public class AstaTest {
 
     private static double regenAt(int charges) {
         Character asta = CharacterFactory.create(1009, 80, false, null, null, 4);
-        com.laosun.aluminium.enemy.Enemy enemy =
+        com.laosun.aluminium.entity.Enemy enemy =
                 BattleFixture.enemy(BattleFixture.MONSTER_ID, BattleFixture.MONSTER_LEVEL);
         Battle battle = new Battle(List.of(asta), List.of(enemy), BattleFixture.seeded());
         battle.startBattle();

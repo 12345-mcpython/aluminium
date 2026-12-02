@@ -8,7 +8,7 @@ import com.laosun.aluminium.entity.CanHit;
 import com.laosun.aluminium.entity.Character;
 import com.laosun.aluminium.damage.Damage;
 import com.laosun.aluminium.model.DoubleValue;
-import com.laosun.aluminium.enemy.Enemy;
+import com.laosun.aluminium.entity.Enemy;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 

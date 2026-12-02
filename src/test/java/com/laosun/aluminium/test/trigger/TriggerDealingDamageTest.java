@@ -12,7 +12,7 @@ import com.laosun.aluminium.damage.Damage;
 import com.laosun.aluminium.model.DoubleValue;
 import com.laosun.aluminium.buff.DotBuff;
 import com.laosun.aluminium.buff.StateBuff;
-import com.laosun.aluminium.enemy.Enemy;
+import com.laosun.aluminium.entity.Enemy;
 import com.laosun.aluminium.trigger.TriggerTable;
 import com.laosun.aluminium.test.support.BattleFixture;
 import com.laosun.aluminium.test.support.TriggerSpecs;

@@ -7,7 +7,7 @@ import com.laosun.aluminium.damage.BreakDamageCalculator;
 import com.laosun.aluminium.damage.Damage;
 import com.laosun.aluminium.data.SkillData;
 import com.laosun.aluminium.data.SkillEffects;
-import com.laosun.aluminium.enemy.Enemy;
+import com.laosun.aluminium.entity.Enemy;
 import com.laosun.aluminium.entity.CanHit;
 import com.laosun.aluminium.enums.*;
 import com.laosun.aluminium.trigger.TriggerPayload;
@@ -194,7 +194,7 @@ public final class SkillExecutor {
         if (skill != null && skill.getData() != null && skill.getData().getElement() != null) {
             Object element = skill.getData().getElement();
             for (CanHit hit : hits) {
-                if (hit instanceof com.laosun.aluminium.enemy.Enemy enemy
+                if (hit instanceof com.laosun.aluminium.entity.Enemy enemy
                         && enemy.isWeakTo((com.laosun.aluminium.enums.DamageElement) element)) {
                     weakHitCount++;
                 }

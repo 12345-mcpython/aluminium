@@ -3,7 +3,7 @@ package com.laosun.aluminium.test.content.characters.cyrene;
 import com.laosun.aluminium.engine.Battle;
 import com.laosun.aluminium.buff.ControlBuff;
 import com.laosun.aluminium.entity.Character;
-import com.laosun.aluminium.enemy.EnemyFactory;
+import com.laosun.aluminium.entity.EnemyFactory;
 import com.laosun.aluminium.enums.SkillType;
 import com.laosun.aluminium.skill.Skill;
 import com.laosun.aluminium.skill.SkillExecutor;

@@ -1,4 +1,4 @@
-package com.laosun.aluminium.enemy;
+package com.laosun.aluminium.entity;
 
 /**
  * The final stat sheet of one enemy instance (the output of {@code EnemyScaler}).

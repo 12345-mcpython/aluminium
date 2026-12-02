@@ -4,7 +4,7 @@ import com.laosun.aluminium.engine.Battle;
 import com.laosun.aluminium.buff.ReductionBuff;
 import com.laosun.aluminium.damage.Damage;
 import com.laosun.aluminium.data.TriggerTables;
-import com.laosun.aluminium.enemy.Enemy;
+import com.laosun.aluminium.entity.Enemy;
 import com.laosun.aluminium.entity.Character;
 import com.laosun.aluminium.enums.AttributeType;
 import com.laosun.aluminium.enums.DamageType;

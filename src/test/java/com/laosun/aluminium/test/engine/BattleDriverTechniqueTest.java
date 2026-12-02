@@ -4,7 +4,7 @@ import com.laosun.aluminium.engine.Battle;
 import com.laosun.aluminium.content.Constant;
 import com.laosun.aluminium.entity.Character;
 import com.laosun.aluminium.battle.BattleDriver;
-import com.laosun.aluminium.enemy.EnemyFactory;
+import com.laosun.aluminium.entity.EnemyFactory;
 import com.laosun.aluminium.utils.CharacterFactory;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;

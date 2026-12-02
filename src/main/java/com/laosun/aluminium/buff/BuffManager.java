@@ -965,7 +965,7 @@ public class BuffManager {
         // empty. It is a fact about the ENEMY rather than a buff anyone applied, so it belongs in this engine-state table
         // -- the same reason "灼烧" and "冻结" are resolved here.
         if (BROKEN_STATE.equals(wanted)) {
-            return instance instanceof com.laosun.aluminium.enemy.Enemy enemy && enemy.isBroken();
+            return instance instanceof com.laosun.aluminium.entity.Enemy enemy && enemy.isBroken();
         }
         // A named DOT answers to its NAME too: the element table below only knows the four DOT states (burn (灼烧) / shock (触电) / bleed (裂伤) / windshear (风化)),
         // while the corpus also asks about [游丝] by name. A named THUNDER DOT therefore answers BOTH Erode (游丝) and shock (触电) -- which is

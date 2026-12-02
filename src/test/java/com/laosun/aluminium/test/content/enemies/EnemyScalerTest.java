@@ -5,8 +5,8 @@ import com.laosun.aluminium.beans.EliteGroup;
 import com.laosun.aluminium.beans.HardLevelGroup;
 import com.laosun.aluminium.beans.MonsterConfig;
 import com.laosun.aluminium.beans.MonsterTemplate;
-import com.laosun.aluminium.enemy.EnemyScaler;
-import com.laosun.aluminium.enemy.EnemyStats;
+import com.laosun.aluminium.entity.EnemyScaler;
+import com.laosun.aluminium.entity.EnemyStats;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 

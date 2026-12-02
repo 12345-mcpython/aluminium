@@ -10,7 +10,7 @@ import com.laosun.aluminium.model.DoubleValue.Modifier.ModifierSource;
 import com.laosun.aluminium.buff.AbstractBuff;
 import com.laosun.aluminium.buff.ReductionBuff;
 import com.laosun.aluminium.buff.VulnerabilityBuff;
-import com.laosun.aluminium.enemy.Enemy;
+import com.laosun.aluminium.entity.Enemy;
 import com.laosun.aluminium.event.DamageEvent;
 import com.laosun.aluminium.test.support.BattleFixture;
 import org.junit.jupiter.api.Assertions;

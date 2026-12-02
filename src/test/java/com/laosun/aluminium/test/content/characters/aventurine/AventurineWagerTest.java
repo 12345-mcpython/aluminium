@@ -2,7 +2,7 @@ package com.laosun.aluminium.test.content.characters.aventurine;
 
 import com.laosun.aluminium.engine.Battle;
 import com.laosun.aluminium.damage.Damage;
-import com.laosun.aluminium.enemy.Enemy;
+import com.laosun.aluminium.entity.Enemy;
 import com.laosun.aluminium.entity.Character;
 import com.laosun.aluminium.enums.AttributeType;
 import com.laosun.aluminium.enums.DamageElement;
@@ -141,7 +141,7 @@ public class AventurineWagerTest {
     public void theWagerShutsOutControl() {
         Battle battle = scene(0);
         Character aventurine = battle.characters().getFirst();
-        com.laosun.aluminium.enemy.Enemy enemy = (com.laosun.aluminium.enemy.Enemy) battle.enemies().getFirst();
+        com.laosun.aluminium.entity.Enemy enemy = (com.laosun.aluminium.entity.Enemy) battle.enemies().getFirst();
         // The trait grants a CLASS-wide resistance, and `percent: 1` is this vocabulary spelling of immunity (the engine says
         // so itself in `TriggerInterpreter.resistDebuff`). What `Battle.tryApplyDebuff` then consults is the INCOMING state own
         // class (`AbstractBuff.debuffClass()`), which is why the probe asks the carrier rather than inventing a state that has
