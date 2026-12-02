@@ -84,6 +84,7 @@ public final class CaptureDerive {
         Path capture = Path.of(args[1]);
         Path out = Path.of("scenarios");
         Path captureJson = null;
+        Path replayArchive = null;
         int max = 4;
         List<String> types = DEFAULT_TYPES;
         for (int i = 2; i < args.length; i++) {
@@ -92,6 +93,7 @@ public final class CaptureDerive {
                 case "--max" -> max = Integer.parseInt(args[++i]);
                 case "--types" -> types = List.of(args[++i].split(","));
                 case "--capture-json" -> captureJson = Path.of(args[++i]);
+                case "--replay-plan" -> replayArchive = Path.of(args[++i]);
                 default -> {
                     System.out.println("derive: unknown option " + args[i]);
                     return 2;
@@ -100,6 +102,9 @@ public final class CaptureDerive {
         }
         if (captureJson != null) {
             return toCaptureJson(capture, captureJson);
+        }
+        if (replayArchive != null) {
+            return toReplayPlan(capture, replayArchive, out);
         }
         return derive(capture, out, max, types);
     }
@@ -239,6 +244,55 @@ public final class CaptureDerive {
         JsonArray list = new JsonArray();
         recording.damages.forEach(list::add);
         root.add("damage_events", list);
+        // The replay derives each enemy's panel from this map (BattleReplay#deriveEnemies). `properties` is the payload's
+        // own `base_stats.properties` unchanged: MaxHP / Defence / Speed / Level / MaxStance and the resistances it states.
+        JsonObject enemies = new JsonObject();
+        recording.enemyPayloads.forEach((uid, payload) -> {
+            // `BattleReplay#deriveEnemies` reads `properties` at the unit's top level, while the packet nests it under
+            // `base_stats` - so the unit is re-shaped here rather than renamed at the reader.
+            JsonObject unit = new JsonObject();
+            unit.addProperty("name", text(payload, "name"));
+            JsonElement stats = payload.get("base_stats");
+            JsonElement properties = stats == null || !stats.isJsonObject()
+                    ? null
+                    : stats.getAsJsonObject().get("properties");
+            unit.add("properties", properties == null ? new JsonObject() : properties);
+            enemies.add(String.valueOf(uid), unit);
+        });
+        // An enemy that appears in the damage stream but never in `OnInitializeEnemy` (a summon, or a unit that was
+        // already on the field when the recording started) still has its panel stated - in each hit's zones. Synthesising it
+        // from those numbers is what makes the replay drivable; inventing a panel would not be.
+        for (JsonElement damageEvent : recording.damages) {
+            JsonObject hit = damageEvent.getAsJsonObject();
+            int uid = (int) number(hit, "target.uid");
+            String key = String.valueOf(uid);
+            if (enemies.has(key)) {
+                continue;
+            }
+            JsonObject zones = hit.getAsJsonObject("zones");
+            if (zones == null) {
+                continue;
+            }
+            JsonObject properties = new JsonObject();
+            properties.addProperty("MaxHP", number(zones, "target_max_hp"));
+            properties.addProperty("Defence", number(zones, "target_defence"));
+            properties.addProperty("Level", number(zones, "target_level"));
+            JsonElement toughness = hit.get("target_toughness_max");
+            properties.addProperty("MaxStance", toughness == null ? 0 : number(hit, "target_toughness_max"));
+            JsonElement resistances = zones.get("resistance");
+            if (resistances != null && resistances.isJsonObject()) {
+                for (Map.Entry<String, JsonElement> entry : resistances.getAsJsonObject().entrySet()) {
+                    String name = entry.getKey();
+                    properties.addProperty(java.lang.Character.toUpperCase(name.charAt(0)) + name.substring(1) + "Resistance",
+                            entry.getValue().getAsDouble());
+                }
+            }
+            JsonObject unit = new JsonObject();
+            unit.addProperty("name", "enemy " + uid + " (never initialized in this recording)");
+            unit.add("properties", properties);
+            enemies.add(key, unit);
+        }
+        root.add("enemies", enemies);
         try {
             Path parent = out.toAbsolutePath().getParent();
             if (parent != null) {
@@ -252,6 +306,126 @@ public final class CaptureDerive {
         System.out.println("derive: wrote " + recording.damages.size() + " damage events to " + out);
         System.out.println("Now run: gradlew run --args=\"compare-capture " + out + "\"");
         return 0;
+    }
+
+
+    /**
+     * Writes a replay plan: {@code {name, capture, note, party}} - and nothing else, because {@code replay --derive} reads the
+     * cast table and the enemy panels off the payload itself.
+     *
+     * <p><b>The party is the one part the payload cannot supply.</b> A recording says which characters were on the field
+     * ({@code OnSetBattleLineup}) and what their panel was, but not their 星魂 rank, their light cone, or their relics - those
+     * are the account's, and the replay derives the panel from them precisely so the derivation itself is judged. They come
+     * from a {@code reliquary_archiver} export ({@code archive_output-*.json}): level and eidolon from {@code characters},
+     * the worn cone from {@code light_cones} by {@code location}.
+     *
+     * @param capture the capture directory (or its {@code events.jsonl.gz})
+     * @param archive the account export
+     * @param out     the plan file to write
+     * @return 0 when the file was written, 2 otherwise
+     */
+    public static int toReplayPlan(Path capture, Path archive, Path out) {
+        Path events = Files.isDirectory(capture) ? capture.resolve("events.jsonl.gz") : capture;
+        if (Files.isDirectory(capture)) {
+            String refusal = refusalOf(capture.resolve("manifest.json"));
+            if (refusal != null) {
+                System.out.println("derive: refusing " + capture.getFileName() + ": " + refusal);
+                return 2;
+            }
+        }
+        Recording recording;
+        JsonObject dump;
+        try {
+            recording = Recording.read(events);
+            dump = JsonParser.parseString(Files.readString(archive, StandardCharsets.UTF_8)).getAsJsonObject();
+        } catch (IOException e) {
+            System.out.println("derive: cannot read the inputs: " + e.getMessage());
+            return 2;
+        }
+        if (recording.lineup.isEmpty()) {
+            System.out.println("derive: " + events.getFileName() + " never states OnSetBattleLineup, so the party is unknown");
+            return 2;
+        }
+        Map<Integer, JsonObject> characters = byId(dump.getAsJsonArray("characters"));
+        Map<Integer, JsonObject> cones = new LinkedHashMap<>();
+        JsonArray lightCones = dump.getAsJsonArray("light_cones");
+        if (lightCones != null) {
+            for (JsonElement element : lightCones) {
+                JsonObject cone = element.getAsJsonObject();
+                String location = text(cone, "location");
+                if (location != null && !location.isBlank()) {
+                    cones.put(Integer.parseInt(location), cone);
+                }
+            }
+        }
+        List<String> notes = new ArrayList<>();
+        JsonArray party = new JsonArray();
+        for (int cid : recording.lineup) {
+            JsonObject character = characters.get(cid);
+            if (character == null) {
+                notes.add("cid " + cid + " is not in the archive (no level/eidolon/cone to state)");
+                continue;
+            }
+            JsonObject member = new JsonObject();
+            member.addProperty("owner", cid);
+            member.addProperty("cid", cid);
+            member.addProperty("level", (int) number(character, "level"));
+            member.addProperty("eidolon", (int) number(character, "eidolon"));
+            member.addProperty("memosprite", Files.isRegularFile(
+                    Path.of("src/main/resources/game/memosprites/" + cid + ".json")));
+            JsonObject cone = cones.get(cid);
+            if (cone != null) {
+                JsonObject worn = new JsonObject();
+                worn.addProperty("id", (int) number(cone, "id"));
+                worn.addProperty("level", (int) number(cone, "level"));
+                worn.addProperty("rank", (int) number(cone, "superimposition"));
+                member.add("cone", worn);
+            }
+            party.add(member);
+        }
+        if (party.isEmpty()) {
+            System.out.println("derive: none of the party is in " + archive.getFileName() + " side");
+            return 2;
+        }
+        JsonObject plan = new JsonObject();
+        plan.addProperty("name", capture.getFileName() + " — the captured fight, cast by cast (derived)");
+        // The capture file `derive --capture-json` writes beside this plan: `capture-<capture id>.json`.
+        String captureId = capture.getFileName().toString().replace(".jsonl.gz", "");
+        Path captureFile = out.toAbsolutePath().getParent() == null
+                ? Path.of("capture-" + captureId + ".json")
+                : out.toAbsolutePath().getParent().resolve("capture-" + captureId + ".json");
+        plan.addProperty("capture", captureFile.toString());
+        plan.addProperty("note", "Derived by `derive --replay-plan`: the party comes from " + archive.getFileName()
+                + " (level / eidolon / worn light cone), everything else is read off the payload by `replay --derive`."
+                + String.join(" ", notes));
+        plan.add("party", party);
+        try {
+            Path parent = out.toAbsolutePath().getParent();
+            if (parent != null) {
+                Files.createDirectories(parent);
+            }
+            Files.writeString(out, GSON.toJson(plan) + System.lineSeparator(), StandardCharsets.UTF_8);
+        } catch (IOException e) {
+            System.out.println("derive: cannot write " + out.toAbsolutePath() + " (" + e.getMessage() + ")");
+            return 2;
+        }
+        System.out.println("derive: wrote a plan for " + party.size() + " member(s) to " + out);
+        System.out.println("Now run: gradlew run --args=\"replay " + out + " --derive --strict\"");
+        if (!notes.isEmpty()) {
+            System.out.println("  note: " + String.join(" ", notes));
+        }
+        return 0;
+    }
+
+    private static Map<Integer, JsonObject> byId(JsonArray array) {
+        Map<Integer, JsonObject> index = new LinkedHashMap<>();
+        if (array == null) {
+            return index;
+        }
+        for (JsonElement element : array) {
+            index.put(Integer.parseInt(text(element.getAsJsonObject(), "id")), element.getAsJsonObject());
+        }
+        return index;
     }
 
     // ------------------------------------------------------------------ the scenario itself
@@ -386,6 +560,11 @@ public final class CaptureDerive {
         private boolean sawBegin;
         private boolean sawEnd;
 
+        /** The party's cids, in the order the fight listed them. */
+        private final List<Integer> lineup = new ArrayList<>();
+        /** {@code uid → the enemy's own payload}, for the replay's derived enemy table. */
+        private final Map<Integer, JsonObject> enemyPayloads = new LinkedHashMap<>();
+
         /** {@code uid → monster id}: a hit names the enemy by uid, a scenario by the config id. */
         private final Map<Integer, Integer> monsterIds = new LinkedHashMap<>();
         /** {@code uid → the name the fight printed}, for the scenario's title. */
@@ -417,6 +596,14 @@ public final class CaptureDerive {
                         case "OnBattleBegin" -> recording.sawBegin = true;
                         case "OnBattleEnd" -> recording.sawEnd = true;
                         case "OnDamage" -> recording.damages.add(payload.getAsJsonObject());
+                        case "OnSetBattleLineup" -> {
+                            JsonArray avatars = payload.getAsJsonObject().getAsJsonArray("avatars");
+                            if (avatars != null) {
+                                for (JsonElement avatar : avatars) {
+                                    recording.lineup.add((int) number(avatar.getAsJsonObject(), "id"));
+                                }
+                            }
+                        }
                         case "OnStatChange" -> {
                             JsonElement entity = payload.getAsJsonObject().get("entity");
                             JsonElement property = payload.getAsJsonObject().get("property");
@@ -431,6 +618,7 @@ public final class CaptureDerive {
                             if (enemy != null) {
                                 recording.monsterIds.put((int) number(enemy, "uid"), (int) number(enemy, "id"));
                                 recording.monsterNames.put((int) number(enemy, "uid"), text(enemy, "name"));
+                                recording.enemyPayloads.put((int) number(enemy, "uid"), enemy);
                             }
                         }
                         default -> {
