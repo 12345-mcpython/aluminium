@@ -228,7 +228,7 @@
         }
       ],
       "source": "1217 藿藿 星魂 3 日出为晞: 「终结技等级+2，最多不超过15级；天赋等级+2，最多不超过15级。」 skill_add_level = {121703: 2, 121704: 2}",
-      "_note": "「终结技等级 **+2**；天赋等级 **+2**」—— 与数据 `skill_add_level` 逐项吻合 ✓；与 `level_convention` 叠加 ✓。",
+      "_note": "「终结技等级 **+2**；天赋等级 **+2**」—— 与数据 `skill_add_level` 逐项吻合 ✓；与本文件的 `skill_levels` 叠加 ✓。",
       "_status": "implemented"
     },
     {

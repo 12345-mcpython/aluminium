@@ -3,6 +3,7 @@
   "character": 1306,
   "skill_levels": {"COMMON": 6, "SKILL": 10, "TALENT": 10, "ULTRA": 10},
   "_status": "partial",
+  "_note": "（原 `level_convention` 规则的 `_note`，2026-12-02 随 `skill_levels` 迁移并入 `_gaps`：其中「本文件说明自己的数字来自哪一行」那部分已由 `skill_levels` 取代，其余是登记。）\n本文件说明自己的数字来自哪一行（M-32）。⚠ **登记**：① 本角色的文档**通篇给了\"强化前/强化后\"两套** ✗ ⇒ 本文件一律写**强化前** ✓（基准 ✓），所有**强化后**的从句逐条登记在上面的规则注释里 ✓（不混用、不取平均 ✗）；② **行迹**段落**为空** ✓（文档未列 ✓）⇒ 无可写 ✓；③ **星魂**未读 ✗。 ⚠ **普攻钉第 6 行，其余三槽第 10 行**：文档里每个角色的普攻都写「100% 攻击力」，而普攻表的**第 6 行**才是 1.0（第 10 行是 1.4）—— 逐角色比对，文档数值全部等于第 6 行（AGENT §0.2 第 29 条）。",
   "_gaps": [
     "✅ **战技「对自身施放时不触发行动提前」已落地（2026-11-09）**：`ADVANCE` 那条效果带 **`target_when: [\"target != self\"]`** —— 效果级筛选器，所以同一条规则里「暴击伤害照给、行动提前跳过」可以分开表达（当初登记说这不可能，是因为没查 `target_when`）。判据 `SparkleClauseCoverageTest#theSkillAdvancesOnlyWhenCastOnSomeoneElse`（对自身施放：暴伤照给、行动值不动；对队友施放：行动值前移）。",
     "✅ **终结技的「谜诡每层 +10% 增伤」已落地（2026-11-11）**：`ult_skill_points_and_cipher` 第三条效果 `MODIFY_ATTR ALL_DAMAGE_TYPE_BOOST percent: 0.1` + **`per_stack: \"叙述性诡计\"`**（裸名 = **载体自己**的层数）+ `per_stack_cap: 3` + `per_stack_live: true` + **`while_holder_state: 谜诡`**。⚠ 旧登记「`per_stack` 只跟自己的计数器」**过期**。判据 `SparkleEidolonOneTest`。",

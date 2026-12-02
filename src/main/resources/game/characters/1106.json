@@ -3,6 +3,7 @@
   "character": 1106,
   "skill_levels": {"COMMON": 6, "SKILL": 10, "TALENT": 10, "ULTRA": 10},
   "_status": "implemented",
+  "_note": "（原 `level_convention` 规则的 `_note`，2026-12-02 随 `skill_levels` 迁移并入 `_gaps`：其中「本文件说明自己的数字来自哪一行」那部分已由 `skill_levels` 取代，其余是登记。）\nThe file stating which level its numbers come from (M-32): the engine's own skill execution reads these rows. ⚠ **Not classified yet** — the rest of her document, with the blocker each one hits: ⚠ **2026-09-28 补齐**：战技的「解除指定敌方单体的 1 个增益效果」已用 `REMOVE_BUFF` 写出（见本文件最后一条规则）；⚠ **2026-09-28 补齐**：终结技【通解】已写出（状态掷基础概率 + 该状态下的防御力降低，见 `ult_zone_suppression`）；剩下的登记是 行迹 追歼 与 星魂 1–6。 ⚠ **普攻钉第 6 行，其余三槽第 10 行**：文档里每个角色的普攻都写「100% 攻击力」，而普攻表的**第 6 行**才是 1.0（第 10 行是 1.4）—— 逐角色比对，文档数值全部等于第 6 行（AGENT §0.2 第 29 条）。",
   "_gaps": [],
   "rules": [
     {
