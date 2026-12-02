@@ -1,10 +1,9 @@
 package com.laosun.aluminium.test.compare;
 
 
+import com.laosun.compare.CaptureComparator;
 import com.laosun.compare.DamageComparator;
 import org.junit.jupiter.api.Assertions;
-import org.junit.jupiter.api.Assumptions;
-import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
@@ -14,69 +13,46 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 
 /**
- * The comparison tool itself: a shipped scenario must run green, a wrong number must fail, and a misspelled zone must be
- * reported as an error rather than silently skipped.
+ * The comparison tools themselves: a committed capture must reproduce, a wrong number must fail, and a misspelled zone must
+ * be reported as an error rather than silently skipped.
  *
- * <p>Why the tool needs a judge at all: it is the thing that decides whether the engine reproduces the game, so a
- * comparison that quietly compared <b>nothing</b> (an empty {@code expect}, a typo in a zone name, a scenario that throws)
- * would look exactly like a pass. The three cases below are those three ways.
+ * <p>Why the tools need a judge at all: they are what decides whether the engine reproduces the game, so a comparison that
+ * quietly compared <b>nothing</b> (an empty {@code expect}, a typo in a zone name, a capture that throws) would look exactly
+ * like a pass. The cases below are those ways.
+ *
+ * <p>The committed capture is the same file {@code gateCompare} drives, so this class and the gate cannot drift apart: the
+ * gate runs the whole file, this class states the two outcomes (it reproduces / a tampered copy does not).
  */
 public class DamageComparatorTest {
 
+    /** The capture {@code gateCompare} drives, and the one these cases read. */
+    private static final String CAPTURE = "scenarios/capture-20261111_175421_840.json";
+
     /**
-     * Every case here drives a CAPTURE from the corpus. The new content set re-authors them; a tree without them
-     * skips instead of failing on files nobody committed.
+     * Every hit of the committed capture reproduces, from the game's own numbers - the exit code is the verdict.
      */
-    @BeforeEach
-    void requireTheCaptures() {
-        for (String path : java.util.List.of("scenarios/1002-skill.json", "scenarios/capture-858483.json",
-                "scenarios/capture-876170.json", "scenarios/capture-174678.json", "scenarios/capture-726168.json",
-                "scenarios/capture-464823.json")) {
-            Assumptions.assumeTrue(java.nio.file.Files.exists(java.nio.file.Path.of(path)),
-                    "the captured scenario is not in this tree (" + path + ")");
-        }
+    @Test
+    public void theCommittedCaptureReproduces() {
+        Assertions.assertEquals(0, CaptureComparator.run("compare-capture", CAPTURE),
+                "every damage event of the committed capture must reproduce");
     }
 
     /**
-     * The shipped skeleton scenario: its {@code expect} currently carries the engine's own measured numbers, so it must
-     * match. When the game's numbers replace them, this case keeps checking that the file still <b>runs</b> (and will fail
-     * only if the engine moves away from what the file states).
+     * ...and the same file with one settled number moved by a unit fails. Without this the green above would also pass if
+     * the tool compared nothing at all.
      */
     @Test
-    public void theShippedScenarioRunsAndMatches() {
-        Assertions.assertEquals(0, DamageComparator.run("compare", "scenarios/1002-skill.json"),
-                "the shipped scenario must compare cleanly");
-    }
-
-    /**
-     * The two real game captures: both must reproduce, zone by zone.
-     *
-     * <p>They are worth keeping side by side because they exercise different halves of the chain:
-     * <ul>
-     *   <li>{@code capture-858483} - {@code ByAttack}, a boss that was <b>broken</b> (so its whole reduction is the
-     *       monster's own 0.75), no element boost, and the DEF supplied by reverse-engineering;</li>
-     *   <li>{@code capture-876170} - {@code ByMaxHP} with {@code damage_percentage 3.6}, a target that was <b>not</b>
-     *       broken (so its 0.1 reduction IS the toughness 10%), the element boost split from the all-type boost, and
-     *       <b>DEF given by the game</b> (1150) - the one capture where the defence zone is checked against a number
-     *       the game states rather than one derived from the total.</li>
-     * </ul>
-     */
-    @Test
-    public void allRealCapturesReproduce() {
-        Assertions.assertEquals(0, DamageComparator.run("compare", "scenarios/capture-858483.json"),
-                "the ByAttack capture must compare cleanly");
-        Assertions.assertEquals(0, DamageComparator.run("compare", "scenarios/capture-876170.json"),
-                "the ByMaxHP capture must compare cleanly");
-        // #12 of the whole-battle capture: the one event whose implied DEF is exactly the stated 1150 (no DEF debuff),
-        // so it is replayable without knowing the debuff state - see the audit in scenarios/README.md.
-        Assertions.assertEquals(0, DamageComparator.run("compare", "scenarios/capture-174678.json"),
-                "the whole-battle event must compare cleanly");
-        // The pair that pins DEF-ignore: same fight, same target, 29% versus 27.5%. One side going the wrong way is
-        // visible as soon as the two numbers differ in the direction they should differ.
-        Assertions.assertEquals(0, DamageComparator.run("compare", "scenarios/capture-726168.json"),
-                "the 29% DEF-ignore event must compare cleanly");
-        Assertions.assertEquals(0, DamageComparator.run("compare", "scenarios/capture-464823.json"),
-                "the 27.5% DEF-ignore event must compare cleanly");
+    public void aTamperedCaptureFails(@TempDir Path dir) throws IOException {
+        String capture = Files.readString(Path.of(CAPTURE), StandardCharsets.UTF_8);
+        int at = capture.indexOf("\"damage\":");
+        Assertions.assertTrue(at > 0, "the capture must state a damage per event");
+        int end = capture.indexOf(',', at);
+        double original = Double.parseDouble(capture.substring(at + 9, end).trim());
+        String tampered = capture.substring(0, at) + "\"damage\": " + (original + 1.0) + capture.substring(end);
+        Path file = dir.resolve("capture-tampered.json");
+        Files.writeString(file, tampered, StandardCharsets.UTF_8);
+        Assertions.assertEquals(1, CaptureComparator.run("compare-capture", file.toString()),
+                "one settled number off by one must make the comparison fail");
     }
 
     /**
