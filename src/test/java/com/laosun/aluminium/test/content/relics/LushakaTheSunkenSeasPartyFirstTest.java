@@ -14,7 +14,6 @@ import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
-import com.laosun.aluminium.equipment.Relic;
 
 /**
  * Relic 31: "若装备者不是队伍第一名，则使队伍第一名的攻击力提高 12%".

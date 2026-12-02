@@ -28,7 +28,7 @@ import java.util.stream.Stream;
  */
 public class ArgsMigrationRatchetTest {
 
-    private static final Path HANDLERS = Path.of("src", "main", "java", "com", "laosun", "aluminium", "trigger");
+    private static final Path HANDLERS = Path.of("src", "main", "java", "com", "laosun", "aluminium", "op");
 
     /**
      * The ops that state no arguments at all, with the sentence each one is.

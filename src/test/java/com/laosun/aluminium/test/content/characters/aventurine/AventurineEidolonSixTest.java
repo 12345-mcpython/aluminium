@@ -3,7 +3,6 @@ package com.laosun.aluminium.test.content.characters.aventurine;
 import com.laosun.aluminium.engine.Battle;
 import com.laosun.aluminium.buff.ShieldBuff;
 import com.laosun.aluminium.damage.Damage;
-import com.laosun.aluminium.entity.CanHit;
 import com.laosun.aluminium.entity.Character;
 import com.laosun.aluminium.entity.Enemy;
 import com.laosun.aluminium.enums.DamageElement;

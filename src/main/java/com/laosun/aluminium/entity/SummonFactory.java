@@ -1,4 +1,10 @@
 package com.laosun.aluminium.entity;
+import com.laosun.aluminium.enums.AttributeType;
+import com.laosun.aluminium.enums.Camp;
+import com.laosun.aluminium.enums.DamageElement;
+import com.laosun.aluminium.enums.DamageType;
+import com.laosun.aluminium.enums.SkillEffectType;
+import com.laosun.aluminium.enums.SkillType;
 
 import com.laosun.aluminium.model.DoubleValue;
 import com.laosun.aluminium.content.GameData;

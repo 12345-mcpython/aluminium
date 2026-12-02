@@ -14,7 +14,6 @@ import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
-import com.laosun.aluminium.damage.Damage;
 
 /**
  * True DMG (真实伤害) through the {@code DAMAGE} op: {@code "damage_type": "TRUE"} must <b>skip every zone</b>.

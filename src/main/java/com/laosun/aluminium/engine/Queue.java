@@ -1,6 +1,5 @@
 package com.laosun.aluminium.engine;
 
-import com.laosun.aluminium.engine.Battle;
 import com.laosun.aluminium.engine.Signal;
 import com.laosun.aluminium.content.Constant;
 

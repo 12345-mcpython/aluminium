@@ -22,7 +22,6 @@ import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
-import com.laosun.aluminium.equipment.RelicSuit;
 
 /**
  * {@code self_attr:<ATTRIBUTE>} - a numeric condition on <b>one of my own attribute values</b>.

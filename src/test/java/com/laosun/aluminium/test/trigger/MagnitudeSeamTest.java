@@ -14,7 +14,7 @@ import java.util.List;
  * The magnitude layer reads {@link Magnitude} and not the bean.
  *
  * <p><b>What this pins.</b> Turning a spelling ("80% of 素裳's ATK", "the event's amount", "the skill's third cell")
- * into a number is one question with one reader: {@link TriggerMagnitudes}, plus {@link NumberProviders} for the
+ * into a number is one question with one reader: {@link com.laosun.aluminium.trigger.TriggerMagnitudes}, plus {@link com.laosun.aluminium.trigger.NumberProviders} for the
  * expression form. Both used to take the whole {@link EffectSpec} - 139 fields - so the reader could in principle read
  * any of them, and "which numbers does an effect state" had no answer anywhere. The interface is that answer, and the
  * only way it stays true is if nothing in the layer can reach past it.

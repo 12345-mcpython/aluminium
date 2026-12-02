@@ -5,7 +5,6 @@ import com.laosun.aluminium.entity.Character;
 import com.laosun.aluminium.buff.DotBuff;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
-import com.laosun.aluminium.damage.Damage;
 
 /**
  * Every input of a {@code DotBuff} comes from data, so each one has to be rejected at

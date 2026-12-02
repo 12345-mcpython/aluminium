@@ -12,7 +12,6 @@ import org.junit.jupiter.api.Test;
 
 import java.util.ArrayList;
 import java.util.List;
-import com.laosun.aluminium.equipment.Relic;
 
 /**
  * Relic set 312 (2-piece): other allies with the SAME Type as the wearer deal 10% more damage.

@@ -1,7 +1,6 @@
 package com.laosun.aluminium.enums;
 
 import com.google.gson.annotations.SerializedName;
-import com.laosun.aluminium.data.SkillData;
 import lombok.Getter;
 
 import java.util.Locale;
@@ -23,7 +22,7 @@ import java.util.stream.Collectors;
  * {@link com.laosun.aluminium.damage.Damage Damage} combat objects carry an element,
  * and a skill that deals damage must never fall back to {@code null}.
  *
- * @see SkillData#getElement()
+ * @see com.laosun.aluminium.data.SkillData#getElement()
  */
 public enum DamageElement {
     /**

@@ -23,7 +23,6 @@ import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
-import com.laosun.aluminium.equipment.Relic;
 
 /**
  * The {@code MODIFY_DAMAGE_TAKEN} op: "受到的伤害提高 X%" (vulnerability, 易伤) and "受到的伤害降低 X%" (reduction, 减伤) as data.

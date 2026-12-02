@@ -8,7 +8,6 @@ import com.google.gson.annotations.JsonAdapter;
 import com.google.gson.annotations.SerializedName;
 import com.laosun.aluminium.trigger.Magnitude;
 import com.laosun.aluminium.trigger.NumberProviders;
-import com.laosun.aluminium.trigger.TriggerInterpreter;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.ToString;
@@ -23,7 +22,7 @@ import java.util.List;
  * <p>Every effect is a {@code (op, ...args)} pair. The {@code op} vocabulary is deliberately
  * restricted to <b>capabilities the engine already has</b> -- the trigger table is an interpreter
  * over existing engine operations, not a second engine. See
- * {@link TriggerInterpreter} for the implemented ops - the rest are
+ * {@link com.laosun.aluminium.trigger.TriggerInterpreter} for the implemented ops - the rest are
  * still only planned.
  *
  * <p>Which fields an op reads depends on the op (for example {@code GAIN_ENERGY} uses

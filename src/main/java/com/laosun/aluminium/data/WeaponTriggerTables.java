@@ -177,7 +177,7 @@ public final class WeaponTriggerTables {
     private static final Set<String> HEADER_KEYS = Set.of("schema", "light_cone", "rules", "resources");
 
     private static boolean isRankKey(String key) {
-        return key != null && !key.isEmpty() && key.chars().allMatch(Character::isDigit);
+        return key != null && !key.isEmpty() && key.chars().allMatch(java.lang.Character::isDigit);
     }
 
     private static String pathFor(int weaponId) {

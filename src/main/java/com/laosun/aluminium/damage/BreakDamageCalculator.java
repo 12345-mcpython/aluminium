@@ -1,6 +1,5 @@
 package com.laosun.aluminium.damage;
 
-import com.laosun.aluminium.engine.Battle;
 import com.laosun.aluminium.content.Constant;
 import com.laosun.aluminium.entity.Enemy;
 import com.laosun.aluminium.entity.CanHit;
@@ -17,7 +16,7 @@ import com.laosun.aluminium.enums.DamageType;
  *
  * <p><b>Cannot crit, does not take ATK / DMG boost</b> - so only
  * {@code break base  x  (1 + break effect)  x  toughness reduction value} is folded into
- * {@link Damage}'s base; the DEF zone / RES zone are assembled centrally by {@link Battle#applyDamage},
+ * {@link Damage}'s base; the DEF zone / RES zone are assembled centrally by {@link com.laosun.aluminium.engine.Battle#applyDamage},
  * and DMG boost and crit are blocked by {@link DamageType#BREAK}'s own {@code (crittable=false, boostable=false)}.
  *
  * <p><b>Units MUST come as a matched set (HSR.md §3.1)</b>: the doc gives level 80 "base break base 36"
@@ -50,7 +49,7 @@ public final class BreakDamageCalculator {
 
     /**
      * Builds one instance of break damage (not settled; the caller takes it to
-     * {@link Battle#applyDamage}).
+     * {@link com.laosun.aluminium.engine.Battle#applyDamage}).
      *
      * <p>The energy gain policy is decided by the caller: this instance is extra damage
      * derived from the same attack, so {@code Battle.reduceToughness} settles it with
@@ -94,7 +93,7 @@ public final class BreakDamageCalculator {
      * <ul>
      *   <li>The {@code superBreakStance} passed in is the excess portion (nominal toughness
      *       reduction value − value actually reduced), not the whole instance's toughness reduction
-     *       value - see {@link Battle.StanceResult}. In the instance that breaks the toughness,
+     *       value - see {@link com.laosun.aluminium.engine.Battle.StanceResult}. In the instance that breaks the toughness,
      *       the earlier portion of the toughness reduction has already been used for break damage;
      *       only the excess half may be used here, otherwise the same nominal value is used twice;</li>
      *   <li>It additionally multiplies {@code 1 + Constant.SUPER_BREAK_BOOST} (an independent
@@ -103,7 +102,7 @@ public final class BreakDamageCalculator {
      *
      * <p>Cannot crit, does not take regular DMG boost - blocked by
      * {@code DamageType.SUPER_BREAK}'s own two flags, so here too only base is folded and the
-     * DEF zone / RES zone are assembled centrally by {@link Battle#applyDamage}.
+     * DEF zone / RES zone are assembled centrally by {@link com.laosun.aluminium.engine.Battle#applyDamage}.
      *
      * <p><b>Why {@code notCountsAsAttack()} is set here but not in {@link #build}</b>:
      * the two entry points have different "settlement contexts" -
@@ -113,7 +112,7 @@ public final class BreakDamageCalculator {
      *       need to express "derived segment" through a flag, and the semantics of "break damage
      *       is attack damage" are preserved;</li>
      *   <li>this method (super break) is constructed by {@code SkillExecutor} and settled through
-     *       the public entry point {@link Battle#applyDamage}, where there is nowhere to pass
+     *       the public entry point {@link com.laosun.aluminium.engine.Battle#applyDamage}, where there is nowhere to pass
      *       energy gain parameters, so this semantics can only be encoded on the damage object.</li>
      * </ul>
      * The effect is the same: neither grants energy gain to the target being hit, and both credit

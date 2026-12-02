@@ -1,7 +1,6 @@
 package com.laosun.aluminium.energy;
 
 import com.laosun.aluminium.damage.Damage;
-import com.laosun.aluminium.data.SkillData;
 import com.laosun.aluminium.entity.CanHit;
 import com.laosun.aluminium.skill.Skill;
 
@@ -41,7 +40,7 @@ public interface EnergyProvider {
      *
      * <p>The default is the conventional rule. Note it is <b>not</b> {@code isEnergyFull()} on
      * {@code CanHit}: the threshold can be lower than the cap ({@link
-     * SkillData#getSpNeed()}), which is why the caller passes the cost in.
+     * com.laosun.aluminium.data.SkillData#getSpNeed()}), which is why the caller passes the cost in.
      *
      * @param user       the unit asking
      * @param energyCost the energy threshold currently in force (the data's {@code spNeed} when it has

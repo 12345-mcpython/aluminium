@@ -3,7 +3,6 @@ package com.laosun.aluminium.test.content.characters.natasha;
 import com.laosun.aluminium.engine.Battle;
 import com.laosun.aluminium.content.Constant;
 import com.laosun.aluminium.damage.Damage;
-import com.laosun.aluminium.entity.CanHit;
 import com.laosun.aluminium.entity.Character;
 import com.laosun.aluminium.entity.Enemy;
 import com.laosun.aluminium.entity.EnemyFactory;

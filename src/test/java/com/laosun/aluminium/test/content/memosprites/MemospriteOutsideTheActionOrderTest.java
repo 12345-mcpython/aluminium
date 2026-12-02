@@ -9,7 +9,6 @@ import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
-import com.laosun.aluminium.engine.Signal;
 
 /**
  * A memosprite whose speed the game keeps at zero is in the battle but not in the action order.

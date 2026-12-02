@@ -6,7 +6,6 @@ import com.laosun.aluminium.enums.DamageElement;
 import com.laosun.aluminium.enums.DamageType;
 import com.laosun.aluminium.entity.Character;
 import com.laosun.aluminium.damage.Damage;
-import com.laosun.aluminium.engine.Signal;
 import com.laosun.aluminium.equipment.Weapon;
 import com.laosun.aluminium.entity.Enemy;
 import com.laosun.aluminium.test.support.BattleFixture;

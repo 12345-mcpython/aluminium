@@ -12,7 +12,6 @@ import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
-import com.laosun.aluminium.damage.Damage;
 
 /**
  * Light cone 22000: hit a target whose DEFENCE was lowered and 4 energy comes back.

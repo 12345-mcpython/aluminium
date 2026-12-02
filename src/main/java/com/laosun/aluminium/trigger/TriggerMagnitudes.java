@@ -37,7 +37,7 @@ import java.util.Locale;
  * standing at that moment are already folded in -- which is the whole point of deriving the
  * number here rather than storing it in the character file.
  */
-final class TriggerMagnitudes {
+public final class TriggerMagnitudes {
 
     private TriggerMagnitudes() {
     }
@@ -49,7 +49,7 @@ final class TriggerMagnitudes {
      * attribute's own units (the provider {@code attr} / {@code skill_param} / {@code add} terms decide that), so no
      * op-specific scale arithmetic is applied after it.
      */
-    static double valueOf(Magnitude effect, TriggerContext ctx) {
+    public static double valueOf(Magnitude effect, TriggerContext ctx) {
         if (effect.getValue() == null) {
             throw new IllegalStateException("Op " + effect.getOp() + " has no \"value\" to resolve");
         }
@@ -348,7 +348,7 @@ final class TriggerMagnitudes {
      * and then {@code percent_from_skill_param} each cost a round that way, and {@code percent_from_summon_param} was
      * the third.
      */
-    static boolean statesShare(Magnitude effect) {
+    public static boolean statesShare(Magnitude effect) {
         return effect.getPercent() != null || effect.getPercentFrom() != null
                 || effect.getPercentFromCastParam() != null
                 || effect.getPercentFromSkillParam() != null || effect.getPercentFromResource() != null
@@ -436,7 +436,7 @@ final class TriggerMagnitudes {
     /**
      * Resolves one {@code scale} + {@code percent} pair into a number (owner attributes, the owner's Max HP/energy, or the target's Max HP).
      */
-    static double resolveScale(String scale, double percent, TriggerContext ctx) {
+    public static double resolveScale(String scale, double percent, TriggerContext ctx) {
         String key = scale == null ? "" : scale.trim();
         // A CONSTANT: "set the counter to 1 layer" states a NUMBER, not a source. Every other prefix names somewhere to read
         // from (an attribute, a counter, a resource), which is why SET_STACKS could not say "reset to 1" until now - the
@@ -701,7 +701,7 @@ final class TriggerMagnitudes {
      * the hole the guard closed stays closed. Measured across the shipped content: 0 of 1393 effects stated both, so no
      * existing number moved.
      */
-    static double shareOf(Magnitude effect, TriggerContext ctx) {
+    public static double shareOf(Magnitude effect, TriggerContext ctx) {
         if (effect.getValue() != null) {
             // For the share-only ops (`ADVANCE`, `MODIFY_DAMAGE_TAKEN`, ...) `value` is the share itself;
             // the op's own vocabulary says what it is a share of.
@@ -941,7 +941,7 @@ final class TriggerMagnitudes {
         return effect.getAmount() == null ? 0.0 : effect.getAmount();
     }
 
-    static double derivedMagnitude(Magnitude effect, TriggerContext ctx) {
+    public static double derivedMagnitude(Magnitude effect, TriggerContext ctx) {
         if (effect.getValue() != null) {
             return valueOf(effect, ctx);
         }
@@ -1188,7 +1188,7 @@ final class TriggerMagnitudes {
      * <p>Note: It is a ceiling, not a floor and not a replacement: a small victim keeps its small share, and only a value that
      * would exceed the ceiling is brought down to it.
      */
-    static double applyDerivedCeiling(Magnitude effect, TriggerContext ctx, double magnitude) {
+    public static double applyDerivedCeiling(Magnitude effect, TriggerContext ctx, double magnitude) {
         // Note: The constant ceiling is applied HERE and not in the caller's cap branch: this method
         // return early when there was no `cap_scale`, so a `cap_amount` wired beside it never ran.
         double capped = magnitude;
@@ -1209,7 +1209,7 @@ final class TriggerMagnitudes {
      * the engine grew a second kind of table owner and this op needs a story for it. That is worth an
      * exception rather than a silent skip - {@code SUMMON} would otherwise simply do nothing.
      */
-    static com.laosun.aluminium.entity.Character requireCharacterOwner(Magnitude effect, TriggerContext ctx) {
+    public static com.laosun.aluminium.entity.Character requireCharacterOwner(Magnitude effect, TriggerContext ctx) {
         if (ctx.owner() instanceof com.laosun.aluminium.entity.Character character) {
             return character;
         }
@@ -1231,7 +1231,7 @@ final class TriggerMagnitudes {
      *               already did its job)
      * @return the attribute named by the scale
      */
-    static AttributeType scaleAttribute(Magnitude effect, String op, TriggerSpec spec) {
+    public static AttributeType scaleAttribute(Magnitude effect, String op, TriggerSpec spec) {
         // A `value` expression names its own source (the provider's `attr` / `skill_param` / ...); there is no
         // single attribute for this method to return, and the caller only uses it to validate a `scale`.
         if (effect.getValue() != null) {

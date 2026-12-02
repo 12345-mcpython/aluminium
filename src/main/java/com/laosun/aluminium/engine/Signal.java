@@ -1,6 +1,5 @@
 package com.laosun.aluminium.engine;
 
-import com.laosun.aluminium.engine.Queue;
 import com.laosun.aluminium.content.Constant;
 
 import com.laosun.aluminium.entity.CanHit;

@@ -14,7 +14,6 @@ import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
-import com.laosun.aluminium.entity.CanHit;
 
 /**
  * Cones 21051 and 21054 -- both grant their bonus to "装备者与忆灵", i.e. to the wearer AND its memosprite and to nobody else.

@@ -36,8 +36,8 @@ import java.util.stream.Stream;
 public class OpArgsParseIsTotalTest {
 
     private static final Path HANDLERS =
-            Path.of("src", "main", "java", "com", "laosun", "aluminium", "trigger");
-    private static final String PACKAGE = "com.laosun.aluminium.trigger.";
+            Path.of("src", "main", "java", "com", "laosun", "aluminium", "op");
+    private static final String PACKAGE = "com.laosun.aluminium.op.";
 
     @Test
     public void everyParseSurvivesAnEffectThatStatesNothing() throws IOException {

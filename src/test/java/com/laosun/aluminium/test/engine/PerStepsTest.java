@@ -17,7 +17,6 @@ import org.junit.jupiter.api.Test;
 
 import java.util.ArrayList;
 import java.util.List;
-import com.laosun.aluminium.state.ResourceManager;
 
 /**
  * The milestone primitive's second half: {@code per_steps: "<counter>:<step>"} repeats ONE effect

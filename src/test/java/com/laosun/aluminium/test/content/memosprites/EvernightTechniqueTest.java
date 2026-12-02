@@ -3,7 +3,6 @@ package com.laosun.aluminium.test.content.memosprites;
 import com.laosun.aluminium.engine.Battle;
 import com.laosun.aluminium.buff.StateBuff;
 import com.laosun.aluminium.entity.Character;
-import com.laosun.aluminium.enums.SkillType;
 import com.laosun.aluminium.test.support.BattleFixture;
 import com.laosun.aluminium.utils.CharacterFactory;
 import org.junit.jupiter.api.Assertions;

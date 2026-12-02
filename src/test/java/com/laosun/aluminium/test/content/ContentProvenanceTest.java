@@ -86,7 +86,7 @@ public class ContentProvenanceTest {
                 object.getAsJsonArray("rules").forEach(each -> rules.add(each.getAsJsonObject()));
             }
             for (var entry : object.entrySet()) {
-                if (entry.getKey().chars().allMatch(Character::isDigit) && entry.getValue().isJsonArray()) {
+                if (entry.getKey().chars().allMatch(java.lang.Character::isDigit) && entry.getValue().isJsonArray()) {
                     entry.getValue().getAsJsonArray().forEach(each -> rules.add(each.getAsJsonObject()));
                 }
             }

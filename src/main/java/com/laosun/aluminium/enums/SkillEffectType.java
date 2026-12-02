@@ -1,7 +1,6 @@
 package com.laosun.aluminium.enums;
 
 import com.google.gson.annotations.SerializedName;
-import com.laosun.aluminium.data.SkillData;
 import lombok.Getter;
 
 import java.util.HashMap;
@@ -22,7 +21,7 @@ import java.util.Map;
  * run side effects (healing, shielding, debuffs, summons...) and therefore must not
  * be fed into the damage pipeline.
  *
- * @see SkillData#getEffect()
+ * @see com.laosun.aluminium.data.SkillData#getEffect()
  */
 public enum SkillEffectType {
     /**

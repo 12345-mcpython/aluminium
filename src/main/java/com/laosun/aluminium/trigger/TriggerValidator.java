@@ -1,4 +1,11 @@
 package com.laosun.aluminium.trigger;
+import com.laosun.aluminium.enums.AttributeType;
+import com.laosun.aluminium.enums.DamageElement;
+import com.laosun.aluminium.enums.DebuffClass;
+import com.laosun.aluminium.enums.SkillType;
+import com.laosun.aluminium.enums.TriggerEvent;
+import com.laosun.aluminium.op.OpRegistry;
+import com.laosun.aluminium.op.TriggerOperator;
 
 import com.laosun.aluminium.content.Constant;
 import com.laosun.aluminium.model.EffectSpec;
@@ -28,7 +35,7 @@ import java.util.Set;
  * long before there is a battle to run it in. That is also why the helpers below build
  * error messages from the spec rather than from engine state.
  */
-final class TriggerValidator {
+public final class TriggerValidator {
 
     private TriggerValidator() {
     }
@@ -320,7 +327,7 @@ final class TriggerValidator {
         // ("at most N layers"), which this generic stack-family refusal rejects - measured by 1108 Sampo failing to
         // load when the default stopped distinguishing the two.
         if (OpRegistry.find(operator) == null) {
-            requireNoStackArguments(effect, op, spec);
+          requireNoStackArguments(effect, op, spec);
         }
     }
 
@@ -385,7 +392,7 @@ final class TriggerValidator {
         }
     }
 
-    static void requireTickOwner(EffectSpec effect, String op, TriggerSpec spec) {
+    public static void requireTickOwner(EffectSpec effect, String op, TriggerSpec spec) {
         String ticksOn = effect.getTicksOn();
         if (ticksOn == null || ticksOn.isBlank()) {
             return;
@@ -417,7 +424,7 @@ final class TriggerValidator {
      * {@code percent} ("some share of a Max HP"), a {@code percent} without a {@code scale} (a percentage of
      * what?), and a {@code scale} together with {@code per_target} (a share of a Max HP is already per unit).
      */
-    static void requireAmountOrScale(EffectSpec effect, String op, TriggerSpec spec,
+    public static void requireAmountOrScale(EffectSpec effect, String op, TriggerSpec spec,
                                      Set<String> scales, String what) {
         if (effect.getValue() != null) {
             return;
@@ -472,7 +479,7 @@ final class TriggerValidator {
         if (scale.startsWith(TriggerTable.CAST_APPLIED_PREFIX)) {
             requireCastAppliedScale(effect, op, spec, scale);
         }
-        requirePercent(effect, op, spec);
+      requirePercent(effect, op, spec);
         if (effect.getPerTarget() != null) {
             throw new IllegalArgumentException(
                     "Op " + op + " cannot combine \"scale\" with \"per_target\": the scale is already a share "
@@ -520,7 +527,7 @@ final class TriggerValidator {
     /**
      * "at most N stacks": the only stack-family field a DOT may state, and it must be a real ceiling.
      */
-    static void requireDotStackCap(EffectSpec effect, String op, TriggerSpec spec) {
+    public static void requireDotStackCap(EffectSpec effect, String op, TriggerSpec spec) {
         if (effect.stackCap() == null) {
             return;
         }
@@ -535,7 +542,7 @@ final class TriggerValidator {
     /**
      * Refuses every field a {@code START_COUNTDOWN} effect does not read.
      */
-    static void rejectCountdownExtras(EffectSpec effect, String op, TriggerSpec spec) {
+    public static void rejectCountdownExtras(EffectSpec effect, String op, TriggerSpec spec) {
         if (effect.getPercent() != null || effect.getScale() != null || effect.getTurns() != null
                 || effect.getAttribute() != null || effect.getElement() != null
                 || effect.getControl() != null || effect.getBaseChance() != null
@@ -560,7 +567,7 @@ final class TriggerValidator {
      * <p>Note: Stated rather than inferred: two at once would make "which number did the author mean" a guess, and the
      * guess would be a silent one (the extra field would simply be ignored).
      */
-    static void requireOneAmendment(EffectSpec effect, String op, TriggerSpec spec) {
+    public static void requireOneAmendment(EffectSpec effect, String op, TriggerSpec spec) {
         int stated = 0;
         for (Object candidate : new Object[]{effect.getAmount(), effect.getBaseChance(), effect.getPercent(),
                 effect.getEffectPercent(), effect.getEffectPercentScale(), effect.getEffectPercentFromResource(),
@@ -592,7 +599,7 @@ final class TriggerValidator {
      *       cannot mean is refused instead of being dropped.</li>
      * </ul>
      */
-    static void requireDerivedScale(EffectSpec effect, String op, TriggerSpec spec, boolean allowFlat) {
+    public static void requireDerivedScale(EffectSpec effect, String op, TriggerSpec spec, boolean allowFlat) {
         requireDerivedScale(effect, op, spec, allowFlat, false);
     }
 
@@ -600,7 +607,7 @@ final class TriggerValidator {
      * The same, optionally accepting {@code percent} BESIDE one row/counter share as a FRACTION of it
      * (「原伤害的 50%」). Only the damage path passes {@code true}; see {@link #requirePercent(EffectSpec, String, TriggerSpec, boolean)}.
      */
-    static void requireDerivedScale(EffectSpec effect, String op, TriggerSpec spec, boolean allowFlat,
+    public static void requireDerivedScale(EffectSpec effect, String op, TriggerSpec spec, boolean allowFlat,
                                     boolean percentMayScaleRow) {
         if (effect.getValue() != null || effect.getRatio() != null) {
             return;
@@ -794,7 +801,7 @@ final class TriggerValidator {
         }
     }
 
-    static void requireAmount(EffectSpec effect, String op, TriggerSpec spec) {
+    public static void requireAmount(EffectSpec effect, String op, TriggerSpec spec) {
         if (effect.getValue() != null) {
             return;
         }
@@ -910,7 +917,7 @@ final class TriggerValidator {
      * happens" symptom this project keeps closing. Ops where a zero amount is meaningful on purpose (a
      * {@code HEAL 0} a content author might use as a placeholder) keep using {@link #requireAmount}.
      */
-    static void requirePositiveAmount(EffectSpec effect, String op, TriggerSpec spec) {
+    public static void requirePositiveAmount(EffectSpec effect, String op, TriggerSpec spec) {
         requireAmount(effect, op, spec);
         if (effect.getValue() != null) {
             // The provider is the count; a literal `amount` is absent by construction. A constant zero is caught
@@ -929,7 +936,7 @@ final class TriggerValidator {
      * A {@code value} that is a literal fraction must be in {@code (0, 1]} for the ops that take a share.
      * A non-literal provider cannot be read before the battle exists; it is accepted and its reader decides.
      */
-    static void requireValueFraction(EffectSpec effect, String op, TriggerSpec spec) {
+    public static void requireValueFraction(EffectSpec effect, String op, TriggerSpec spec) {
         if (effect.getValue() == null) {
             return;
         }
@@ -1001,7 +1008,7 @@ final class TriggerValidator {
         }
     }
 
-    static void requirePercent(EffectSpec effect, String op, TriggerSpec spec) {
+    public static void requirePercent(EffectSpec effect, String op, TriggerSpec spec) {
         requirePercent(effect, op, spec, false);
     }
 
@@ -1074,7 +1081,7 @@ final class TriggerValidator {
      * instance). A {@code turns} written there would be silently ignored by Gson and by the interpreter - the
      * author would see a rule that loads and behaves as if the field were not there.
      */
-    static void requireNoDuration(EffectSpec effect, String op, TriggerSpec spec) {
+    public static void requireNoDuration(EffectSpec effect, String op, TriggerSpec spec) {
         if (effect.getTurns() != null) {
             throw new IllegalArgumentException(
                     "Op " + op + " has no duration (it acts on a single moment), but states \"turns\": "
@@ -1108,7 +1115,7 @@ final class TriggerValidator {
      * rule does that (checked), so it is latent rather than live, and it is registered rather than
      * fixed here because widening the guard would change the accepted vocabulary of seven ops at once.
      */
-    static void requireNoTarget(EffectSpec effect, String op, TriggerSpec spec) {
+    public static void requireNoTarget(EffectSpec effect, String op, TriggerSpec spec) {
         if (effect.getTarget() != null && !effect.getTarget().isBlank()) {
             throw new IllegalArgumentException(
                     "Op " + op + " does not take a \"target\" (it acts on the rule's own owner), but states "
@@ -1124,7 +1131,7 @@ final class TriggerValidator {
      * being set up and only {@link TriggerEvent#CAST_SETUP} hands one over. A rule on any other event would load,
      * fire, and have nothing to change - so it is refused while the file is read.
      */
-    static void requireEvent(TriggerSpec spec, String op, TriggerEvent expected) {
+    public static void requireEvent(TriggerSpec spec, String op, TriggerEvent expected) {
         TriggerEvent actual = TriggerEvent.fromString(spec.getOn());
         if (actual != expected) {
             throw new IllegalArgumentException(
@@ -1141,7 +1148,7 @@ final class TriggerValidator {
      * so the rule would load, fire and be invisible. The sign is meaningful (positive = vulnerability,
      * negative = reduction), so only zero is refused.
      */
-    static void requireNonZeroPercent(EffectSpec effect, String op, TriggerSpec spec) {
+    public static void requireNonZeroPercent(EffectSpec effect, String op, TriggerSpec spec) {
         requirePercent(effect, op, spec);
         // Note: null-safe: a rule may state its share as `percent_from_resource`, in which case `percent` is null and this comparison unboxes it.
         if (effect.getPercent() != null && effect.getPercent() == 0) {
@@ -1165,7 +1172,7 @@ final class TriggerValidator {
      * for them: targeting one would raise a {@code NullPointerException} in the middle of a battle
      * instead of "this attribute cannot hold a buff".
      */
-    static void requireAttribute(EffectSpec effect, String op, TriggerSpec spec) {
+    public static void requireAttribute(EffectSpec effect, String op, TriggerSpec spec) {
         if (effect.getAttribute() == null || effect.getAttribute().isBlank()) {
             throw new IllegalArgumentException(
                     "Op " + op + " requires \"attribute\" (e.g. ATTACK / DEFENCE / SPEED / CRIT_ATTACK) "
@@ -1195,7 +1202,7 @@ final class TriggerValidator {
      * {@code StateBuff}, whose constructor rejects it - but that would be a mid-battle exception in the
      * middle of a turn, instead of "this rule file is wrong" while it is being read.
      */
-    static void requireBuff(EffectSpec effect, String op, TriggerSpec spec) {
+    public static void requireBuff(EffectSpec effect, String op, TriggerSpec spec) {
         if (effect.getBuff() == null || effect.getBuff().isBlank()) {
             throw new IllegalArgumentException(
                     "Op " + op + " requires \"buff\" (the state name as the rule text spells it, e.g. "
@@ -1215,7 +1222,7 @@ final class TriggerValidator {
      * silently letting one win would produce a rule that does not do what its text says. That includes
      * {@code until} + {@code turns} - the one expires on an event, the other on a turn boundary.
      */
-    static void requireDuration(EffectSpec effect, String op, TriggerSpec spec) {
+    public static void requireDuration(EffectSpec effect, String op, TriggerSpec spec) {
         boolean permanent = Boolean.TRUE.equals(effect.getPermanent());
         boolean hasUntil = TriggerLifetimes.eventBound(effect);
         if (permanent && effect.getTurns() != null) {
@@ -1292,7 +1299,7 @@ final class TriggerValidator {
      * <p>Also rejects the two spellings being stated at once, and any use of the argument on an op that
      * has no stacking concept.
      */
-    static void requireStackCap(EffectSpec effect, String op, TriggerSpec spec) {
+    public static void requireStackCap(EffectSpec effect, String op, TriggerSpec spec) {
         if (effect.getMaxStacks() != null && effect.getStacks() != null) {
             throw new IllegalArgumentException(
                     "Op " + op + " states both \"max_stacks\" and its alias \"stacks\"; use one "
@@ -1329,7 +1336,7 @@ final class TriggerValidator {
      * <i>modifier</i> concept and stays exclusive to {@code MODIFY_ATTR}: two states of the same name refresh
      * each other rather than accumulating.
      */
-    static void requireNoStackArguments(EffectSpec effect, String op, TriggerSpec spec) {
+    public static void requireNoStackArguments(EffectSpec effect, String op, TriggerSpec spec) {
         // Note: Relaxed for a STACKABLE STATE: `max_stacks` is otherwise refused on every op but MODIFY_ATTR, and a
         // stackable state needs a cap -- that is the whole point of "counted into that state".
         if (!Boolean.TRUE.equals(effect.getStackable())
@@ -1349,7 +1356,7 @@ final class TriggerValidator {
     /**
      * The same parse, for the LOAD time callers: a message about a rule has to name the rule.
      */
-    static void requireCounterSteps(String written, String spelling, TriggerSpec spec) {
+    public static void requireCounterSteps(String written, String spelling, TriggerSpec spec) {
         try {
             TriggerInterpreter.parseCounterSteps(written, spelling);
         } catch (IllegalArgumentException malformed) {
@@ -1364,7 +1371,7 @@ final class TriggerValidator {
      * that misspelled it would attach nothing at all - the same silent-failure shape the target-selector and
      * condition-variable closed sets exist to close. The message lists the names so the author has the fix in hand.
      */
-    static void requireControl(EffectSpec effect, String op, TriggerSpec spec) {
+    public static void requireControl(EffectSpec effect, String op, TriggerSpec spec) {
         if (effect.getControl() == null || effect.getControl().isBlank()) {
             throw new IllegalArgumentException(
                     "Op " + op + " requires \"control\" (which state to apply; known: "
@@ -1388,7 +1395,7 @@ final class TriggerValidator {
      * documents always state it ("lasting 1 turn").
      * The delta of an EXTEND_BUFF: non-zero and signed (the game does `SetModifierValue{Add, LifeTime}` on a named modifier).
      */
-    static void requireSignedTurns(EffectSpec effect, String op, TriggerSpec spec) {
+    public static void requireSignedTurns(EffectSpec effect, String op, TriggerSpec spec) {
         Integer turns = effect.getTurns();
         if (turns == null || turns == 0) {
             throw new IllegalArgumentException(
@@ -1397,7 +1404,7 @@ final class TriggerValidator {
         }
     }
 
-    static void requirePositiveTurns(EffectSpec effect, String op, TriggerSpec spec) {
+    public static void requirePositiveTurns(EffectSpec effect, String op, TriggerSpec spec) {
         Integer turns = effect.getTurns();
         if (turns == null) {
             throw new IllegalArgumentException(
@@ -1419,7 +1426,7 @@ final class TriggerValidator {
      * rather than a way to spell "never" (a state that can never land is not a mechanic), and {@code 1} is legal
      * and simply means the pipeline still runs (effect hit rate can never make it <i>more</i> than certain).
      */
-    static void requireBaseChance(EffectSpec effect, String op, TriggerSpec spec) {
+    public static void requireBaseChance(EffectSpec effect, String op, TriggerSpec spec) {
         Double chance = effect.getBaseChance();
         if (chance == null) {
             return;
@@ -1447,7 +1454,7 @@ final class TriggerValidator {
      * no, because a second reading is how this op came to be broken in three ways at once (see {@code castSkill}).
      * A field the engine silently ignores is the failure mode this project ranks worst.
      */
-    static void requireNoRowArguments(EffectSpec effect, String op, TriggerSpec spec) {
+    public static void requireNoRowArguments(EffectSpec effect, String op, TriggerSpec spec) {
         if (effect.getDamageParam() != null || effect.getDamageLevel() != null || effect.getAttribute() != null
                 || effect.getElement() != null || effect.getAmount() != null || effect.getScale() != null
                 || effect.getPercent() != null) {
@@ -1473,7 +1480,7 @@ final class TriggerValidator {
      * </ul>
      * Everything else ({@code attribute} / {@code buff}) is refused too: this op reads neither.
      */
-    static void requireStateDamage(EffectSpec effect, String op, TriggerSpec spec) {
+    public static void requireStateDamage(EffectSpec effect, String op, TriggerSpec spec) {
         if (effect.getAttribute() != null || effect.getBuff() != null) {
             throw new IllegalArgumentException(
                     "Op " + op + " takes a control state, its turns, an optional base chance and an optional "
@@ -1492,8 +1499,8 @@ final class TriggerValidator {
             }
             return;
         }
-        requireElement(effect, op, spec, false);
-        requireDotMagnitude(effect, op, spec);
+      requireElement(effect, op, spec, false);
+      requireDotMagnitude(effect, op, spec);
     }
 
     /*
@@ -1518,7 +1525,7 @@ final class TriggerValidator {
      * @param op     the op, for the message
      * @param spec   the rule, for the message
      */
-    static void requireScopeElement(EffectSpec effect, String op, TriggerSpec spec) {
+    public static void requireScopeElement(EffectSpec effect, String op, TriggerSpec spec) {
         String raw = effect.getScopeElement();
         if (raw == null || raw.isBlank()) {
             return;
@@ -1531,7 +1538,7 @@ final class TriggerValidator {
         }
     }
 
-    static void requireElement(EffectSpec effect, String op, TriggerSpec spec, boolean allowAttackerElement) {
+    public static void requireElement(EffectSpec effect, String op, TriggerSpec spec, boolean allowAttackerElement) {
         // `TICK_DOT` may name NO element: "其当前承受的**所有**持续伤害立即产生 75% 的伤害" (1005 Kafka's Skill)
         // settles one instance per DoT state, so the element is not the rule's to state. Every other op still must.
         if ("TICK_DOT".equals(op) && (effect.getElement() == null || effect.getElement().isBlank())) {
@@ -1563,7 +1570,7 @@ final class TriggerValidator {
      * which divides by the ONE triggering instance's own factor - a sum over several instances has no single factor to
      * divide out. True damage settles at exactly 1, which is what makes a stated "20%" mean 20%.
      */
-    static void requireTrueDamage(EffectSpec effect, String op, TriggerSpec spec) {
+    public static void requireTrueDamage(EffectSpec effect, String op, TriggerSpec spec) {
         String stated = effect.getDamageType() == null ? "" : effect.getDamageType().trim();
         if (!"TRUE".equalsIgnoreCase(stated)) {
             throw new IllegalArgumentException(
@@ -1583,7 +1590,7 @@ final class TriggerValidator {
      * computed when the effect lands, then frozen into the DOT - the same "computed once when it triggers" semantics the other
      * derived values follow (a later buff on the applier must not change damage that is already burning).
      */
-    static void requireDotMagnitude(EffectSpec effect, String op, TriggerSpec spec) {
+    public static void requireDotMagnitude(EffectSpec effect, String op, TriggerSpec spec) {
         if (effect.getValue() != null) {
             return;
         }
@@ -1629,7 +1636,7 @@ final class TriggerValidator {
      * <p>Same reasoning as {@code requireNoTarget} / {@code requireNoStackArguments}: a field the interpreter never
      * reads is a rule that says one thing and does another.
      */
-    static void requireNoMalformedArguments(EffectSpec effect, String op, TriggerSpec spec) {
+    public static void requireNoMalformedArguments(EffectSpec effect, String op, TriggerSpec spec) {
         // `buff` is allowed as the DOT's NAME: "make it enter the [游丝] state" names a state the element
         // alone cannot express. It is a name only -- the DOT's identity for merging stays its element.
         if (effect.getAttribute() != null || effect.getSkill() != null
@@ -1653,7 +1660,7 @@ final class TriggerValidator {
      * control names, shield) and otherwise accepted as a {@code StateBuff} name - which is free-form by design, exactly
      * like {@code has_state}'s argument. The <b>attribute</b> is a name from {@code AttributeType}.
      */
-    static void requireExtendFilter(EffectSpec effect, String op, TriggerSpec spec) {
+    public static void requireExtendFilter(EffectSpec effect, String op, TriggerSpec spec) {
         boolean byName = effect.getBuff() != null && !effect.getBuff().isBlank();
         boolean byAttribute = effect.getAttribute() != null && !effect.getAttribute().isBlank();
         if (byName && byAttribute) {
@@ -1705,7 +1712,7 @@ final class TriggerValidator {
         }
     }
 
-    static void requireRuleReference(EffectSpec effect, String op, TriggerSpec spec) {
+    public static void requireRuleReference(EffectSpec effect, String op, TriggerSpec spec) {
         if (effect.getRule() == null || effect.getRule().isBlank()) {
             throw new IllegalArgumentException(
                     "Op " + op + " needs \"rule\": the id of the rule whose number it raises (that rule states "
@@ -1723,7 +1730,7 @@ final class TriggerValidator {
      * shared-looking version made the op refuse the field it needs (measured: five cases went red with
      * "raises exactly one number on the rule it names").
      */
-    static void rejectSkillLevelExtras(EffectSpec effect, String op, TriggerSpec spec) {
+    public static void rejectSkillLevelExtras(EffectSpec effect, String op, TriggerSpec spec) {
         if (effect.getPercent() != null || effect.getScale() != null || effect.getTurns() != null
                 || effect.getPermanent() != null || effect.getUntil() != null
                 || effect.getAttribute() != null || effect.getBuff() != null
@@ -1811,7 +1818,7 @@ final class TriggerValidator {
         }
     }
 
-    static void rejectAmendmentExtras(EffectSpec effect, String op, TriggerSpec spec, String kept) {
+    public static void rejectAmendmentExtras(EffectSpec effect, String op, TriggerSpec spec, String kept) {
         boolean bothOrNeither = "amount".equals(kept) ? effect.getPercent() != null : effect.getAmount() != null;
         if (bothOrNeither || effect.getScale() != null || effect.getTurns() != null
                 || effect.getPermanent() != null || effect.getUntil() != null
@@ -1838,7 +1845,7 @@ final class TriggerValidator {
      * <p>Same reasoning as every other closed vocabulary here: a misspelled class would attach a resistance to a family
      * that no state belongs to - a rule that loads, fires, and does nothing, with nothing to report.
      */
-    static void requireDebuffClass(EffectSpec effect, String op, TriggerSpec spec) {
+    public static void requireDebuffClass(EffectSpec effect, String op, TriggerSpec spec) {
         // `RESIST_DEBUFF` is the ONE op that may state no class: 1409's 小伊卡 is 「免疫负面效果」 - every family,
         // including the states that belong to none of the two classes (a stat-down, a vulnerability). Omission is
         // meaningful there ("any"), so it must not be confused with the misspelling this check exists to catch.
@@ -1872,7 +1879,7 @@ final class TriggerValidator {
      * @param op     the op's name
      * @param spec   the rule, for {@code source}
      */
-    static void requireResourceMovement(EffectSpec effect, String op, TriggerSpec spec) {
+    public static void requireResourceMovement(EffectSpec effect, String op, TriggerSpec spec) {
         if (Boolean.TRUE.equals(effect.getSpendAll())) {
             // "consume all [X]": a spend with no stated SIZE -- and stating one beside it is a contradiction, so it is
             // refused rather than silently preferring one.
@@ -1901,7 +1908,7 @@ final class TriggerValidator {
                 }
             }
         }
-        requireResource(effect, op, spec);
+      requireResource(effect, op, spec);
         // "最多获得 50 点": an allowance that is not positive would forbid every gain, which is a rule that does
         // nothing rather than a strict one - so it is refused beside the other "silently no-op" shapes.
         if (effect.getMaxPerRound() != null && effect.getMaxPerRound() <= 0) {
@@ -1920,14 +1927,14 @@ final class TriggerValidator {
         requireNoStackArguments(effect, op, spec);
     }
 
-    static void requireResource(EffectSpec effect, String op, TriggerSpec spec) {
+    public static void requireResource(EffectSpec effect, String op, TriggerSpec spec) {
         if (effect.getResource() == null || effect.getResource().isBlank()) {
             throw new IllegalArgumentException(
                     "Op " + op + " requires \"resource\" (source: " + spec.getSource() + ")");
         }
     }
 
-    static void requireSkill(EffectSpec effect, String op, TriggerSpec spec) {
+    public static void requireSkill(EffectSpec effect, String op, TriggerSpec spec) {
         if (effect.getSkill() == null || effect.getSkill().isBlank()) {
             throw new IllegalArgumentException(
                     "Op " + op + " requires \"skill\" (which slot the attack comes from, e.g. TALENT) "
@@ -1949,7 +1956,7 @@ final class TriggerValidator {
      * {@code amount: 9} would raise it by 18, which is not "the file's slots are nine levels up" but a counting
      * accident that looks exactly like the intended line.
      */
-    static void requireSkillSlots(java.util.List<String> skills, String op, TriggerSpec spec) {
+    public static void requireSkillSlots(java.util.List<String> skills, String op, TriggerSpec spec) {
         if (skills.isEmpty()) {
             throw new IllegalArgumentException(
                     "Op " + op + " states an empty \"skills\": list at least one slot, or omit the field to raise "
@@ -1990,7 +1997,7 @@ final class TriggerValidator {
      * Note: Any other number is still refused: a probabilistic rate is the {@code CRIT_CHANCE} attribute, and these two
      * are not probabilities at all - they mean "the roll does not happen".
      */
-    static void requireFixedCrit(EffectSpec effect, String op, TriggerSpec spec) {
+    public static void requireFixedCrit(EffectSpec effect, String op, TriggerSpec spec) {
         if (effect.getCritRate() == null && effect.getCritDamage() == null) {
             return;
         }
@@ -2015,7 +2022,7 @@ final class TriggerValidator {
         }
     }
 
-    static void requireDamageParam(EffectSpec effect, String op, TriggerSpec spec) {
+    public static void requireDamageParam(EffectSpec effect, String op, TriggerSpec spec) {
         if (effect.getDamageParam() == null) {
             throw new IllegalArgumentException(
                     "Op " + op + " requires \"damage_param\" (which parameter of the skill row is the "
@@ -2041,7 +2048,7 @@ final class TriggerValidator {
      * every other vocabulary here: a typo has to be rejected at load time, and the two spellings are the ones
      * the content actually uses (see {@link EffectSpec#getScale()}).
      */
-    static final Set<String> SCALES =
+    public static final Set<String> SCALES =
             Set.of("target_max_hp", "target_lost_hp", "owner_max_hp", "actor_max_hp", "owner_def", "owner_attack",
                     "elation_base");
 
@@ -2052,7 +2059,7 @@ final class TriggerValidator {
      * because the maximum is per character (姬子 120 / 星期日 130 / 翡翠 140) - writing 20 would be wrong for all of
      * them, and it would look right for whichever one the author happened to check.
      */
-    static final Set<String> ENERGY_SCALES = Set.of("target_max_energy");
+    public static final Set<String> ENERGY_SCALES = Set.of("target_max_energy");
 
 
     /**

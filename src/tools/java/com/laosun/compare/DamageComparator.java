@@ -28,7 +28,6 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Random;
-import com.laosun.aluminium.entity.CanHit;
 
 /**
  * Compares one scenario's numbers against the original game, <b>zone by zone</b>.

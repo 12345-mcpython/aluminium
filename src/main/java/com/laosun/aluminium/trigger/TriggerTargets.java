@@ -34,13 +34,13 @@ import java.util.Locale;
  * from the context alone. Both shapes live here because they share the vocabulary and the
  * {@code holder_of:} parsing that decides which one is being asked for.
  */
-final class TriggerTargets {
+public final class TriggerTargets {
 
     private TriggerTargets() {
     }
 
 
-    static CanHit resolveTarget(EffectSpec effect, TriggerContext ctx) {
+    public static CanHit resolveTarget(EffectSpec effect, TriggerContext ctx) {
         return resolveSelector(normalizeTarget(effect), effect, ctx);
     }
 
@@ -60,7 +60,7 @@ final class TriggerTargets {
      * @return the entities the effect applies to (never empty for the single-target selectors)
      * @throws IllegalStateException when {@code all_allies} is used without a battle
      */
-    static List<CanHit> resolveTargets(BattlePort battle, EffectSpec effect, TriggerContext ctx) {
+    public static List<CanHit> resolveTargets(BattlePort battle, EffectSpec effect, TriggerContext ctx) {
         List<CanHit> resolved = resolveTargetsUnfiltered(battle, effect, ctx);
         if (ctx.targetFilter().isEmpty()) {
             return resolved;
@@ -486,7 +486,7 @@ final class TriggerTargets {
         return selector == null ? "" : selector.trim().toLowerCase(Locale.ROOT);
     }
 
-    static String normalizeTarget(EffectSpec effect) {
+    public static String normalizeTarget(EffectSpec effect) {
         // `target` lives on the effect as an optional selector; absent means "self".
         return effect.getTarget() == null ? "self" : effect.getTarget().trim().toLowerCase(Locale.ROOT);
     }
@@ -699,7 +699,7 @@ final class TriggerTargets {
         return summon;
     }
 
-    static CanHit require(CanHit entity, String what, TriggerContext ctx) {
+    public static CanHit require(CanHit entity, String what, TriggerContext ctx) {
         if (entity == null) {
             throw new IllegalStateException(
                     "Effect targets \"" + what + "\" but this event has no such party");

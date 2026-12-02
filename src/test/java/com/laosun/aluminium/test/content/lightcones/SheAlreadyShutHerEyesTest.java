@@ -16,7 +16,6 @@ import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
-import com.laosun.aluminium.battle.WaveManager;
 
 /**
  * Light cone 23011: at the start of EVERY WAVE, each ally heals a share of its OWN lost HP.

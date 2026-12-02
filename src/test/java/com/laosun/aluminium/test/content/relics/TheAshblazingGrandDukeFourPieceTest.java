@@ -13,8 +13,6 @@ import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
-import com.laosun.aluminium.damage.Damage;
-import com.laosun.aluminium.equipment.Relic;
 
 /**
  * Relic set 115 (The Ashblazing Grand Duke), 4-piece: each FOLLOW-UP damage instance raises ATK by 6% for 3 turns, up

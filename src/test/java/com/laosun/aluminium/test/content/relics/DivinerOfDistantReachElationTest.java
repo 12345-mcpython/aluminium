@@ -13,7 +13,6 @@ import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
-import com.laosun.aluminium.equipment.Relic;
 
 /**
  * Relic 130's SECOND sentence: "每场战斗第一次施放欢愉技时，我方全体欢愉度 +10%".

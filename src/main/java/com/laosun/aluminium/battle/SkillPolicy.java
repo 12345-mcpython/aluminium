@@ -24,7 +24,7 @@ import java.util.List;
  * {@link BattleDriver}. That split is the reason a policy can be swapped for a human at the keyboard
  * without touching the loop.
  *
- * @see AutoPolicy
+ * @see com.laosun.aluminium.battle.AutoPolicy
  */
 @FunctionalInterface
 public interface SkillPolicy {

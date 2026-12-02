@@ -13,7 +13,6 @@ import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
-import com.laosun.aluminium.damage.Damage;
 
 /**
  * Light cone 23024: hitting a target puts [泡影] on it for one turn (once per attack per target), damage against such targets is 24%

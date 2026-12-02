@@ -11,8 +11,6 @@ import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
-import com.laosun.aluminium.damage.Damage;
-import com.laosun.aluminium.model.DoubleValue;
 
 /**
  * 「全属性抗性降低 X%」 must not be dispellable as a 增益.

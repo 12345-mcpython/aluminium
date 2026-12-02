@@ -18,7 +18,6 @@ import org.junit.jupiter.api.Test;
 
 import java.util.List;
 import java.util.Random;
-import com.laosun.aluminium.damage.Damage;
 
 /**
  * A <b>stated</b> crit on a damage instance: "this damage's CRIT Rate is fixed at 100%, and its CRIT DMG is fixed at 150%" (知更鸟's [协奏] addendum).

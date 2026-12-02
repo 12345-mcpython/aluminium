@@ -16,7 +16,6 @@ import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
-import com.laosun.aluminium.equipment.Relic;
 
 /**
  * Relic 112, 4 pieces: crit chance against a debuffed target, crit damage against an imprisoned one -- both INSTANCE-scoped.

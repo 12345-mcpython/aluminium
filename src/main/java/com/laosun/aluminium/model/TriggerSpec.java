@@ -3,7 +3,6 @@ package com.laosun.aluminium.model;
 import com.google.gson.annotations.JsonAdapter;
 import com.google.gson.annotations.SerializedName;
 import com.laosun.aluminium.model.NumberProvider;
-import com.laosun.aluminium.trigger.TriggerTable;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.ToString;
@@ -46,7 +45,7 @@ public class TriggerSpec {
 
     /**
      * Conditions that must all hold. Each entry is either <b>a string in the small DSL</b> understood by
-     * {@link TriggerTable} ({@code "actor == self"}) or <b>a structured predicate object</b>
+     * {@link com.laosun.aluminium.trigger.TriggerTable} ({@code "actor == self"}) or <b>a structured predicate object</b>
      * ({@code {"type": "entity", ...}}) - both compile to the same {@code Condition} and are executed by the same
      * reader. An empty or absent list means "always".
      *

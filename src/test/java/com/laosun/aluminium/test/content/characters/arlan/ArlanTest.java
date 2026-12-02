@@ -1,7 +1,6 @@
 package com.laosun.aluminium.test.content.characters.arlan;
 
 import com.laosun.aluminium.engine.Battle;
-import com.laosun.aluminium.data.TriggerTables;
 import com.laosun.aluminium.enums.DebuffClass;
 import com.laosun.aluminium.enums.SkillType;
 import com.laosun.aluminium.enums.TriggerEvent;
@@ -14,7 +13,6 @@ import org.junit.jupiter.api.Test;
 
 import java.util.List;
 import java.util.Random;
-import com.laosun.aluminium.damage.Damage;
 
 /**
  * 1008 Arlan, from his own file: his traces, and the blast shape his ultimate exposed.

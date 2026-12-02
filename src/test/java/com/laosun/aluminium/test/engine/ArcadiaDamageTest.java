@@ -17,7 +17,6 @@ import org.junit.jupiter.api.Test;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
-import com.laosun.aluminium.equipment.Relic;
 
 /**
  * Relic set 321 "妖精织梦的乐园" 2-piece: "for each 1 fewer of our targets, raise the damage dealt by the wearer and their memosprite by 12%, up to 3 stacks".

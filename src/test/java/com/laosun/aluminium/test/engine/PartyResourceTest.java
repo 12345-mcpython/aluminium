@@ -10,7 +10,6 @@ import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
-import com.laosun.aluminium.state.ResourceManager;
 
 /**
  * A PARTY-scoped resource: the shared 笑点 counter, reader 1505 Evanescia (绯英)'s skill "... and additionally gain 10 笑点".

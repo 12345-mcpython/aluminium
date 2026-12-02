@@ -1,4 +1,9 @@
 package com.laosun.aluminium.test.content.memosprites;
+import com.laosun.aluminium.enums.AttributeType;
+import com.laosun.aluminium.enums.Camp;
+import com.laosun.aluminium.enums.DamageElement;
+import com.laosun.aluminium.enums.DamageType;
+import com.laosun.aluminium.enums.SkillType;
 
 
 import com.laosun.aluminium.engine.Battle;
@@ -23,7 +28,6 @@ import java.util.List;
 import com.laosun.aluminium.entity.CanHit;
 import com.laosun.aluminium.entity.Summon;
 import com.laosun.aluminium.damage.Damage;
-import com.laosun.aluminium.battle.WaveManager;
 import com.laosun.aluminium.engine.Signal;
 
 /**

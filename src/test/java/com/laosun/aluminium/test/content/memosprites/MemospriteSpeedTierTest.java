@@ -11,7 +11,6 @@ import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
-import com.laosun.aluminium.equipment.Relic;
 
 /**
  * Relic 323, 2 pieces: "装备者的忆灵在场时，我方全体速度提高#2%" -- the condition is the wearer's own summon count.

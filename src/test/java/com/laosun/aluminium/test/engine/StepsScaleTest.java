@@ -13,7 +13,6 @@ import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
-import com.laosun.aluminium.model.DoubleValue;
 
 /**
  * {@code steps:<COUNTER>:<N>} - "every N points of a counter", as {@code floor(value / N)}.

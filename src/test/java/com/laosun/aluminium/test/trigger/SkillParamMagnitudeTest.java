@@ -14,7 +14,6 @@ import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
-import com.laosun.aluminium.entity.Summon;
 
 /**
  * A {@code HEAL} / {@code SHIELD} whose <b>share and constant both</b> come out of the rule owner's own skill row, at

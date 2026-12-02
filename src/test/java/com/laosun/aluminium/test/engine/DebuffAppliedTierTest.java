@@ -14,7 +14,6 @@ import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
-import com.laosun.aluminium.equipment.Relic;
 
 /**
  * Relic 11, 4 pieces: crit damage against targets carrying 2/4 debuffs, doubled for one turn after the wearer applies a debuff.

@@ -10,7 +10,6 @@ import com.laosun.aluminium.equipment.Relic;
 import com.laosun.aluminium.equipment.RelicSuit;
 import com.laosun.aluminium.equipment.Weapon;
 import com.laosun.aluminium.utils.CharacterFactory;
-import com.laosun.aluminium.model.Translate;
 import com.laosun.aluminium.utils.JSONReader;
 
 import java.util.List;

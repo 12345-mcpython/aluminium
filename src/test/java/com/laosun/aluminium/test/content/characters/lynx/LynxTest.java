@@ -1,10 +1,8 @@
 package com.laosun.aluminium.test.content.characters.lynx;
 
 import com.laosun.aluminium.engine.Battle;
-import com.laosun.aluminium.data.TriggerTables;
 import com.laosun.aluminium.enums.DamageElement;
 import com.laosun.aluminium.enums.SkillType;
-import com.laosun.aluminium.enums.TriggerEvent;
 import com.laosun.aluminium.entity.Character;
 import com.laosun.aluminium.buff.DotBuff;
 import com.laosun.aluminium.entity.Enemy;

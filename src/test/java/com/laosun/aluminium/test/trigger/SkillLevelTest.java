@@ -21,7 +21,6 @@ import org.junit.jupiter.api.Test;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
-import com.laosun.aluminium.entity.CanHit;
 
 /**
  * {@code RAISE_SKILL_LEVEL} and the one level resolver behind it: "战技等级+1""终结技等级+1" (Skill level +1, Ultimate level +1).

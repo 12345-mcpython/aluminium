@@ -19,7 +19,6 @@ import org.junit.jupiter.api.Test;
 
 import java.util.List;
 import java.util.Random;
-import com.laosun.aluminium.entity.CanHit;
 
 /**
  * "在<b>战技提供的</b>护盾保护下的我方目标 ..." (an ally <b>under the shield the Skill provides</b>) - a shield is asked about

@@ -22,7 +22,6 @@ import java.util.List;
 import com.laosun.aluminium.entity.CanHit;
 import com.laosun.aluminium.equipment.RelicSuit;
 import com.laosun.aluminium.damage.Damage;
-import com.laosun.aluminium.equipment.Relic;
 import com.laosun.aluminium.engine.Signal;
 import com.laosun.aluminium.model.DoubleValue;
 

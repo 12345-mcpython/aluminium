@@ -1,11 +1,33 @@
 package com.laosun.aluminium.entity;
+import com.laosun.aluminium.event.AttackEvent;
+import com.laosun.aluminium.event.BattleEvent;
+import com.laosun.aluminium.event.BreakEvent;
+import com.laosun.aluminium.event.DamageEvent;
+import com.laosun.aluminium.event.EnergyEvent;
+import com.laosun.aluminium.event.HealEvent;
+import com.laosun.aluminium.event.HpLossEvent;
+import com.laosun.aluminium.event.KillEvent;
+import com.laosun.aluminium.event.MoveEvent;
+import com.laosun.aluminium.event.SkillCastEvent;
+import com.laosun.aluminium.event.SkillPointEvent;
+import com.laosun.aluminium.state.AttributeSheet;
+import com.laosun.aluminium.state.ConditionalHealBonuses;
+import com.laosun.aluminium.state.EnergyState;
+import com.laosun.aluminium.state.HealthState;
+import com.laosun.aluminium.state.ResourceManager;
+import com.laosun.aluminium.state.RuleAmendments;
+import com.laosun.aluminium.state.RuleChanceState;
+import com.laosun.aluminium.state.RuleLimits;
+import com.laosun.aluminium.state.ShieldState;
+import com.laosun.aluminium.state.SkillBonuses;
+import com.laosun.aluminium.state.SkillSet;
+import com.laosun.aluminium.state.TriggerCooldowns;
 
 import com.laosun.aluminium.engine.Battle;
 import com.laosun.aluminium.model.DoubleValue;
 import com.laosun.aluminium.buff.AbstractBuff;
 import com.laosun.aluminium.buff.BuffManager;
 import com.laosun.aluminium.damage.Damage;
-import com.laosun.aluminium.entity.Enemy;
 import com.laosun.aluminium.energy.EnergyGain;
 import com.laosun.aluminium.energy.EnergyProvider;
 import com.laosun.aluminium.enums.AttributeType;
@@ -30,7 +52,7 @@ import java.util.function.Consumer;
  *
  * <p>Holds the entity's name, faction ({@link Camp}), and an array of
  * {@link DoubleValue} combat attributes indexed by {@link AttributeType#ordinal()}.
- * Subclasses include {@link Character}, {@link Enemy}, and {@link Summon}.
+ * Subclasses include {@link com.laosun.aluminium.entity.Character}, {@link Enemy}, and {@link Summon}.
  */
 @Getter
 @ToString
@@ -60,7 +82,7 @@ public abstract class CanHit implements BattleEvent, MoveEvent, DamageEvent, Att
     /**
      * This unit's aggro weight, or {@code 0} for "not stated - use the regular tier" ({@link Battle#aggroOf}).
      *
-     * <p>A {@link Character}'s own aggro comes from the character data (with the path as its fallback); this field
+     * <p>A {@link com.laosun.aluminium.entity.Character}'s own aggro comes from the character data (with the path as its fallback); this field
      * is what a unit with <b>no</b> character data can state instead. Its first user is a memosprite: the documents
      * give servants a line of their own - "ServantID 11413 - 仇恨: 125" - and {@code aggroOf} answers the
      * 100 fallback for every summon unless the field is set, so an enemy would pick its target as if the memosprite

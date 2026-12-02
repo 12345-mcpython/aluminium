@@ -40,8 +40,14 @@ import java.util.regex.Pattern;
 public class StaleRegistrationTest {
 
     private static final Path GAME = Path.of("src", "main", "resources", "game");
-    private static final Path OPERATORS = Path.of("src", "main", "java", "com", "laosun", "aluminium",
-            "trigger", "TriggerOperator.java");
+    /** Found by NAME: the op vocabulary moved once (trigger -> op, 2026-12-02) and a fixed path goes stale silently. */
+    private static Path operators() throws IOException {
+        try (var stream = Files.walk(Path.of("src", "main", "java"))) {
+            return stream.filter(path -> path.getFileName().toString().equals("TriggerOperator.java"))
+                    .findFirst()
+                    .orElseThrow(() -> new IllegalStateException("TriggerOperator.java is not under src/main/java"));
+        }
+    }
 
     /** 「没有 `OP`」 / 「缺 `OP`」 …: the missing word must be adjacent to the token, which is what keeps this precise. */
     private static final Pattern CLAIM = Pattern.compile(
@@ -276,7 +282,7 @@ public class StaleRegistrationTest {
     private static Set<String> declaredOps() throws IOException {
         Set<String> ops = new LinkedHashSet<>();
         Pattern entry = Pattern.compile("^\\s*([A-Z][A-Z0-9_]+)\\((true|false)\\)");
-        for (String line : Files.readAllLines(OPERATORS, StandardCharsets.UTF_8)) {
+        for (String line : Files.readAllLines(operators(), StandardCharsets.UTF_8)) {
             Matcher matcher = entry.matcher(line);
             if (matcher.find()) {
                 ops.add(matcher.group(1));

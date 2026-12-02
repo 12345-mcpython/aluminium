@@ -6,7 +6,6 @@ import com.laosun.aluminium.content.GameData;
 import com.laosun.aluminium.battle.WaveManager;
 import com.laosun.aluminium.model.StageBean;
 import com.laosun.aluminium.model.WeaponData;
-import com.laosun.aluminium.entity.EnemyFactory;
 import com.laosun.aluminium.entity.Character;
 import com.laosun.aluminium.enums.Path;
 import com.laosun.aluminium.equipment.RelicSuit;
@@ -37,7 +36,7 @@ import java.util.Random;
  *
  * <p>Difficulty comes from the stage itself: {@code StageBean}'s {@code hardLevelGroup} +
  * {@code level} are fed straight to
- * {@link EnemyFactory#create(int, int, int)}, so "the same monster is
+ * {@link com.laosun.aluminium.entity.EnemyFactory#create(int, int, int)}, so "the same monster is
  * not equally strong in different stages" is decided by the data and the caller does not need to
  * pass any multiplier.
  *

@@ -16,7 +16,6 @@ import com.laosun.aluminium.enums.SkillType;
 import com.laosun.aluminium.enums.TriggerEvent;
 import com.laosun.aluminium.skill.DefaultSkill;
 import com.laosun.aluminium.test.support.BattleFixture;
-import com.laosun.aluminium.test.support.TestCharacters;
 import com.laosun.aluminium.trigger.TriggerTable;
 import com.laosun.aluminium.utils.CharacterFactory;
 import org.junit.jupiter.api.Assertions;

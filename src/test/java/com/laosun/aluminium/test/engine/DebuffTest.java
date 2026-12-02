@@ -1,4 +1,12 @@
 package com.laosun.aluminium.test.engine;
+import com.laosun.aluminium.buff.AbstractBuff;
+import com.laosun.aluminium.buff.DotBuff;
+import com.laosun.aluminium.buff.ReductionBuff;
+import com.laosun.aluminium.buff.StatModifierBuff;
+import com.laosun.aluminium.buff.StateBuff;
+import com.laosun.aluminium.buff.StunBuff;
+import com.laosun.aluminium.buff.TauntBuff;
+import com.laosun.aluminium.buff.VulnerabilityBuff;
 
 
 import com.laosun.aluminium.engine.Battle;

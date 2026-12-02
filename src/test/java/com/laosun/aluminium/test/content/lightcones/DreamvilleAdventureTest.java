@@ -13,7 +13,6 @@ import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
-import com.laosun.aluminium.entity.CanHit;
 
 /**
  * Light cone 21036: whichever of basic / skill / ultimate the wearer cast LAST decides which category the whole party's damage

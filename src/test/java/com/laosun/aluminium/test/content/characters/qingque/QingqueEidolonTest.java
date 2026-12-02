@@ -1,12 +1,8 @@
 package com.laosun.aluminium.test.content.characters.qingque;
 
 import com.laosun.aluminium.engine.Battle;
-import com.laosun.aluminium.damage.Damage;
 import com.laosun.aluminium.entity.Character;
 import com.laosun.aluminium.entity.Enemy;
-import com.laosun.aluminium.enums.DamageElement;
-import com.laosun.aluminium.enums.DamageType;
-import com.laosun.aluminium.enums.SkillCategory;
 import com.laosun.aluminium.enums.TriggerEvent;
 import com.laosun.aluminium.test.support.BattleFixture;
 import com.laosun.aluminium.trigger.TriggerPayload;

@@ -13,7 +13,6 @@ import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
-import com.laosun.aluminium.entity.CanHit;
 
 /**
  * Light cone 21011: damage of the WEARER'S OWN element, dealt by anyone on our side, is 12% stronger.
