@@ -1363,6 +1363,7 @@ public final class BattleReplay {
      * @param capture the parsed capture
      */
     private static void deriveCasts(Plan plan, List<CaptureFlow.Cast> flow, com.google.gson.JsonObject capture) {
+        java.util.Set<Integer> ultimates = new java.util.HashSet<>();
         java.util.Map<Integer, Integer> servantOwner = servantOwners(plan);
         // One entry per GROUP, not per cast index: a single index may settle two different skills (1413's cast 16 is her
         // servant's swing and her ultimate), and the entry is keyed by (cast, kind) so both can be driven.
@@ -1423,12 +1424,28 @@ public final class BattleReplay {
                     case 8 -> "COMMON";
                     default -> null;
                 });
+        if (resolved == 8 && ultimates.add(-(int) group.actor())) {
+            PreludeSpec prelude = new PreludeSpec();
+            prelude.setBefore(group.index());
+            prelude.setActor((int) group.actor());
+            prelude.setSlot("ULTRA");
+            prelude.setTargetUid(mainTargetOf(capture, group));
+            prelude.setNote("the window opens with this ultimate already cast: it installs the enhanced basic into COMMON"
+                    + " (REPLACE_SKILL) and deals no damage, so no event names it");
+            plan.getPreludes().add(prelude);
+        }
+        if (resolved == 3) {
+            ultimates.remove(-(int) group.actor());
+        }
             }
             // The plan states the level the TRAINING gave, not the one the capture read: the engine applies its own Eidolon
             // raise on top (1409 E6's 「忆灵技等级+1」), so storing the captured 7 here would have the engine raise it again to
             // 8 - measured as a base 12/11 of the capture's on cast 9. The payload's level is what the seed is derived from
             // (see seedPrefix), because that is the row the game actually multiplied by.
-            if (plan.getLevels() != null && plan.getLevels().containsKey(group.index())) {
+            // A cast of slot 8 (1415's enhanced basic) means her ultimate has already been cast: it REPLACE_SKILLs slot 8 into
+        // COMMON and settles no damage, so a window that opens after it carries no event naming it. Without the prelude the
+        // replay drives her PLAIN basic and settles one instance where the capture has eleven (measured, cast 76).
+        if (plan.getLevels() != null && plan.getLevels().containsKey(group.index())) {
                 spec.setLevel(plan.getLevels().get(group.index()));
             } else {
                 spec.setLevel(accountLevel(spec.getActor(), spec.getCaster(), slot));

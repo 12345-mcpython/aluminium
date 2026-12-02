@@ -1,0 +1,55 @@
+{
+  "name": "20261111_175421_840 — the captured fight, cast by cast (derived)",
+  "capture": "E:\\code\\java\\aluminium\\scenarios\\capture-20261111_175421_840.json",
+  "note": "Derived by `derive --replay-plan`: the party comes from archive_output-2026-12-02T21-22-18.json (level / eidolon / worn light cone), everything else is read off the payload by `replay --derive`.",
+  "party": [
+    {
+      "owner": 1409,
+      "cid": 1409,
+      "level": 80,
+      "eidolon": 6,
+      "memosprite": true,
+      "cone": {
+        "id": 23042,
+        "level": 80,
+        "rank": 1
+      }
+    },
+    {
+      "owner": 1512,
+      "cid": 1512,
+      "level": 80,
+      "eidolon": 0,
+      "memosprite": true,
+      "cone": {
+        "id": 24005,
+        "level": 80,
+        "rank": 5
+      }
+    },
+    {
+      "owner": 1413,
+      "cid": 1413,
+      "level": 80,
+      "eidolon": 1,
+      "memosprite": true,
+      "cone": {
+        "id": 21050,
+        "level": 80,
+        "rank": 5
+      }
+    },
+    {
+      "owner": 1415,
+      "cid": 1415,
+      "level": 80,
+      "eidolon": 2,
+      "memosprite": true,
+      "cone": {
+        "id": 23042,
+        "level": 80,
+        "rank": 1
+      }
+    }
+  ]
+}

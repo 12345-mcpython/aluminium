@@ -42,6 +42,33 @@ RESULT: every event reproduces
 现在引擎有了这个区（`Damage.FatigueArea` + `FATIGUE_RATIO` / `MINIMUM_FATIGUE_RATIO` 两个属性，
 判据 `FatigueZoneTest`），13 条全部复现，一条不跳。
 
+## `replay-*.replay.json` —— 整场回放（cast 逐条）
+
+```powershell
+gradlew run --args="derive <capture目录> --replay-plan <archive.json> --out scenarios/replay-<id>.replay.json"
+gradlew run --args="replay scenarios/replay-<id>.replay.json --derive --strict"
+gradlew gateReplay
+```
+
+计划里只写**队伍**（存档的 level / eidolon / 光锥），cast 表、敌人面板、窗口前缀全部由 `--derive` 从 payload 读。
+当前这份（`20261111_175421_840`，46 个 cast）：
+
+```
+bases: 46 agree, 0 differ, 0 not comparable, of 46 driven
+```
+
+一路修掉的四件事（都不是「调期望值」，是查出来的事实）：
+
+1. **`Servant` 的等级要分两处看**：计划写**训练等级**（6），让引擎自己的 E6 规则 `+1` 抬到 7；而按捕获的
+   `skill_level`（7）去反解**种子**——两处写同一个数字会得到 12/11 的偏差（引擎抬两次）。
+2. **敌人一旦 `dead` 就不能再复用**：引擎的 `HealthState.dead` 只能置不能清，`syncBars` 把捕获的血条写回去也没用。
+   新增 `revive(hp)`（贪饕的「不会被消灭，而是回复一定比例生命值」本来就是这条转移），复活后放回场上。
+3. **`slot 8` 的强化普攻要有 prelude**：她的终结技把它 `REPLACE_SKILL` 进 COMMON，本身不打伤害所以捕获里没有事件；
+   窗口在终结技之后开场时，回放会打**普通**普攻（1 个实例 vs 捕获 11 个）。现在 `deriveCasts` 自动补这条 prelude。
+4. **判定要按 cast 而不是按攻击类型对齐**：payload 说的是攻击（`Servant` / `Additional` / `True`），引擎说的是
+   伤害实例（`NORMAL` / `ADDITIONAL` / `TRUE`），两套词表尺寸不同——一次 `Servant` 在一处结算成 `NORMAL`、另一处成
+   `ADDITIONAL`。能对齐的是**同一次 cast 结算出的所有实例**。
+
 ## 还缺的捕获（新版本重新提供）
 
 以下三样是**从游戏抓下来的输入**，引擎无法重造，属于语料而不是代码：
