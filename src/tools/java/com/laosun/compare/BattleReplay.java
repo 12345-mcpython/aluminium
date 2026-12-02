@@ -256,6 +256,17 @@ public final class BattleReplay {
         /** Which of the plan's enemies to aim at, 1-based; absent = no target (a buff/install cast). */
         private Integer target;
 
+        /**
+         * The main target's <b>uid</b>, when it was derived from the payload.
+         *
+         * <p>Identity, as opposed to the 1-based {@link #target} index: two enemies in one fight can share a 生命上限
+         * (measured: cast 84's sixth enemy has the first's number) and a 生命上限 that a buff has moved no longer matches the
+         * plan's snapshot at all. When stated, the target is resolved through it; a hand-written plan leaves it out and keeps
+         * the HP-based check.
+         */
+        private Long targetUid;
+
+
         /** Why the capture cannot show this cast. */
         private String note;
     }
@@ -300,6 +311,17 @@ public final class BattleReplay {
 
         /** Which of the plan's enemies was the main target, 1-based. */
         private Integer target;
+
+        /**
+         * The main target's <b>uid</b>, when it was derived from the payload.
+         *
+         * <p>Identity, as opposed to the 1-based {@link #target} index: two enemies in one fight can share a 生命上限
+         * (measured: cast 84's sixth enemy has the first's number) and a 生命上限 that a buff has moved no longer matches
+         * the plan's snapshot at all. When stated, the target is resolved through it; a hand-written plan leaves it out and
+         * keeps the HP-based check.
+         */
+        private Long targetUid;
+
 
         /** How many times this skill was cast back to back; absent = once. */
         private Integer repeat = 1;
@@ -449,7 +471,16 @@ public final class BattleReplay {
             }
             // The plan's `target` must be the unit the capture's cast was AIMED at - the payload's only target
             // identity is its `target_max_hp`, and the plan's enemies are stated with those same lives.
-            int captured = enemyIndex(plan, group.firstTarget());
+            // The unit's IDENTITY is its uid, not its 生命上限: two enemies in one fight can share a MaxHP (measured: cast 84
+            // aimed at the sixth, which has the first's number), and a MaxHP that moves with a buff would make the lookup
+            // miss entirely. The derived enemy list is built in the payload's uid order, so the index is a read of the same
+            // field the cast table used; the HP is only the fallback for a hand-written plan that names no uid.
+            // The unit's IDENTITY is its uid when the plan states one: two enemies in one fight can share a 生命上限 (measured:
+            // cast 84's sixth has the first's number - the HP lookup picked the wrong unit), and a 生命上限 a buff has moved
+            // matches neither. A hand-written plan names no uid and keeps the HP lookup.
+            int captured = spec.getTargetUid() == null
+                    ? enemyIndex(plan, group.firstTarget())
+                    : TARGET_UIDS.indexOf(spec.getTargetUid()) + 1;
             if (captured < 0) {
                 System.out.println("replay: cast " + group.index() + " hit a target with 生命上限 "
                         + group.firstTarget() + ", which is none of the plan's enemies");
@@ -464,7 +495,7 @@ public final class BattleReplay {
             boolean hit = spec.getTarget() != null && spec.getTarget() >= 1 && spec.getTarget() <= plan.getEnemies().size()
                     && groupHitHealths(capture, group)
                     .contains(plan.getEnemies().get(spec.getTarget() - 1).getHealth());
-            if (seenGroups.add(specKey(group.index(), group.kind()))
+            if (spec.getTargetUid() == null && seenGroups.add(specKey(group.index(), group.kind()))
                     && spec.getTarget() != null && !hit && spec.getTarget() != captured) {
                 System.out.println("replay: cast " + group.index() + " was aimed at enemy " + captured
                         + " in the capture but at " + spec.getTarget() + " in the plan");
@@ -1218,7 +1249,11 @@ public final class BattleReplay {
             com.google.gson.JsonObject properties = unit.getAsJsonObject("properties");
             EnemySpec spec = new EnemySpec();
             spec.setName(unit.has("name") ? unit.get("name").getAsString() : "enemy " + uid);
-            spec.setHealth(numberOr(properties, "MaxHP", 0));
+            // `DefaultMaxHP` when the packet states it: `MaxHP` moves with in-fight buffs, and the plan's enemy list is
+            // an IDENTITY table (a cast's target is matched against it), so the unbuffed number is the right one.
+            spec.setHealth(properties.has("DefaultMaxHP")
+                    ? numberOr(properties, "DefaultMaxHP", 0)
+                    : numberOr(properties, "MaxHP", 0));
             spec.setDefence(numberOr(properties, "Defence", 0));
             spec.setSpeed(numberOr(properties, "Speed", 100));
             spec.setLevel((int) numberOr(properties, "Level", 95));
@@ -1334,6 +1369,7 @@ public final class BattleReplay {
             // The cast is DRIVEN at the enemy the capture dealt the most to - its "main" target. For a row whose shares
             // differ per target (11413's slot 7 pays the main target double), driving at an underling halves every base,
             // measured on cast 58.
+            spec.setTargetUid(main);
             Integer targetIndex = main == null ? null : TARGET_UIDS.indexOf(main);
             spec.setTarget(targetIndex == null || targetIndex < 0 || targetIndex >= plan.getEnemies().size()
                     ? null : targetIndex + 1);
