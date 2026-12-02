@@ -83,6 +83,7 @@ public final class CaptureDerive {
         }
         Path capture = Path.of(args[1]);
         Path out = Path.of("scenarios");
+        Path captureJson = null;
         int max = 4;
         List<String> types = DEFAULT_TYPES;
         for (int i = 2; i < args.length; i++) {
@@ -90,11 +91,15 @@ public final class CaptureDerive {
                 case "--out" -> out = Path.of(args[++i]);
                 case "--max" -> max = Integer.parseInt(args[++i]);
                 case "--types" -> types = List.of(args[++i].split(","));
+                case "--capture-json" -> captureJson = Path.of(args[++i]);
                 default -> {
                     System.out.println("derive: unknown option " + args[i]);
                     return 2;
                 }
             }
+        }
+        if (captureJson != null) {
+            return toCaptureJson(capture, captureJson);
         }
         return derive(capture, out, max, types);
     }
@@ -190,6 +195,62 @@ public final class CaptureDerive {
         System.out.println("derive: wrote " + written.size() + " scenario(s) under " + out.toAbsolutePath());
         written.forEach(line -> System.out.println("  " + line));
         System.out.println("Run `gradlew run --args=\"compare scenarios/<file>\"` for the zone-by-zone table.");
+        return 0;
+    }
+
+
+    /**
+     * Writes the flat capture form {@code compare-capture} reads: {@code {"damage_events": [<every OnDamage payload>]}}.
+     *
+     * <p>This is the input {@link CaptureComparator} was built for - it recomputes each hit through the engine from the
+     * payload's own numbers, so the recording needs no interpretation here, only extraction. {@link #derive} is the other
+     * output shape: one {@code DamageScenario} per hit, for the single-scenario comparator.
+     *
+     * @param capture the capture directory (or its {@code events.jsonl.gz})
+     * @param out     the file to write
+     * @return 0 when the file was written, 2 otherwise
+     */
+    public static int toCaptureJson(Path capture, Path out) {
+        Path events = Files.isDirectory(capture) ? capture.resolve("events.jsonl.gz") : capture;
+        if (Files.isDirectory(capture)) {
+            String refusal = refusalOf(capture.resolve("manifest.json"));
+            if (refusal != null) {
+                System.out.println("derive: refusing " + capture.getFileName() + ": " + refusal);
+                return 2;
+            }
+        }
+        if (!Files.isRegularFile(events)) {
+            System.out.println("derive: " + capture + " has no events.jsonl.gz");
+            return 2;
+        }
+        Recording recording;
+        try {
+            recording = Recording.read(events);
+        } catch (IOException e) {
+            System.out.println("derive: cannot read " + events.toAbsolutePath() + " (" + e.getMessage() + ")");
+            return 2;
+        }
+        if (!recording.sawBegin || !recording.sawEnd) {
+            System.out.println("derive: refusing " + events.getFileName()
+                    + ": the stream has no " + (recording.sawBegin ? "OnBattleEnd" : "OnBattleBegin"));
+            return 2;
+        }
+        JsonObject root = new JsonObject();
+        JsonArray list = new JsonArray();
+        recording.damages.forEach(list::add);
+        root.add("damage_events", list);
+        try {
+            Path parent = out.toAbsolutePath().getParent();
+            if (parent != null) {
+                Files.createDirectories(parent);
+            }
+            Files.writeString(out, GSON.toJson(root) + System.lineSeparator(), StandardCharsets.UTF_8);
+        } catch (IOException e) {
+            System.out.println("derive: cannot write " + out.toAbsolutePath() + " (" + e.getMessage() + ")");
+            return 2;
+        }
+        System.out.println("derive: wrote " + recording.damages.size() + " damage events to " + out);
+        System.out.println("Now run: gradlew run --args=\"compare-capture " + out + "\"");
         return 0;
     }
 
