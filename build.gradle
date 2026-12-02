@@ -228,25 +228,15 @@ def gateCompares = fileTree('scenarios') { include 'capture-*.json' }.files.sort
     }
 }
 
-// ⚠ The plan is a CAPTURED payload, not something the engine can regenerate: the new content set supplies a fresh capture
-// (`scenarios/README.md`). Until one is committed there is nothing to replay, so the task says so instead of failing on a
-// file nobody has - the same honesty as the two test classes that skip on the same condition.
-tasks.register('gateReplay') {
+// The replay: the committed capture driven cast by cast, with its cast table and enemy panels derived from the payload.
+// `--strict` makes any comparable cast's base that differs an exit code, so this is a gate rather than a report. The plan
+// file states the party (from the account export) and the capture; everything else is read off the payload.
+tasks.register('gateReplay', JavaExec) {
     group = 'verification'
     description = 'The whole-battle replay, strict: exits 1 when any comparable cast\u2019s base differs.'
-    def plan = file('scenarios/veritas-085418.replay.json')
-    outputs.upToDateWhen { false }
-    doLast {
-        if (!plan.isFile()) {
-            println("[gateReplay] skipped: ${plan} is not in this tree (the new content set supplies a fresh capture)")
-            return
-        }
-        javaexec {
-            classpath = sourceSets.demo.runtimeClasspath
-            mainClass = 'com.laosun.Main'
-            args = ['replay', plan.toString(), '--strict']
-        }
-    }
+    classpath = sourceSets.demo.runtimeClasspath
+    mainClass = 'com.laosun.Main'
+    args = ['replay', 'scenarios/replay-20261111_175421_840.replay.json', '--derive', '--strict']
 }
 
 // When `gate` is asked for, the compilers must run for real too - not just `:test`.
