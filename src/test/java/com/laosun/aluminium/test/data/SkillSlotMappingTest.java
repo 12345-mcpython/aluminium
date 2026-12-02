@@ -321,13 +321,15 @@ public class SkillSlotMappingTest {
         Character hero = CharacterFactory.create(1204, 80);
         for (SkillType type : List.of(SkillType.COMMON, SkillType.SKILL,
                 SkillType.ULTRA, SkillType.TALENT)) {
-            Assertions.assertEquals(1, hero.getSkills().get(type).getLevel(),
-                    type + "'s initial skill level is 1");
+            int expected = type == SkillType.COMMON ? 6 : 10;
+            Assertions.assertEquals(expected, hero.getSkills().get(type).getLevel(),
+                    type + "'s base level is the data's E0 maximum");
         }
 
-        // After raising it two levels, what is actually used is the tier-3 multiplier
+        // At level 3, what is actually used is the tier-3 multiplier. Stated with the SETTER: the base level is the data's E0
+        // maximum (6) now, so "raise it twice" no longer means "level 3".
         Character leveled = Character.builder().cid(1204).level(80).isPromote()
-                .skillLevel(SkillType.COMMON).skillLevel(SkillType.COMMON).build();
+                .skillLevel(SkillType.COMMON, 3).build();
         Assertions.assertEquals(3, leveled.getSkills().get(SkillType.COMMON).getLevel());
         Assertions.assertEquals(0.7, leveled.getSkills().get(SkillType.COMMON)
                 .getData().getSkills().get(2).getFirst(), EPS, "level 3 → tier 3 = 0.7");

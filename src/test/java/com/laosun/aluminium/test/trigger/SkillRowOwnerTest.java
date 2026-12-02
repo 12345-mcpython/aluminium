@@ -27,14 +27,6 @@ public class SkillRowOwnerTest {
 
     private static final int HYACINE = 1409;
 
-    private static EffectSpec levelRaise(String slot) {
-        EffectSpec effect = new EffectSpec();
-        TriggerSpecs.set(effect, "op", "RAISE_SKILL_LEVEL");
-        TriggerSpecs.set(effect, "skill", slot);
-        TriggerSpecs.set(effect, "amount", 9.0);
-        return effect;
-    }
-
     @Test
     public void theRowReadIsTheRuleHoldersOwnRow() {
         Character hyacine = CharacterFactory.create(HYACINE, 80);
@@ -47,19 +39,15 @@ public class SkillRowOwnerTest {
         TriggerSpecs.set(heal, "scale", "owner_max_hp");
         TriggerSpecs.set(heal, "percentFromSkillParam", "SKILL:0");
         TriggerSpecs.set(heal, "target", "attacker");
-        // The hand-built table still needs the file's own level convention: without it the row read is row 1, which is
-        // exactly the trap this test is about.
-        EffectSpec raiseCommon = levelRaise("COMMON");
-        EffectSpec raiseSkill = levelRaise("SKILL");
-        EffectSpec raiseUltra = levelRaise("ULTRA");
-        EffectSpec raiseTalent = levelRaise("TALENT");
+        // No level convention in this hand-built table any more: the row is the data's `skill_levels`, applied at assembly,
+        // so replacing the table cannot move it. (Before 2026-12-02 this fixture had to re-state the +9, which is exactly
+        // the coupling the migration removed.)
         hyacine.setTriggerTable(new TriggerTable(HYACINE, List.of(
-                TriggerSpecs.rule("BATTLE_START", null, raiseCommon, raiseSkill, raiseUltra, raiseTalent),
                 TriggerSpecs.rule("ALLY_ATTACK", null, heal))));
 
         battle.startBattle();
         Assertions.assertEquals(10, hyacine.skillLevel(hyacine.getSkills().get(SkillType.SKILL)),
-                "precondition: the file pins the Skill to the Lv10 row");
+                "precondition: the data's `skill_levels.SKILL` puts the Skill on the Lv10 row");
 
         ally.takeDamage(ally.getMaxHp() * 0.5);
         double before = ally.getCurrentHp();
@@ -74,25 +62,23 @@ public class SkillRowOwnerTest {
         Assertions.assertEquals(row10 * hyacine.getMaxHp(), healed, hyacine.getMaxHp() * 1e-6,
                 "the heal is HER Skill row's #1 of HER Max HP");
 
-        // …and the same rule WITHOUT the convention reads row 1: the two halves of the trap, measured.
+        // …and the row cannot be LOST by replacing the table: the level is a property of the character (assembly), not of the
+        // rules, so a hand-built table still reads the row the file quotes. Before 2026-12-02 this half showed the opposite -
+        // a bare table fell back to row 1 - which is exactly the coupling the migration removed.
         Character bare = CharacterFactory.create(HYACINE, 80);
-        Character other = CharacterFactory.create(1001, 80);
-        Battle second = new Battle(List.of(bare, other), List.of(BattleFixture.monster()), BattleFixture.alwaysRoll(0.0));
-        EffectSpec healAgain = new EffectSpec();
-        TriggerSpecs.set(healAgain, "op", "HEAL");
-        TriggerSpecs.set(healAgain, "scale", "owner_max_hp");
-        TriggerSpecs.set(healAgain, "percentFromSkillParam", "SKILL:0");
-        TriggerSpecs.set(healAgain, "target", "attacker");
-        bare.setTriggerTable(new TriggerTable(HYACINE, List.of(TriggerSpecs.rule("ALLY_ATTACK", null, healAgain))));
-        Assertions.assertEquals(1, bare.skillLevel(bare.getSkills().get(SkillType.SKILL)),
-                "precondition: no convention in this table, so the Skill is at its base level");
-        other.takeDamage(other.getMaxHp() * 0.5);
-        double beforeAgain = other.getCurrentHp();
-        second.startBattle();
-        second.fire(TriggerPayload.Simple.of(TriggerEvent.ALLY_ATTACK, other, other, 1, 0));
-        double readRow1 = (other.getCurrentHp() - beforeAgain) / bare.getMaxHp();
-        System.out.println("[owner-probe] without the convention the share is " + readRow1 + " (row 1)");
-        Assertions.assertEquals(0.04, readRow1, 1e-9,
-                "a table without the convention reads row 1 - which is why a rule may only read a row the file pins");
+        bare.setTriggerTable(new TriggerTable(HYACINE, List.of(TriggerSpecs.rule("ALLY_ATTACK", null, healAgain()))));
+        Assertions.assertEquals(10, bare.skillLevel(bare.getSkills().get(SkillType.SKILL)),
+                "the data's `skill_levels.SKILL` survives a replaced table");
     }
+
+    /** The same heal the first half builds, for the "replaced table" case. */
+    private static EffectSpec healAgain() {
+        EffectSpec heal = new EffectSpec();
+        TriggerSpecs.set(heal, "op", "HEAL");
+        TriggerSpecs.set(heal, "scale", "owner_max_hp");
+        TriggerSpecs.set(heal, "percentFromSkillParam", "SKILL:0");
+        TriggerSpecs.set(heal, "target", "attacker");
+        return heal;
+    }
+
 }

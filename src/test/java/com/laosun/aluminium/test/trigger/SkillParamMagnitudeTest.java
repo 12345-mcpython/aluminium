@@ -84,6 +84,7 @@ public class SkillParamMagnitudeTest {
         TriggerSpecs.set(effect, "target", "self");
 
         Character march = Character.builder().cid(MARCH).level(LEVEL)
+                .skillLevel(SkillType.SKILL, 1)
                 .triggerTable(new TriggerTable(MARCH, List.of(TriggerSpecs.rule("BATTLE_START", null, effect))))
                 .build();
         Battle battle = new Battle(List.of(march), List.of(BattleFixture.dummy()), BattleFixture.seeded());
@@ -224,9 +225,7 @@ public class SkillParamMagnitudeTest {
     private static Character marchAtSkillLevel(int level) {
         Character.Builder builder = Character.builder().cid(MARCH).level(LEVEL)
                 .triggerTable(new TriggerTable(MARCH, List.of(TriggerSpecs.rule("BATTLE_START", null, shieldEffect()))));
-        for (int i = 1; i < level; i++) {
-            builder = builder.skillLevel(SkillType.SKILL);
-        }
+        builder = builder.skillLevel(SkillType.SKILL, level);
         return builder.build();
     }
 
@@ -246,9 +245,7 @@ public class SkillParamMagnitudeTest {
 
         Character.Builder builder = Character.builder().cid(MARCH).level(LEVEL)
                 .triggerTable(new TriggerTable(MARCH, List.of(TriggerSpecs.rule("ULT_CAST", null, dot))));
-        for (int i = 1; i < skillLevel; i++) {
-            builder = builder.skillLevel(SkillType.SKILL);
-        }
+        builder = builder.skillLevel(SkillType.SKILL, skillLevel);
         Character march = builder.build();
         Enemy enemy = BattleFixture.monster();
         Battle battle = new Battle(List.of(march), List.of(enemy), BattleFixture.seeded());
@@ -275,9 +272,7 @@ public class SkillParamMagnitudeTest {
         Character.Builder builder = Character.builder().cid(MARCH).level(LEVEL)
                 .triggerTable(new TriggerTable(MARCH,
                         List.of(TriggerSpecs.rule("SKILL_CAST", null, effect))));
-        for (int i = 1; i < skillLevel; i++) {
-            builder = builder.skillLevel(SkillType.SKILL);
-        }
+        builder = builder.skillLevel(SkillType.SKILL, skillLevel);
         Character march = builder.build();
         Battle battle = new Battle(List.of(march), List.of(BattleFixture.dummy()), BattleFixture.seeded());
         battle.startBattle();

@@ -123,8 +123,8 @@ public class HanyaKitTest {
 
         Fixture atFive = new Fixture(5);
         Assertions.assertEquals(base + 2, atFive.hanya.skillLevelBonus(SkillType.ULTRA), "Eidolon 5 「终结技等级+2」 (Ultimate Lv. +2)");
-        Assertions.assertEquals(11, atFive.hanya.skillLevelBonus(SkillType.TALENT),
-                "…「天赋等级+2」 (Talent Lv. +2) on top of the +9 base level the file states (10 + 2)");
+        Assertions.assertEquals(2, atFive.hanya.skillLevelBonus(SkillType.TALENT),
+                "…「天赋等级+2」 (Talent Lv. +2); the base level of 10 is DATA now, not a battle-start raise");
     }
 
     // ==================================================================

@@ -93,7 +93,7 @@ public class SummonOpTest {
         // quoted at ("quoted at Lv10" as an ULTRA +9 raise). The level lives in that rule rather than in a `damage_level`
         // field on the damage effect.
         // Five now: the technique joined them on 2026-11-02 (「下一次战斗开始时…」 = a BATTLE_START rule).
-        Assertions.assertEquals(5, TriggerTables.of(CASTORICE_LIKE).ruleCount(TriggerEvent.BATTLE_START));
+        Assertions.assertEquals(4, TriggerTables.of(CASTORICE_LIKE).ruleCount(TriggerEvent.BATTLE_START));
         Assertions.assertFalse(TriggerTables.of(CASTORICE_LIKE).isEmpty());
     }
 

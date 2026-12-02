@@ -279,9 +279,10 @@ public class HimekoTest {
     @Test
     public void theRestOfHerKitIsAuthored() {
         TriggerTable table = TriggerTables.of(HIMEKO);
-        // 5 rules: 「战斗开始时获得1点充能」, the talent's level statement, 秘技, and the two eidolon level statements (3 and 5).
-        Assertions.assertEquals(5, table.ruleCount(TriggerEvent.BATTLE_START),
-                "start-of-battle charge, the talent's level statement, her 秘技, and the E3/E5 level statements");
+        // 4 rules: 「战斗开始时获得1点充能」, 秘技, and the two eidolon level statements (3 and 5).
+        // The talent's level statement left this count when the row convention moved into the data (2026-12-02).
+        Assertions.assertEquals(4, table.ruleCount(TriggerEvent.BATTLE_START),
+                "start-of-battle charge, her 秘技, and the E3/E5 level statements");
         Assertions.assertEquals(2, table.ruleCount(TriggerEvent.BREAK),
                 "anybody's break, and Eidolon 4's Skill-triggered break");
         Assertions.assertEquals(1, table.ruleCount(TriggerEvent.ALLY_ATTACK),

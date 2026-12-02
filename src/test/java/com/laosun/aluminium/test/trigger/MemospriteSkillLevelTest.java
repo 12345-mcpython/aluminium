@@ -120,14 +120,25 @@ public class MemospriteSkillLevelTest {
     public void aRaisePastTheTableIsClampedToTheTablesRows() {
         Character cyrene = CharacterFactory.create(CYRENE, LEVEL);
         MemospriteSpec shipped = Memosprites.of(CYRENE);
-        Summon atTen = com.laosun.aluminium.entity.SummonFactory.memosprite(cyrene, shipped);
-        int rows = atTen.skillAt(ODE).getData().getSkills().size();
-        Assertions.assertEquals(rows, atTen.skillLevel(atTen.skillAt(ODE)),
-                "precondition: the shipped spec declares the last row");
+        Summon atSix = com.laosun.aluminium.entity.SummonFactory.memosprite(cyrene, shipped);
+        int rows = atSix.skillAt(ODE).getData().getSkills().size();
+        Assertions.assertEquals(6, atSix.skillLevel(atSix.skillAt(ODE)),
+                "precondition: the shipped spec declares the E0 row, 6");
+        Assertions.assertTrue(rows > 6, "…and its table has rows above it (the data carries the higher levels)");
 
         cyrene.raiseMemospriteSkillLevel(ODE, 1);
-        Summon afterRaise = com.laosun.aluminium.entity.SummonFactory.memosprite(cyrene, shipped);
-        Assertions.assertEquals(rows, afterRaise.skillLevel(afterRaise.skillAt(ODE)),
+        Summon afterOne = com.laosun.aluminium.entity.SummonFactory.memosprite(cyrene, shipped);
+        // The factory does not link the master (a battle's SummonService does); the raise lives on the SUMMONER, so the link
+        // is what makes it readable. Stated here rather than summoned through a battle, because this case is about the
+        // READ, not about the field.
+        afterOne.setMaster(cyrene);
+        Assertions.assertEquals(7, afterOne.skillLevel(afterOne.skillAt(ODE)),
+                "「忆灵技等级+1」 climbs off the E0 row, which is what an Eidolon is for");
+
+        cyrene.raiseMemospriteSkillLevel(ODE, 100);
+        Summon afterMany = com.laosun.aluminium.entity.SummonFactory.memosprite(cyrene, shipped);
+        afterMany.setMaster(cyrene);
+        Assertions.assertEquals(rows, afterMany.skillLevel(afterMany.skillAt(ODE)),
                 "a raise cannot read a row the data does not have");
     }
 

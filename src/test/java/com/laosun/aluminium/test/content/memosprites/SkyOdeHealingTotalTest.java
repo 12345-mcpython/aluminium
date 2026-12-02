@@ -41,10 +41,13 @@ public class SkyOdeHealingTotalTest {
         System.out.println("[sky_heal] the healing total gained " + with[0] + " on a heal of " + with[1]
                 + " ; without the ode " + without[0] + " on a heal of " + without[1]);
         Assertions.assertEquals(0.0, without[0], 1e-9, "without the ode nothing was captured, so the same heal adds nothing");
-        // Both numbers are the engine's own: the HP the heal restored, and the share captured at cast time (#1 = 1.008 at this level).
-        // A resource holds an INTEGER, so the gain is the healed amount times #1 rounded -- measured, the difference between 602 and 602.42 was exactly that.
-        Assertions.assertEquals(Math.round(with[1] * 1.008), with[0], 1e-9,
-                "the total gained the healed amount times #1, rounded into the resource");
+        // Both numbers are the engine's own: the HP the heal restored, and the share captured at cast time - item #1 of the
+        // row the memosprite actually reads (the spec declares the E0 maximum, 6; the share used to be hard-coded from row 10).
+        // A resource holds an INTEGER, so the gain is the healed amount times #1 rounded -- measured, the difference between
+        // 602 and 602.42 was exactly that.
+        // `with[2]` is the share the ode captured, read off the very skill the fixture cast - not a hard-coded row.
+        Assertions.assertEquals(Math.round(with[1] * with[2]), with[0], 1e-9,
+                "the total gained the healed amount times #1 (" + with[2] + "), rounded into the resource");
     }
 
     /**
@@ -62,11 +65,13 @@ public class SkyOdeHealingTotalTest {
         hyacine = battle.characters().get(1);
         healer = battle.characters().get(2);
 
+        double capturedShare = 0;
         if (castTheOde) {
             var sprite = battle.summonServant(cyrene);
             battle.processRequests();
             var ode = sprite.skillAt(19);
             Assertions.assertNotNull(ode, "precondition: slot 19");
+            capturedShare = ode.getData().getSkills().get(sprite.skillLevel(ode) - 1).get(0);
             SkillExecutor.execute(battle, ode, sprite, List.of(hyacine));
             battle.processRequests();
         }
@@ -102,6 +107,7 @@ public class SkyOdeHealingTotalTest {
         battle.processRequests();
         // pair [the total it gained, the HP the heal actually restored]: the heal is capped by her missing HP, so the second number is the engine's own answer
         return new double[]{battle.characters().get(1).getResources().value(TOTAL) - before,
-                battle.characters().get(1).getCurrentHp() - hpBefore};
+                battle.characters().get(1).getCurrentHp() - hpBefore,
+                capturedShare};
     }
 }

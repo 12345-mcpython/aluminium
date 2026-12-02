@@ -89,9 +89,6 @@ public class QuotedSourceExistsTest {
             JsonElement root = JsonParser.parseString(Files.readString(file, StandardCharsets.UTF_8));
             for (JsonObject rule : rulesOf(root)) {
                 String id = rule.has("id") ? rule.get("id").getAsString() : "";
-                if ("level_convention".equals(id)) {
-                    continue;   // its source is an explanation, not a sentence from the document
-                }
                 String quote = quoted(rule);
                 if (quote == null || quote.length() < 6 || declaresItselfAParaphrase(quote)) {
                     continue;

@@ -88,23 +88,15 @@ public class MaxHpDamageTest {
      */
     private static Character emptyTable(int eidolon) {
         Character bare = CharacterFactory.create(NATASHA, LEVEL, true, null, null, eidolon);
-        // NOT an empty table any more: the file carries the corpus-wide level convention, so removing every rule would
-        // compare Lv1 damage against Lv10 damage - the difference would be the convention, not Eidolon 6.
-        bare.setTriggerTable(conventionOnly());
+        // A truly empty table now: the row convention is the character's own data (`skill_levels`), applied at assembly, so
+        // emptying the table cannot move the damage - what is measured here is the Eidolon's own contribution. (This fixture
+        // used to re-state the +9/+5 convention by hand; with the data in place that would push the control arm two rows past
+        // the arm under test.)
+        bare.setTriggerTable(TriggerTable.EMPTY);
         return bare;
     }
 
-    /**
-     * Her table with exactly one rule left: the level convention (the {@code BATTLE_START} rule that raises all four
-     * slots by nine, which is how every file puts its numbers on the Lv10 row the document quotes).
-     */
-    private static TriggerTable conventionOnly() {
-        EffectSpec common = levelRaise("COMMON", 5.0);   // the file pins the basic to row 6
-        EffectSpec skill = levelRaise("SKILL");
-        EffectSpec ultra = levelRaise("ULTRA");
-        EffectSpec talent = levelRaise("TALENT");
-        return new TriggerTable(NATASHA, List.of(TriggerSpecs.rule("BATTLE_START", null, common, skill, ultra, talent)));
-    }
+
 
     private static EffectSpec levelRaise(String slot) {
         return levelRaise(slot, 9.0);
