@@ -1,6 +1,6 @@
 package com.laosun.aluminium.test.engine;
 
-import com.laosun.aluminium.Battle;
+import com.laosun.aluminium.engine.Battle;
 import com.laosun.aluminium.beans.EffectSpec;
 import com.laosun.aluminium.enums.AttributeType;
 import com.laosun.aluminium.enums.TriggerEvent;
@@ -13,7 +13,7 @@ import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
-import com.laosun.aluminium.DoubleValue;
+import com.laosun.aluminium.model.DoubleValue;
 
 /**
  * {@code steps:<COUNTER>:<N>} - "every N points of a counter", as {@code floor(value / N)}.
@@ -72,7 +72,7 @@ public class StepsScaleTest {
 
         // An ATTRIBUTE by name, read through the same branch: her own SPEED, one step per 50.
         Character speedy = unit(COUNTER, 0);
-        speedy.setAttribute(AttributeType.SPEED, new com.laosun.aluminium.DoubleValue(174));
+        speedy.setAttribute(AttributeType.SPEED, new com.laosun.aluminium.model.DoubleValue(174));
         Assertions.assertEquals(3.0, read(speedy, stepsEffect("SPEED", 50)), 1e-9,
                 "174 speed is three whole 50s, and the name resolved as an attribute");
     }
@@ -146,7 +146,7 @@ public class StepsScaleTest {
      */
     private static Character unit(String ignoredCounterName, int value) {
         Character unit = Character.fromAttributes("unit", 1000, 100, 100, 100);
-        unit.setAttribute(AttributeType.SPEED, new com.laosun.aluminium.DoubleValue(value));
+        unit.setAttribute(AttributeType.SPEED, new com.laosun.aluminium.model.DoubleValue(value));
         return unit;
     }
 }

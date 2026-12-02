@@ -1,7 +1,7 @@
 package com.laosun.aluminium.test.engine;
 
-import com.laosun.aluminium.Battle;
-import com.laosun.aluminium.Constant;
+import com.laosun.aluminium.engine.Battle;
+import com.laosun.aluminium.content.Constant;
 import com.laosun.aluminium.enums.AttributeType;
 import com.laosun.aluminium.enums.DamageElement;
 import com.laosun.aluminium.entity.Character;
@@ -180,12 +180,12 @@ public class ToughnessBattleTest {
         // the break damage 「一定会受该减伤影响」 (the author's ruling) even though the bar empties first - which is exactly
         // why `Battle.assemble` excepts the BREAK instance from its "is it broken" question.
         double expected = (skillDamage + breakDamage) * defenceZone * resistZone
-                * (1 - com.laosun.aluminium.Constant.TOUGHNESS_DAMAGE_REDUCTION);
+                * (1 - com.laosun.aluminium.content.Constant.TOUGHNESS_DAMAGE_REDUCTION);
 
         // Reverse assertion: if the nominal value 60 were used by mistake the settled value would be clearly
         // larger - ensuring this case really can fail
         double wrong = (skillDamage + breakDamage * 2) * defenceZone * resistZone
-                * (1 - com.laosun.aluminium.Constant.TOUGHNESS_DAMAGE_REDUCTION);
+                * (1 - com.laosun.aluminium.content.Constant.TOUGHNESS_DAMAGE_REDUCTION);
 
         Assertions.assertAll("break damage uses the toughness actually consumed",
                 () -> Assertions.assertEquals(30, stanceAfterBasicAttack, EPS,

@@ -1,6 +1,6 @@
 package com.laosun.aluminium.test.content.characters.cyrene;
 
-import com.laosun.aluminium.Battle;
+import com.laosun.aluminium.engine.Battle;
 import com.laosun.aluminium.buff.ControlBuff;
 import com.laosun.aluminium.entity.Character;
 import com.laosun.aluminium.enemy.EnemyFactory;
@@ -111,7 +111,7 @@ public class CyreneRecollectionAndRippleTest {
         int cap = res.getMax();
         int overflow = res.getMaxOverflow();
         System.out.println("[recollection] max=" + cap + " overflow=" + overflow);
-        var control = com.laosun.aluminium.Constant.CONTROL_EFFECTS.get("IMPRISONED");
+        var control = com.laosun.aluminium.content.Constant.CONTROL_EFFECTS.get("IMPRISONED");
         her.getBuffManager().addBuff(new ControlBuff(control, 3));
         int debuffsBefore = her.getBuffManager().debuffCount();
         her.getResources().gain(RECOLLECTION, 23);
@@ -161,7 +161,7 @@ public class CyreneRecollectionAndRippleTest {
         }
         Assertions.assertEquals(enterTheRipple, her.getBuffManager().hasState(RIPPLE),
                 "precondition: the ripple is " + (enterTheRipple ? "up" : "down"));
-        var control = com.laosun.aluminium.Constant.CONTROL_EFFECTS.get("IMPRISONED");
+        var control = com.laosun.aluminium.content.Constant.CONTROL_EFFECTS.get("IMPRISONED");
         her.getBuffManager().addBuff(new ControlBuff(control, 3));
         her.getResources().gain(RECOLLECTION, 11);
         // her basic is the writer that carries her to twelve

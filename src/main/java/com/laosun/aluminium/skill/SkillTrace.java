@@ -1,13 +1,13 @@
 package com.laosun.aluminium.skill;
 
-import com.laosun.aluminium.DoubleValue;
-import com.laosun.aluminium.GameData;
+import com.laosun.aluminium.model.DoubleValue;
+import com.laosun.aluminium.content.GameData;
 import com.laosun.aluminium.enums.AttributeType;
 import com.laosun.aluminium.utils.AttributeBuilder;
 
 import java.util.*;
 
-import static com.laosun.aluminium.Constant.PERCENT_TO_BASE;
+import static com.laosun.aluminium.content.Constant.PERCENT_TO_BASE;
 
 /**
  * A node in a character's skill trace tree (a trace node).

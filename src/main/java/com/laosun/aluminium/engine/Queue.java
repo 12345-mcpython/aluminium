@@ -1,4 +1,8 @@
-package com.laosun.aluminium;
+package com.laosun.aluminium.engine;
+
+import com.laosun.aluminium.engine.Battle;
+import com.laosun.aluminium.engine.Signal;
+import com.laosun.aluminium.content.Constant;
 
 import com.laosun.aluminium.entity.CanHit;
 import lombok.Getter;

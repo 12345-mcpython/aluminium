@@ -1,6 +1,6 @@
 package com.laosun.aluminium.utils;
 
-import com.laosun.aluminium.Constant;
+import com.laosun.aluminium.content.Constant;
 import com.laosun.aluminium.beans.RelicMainAttribute;
 import com.laosun.aluminium.beans.RelicSet;
 import com.laosun.aluminium.data.RelicSets;

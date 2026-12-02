@@ -509,7 +509,7 @@ public enum TriggerEvent {
 
     /**
      * An <b>extra turn</b> (额外回合) is about to be taken: {@code actor} is the unit that was handed it, and the next
-     * {@link com.laosun.aluminium.Queue#move()} will be theirs.
+     * {@link com.laosun.aluminium.engine.Queue#move()} will be theirs.
      *
      * <p><b>Why this needed an event and could not be derived.</b> The engine forgets the extra turn the moment it
      * starts: {@code Queue.moveExtraTurn} consumes {@code extraTurnActor} and moves it into {@code currentActor}, so

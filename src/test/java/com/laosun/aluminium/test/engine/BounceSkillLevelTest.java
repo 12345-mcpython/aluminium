@@ -1,7 +1,7 @@
 package com.laosun.aluminium.test.engine;
 
 
-import com.laosun.aluminium.Battle;
+import com.laosun.aluminium.engine.Battle;
 import com.laosun.aluminium.beans.Skill.StanceList;
 import com.laosun.aluminium.data.SkillData;
 import com.laosun.aluminium.enums.DamageElement;
@@ -16,7 +16,7 @@ import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
-import com.laosun.aluminium.DoubleValue;
+import com.laosun.aluminium.model.DoubleValue;
 
 /**
  * A Bounce skill's share and hit count come out of its row <b>at the level it is cast at</b>.
@@ -153,7 +153,7 @@ public class BounceSkillLevelTest {
         Character asta = Character.builder().cid(ASTA).level(LEVEL).build();
         Enemy enemy = BattleFixture.monster();
         enemy.setAttribute(com.laosun.aluminium.enums.AttributeType.HEALTH,
-                new com.laosun.aluminium.DoubleValue(1_000_000));
+                new com.laosun.aluminium.model.DoubleValue(1_000_000));
         enemy.heal(1_000_000);
         Battle battle = new Battle(List.of(asta), List.of(enemy), BattleFixture.alwaysRoll(1.0));
 

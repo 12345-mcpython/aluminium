@@ -1,7 +1,7 @@
 package com.laosun.aluminium.test.content.characters.danheng;
 
-import com.laosun.aluminium.Battle;
-import com.laosun.aluminium.DoubleValue;
+import com.laosun.aluminium.engine.Battle;
+import com.laosun.aluminium.model.DoubleValue;
 import com.laosun.aluminium.data.SkillData;
 import com.laosun.aluminium.damage.Damage;
 import com.laosun.aluminium.enemy.Enemy;

@@ -2,7 +2,7 @@ package com.laosun.compare;
 
 import com.google.gson.JsonObject;
 import com.google.gson.reflect.TypeToken;
-import com.laosun.aluminium.Constant;
+import com.laosun.aluminium.content.Constant;
 import com.laosun.aluminium.beans.RelicSet;
 import com.laosun.aluminium.entity.Character;
 import com.laosun.aluminium.enums.RelicType;

@@ -6,7 +6,7 @@ import com.laosun.aluminium.buff.BoostDamageBuff;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 import com.laosun.aluminium.entity.CanHit;
-import com.laosun.aluminium.DoubleValue;
+import com.laosun.aluminium.model.DoubleValue;
 
 /**
  * Copying a combatant must not leave the copy <b>sharing its attribute sheet</b> with the original.

@@ -1,6 +1,6 @@
 package com.laosun.aluminium.ai;
 
-import com.laosun.aluminium.Battle;
+import com.laosun.aluminium.engine.Battle;
 import com.laosun.aluminium.buff.TauntBuff;
 import com.laosun.aluminium.entity.CanHit;
 

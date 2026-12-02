@@ -1,7 +1,7 @@
 package com.laosun.aluminium.test.content.memosprites;
 
 
-import com.laosun.aluminium.Battle;
+import com.laosun.aluminium.engine.Battle;
 import com.laosun.aluminium.beans.EffectSpec;
 import com.laosun.aluminium.beans.MemospriteSpec;
 import com.laosun.aluminium.beans.TriggerSpec;
@@ -26,8 +26,8 @@ import org.junit.jupiter.api.Test;
 import java.util.List;
 import com.laosun.aluminium.entity.CanHit;
 import com.laosun.aluminium.entity.Summon;
-import com.laosun.aluminium.Signal;
-import com.laosun.aluminium.DoubleValue;
+import com.laosun.aluminium.engine.Signal;
+import com.laosun.aluminium.model.DoubleValue;
 
 /**
  * {@code actor == summon} / {@code target == summon} and the {@code SUMMON_ATTACK} event - "装备者的忆灵攻击时" (when the wearer's Memosprite attacks).

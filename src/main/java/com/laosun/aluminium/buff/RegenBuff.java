@@ -8,7 +8,7 @@ import lombok.Getter;
  *
  * <p><b>Why it is the twin of {@link DotBuff}, down to the placement of the settle.</b> The engine already had the
  * damage half - a DOT is an ordinary early buff, and the <i>settlement</i> happens in
- * {@link com.laosun.aluminium.Battle#tickDots(CanHit)} because that is where the damage zones live
+ * {@link com.laosun.aluminium.engine.Battle#tickDots(CanHit)} because that is where the damage zones live
  * ({@code AbstractBuff.tickEffect} is handed no {@code Battle}, deliberately). A heal needs the same thing for the same
  * reason ({@code Battle.heal} reads the applier's {@code OUTGOING_HEALING_BOOST}), so this class holds the numbers and
  * the duration and nothing else, and {@code Battle.tickRegens(CanHit)} settles it - immediately after the DOT pass.

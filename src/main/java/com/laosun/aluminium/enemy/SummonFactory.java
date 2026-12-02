@@ -1,7 +1,7 @@
 package com.laosun.aluminium.enemy;
 
-import com.laosun.aluminium.DoubleValue;
-import com.laosun.aluminium.GameData;
+import com.laosun.aluminium.model.DoubleValue;
+import com.laosun.aluminium.content.GameData;
 import com.laosun.aluminium.beans.MemospriteSpec;
 import com.laosun.aluminium.data.Memosprites;
 import com.laosun.aluminium.entity.Character;

@@ -1,6 +1,6 @@
 package com.laosun.aluminium.test.content.lightcones;
 
-import com.laosun.aluminium.Battle;
+import com.laosun.aluminium.engine.Battle;
 import com.laosun.aluminium.enums.AttributeType;
 import com.laosun.aluminium.enums.DamageElement;
 import com.laosun.aluminium.enums.DamageType;
@@ -18,7 +18,7 @@ import com.laosun.aluminium.entity.CanHit;
 import com.laosun.aluminium.entity.Summon;
 import com.laosun.aluminium.damage.Damage;
 import com.laosun.aluminium.equipment.Weapon;
-import com.laosun.aluminium.DoubleValue;
+import com.laosun.aluminium.model.DoubleValue;
 
 /**
  * Light cone 2105: the wearer's MEMOSPRITE deals 24% more CRIT damage (the crit damage in {@code props} is the wearer's own).

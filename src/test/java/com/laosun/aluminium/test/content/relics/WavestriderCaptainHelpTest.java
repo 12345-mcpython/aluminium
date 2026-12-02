@@ -1,6 +1,6 @@
 package com.laosun.aluminium.test.content.relics;
 
-import com.laosun.aluminium.Battle;
+import com.laosun.aluminium.engine.Battle;
 import com.laosun.aluminium.data.RelicTriggerTables;
 import com.laosun.aluminium.enums.SkillCategory;
 import com.laosun.aluminium.enums.TriggerEvent;

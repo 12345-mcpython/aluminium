@@ -1,7 +1,7 @@
 package com.laosun.aluminium.entity;
 
-import com.laosun.aluminium.Constant;
-import com.laosun.aluminium.DoubleValue;
+import com.laosun.aluminium.content.Constant;
+import com.laosun.aluminium.model.DoubleValue;
 import com.laosun.aluminium.beans.CharacterData;
 import com.laosun.aluminium.beans.SkillTraceData;
 import com.laosun.aluminium.beans.Translate;
@@ -31,7 +31,7 @@ import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
 
-import static com.laosun.aluminium.DoubleValue.Modifier.ModifierSource.BASE;
+import static com.laosun.aluminium.model.DoubleValue.Modifier.ModifierSource.BASE;
 import static com.laosun.aluminium.enums.AttributeType.*;
 
 /**

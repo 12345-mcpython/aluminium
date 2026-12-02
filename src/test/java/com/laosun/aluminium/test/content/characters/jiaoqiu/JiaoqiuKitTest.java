@@ -3,7 +3,7 @@ package com.laosun.aluminium.test.content.characters.jiaoqiu;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
-import com.laosun.aluminium.Battle;
+import com.laosun.aluminium.engine.Battle;
 import com.laosun.aluminium.buff.StackBuff;
 import com.laosun.aluminium.damage.Damage;
 import com.laosun.aluminium.entity.Character;

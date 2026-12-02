@@ -1,6 +1,6 @@
 package com.laosun.aluminium.test.content.characters.mar7th;
 
-import com.laosun.aluminium.Battle;
+import com.laosun.aluminium.engine.Battle;
 import com.laosun.aluminium.data.TriggerTables;
 import com.laosun.aluminium.enums.AttributeType;
 import com.laosun.aluminium.enums.DamageElement;
@@ -9,7 +9,7 @@ import com.laosun.aluminium.enums.SkillType;
 import com.laosun.aluminium.enums.TriggerEvent;
 import com.laosun.aluminium.entity.Character;
 import com.laosun.aluminium.damage.Damage;
-import com.laosun.aluminium.DoubleValue;
+import com.laosun.aluminium.model.DoubleValue;
 import com.laosun.aluminium.buff.AbstractBuff;
 import com.laosun.aluminium.buff.ControlBuff;
 import com.laosun.aluminium.buff.DotBuff;
@@ -581,7 +581,7 @@ public class March7thKitTest {
     @Test
     public void herRulesDoNotGrantTheTraceStatsASecondTime() {
         Character her = CharacterFactory.create(MARCH, LEVEL, true, null, null, 6);
-        var battle = new com.laosun.aluminium.Battle(java.util.List.of(her), java.util.List.of(),
+        var battle = new com.laosun.aluminium.engine.Battle(java.util.List.of(her), java.util.List.of(),
                 new java.util.Random(0));
         battle.startBattle();
 

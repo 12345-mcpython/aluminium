@@ -3,21 +3,21 @@ package com.laosun.aluminium.test.engine;
 import com.laosun.aluminium.enums.DamageElement;
 import com.laosun.aluminium.enums.DamageType;
 import com.laosun.aluminium.damage.Damage;
-import com.laosun.aluminium.DoubleValue.Modifier.ModifierSource;
+import com.laosun.aluminium.model.DoubleValue.Modifier.ModifierSource;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 
 import java.util.Map;
 
-import static com.laosun.aluminium.DoubleValue.Modifier.ModifierSource.BUFF;
-import com.laosun.aluminium.DoubleValue;
+import static com.laosun.aluminium.model.DoubleValue.Modifier.ModifierSource.BUFF;
+import com.laosun.aluminium.model.DoubleValue;
 
 /**
  * acceptance (plus the constructor checks): every zone asserts its own
  * multiplier against a base of 1000, plus the invariants of the zone container.
  *
  * <p>Pure algebra: {@code attacker}/{@code defender} take no part in zone settlement,
- * so they stay {@code null} here - that also keeps {@link com.laosun.aluminium.Constant}
+ * so they stay {@code null} here - that also keeps {@link com.laosun.aluminium.content.Constant}
  * from being initialised (no JSON is loaded for this test).
  *
  * <p><b>L3:</b> the single-clause cases are grouped into the eight scenarios below, one

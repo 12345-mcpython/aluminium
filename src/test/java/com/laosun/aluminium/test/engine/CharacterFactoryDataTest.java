@@ -1,6 +1,6 @@
 package com.laosun.aluminium.test.engine;
 
-import com.laosun.aluminium.GameData;
+import com.laosun.aluminium.content.GameData;
 import com.laosun.aluminium.exceptions.CharacterException;
 import com.laosun.aluminium.utils.CharacterFactory;
 import org.junit.jupiter.api.Assertions;

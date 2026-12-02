@@ -1,6 +1,6 @@
 package com.laosun.aluminium.test.content.lightcones;
 
-import com.laosun.aluminium.Battle;
+import com.laosun.aluminium.engine.Battle;
 import com.laosun.aluminium.damage.Damage;
 import com.laosun.aluminium.enums.AttributeType;
 import com.laosun.aluminium.enums.DamageType;
@@ -37,7 +37,7 @@ public class InTheNightTest {
                 new ArrayList<>(List.of(BattleFixture.monster())), BattleFixture.seeded());
         // Arm the panel before the battle starts, so the BATTLE_START rule reads the speed we mean to test.
         wearer.getAttribute(AttributeType.SPEED)
-                .addModifier(com.laosun.aluminium.DoubleValue.Modifier.pure(speed - natural));
+                .addModifier(com.laosun.aluminium.model.DoubleValue.Modifier.pure(speed - natural));
         battle.startBattle();
         return wearer.getAttribute(AttributeType.BASIC_ATTACK_DAMAGE_BOOST).get();
     }
@@ -75,7 +75,7 @@ public class InTheNightTest {
         Battle battle = new Battle(new ArrayList<>(List.of(wearer)),
                 new ArrayList<>(List.of(BattleFixture.monster())), BattleFixture.seeded());
         wearer.getAttribute(AttributeType.SPEED)
-                .addModifier(com.laosun.aluminium.DoubleValue.Modifier.pure(speed - natural));
+                .addModifier(com.laosun.aluminium.model.DoubleValue.Modifier.pure(speed - natural));
         battle.startBattle();
         List<Damage> seen = new ArrayList<>();
         battle.addDamageObserver((Damage damage, double applied, double hpLost, double shield, boolean died) ->

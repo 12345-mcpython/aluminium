@@ -1,6 +1,6 @@
 package com.laosun.aluminium.test.content.characters.fifteen;
 
-import com.laosun.aluminium.Battle;
+import com.laosun.aluminium.engine.Battle;
 import com.laosun.aluminium.entity.Character;
 import com.laosun.aluminium.entity.Countdown;
 import com.laosun.aluminium.enemy.Enemy;

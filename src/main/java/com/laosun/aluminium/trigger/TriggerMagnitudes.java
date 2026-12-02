@@ -1,6 +1,6 @@
 package com.laosun.aluminium.trigger;
 
-import com.laosun.aluminium.DoubleValue;
+import com.laosun.aluminium.model.DoubleValue;
 import com.laosun.aluminium.beans.EffectSpec;
 import com.laosun.aluminium.beans.TriggerSpec;
 import com.laosun.aluminium.entity.CanHit;
@@ -330,11 +330,11 @@ final class TriggerMagnitudes {
      */
     static double elationBaseOf(CanHit unit, String whose) {
         int level = unit.getLevel();
-        Double base = com.laosun.aluminium.Constant.ELATION_BASIC_LEVEL_DAMAGE.get(level);
+        Double base = com.laosun.aluminium.content.Constant.ELATION_BASIC_LEVEL_DAMAGE.get(level);
         if (base == null) {
             throw new IllegalStateException("elation_base has no table row for the character level " + level
                     + " of " + whose + "; the loaded table has "
-                    + com.laosun.aluminium.Constant.ELATION_BASIC_LEVEL_DAMAGE.size() + " rows");
+                    + com.laosun.aluminium.content.Constant.ELATION_BASIC_LEVEL_DAMAGE.size() + " rows");
         }
         return base;
     }

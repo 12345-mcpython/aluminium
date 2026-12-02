@@ -1,7 +1,7 @@
 package com.laosun.aluminium.test.content.characters.robin;
 
-import com.laosun.aluminium.Battle;
-import com.laosun.aluminium.DoubleValue;
+import com.laosun.aluminium.engine.Battle;
+import com.laosun.aluminium.model.DoubleValue;
 import com.laosun.aluminium.beans.EffectSpec;
 import com.laosun.aluminium.buff.StateBuff;
 import com.laosun.aluminium.damage.Damage;

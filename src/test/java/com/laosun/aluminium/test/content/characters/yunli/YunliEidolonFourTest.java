@@ -1,6 +1,6 @@
 package com.laosun.aluminium.test.content.characters.yunli;
 
-import com.laosun.aluminium.Battle;
+import com.laosun.aluminium.engine.Battle;
 import com.laosun.aluminium.damage.Damage;
 import com.laosun.aluminium.entity.Character;
 import com.laosun.aluminium.enemy.Enemy;

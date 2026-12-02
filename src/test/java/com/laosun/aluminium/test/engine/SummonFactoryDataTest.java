@@ -1,6 +1,6 @@
 package com.laosun.aluminium.test.engine;
 
-import com.laosun.aluminium.GameData;
+import com.laosun.aluminium.content.GameData;
 import com.laosun.aluminium.enums.Camp;
 import com.laosun.aluminium.entity.Summon;
 import com.laosun.aluminium.enemy.SummonFactory;

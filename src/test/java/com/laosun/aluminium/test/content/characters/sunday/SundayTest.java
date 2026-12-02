@@ -1,6 +1,6 @@
 package com.laosun.aluminium.test.content.characters.sunday;
 
-import com.laosun.aluminium.Battle;
+import com.laosun.aluminium.engine.Battle;
 import com.laosun.aluminium.data.TriggerTables;
 import com.laosun.aluminium.enums.AttributeType;
 import com.laosun.aluminium.enums.SkillType;
@@ -18,8 +18,8 @@ import org.junit.jupiter.api.Test;
 import java.util.List;
 import com.laosun.aluminium.entity.CanHit;
 import com.laosun.aluminium.entity.Summon;
-import com.laosun.aluminium.Signal;
-import com.laosun.aluminium.DoubleValue;
+import com.laosun.aluminium.engine.Signal;
+import com.laosun.aluminium.model.DoubleValue;
 
 /**
  * Sunday's (1313) Skill "纸醉金迷" (131302) - the shipped content the two conditions here were built for - together with the

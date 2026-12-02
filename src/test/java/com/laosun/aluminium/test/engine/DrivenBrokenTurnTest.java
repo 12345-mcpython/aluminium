@@ -1,9 +1,9 @@
 package com.laosun.aluminium.test.engine;
 
-import com.laosun.aluminium.Constant;
+import com.laosun.aluminium.content.Constant;
 import com.laosun.aluminium.enums.AttributeType;
 import com.laosun.aluminium.entity.Character;
-import com.laosun.aluminium.DoubleValue;
+import com.laosun.aluminium.model.DoubleValue;
 import com.laosun.aluminium.battle.BattleDriver;
 import com.laosun.aluminium.enemy.Enemy;
 import com.laosun.aluminium.enemy.EnemyFactory;

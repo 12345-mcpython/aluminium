@@ -1,6 +1,6 @@
 package com.laosun.aluminium.enemy;
 
-import com.laosun.aluminium.Battle;
+import com.laosun.aluminium.engine.Battle;
 import com.laosun.aluminium.beans.EnemySkillData;
 import com.laosun.aluminium.damage.Damage;
 import com.laosun.aluminium.data.SkillData;

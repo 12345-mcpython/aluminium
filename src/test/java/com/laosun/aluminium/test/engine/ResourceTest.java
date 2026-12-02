@@ -1,6 +1,6 @@
 package com.laosun.aluminium.test.engine;
 
-import com.laosun.aluminium.Battle;
+import com.laosun.aluminium.engine.Battle;
 import com.laosun.aluminium.beans.EffectSpec;
 import com.laosun.aluminium.beans.TriggerSpec;
 import com.laosun.aluminium.enums.AttributeType;
@@ -26,7 +26,7 @@ import com.laosun.aluminium.entity.CanHit;
 import com.laosun.aluminium.damage.Damage;
 import com.laosun.aluminium.state.Resource;
 import com.laosun.aluminium.state.ResourceManager;
-import com.laosun.aluminium.DoubleValue;
+import com.laosun.aluminium.model.DoubleValue;
 
 /**
  * Stack resources: the abstraction that lets "stack instead of an energy bar" characters work

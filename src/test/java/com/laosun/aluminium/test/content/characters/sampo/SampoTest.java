@@ -1,6 +1,6 @@
 package com.laosun.aluminium.test.content.characters.sampo;
 
-import com.laosun.aluminium.Battle;
+import com.laosun.aluminium.engine.Battle;
 import com.laosun.aluminium.buff.DotBuff;
 import com.laosun.aluminium.buff.StateBuff;
 import com.laosun.aluminium.damage.Damage;

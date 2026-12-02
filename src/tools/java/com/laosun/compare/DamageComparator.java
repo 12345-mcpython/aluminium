@@ -3,13 +3,13 @@ package com.laosun.compare;
 
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
-import com.laosun.aluminium.Battle;
-import com.laosun.aluminium.Constant;
+import com.laosun.aluminium.engine.Battle;
+import com.laosun.aluminium.content.Constant;
 import com.laosun.aluminium.enums.AttributeType;
 import com.laosun.aluminium.enums.SkillType;
 import com.laosun.aluminium.entity.Character;
 import com.laosun.aluminium.damage.Damage;
-import com.laosun.aluminium.DoubleValue;
+import com.laosun.aluminium.model.DoubleValue;
 import com.laosun.aluminium.enemy.Enemy;
 import com.laosun.aluminium.enemy.EnemyFactory;
 import com.laosun.aluminium.skill.DefaultSkill;

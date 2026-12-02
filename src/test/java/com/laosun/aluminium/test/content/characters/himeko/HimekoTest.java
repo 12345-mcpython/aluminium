@@ -1,7 +1,7 @@
 package com.laosun.aluminium.test.content.characters.himeko;
 
-import com.laosun.aluminium.Battle;
-import com.laosun.aluminium.DoubleValue;
+import com.laosun.aluminium.engine.Battle;
+import com.laosun.aluminium.model.DoubleValue;
 import com.laosun.aluminium.data.TriggerTables;
 import com.laosun.aluminium.damage.Damage;
 import com.laosun.aluminium.enemy.Enemy;

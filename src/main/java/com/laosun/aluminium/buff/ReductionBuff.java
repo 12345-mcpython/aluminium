@@ -1,7 +1,7 @@
 package com.laosun.aluminium.buff;
 
-import com.laosun.aluminium.Battle;
-import com.laosun.aluminium.DoubleValue.Modifier.ModifierSource;
+import com.laosun.aluminium.engine.Battle;
+import com.laosun.aluminium.model.DoubleValue.Modifier.ModifierSource;
 import com.laosun.aluminium.damage.Damage;
 import com.laosun.aluminium.entity.CanHit;
 import com.laosun.aluminium.event.DamageEvent;

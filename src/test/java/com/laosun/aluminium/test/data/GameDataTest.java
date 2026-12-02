@@ -1,7 +1,7 @@
 package com.laosun.aluminium.test.data;
 
-import com.laosun.aluminium.Constant;
-import com.laosun.aluminium.GameData;
+import com.laosun.aluminium.content.Constant;
+import com.laosun.aluminium.content.GameData;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 

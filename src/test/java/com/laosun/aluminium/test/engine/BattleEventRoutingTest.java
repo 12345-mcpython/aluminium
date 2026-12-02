@@ -1,6 +1,6 @@
 package com.laosun.aluminium.test.engine;
 
-import com.laosun.aluminium.Battle;
+import com.laosun.aluminium.engine.Battle;
 import com.laosun.aluminium.enums.DamageElement;
 import com.laosun.aluminium.enums.DamageType;
 import com.laosun.aluminium.entity.CanHit;
@@ -22,7 +22,7 @@ import java.util.List;
  *
  * <p>These lived as eight one-line private methods inside a 3800-line {@code Battle}, each carrying a routing
  * decision that nothing stated in one place; they now have a file whose whole subject is routing
- * ({@link com.laosun.aluminium.BattleEvents}). This pins the rules that file documents, because they are cheap to
+ * ({@link com.laosun.aluminium.engine.BattleEvents}). This pins the rules that file documents, because they are cheap to
  * break and silent when broken:
  *
  * <ul>

@@ -1,7 +1,7 @@
 package com.laosun;
 
-import com.laosun.aluminium.Battle;
-import com.laosun.aluminium.Constant;
+import com.laosun.aluminium.engine.Battle;
+import com.laosun.aluminium.content.Constant;
 import com.laosun.aluminium.beans.MemospriteSpec;
 import com.laosun.aluminium.data.Memosprites;
 import com.laosun.aluminium.enums.AttributeType;
@@ -35,8 +35,8 @@ import com.laosun.aluminium.damage.Damage;
 import com.laosun.aluminium.equipment.ExtraBasicPromote;
 import com.laosun.aluminium.equipment.Relic;
 import com.laosun.aluminium.equipment.Weapon;
-import com.laosun.aluminium.Signal;
-import com.laosun.aluminium.DoubleValue;
+import com.laosun.aluminium.engine.Signal;
+import com.laosun.aluminium.model.DoubleValue;
 
 /**
  * aluminium engine demo: one complete battle.

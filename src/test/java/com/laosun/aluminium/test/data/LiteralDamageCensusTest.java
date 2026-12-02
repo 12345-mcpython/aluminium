@@ -4,7 +4,7 @@ import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
-import com.laosun.aluminium.Battle;
+import com.laosun.aluminium.engine.Battle;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 

@@ -1,13 +1,13 @@
 package com.laosun.aluminium.test.engine;
 
-import com.laosun.aluminium.Battle;
+import com.laosun.aluminium.engine.Battle;
 import com.laosun.aluminium.enums.AttributeType;
 import com.laosun.aluminium.enums.DamageElement;
 import com.laosun.aluminium.enums.DamageType;
 import com.laosun.aluminium.entity.Character;
 import com.laosun.aluminium.entity.CanHit;
 import com.laosun.aluminium.damage.Damage;
-import com.laosun.aluminium.DoubleValue;
+import com.laosun.aluminium.model.DoubleValue;
 import com.laosun.aluminium.enemy.Enemy;
 import com.laosun.aluminium.enemy.EnemyFactory;
 import org.junit.jupiter.api.Assertions;
@@ -156,8 +156,8 @@ public class HealShieldTest {
 
         // The settled value of this hit must first go through the defence zone (character defence 100):
         // 1000  x  1600/(100+1600) ~= 941.18
-        double levelTerm = com.laosun.aluminium.Constant.DEFENCE_CONST
-                + com.laosun.aluminium.Constant.DEFENCE_PER_LEVEL * attacker.getLevel();
+        double levelTerm = com.laosun.aluminium.content.Constant.DEFENCE_CONST
+                + com.laosun.aluminium.content.Constant.DEFENCE_PER_LEVEL * attacker.getLevel();
         double settled = 1000 * levelTerm / (100 + levelTerm);
         double hpAfter = target.getCurrentHp();
         double absorbed = target.getLastShieldAbsorbed();

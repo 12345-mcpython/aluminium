@@ -1,7 +1,7 @@
 package com.laosun.aluminium.test.engine;
 
 
-import com.laosun.aluminium.Battle;
+import com.laosun.aluminium.engine.Battle;
 import com.laosun.aluminium.beans.EffectSpec;
 import com.laosun.aluminium.beans.TriggerSpec;
 import com.laosun.aluminium.enums.DamageElement;
@@ -64,7 +64,7 @@ public class SuperBreakTest {
         // ⚠ The healthy target takes the toughness damage reduction and the broken one does not, so the healthy reading is
         // the broken one DISCOUNTED by it - the rule itself still adds nothing (the author's ruling; the conversion needs
         // 「处于弱点击破状态」).
-        Assertions.assertEquals(brokenWithoutRule * (1 - com.laosun.aluminium.Constant.TOUGHNESS_DAMAGE_REDUCTION),
+        Assertions.assertEquals(brokenWithoutRule * (1 - com.laosun.aluminium.content.Constant.TOUGHNESS_DAMAGE_REDUCTION),
                 plain, 1e-6,
                 "the same rule against a HEALTHY target adds nothing beyond the toughness reduction that target takes: ");
         Assertions.assertTrue(converted > brokenWithoutRule,

@@ -1,12 +1,12 @@
 package com.laosun.aluminium.test.engine;
 
-import com.laosun.aluminium.Battle;
-import com.laosun.aluminium.Queue;
+import com.laosun.aluminium.engine.Battle;
+import com.laosun.aluminium.engine.Queue;
 import com.laosun.aluminium.enums.AttributeType;
 import com.laosun.aluminium.entity.CanHit;
 import com.laosun.aluminium.entity.Character;
-import com.laosun.aluminium.DoubleValue;
-import com.laosun.aluminium.Signal;
+import com.laosun.aluminium.model.DoubleValue;
+import com.laosun.aluminium.engine.Signal;
 import com.laosun.aluminium.buff.SpeedBoostBuff;
 import com.laosun.aluminium.test.support.BattleFixture;
 import com.laosun.aluminium.utils.CharacterFactory;

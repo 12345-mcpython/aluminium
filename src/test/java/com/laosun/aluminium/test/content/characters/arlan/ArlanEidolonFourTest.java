@@ -1,9 +1,9 @@
 package com.laosun.aluminium.test.content.characters.arlan;
 
-import com.laosun.aluminium.Battle;
+import com.laosun.aluminium.engine.Battle;
 import com.laosun.aluminium.enums.DamageElement;
 import com.laosun.aluminium.entity.Character;
-import com.laosun.aluminium.Signal;
+import com.laosun.aluminium.engine.Signal;
 import com.laosun.aluminium.test.support.BattleFixture;
 import com.laosun.aluminium.utils.CharacterFactory;
 import org.junit.jupiter.api.Assertions;

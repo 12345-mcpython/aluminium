@@ -18,7 +18,7 @@ import java.util.Map;
  * <b>never use it</b>. Example: 100201101 has a real HP multiplier of 0.26666, while the ghost field is 1.
  *
  * <p><b>Note: Missing field</b>: this data has no attack modifier (tbgd's {@code AttackModifyRatio}, which
- * is != 1 for 444 of the 2649 monsters); {@link com.laosun.aluminium.Constant} merges it in from the
+ * is != 1 for 444 of the 2649 monsters); {@link com.laosun.aluminium.content.Constant} merges it in from the
  * patch file {@code monster_attack_modify_ratio.json}; all the multipliers are filled in uniformly in
  * {@code Constant}, so a loaded instance is never {@code null}.
  *

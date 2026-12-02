@@ -1,6 +1,5 @@
 package com.laosun.aluminium.trigger;
 
-import com.laosun.aluminium.beans.EffectSpec;
 import com.laosun.aluminium.entity.CanHit;
 import com.laosun.aluminium.beans.NumberProvider;
 import com.laosun.aluminium.beans.TriggerSpec;
@@ -379,7 +378,7 @@ public final class NumberProviders {
                 throw new IllegalStateException("an \"attr\" provider with whose \"target\" needs the event to carry a"
                         + " target, and this one carries none");
             }
-            com.laosun.aluminium.DoubleValue attribute = target.getAttribute(
+            com.laosun.aluminium.model.DoubleValue attribute = target.getAttribute(
                     com.laosun.aluminium.enums.AttributeType.fromString(provider.getAttribute().trim()));
             if (attribute == null) {
                 throw new IllegalStateException("the \"attr\" provider reads " + provider.getAttribute() + " from "

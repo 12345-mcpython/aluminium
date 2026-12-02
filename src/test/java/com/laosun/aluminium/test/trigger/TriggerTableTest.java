@@ -1,7 +1,7 @@
 package com.laosun.aluminium.test.trigger;
 
 
-import com.laosun.aluminium.Battle;
+import com.laosun.aluminium.engine.Battle;
 import com.laosun.aluminium.beans.EffectSpec;
 import com.laosun.aluminium.beans.TriggerSpec;
 import com.laosun.aluminium.data.TriggerTables;
@@ -10,7 +10,7 @@ import com.laosun.aluminium.enums.SkillType;
 import com.laosun.aluminium.enums.TriggerEvent;
 import com.laosun.aluminium.entity.CanHit;
 import com.laosun.aluminium.entity.Character;
-import com.laosun.aluminium.DoubleValue;
+import com.laosun.aluminium.model.DoubleValue;
 import com.laosun.aluminium.enemy.Enemy;
 import com.laosun.aluminium.enemy.EnemyFactory;
 import com.laosun.aluminium.trigger.TriggerInterpreter;
@@ -595,7 +595,7 @@ public class TriggerTableTest {
             Enemy enemy = EnemyFactory.create(ICE_EDGE, 90, 1);
             // Big HP so nothing dies mid-test (a death would change the hit count and the events).
             enemy.setAttribute(com.laosun.aluminium.enums.AttributeType.HEALTH,
-                    new com.laosun.aluminium.DoubleValue(1_000_000));
+                    new com.laosun.aluminium.model.DoubleValue(1_000_000));
             enemy.heal(1_000_000);
             enemies.add(enemy);
         }

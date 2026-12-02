@@ -1,6 +1,6 @@
 package com.laosun.aluminium.test.content.enemies;
 
-import com.laosun.aluminium.Constant;
+import com.laosun.aluminium.content.Constant;
 import com.laosun.aluminium.beans.EliteGroup;
 import com.laosun.aluminium.beans.HardLevelGroup;
 import com.laosun.aluminium.beans.MonsterConfig;

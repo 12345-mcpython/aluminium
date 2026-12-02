@@ -1,7 +1,7 @@
 package com.laosun.aluminium.test.engine;
 
 
-import com.laosun.aluminium.Battle;
+import com.laosun.aluminium.engine.Battle;
 import com.laosun.aluminium.beans.EffectSpec;
 import com.laosun.aluminium.enums.SkillType;
 import com.laosun.aluminium.entity.Character;
@@ -14,7 +14,7 @@ import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
-import com.laosun.aluminium.DoubleValue;
+import com.laosun.aluminium.model.DoubleValue;
 
 /**
  * "equal to <b>the original damage</b> X%" - the rider settles to the share the text states.
@@ -71,7 +71,7 @@ public class OriginalDamageRiderTest {
         // That is not an accident of arithmetic - "the original damage" is read when DEALING_DAMAGE fires, which is step 1
         // of `Battle.assemble`, BEFORE the reduction zone joins at step 3.5 - and the rider's own instances then settle
         // through the zones like any other. So the base is the pre-reduction value and the 0.9 lands once.
-        double reduction = 1 - com.laosun.aluminium.Constant.TOUGHNESS_DAMAGE_REDUCTION;
+        double reduction = 1 - com.laosun.aluminium.content.Constant.TOUGHNESS_DAMAGE_REDUCTION;
 
         double expected = 2 * 0.4 * ultimateOwnInstance * reduction;
         System.out.println("[e6_rider] e0=" + e0 + " e6=" + e6 + " delta=" + (e6 - e0)
@@ -90,7 +90,7 @@ public class OriginalDamageRiderTest {
         // 2026-10-19: 行迹「道标」现在会在血线之上加暴击率，那会让这一发的暴击抽签变掉、原始伤害跟着变；
         // 这条判据量的是「2 × 40% × 原伤害」，所以把暴击关掉（与 HimekoChargeTest 的同一手法）。
         her.setAttribute(com.laosun.aluminium.enums.AttributeType.CRIT_CHANCE,
-                new com.laosun.aluminium.DoubleValue(0));
+                new com.laosun.aluminium.model.DoubleValue(0));
         Enemy enemy = BattleFixture.monster();
         Battle battle = new Battle(List.of(her), List.of(enemy), BattleFixture.seeded());
         battle.startBattle();

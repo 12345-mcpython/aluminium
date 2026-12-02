@@ -1,8 +1,8 @@
 package com.laosun.aluminium.test.content.memosprites;
 
 
-import com.laosun.aluminium.Battle;
-import com.laosun.aluminium.Constant;
+import com.laosun.aluminium.engine.Battle;
+import com.laosun.aluminium.content.Constant;
 import com.laosun.aluminium.beans.EffectSpec;
 import com.laosun.aluminium.beans.TriggerSpec;
 import com.laosun.aluminium.enums.*;
@@ -24,7 +24,7 @@ import com.laosun.aluminium.entity.CanHit;
 import com.laosun.aluminium.entity.Summon;
 import com.laosun.aluminium.damage.Damage;
 import com.laosun.aluminium.battle.WaveManager;
-import com.laosun.aluminium.Signal;
+import com.laosun.aluminium.engine.Signal;
 
 /**
  * a monster's summon roster becomes a combatant that can actually be put on the field.

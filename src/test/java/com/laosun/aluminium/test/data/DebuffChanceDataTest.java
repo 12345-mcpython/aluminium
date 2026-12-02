@@ -1,6 +1,6 @@
 package com.laosun.aluminium.test.data;
 
-import com.laosun.aluminium.Constant;
+import com.laosun.aluminium.content.Constant;
 import com.laosun.aluminium.beans.Skill;
 import com.laosun.aluminium.data.SkillData;
 import com.laosun.aluminium.enums.SkillEffectType;

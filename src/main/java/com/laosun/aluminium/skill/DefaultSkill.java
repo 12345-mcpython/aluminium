@@ -1,6 +1,6 @@
 package com.laosun.aluminium.skill;
 
-import com.laosun.aluminium.Battle;
+import com.laosun.aluminium.engine.Battle;
 import com.laosun.aluminium.data.SkillData;
 import com.laosun.aluminium.entity.CanHit;
 
@@ -22,7 +22,7 @@ import java.util.concurrent.ConcurrentMap;
  * with no need for 93 characters  x  6 skills = 558 classes.
  *
  * <p>The claim "every character has every skill" does not hold either: a character only equips the
- * always-on slots in {@link com.laosun.aluminium.Constant#SKILL_SLOT}
+ * always-on slots in {@link com.laosun.aluminium.content.Constant#SKILL_SLOT}
  * (the overworld basic attack / technique are attached by {@code Battle.startBattle()}, and the summon slot
  * is not implemented yet).
  */

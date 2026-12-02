@@ -1,7 +1,7 @@
 package com.laosun.aluminium.test.trigger;
 
-import com.laosun.aluminium.Battle;
-import com.laosun.aluminium.Constant;
+import com.laosun.aluminium.engine.Battle;
+import com.laosun.aluminium.content.Constant;
 import com.laosun.aluminium.beans.EffectSpec;
 import com.laosun.aluminium.beans.NumberProvider;
 import com.laosun.aluminium.damage.Damage;

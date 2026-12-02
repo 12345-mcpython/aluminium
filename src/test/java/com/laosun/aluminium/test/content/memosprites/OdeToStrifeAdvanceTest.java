@@ -1,10 +1,10 @@
 package com.laosun.aluminium.test.content.memosprites;
 
 
-import com.laosun.aluminium.Battle;
+import com.laosun.aluminium.engine.Battle;
 import com.laosun.aluminium.entity.CanHit;
 import com.laosun.aluminium.entity.Character;
-import com.laosun.aluminium.Signal;
+import com.laosun.aluminium.engine.Signal;
 import com.laosun.aluminium.entity.Summon;
 import com.laosun.aluminium.buff.StateBuff;
 import com.laosun.aluminium.skill.Skill;

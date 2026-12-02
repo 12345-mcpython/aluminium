@@ -1,6 +1,6 @@
 package com.laosun.aluminium.enemy;
 
-import com.laosun.aluminium.GameData;
+import com.laosun.aluminium.content.GameData;
 import com.laosun.aluminium.beans.EnemySkillData;
 import com.laosun.aluminium.beans.HardLevelGroup;
 import com.laosun.aluminium.beans.MonsterConfig;

@@ -5,7 +5,7 @@ import com.laosun.aluminium.beans.CharacterData;
 /**
  * Provider interface for character base data.
  *
- * <p>Allows decoupling character data access from the static {@link com.laosun.aluminium.Constant}
+ * <p>Allows decoupling character data access from the static {@link com.laosun.aluminium.content.Constant}
  * store, enabling alternative data sources for testing.
  */
 public interface CharacterDataProvider {

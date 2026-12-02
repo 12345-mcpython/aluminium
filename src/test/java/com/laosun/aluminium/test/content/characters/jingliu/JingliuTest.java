@@ -1,7 +1,7 @@
 package com.laosun.aluminium.test.content.characters.jingliu;
 
-import com.laosun.aluminium.Battle;
-import com.laosun.aluminium.Signal;
+import com.laosun.aluminium.engine.Battle;
+import com.laosun.aluminium.engine.Signal;
 import com.laosun.aluminium.enums.SkillType;
 import com.laosun.aluminium.enums.TriggerEvent;
 import com.laosun.aluminium.entity.Character;

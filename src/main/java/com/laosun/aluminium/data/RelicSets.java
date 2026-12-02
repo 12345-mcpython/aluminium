@@ -58,7 +58,7 @@ public final class RelicSets {
     /**
      * The whole table, keyed by set id (casting the JSON map's string keys).
      *
-     * <p>Shaped like {@link com.laosun.aluminium.Constant#stages()}: the first caller pays for the read,
+     * <p>Shaped like {@link com.laosun.aluminium.content.Constant#stages()}: the first caller pays for the read,
      * everybody else gets the same immutable map. {@code Constant.RELIC_SETS} is the usual way in.
      *
      * @return set id to set; empty when the data file was not generated

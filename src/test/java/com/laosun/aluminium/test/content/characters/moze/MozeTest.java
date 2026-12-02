@@ -1,6 +1,6 @@
 package com.laosun.aluminium.test.content.characters.moze;
 
-import com.laosun.aluminium.Battle;
+import com.laosun.aluminium.engine.Battle;
 import com.laosun.aluminium.beans.EffectSpec;
 import com.laosun.aluminium.damage.Damage;
 import com.laosun.aluminium.data.TriggerTables;
@@ -163,7 +163,7 @@ public class MozeTest {
 
     /** Whether the unit currently owns a signal in the action order. */
     private static boolean inTheOrder(Battle battle, Character unit) {
-        for (com.laosun.aluminium.Signal signal : battle.queue().snapshot()) {
+        for (com.laosun.aluminium.engine.Signal signal : battle.queue().snapshot()) {
             if (signal.getCanHit() == unit) {
                 return true;
             }
@@ -241,7 +241,7 @@ public class MozeTest {
         Character moze = CharacterFactory.create(MOZE, LEVEL);
         // ⚠ Times the toughness damage reduction: the target is unbroken, so 10% of the instance is removed on the way in.
         double expected = moze.getAttribute(AttributeType.ATTACK).get() * 1.6
-                * (1 - com.laosun.aluminium.Constant.TOUGHNESS_DAMAGE_REDUCTION);
+                * (1 - com.laosun.aluminium.content.Constant.TOUGHNESS_DAMAGE_REDUCTION);
 
         Assertions.assertTrue(fired > 0, "the follow-up must land when the event is fired");
         Assertions.assertEquals(expected, fired, expected * 0.15,

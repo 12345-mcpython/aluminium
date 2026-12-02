@@ -1,7 +1,7 @@
 package com.laosun.aluminium.test.engine;
 
-import com.laosun.aluminium.Battle;
-import com.laosun.aluminium.Queue;
+import com.laosun.aluminium.engine.Battle;
+import com.laosun.aluminium.engine.Queue;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 

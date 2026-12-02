@@ -6,7 +6,7 @@ import com.laosun.aluminium.enums.DamageType;
 import com.laosun.aluminium.entity.CanHit;
 import com.laosun.aluminium.entity.Character;
 import com.laosun.aluminium.damage.Damage;
-import com.laosun.aluminium.DoubleValue;
+import com.laosun.aluminium.model.DoubleValue;
 import com.laosun.aluminium.energy.EnergyGain;
 import com.laosun.aluminium.energy.EnergyProvider;
 import com.laosun.aluminium.energy.StandardEnergyProvider;

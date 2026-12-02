@@ -1,4 +1,4 @@
-package com.laosun.aluminium;
+package com.laosun.aluminium.model;
 
 
 import lombok.Getter;

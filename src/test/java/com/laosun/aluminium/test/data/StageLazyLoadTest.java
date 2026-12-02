@@ -1,6 +1,6 @@
 package com.laosun.aluminium.test.data;
 
-import com.laosun.aluminium.Constant;
+import com.laosun.aluminium.content.Constant;
 import com.laosun.aluminium.beans.StageBean;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Assumptions;
@@ -77,7 +77,7 @@ public class StageLazyLoadTest {
         Assertions.assertFalse(clinit.contains("Method load:"),
                 "load() is called in Constant's static block → lazy loading is broken:\n" + clinit);
 
-        String holder = disassemble("com.laosun.aluminium.Constant$StageHolder");
+        String holder = disassemble("com.laosun.aluminium.content.Constant$StageHolder");
         Assumptions.assumeTrue(holder != null, "could not obtain a disassembly of StageHolder");
         Assertions.assertTrue(holder.contains("stage.json"),
                 "the lazy-loading carrier should contain stage.json, otherwise this test is meaningless");

@@ -1,6 +1,6 @@
 package com.laosun.aluminium.test.trigger;
 
-import com.laosun.aluminium.Constant;
+import com.laosun.aluminium.content.Constant;
 import com.laosun.aluminium.enums.DamageElement;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;

@@ -16,7 +16,7 @@ import java.util.stream.Stream;
 /**
  * The engine's handle must not leak into the layers under it.
  *
- * <p><b>What this pins.</b> {@code com.laosun.aluminium.Battle} is the whole runtime - rosters, queue, damage,
+ * <p><b>What this pins.</b> {@code com.laosun.aluminium.engine.Battle} is the whole runtime - rosters, queue, damage,
  * resources, RNG. Every class that holds one can call anything on it, which is how 367 call sites from 21 classes
  * accumulated, and why {@code buff}, {@code entity}, {@code event} and {@code trigger} all had to be read as part of
  * "the battle" rather than on their own. The refactor replaces that handle with narrow ports
@@ -35,7 +35,7 @@ public class EngineBoundaryTest {
 
     private static final Path MAIN = Path.of("src", "main", "java");
     private static final String ROOT_PACKAGE = "com.laosun.aluminium";
-    private static final String BATTLE = "com.laosun.aluminium.Battle";
+    private static final String BATTLE = "com.laosun.aluminium.engine.Battle";
     private static final String BATTLE_PACKAGE = "com.laosun.aluminium.battle.";
 
     /**
@@ -44,7 +44,7 @@ public class EngineBoundaryTest {
      * exactly once, in the escape hatch that hands a whole battle to a {@code Skill}; when that hatch is gone the port
      * package stops naming the engine at all.
      */
-    private static final Set<String> ALLOWED = Set.of("", "battle", "engine", "utils");
+    private static final Set<String> ALLOWED = Set.of("battle", "engine", "utils");
 
     /**
      * The backlog: packages that still hold a {@code Battle} and must stop. Each one is a target of the port work.

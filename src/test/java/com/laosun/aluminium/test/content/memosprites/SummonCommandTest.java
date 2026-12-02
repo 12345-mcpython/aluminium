@@ -1,7 +1,7 @@
 package com.laosun.aluminium.test.content.memosprites;
 
 
-import com.laosun.aluminium.Battle;
+import com.laosun.aluminium.engine.Battle;
 import com.laosun.aluminium.beans.EffectSpec;
 import com.laosun.aluminium.beans.TriggerSpec;
 import com.laosun.aluminium.data.TriggerTables;
@@ -24,8 +24,8 @@ import org.junit.jupiter.api.Test;
 import java.util.List;
 import com.laosun.aluminium.entity.CanHit;
 import com.laosun.aluminium.entity.Summon;
-import com.laosun.aluminium.Signal;
-import com.laosun.aluminium.DoubleValue;
+import com.laosun.aluminium.engine.Signal;
+import com.laosun.aluminium.model.DoubleValue;
 
 /**
  * {@code COMMAND_SUMMON} - "make the memosprite deal damage equal to X% of the memosprite's Max HP to all enemies".

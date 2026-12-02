@@ -1,8 +1,8 @@
 package com.laosun.aluminium.test.engine;
 
 
-import com.laosun.aluminium.Battle;
-import com.laosun.aluminium.Constant;
+import com.laosun.aluminium.engine.Battle;
+import com.laosun.aluminium.content.Constant;
 import com.laosun.aluminium.beans.StageBean;
 import com.laosun.aluminium.entity.Character;
 import com.laosun.aluminium.battle.WaveManager;
@@ -18,7 +18,7 @@ import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
-import com.laosun.aluminium.Signal;
+import com.laosun.aluminium.engine.Signal;
 
 /**
  * P-4 acceptance: stage data ({@code stage.json}) + waves.
@@ -366,7 +366,7 @@ public class WaveManagerTest {
         return Character.fromAttributes("hero", 10_000, 100, 100, 100);
     }
 
-    private static com.laosun.aluminium.Signal signalOf(Battle battle, Enemy enemy) {
+    private static com.laosun.aluminium.engine.Signal signalOf(Battle battle, Enemy enemy) {
         return battle.queue().getHeap().stream()
                 .filter(s -> s.getCanHit() == enemy)
                 .findFirst()

@@ -1,6 +1,6 @@
 package com.laosun.aluminium.test.content.characters.blackswan;
 
-import com.laosun.aluminium.Battle;
+import com.laosun.aluminium.engine.Battle;
 import com.laosun.aluminium.enums.AttributeType;
 import com.laosun.aluminium.enums.TriggerEvent;
 import com.laosun.aluminium.entity.Character;
@@ -408,7 +408,7 @@ public class BlackSwanTest {
     /** Her own all-type damage boost at a given effect hit rate. */
     private static double boostAtEffectHit(double effectHit) {
         Character blackSwan = CharacterFactory.create(BLACK_SWAN, LEVEL);
-        blackSwan.setAttribute(AttributeType.EFFECT_HIT_RATE, new com.laosun.aluminium.DoubleValue(effectHit));
+        blackSwan.setAttribute(AttributeType.EFFECT_HIT_RATE, new com.laosun.aluminium.model.DoubleValue(effectHit));
         Enemy enemy = BattleFixture.monster();
         Battle battle = new Battle(List.of(blackSwan), List.of(enemy), BattleFixture.alwaysRoll(0.0));
         battle.startBattle();

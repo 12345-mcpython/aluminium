@@ -3,7 +3,6 @@ package com.laosun.aluminium.data;
 import com.google.gson.reflect.TypeToken;
 import com.laosun.aluminium.beans.ResourceSpec;
 import com.google.gson.Gson;
-import com.laosun.aluminium.utils.JSONReader;
 
 import java.io.InputStream;
 import java.io.InputStreamReader;

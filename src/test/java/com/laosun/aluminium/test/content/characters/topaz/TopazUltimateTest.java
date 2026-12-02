@@ -1,7 +1,7 @@
 package com.laosun.aluminium.test.content.characters.topaz;
 
-import com.laosun.aluminium.Battle;
-import com.laosun.aluminium.Signal;
+import com.laosun.aluminium.engine.Battle;
+import com.laosun.aluminium.engine.Signal;
 import com.laosun.aluminium.entity.CanHit;
 import com.laosun.aluminium.entity.Character;
 import com.laosun.aluminium.entity.Summon;

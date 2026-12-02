@@ -1,6 +1,6 @@
 package com.laosun.aluminium.test.content.lightcones;
 
-import com.laosun.aluminium.Battle;
+import com.laosun.aluminium.engine.Battle;
 import com.laosun.aluminium.enums.DamageElement;
 import com.laosun.aluminium.enums.DamageType;
 import com.laosun.aluminium.enums.TriggerEvent;
@@ -15,7 +15,7 @@ import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
-import com.laosun.aluminium.DoubleValue;
+import com.laosun.aluminium.model.DoubleValue;
 
 /**
  * Light cone 23006: a hit inflicts [游丝] -- a NAMED thunder damage-over-time -- and a target in [游丝]
@@ -39,8 +39,8 @@ public class PatienceIsAllYouNeedTest {
         // Note: A base chance of 1.0 still ROLLS against the victim's effect RES (the project's own rule), so the applier
         // has to hold EFFECT_HIT_RATE or the DOT never lands and the reading is a silent zero (measured this round).
         wearer.getAttribute(com.laosun.aluminium.enums.AttributeType.EFFECT_HIT_RATE)
-                .addModifier(com.laosun.aluminium.DoubleValue.Modifier.pure(
-                        1.0, com.laosun.aluminium.DoubleValue.Modifier.ModifierSource.BUFF, 230600));
+                .addModifier(com.laosun.aluminium.model.DoubleValue.Modifier.pure(
+                        1.0, com.laosun.aluminium.model.DoubleValue.Modifier.ModifierSource.BUFF, 230600));
         Battle battle = new Battle(List.of(wearer), List.of(enemy), BattleFixture.seeded());
         battle.startBattle();
         return battle;

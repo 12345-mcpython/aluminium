@@ -1,6 +1,6 @@
 package com.laosun.aluminium.test.trigger;
 
-import com.laosun.aluminium.Battle;
+import com.laosun.aluminium.engine.Battle;
 import com.laosun.aluminium.enums.AttributeType;
 import com.laosun.aluminium.enums.SkillType;
 import com.laosun.aluminium.entity.Character;
@@ -12,7 +12,7 @@ import org.junit.jupiter.api.Test;
 
 import java.util.List;
 import com.laosun.aluminium.damage.Damage;
-import com.laosun.aluminium.DoubleValue;
+import com.laosun.aluminium.model.DoubleValue;
 
 /**
  * 「全属性抗性降低 X%」 must not be dispellable as a 增益.
@@ -86,8 +86,8 @@ public class ResistanceReductionIsNotDispellableTest {
 
         if (reduceResistance) {
             enemy.getAttribute(AttributeType.RESISTANCE_REDUCTION)
-                    .addModifier(com.laosun.aluminium.DoubleValue.Modifier.pure(
-                            0.2, com.laosun.aluminium.DoubleValue.Modifier.ModifierSource.DEBUFF, 0));
+                    .addModifier(com.laosun.aluminium.model.DoubleValue.Modifier.pure(
+                            0.2, com.laosun.aluminium.model.DoubleValue.Modifier.ModifierSource.DEBUFF, 0));
         }
 
         double before = enemy.getCurrentHp();
