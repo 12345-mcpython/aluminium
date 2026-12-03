@@ -17,6 +17,7 @@ import com.laosun.aluminium.utils.CharacterFactory;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
 
@@ -190,6 +191,73 @@ public class CipherTest {
                 () -> Assertions.assertEquals(baseAttack * 0.3,
                         cipher.getAttribute(AttributeType.ATTACK).get() - attackBefore, 1e-6,
                         "「使赛飞儿的攻击力提高30%」 - her own, not a roll"));
+    }
+
+    /**
+     * 星魂 1, second sentence: 「施放天赋的追加攻击时，赛飞儿的攻击力提高 80%，持续 2 回合」.
+     *
+     * <p>Driven through the real path - the Patron is marked, an ally attacks, her talent answers with its follow-up, and
+     * the follow-up's own {@code FOLLOW_UP} event raises her ATK by 80% of its base. At E0 nothing changes.
+     */
+    @Test
+    public void theFirstEidolonRaisesHerAttackAfterTheTalentFollowUp() {
+        Assertions.assertEquals(0.0, attackGainAfterTheTalentFollowUp(0), 1e-9, "control: the clause is Eidolon 1");
+        Assertions.assertEquals(1.0, attackGainAfterTheTalentFollowUp(1), 1e-9,
+                "「施放天赋的追加攻击时，攻击力提高 80%」 - 80% of her base ATK");
+    }
+
+    private static double attackGainAfterTheTalentFollowUp(int eidolon) {
+        Character cipher = CharacterFactory.create(CIPHER, LEVEL);
+        cipher.setEidolonRank(eidolon);
+        Character ally = CharacterFactory.create(ALLY, LEVEL);
+        Enemy enemy = BattleFixture.monster();
+        Battle battle = new Battle(List.of(cipher, ally), List.of(enemy), BattleFixture.alwaysRoll(0.0));
+        battle.startBattle();
+        battle.processRequests();
+        enemy.getBuffManager().addBuff(new com.laosun.aluminium.buff.StateBuff("char:1406/regular_customer", 1, true));
+        double base = cipher.getAttribute(AttributeType.ATTACK).baseValue();
+        double before = cipher.getAttribute(AttributeType.ATTACK).get();
+        battle.fire(com.laosun.aluminium.trigger.TriggerPayload.Simple.of(
+                TriggerEvent.ALLY_ATTACK, ally, enemy, 1, 0));
+        battle.processRequests();
+        return (cipher.getAttribute(AttributeType.ATTACK).get() - before) / (base * 0.8);
+    }
+
+    /**
+     * 星魂 2: 「…有 120% 的基础概率使其受到的伤害提高 30%」.
+     *
+     * <p>Two facts, one case: the zone lands when the roll passes, and the shipped rule really carries the stated 120%
+     * base chance (read off the compiled effect, so deleting the field fails here). The range itself is the loader's
+     * subject - {@code BaseChanceRangeTest} refuses 0 and 12 while accepting 1.2.
+     */
+    @Test
+    public void theSecondEidolonRollsItsVulnerabilityAtOneHundredAndTwentyPercent() {
+        Character cipher = CharacterFactory.create(CIPHER, LEVEL);
+        cipher.setEidolonRank(2);
+        Enemy enemy = BattleFixture.monster();
+        Battle battle = new Battle(List.of(cipher), List.of(enemy), BattleFixture.alwaysRoll(0.0));
+        battle.startBattle();
+        battle.processRequests();
+        battle.fire(com.laosun.aluminium.trigger.TriggerPayload.Simple.of(
+                TriggerEvent.DEALING_DAMAGE, cipher, enemy, 0, 0));
+        battle.processRequests();
+        List<com.laosun.aluminium.model.EffectSpec> zones = new ArrayList<>();
+        for (var rule : cipher.getTriggerTable().rulesFor(TriggerEvent.DEALING_DAMAGE)) {
+            if ("eidolon2_damage_taken".equals(rule.id())) {
+                for (var effect : rule.effects()) {
+                    if ("MODIFY_DAMAGE_TAKEN".equals(effect.getOp())) {
+                        zones.add(effect);
+                    }
+                }
+            }
+        }
+        Assertions.assertAll("「120% 的基础概率使其受到的伤害提高 30%」",
+                () -> Assertions.assertTrue(enemy.getBuffManager().allBuffsOf(
+                        com.laosun.aluminium.buff.VulnerabilityBuff.class).size() >= 1,
+                        "the zone lands"),
+                () -> Assertions.assertEquals(1, zones.size(), "one zone effect is shipped"),
+                () -> Assertions.assertEquals(1.2, zones.getFirst().getBaseChance(), 1e-12,
+                        "the stated 120% base chance is really on the effect"));
     }
 
     /**
