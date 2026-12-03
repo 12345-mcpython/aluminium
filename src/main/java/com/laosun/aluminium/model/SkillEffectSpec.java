@@ -336,6 +336,20 @@ public class SkillEffectSpec {
          */
         @SerializedName("times")
         private Integer times;
+
+        /**
+         * Whether the combatant's {@code RAISE_SKILL_HITS} bonus applies to THIS part, or {@code false} for "the row's own
+         * count is the whole story".
+         *
+         * <p><b>Why a part needs to opt in.</b> A multi-part row has one share per part, and a rule that raises "the
+         * number of hits" means one of them: 1505's 行迹 瞰众乐 raises the ULTIMATE's 弹射次数 - the five random instances
+         * of the second part - and must not touch the area part that opens the same cast. Applying the bonus to every part
+         * would settle the area half twice over, which is a wrong number with no symptom.
+         *
+         * <p>Reader: 1505's Ultimate (slot 3), whose second part is {@code Bounce} with {@code times: 5}.
+         */
+        @SerializedName("bonus_hits")
+        private Boolean bonusHits;
     }
 
     /**

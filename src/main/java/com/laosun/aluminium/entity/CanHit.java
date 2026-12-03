@@ -995,17 +995,30 @@ public abstract class CanHit implements BattleEvent, MoveEvent, DamageEvent, Att
      * @param delta how many levels (a positive whole number)
      */
     /**
-     * Adds {@code delta} damage segments to a data slot for the rest of the battle. A NEGATIVE delta takes them back, which is how a rule states a duration.
+     * The same, with no enemy-count window: the clause holds on any battlefield.
      */
     public void raiseSkillHits(int slot, int delta) {
-        skillBonuses.raiseHits(slot, delta);
+        raiseSkillHits(slot, delta, null, null);
     }
 
     /**
-     * The extra segments a data slot has been granted, or {@code 0}.
+     * Adds {@code delta} damage segments to a data slot for the rest of the battle. A NEGATIVE delta takes them back, which is how a rule states a duration.
+     *
+     * @param minEnemies the enemy-count window's lower bound, or {@code null} for "any battlefield"
+     * @param maxEnemies the window's upper bound, or {@code null}
      */
-    public int skillHitBonus(int slot) {
-        return skillBonuses.hitBonus(slot);
+    public void raiseSkillHits(int slot, int delta, Integer minEnemies, Integer maxEnemies) {
+        skillBonuses.raiseHits(slot, delta, minEnemies, maxEnemies);
+    }
+
+    /**
+     * The extra segments a data slot has been granted, counting only the clauses whose enemy-count window holds RIGHT NOW.
+     *
+     * @param slot          the data slot
+     * @param livingEnemies how many enemies are alive at the moment of the cast
+     */
+    public int skillHitBonus(int slot, int livingEnemies) {
+        return skillBonuses.hitBonus(slot, livingEnemies);
     }
 
     /**

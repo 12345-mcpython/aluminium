@@ -683,8 +683,8 @@ public final class SkillExecutor {
                         : attacker.damageBase(baseAttribute) * bounceShare;
                 Integer additional = data.bounceAdditionalHits(bounceShare, user.skillLevel(skill));
                 int hits = (additional == null ? 0 : additional) + 1;
-                // plus whatever a rule has granted this slot.
-                hits += user.skillHitBonus(skill.getSkillSlot());   // "additionally deal N instances": the total is N + 1
+                // plus whatever a rule has granted this slot, counting only the clauses whose enemy-count window holds now.
+                hits += user.skillHitBonus(skill.getSkillSlot(), battle.targetableEnemies().size());
                 // The rule for a bounce: `single` is the total toughness reduction of the whole skill,
                 // so it MUST be spread evenly over the hits; otherwise more hits means more reduction
                 double perHitStance = data.stanceFor(true) / Math.max(1, hits);
@@ -837,6 +837,12 @@ public final class SkillExecutor {
             // settles it `times` times at FULL value (1111's enhanced basic: three of cell 0, then one of cell 1).
             // `ratios` cannot say this: those pieces add up to one cell, while this repeats the whole cell.
             int times = part.getTimes() == null ? 1 : part.getTimes();
+            // 「当场上敌方目标数量等于…时，终结技的弹射次数增加 1/2/4 次」: a part may take the combatant's hit bonus,
+            // and the window is judged HERE - at cast time, against the battlefield as it stands. Opt-in per part: the
+            // sentence raises the bounce half, not the area half that opens the same cast.
+            if (Boolean.TRUE.equals(part.getBonusHits())) {
+                times += user.skillHitBonus(skill.getSkillSlot(), battle.targetableEnemies().size());
+            }
             if (times < 1) {
                 throw new IllegalStateException("skill_effects.json's damage part for " + data.getSkillType()
                         + " states times = " + times + ", which settles nothing - a part with no instance is a typo, "

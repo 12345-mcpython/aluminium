@@ -52,7 +52,7 @@ public class ReasonOdeExtraHitsTest {
         int slot = skill.getSkillSlot();
         if (!keepTheSegments) {
             // Take back EXACTLY what is there, not a hard-coded three: a control that assumes the bonus sits on this slot cannot see a misdirected one.
-            aimed.raiseSkillHits(slot, -aimed.skillHitBonus(slot));
+            aimed.raiseSkillHits(slot, -aimed.skillHitBonus(slot, battle.enemies().size()));
         }
         double before = battle.enemies().getFirst().getCurrentHp();
         com.laosun.aluminium.skill.SkillExecutor.execute(battle, skill, aimed,
