@@ -1038,6 +1038,16 @@ public class Battle implements BattlePort {
      */
     private final com.laosun.aluminium.battle.PartyResources partyResources =
             new com.laosun.aluminium.battle.PartyResources();
+
+    /**
+     * 「【好活当赏】的持续时间增加 N 回合」 per unit, stated before the gift is handed out.
+     *
+     * <p>The gift has two layers - the state {@link #closeAhaMoment} lays down and the frozen count
+     * {@link #elationGiftTurnEnds} notes - and a duration bonus that reached only one of them would make the state
+     * and its count live different lengths, which is a silent wrong number rather than a crash.
+     */
+    private final java.util.Map<CanHit, Integer> elationGiftTurnBonuses = new java.util.IdentityHashMap<>();
+
     private final com.laosun.aluminium.battle.SummonService summons;
     private final com.laosun.aluminium.battle.CastOutcome castOutcome =
             new com.laosun.aluminium.battle.CastOutcome();
@@ -1498,6 +1508,63 @@ public class Battle implements BattlePort {
         return partyResources.countedLaughPoints();
     }
 
+    /** 「好活当赏」: the state the moment pays its participants, whose INSTANCES are the laugh points it carries. */
+    private static final String ELATION_GIFT = "elation:certified_banger";
+
+    /** Two of the holder's turns, the duration the document states for the gift. */
+    private static final int ELATION_GIFT_TURNS = 2;
+
+    /**
+     * 「【好活当赏】的持续时间增加 N 回合」 for THIS unit, stated before the gift is handed out.
+     *
+     * <p>Reader: 1505's Eidolon 6 「绯英的【好活当赏】的持续时间增加 1 回合」 (and the same sentence in 1513's talent).
+     * The bonus is remembered per unit rather than folded into the state when it is granted, because the content
+     * states it at battle start, before any gift exists.
+     *
+     * @param holder the unit whose gift lasts longer
+     * @param turns  how many turns to add (positive)
+     */
+    public void raiseElationGiftTurns(CanHit holder, int turns) {
+        if (holder == null || turns == 0) {
+            return;
+        }
+        elationGiftTurnBonuses.merge(holder, turns, Integer::sum);
+    }
+
+    /**
+     * @param holder the unit to ask
+     * @return the turns this unit's gift lasts beyond the document's two, 0 when none
+     */
+    public int elationGiftTurnBonus(CanHit holder) {
+        return holder == null ? 0 : elationGiftTurnBonuses.getOrDefault(holder, 0);
+    }
+
+    /**
+     * How many of the holder's own turns its 【好活当赏】 lasts: the document's two plus this unit's bonus.
+     *
+     * @param holder the unit receiving the gift
+     * @return the duration of the STATE layer
+     */
+    public int elationGiftTurns(CanHit holder) {
+        return ELATION_GIFT_TURNS + elationGiftTurnBonus(holder);
+    }
+
+    /**
+     * The same duration counted as the number of the holder's TURN-ENDS the frozen count survives - the number
+     * {@link #noteElationGift(CanHit, int)} takes.
+     *
+     * <p>One more than {@link #elationGiftTurns}, and the off-by-one is the boundary's: the count is ticked when a turn
+     * ENDS, so a value of 2 would be gone after the holder's FIRST full turn and cover one round rather than the
+     * document's two. Measured on the judge: with 2 the count read 0 after the second turn; with 3 it survives the
+     * first and second and is gone on the third.
+     *
+     * @param holder the unit receiving the gift
+     * @return the duration of the FROZEN COUNT layer
+     */
+    public int elationGiftTurnEnds(CanHit holder) {
+        return elationGiftTurns(holder) + 1;
+    }
+
     /**
      * A unit received 【好活当赏】: freeze the party's 笑点 as ITS count, to run down over {@code turns} of its own turns.
      *
@@ -1837,12 +1904,6 @@ public class Battle implements BattlePort {
     /** The shared 笑点 counter, as the engine spells it (declared `scope: PARTY` by the content that uses it). */
     private static final String PUNCHLINE = "elation:punchline";
 
-    /** 「好活当赏」: the state the moment pays its participants, whose INSTANCES are the laugh points it carries. */
-    private static final String ELATION_GIFT = "elation:certified_banger";
-
-    /** Two of the holder's turns, the duration the document states for the gift. */
-    private static final int ELATION_GIFT_TURNS = 2;
-
     /** Who casts during the open 「阿哈时刻」. Cleared when the moment closes. */
     private final java.util.List<CanHit> ahaMomentParticipants = new java.util.ArrayList<>();
 
@@ -1901,7 +1962,7 @@ public class Battle implements BattlePort {
                 int layers = Math.max(1, pool);
                 for (int layer = 0; layer < layers; layer++) {
                     holder.getBuffManager().addBuff(new com.laosun.aluminium.buff.StackableStateBuff(
-                            ELATION_GIFT, ELATION_GIFT_TURNS, false, Integer.MAX_VALUE));
+                            ELATION_GIFT, elationGiftTurns(holder), false, Integer.MAX_VALUE));
                 }
             }
             // 2) Record what the moment consumes, then consume it - BEFORE any announcement. The refund clause reads this

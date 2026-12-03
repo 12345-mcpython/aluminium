@@ -70,6 +70,18 @@ public enum TriggerOperator {
      * <p>Reads {@code amount} (the count) and {@code turns} (how many of the holder's turns it lasts, default 1).
      */
     CREDIT_LAUGH_POINTS(true),
+    /**
+     * 「绯英的【好活当赏】的持续时间增加 1 回合」 (1505's Eidolon 6, and the same sentence in 1513's talent): lengthen
+     * the gift ONE unit receives, before it is handed out.
+     *
+     * <p><b>Why {@code EXTEND_BUFF} cannot say it.</b> That op lengthens a state the unit ALREADY holds, and the gift
+     * is granted by the Aha moment (the engine), not by a rule that this one could fire beside. And the gift has a
+     * second layer - the frozen laugh count - whose duration is a constructor argument, so lengthening only the state
+     * would make the state outlive its own count.
+     *
+     * <p>Reads {@code turns} (how many turns to add).
+     */
+    RAISE_ELATION_GIFT_TURNS(true),
     GAIN_ENERGY(true),
     GAIN_RESOURCE(true),
     GAIN_SKILL_POINT(true),

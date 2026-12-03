@@ -1033,18 +1033,9 @@ public final class TriggerInterpreter {
     }
 
     /**
-     * The counter 【好活当赏】's name, and how many of its holder's TURN-ENDS the document's 2 rounds span.
+     * The counter 【好活当赏】's name.
      */
     private static final String ELATION_GIFT = "elation:certified_banger";
-    /**
-     * 「持续 2 回合」, counted as the number of the holder's turn-ENDS it survives.
-     *
-     * <p>Three, not two, and the off-by-one is the boundary's: the snapshot is ticked when a turn ENDS, so a value of 2
-     * would be gone after the holder's FIRST full turn and cover one round rather than the document's two. Measured on
-     * the judge: with 2 the count read 0 after the second turn; with 3 it survives the first and second and is gone on
-     * the third.
-     */
-    private static final int ELATION_GIFT_TURNS = 3;
 
     /**
      * A gain of 【好活当赏】 is the moment the document says the current Aha Moment's 笑点 is counted INTO the holder -
@@ -1053,13 +1044,17 @@ public final class TriggerInterpreter {
      *
      * <p>Note: Only on a gain that actually CREDITED something. A grant truncated to nothing (a counter already at its
      * cap) did not hand the unit the count, and freezing a snapshot for it would invent one.
+     *
+     * <p>Note: The duration comes from
+     * {@link com.laosun.aluminium.engine.port.BattlePort#elationGiftTurnEnds}, which is the same place the state layer
+     * reads, so 「持续时间增加 N 回合」 lengthens both halves together.
      */
     private static void noteElationGiftIfThisIsOne(TriggerContext ctx, String resource, CanHit holder,
                                                    int credited) {
         if (ctx.battle() == null || credited <= 0 || !ELATION_GIFT.equals(resource)) {
             return;
         }
-        ctx.battle().noteElationGift(holder, ELATION_GIFT_TURNS);
+        ctx.battle().noteElationGift(holder, ctx.battle().elationGiftTurnEnds(holder));
     }
 
     /**
