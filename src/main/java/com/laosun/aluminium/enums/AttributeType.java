@@ -372,6 +372,22 @@ public enum AttributeType {
             case IMAGINARY -> RESISTANCE_REDUCTION_IMAGINARY;
         };
     }
+
+    /**
+     * Whether this constant is one of the victim-side <b>reductions</b>, whose positive direction is the attribute's own name.
+     *
+     * <p>{@code DamageService} SUBTRACTS these from the victim's resistance, so a positive value means "the victim's
+     * resistance is lower" - a debuff on the victim even though the number is positive. The role cannot be read off the sign
+     * alone (a negative one would RAISE the resistance), which is why the modifier factory asks this question instead of
+     * {@code percent < 0}. The all-type and the seven per-element constants are one family here: the sentence
+     * 「风属性抗性降低 25%」 and the sentence 「全属性抗性降低 10%」 differ in scope, not in direction.
+     */
+    public boolean isResistanceReduction() {
+        return this == RESISTANCE_REDUCTION || this == RESISTANCE_REDUCTION_PHYSICAL
+                || this == RESISTANCE_REDUCTION_FIRE || this == RESISTANCE_REDUCTION_ICE
+                || this == RESISTANCE_REDUCTION_THUNDER || this == RESISTANCE_REDUCTION_WIND
+                || this == RESISTANCE_REDUCTION_QUANTUM || this == RESISTANCE_REDUCTION_IMAGINARY;
+    }
     private static final Map<String, AttributeType> BY_STRING = new HashMap<>();
 
     static {

@@ -111,7 +111,11 @@ public class HardcodedSkillRowRatchetTest {
     // 「击破伤害提高 20%」 - all of which happen to equal cells of her rows. Those cells are other clauses (the
     // break-efficiency share, which the rule that needs it reads with `percent_from_skill_param: "ULTRA:1"`), so the
     // literals stay.
-    private static final int BASELINE = 70;
+    // 74 since 2026-12-03: 1307's four Eidolon-1 reductions write 0.25, her Eidolon 1's own `param` ([0.25]). The four
+    // became visible only when the sign was fixed (they were written -0.25, which no positive row cell matches, and made
+    // the reduction RAISE the victim's resistance). Reading a row would be wrong for the same reason as entry 42 above:
+    // the sentence's number is the Eidolon parameter, not a skill cell.
+    private static final int BASELINE = 74;
 
     /**
      * The ops whose magnitude is a <b>share of the skill row</b>. Counters are deliberately absent: "gain 1 point of
