@@ -298,6 +298,32 @@ public class CipherTest {
     }
 
     /**
+     * The recorded share: 12% of every ally hit on the Patron, and 150% of that at E1 (「记录的伤害值为原记录值的 150%」).
+     * Measured as the resource's value after one pinned 1000-damage event.
+     */
+    @Test
+    public void theRecordedShareGrowsWithTheFirstEidolonAndTheTechnique() {
+        Assertions.assertAll("the recorded share",
+                () -> Assertions.assertEquals(120, recorded(0, com.laosun.aluminium.enums.SkillCategory.BPSKILL),
+                        "base: 12% of 1000"),
+                () -> Assertions.assertEquals(180, recorded(1, com.laosun.aluminium.enums.SkillCategory.BPSKILL),
+                        "E1: 「记录的伤害值为原记录值的 150%」 -> 18%"));
+    }
+
+    private static int recorded(int eidolon, com.laosun.aluminium.enums.SkillCategory category) {
+        Character cipher = CharacterFactory.create(CIPHER, LEVEL);
+        cipher.setEidolonRank(eidolon);
+        Enemy enemy = BattleFixture.dummy();
+        Battle battle = new Battle(List.of(cipher), List.of(enemy), BattleFixture.seeded());
+        battle.startBattle();
+        battle.processRequests();
+        battle.fire(com.laosun.aluminium.trigger.TriggerPayload.Cast.of(
+                TriggerEvent.DEALING_DAMAGE, cipher, enemy, 0, 1000, category, 0, 0, List.of(enemy)));
+        battle.processRequests();
+        return cipher.getResources().value("char:1406/recorded_value");
+    }
+
+    /**
      * Note: Returns 1.0, i.e. NEVER crits. It used to return 0.0, which forced every hit to crit -- and that silently
      * coupled this test to 1406's follow-up attack crit-damage clause: the shipped path carries it, the hand-built reference (which REPLACES her
      * trigger table) does not, so the 150%/300% comparison drifted from 0.5 to 0.833 the moment that clause shipped. The test's subject is
