@@ -47,6 +47,10 @@ public class SameEffectTwiceGuardTest {
             // 这正是本类 javadoc 说的「one effect, two triggers」那一族：不是把某条从句抄进了错的规则。
             Map.entry("1211.json :: MODIFY_DAMAGE_TAKEN||-0.1|all_allies|2|false", 2),
             Map.entry("1217.json :: MODIFY_ATTR|SPEED|0.12|all_allies|-|true", 2),
+            // 1507 千冶•刃：行迹【万淬心】令我方伤害 +50%，星魂 4 是「【万淬心】使我方伤害**额外**提高 50%」——
+            // 两句各给一次、在游戏里是**相加**（全队 1.0），不是把一句抄进了错的规则。⚠ 两条都用 `coexist: true`，
+            // 否则同名同类只留一条（那会少 50 个百分点）。
+            Map.entry("1507.json :: MODIFY_ATTR|ALL_DAMAGE_TYPE_BOOST|0.5|all_allies|-|true", 2),
             Map.entry("1301.json :: MODIFY_DAMAGE_TAKEN||0.12|all_enemies|2|false", 2),
             Map.entry("1314.json :: MODIFY_ATTR|CRIT_ATTACK|0.024|self|-|true", 2),
             Map.entry("1314.json :: MODIFY_ATTR|ATTACK|0.005|self|-|true", 3),
