@@ -203,6 +203,11 @@ public class FeixiaoTest {
         Enemy victim = EnemyFactory.create(VICTIM, 90, 1);
         victim.setAttribute(AttributeType.HEALTH, new DoubleValue(900000));
         victim.heal(900000);
+        // A bar bigger than the Ultimate's 180 points: since the two toughness clauses landed, an unbroken 冰锋 (which
+        // has no Wind weakness) really does take 180 off it, and a break mid-cast would add break damage to the reading
+        // this case is about. The BROKEN arm is broken explicitly, with the whole bar.
+        victim.setMaxStance(200);
+        victim.setStance(200);
         Random noCrit = new Random(0) {
             @Override
             public double nextDouble() {
@@ -319,6 +324,39 @@ public class FeixiaoTest {
         battle.processRequests();
         Assertions.assertFalse(enemy.isDeath(), "the dummy must survive the hit");
         return before - enemy.getCurrentHp();
+    }
+
+    /**
+     * 终结技's two toughness clauses: 「期间可无视弱点属性削减目标韧性」 and 「目标未处于弱点击破状态时飞霄的弱点击破效率提高
+     * 100%」.
+     *
+     * <p>冰锋 has Fire/Thunder weaknesses and no Wind one, and its bar is enlarged so neither clause can be faked by
+     * emptying it: ignoring weakness is what makes the hit land at all (otherwise 0), and the efficiency is what doubles
+     * it (otherwise 90). One exact reading, 180.
+     */
+    @Test
+    public void theUltimateIgnoresWeaknessAndBreaksTwiceAsFast() {
+        Character unit = CharacterFactory.create(FEIXIAO, LEVEL);
+        Enemy enemy = BattleFixture.monster();
+        enemy.setMaxStance(10_000);
+        enemy.setStance(10_000);
+        Battle battle = new Battle(List.of(unit), List.of(enemy), BattleFixture.seeded());
+        battle.startBattle();
+        battle.processRequests();
+        var ult = unit.getSkills().get(SkillType.ULTRA);
+        double nominal = ult.getData().stanceFor(true);
+        double before = enemy.getStance();
+        Assertions.assertTrue(battle.castImmediate(ult, unit, List.of(enemy)), "precondition: the Ultimate is castable");
+        battle.processRequests();
+        double lost = before - enemy.getStance();
+        System.out.println("[1220] stance " + before + " -> " + enemy.getStance() + " (row " + nominal + ")");
+        Assertions.assertAll("「无视弱点削韧」+「未击破时削韧效率 +100%」",
+                () -> Assertions.assertTrue(nominal > 0, "precondition: the row states a toughness reduction"),
+                () -> Assertions.assertFalse(enemy.isWeakTo(DamageElement.WIND),
+                        "precondition: 冰锋 has no Wind weakness"),
+                () -> Assertions.assertEquals(2 * nominal, lost, 1e-6,
+                        "ignore-weakness makes the hit land (otherwise 0); the unbroken boost doubles it (otherwise "
+                                + nominal + ")"));
     }
 
     // ==================================================================
