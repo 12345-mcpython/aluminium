@@ -6,7 +6,7 @@
   "_gaps": [
     "⛔ 天赋：未逐句读、未写（**普攻已落地**：`basic_attack_taunts_the_target` = 命中目标嘲讽 1 回合，伤害由技能行按生命上限结算，判据 `MortenaxBasicAttackTest`）。**已落地**：秘技（`technique_taunts_and_softens`，判据 `MortenaxTechniqueTest`）、天赋的**充能那一半**（`talent_charge_and_bale_fire_on_ally_attacks`：结界期间我方每次攻击 ⇒ 打到的敌人各得【煞火缠身】+ 她 +1 充能，判据 `MortenaxTalentChargeTest`）。⛔ **天赋的另一半仍开**：「充能 9 点且 HP > 1 时消耗 9、回 25 能量、额外施放一次战技（视为追加攻击）」—— 额外那一发要读**强化战技行**（没有伤害数字，见下），且「HP > 1」没有读当前生命值原值的条件词。⭐ **战技的伤害卡在数据上（2026-12-03 实测）**：`skills.json` 的 **150709（强化战技）行只有 `[0.1]`、`skill_introduction` 为空**（文档那一节同样只有 `[0.1]`）；150702（基础战技）行有 `[0.72, 4, 0.24, 0.1]`，但那一行**永远放不出来**（形态里必被 `REPLACE_SKILL` 换成 9 号槽、形态外被 `castable_when` 挡住）⇒ **不能拿基础行的数字顶替强化行**（`damage_parts` 只读技能自己那一行）。要落地得先有强化行自己的数字",
     "⭐ 【无量忿怒】状态本身**已落地（2026-12-03）**：`ult_enters_infinite_fury`（状态 + 暴击率/暴伤两个 `while_state` 修饰 + 三个 `REPLACE_SKILL`：普攻→8、战技→9、终结技→14）与 `zone_ends_takes_thousand_forgings_off` 的摘除，判据 `MortenaxFormTest`。数字读**终结技行**（`skill_param ULTRA:1/3`）而不是抄原文的 Lv1 文字 ⇒ Lv10 下暴伤是 0.5、防御是 −0.6。✅ ① 「**不在形态里不可施放战技**」已落（`skill_effects.json` 的 `1507/2.castable_when`，判据 `theSkillIsLockedOutsideTheForm`）；⛔ ① 的另一半「**HP ≤ 1 不可施放**」仍开 —— 条件词表只有百分比（`hp_percent`），1 点血在几千点上限下约等于 0，表达不了「≤ 1」；② 致死保护（不陷入无法战斗、解除结界、回 50% 生命上限）；③ 强化技能自己的伤害数据（强化战技的 4 次随机单体、强化终结技的 350% 生命上限）",
-    "⛔ 星魂 2–6：**E2 的充能上限那一句已落（2026-12-03）**「千冶•刃充能点的上限降低至 7」= `charge_cap_nine_unless_eidolon_two`（声明写 7、E0/E1 抬 +2），判据 `MortenaxEidolonTwoCapTest`。⛔ 仍开：E2 的「我方终结技伤害视为追加攻击」「追加攻击伤害 +75%」；E4：行迹【万淬心】的第一句「结界期间**我方目标造成的伤害提高 50%**」**已落地（2026-12-03）**（结界规则里加了一条 `MODIFY_ATTR ALL_DAMAGE_TYPE_BOOST 0.5` + `while_state`，目标 `all_allies`，判据 `MortenaxTraceTest`）；⛔ E4 自己的「额外 +50%」与「存在其它『虚无』角色 ⇒ 终结技伤害 +75%，否则她伤害 +75%」两支仍开（`allies_with_path` 有，否定式与「终结技伤害」范围要现找）；E6 ✅ **已落地（2026-12-03）**：`eidolon6_charge_when_hurt_or_paying_hp`（`DEALING_DAMAGE`/`HP_CONSUMED` + 结界门 + `per_turn: 1`）与 `eidolon6_the_new_ultimate_hits_half_again`（`RAISE_SKILL_MULTIPLIER ULTRA +50%` ⇒ ×1.5），判据 `MortenaxEidolonSixChargeTest`。⚠ 「任意目标回合」按 `per_turn` 的语义近似成「她的回合」（更严），已登记"
+    "⛔ 星魂 2–6：**E2 的充能上限那一句已落（2026-12-03）**「千冶•刃充能点的上限降低至 7」= `charge_cap_nine_unless_eidolon_two`（声明写 7、E0/E1 抬 +2），判据 `MortenaxEidolonTwoCapTest`。⛔ 仍开：E2 的「我方终结技伤害视为追加攻击」「追加攻击伤害 +75%」；E4：行迹【万淬心】的第一句「结界期间**我方目标造成的伤害提高 50%**」**已落地（2026-12-03）**（结界规则里加了一条 `MODIFY_ATTR ALL_DAMAGE_TYPE_BOOST 0.5` + `while_state`，目标 `all_allies`，判据 `MortenaxTraceTest`）；万淬心的**两支**也已落地（2026-12-03）：`trace_wan_cui_xin_ultimate_boost_with_another_nihility`（`allies_with_path:nihility >= 2` —— 她自己是虚无，所以「除她之外」是 ≥2 ⇒ 我方 `ULTIMATE_DAMAGE_BOOST +75%`）与 `trace_wan_cui_xin_her_own_boost_without_one`（`< 2` ⇒ 她自己 `ALL_DAMAGE_TYPE_BOOST +75%` 且 `coexist` 与 +50% 相加 = 1.25），判据 `MortenaxTraceTest` 的两条分支。⛔ E4 自己的「**额外 +50%**」仍开（依赖星魂 4 的数值口径：它是在万淬心的 50% 上再加，还是把她抬到 100%，需对照星魂表）；E6 ✅ **已落地（2026-12-03）**：`eidolon6_charge_when_hurt_or_paying_hp`（`DEALING_DAMAGE`/`HP_CONSUMED` + 结界门 + `per_turn: 1`）与 `eidolon6_the_new_ultimate_hits_half_again`（`RAISE_SKILL_MULTIPLIER ULTRA +50%` ⇒ ×1.5），判据 `MortenaxEidolonSixChargeTest`。⚠ 「任意目标回合」按 `per_turn` 的语义近似成「她的回合」（更严），已登记"
   ],
   "resources": [
     {
@@ -462,6 +462,50 @@
       ],
       "source": "1507 千冶•刃 行迹 千锻魂 (1507102):「结界持续期间，被敌方攻击的概率提高，自身受到的伤害降低50%，受到的治疗量提高50%，且受到攻击后使对应目标陷入【煞火缠身】状态并使千冶•刃获得1点充能。」 参数 = [10, 0.5, 0.5]",
       "_note": "「…**受到攻击后**使**对应目标**陷入【煞火缠身】并使千冶•刃获得 **1 点充能**」—— ① 事件 `ENEMY_ATTACK`（敌方攻击后；载荷的 actor 是**敌方**、target 是**受击者**）⇒ 条件是 `target == self` ✓；② 「对应目标」= **`actor`**（打她的那个敌人 ✓）；③ 充能仍落在她自己身上；④ 结界门同上（`char:1507/thousand_forged_soul`）。⚠ 与天赋那条（`ATTACK_FINISHED` + `actor is_ally`）方向相反：一条付给**我方攻击**，一条付给**敌方攻击**，两条不会重复计同一次攻击。判据 `MortenaxTraceTest`。"
+
+    },
+    {
+      "on": "ULT_CAST",
+      "id": "trace_wan_cui_xin_ultimate_boost_with_another_nihility",
+      "when": [
+        "actor == self",
+        "from_skill_id == 3",
+        "allies_with_path:nihility >= 2"
+      ],
+      "do": [
+        {
+          "op": "MODIFY_ATTR",
+          "attribute": "ULTIMATE_DAMAGE_BOOST",
+          "percent": 0.75,
+          "permanent": true,
+          "while_state": "char:1507/thousand_forged_soul",
+          "target": "all_allies"
+        }
+      ],
+      "source": "1507 千冶•刃 行迹 万淬心 (1507103):「…我方队伍中存在除千冶•刃之外的「虚无」命途角色时，使我方目标造成的终结技伤害提高75%…」",
+      "_note": "「我方队伍中存在**除千冶•刃之外的「虚无」命途角色**时，使我方目标造成的**终结技伤害提高 75%**」—— 判据用 `allies_with_path:nihility >= 2` —— ⚠ **她自己是虚无**（`mt: debuff`），所以「除千冶•刃之外」= 计数 **≥ 2**（她 + 另一个）；写 `>= 1` 会因为算上她自己而**永远成立**（实测：HUNT 队友也在走这支）；修饰落在 `ULTIMATE_DAMAGE_BOOST`（结算区里按**这一发的施放类别**取，`from_category ULTRA` 那一族）⇒ 目标 `all_allies` ✓、`while_state: char:1507/thousand_forged_soul` 绑结界 ✓。与下一条互斥（`!` 否定）。判据 `MortenaxTraceTest`。"
+    },
+    {
+      "on": "ULT_CAST",
+      "id": "trace_wan_cui_xin_her_own_boost_without_one",
+      "when": [
+        "actor == self",
+        "from_skill_id == 3",
+        "allies_with_path:nihility < 2"
+      ],
+      "do": [
+        {
+          "op": "MODIFY_ATTR",
+          "attribute": "ALL_DAMAGE_TYPE_BOOST",
+          "percent": 0.75,
+          "coexist": true,
+          "permanent": true,
+          "while_state": "char:1507/thousand_forged_soul",
+          "target": "self"
+        }
+      ],
+      "source": "1507 千冶•刃 行迹 万淬心 (1507103):「…否则，使千冶•刃造成的伤害额外提高75%。」",
+      "_note": "「**否则**，使千冶•刃造成的伤害**额外**提高 **75%**」—— 条件写 `allies_with_path:nihility < 2`（与上一条互斥；别写 `!` 否定数字比较，表构建会拒绝）；`coexist: true` 是必须的：结界那条已经给全体挂了 +50%，同名同类会**替换**，不 coexist 就只剩 75%（少 50 个百分点）。⚠ 「额外」= 与 +50% **相加** ⇒ 她身上读 **1.25**。判据 `MortenaxTraceTest`。"
     }
   ]
 }
