@@ -10,6 +10,7 @@ import com.laosun.aluminium.enums.AttributeType;
 import com.laosun.aluminium.enums.SkillType;
 import com.laosun.aluminium.enums.TriggerEvent;
 import com.laosun.aluminium.test.support.BattleFixture;
+import com.laosun.aluminium.trigger.SkillCastability;
 import com.laosun.aluminium.trigger.TriggerPayload;
 import com.laosun.aluminium.utils.CharacterFactory;
 import org.junit.jupiter.api.Assertions;
@@ -471,6 +472,30 @@ public class Jade1314Test {
         }
         battle.startBattle();
         return new StackFixture(jade);
+    }
+
+    /**
+     * 战技's last sentence: 「当场上存在【收债人】时，翡翠无法施放战技」.
+     *
+     * <p>The block is a state on HER ({@code blocks: "skill"}, the spelling 1315's 【绝命对峙】 uses), applied by the cast
+     * that makes the collector, with the contract's own clock. Read through the engine's castability gate - what both the
+     * real cast path and a scripted cast ask.
+     */
+    @Test
+    public void theContractKeepsHerFromCastingTheSkillAgain() {
+        Character jade = CharacterFactory.create(JADE, LEVEL);
+        Character ally = CharacterFactory.create(ALLY, LEVEL);
+        Battle battle = new Battle(List.of(jade, ally), List.of(BattleFixture.monster()),
+                BattleFixture.seeded());
+        battle.startBattle();
+        battle.processRequests();
+        var skill = jade.getSkills().get(SkillType.SKILL);
+        Assertions.assertTrue(SkillCastability.allows(skill, jade, battle), "before the contract she can cast it");
+        Assertions.assertTrue(battle.castImmediate(skill, jade, List.of(ally)), "precondition: the Skill lands");
+        Assertions.assertTrue(ally.getBuffManager().hasState(COLLECTOR), "precondition: the ally is the collector");
+        Assertions.assertFalse(SkillCastability.allows(skill, jade, battle),
+                "「当场上存在【收债人】时，翡翠无法施放战技」");
+        Assertions.assertFalse(battle.castImmediate(skill, jade, List.of(ally)), "and a scripted cast is refused too");
     }
 
     private static Battle battle() {

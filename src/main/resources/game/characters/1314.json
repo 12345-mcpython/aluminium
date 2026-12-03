@@ -4,7 +4,7 @@
   "skill_levels": {"COMMON": 6, "SKILL": 10, "TALENT": 10, "ULTRA": 10},
   "_status": "partial",
   "_gaps": [
-    "⛔ 战技剩余一句：「当场上存在【收债人】时，翡翠**无法施放战技**」未写 —— 需要「场上有该状态的角色 ⇒ 禁用某槽位」的写法",
+    "✅ **战技的最后一句已落地（2026-12-03）**：「当场上存在【收债人】时，翡翠**无法施放战技**」= 战技规则同时给自己挂 `char:1314/contract_lockout`（`blocks: \"skill\"`，`turns: 3`、`ticks_on: self` 与合同同刻）✓ —— `SkillCastability` 认 `blocks`，与 1315【绝命对峙】同一写法 ✓。判据 `Jade1314Test.theContractKeepsHerFromCastingTheSkillAgain`。⚠ **近似**：锁与合同各自计时；合同被**提前**摘除时锁不会跟着走（引擎没有「别人身上的状态不在 ⇒ 撤销我身上的状态」的通道）⇒ 已登记。",
     "✅ **天赋已写（2026-11-11）**：`talent_charge_for_her_own_hits` / `talent_charge_for_the_collectors_hits`（`ALLY_ATTACK` → `GAIN_RESOURCE 充能 1` + `times_from: hit_count`）、`talent_follow_up_at_eight_charge`（`RESOURCE_CHANGED` → `SPEND_RESOURCE 8` + `DAMAGE { skill: TALENT, damage_param: 4 }` + `ADD_STACK 当品 5`）、`talent_crit_damage_per_goods` 的**每层暴伤**实际上早就在 `trace_reverse_repo_one_goods` 里（`per_stack_live`）⇒ 不重复写 ✓。⛔ **终结技**「天赋的追加攻击伤害倍率 +80%，生效 2 次」仍未写（「生效 2 次」是**资源型寿命** ✓ 形状可写，但那 80% 要改**追加攻击**的倍率 —— 与星魂 1 同一条 `effect_percent_scale` 的形状，两处叠乘需要先定口径 ✗）。",
     "✅ **秘技的战斗层伤害已落地（2026-11-11）**：`technique_fifteen_goods` 现在第一条 effect 是 `DAMAGE { skill: TECHNIQUE, damage_param: 1, element: Quantum, target: all_enemies }` = 「进入战斗后对敌方全体造成等同于翡翠 **50%** 攻击力的量子属性伤害」✓。⚠ 旧登记写「**10 段** / 0.5 份额」——参数行的 `10` 是**盲从的秒数**（数据行 `[10, 0.5, 15]` 的第 1 格），不是段数 ⇒ 伤害只有**一发** ✓。⛔ **仍未写**：秘技的**大地图层**（「一定区域内的敌人陷入 10 秒【盲从】、【盲从】不会主动攻击、主动攻击时同时进战」）—— 战斗外效果不建模。",
     "⛔ 行迹 逆回购 的第二半：「处于【收债人】状态的角色回合开始时，额外获得 3 层【当品】」未写 —— 【收债人】是她的战技给的合同状态，本档还没写那套合同",
@@ -182,10 +182,18 @@
           "target_when": [
             "target != self"
           ]
+        },
+        {
+          "op": "APPLY_BUFF",
+          "buff": "char:1314/contract_lockout",
+          "turns": 3,
+          "ticks_on": "self",
+          "blocks": "skill",
+          "target": "self"
         }
       ],
       "source": "1314 翡翠 战技 恣肆吞併的担保 (131402): 「指定我方单体成为【收债人】，使其速度提高30点，持续3回合。…若翡翠成为【收债人】时，无法获得速度提高效果…翡翠每回合开始时【收债人】状态持续回合数减1。」 param Lv10 = [30, 0.02, 0.25, 3]",
-      "_note": "「指定我方单体成为【收债人】，使其**速度提高 30 点**，持续 **3 回合**」—— ① 状态 `APPLY_BUFF 收债人 turns: 3` ✓；② ⭐ **`ticks_on: 「self」`** ✓（时钟 = **规则主人（翡翠）**） —— 句子的计时主体是**翡翠自己**（「翡翠每回合开始时…减 1」✓），不是收债人的回合 ✓；③ 速度是**点数额**（30 点 ≠ 30%）⇒ `amount: 30` ✓（`amount` 对 MODIFY_ATTR 就是「加多少点」✓，plain 修饰才会当份额 ✗）；④ 「**若翡翠成为【收债人】时，无法获得速度提高**」⇒ 第二条效果用 **`target_when: [\"target != self\"]`** ✓（而不是另写一条规则 ✓）。⚠ **未写**（见 `_gaps`）：持有【收债人】时翡翠不能施放战技、收债人攻击后的附加伤害与扣血。"
+      "_note": "「指定我方单体成为【收债人】，使其**速度提高 30 点**，持续 **3 回合**」—— ① 状态 `APPLY_BUFF 收债人 turns: 3` ✓；② ⭐ **`ticks_on: 「self」`** ✓（时钟 = **规则主人（翡翠）**） —— 句子的计时主体是**翡翠自己**（「翡翠每回合开始时…减 1」✓），不是收债人的回合 ✓；③ 速度是**点数额**（30 点 ≠ 30%）⇒ `amount: 30` ✓（`amount` 对 MODIFY_ATTR 就是「加多少点」✓，plain 修饰才会当份额 ✗）；④ 「**若翡翠成为【收债人】时，无法获得速度提高**」⇒ 第二条效果用 **`target_when: [\"target != self\"]`** ✓（而不是另写一条规则 ✓）；⑤ 「当场上存在【收债人】时，翡翠**无法施放战技**」= 第三条效果**给自己**挂 `blocks: \"skill\"` 的 `char:1314/contract_lockout`（与 1315【绝命对峙】的 `blocks` 同一写法 ✓，`SkillCastability` 认它 ✓），寿命与合同**同刻**（`turns: 3`, `ticks_on: self`）✓。⚠ **近似**（已登记）：合同的 `收债人` 状态只有 **3 回合自然到期**这一条路径在本写法里与锁同步；若它被提前摘除（`REMOVE_BUFF` 等），锁会按自己的钟继续 —— 引擎没有「别人身上的状态还在不在 ⇒ 撤销我身上的状态」这一通道。⚠ **未写**（见 `_gaps`）：收债人攻击后的附加伤害与扣血已在下面两条规则里 ✓。"
     },
     {
       "on": "ALLY_ATTACK",

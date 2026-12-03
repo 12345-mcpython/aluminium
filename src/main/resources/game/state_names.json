@@ -985,6 +985,16 @@
       "key": "char:1314/debt_collector"
     },
     {
+      "name": "char:1314/contract_lockout",
+      "owner": "1314",
+      "kind": "char",
+      "used_by": [
+        "1314"
+      ],
+      "zh": "合同期间无法施放战技",
+      "key": "char:1314/contract_lockout"
+    },
+    {
       "name": "char:1314/pawn",
       "owner": "1314",
       "kind": "char",
