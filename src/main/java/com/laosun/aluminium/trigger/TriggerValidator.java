@@ -1431,11 +1431,14 @@ public final class TriggerValidator {
         if (chance == null) {
             return;
         }
-        if (!(chance > 0) || chance > 1) {
+        // Note: the ceiling is 3, not 1 - the documents state base chances above 100% ("120% 的基础概率": 1406's
+        // Eidolon 2 and Skill). The number is a real input: it goes through effect hit rate / effect RES and only then
+        // clamps to 1. 3 is a typo ceiling ("12" for "0.12"), same as ApplyBuffOp's own check.
+        if (!(chance > 0) || chance > 3) {
             throw new IllegalArgumentException(
-                    "Op " + op + " has \"base_chance\": " + chance + ", but a base chance is a fraction of 1 "
-                            + "(0.5 = \"50% base chance\"); omit the field entirely for a state that always lands "
-                            + "(source: " + spec.getSource() + ")");
+                    "Op " + op + " has \"base_chance\": " + chance + ", but a base chance is in (0, 3] "
+                            + "(0.5 = \"50% base chance\", 1.2 = \"a 120% base chance\"); omit the field entirely for a "
+                            + "state that always lands (source: " + spec.getSource() + ")");
         }
     }
 
