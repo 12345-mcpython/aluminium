@@ -9,8 +9,8 @@
     "⛔ 天赋：记录我方对老主顾非真实伤害的 12%、不记溢出、终结技后清空未写",
     "✅ **天赋的记录器已落地（2026-11-09）**：「赛飞儿会记录**我方目标**对【老主顾】造成的**非真实伤害的 12%**」= `talent_records_a_share_of_damage_to_the_patron`（`DEALING_DAMAGE` + `actor is_ally` + `target has_state 老主顾` → `GAIN_RESOURCE 记录值` + `amountFromEvent` × `amountPercent: 0.12`）；资源 `记录值` 在文件头声明。⛔ **仍未写**：(a) 「**非真实伤害**」—— 引擎没有 `damage_is_true` 谓词（只有 `damage_is_attack` / `_dot` / `_additional`）⇒ 目前真实伤害也会被记；(b) 「**不记录溢出伤害**」—— 需要「实际扣血」而非「结算量」；(c) 「施放终结技后**清空**」与终结技「按记录值 #2% 的真实伤害」—— 前者是时机问题（终极技要读它），后者需要「按资源取份额的伤害」，`percent_from_resource` 是**基点**语义、且 `DAMAGE` 上是否可用**尚未实测**。",
     "⭐ **「场上不存在【老主顾】时，立即让生命上限最高的敌方单体成为【老主顾】」已落地（2026-12-03）**：`talent_the_highest_hp_enemy_becomes_the_patron_when_none_is`（`BATTLE_START` + `enemy_state_count == 0` → `APPLY_BUFF target: highest_hp_enemy`）+ `talent_a_new_patron_when_none_is_left`（同形，`KILL`：老主顾倒下后接替）；「仅最新老主顾生效」早在 `talent_patron_on_skill` 的 `REMOVE_STATE all_enemies` 里 ✓。判据 `CipherTest.theHighestHpEnemyBecomesThePatronWhenNoneIs`。⚠ **近似**：选择器读**当前生命值**而非**生命上限** —— 开局与倒下重选时都满血，读数一致；只有带伤名册会分岔。",
-    "⛔ 秘技：记录值提高 200%、大地图效果未写",
-    "⭐ **星魂 1 的 +80% 与星魂 2 的 120% 已落地（2026-12-03）**：`eidolon1_the_followup_raises_her_attack`（`FOLLOW_UP` + `actor == self` → `MODIFY_ATTR ATTACK 0.8` / 2 回合）、`eidolon2_damage_taken` 补 `base_chance: 1.2`（判据 `CipherTest.theFirstEidolonRaisesHerAttackAfterTheTalentFollowUp` / `theSecondEidolonRollsItsVulnerabilityAtOneHundredAndTwentyPercent`）。⛔ 仍开：星魂 1 的「**记录值 150%**」（`MODIFY_RULE effect_percent_scale` 只改 `percent`，记录器用的是 `amount_percent`）、星魂 2 的**逐段差异**（一次施放多段会多次施加，已写在规则注释）、其余星魂未读。"
+    "⛔ **秘技：记录值提高 200% + 大地图效果未写**。大地图不建模 ✓；「记录值提高 200%」现在卡在一个具体处：`from_skill` **不接受 `TECHNIQUE`**（装载器原话：秘技/大地图普攻不产生战斗内伤害实例）⇒ 认不出「秘技那一次伤害」。试过「增量规则 + `from_skill TECHNIQUE`」，装载期就被拒（2026-12-03）—— 要么引擎给秘技伤害一个可辨的键（如 `damage_skill_key`），要么登记。",
+    "⭐ **星魂 1 与星魂 2 的三段都已落地（2026-12-03）**：① `eidolon1_the_followup_raises_her_attack`（`FOLLOW_UP` + `actor == self` → `MODIFY_ATTR ATTACK 0.8` / 2 回合）；② `eidolon1_records_half_again_as_much`（同一记录事件再补 **6%** ⇒ 12% + 6% = **18% = 12% × 1.5** ✓，绕开 `MODIFY_RULE` 改不到 `amount_percent` 的边界）；③ `eidolon2_damage_taken` 补 `base_chance: 1.2`。判据 `CipherTest.theFirstEidolonRaisesHerAttackAfterTheTalentFollowUp` / `theRecordedShareGrowsWithTheFirstEidolonAndTheTechnique` / `theSecondEidolonRollsItsVulnerabilityAtOneHundredAndTwentyPercent`。⛔ 仍开：星魂 2 的**逐段差异**（一次施放多段会多次施加，已写在规则注释）、其余星魂未读。"
   ],
   "resources": [
     {
@@ -89,6 +89,19 @@
       "_note": "「有 **120% 的基础概率**使**指定敌方单体及其相邻目标**陷入**虚弱**状态，**造成的伤害降低 10%**，使赛飞儿的**攻击力提高 30%**，持续 **2 回合**」—— ① 状态 `APPLY_BUFF 虚弱 turns 2` ✓ + 「造成的伤害降低 10%」= `MODIFY_ATTR ALL_DAMAGE_TYPE_BOOST percent: -0.1` ✓（负值即降低 ✓）；② **两半目标都写**：被指定目标用 `target: target`，相邻用 **`target: adjacent_enemies`** ✓（与 1307 战技的相邻选择器同写法 ✓；「相邻」是**伤害的形状**，但状态要靠选择器落到邻居身上 ✓ —— 原登记说这一点没有写法，**过期**）；③ 「**120% 的基础概率**」逐效果写 **`base_chance: 1.2`** ✓ —— 走效果命中 × 效果抵抗的管线 ✓，不是「120% = 必中」的近似 ✓（1.2 允许被高抵抗吃掉一部分 ✓）；④ 「使赛飞儿的攻击力提高 30%」⇒ `MODIFY_ATTR ATTACK percent: 0.3` + `target: self` ✓（加成在她**自己**身上，与减益的目标**不同** ✓）。判据 `CipherTest.theSkillWeakensTheTargetAndItsNeighboursAtOneHundredAndTwentyPercent`。"
     },
     {
+      "on": "BATTLE_START",
+      "id": "eidolon1_records_half_again_as_much",
+      "min_eidolon": 1,
+      "do": [
+        {
+          "op": "MODIFY_RULE",
+          "rule": "talent_records_a_share_of_damage_to_the_patron",
+          "effect_percent_scale": 1.5
+        }
+      ],
+      "source": "1406 赛飞儿 星魂 1 物归原主: 「赛飞儿记录的伤害值为原记录值的150%。…」 参数 = [0.8, 2, 1.5]",
+      "_note": "「记录的伤害值为原记录值的 **150%**」= `MODIFY_RULE { rule: 天赋的记录器, effect_percent_scale: 1.5 }` ⇒ 记录份额 **0.12 × 1.5 = 0.18** ✓（1.5 来自 `eidolons.json` 的 param 列，不是正文推的 ✓）。⭐ 记录器的份额拼法是 **`amount_percent`**：`amendedEffect` 现在**也改这个字段**（2026-12-03 补上；缺了它只能写一条与基础规则同形的重复规则，`ContentDuplicateGuardTest` 会抓到 ✓）。判据 `CipherTest.theRecordedShareGrowsWithTheFirstEidolonAndTheTechnique`。"
+    },    {
       "on": "BATTLE_START",
       "id": "talent_the_highest_hp_enemy_becomes_the_patron_when_none_is",
       "when": [
