@@ -23,6 +23,25 @@ public class WeltWeightlessTest {
     private static final int LEVEL = 80;
     private static final String WEIGHTLESS = "char:1004/weightless";
 
+    /**
+     * 星魂 4: a weightless enemy's whole resistance set drops 30%, and it is the STATE that carries that (E3 control, 0).
+     */
+    @Test
+    public void theFourthEidolonCutsTheWeightlessResistance() {
+        Assertions.assertEquals(0.3, resistanceOf(4), 1e-6, "「【失重】状态下的敌方目标全属性抗性降低 30%」");
+        Assertions.assertEquals(0, resistanceOf(3), 1e-6, "control: not before the fourth Eidolon");
+    }
+
+    private static double resistanceOf(int eidolon) {
+        Character welt = CharacterFactory.create(WELT, LEVEL, false, null, null, eidolon);
+        Enemy foe = BattleFixture.monster();
+        Battle battle = new Battle(List.of(welt), List.of(foe), BattleFixture.alwaysRoll(0.0));
+        battle.startBattle();
+        battle.processRequests();
+        battle.castImmediate(welt.getSkills().get(SkillType.ULTRA), welt, List.of(foe));
+        battle.processRequests();
+        return foe.getAttribute(com.laosun.aluminium.enums.AttributeType.RESISTANCE_REDUCTION).get();
+    }
     @Test
     public void theUltimateMakesTheFieldWeightless() {
         Character welt = CharacterFactory.create(WELT, LEVEL);
