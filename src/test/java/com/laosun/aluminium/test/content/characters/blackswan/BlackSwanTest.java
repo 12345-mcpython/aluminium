@@ -91,6 +91,48 @@ public class BlackSwanTest {
     }
 
     /**
+     * 普攻 130701 / 行迹 脏中躁动: 「攻击陷入风化、裂伤、灼烧、触电状态的目标后，分别各有 65% 的基础概率额外使目标陷入 1 层【奥迹】」.
+     *
+     * <p>The extra layer is a second, rolled stack on top of the cast's own one; it reads the state the target had BEFORE
+     * the attack, so the file order puts these rules ahead of the base one (「【奥迹】被视为风化」 would otherwise let the
+     * first attack pay twice). Cases cover: no state at all (1), a DoT state (2), a pre-existing 【奥迹】 via the alias
+     * (2), and a failing roll (0).
+     */
+    @Test
+    public void theExtraArcanaLayerPerDotState() {
+        Assertions.assertAll("「分别各有 65% 的基础概率额外使目标陷入 1 层【奥迹】」",
+                () -> Assertions.assertEquals(1, arcanaAfter(TriggerEvent.BASIC_ATTACK, null, 0, 0.0),
+                        "basic with no state: only its own layer"),
+                () -> Assertions.assertEquals(2, arcanaAfter(TriggerEvent.BASIC_ATTACK, "dot:burn", 0, 0.0),
+                        "basic on a burning target: own layer + extra"),
+                () -> Assertions.assertEquals(2, arcanaAfter(TriggerEvent.BASIC_ATTACK, null, 1, 0.0),
+                        "basic on a target already carrying 【奥迹】: the wind-shear alias qualifies"),
+                () -> Assertions.assertEquals(0, arcanaAfter(TriggerEvent.BASIC_ATTACK, "dot:burn", 0, 0.99),
+                        "roll 0.99 fails both 65% chances"),
+                () -> Assertions.assertEquals(1, arcanaAfter(TriggerEvent.SKILL_CAST, null, 0, 0.0),
+                        "control: the Skill's own layer only"),
+                () -> Assertions.assertEquals(2, arcanaAfter(TriggerEvent.SKILL_CAST, "dot:shock", 0, 0.0),
+                        "the trace's Skill version adds one more too"));
+    }
+
+    private static int arcanaAfter(TriggerEvent event, String dotState, int preArcana, double roll) {
+        Character blackSwan = CharacterFactory.create(BLACK_SWAN, LEVEL);
+        Enemy enemy = BattleFixture.dummy();
+        Battle battle = new Battle(List.of(blackSwan), List.of(enemy), BattleFixture.alwaysRoll(roll));
+        battle.startBattle();
+        battle.processRequests();
+        for (int i = 0; i < preArcana; i++) {
+            enemy.getBuffManager().addBuff(new com.laosun.aluminium.buff.StackBuff("char:1307/arcana", 1, true, 50));
+        }
+        if (dotState != null) {
+            enemy.getBuffManager().addBuff(new com.laosun.aluminium.buff.StateBuff(dotState, 2, true));
+        }
+        battle.fire(com.laosun.aluminium.trigger.TriggerPayload.Simple.of(event, blackSwan, enemy, 0, 0));
+        battle.processRequests();
+        return enemy.getBuffManager().stacksOf("char:1307/arcana");
+    }
+
+    /**
      * 天赋: 「【奥迹】状态下，敌方目标每回合开始时受到等同于黑天鹅 240% 攻击力的风属性持续伤害，每层【奥迹】使此伤害倍率提高 12%」.
      *
      * <p>The per-layer part is the sentence's whole point, so the test compares the settled damage at two layer counts against the

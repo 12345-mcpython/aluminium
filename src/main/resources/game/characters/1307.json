@@ -9,12 +9,44 @@
     "⭐ **天赋的前两段已落地（2026-11-04）**：① `TURN_START` + `actor != self` + `actor has_state 奥迹` → `DAMAGE { damage_type: DOT, percent_from: TALENT:0 × (1 + 0.12 × 层数) }`（`stacks whose: target`）；② ≥3 层 → `adjacent_enemies` 吃 180% 攻击力持续伤害 + `base_chance 0.65` 叠 1 层。判据 `BlackSwanTest.theTalentDotScalesWithTheArcanaLayers`（1 层与 5 层的比值 = (1+0.6)/(1+0.12)）。⭐ **「随后重置为 1 层」已落地（2026-11-04）**：新增 **`const:` scale 前缀**（`TriggerMagnitudes.resolveScale`）让 `SET_STACKS` 能说「设到 1 层」；且这条重置必须是 `TURN_START` 上的**最后一条**规则（伤害与 ≥3/≥7 两条都要读**重置前**的层数）。判据 `theTalentResetsTheLayersToOne`（12 层 → ≤1 层，且伤害仍落地）。⭐ **2026-11-04 实测纠正：这里此前根本不是「重置为 1 层」，而是「重置为 0 层」** —— `SET_STACKS` 的**向下**分支走 `removeState`（一次把整个计数器清空），12 层一步变 0；而判据只断言 `<= 1`，**分辨不出 1 与 0**（第 53 条）。后果不只是数字：0 层时【奥迹】整条链一起消失（下一回合的持续伤害不再触发、≥3/≥7 分支不再成立、「视为风化」的别名也跟着没了）。现改为**逐层** `removeNamedStacks`，判据收紧成 `== 1`。",
     "⭐ **终结技的两半已落地（2026-11-04）**：`ULT_CAST` → `APPLY_BUFF 揭露 { turns: 2, all_enemies }` + `MODIFY_DAMAGE_TAKEN { 0.25, turns: 2, ticks_on: target, all_enemies }`。⚠ **近似两处**：① 寿命用**并列的 2 回合钟**而不是 `while_state`（gate 问的是规则主人，而【揭露】在受击者身上）；② 原文限定「**自身回合内**」的 +25%，这里写成窗口内常驻加成。⭐ 【揭露】的「【奥迹】不重置层数、每 2 回合最多 1 次」**已落地**（见 `eidolon6_*` 三条 + 判据）。⭐ **「【奥迹】目标被视为同时陷入风化、裂伤、灼烧、触电」已落地（2026-11-04）**：新增 **`counts_as` / `counts_as_requires`** 两个字段 —— 别名挂在**被创建的那一层 buff** 上，`BuffManager.hasState` 顺着别名回答（深度上限 4，防成环）⇒ ① 【奥迹】每一层带 `counts_as: [风化]`（技能说明的【奥迹】词条：「处于【奥迹】状态时，也会被视为陷入了风化状态」）；② 【揭露】带 `counts_as: [裂伤, 灼烧, 触电]` + **`counts_as_requires: 奥迹`**（「**当敌方目标处于【奥迹】状态时**」⇒ 只有**同时**有【奥迹】的【揭露】目标才算，别人的【揭露】不会被误判）。⚠ **不是**真挂四个持续伤害 —— 那样每回合会多跳四次伤害，原文没说。判据 `BuffAliasTest`（引擎三条：别名生效 / 前提条件 / 成环不递归）+ `BlackSwanTest.arcanaCountsAsWindShear`、`epiphanyMakesOnlyTheArcanaTargetsCount`（内容两条）。⭐ 连带精确了星魂 1 的「一处宽」：四条减抗现在只对**真正处于该状态（含别名）**的敌人成立。⚠ 上一轮那四次 `APPLY_BUFF { target: actor }` 的**失败原因仍没查清**：判据红、探针确认规则没进 ⇒ 疑似 `target: actor` 在 `TURN_START` 上不可用。本条改用别名后不再需要它，但那个坑还在 —— 下次写「回合开始时给敌人挂状态」时会再遇到。",
     "⭐ **星魂 4 与减抗的可写半已落地（2026-11-04）**：星魂 4 = 【揭露】期间效果抵抗 −10%（`EFFECT_RESISTANCE`，⚠ 并列 2 回合钟的近似）+ 「每回合开始回 8 能量」用**额度**表达（`揭露能量额度`，展开【揭露】时发 1 层、用掉 1 层 ⇒ 每个【揭露】窗口最多 1 次，再次展开即刷新）。判据 `eidolonFourPaysEightEnergyOncePerEpiphany`。⭐ **星魂 1 的按属性降抗已落地（2026-11-04）**：本会话新增 **7 个按元素抗性常量** `RESISTANCE_REDUCTION_<ELEMENT>`（`AttributeType.resistanceReductionFor` + `DamageService` 唯一读抗性处按**这一发的元素**取常量）⇒ 四条规则各 `percent: 0.25`（该属性名就是「降低」：**正数 = 抗性更低**，与全属性 `RESISTANCE_REDUCTION` 同一口径；`TriggerInterpreter.statModifier` 的 `negativeDirection` 覆盖按元素这一族，所以正数仍算 DEBUFF），判据 `eidolonOneLowersTheMatchingResistanceByAQuarter`（风那一发 +25%、冰不变、E0 不变、受害者的负面计数 +1）。⚠ **那处「宽」已在 2026-11-04 收盘**：四条减抗改成 `TURN_START` + `when: actor has_state <元素状态>` + `while_holder_state: <同一状态>`，且【奥迹】的「视为风化」别名让【奥迹】目标也吃风抗那一半 —— 此前「对全体敌人生效」的描述已过时。⚠ 仍是**回合粒度**的近似：状态在两次回合边界之间出现/消失时，减抗晚一拍跟上。⭐ **星魂 4 的「被消灭时」回能已落地**（与回合开始**共用同一额度**，判据 `eidolonFourSharesOneAllowanceBetweenTheTwoTriggers`）。⚠⚠ **2026-11-04 纠正两处归属错误**：① 此前记在这里的「星魂 6 三条规则」其实是**【终结技】的句子** —— 「【奥迹】每回合开始造成伤害后不会重置层数 / 最多触发 1 次」是终结技（**E0 就有**），却挂在 `min_eidolon: 6` 上，且常规重置压在 `max_eidolon: 5`；现已拆回终结技、合并成一条「额度 ≥1 就不重置」的规则，判据改成 E0 的 `theEpiphanyKeepsTheLayersForOneTurnStart` + `theUltimateGrantsOneKeepAtEveryEidolonRank`。② 「被消灭时叠 6 层」是**星魂 2** 的句子（星魂 1 是减抗），规则已改名 `eidolon2_kill_spreads_six_layers` 并把门槛改成 `min_eidolon: 2` —— 旧写法让 E1 就拿到 E2 的效果，**没有症状**。",
-    "⛔ **「攻击陷入风化、裂伤、灼烧、触电状态的敌方目标后，分别各有 65% 的基础概率额外使目标陷入 1 层【奥迹】」（普攻）与行迹 脏中躁动（同一句的战技版）未写（2026-11-04 首次登记）**：形状是现成的（每个状态一条：`target has_state 风化` … + `base_chance: 0.65` + `ADD_STACK 奥迹 1`；两个槽位各四条 = 8 条），本轮因为量没做。⚠ 落地时有一个**必须验证**的副作用：有了 `counts_as` 别名之后，打一个**已有**【奥迹】的目标会命中「视为风化」那一条 ⇒ 每次攻击真的多 65% 叠 1 层（这正是游戏的行为），所以判据要**先给目标奥迹、再打**，否则风化那一条永远测不到。",
+    "✅ **八条「额外 1 层【奥迹】」已落地（2026-12-03）**：普攻 4 条（`basic_extra_arcana_on_{wind_shear,bleed,burn,shock}`）+ 行迹 脏中躁动 4 条（`trace_extra_arcana_on_*`），形状 = 事件 + `target has_state dot:X` + `base_chance: 0.65` + `ADD_STACK`。⭐ **顺序承重**：两组都必须排在对应的**基础**规则（`skill_arcana_stack` / `basic_arcana_stack`）**之前** —— 引擎按文件顺序逐条判定同一事件的条件，而基础那条会当场叠 1 层、【奥迹】又带 `counts_as: dot:wind_shear` 别名 ⇒ 排在后面会让**第一次**攻击也多吃一层（实测 2 而不是 1，旧判据全红；行迹那四条因此被移到 `rules` 数组最前）。排前面读的是「这次攻击之前」的状态 ✓。判据 `BlackSwanTest.theExtraArcanaLayerPerDotState`（无状态 1 / 带灼烧 2 / 已带奥迹靠别名 2 / 掷点 0.99 失败 0 / 战技版同理）。",
     "⛔ **行迹 杯底端倪 两句都未写，其中第一句「进入战斗时 65% 概率叠 1 层【奥迹】」这轮试过、回滚了（2026-11-08）**：语法完全可写（`BATTLE_START` + `all_enemies` + `base_chance: 0.65` + `ADD_STACK 奥迹 1`），但一挂上就有**四条既有判据**变红 —— 它们测的是「没有【奥迹】时的读数」（`BlackSwanTest.epiphanyMakesOnlyTheArcanaTargetsCount` / `arcanaCountsAsWindShear` / `theSkillStacksArcanaAndShredsDefence` / `eidolonSixAnswersATeammatesAttack`），而这条让**每个敌人在开战那一刻就带 1 层**（`alwaysRoll(0)` 的判据 ⇒ 必中）。⇒ 要落地它，必须**同时**改那四条的夹具（开局先清掉），是一次「一改四」的活，单独一条规则不能进。",
     "⛔ **星魂 6（强化前）的第二句未写（2026-11-04 首次登记）**：「每当黑天鹅使敌方目标陷入【奥迹】时，有 50% 的**固定概率**使**本次**叠加的层数额外提高 1 层」—— 缺「**本次**叠加」这个作用域：`STACK_GAINED`（条件 `stack_added 奥迹`）能让规则听到每一层，但它再加一层会**再发一次事件**（自我喂养）；而「固定概率」也不同于 `base_chance`（不吃效果命中/效果抵抗）。用「总是 +1 层」近似会改变层数分布，不能用，所以登记。",
     "⛔ **「强化后」整块（角色加强）未落地（2026-11-04 首次登记）**：文档的普攻/终结技/天赋/行迹/星魂各有一份**强化后**版本，本文件一律建**强化前**。其中至少三句是**新机制**：① 【奥迹】「层数达到上限后**可以继续叠加**，产生伤害后**移除超出上限**的层数」（上限外叠加）；② 「每陷入 1 层【奥迹】时，有 **50% 固定概率**使本次叠加层数额外提高 1 层」；③ 行迹把「使**自身**造成的伤害提高」改成「使**我方全体**造成的伤害提高」（范围变了，数值同一条）。⇒ 需要先决定**形态**怎么表达（同一个槽位的第二套从句 —— HANDOVER §7.2 的结构性缺口），再逐条落地；在那之前整块不能算「已完成」。"
   ],
   "rules": [
+    {
+      "on": "SKILL_CAST",
+      "id": "trace_extra_arcana_on_wind_shear",
+      "when": ["actor == self", "target has_state dot:wind_shear"],
+      "do": [{"op": "ADD_STACK", "buff": "char:1307/arcana", "amount": 1, "max_stacks": 50, "base_chance": 0.65, "permanent": true, "target": "target"}],
+      "source": "1307 黑天鹅 行迹 脏中躁动: 「施放战技攻击陷入风化、裂伤、灼烧、触电状态的指定敌方单体后，分别各有65%的基础概率额外使目标陷入1层【奥迹】。」",
+      "_note": "行迹 脏中躁动 = 普攻那四条的**战技版**：事件换成 `SKILL_CAST`，其余逐字相同 ✓；同样排在 `skill_arcana_stack` 之前（顺序承重的理由见普攻那条）✓。判据 `BlackSwanTest.theExtraArcanaLayerPerDotState`。"
+    },
+    {
+      "on": "SKILL_CAST",
+      "id": "trace_extra_arcana_on_bleed",
+      "when": ["actor == self", "target has_state dot:bleed"],
+      "do": [{"op": "ADD_STACK", "buff": "char:1307/arcana", "amount": 1, "max_stacks": 50, "base_chance": 0.65, "permanent": true, "target": "target"}],
+      "source": "1307 黑天鹅 行迹 脏中躁动: 「…裂伤…额外使目标陷入1层【奥迹】。」",
+      "_note": "「裂伤」那一条的战技版，顺序同上 ✓。"
+    },
+    {
+      "on": "SKILL_CAST",
+      "id": "trace_extra_arcana_on_burn",
+      "when": ["actor == self", "target has_state dot:burn"],
+      "do": [{"op": "ADD_STACK", "buff": "char:1307/arcana", "amount": 1, "max_stacks": 50, "base_chance": 0.65, "permanent": true, "target": "target"}],
+      "source": "1307 黑天鹅 行迹 脏中躁动: 「…灼烧…额外使目标陷入1层【奥迹】。」",
+      "_note": "「灼烧」那一条的战技版，顺序同上 ✓。"
+    },
+    {
+      "on": "SKILL_CAST",
+      "id": "trace_extra_arcana_on_shock",
+      "when": ["actor == self", "target has_state dot:shock"],
+      "do": [{"op": "ADD_STACK", "buff": "char:1307/arcana", "amount": 1, "max_stacks": 50, "base_chance": 0.65, "permanent": true, "target": "target"}],
+      "source": "1307 黑天鹅 行迹 脏中躁动: 「…触电…额外使目标陷入1层【奥迹】。」",
+      "_note": "「触电」那一条的战技版，顺序同上 ✓。"
+    },
     {
       "on": "SKILL_CAST",
       "id": "skill_arcana_stack",
@@ -154,6 +186,38 @@
       ],
       "source": "1307 黑天鹅 战技 失坠，伪神的黄昏 (130702, BPSkill/Blast): 「…此外有100%的基础概率使目标与相邻目标防御力降低20.80%，持续3回合。」",
       "_note": "「使**目标与相邻目标**防御力降低 **20.80%**，持续 **3 回合**」的**相邻**半 —— `target: adjacent_enemies` + `base_chance: 1` ✓。⚠ `MODIFY_ATTR` 收 `base_chance` 是已有的能力（裁决过波次），这里正是它的读者。"
+    },
+    {
+      "on": "BASIC_ATTACK",
+      "id": "basic_extra_arcana_on_wind_shear",
+      "when": ["actor == self", "target has_state dot:wind_shear"],
+      "do": [{"op": "ADD_STACK", "buff": "char:1307/arcana", "amount": 1, "max_stacks": 50, "base_chance": 0.65, "permanent": true, "target": "target"}],
+      "source": "1307 黑天鹅 普攻 洞见，缄默的黎明 (130701): 「…且攻击陷入风化、裂伤、灼烧、触电状态的目标后，分别各有65%的基础概率额外使目标陷入1层【奥迹】。」",
+      "_note": "「攻击陷入**风化**…的目标后…额外使目标陷入 1 层【奥迹】」—— 四态各一条（DSL 的条件是 AND，没有「或」⇒ 必须拆）✓；`BASIC_ATTACK` + `target has_state dot:wind_shear` + `base_chance: 0.65` ✓。⭐ **顺序承重**：这四条必须排在 `basic_arcana_stack` **之前** —— 引擎按文件顺序跑同一事件的规则，基础那条会给目标**当场**叠 1 层【奥迹】，而【奥迹】带 `counts_as: dot:wind_shear` 别名 ⇒ 排在后面的话「视为风化」会让**第一次**攻击也多吃一层（实测：基础 1 + 额外 1 = 2，旧判据全红）。排前面则读的是**这次攻击之前**的状态 ✓（第一次 1 层、之后 2 层，正是游戏的行为）。判据 `BlackSwanTest.theExtraArcanaLayerPerDotState`。"
+    },
+    {
+      "on": "BASIC_ATTACK",
+      "id": "basic_extra_arcana_on_bleed",
+      "when": ["actor == self", "target has_state dot:bleed"],
+      "do": [{"op": "ADD_STACK", "buff": "char:1307/arcana", "amount": 1, "max_stacks": 50, "base_chance": 0.65, "permanent": true, "target": "target"}],
+      "source": "1307 黑天鹅 普攻: 「…攻击陷入…裂伤…的目标后…额外使目标陷入1层【奥迹】。」",
+      "_note": "「裂伤」那一条，形状同上、顺序同上（在 `basic_arcana_stack` 之前）✓。"
+    },
+    {
+      "on": "BASIC_ATTACK",
+      "id": "basic_extra_arcana_on_burn",
+      "when": ["actor == self", "target has_state dot:burn"],
+      "do": [{"op": "ADD_STACK", "buff": "char:1307/arcana", "amount": 1, "max_stacks": 50, "base_chance": 0.65, "permanent": true, "target": "target"}],
+      "source": "1307 黑天鹅 普攻: 「…攻击陷入…灼烧…的目标后…额外使目标陷入1层【奥迹】。」",
+      "_note": "「灼烧」那一条，形状同上、顺序同上 ✓。"
+    },
+    {
+      "on": "BASIC_ATTACK",
+      "id": "basic_extra_arcana_on_shock",
+      "when": ["actor == self", "target has_state dot:shock"],
+      "do": [{"op": "ADD_STACK", "buff": "char:1307/arcana", "amount": 1, "max_stacks": 50, "base_chance": 0.65, "permanent": true, "target": "target"}],
+      "source": "1307 黑天鹅 普攻: 「…攻击陷入…触电…的目标后…额外使目标陷入1层【奥迹】。」",
+      "_note": "「触电」那一条，形状同上、顺序同上 ✓。"
     },
     {
       "on": "BASIC_ATTACK",
