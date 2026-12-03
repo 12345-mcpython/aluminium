@@ -113,7 +113,7 @@ public interface BattlePort {
      * @param summon the summon that attacked
      * @param target the unit its attack was aimed at
      */
-    public void fireSummonAttack(CanHit summon, CanHit target, int hitCount);
+    public void fireSummonAttack(CanHit summon, CanHit target, java.util.List<CanHit> hitTargets);
     public int getSkillPointMax();
     public int getSkillPoints();
     public int partyResourceValue(String id);

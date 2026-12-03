@@ -62,6 +62,9 @@ public class EvanesciaEidolonSixTest {
         int[] refunded = new int[9];
         for (int cast = 0; cast < refunded.length; cast++) {
             evanescia.setCurrentEnergy(0);
+            // The tally is emptied first: two 120-point refunds would otherwise reach the 240 that makes 狐狸老师 strike,
+            // and its own 10 energy would land in the reading below (that rule has its own judge).
+            evanescia.getResources().spend("char:1505/accumulated_energy", evanescia.getResources().value("char:1505/accumulated_energy"));
             battle.fire(TriggerPayload.Simple.of(TriggerEvent.ULT_CAST, evanescia, enemy, 0, 0));
             battle.processRequests();
             refunded[cast] = (int) Math.round(evanescia.getCurrentEnergy());

@@ -126,7 +126,7 @@ public final class SkillExecutor {
             // Measured: no firing site for a DefaultSkill cast by a Summon.
             if (user instanceof com.laosun.aluminium.entity.Summon && !hitTargets.isEmpty()) {
                 // Guarded: a rider hung on SUMMON_ATTACK must not announce a second attack (cone 23042 measured it).
-                battle.fireSummonAttack(user, hitTargets.iterator().next(), hitTargets.size());
+                battle.fireSummonAttack(user, hitTargets.iterator().next(), java.util.List.copyOf(hitTargets));
             }
             battle.grantSkillEnergy(user, skill, hitTargets);
         } finally {
