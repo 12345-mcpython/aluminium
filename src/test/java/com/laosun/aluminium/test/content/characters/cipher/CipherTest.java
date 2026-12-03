@@ -157,6 +157,42 @@ public class CipherTest {
     }
 
     /**
+     * 战技: 「有 120% 的基础概率使指定敌方单体及其相邻目标陷入虚弱状态，造成的伤害降低 10%…」.
+     *
+     * <p>One cast aimed at the MIDDLE of three, with the roll pinned at 1.0: a plain 100% base chance would FAIL that roll,
+     * so the three weakened targets also prove the stated chance is above 100%. The neighbours carry it through the
+     * {@code adjacent_enemies} selector; her own +30% ATK is not a roll and lands regardless.
+     */
+    @Test
+    public void theSkillWeakensTheTargetAndItsNeighboursAtOneHundredAndTwentyPercent() {
+        Character cipher = CharacterFactory.create(CIPHER, LEVEL);
+        Enemy left = BattleFixture.dummy();
+        Enemy centre = BattleFixture.dummy();
+        Enemy right = BattleFixture.dummy();
+        Battle battle = new Battle(List.of(cipher), List.of(left, centre, right), BattleFixture.alwaysRoll(0.85));
+        battle.startBattle();
+        battle.processRequests();
+        // 20% effect RES against a 0.85 roll: 100% base gives 0.8 (fails), 120% gives 0.96 (passes). Her own effect hit
+        // rate is zeroed so the arithmetic is the base chance's alone.
+        for (Enemy enemy : List.of(left, centre, right)) {
+            enemy.setAttribute(AttributeType.EFFECT_RESISTANCE, new DoubleValue(0.2));
+        }
+        cipher.setAttribute(AttributeType.EFFECT_HIT_RATE, new DoubleValue(0));
+        double attackBefore = cipher.getAttribute(AttributeType.ATTACK).get();
+        double baseAttack = cipher.getAttribute(AttributeType.ATTACK).baseValue();
+        Assertions.assertTrue(battle.castImmediate(cipher.getSkills().get(
+                com.laosun.aluminium.enums.SkillType.SKILL), cipher, List.of(centre)), "precondition: the Skill lands");
+        battle.processRequests();
+        Assertions.assertAll("「有120%的基础概率使指定敌方单体及其相邻目标陷入虚弱状态」",
+                () -> Assertions.assertTrue(centre.getBuffManager().hasState("debuff:weakened"), "the aimed target"),
+                () -> Assertions.assertTrue(left.getBuffManager().hasState("debuff:weakened"), "its left neighbour"),
+                () -> Assertions.assertTrue(right.getBuffManager().hasState("debuff:weakened"), "its right neighbour"),
+                () -> Assertions.assertEquals(baseAttack * 0.3,
+                        cipher.getAttribute(AttributeType.ATTACK).get() - attackBefore, 1e-6,
+                        "「使赛飞儿的攻击力提高30%」 - her own, not a roll"));
+    }
+
+    /**
      * Note: Returns 1.0, i.e. NEVER crits. It used to return 0.0, which forced every hit to crit -- and that silently
      * coupled this test to 1406's follow-up attack crit-damage clause: the shipped path carries it, the hand-built reference (which REPLACES her
      * trigger table) does not, so the 150%/300% comparison drifted from 0.5 to 0.833 the moment that clause shipped. The test's subject is
