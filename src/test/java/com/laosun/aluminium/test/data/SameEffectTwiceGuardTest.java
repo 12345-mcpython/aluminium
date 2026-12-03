@@ -51,6 +51,10 @@ public class SameEffectTwiceGuardTest {
             // 两句各给一次、在游戏里是**相加**（全队 1.0），不是把一句抄进了错的规则。⚠ 两条都用 `coexist: true`，
             // 否则同名同类只留一条（那会少 50 个百分点）。
             Map.entry("1507.json :: MODIFY_ATTR|ALL_DAMAGE_TYPE_BOOST|0.5|all_allies|-|true", 2),
+            // 1004 瓦尔特：星魂 6「施放战技**或**终结技击中减速目标时…」—— 一句给了两个触发点，`from_category` 只收一个
+            // 类别 ⇒ 两条规则各挂一支；效果必须完全相同（同样的 +30% 暴击率 / +60% 暴伤、同样 `instance: true`）。
+            Map.entry("1004.json :: MODIFY_ATTR|CRIT_CHANCE|0.3|self|-|true", 2),
+            Map.entry("1004.json :: MODIFY_ATTR|CRIT_ATTACK|0.6|self|-|true", 2),
             Map.entry("1301.json :: MODIFY_DAMAGE_TAKEN||0.12|all_enemies|2|false", 2),
             Map.entry("1314.json :: MODIFY_ATTR|CRIT_ATTACK|0.024|self|-|true", 2),
             Map.entry("1314.json :: MODIFY_ATTR|ATTACK|0.005|self|-|true", 3),

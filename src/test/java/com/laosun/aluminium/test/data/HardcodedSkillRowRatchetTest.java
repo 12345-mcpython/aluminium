@@ -115,7 +115,10 @@ public class HardcodedSkillRowRatchetTest {
     // became visible only when the sign was fixed (they were written -0.25, which no positive row cell matches, and made
     // the reduction RAISE the victim's resistance). Reading a row would be wrong for the same reason as entry 42 above:
     // the sentence's number is the Eidolon parameter, not a skill cell.
-    private static final int BASELINE = 74;
+    // 76 since 2026-12-03: 1004's Eidolon 6 writes 0.3 / 0.6 - 「暴击率提高 30%，暴击伤害提高 60%」 has NO param row of its
+    // own (the doc's Eidolon 6 section states no 参数 line), and the two literals happen to equal cells of his skill rows,
+    // so there is no row the clause could read.
+    private static final int BASELINE = 76;
 
     /**
      * The ops whose magnitude is a <b>share of the skill row</b>. Counters are deliberately absent: "gain 1 point of

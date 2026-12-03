@@ -32,6 +32,42 @@ public class WeltWeightlessTest {
         Assertions.assertEquals(0, resistanceOf(3), 1e-6, "control: not before the fourth Eidolon");
     }
 
+    /**
+     * 星魂 6: a Skill that hits a SLOWED enemy crits where the same hit does not at E5. The random source is a fixed 0.2 -
+     * above his 5% base crit rate, below 35% once the instance's +30% is filed (and DEALING_DAMAGE fires before the roll).
+     */
+    @Test
+    public void theSixthEidolonCritsAgainstASlowedTarget() {
+        double five = slowedHitAt(5);
+        double six = slowedHitAt(6);
+        // Not an exact ratio: the crit formula's own factors (crit damage taken, defence) are engine business. What the
+        // sentence promises is qualitative - the same hit crits at E6 and does not at E5 (measured 1.78x here).
+        Assertions.assertTrue(six > five * 1.5,
+                "「暴击率提高30%，暴击伤害提高60%」 - the hit goes from no crit (E5) to a crit (E6): " + five + " -> " + six);
+    }
+
+    /** The SECOND skill cast's damage, on an enemy the first cast already slowed. */
+    private static double slowedHitAt(int eidolon) {
+        Character welt = CharacterFactory.create(WELT, LEVEL, false, null, null, eidolon);
+        Enemy foe = BattleFixture.monster();
+        final double[] roll = {0.2};
+        Battle battle = new Battle(List.of(welt), List.of(foe), new java.util.Random() {
+            @Override
+            public double nextDouble() {
+                return roll[0];
+            }
+        });
+        battle.startBattle();
+        battle.processRequests();
+        // `is_slowed` is the engine's own arithmetic fact (a negative SPEED modifier), so the fixture puts one there
+        // rather than relying on the Skill's own 75% roll - the ordering being judged is the crit roll, not the slow.
+        foe.getBuffManager().addBuff(com.laosun.aluminium.buff.StatModifierBuff.percentDebuff(
+                com.laosun.aluminium.enums.AttributeType.SPEED, -0.1, 2));
+        double before = foe.getCurrentHp();
+        battle.castImmediate(welt.getSkills().get(SkillType.SKILL), welt, List.of(foe));
+        battle.processRequests();
+        return before - foe.getCurrentHp();
+    }
     private static double resistanceOf(int eidolon) {
         Character welt = CharacterFactory.create(WELT, LEVEL, false, null, null, eidolon);
         Enemy foe = BattleFixture.monster();
