@@ -329,8 +329,8 @@ public class AventurineWaveflairTest {
                 () -> Assertions.assertEquals(0, atStart, "the battle starts with none"),
                 () -> Assertions.assertEquals(4, afterSkill, "\"gain 4 elation:punchline\" (gain 4 Punchline)"),
                 () -> Assertions.assertEquals(6, afterUltimate, "\"gain 6 elation:punchline\" (gain 6 Punchline)"),
-                () -> Assertions.assertEquals(1, afterTeammateAttack,
-                        "\"and 1 elation:punchline\" (and 1 more Punchline)"));
+                () -> Assertions.assertEquals(2, afterTeammateAttack,
+                        "the teammate's attack pays the talent's 1 and the trace's 1: two separate sentences"));
     }
 
     /**
@@ -343,7 +343,43 @@ public class AventurineWaveflairTest {
         scene.battle.castImmediate(scene.her.getSkills().get(SkillType.ULTRA), scene.her, List.of());
         scene.battle.castImmediate(scene.mate.getSkills().get(SkillType.COMMON), scene.mate,
                 List.of(scene.battle.enemies().getFirst()));
-        Assertions.assertEquals(11, scene.battle.partyResourceValue(LAUGH), "4 + 6 + 1 on the SHARED counter");
+        Assertions.assertEquals(12, scene.battle.partyResourceValue(LAUGH), "4 + 6 + 2 on the SHARED counter");
+    }
+
+    /**
+     * 行迹 纵享惊涛's second half: 「队友施放攻击后，砂金•戏浪获得 **2** 点【好活当赏】和 **1** 个笑点，并使**阿哈**速度提高
+     * **25**」.
+     *
+     * <p>Every reading is a DIFFERENCE on one fixture: the teammate's real attack moves her gift by 2, the shared laugh
+     * counter by 2 (the talent's own 1 plus this trace's 1), and 阿哈's speed by 25. The negative half is the gate: her
+     * OWN attack is not 「队友」, so it pays none of this.
+     */
+    @Test
+    public void aTeammatesAttackPaysTwoGiftsOneLaughAndSpeedsAha() {
+        Scene scene = fight();
+        Summon aha = scene.battle.summonsOf(scene.her).stream()
+                .filter(summon -> "阿哈".equals(summon.getName()))
+                .findFirst().orElseThrow(() -> new AssertionError("precondition: 阿哈 took the field"));
+        int giftBefore = scene.her.getResources().value("elation:certified_banger");
+        int laughBefore = scene.battle.partyResourceValue(LAUGH);
+        double speedBefore = aha.getAttribute(AttributeType.SPEED).get();
+
+        scene.battle.castImmediate(scene.mate.getSkills().get(SkillType.COMMON), scene.mate,
+                List.of(scene.battle.enemies().getFirst()));
+        Assertions.assertAll("「队友施放攻击后…2 点【好活当赏】和 1 个笑点，并使阿哈速度提高 25」",
+                () -> Assertions.assertEquals(giftBefore + 2,
+                        scene.her.getResources().value("elation:certified_banger"),
+                        "「获得 2 点【好活当赏】」"),
+                () -> Assertions.assertEquals(laughBefore + 2, scene.battle.partyResourceValue(LAUGH),
+                        "the trace's 1 laugh plus the talent's 1, from two different sentences"),
+                () -> Assertions.assertEquals(25, aha.getAttribute(AttributeType.SPEED).get() - speedBefore, 1e-9,
+                        "「阿哈速度提高 25」 — an absolute +25, not 25%"));
+
+        int giftAfterMate = scene.her.getResources().value("elation:certified_banger");
+        scene.battle.castImmediate(scene.her.getSkills().get(SkillType.COMMON), scene.her,
+                List.of(scene.battle.enemies().getFirst()));
+        Assertions.assertEquals(giftAfterMate, scene.her.getResources().value("elation:certified_banger"),
+                "「队友」 excludes herself: her own attack pays none of the trace's 2");
     }
 
     // ==================================================================
