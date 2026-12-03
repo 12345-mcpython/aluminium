@@ -10,7 +10,7 @@
     "✅ **天赋的记录器已落地（2026-11-09）**：「赛飞儿会记录**我方目标**对【老主顾】造成的**非真实伤害的 12%**」= `talent_records_a_share_of_damage_to_the_patron`（`DEALING_DAMAGE` + `actor is_ally` + `target has_state 老主顾` → `GAIN_RESOURCE 记录值` + `amountFromEvent` × `amountPercent: 0.12`）；资源 `记录值` 在文件头声明。⛔ **仍未写**：(a) 「**非真实伤害**」—— 引擎没有 `damage_is_true` 谓词（只有 `damage_is_attack` / `_dot` / `_additional`）⇒ 目前真实伤害也会被记；(b) 「**不记录溢出伤害**」—— 需要「实际扣血」而非「结算量」；(c) 「施放终结技后**清空**」与终结技「按记录值 #2% 的真实伤害」—— 前者是时机问题（终极技要读它），后者需要「按资源取份额的伤害」，`percent_from_resource` 是**基点**语义、且 `DAMAGE` 上是否可用**尚未实测**。",
     "⛔ 天赋：无老主顾时选生命上限最高目标；仅最新老主顾未写",
     "⛔ 秘技：记录值提高 200%、大地图效果未写",
-    "⛔ 星魂 1（记录 150% / 追击时攻击 +80%）、星魂 2（120% 基础概率 / 逐段差异）未写；其余星魂未读"
+    "⭐ **星魂 1 的 +80% 与星魂 2 的 120% 已落地（2026-12-03）**：`eidolon1_the_followup_raises_her_attack`（`FOLLOW_UP` + `actor == self` → `MODIFY_ATTR ATTACK 0.8` / 2 回合）、`eidolon2_damage_taken` 补 `base_chance: 1.2`（判据 `CipherTest.theFirstEidolonRaisesHerAttackAfterTheTalentFollowUp` / `theSecondEidolonRollsItsVulnerabilityAtOneHundredAndTwentyPercent`）。⛔ 仍开：星魂 1 的「**记录值 150%**」（`MODIFY_RULE effect_percent_scale` 只改 `percent`，记录器用的是 `amount_percent`）、星魂 2 的**逐段差异**（一次施放多段会多次施加，已写在规则注释）、其余星魂未读。"
   ],
   "resources": [
     {
@@ -177,11 +177,31 @@
           "op": "MODIFY_DAMAGE_TAKEN",
           "percent": 0.3,
           "turns": 2,
-          "target": "target"
+          "target": "target",
+          "base_chance": 1.2
         }
       ],
       "source": "1406 赛飞儿 星魂 2 焦头烂额顺手牵: 「赛飞儿击中敌方目标时，有120%的基础概率使其受到的伤害提高30%，持续2回合。」",
-      "_note": "「赛飞儿**击中敌方目标时**，有 120% 的基础概率使其**受到的伤害提高 30%**，持续 **2 回合**」—— 事件 `DEALING_DAMAGE` ✓（**携带伤害实例**的事件 ✓，\"击中\"正是它 ✓）+ `actor == self` ✓；`MODIFY_DAMAGE_TAKEN` ✓ + `turns 2` ✓；`min_eidolon: 2` ✓（星魂 2 的从句 ✓）。⚠ **登记**：「**120% 的基础概率**」未写 ✗（同上 ✓）；⚠ 另注意：本条挂在**逐段**的 `DEALING_DAMAGE` 上 ✓ ⇒ 多段技能会**多次施加** ✗（文档说\"击中时\" ✓，一次施放可含多段 ✓）—— 差异写在注释里 ✓。"
+      "_note": "「赛飞儿**击中敌方目标时**，有 120% 的基础概率使其**受到的伤害提高 30%**，持续 **2 回合**」—— 事件 `DEALING_DAMAGE` ✓（携带伤害实例、「击中」正是它 ✓）+ `actor == self` ✓；`MODIFY_DAMAGE_TAKEN percent: 0.3` + `turns 2` ✓；`min_eidolon: 2` ✓；⭐ **`base_chance: 1.2`** ✓ —— 与战技同一句「120% 的基础概率」，走效果命中 × 抵抗管线 ✓（引擎的 `base_chance` 上限已从 1 放宽到 3，判据 `BaseChanceRangeTest`）。⚠ 本条挂在**逐段**的 `DEALING_DAMAGE` 上 ⇒ 多段技能会**多次施加**（文档说「击中时」，一次施放可含多段）—— 差异保留在注释里。判据 `CipherTest.theSecondEidolonRollsItsVulnerabilityAtOneHundredAndTwentyPercent`。"
+    },
+    {
+      "on": "FOLLOW_UP",
+      "id": "eidolon1_the_followup_raises_her_attack",
+      "min_eidolon": 1,
+      "when": [
+        "actor == self"
+      ],
+      "do": [
+        {
+          "op": "MODIFY_ATTR",
+          "attribute": "ATTACK",
+          "percent": 0.8,
+          "turns": 2,
+          "target": "self"
+        }
+      ],
+      "source": "1406 赛飞儿 星魂 1 物归原主: 「赛飞儿记录的伤害值为原记录值的150%。施放天赋的追加攻击时，赛飞儿的攻击力提高80%，持续2回合。」 参数 = [0.8, 2, 1.5]",
+      "_note": "「**施放天赋的追加攻击时**，赛飞儿的攻击力提高 **80%**，持续 **2 回合**」= `FOLLOW_UP` + `actor == self` → `MODIFY_ATTR ATTACK percent: 0.8, turns: 2` ✓（`FOLLOW_UP` 是引擎在**每一发追加攻击**结算时发出的事件 ✓；她的天赋追击是单段 ⇒ 一次一发 ✓）。⚠ 同句前半「记录的伤害值为原记录值的 **150%**」**未写**：记录器那条的数值拼法是 `amount_percent: 0.12`，而 `MODIFY_RULE effect_percent_scale` 只改 `percent` 字段（`amendedEffect` 的既有边界）⇒ 需要把修正通道扩到 `amount_percent`，本轮未做（`_gaps` 已登记）。判据 `CipherTest.theFirstEidolonRaisesHerAttackAfterTheTalentFollowUp`。"
     },
     {
       "on": "DEALING_DAMAGE",
