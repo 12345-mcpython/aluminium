@@ -1973,6 +1973,16 @@
       "key": "char:1506/talent_crit_damage"
     },
     {
+      "name": "char:1507/charge",
+      "owner": "1507",
+      "kind": "char",
+      "used_by": [
+        "1507"
+      ],
+      "zh": "充能",
+      "key": "char:1507/charge"
+    },
+    {
       "name": "char:1507/infinite_fury",
       "owner": "1507",
       "kind": "char",

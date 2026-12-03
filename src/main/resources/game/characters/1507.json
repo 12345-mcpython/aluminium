@@ -4,9 +4,17 @@
   "skill_levels": {"COMMON": 6, "SKILL": 10, "TALENT": 10, "ULTRA": 10},
   "_status": "partial",
   "_gaps": [
-    "⛔ 普攻 / 战技 / 天赋：未逐句读、未写（**秘技已落地**：`technique_taunts_and_softens` = 敌方全体嘲讽 1 回合 + 自身受到伤害 −90% / 2 回合，判据 `MortenaxTechniqueTest`）。⭐ **战技的伤害卡在数据上（2026-12-03 实测）**：`skills.json` 的 **150709（强化战技）行只有 `[0.1]`、`skill_introduction` 为空**（文档那一节同样只有 `[0.1]`）；150702（基础战技）行有 `[0.72, 4, 0.24, 0.1]`，但那一行**永远放不出来**（形态里必被 `REPLACE_SKILL` 换成 9 号槽、形态外被 `castable_when` 挡住）⇒ **不能拿基础行的数字顶替强化行**（`damage_parts` 只读技能自己那一行）。要落地得先有强化行自己的数字",
+    "⛔ 普攻 / 天赋：未逐句读、未写。**已落地**：秘技（`technique_taunts_and_softens`，判据 `MortenaxTechniqueTest`）、天赋的**充能那一半**（`talent_charge_and_bale_fire_on_ally_attacks`：结界期间我方每次攻击 ⇒ 打到的敌人各得【煞火缠身】+ 她 +1 充能，判据 `MortenaxTalentChargeTest`）。⛔ **天赋的另一半仍开**：「充能 9 点且 HP > 1 时消耗 9、回 25 能量、额外施放一次战技（视为追加攻击）」—— 额外那一发要读**强化战技行**（没有伤害数字，见下），且「HP > 1」没有读当前生命值原值的条件词。⭐ **战技的伤害卡在数据上（2026-12-03 实测）**：`skills.json` 的 **150709（强化战技）行只有 `[0.1]`、`skill_introduction` 为空**（文档那一节同样只有 `[0.1]`）；150702（基础战技）行有 `[0.72, 4, 0.24, 0.1]`，但那一行**永远放不出来**（形态里必被 `REPLACE_SKILL` 换成 9 号槽、形态外被 `castable_when` 挡住）⇒ **不能拿基础行的数字顶替强化行**（`damage_parts` 只读技能自己那一行）。要落地得先有强化行自己的数字",
     "⭐ 【无量忿怒】状态本身**已落地（2026-12-03）**：`ult_enters_infinite_fury`（状态 + 暴击率/暴伤两个 `while_state` 修饰 + 三个 `REPLACE_SKILL`：普攻→8、战技→9、终结技→14）与 `zone_ends_takes_thousand_forgings_off` 的摘除，判据 `MortenaxFormTest`。数字读**终结技行**（`skill_param ULTRA:1/3`）而不是抄原文的 Lv1 文字 ⇒ Lv10 下暴伤是 0.5、防御是 −0.6。✅ ① 「**不在形态里不可施放战技**」已落（`skill_effects.json` 的 `1507/2.castable_when`，判据 `theSkillIsLockedOutsideTheForm`）；⛔ ① 的另一半「**HP ≤ 1 不可施放**」仍开 —— 条件词表只有百分比（`hp_percent`），1 点血在几千点上限下约等于 0，表达不了「≤ 1」；② 致死保护（不陷入无法战斗、解除结界、回 50% 生命上限）；③ 强化技能自己的伤害数据（强化战技的 4 次随机单体、强化终结技的 350% 生命上限）",
     "⛔ 星魂 2–6：未读、未写"
+  ],
+  "resources": [
+    {
+      "id": "char:1507/charge",
+      "max": 9,
+      "initial": 0,
+      "source": "1507 千冶•刃 天赋 因果尽偿:「结界持续期间，我方目标每次攻击敌方后…使千冶•刃获得1点充能，当充能达到9点且当前生命值大于1时，消耗9点充能…」—— 上限 9 是句子里的阈值；星魂 2 会把它降到 7（未写）。"
+    }
   ],
   "rules": [
     {
@@ -325,6 +333,31 @@
       ],
       "source": "1507 千冶•刃 终结技:「…结界持续期间，千冶•刃获得【无量忿怒】状态。【无量忿怒】状态下暴击率提高20%，暴击伤害提高60.00%，普攻获得强化，同时解放战技并获得全新终结技【千冶铸一，万劫烬灭】…」",
       "_note": "「结界持续期间，千冶•刃**获得【无量忿怒】状态**。该状态下**暴击率提高 20%**、**暴击伤害提高 60%**、**普攻获得强化**、**解放战技**并**获得全新终结技【千冶铸一，万劫烬灭】**」—— ① 形态本身 = `APPLY_BUFF char:1507/infinite_fury`（`permanent`，寿命跟着结界，倒计时那条摘它）；② 两个面板修饰带 **`while_state`**（状态在就在、状态走就走，与 1310【完全燃烧】的 +60 速度同一写法）；③ 三个换槽 `REPLACE_SKILL`：普攻 → 数据槽 **8**（淬锋，断魄）、战技 → **9**（刃下，归葬 强化）、终结技 → **14**（千冶铸一，万劫烬灭），槽号取自 `skills.json` 的 150708 / 150709 / 150714 ✓；④ 「解放战技」= 旧战技本来就不能放，形态里换成 9 号槽 —— **「不在形态里不可施放」这道门还没写**（见 `_gaps`，需要 `skill_effects.json` 的 `castable_when`）。判据 `MortenaxFormTest`。"
+
+    },
+    {
+      "on": "ATTACK_FINISHED",
+      "id": "talent_charge_and_bale_fire_on_ally_attacks",
+      "when": [
+        "actor is_ally",
+        "self has_state char:1507/thousand_forged_soul"
+      ],
+      "do": [
+        {
+          "op": "APPLY_BUFF",
+          "buff": "char:1507/balefire_bind",
+          "turns": 2,
+          "target": "all_hit_enemies"
+        },
+        {
+          "op": "GAIN_RESOURCE",
+          "resource": "char:1507/charge",
+          "amount": 1,
+          "target": "self"
+        }
+      ],
+      "source": "1507 千冶•刃 天赋 因果尽偿:「结界持续期间，我方目标每次攻击敌方后，使对应敌方目标陷入【煞火缠身】状态并使千冶•刃获得1点充能…」",
+      "_note": "「**结界持续期间**，**我方目标**每次**攻击敌方后**，使**对应敌方目标**陷入【煞火缠身】并使千冶•刃获得 **1 点充能**」—— ① 事件 `ATTACK_FINISHED`（一次攻击一次，命中集合在载荷里 ✓）；② 「我方目标」= `actor is_ally`（含她自己与召唤物 ✓，敌方攻击不算 ✓）；③ 「结界持续期间」用她身上的具名修饰当门（`self has_state char:1507/thousand_forged_soul` —— 就是结界那条规则挂的名字，倒计时会摘掉它 ✓）；④ 「对应敌方目标」= **`all_hit_enemies`**（这一发**打到的**敌人，与行裁断同一读法）；⑤ 充能落在她自己身上（`GAIN_RESOURCE … target: self`）。⚠ 仍登记（见 `_gaps`）：9 点满时的「回 25 能量 + 额外施放一次战技」那半（额外那一发要读强化战技行，而那一行没有伤害数字）+「当前生命值大于 1」的门。判据 `MortenaxTalentChargeTest`。"
     }
   ]
 }
