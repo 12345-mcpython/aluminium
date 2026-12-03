@@ -2844,6 +2844,16 @@
       "key": "char:8007/mimi_support"
     },
     {
+      "name": "char:8008/mimi_support",
+      "owner": "8008",
+      "kind": "char",
+      "used_by": [
+        "8008"
+      ],
+      "zh": "迷迷的声援",
+      "key": "char:8008/mimi_support"
+    },
+    {
       "name": "char:8007/ode_to_creation",
       "owner": "8007",
       "kind": "char",
