@@ -70,6 +70,7 @@ public final class OpRegistry {
             new SpendStepsOp(),
             new ExtraTurnOp(),
         new CreditLaughPointsOp(),
+            new RaiseElationGiftTurnsOp(),
             new InsertActionOp(),
             new IgnoreWeaknessOp(),
             new ResetResourceCapOp(),

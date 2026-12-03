@@ -167,6 +167,22 @@ public interface BattlePort {
     public void noteElationGift(CanHit holder, int turns);
 
     /**
+     * 「【好活当赏】的持续时间增加 N 回合」 for one unit - the STATE layer and the frozen count both read it.
+     *
+     * @param holder the unit whose gift lasts longer
+     * @param turns  how many turns to add
+     */
+    public void raiseElationGiftTurns(CanHit holder, int turns);
+
+    /**
+     * The gift's duration as the number of the holder's turn-ends its frozen count survives.
+     *
+     * @param holder the unit receiving the gift
+     * @return the count of turn-ends {@link #noteElationGift(CanHit, int)} should be given
+     */
+    public int elationGiftTurnEnds(CanHit holder);
+
+    /**
      * The same, counting a STATED number of laugh points instead of the party pool's.
      *
      * @param holder the unit the count is frozen onto
