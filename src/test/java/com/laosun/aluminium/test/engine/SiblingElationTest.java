@@ -76,6 +76,30 @@ public class SiblingElationTest {
     }
 
     /**
+     * 行迹 跟你爆了: 「自身暴击率提高 15%。施放终结技后，为我方恢复 1 个战技点。」, for both ids.
+     */
+    @Test
+    public void traceRaisesCritAndRestoresASkillPoint() {
+        for (int cid : new int[]{8009, 8010}) {
+            double rawCrit = CharacterFactory.create(cid, LEVEL)
+                    .getAttribute(AttributeType.CRIT_CHANCE).get();
+            Character trailblazer = CharacterFactory.create(cid, LEVEL);
+            Character ally = CharacterFactory.create(ELATION_ALLY, LEVEL);
+            Battle battle = new Battle(List.of(trailblazer, ally),
+                    List.of(BattleFixture.monster()), BattleFixture.seeded());
+            battle.startBattle();
+            battle.processRequests();
+            Assertions.assertEquals(0.15, trailblazer.getAttribute(AttributeType.CRIT_CHANCE).get() - rawCrit, 1e-9,
+                    "cid " + cid + ": 「自身暴击率提高15%」");
+            double before = battle.getSkillPoints();
+            battle.castImmediate(trailblazer.getSkills().get(SkillType.ULTRA), trailblazer, List.of(ally));
+            battle.processRequests();
+            Assertions.assertEquals(before + 1, battle.getSkillPoints(), 1e-9,
+                    "cid " + cid + ": 「施放终结技后，为我方恢复1个战技点」");
+        }
+    }
+
+    /**
      * Note: The content's 0.5 against a reference 1.0, and the control, for BOTH ids.
      */
     @Test
@@ -119,7 +143,8 @@ public class SiblingElationTest {
             //: FIVE clauses now (2026-11-09): 星魂 2 added 「终结技额外使指定我方单体的欢愉度提高 12%，持续 2 回合」.
             // +2 on 2026-12-04: Eidolon 1's gift bonus pays on the next Ultimate and is spent by it (two ULT_CAST rules,
             // eidolon-gated; the Skill half is on SKILL_CAST, which this census does not count).
-            Assertions.assertEquals(7, table.ruleCount(TriggerEvent.ULT_CAST),
+            // +1 on 2026-12-04: the 行迹 「跟你爆了」 pays a skill point after the Ultimate (8).
+            Assertions.assertEquals(8, table.ruleCount(TriggerEvent.ULT_CAST),
                     "cid " + cid + ": the Ultimate has seven clauses -- the CRIT DMG buff, the action advance when there is no Elation Skill, "
                             + "gains 5 Punchline, \"if the target has an Elation Skill ... makes it immediately cast 1 Elation Skill\", E2's 「欢愉度提高 12%」, "
                             + "and E1's gift bonus + its spending");
@@ -127,7 +152,8 @@ public class SiblingElationTest {
                     "cid " + cid + ": the talent pays 3 elation:punchline on its own attack");
             // Four since 2026-11-02: the technique joined them on BATTLE_START (「下一次战斗开始时，使我方全体提高对应数值的
             // 欢愉度，持续3回合」).
-            Assertions.assertEquals(3, table.ruleCount(TriggerEvent.BATTLE_START), "cid " + cid);
+            // +1 on 2026-12-04: the 行迹 「跟你爆了」 raises CRIT by 15% at battle start (4).
+            Assertions.assertEquals(4, table.ruleCount(TriggerEvent.BATTLE_START), "cid " + cid);
         }
     }
 
