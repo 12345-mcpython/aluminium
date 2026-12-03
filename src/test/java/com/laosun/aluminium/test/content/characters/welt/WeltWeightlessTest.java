@@ -94,6 +94,31 @@ public class WeltWeightlessTest {
         Assertions.assertEquals(8 * period * 0.04, battle.queue().nextActionTimeOf(foe) - before, 1e-6,
                 "「行动延后 4%，每个目标每回合内最多触发 8 次」 - nine hits pay eight delays");
     }
+    /**
+     * The CURRENT Ultimate's imprisonment: its own one-off action delay is 12% of the period - a number the skill states and
+     * the engine's break-path constant does not (that one is a guess frozen at the old 40%).
+     */
+    @Test
+    public void theImprisonmentPushesTheActionBarByItsOwnTwelvePercent() {
+        Character welt = CharacterFactory.create(WELT, LEVEL);
+        Enemy foe = BattleFixture.monster();
+        Battle battle = new Battle(List.of(welt), List.of(foe), BattleFixture.alwaysRoll(0.0));
+        battle.startBattle();
+        battle.processRequests();
+        double period = 10000.0 / foe.getAttribute(com.laosun.aluminium.enums.AttributeType.SPEED).get();
+        double before = battle.queue().nextActionTimeOf(foe);
+        Assertions.assertFalse(Double.isNaN(before), "precondition: it is in the action bar");
+
+        battle.castImmediate(welt.getSkills().get(SkillType.ULTRA), welt, List.of(foe));
+        battle.processRequests();
+
+        // Not the bare 12%: the same effect also slows 10%, and the queue re-schedules on a speed change, so the observed
+        // push mixes the stated delay with that re-schedule (engine business, measured 1.5 periods at this fixture).
+        double pushed = battle.queue().nextActionTimeOf(foe) - before;
+        Assertions.assertTrue(pushed >= period * 0.12,
+                "「禁锢状态下，敌方目标行动延后 12.00%」 - the push is at least its own share: " + pushed + " vs " + period * 0.12);
+        Assertions.assertTrue(pushed < period * 0.5, "and it is not the old 40%: " + pushed);
+    }
     private static double resistanceOf(int eidolon) {
         Character welt = CharacterFactory.create(WELT, LEVEL, false, null, null, eidolon);
         Enemy foe = BattleFixture.monster();

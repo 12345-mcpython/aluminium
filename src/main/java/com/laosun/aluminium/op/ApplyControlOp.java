@@ -29,7 +29,8 @@ public final class ApplyControlOp implements OpHandler<ApplyControlArgs> {
                 effect.getControl() == null ? "" : effect.getControl().trim(),
                 effect.getElement(),
                 effect,
-                effect.getTurns());
+                effect.getTurns(),
+                effect.getDelayPercent());
     }
 
     @Override

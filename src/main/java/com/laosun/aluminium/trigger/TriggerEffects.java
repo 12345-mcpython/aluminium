@@ -614,6 +614,14 @@ public final class TriggerEffects {
                 // ⚠ Announced on the SUCCESS branch. The attempt is not the event: the state was rolled through the
                 // resist pipeline, and reporting a resisted application would claim a freeze that never happened.
                 ctx.battle().announceControl(ctx.firing().owner(), target, control.display());
+                // The control's ONE-OFF action delay, when the effect states one: "禁锢状态下，敌方目标行动延后 12%".
+                // Note: the buff deliberately does not carry the delay (it is an instant push, not a state), and the
+                // break path's own delay is a different number from a skill's - so the push is made here, once, on the
+                // application the resist pipeline let through.
+                Double delay = args.delayPercent();
+                if (delay != null && delay > 0) {
+                    ctx.battle().delayMovePercent(target, delay);
+                }
             }
         }
     }

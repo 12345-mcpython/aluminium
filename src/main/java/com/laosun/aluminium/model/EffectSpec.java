@@ -109,6 +109,7 @@ public class EffectSpec implements Magnitude {
         copy.damageParam = this.damageParam;
         copy.percentFromCastParam = this.percentFromCastParam;
         copy.percentFromSkillParam = this.percentFromSkillParam;
+        copy.delayPercent = this.delayPercent;
         // The multi-base sum must survive a copy too: an amending rule that drops it would settle the FIRST term only.
         copy.parts = this.parts;
         copy.panelLess = this.panelLess;
@@ -562,6 +563,17 @@ public class EffectSpec implements Magnitude {
      */
     @SerializedName("percent")
     private Double percent;
+    /**
+     * The control's <b>one-off action delay</b>, as a share of the target's action period ({@code 0.12} = "action delayed
+     * by 12%").
+     *
+     * <p>Why it belongs to the effect rather than to {@code Constant.CONTROL_EFFECTS}: that table's delay is the BREAK
+     * path's ({@code IMPRISON_EXTRA_DELAY} is a guess, TODO data), while a skill's own imprisonment states its own number -
+     * 1004's CURRENT Ultimate says 12% and the old version said 40%. Without a per-application spelling the skill could
+     * attach the state and the slow but never push the bar at all, which is what it did before this field existed.
+     */
+    @SerializedName("delay_percent")
+    private Double delayPercent;
 
     /**
      * A <b>ratio attribute's</b> magnitude, spelled with the unit it means: {@code 5} = +500%, {@code 0.1} = +10%.
