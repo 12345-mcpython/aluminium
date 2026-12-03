@@ -3783,6 +3783,14 @@
       "key": "sys:ultimate_activated",
       "en": "Ultimate Activated",
       "zh": "终结技已激活"
+    },
+    {
+      "name": "sys:ultimate_counts_as_follow_up",
+      "owner": "battle",
+      "kind": "battle",
+      "key": "sys:ultimate_counts_as_follow_up",
+      "en": "Ultimate Counts As Follow-Up",
+      "zh": "终结技视为追加攻击"
     }
   ]
 }

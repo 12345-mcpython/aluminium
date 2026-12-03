@@ -1393,6 +1393,17 @@ public class Battle implements BattlePort {
     public static final String ULTIMATE_ACTIVATED_STATE = "sys:ultimate_activated";
 
     /**
+     * 「我方角色施放终结技造成伤害时，被视为发动了追加攻击」 (1507's Eidolon 2): content applies this marker to the side,
+     * and {@code SkillExecutor} reads it when it builds an ultimate's instance.
+     *
+     * <p>Not an op: it is a fact about a unit, and the engine's one spelling for such a fact is a state (see
+     * {@link #ULTIMATE_ACTIVATED_STATE}).
+     *
+     * <p>⚠ Why it cannot be a skill-row flag: the clause is EIDOLON-gated, and the data does not know star souls.
+     */
+    public static final String ULTIMATE_COUNTS_AS_FOLLOW_UP_STATE = "sys:ultimate_counts_as_follow_up";
+
+    /**
      * Whether this unit can cast its ultimate right now: reaching the "ult threshold" is
      * enough, it does not have to be filled to the maximum.
      *

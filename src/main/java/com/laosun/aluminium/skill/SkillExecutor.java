@@ -1000,6 +1000,15 @@ public final class SkillExecutor {
         // gated on `isBoostable()`. Measured: with `ELATION_DAMAGE_BOOST` at 0.8 the instance would still read
         // x1.0. Super break folds `SUPER_BREAK_BOOST` into its base the same way, for the same reason.
         DamageType damageType = damageTypeOf(data);
+        // 「我方角色施放终结技造成伤害时，被视为发动了追加攻击」 (1507's Eidolon 2). The instance keeps its CAST CATEGORY
+        // (so the ultimate's own scoped boost still applies) and still counts as an attack; only its damage TYPE is
+        // reclassified, because that is where the engine keeps "is this a follow-up": `FOLLOW_UP_DAMAGE_BOOST` is gated
+        // on ADDITIONAL/TALENT in `BattleDamage`. Content applies the marker at battle start, since the clause is
+        // Eidolon-gated and a skill row cannot say that.
+        if (damageType == DamageType.NORMAL && data != null && data.getCategory() == SkillCategory.ULTRA
+                && user.getBuffManager().hasState(Battle.ULTIMATE_COUNTS_AS_FOLLOW_UP_STATE)) {
+            damageType = DamageType.ADDITIONAL;
+        }
         double settledBase = damageType == DamageType.ELATION
                 ? base * (1 + user.getAttribute(com.laosun.aluminium.enums.AttributeType.ELATION_DAMAGE_BOOST).get()) * (1 + user.getAttribute(com.laosun.aluminium.enums.AttributeType.ELATION_DAMAGE_AMP).get()) * battle.elationLaughMultiplier()
                 : base;
