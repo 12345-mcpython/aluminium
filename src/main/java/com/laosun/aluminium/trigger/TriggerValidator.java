@@ -1905,6 +1905,10 @@ public final class TriggerValidator {
                 requirePercent(effect, op, spec);
             } else if (TriggerInterpreter.isCastParamScale(effect)) {
                 requireNoStackArguments(effect, op, spec);
+            } else if (effect.getValue() != null) {
+                // The amount is an EXPRESSION (`value`): same standing as the cast-param share above - it is a number,
+                // just not a literal one, so the flat-amount requirement does not apply.
+                requireNoStackArguments(effect, op, spec);
             } else {
                 if (!Boolean.TRUE.equals(effect.getOverflowOnly()) && !Boolean.TRUE.equals(effect.getSpendAll())) {
                     requireAmount(effect, op, spec);

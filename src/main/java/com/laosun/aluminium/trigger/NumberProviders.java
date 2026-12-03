@@ -39,7 +39,7 @@ public final class NumberProviders {
             "debuffs",
             // "场上每有 1 个敌方目标" (1312 Eidolon 1): a head COUNT.
             "units",
-            "original_damage", "settled_damage_this_event", "elation_base", "cast_applied",
+            "original_damage", "settled_damage_this_event", "event_amount", "elation_base", "cast_applied",
             "party_resource", "energy", "skill_point", "steps",
             "add", "sub", "mul", "div", "min", "max", "negate", "abs", "avg", "floor",
             "uniform", "weighted_list");
@@ -104,6 +104,9 @@ public final class NumberProviders {
             case "units" -> unitCountOf(provider, ctx);
             case "original_damage" -> TriggerMagnitudes.originalDamageOf(effect, ctx);
             case "settled_damage_this_event" -> TriggerMagnitudes.settledDamageOf(ctx);
+            // 「每损失 1% 生命值积攒 1 点充能」 (1404's talent): the event's own magnitude - the HP actually lost on this
+            // HP_LOST - as a number an expression can divide by Max HP.
+            case "event_amount" -> ctx.amount();
             case "elation_base" -> TriggerMagnitudes.elationBase(ctx);
             case "cast_applied" -> castAppliedOf(provider, ctx);
             case "party_resource" -> partyResourceOf(provider, ctx);
@@ -246,6 +249,9 @@ public final class NumberProviders {
             }
             case "skill_point" -> {
                 // No fields: the battle has exactly one skill-point pool.
+            }
+            case "event_amount" -> {
+                // No fields: the firing's own announced magnitude.
             }
             case "steps" -> {
                 if (provider.getCounter() == null || provider.getCounter().isBlank()) {

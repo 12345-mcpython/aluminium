@@ -564,6 +564,7 @@ TAUNT                  TICK_DOT
 | `stacks` | `buff`（+ `whose`：`owner` / `target` / **`highest_enemy`**） | 层数（`highest_enemy` = 敌方中该状态层数的**最大值**） |
 | `original_damage` | — | 触发这一发本身的伤害 |
 | `settled_damage_this_event` | — | 本次触发已结算的总伤害 |
+| `event_amount` | — | 事件本身携带的量（如这次 `HP_LOST` 实际掉的血）；`GAIN_RESOURCE` 的 `value` 因此能写「每损失 1% 生命积攒 1 点」 |
 | `elation_base` | — | 欢愉体系的基础值 |
 | `cast_applied` | `state` | 本次施放实际施加了该状态的次数 |
 | `party_resource` | `resource` | 战利品级的队伍计数器 |
