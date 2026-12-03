@@ -2814,6 +2814,16 @@
       "key": "char:8007/ode_to_creation"
     },
     {
+      "name": "char:8007/party_energy",
+      "owner": "8007",
+      "kind": "char",
+      "used_by": [
+        "8007"
+      ],
+      "zh": "全队累计回能",
+      "key": "char:8007/party_energy"
+    },
+    {
       "name": "char:8008/charge",
       "owner": "8008",
       "kind": "char",
@@ -2822,6 +2832,16 @@
       ],
       "zh": "充能",
       "key": "char:8008/charge"
+    },
+    {
+      "name": "char:8008/party_energy",
+      "owner": "8008",
+      "kind": "char",
+      "used_by": [
+        "8008"
+      ],
+      "zh": "全队累计回能",
+      "key": "char:8008/party_energy"
     },
     {
       "name": "cone:21024/spring_disabled",

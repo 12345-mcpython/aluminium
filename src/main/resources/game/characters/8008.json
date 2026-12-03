@@ -3,9 +3,9 @@
   "character": 8008,
   "skill_levels": {"COMMON": 6, "SKILL": 10, "TALENT": 10, "ULTRA": 10},
   "_status": "partial",
-  "_note": "（原 `level_convention` 规则的 `_note`，2026-12-02 随 `skill_levels` 迁移并入 `_gaps`：其中「本文件说明自己的数字来自哪一行」那部分已由 `skill_levels` 取代，其余是登记。）\n本文件说明自己的数字来自哪一行（M-32）。⚠ **本文件与 8007 是同一套技能** ✓（记忆开拓者的两版 ✓）：天赋与秘技的**英文原句逐字相同** ✓（尤其是「130 点速度、80% 生命上限+640」与 Formula 那句 ✓）⇒ 按同一份文档出货 ✓。⚠ **登记**：① **忆灵面板**已写进 `memosprites/8008.json` ✓（速度 130 ✓、80% 生命上限 + 640 ✓）；② 天赋「我方全体**每累计恢复 10 点能量**，迷迷获得 1% 充能」✗ —— 需要一个**全队累计能量**的计数 ✗；③ 秘技「制造**特殊领域**，敌人陷入**时停**；入场后使敌方全体**行动延后 50%** 并造成 100% 攻击力冰伤」✗ —— **场/领域** ✗ 与 **时停** ✗，但其中「行动延后 50%」**可写** ✓（`ADVANCE` 的反向 ✗ hmm：需要\"延后\"的写法 ✗ ⇒ 一并登记 ✓）；④ 强化普攻（【史诗】层数 + 与迷迷的**连携攻击** ✗）；⑤ 星魂未读 ✗。 ⚠ **普攻钉第 6 行，其余三槽第 10 行**：文档里每个角色的普攻都写「100% 攻击力」，而普攻表的**第 6 行**才是 1.0（第 10 行是 1.4）—— 逐角色比对，文档数值全部等于第 6 行（AGENT §0.2 第 29 条）。",
+  "_note": "（原 `level_convention` 规则的 `_note`，2026-12-02 随 `skill_levels` 迁移并入 `_gaps`：其中「本文件说明自己的数字来自哪一行」那部分已由 `skill_levels` 取代，其余是登记。）\n本文件说明自己的数字来自哪一行（M-32）。⚠ **本文件与 8007 是同一套技能** ✓（记忆开拓者的两版 ✓）：天赋与秘技的**英文原句逐字相同** ✓（尤其是「130 点速度、80% 生命上限+640」与 Formula 那句 ✓）⇒ 按同一份文档出货 ✓。⚠ **登记**：① **忆灵面板**已写进 `memosprites/8008.json` ✓（速度 130 ✓、80% 生命上限 + 640 ✓）；② ✅ 天赋「我方全体**每累计恢复 10 点能量**，迷迷获得 1% 充能」**已落地（2026-12-03）**（`talent_counts_the_party_energy_restored` + `talent_every_ten_energy_charges_mem`）✓；③ 秘技「制造**特殊领域**，敌人陷入**时停**；入场后使敌方全体**行动延后 50%** 并造成 100% 攻击力冰伤」✗ —— **场/领域** ✗ 与 **时停** ✗，但其中「行动延后 50%」**可写** ✓（`ADVANCE` 的反向 ✗ hmm：需要\"延后\"的写法 ✗ ⇒ 一并登记 ✓）；④ 强化普攻（【史诗】层数 + 与迷迷的**连携攻击** ✗）；⑤ 星魂未读 ✗。 ⚠ **普攻钉第 6 行，其余三槽第 10 行**：文档里每个角色的普攻都写「100% 攻击力」，而普攻表的**第 6 行**才是 1.0（第 10 行是 1.4）—— 逐角色比对，文档数值全部等于第 6 行（AGENT §0.2 第 29 条）。",
   "_gaps": [
-    "⛔ 天赋：我方每累计恢复 10 点能量使迷迷获得 1% 充能未写（缺全队累计能量计数）",
+    "✅ **天赋的「我方每累计恢复 10 点能量使迷迷获得 1% 充能」已落地（2026-12-03）**：`talent_counts_the_party_energy_restored`（`ENERGY_GAINED` + `amountFromEvent` → `char:8008/party_energy`）+ `talent_every_ten_energy_charges_mem`（`RESOURCE_CHANGED` + `>= 10` → `SPEND_RESOURCE 10` + 给 `summon` 1 点充能；消耗自发的 `RESOURCE_CHANGED` 会把一次多点入账链式付清），判据 `DanHengCombatMechanicsTest.everyTenEnergyRestoredChargesMemByOnePercent`。",
     "⭐ **不建模（大地图）**：秘技的「大地图特殊领域 / 时停」是**战斗外**行为 —— 战斗层那两句（延后 50%、100% 冰伤与终结技 240%）都已落地，本条只登记为「不建模」。",
     "⭐ 忆灵 ATK 面板文档未给，按召唤者 100% 攻击力建模（假设）",
     "✅ **终结技的伤害归属已修好（2026-11-09）**：`CAST_SETUP` + `actor == self` + `from_skill_id == 3` → `DELEGATE_DAMAGE { skill: ULTRA }` ⇒ 技能行（Ultra/AoEAttack）**不再自己结算**，只留规则那一发；规则另补 `stance: 60`（数据 `stance_list.all`；被交接的施放不削韧性）。⚠ 实测：修之前这个终结技**一放就抛异常** —— 规则里的 `scale: summon_attr:ATTACK` 当时不被 DAMAGE 接受（引擎这一轮补上了 `summon_attr:` / `actor_attr:` 作为 DAMAGE 基数的读法）；而且交接前还会**多打一发按开拓者攻击力算的伤害**（full=1464.2 vs 规则 509.7）。判据 `RemembranceTrailblazerTest#theUltimateSettlesOneInstanceOfMemsOwnDamage`（真实施放 vs 只发事件必须相等）与 `#theUltimateStillTakesSixtyToughness`。"
@@ -15,6 +15,12 @@
       "id": "char:8008/charge",
       "max": 100,
       "source": "8008 开拓者•记忆 战技 / 终结技: 「使迷迷获得10%充能」/「使迷迷获得40%充能」；规则目标是 `summon`，资源声明在此以通过装配期检查。"
+    },
+    {
+      "id": "char:8008/party_energy",
+      "max": 2147483647,
+      "initial": 0,
+      "source": "8008 开拓者•记忆 天赋 与我同行: 「我方全体每累计恢复10点能量，迷迷都会获得1%充能」—— 需要一个**队伍累计回能**的计数。⚠ 文档没给上限 ⇒ `Integer.MAX_VALUE`（同 1505 的写法）。"
     }
   ],
   "rules": [
@@ -112,6 +118,42 @@
       ],
       "source": "8008 开拓者•记忆 秘技: 「…入场后使敌方全体行动延后50%并造成100%攻击力冰伤。」",
       "_note": "秘技的战斗层：`DELAY 0.5` + `DAMAGE 100% 攻击力、冰、全体`。⚠ 仍登记：大地图的「特殊领域 / 时停」不在引擎层。"
+    },
+    {
+      "on": "ENERGY_GAINED",
+      "id": "talent_counts_the_party_energy_restored",
+      "do": [
+        {
+          "op": "GAIN_RESOURCE",
+          "resource": "char:8008/party_energy",
+          "amountFromEvent": true
+        }
+      ],
+      "source": "8008 开拓者•记忆 天赋 与我同行: 「我方全体每累计恢复10点能量…」",
+      "_note": "「**我方全体**每累计恢复 **10 点能量**」的第一半：`ENERGY_GAINED` **不带 `actor` 条件** ✓ —— 引擎把这个事件广播给**每个存活的我方角色**（`TriggerBus.fire` 遍历 `battle.characters()` ✓），所以站在迷迷主人表里的这一条**对全队的回能各收一次** ✓；`amountFromEvent` 取这一次实际入账的能量 ✓。⚠ 计数器只加不减，「每 10 点」由下一条消费 ✓。"
+    },
+    {
+      "on": "RESOURCE_CHANGED",
+      "id": "talent_every_ten_energy_charges_mem",
+      "when": [
+        "resource_changed:char:8008/party_energy",
+        "self_resource:char:8008/party_energy >= 10"
+      ],
+      "do": [
+        {
+          "op": "SPEND_RESOURCE",
+          "resource": "char:8008/party_energy",
+          "amount": 10
+        },
+        {
+          "op": "GAIN_RESOURCE",
+          "resource": "char:8008/charge",
+          "amount": 1,
+          "target": "summon"
+        }
+      ],
+      "source": "8008 开拓者•记忆 天赋 与我同行: 「…迷迷都会获得1%充能」",
+      "_note": "「…迷迷都会获得 **1%充能**」= 每跨过一个 10 点就 `SPEND_RESOURCE 10` + 给**迷迷**（`target: summon`）`GAIN_RESOURCE 充能 1` ✓（充能池上限 100 = 100% ✓）。⚠ **一次入账多点时会链式消费**：`SPEND_RESOURCE` 自己也发 `RESOURCE_CHANGED` ⇒ 余额仍 ≥10 时本条会**再跑一次**，直到余数 <10 ⇒ 一次恢复 25 点会付 2 份、留 5 ✓。⚠ 目标 `summon` 不在场时是空集，规则不报错 ✓。判据 `DanHengCombatMechanicsTest.everyTenEnergyRestoredChargesMemByOnePercent`。"
     },
     {
       "on": "BATTLE_START",
