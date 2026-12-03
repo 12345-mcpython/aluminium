@@ -6,7 +6,7 @@
   "_gaps": [
     "⛔ 星魂 1 后半：「**【狐狸老师】施放攻击后会额外触发一次欢愉技**。欢愉技会使自身**额外获得 10 点【好活当赏】**」—— 缺「**欢愉技由谁施放 / 谁在持有**」这一层：引擎有 `CAST_SKILL` 能命令一次施放，但「【狐狸老师】这个召唤物/伙伴的攻击」没有可指名的单位（同 1112 账账、1204 神君那一族）。⇒ 登记。⚠ 星魂 1 的**前半**（全属性抗性穿透 +20%）已落地 ✓。",
     "✅ 星魂 2 后半的 **100% 半边已落地（2026-12-03）**：「触发…行迹【开不败】的获得好活当赏效果时，额外获得等同于本次获得的 **100%**」= 行迹规则 `kai_bu_bai_half_of_a_fallen_gift` 里的**第二个效果** `GAIN_RESOURCE { amountFromPrevious: true, amountPercent: 1.0, min_eidolon: 2 }`（`amountFromPrevious` 取前一个效果**已入账**的量），判据 `theSecondEidolonAddsAnotherHundredPercentOfTheOpenedGift`（E0 / E1 = 2，E2 = 4）。⚠⚠ **原登记说「缺按本次获得量的一部分再加一次的写法」是过期的**：`amountFromPrevious` + `amountPercent` 就是它（第一个读者是 `p1505_energy_sync` 的星魂半边），`MODIFY_RULE` 根本不是这条路的读者。⛔ **50% 半边仍开**：它骑在瞰众乐「队友获得【好活当赏】时转移 50%」上，而那条缺参演编号比较（见下条）。⚠ 星魂 2 的**前半**（暴击伤害 +36%）已落地 ✓。",
-    "⛔ 星魂 6（三条）：①「【好活当赏】**持续时间增加 1 回合**」—— 要改**发放它的那条规则**的时长，而【好活当赏】在本文件里是**资源**不是状态（资源没有「持续时间」），需要先把它建模成带时长的状态；②「**欢愉伤害增笑 15%**，每持有 **100 点**【好活当赏】**额外增笑 2%**，最高计入 **1000 点**」—— 缺「按**资源每 100 点**缩放一个属性」的拼法（`per_stack` 读的是**层数计数**，不是资源值）；③「**进入战斗首次**施放终结技后固定恢复 **120** 能量，**每再施放 4 次**终结技可触发一次」—— 缺「每 N 次施放」的计数额度（同 1211 星魂 6 那一族）。⇒ 三条分别登记。",
+    "⛔ 星魂 6（三条，② 已落地）：①「【好活当赏】**持续时间增加 1 回合**」—— 【好活当赏】在本文件里既是**资源**也是**状态**（`Battle.noteElationGift` 按固定 3 个回合边界放下它），但**没有「让另一个规则放下的状态多活 1 个回合」的词**：`APPLY_BUFF` 只会刷新或另加一份，不会延长已有的那份；② ✅ **已落地（2026-12-03）**：「欢愉伤害**增笑 15%**，每持有 **100 点**额外 **2%**，**最高计入 1000 点**」= `eidolon6_amp_base_and_per_hundred` + `eidolon6_amp_follows_the_banger`（`MODIFY_ATTR ELATION_DAMAGE_AMP` + `value` 表达式 `0.15 + min(floor(资源 / 100), 10) × 0.02`；开场一份、之后每次计数器变动重断言一份），判据 `theSixthEidolonRaisesAmpByFifteenPlusTwoPerHundred` —— 原登记说「缺按资源每 100 点缩放的拼法」，那是过期的；③「**进入战斗首次**施放终结技后固定恢复 **120** 能量，**每再施放 4 次**终结技可触发一次」—— 缺「每 N 次施放」的计数额度（同 1211 星魂 6 那一族：计数能从 `CAST_SETUP` 累出来，但「每 4 次」的额度没有读者）。⇒ ①③ 分别登记。",
     "⛔ 行迹 瞰众乐 的另两句未写：① 「当场上敌方目标数量等于 3 或以上 / 2 / 1 时，终结技的弹射次数增加 1 / 2 / 4 次」—— 缺**按场上敌方存活数分档**的词：`min_enemies` / `max_enemies` 只挂在 `RAISE_SKILL_MULTIPLIER` 上，`RAISE_SKILL_HITS` 没有这一对；条件语言也只有 `enemy_state_count:<状态>`，没有「场上敌方数」这个变量 ⇒ 三条分档规则写不出来。② 「当欢愉技的参演编号小于绯英的队友获得【好活当赏】时，绯英会将其中的 50% 变成自身的【好活当赏】」—— 缺**参演编号（Elation Participant ID）**这个序数：`RESOURCE_CHANGED` + `actor != self` 能表达「队友获得」，但「编号小于她」没有词（全库搜 `参演` 只有一句注释）⇒ 这条同时是星魂 2 那 50% 半边的触发源，一并卡住。",
     "⛔ 行迹 行裁断 未写：「【狐狸老师】施放攻击时会额外对目标施加易伤，使其受到的伤害提高 12%，持续 3 回合」—— 【狐狸老师】在本文件里**不是单位**（本文件没有 `memosprites/1505.json`，也没有一条 `SUMMON` 规则）⇒ 「它的攻击」没有事件源（与 1112 账账 / 1204 神君 / 1502 阿哈同一族：伙伴单位的行动）。易伤本身是现成的（`MODIFY_DAMAGE_TAKEN 0.12` + `turns: 3`），缺的只是施放者。"
   ],
@@ -327,6 +327,122 @@
       ],
       "source": "1505 绯英 行迹 瞰众乐: 「绯英的暴击率提高30%，…」 参数 = [0.3, 1, 2, 4, 0.5]",
       "_note": "「绯英的**暴击率**提高 **30%**」—— `MODIFY_ATTR CRIT_CHANCE 0.3` ✓（比率属性，`percent` 就是百分点 ✓，与 `eidolon2_crit_damage` 的 0.36 同一口径 ✓）。⚠ **行迹的 skill 行不带 `attribute` 节点**（`skill_traces.json` 里 1505101 的 `param` 是给规则用的数），所以这条**不会**被 `SkillTrace` 自动加进面板 ⇒ 必须写成规则（判据 `theKanzhongleTraceRaisesHerCritChanceByThirty`）。⛔ 同一条行迹的另两句（按敌人数 +1/2/4 次弹射、参演编号更小的队友获得【好活当赏】时转移 50%）见 `_gaps`。"
+    },
+    {
+      "on": "BATTLE_START",
+      "id": "eidolon6_amp_base_and_per_hundred",
+      "min_eidolon": 6,
+      "do": [
+        {
+          "op": "MODIFY_ATTR",
+          "attribute": "ELATION_DAMAGE_AMP",
+          "value": {
+            "type": "add",
+            "inputs": [
+              {
+                "type": "const",
+                "value": 0.15
+              },
+              {
+                "type": "mul",
+                "inputs": [
+                  {
+                    "type": "min",
+                    "inputs": [
+                      {
+                        "type": "floor",
+                        "input": {
+                          "type": "div",
+                          "left": {
+                            "type": "resource",
+                            "resource": "elation:certified_banger"
+                          },
+                          "right": {
+                            "type": "const",
+                            "value": 100
+                          }
+                        }
+                      },
+                      {
+                        "type": "const",
+                        "value": 10
+                      }
+                    ]
+                  },
+                  {
+                    "type": "const",
+                    "value": 0.02
+                  }
+                ]
+              }
+            ]
+          },
+          "permanent": true,
+          "target": "self"
+        }
+      ],
+      "source": "1505 绯英 星魂 6 少女，见浮生入梦: 「绯英造成的欢愉伤害增笑15%，每持有100点【好活当赏】额外增笑2.00%，最高计入1000点【好活当赏】。」 参数 = [0.15, 1, 0.02, 120, 4]",
+      "_note": "「欢愉伤害**增笑 15%**，每持有 **100 点**【好活当赏】**额外增笑 2.00%**，**最高计入 1000 点**」—— `MODIFY_ATTR ELATION_DAMAGE_AMP`（增笑就是它：`SkillExecutor` 的欢愉公式读 `1 + amp` ✓）配 **`value` 表达式**：`0.15 + min(floor(好活当赏 / 100), 10) × 0.02` ✓ —— 「每 100 点」用 `div` + `floor`、「最高计入 1000 点」用 `min(…, 10)` ✓，资源本身用 `resource` 提供器读**她自己的**计数器 ✓（`elation:certified_banger` 声明在她身上，不是 PARTY）。⭐ 原登记说「缺按资源每 100 点缩放一个属性的拼法」，那是过期的：提供器的 `div` / `floor` / `min` / `mul` 组合就够了。⚠ **为什么还要一条 `RESOURCE_CHANGED`**（见下一条）：修饰器把数字**冻结**在放下它的那一刻，所以 15% 之后每动一次计数器都要重新断言一次（同名同类修饰器替换，最新的那份生效 ✓）。判据 `theSixthEidolonRaisesAmpByFifteenPlusTwoPerHundred`。"
+    },
+    {
+      "on": "RESOURCE_CHANGED",
+      "id": "eidolon6_amp_follows_the_banger",
+      "min_eidolon": 6,
+      "when": [
+        "actor == self",
+        "resource_changed:elation:certified_banger"
+      ],
+      "do": [
+        {
+          "op": "MODIFY_ATTR",
+          "attribute": "ELATION_DAMAGE_AMP",
+          "value": {
+            "type": "add",
+            "inputs": [
+              {
+                "type": "const",
+                "value": 0.15
+              },
+              {
+                "type": "mul",
+                "inputs": [
+                  {
+                    "type": "min",
+                    "inputs": [
+                      {
+                        "type": "floor",
+                        "input": {
+                          "type": "div",
+                          "left": {
+                            "type": "resource",
+                            "resource": "elation:certified_banger"
+                          },
+                          "right": {
+                            "type": "const",
+                            "value": 100
+                          }
+                        }
+                      },
+                      {
+                        "type": "const",
+                        "value": 10
+                      }
+                    ]
+                  },
+                  {
+                    "type": "const",
+                    "value": 0.02
+                  }
+                ]
+              }
+            ]
+          },
+          "permanent": true,
+          "target": "self"
+        }
+      ],
+      "source": "1505 绯英 星魂 6 少女，见浮生入梦: 「…每持有100点【好活当赏】额外增笑2.00%，最高计入1000点【好活当赏】。」 参数 = [0.15, 1, 0.02, 120, 4]",
+      "_note": "同一条星魂的**续写**：`RESOURCE_CHANGED` + `resource_changed:elation:certified_banger` ⇒ 每次她的【好活当赏】变动就重新断言同一个修饰器（同名同类替换 ⇒ 永远只有最新的那份生效 ✓）。⚠ 为什么不能只写 `BATTLE_START` 那条：修饰器持有的是**放下去那一刻**的数字，开场 0 点就只有 15%，之后拿到 500 点也不会变成 25%（这正是 `per_stack_live` 对**层数**解决、对**资源值**解决不了的那一格）。⚠ 与 `BATTLE_START` 那条同形是**必须**的：battle start 时若计数器还没有变动，就没有任何事件能落下第一份。"
     }
   ]
 }
