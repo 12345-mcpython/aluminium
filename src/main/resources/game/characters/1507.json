@@ -4,7 +4,7 @@
   "skill_levels": {"COMMON": 6, "SKILL": 10, "TALENT": 10, "ULTRA": 10},
   "_status": "partial",
   "_gaps": [
-    "⛔ 普攻 / 战技 / 天赋 / 秘技：未逐句读、未写",
+    "⛔ 普攻 / 战技 / 天赋：未逐句读、未写（**秘技已落地**：`technique_taunts_and_softens` = 敌方全体嘲讽 1 回合 + 自身受到伤害 −90% / 2 回合，判据 `MortenaxTechniqueTest`）",
     "⛔ 【无量忿怒】状态本身未写（当前只写了结界的具名修饰）",
     "⛔ 星魂 2–6：未读、未写"
   ],
@@ -166,6 +166,29 @@
       "source": "1507 星魂 5: 等级加成（数据 skill_add_level: 150701=COMMON+1, 150702=SKILL+2）",
       "_note": "「等级 +N」取自 eidolons.json 的 `skill_add_level` ✓；⚠ 只映射 1/2/3/4 号槽，8/9/10/12 是强化行、没有 `SkillType` ⇒ 未写（见缺口）。",
       "_status": "implemented"
+
+    },
+    {
+      "on": "BATTLE_START",
+      "id": "technique_taunts_and_softens",
+      "when": [
+        "self has_state sys:technique"
+      ],
+      "do": [
+        {
+          "op": "TAUNT",
+          "turns": 1,
+          "target": "all_enemies"
+        },
+        {
+          "op": "MODIFY_DAMAGE_TAKEN",
+          "percent": -0.9,
+          "turns": 2,
+          "target": "self"
+        }
+      ],
+      "source": "1507 千冶•刃 秘技 十方无赦:「立即攻击一定范围内的所有敌人，进入战斗后，使敌方全体陷入嘲讽状态，持续1回合，并使自身受到的伤害降低90%，持续2回合。」",
+      "_note": "「使**敌方全体**陷入**嘲讽**状态，持续 **1 回合**，并使**自身受到的伤害降低 90%**，持续 **2 回合**」—— ① 嘲讽是 `TAUNT { turns: 1 }`（引擎的嘲讽是敌人身上的状态，由选目标策略读，不是属性）；② 「受到的伤害降低 90%」= `MODIFY_DAMAGE_TAKEN { percent: -0.9 }`（引擎语义 = 伤害 ×(1+p) ⇒ ×0.1 ✓，与结界那条 −0.5 同一口径）；③ 两者都只在**秘技已宣告**时生效（`self has_state sys:technique` ✓，与 1505 的秘技同一写法）。⚠ 秘技自身的**地图伤害**与削韧不在战斗内（`MazeAttack` 行），不在这里。判据 `MortenaxBladeTechniqueTest`。"
     }
   ]
 }
