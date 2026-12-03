@@ -38,17 +38,23 @@ public class ElationAccumulatorTest {
         return elation.getResources().value(ACC) - before;
     }
 
+    /**
+     * ⚠ Since the 240 threshold has a READER (the tally makes 狐狸老师 strike and is spent), the counter can no longer be
+     * observed at 340: a 300-energy gain adds the capped 240, the strike spends those 240, and the 10 energy it refunds
+     * lands back in the tally. The per-gain CEILING is pinned by the shipped-rule case below; this one pins the net.
+     */
     @Test
     public void oneConversionIsCappedAtTwoFortyAndGainsAccumulate() {
         build();
         int big = gain(300);
         int small = gain(100);
         int first = elation.getResources().value(ACC);
-        System.out.println("[acc] a 300-energy gain added " + big + " ; a 100 one added " + small
-                + " ; the counter now reads " + first + " (240 + 100)");
-        Assertions.assertEquals(240, big, "\"a single energy gain adds at most 240 accumulated points\" (单次获得能量时最多获得 240 点累计值)");
-        Assertions.assertEquals(100, small, "below the ceiling a gain is taken whole");
-        Assertions.assertEquals(340, first, "and the counter accumulates rather than resetting");
+        System.out.println("[acc] a 300-energy gain added " + big + " (240 added, 240 spent by the strike, 10 refunded)"
+                + " ; a 100 one added " + small + " ; the counter now reads " + first);
+        Assertions.assertEquals(10, big,
+                "\"a single energy gain adds at most 240\" - and reaching 240 immediately pays it out, so the net is the 10 refunded");
+        Assertions.assertEquals(100, small, "below the threshold a gain is taken whole");
+        Assertions.assertEquals(110, first, "and the gains accumulate");
     }
 
     /**

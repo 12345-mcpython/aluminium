@@ -222,7 +222,7 @@ public final class DamageOp implements OpHandler<DamageArgs> {
         // cast, and rules keyed on it - 1204's "after the Lord acts" pair, 1505's 行裁断 - never fired: measured, the
         // Lord's attack segments stayed at 7 after its own turn instead of resetting to 3.
         if (!hit.isEmpty() && attacker instanceof com.laosun.aluminium.entity.Summon summon) {
-            ctx.battle().fireSummonAttack(summon, hit.iterator().next(), hit.size());
+            ctx.battle().fireSummonAttack(summon, hit.iterator().next(), java.util.List.copyOf(hit));
         }
     }
 }
