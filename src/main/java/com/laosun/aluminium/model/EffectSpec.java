@@ -206,6 +206,19 @@ public class EffectSpec implements Magnitude {
     }
 
     /**
+     * The same, with {@code amount_percent} raised by {@code delta} (see {@code MODIFY_RULE}). It is the share a
+     * {@code GAIN_RESOURCE} takes of the event ("record 12% of the damage"): 1406's Eidolon 1 raises the recorded value to
+     * 150% of itself, which is 0.12 -> 0.18.
+     */
+    public EffectSpec withAmountPercent(Double delta) {
+        EffectSpec copy = copy();
+        if (copy.amountPercent != null && delta != null) {
+            copy.amountPercent = copy.amountPercent + delta;
+        }
+        return copy;
+    }
+
+    /**
      * The same, with every {@code max_stacks} read raised by {@code delta} (see {@code MODIFY_RULE}).
      */
     public EffectSpec withMaxStacks(int delta) {
