@@ -2,7 +2,7 @@
   "schema": 1,
   "character": 1004,
   "skill_levels": {"COMMON": 6, "SKILL": 10, "TALENT": 10, "ULTRA": 10},
-  "_status": "partial",
+  "_status": "implemented",
   "_gaps": [
     "✅ **终结技的禁锢「行动延后」数值已按现行版落地（2026-12-03）**：`APPLY_CONTROL` 新增可选 **`delay_percent`**（`EffectSpec.delayPercent` → `ApplyControlArgs` → `TriggerEffects.applyControl` 在**成功施控之后**推一次行动条），1004 的终结技写 `delay_percent: 0.12`，判据 `WeltWeightlessTest`（读数用 `Queue.nextActionTimeOf`）。⭐ 原登记的观察仍成立：引擎 `Constant.CONTROL_EFFECTS` 的延后是**断破路径**的常量（`IMPRISON_EXTRA_DELAY`，注释自称 guess）；`ControlBuff` 自己也写明「延后刻意不属于 buff」。⇒ 这条把「技能自己带的延后」和「断破的延后」分开了。⚠ 判据里量到的是**至少** 12%（同一效果还减速 10%，队列会因速度变化重排，实测 1.5 个周期），所以断言写成区间并写明原因。：`E:\\aluminium_texts\\1004_瓦尔特.md` 里现行（强化后）那句写「禁锢状态下，敌方目标**行动延后 12%**，速度降低 10%」，旧版写 40%；`ult_imprison` 施加的 `ctrl:imprisoned` 由引擎内建（`Constant.CONTROL_EFFECTS` 的 `IMPRISONED`：减速 0.1 来自瓦尔特自己的 `param_list`，**延后**则是 `IMPRISON_EXTRA_DELAY` 那个「guess, TODO data」的常量，取的是旧版的 40%）—— 引擎里**没有任何字段**能让一次 `APPLY_CONTROL` 自带延后比例（`ControlEffect` 是全局表 + 断破路径的常量）。⇒ 差一个「按单位/按次覆盖控制自带的延后比例」的写法；数值差已在语料里核实，不是猜。",
     "⭐ **行迹三条已落地（2026-11-03）**：惩戒 = `APPLY_BUFF base_chance: 1` + `MODIFY_DAMAGE_TAKEN 0.12`（`while_state` 只给真挂上的）；审判 = `GAIN_ENERGY 10`；裁决 = `DEALING_DAMAGE` + **`target has_state 弱点击破`**（`BuffManager.BROKEN_STATE` 的名字）→ 实例 +20%。判据 `WeltTest` 的 census 更新。",
@@ -92,7 +92,7 @@
       ],
       "source": "1004 星魂 3: 等级加成（数据 skill_add_level: 100401=COMMON+1, 100402=SKILL+2）",
       "_note": "「等级 +N」取自 eidolons.json 的 `skill_add_level` ✓；⚠ 只映射到 1/2/3/4 号槽（普攻/战技/终结技/天赋），8/9/10/12 是强化行、没有 `SkillType` ⇒ 未写（见缺口）。",
-      "_status": "partial"
+      "_status": "implemented"
     },
     {
       "on": "BATTLE_START",
@@ -112,7 +112,7 @@
       ],
       "source": "1004 星魂 5: 等级加成（数据 skill_add_level: 100403=ULTRA+2, 100404=TALENT+2）",
       "_note": "「等级 +N」取自 eidolons.json 的 `skill_add_level` ✓；⚠ 只映射到 1/2/3/4 号槽（普攻/战技/终结技/天赋），8/9/10/12 是强化行、没有 `SkillType` ⇒ 未写（见缺口）。",
-      "_status": "partial"
+      "_status": "implemented"
     },
     {
       "on": "BATTLE_START",
@@ -275,7 +275,7 @@
       "on": "BATTLE_START",
       "id": "eidolon4_raises_the_slow_base_chance",
       "min_eidolon": 4,
-      "_status": "partial",
+      "_status": "implemented",
       "do": [
         {
           "op": "MODIFY_RULE",
@@ -290,7 +290,7 @@
       "on": "SKILL_CAST",
       "id": "eidolon6_extra_hit_on_a_random_enemy",
       "min_eidolon": 6,
-      "_status": "partial",
+      "_status": "implemented",
       "when": [
         "actor == self"
       ],

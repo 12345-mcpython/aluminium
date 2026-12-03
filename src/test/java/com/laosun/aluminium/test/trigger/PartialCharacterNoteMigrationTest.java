@@ -13,7 +13,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 
 /**
- * The first migrated files that are <b>not</b> fully implemented: 1004 Welt (瓦尔特), 1005 Kafka (卡芙卡), 1006.
+ * The first migrated files that are <b>not</b> fully implemented: 1006.
  *
  * <p>Only the note spelling is migrated here; no {@code _status} is added, because these files still have registered
  * gaps (see CONTENT-STATUS) and a status is a claim that needs the gap list to be true.
@@ -24,7 +24,9 @@ public class PartialCharacterNoteMigrationTest {
     public void notesAreAnnotationsEvenWhenTheRuleIsNotComplete() throws Exception {
         // 1005 left this list on 2026-11-02: its last clause (Eidolon 4, 「触电状态产生伤害时恢复 2 点能量」) landed together
         // with the `damage_is_dot` condition it needed, so it is complete now and the "partial" claim would be false.
-        for (int cid : new int[]{1004, 1006}) {
+        // 1004 left it on 2026-12-03 for the same reason: its last ⛔ (the Ultimate's «失重» readers and the imprisonment
+        // delay) landed, so `_gaps` carries no blocker and the file claims `implemented`.
+        for (int cid : new int[]{1006}) {
             Path file = Path.of("src", "main", "resources", "game", "characters", cid + ".json");
             try (Reader reader = Files.newBufferedReader(file, StandardCharsets.UTF_8)) {
                 JsonElement root = JsonParser.parseReader(reader);
