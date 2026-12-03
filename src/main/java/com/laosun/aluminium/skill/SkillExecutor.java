@@ -863,8 +863,30 @@ public final class SkillExecutor {
                         }
                     }
                 }
+                // 「随后造成 5 次伤害，每次伤害对敌方随机单体造成…」 (1505's Ultimate): a part that re-draws its victim
+                // per instance. The other two shapes reach a FIXED set (the main target, or every enemy), so a sentence
+                // whose second half picks a random one had no part shape at all - the row's own `skill_effect` is
+                // AoEAttack, so without this the whole second half settled nothing (measured: 3 instances for a
+                // three-enemy cast, one per enemy, where the document says one per enemy PLUS five).
+                case BOUNCE -> {
+                    // Each instance is a single-target hit, so the toughness comes from the `single` column, not the
+                    // area one the whole row is read with (`stanceFor(true)`). The drawn victim is NOT the cast's
+                    // designated target, so `mainTarget` is false even when the draw lands on it - the same reading the
+                    // ElationDamage branch states for its own random hits.
+                    double stance = data.getStanceList().single();
+                    for (int repetition = 0; repetition < times; repetition++) {
+                        for (Double ratio : ratios) {
+                            CanHit victim = battle.randomOpponent(user);
+                            if (victim == null) {
+                                break;                          // nobody left to draw: the remaining instances are forfeit
+                            }
+                            total += hit(battle, data, user, element, partBase * ratio, victim, hitTargets, stance,
+                                    skill.getSkillSlot(), false);
+                        }
+                    }
+                }
                 default -> throw new IllegalStateException("skill_effects.json's damage part shape '" + shape
-                        + "' is not one this reading supports (SingleAttack / AoEAttack)");
+                        + "' is not one this reading supports (SingleAttack / AoEAttack / Bounce)");
             }
         }
         return total;
