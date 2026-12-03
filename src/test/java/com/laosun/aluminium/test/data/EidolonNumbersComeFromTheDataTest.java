@@ -34,10 +34,16 @@ public class EidolonNumbersComeFromTheDataTest {
     /**
      * Numbers that are known NOT to come from this character's param columns, kept visible instead of silently allowed.
      *
-     * <p>Empty since 2026-10-31: the one entry it held (1403's rank 6, the hand-computed 1.4922 / 1.3122) now derives
-     * its number from the Talent row through a `value` provider, so there is nothing frozen left to allow.
+     * <p>Empty from 2026-10-31 until 2026-12-03: the one entry it held (1403's rank 6, the hand-computed 1.4922 / 1.3122)
+     * now derives its number from the Talent row through a `value` provider.
+     *
+     * <p>1505's Eidolon 6 is the one reviewed case: 「每持有 100 点【好活当赏】额外增笑 2.00%」 states a STEP (100 points)
+     * that no param column carries, while the two magnitudes do come from the column (param = [0.15, 1, 0.02, 120, 4]).
+     * The step is what the sentence says; deriving it from the data would mean inventing a second number.
      */
-    private static final Set<String> KNOWN_FROZEN_DERIVATIONS = Set.of();
+    private static final Set<String> KNOWN_FROZEN_DERIVATIONS = Set.of(
+            "1505 eidolon6_amp_base_and_per_hundred 100.0",
+            "1505 eidolon6_amp_follows_the_banger 100.0");
     private static final double EPS = 1e-9;
 
     @Test
