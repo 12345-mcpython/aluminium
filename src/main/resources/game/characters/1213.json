@@ -10,7 +10,7 @@
     "⛔ 【叱咤】从第 4 段攻击起每段叠层、暴击伤害 +12% 最多 4 层未写（缺本次攻击内的段序号）",
     "✅ **秘技已落地（2026-11-10）**：`technique_aoe_and_a_scale`（`BATTLE_START` + **`self has_state 秘技`** → `DAMAGE { skill: MAZE, damage_param: 0, element: Imaginary, all_enemies }` + `GAIN_RESOURCE 逆鳞 1`），资源 `逆鳞` 在文件头声明。⚠ 原登记说「缺『用过秘技』门槛」—— 那个门**一直有**，本条是**过期**的：真正缺的是**规则本身**。⚠ 未写：「【蟠跃】状态下可抵挡敌人的所有攻击」与 20 秒计时（地图效果）。",
     "⛔ 【逆鳞】的支付语义未写：「可用来抵扣战技点消耗、消耗【逆鳞】视为消耗战技点」—— 需要「先花逆鳞、再花战技点」的支付顺序（资源声明层）",
-    "✅ **星魂已读，2 / 3 / 5 已落（2026-11-10）**：2 = `eidolon2_the_ultimate_advances_her_and_pays_a_scale`（`ULT_CAST` → `ADVANCE 100%` + `GAIN_RESOURCE 逆鳞 1`，与终结技本身给的 2 个**相加**）；3/5 = 等级。✅ **星魂 6 已落地（2026-12-03）**：`eidolon6_the_next_fulgurant_leap_pierces`（`ULT_CAST` + `actor is_other_ally` → `MODIFY_ATTR DAMAGE_PENETRATION_IMAGINARY 0.2`，`max_stacks: 3`，**`until: next_skill:12`**），判据 `ImbibitorLunaeTest.theSixthEidolonStacksImaginaryPenetrationForTheNextLeap`。⚠ 原登记说「`until` 只到**种类**粒度」是**过期的**：`next_skill:<槽位>` 早已存在（1224 星魂 6 的第一个读者），`12` = 【盘拏耀跃】的数据槽。⛔ **仍未写两条**：星魂 1（【亢心】可叠层数 +4 = 改**静态上限** ✗）；星魂 4（【叱咤】持续到**下一个自身回合结束** = 修饰寿命 ✗）。"
+    "✅ **星魂已读，2 / 3 / 5 已落（2026-11-10）**：2 = `eidolon2_the_ultimate_advances_her_and_pays_a_scale`（`ULT_CAST` → `ADVANCE 100%` + `GAIN_RESOURCE 逆鳞 1`，与终结技本身给的 2 个**相加**）；3/5 = 等级。✅ **星魂 6 已落地（2026-12-03）**：`eidolon6_the_next_fulgurant_leap_pierces`（`ULT_CAST` + `actor is_other_ally` → `MODIFY_ATTR DAMAGE_PENETRATION_IMAGINARY 0.2`，`max_stacks: 3`，**`until: next_skill:12`**），判据 `ImbibitorLunaeTest.theSixthEidolonStacksImaginaryPenetrationForTheNextLeap`。⚠ 原登记说「`until` 只到**种类**粒度」是**过期的**：`next_skill:<槽位>` 早已存在（1224 星魂 6 的第一个读者），`12` = 【盘拏耀跃】的数据槽。✅ **星魂 1 的前半已落地（2026-12-03）**：`eidolon1_raises_the_exultation_cap`（`MODIFY_RULE { rule: talent_righteous_heart, effect_max_stacks: 4 }`，`max_stacks` 6 → **10**），判据 `ImbibitorLunaeTest.theFirstEidolonRaisesTheExultationCap`。⚠ 原登记说「改**静态上限** ✗」是**过期的**：`effect_max_stacks` 就是那个口子（与 1305 星魂 1、1102 星魂 2、1206 星魂 6 同一族）。⛔ **仍未写两条**：星魂 1 的后半「且**每段攻击额外获得 1 层**【亢心】」（`ADD_STACK` 一次只加一层，需要「同一句话的第二次叠层」——等一个真实读者）；星魂 4（【叱咤】持续到**下一个自身回合结束** = 修饰寿命 ✗）。"
   ],
   "resources": [
     {
@@ -85,6 +85,21 @@
       "_status": "implemented"
     },
     {
+      "on": "BATTLE_START",
+      "id": "eidolon1_raises_the_exultation_cap",
+      "min_eidolon": 1,
+      "do": [
+        {
+          "op": "MODIFY_RULE",
+          "rule": "talent_righteous_heart",
+          "effect_max_stacks": 4
+        }
+      ],
+      "source": "1213 丹恒•饮月 星魂 1 萦天: 「使【亢心】的可叠加层数增加4层。」 参数 = [4]",
+      "_note": "「使【亢心】的可叠加层数**增加 4 层**」= **`MODIFY_RULE { rule: talent_righteous_heart, effect_max_stacks: 4 }`** ✓（`max_stacks` 6 → **10**；`effect_max_stacks` 是**增量**，不是新上限 —— 与 1305 星魂 1「归纳上限提高 4 层」、1102 星魂 2、1206 星魂 6 同一族 ✓）。⚠ 原文**同句**的另一半「且每段攻击额外获得 1 层【亢心】」**仍未写**：`ADD_STACK` 一次只加**一层**（`amount` 不是层数 —— 1111 的登记与 `LukaTest` 已钉死这个口径），而「每段攻击额外获得 1 层」需要在**每段**上再触发一次同一条天赋；当前 `DEALING_DAMAGE` 的每段都已给 1 层，这一半是「再 +1/段」⇒ 需要「同一句话的第二次叠层」，等一个真实读者再动。判据 `ImbibitorLunaeTest.theFirstEidolonRaisesTheExultationCap`（E0 封顶 6、E1 封顶 10）。",
+      "_status": "implemented"
+    },
+    {
       "on": "ULT_CAST",
       "id": "eidolon2_the_ultimate_advances_her_and_pays_a_scale",
       "min_eidolon": 2,
@@ -104,7 +119,7 @@
         }
       ],
       "source": "1213 丹恒•饮月 星魂 2 九斿: 「施放终结技后丹恒•饮月行动提前100%，并且会额外获得1个【逆鳞】。」",
-      "_note": "「**施放终结技后**丹恒•饮月**行动提前 100%**，并且会**额外获得 1 个【逆鳞】**」—— ① `ULT_CAST` + `actor == self` + `min_eidolon: 2` ✓；② `ADVANCE percent: 1`（行动提前 100% = 立即行动，1101/1224 同写法 ✓）+ `target: self`；③ `GAIN_RESOURCE 逆鳞 1` —— **额外**的那一个（终结技本身给的 2 个在 `ult_gains_two_reverse_scales` ✓，两条规则相加 ✓）。⚠ 未写：星魂 1（【亢心】层数上限 +4 —— 改静态上限 ✗）、星魂 4（【叱咤】持续到**下一个自身回合结束** —— 修饰寿命 ✗）。",
+      "_note": "「**施放终结技后**丹恒•饮月**行动提前 100%**，并且会**额外获得 1 个【逆鳞】**」—— ① `ULT_CAST` + `actor == self` + `min_eidolon: 2` ✓；② `ADVANCE percent: 1`（行动提前 100% = 立即行动，1101/1224 同写法 ✓）+ `target: self`；③ `GAIN_RESOURCE 逆鳞 1` —— **额外**的那一个（终结技本身给的 2 个在 `ult_gains_two_reverse_scales` ✓，两条规则相加 ✓）。⚠ 未写：星魂 1 的后半（「每段攻击额外获得 1 层【亢心】」—— `ADD_STACK` 一次只加一层）、星魂 4（【叱咤】持续到**下一个自身回合结束** —— 修饰寿命 ✗）。",
       "_status": "implemented"
     },
     {
