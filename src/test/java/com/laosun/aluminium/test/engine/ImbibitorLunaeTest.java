@@ -3,9 +3,12 @@ package com.laosun.aluminium.test.engine;
 import com.laosun.aluminium.engine.Battle;
 import com.laosun.aluminium.enums.AttributeType;
 import com.laosun.aluminium.enums.SkillType;
+import com.laosun.aluminium.enums.TriggerEvent;
 import com.laosun.aluminium.entity.Character;
 import com.laosun.aluminium.entity.Enemy;
+import com.laosun.aluminium.skill.DefaultSkill;
 import com.laosun.aluminium.test.support.BattleFixture;
+import com.laosun.aluminium.trigger.TriggerPayload;
 import com.laosun.aluminium.utils.CharacterFactory;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
@@ -48,6 +51,80 @@ public class ImbibitorLunaeTest {
         battle.castImmediate(dhil.getSkills().get(SkillType.COMMON), dhil, List.of(enemy));
         Assertions.assertEquals(6, dhil.getBuffManager().stacksOf(OUTROAR),
                 "the seventh hit must not push past the cap");
+    }
+
+
+    /**
+     * 星魂 6: 「我方其他角色施放终结技后，丹恒•饮月下一次施放【盘拏耀跃】时虚数属性抗性穿透提高 **20%**，该效果最多叠加
+     * **3** 层」.
+     *
+     * <p>Four teammate Ultimates pin the cap (and the 19th does not push past it), his own Ultimate pins the gate
+     * (「其他角色」), and casting the Leap pins the lifetime: the NEXT slot-12 cast consumes every layer. The control is
+     * one rank lower, where nothing is applied.
+     */
+    @Test
+    public void theSixthEidolonStacksImaginaryPenetrationForTheNextLeap() {
+        Leap leap = new Leap(6);
+        double base = leap.penetration();
+        for (int hit = 1; hit <= 4; hit++) {
+            leap.teammateUltimate();
+            Assertions.assertEquals(base + 0.2 * Math.min(hit, 3), leap.penetration(), 1e-9,
+                    "「虚数属性抗性穿透提高 20%，最多叠加 3 层」: teammate Ultimate #" + hit);
+        }
+        leap.hisOwnUltimate();
+        Assertions.assertEquals(base + 0.6, leap.penetration(), 1e-9,
+                "「我方**其他**角色」: his own Ultimate adds no layer");
+
+        leap.castLeap();
+        Assertions.assertEquals(base, leap.penetration(), 1e-9,
+                "「下一次施放【盘拏耀跃】」: that cast consumes every layer");
+
+        Leap atFive = new Leap(5);
+        double fiveBase = atFive.penetration();
+        atFive.teammateUltimate();
+        atFive.teammateUltimate();
+        atFive.teammateUltimate();
+        Assertions.assertEquals(fiveBase, atFive.penetration(), 1e-9,
+                "control: the clause is Eidolon 6");
+    }
+
+    /** 「盘拏耀跃」's data slot in {@code skills.json} - the row the E6 lifetime names. */
+    private static final int LEAP_SLOT = 12;
+
+    /** Him plus one teammate, on a dummy that no single hit can kill. */
+    private static final class Leap {
+        final Character dhil;
+        final Character mate;
+        final Enemy enemy;
+        final Battle battle;
+
+        Leap(int eidolon) {
+            dhil = CharacterFactory.create(DHIL, LEVEL, false, null, null, eidolon);
+            mate = CharacterFactory.create(1002, LEVEL);
+            enemy = BattleFixture.dummy();
+            battle = new Battle(List.of(dhil, mate), List.of(enemy), fixed());
+            battle.startBattle();
+            battle.processRequests();
+        }
+
+        void teammateUltimate() {
+            battle.fire(TriggerPayload.Simple.of(TriggerEvent.ULT_CAST, mate, enemy, 0, 0));
+            battle.processRequests();
+        }
+
+        void hisOwnUltimate() {
+            battle.fire(TriggerPayload.Simple.of(TriggerEvent.ULT_CAST, dhil, enemy, 0, 0));
+            battle.processRequests();
+        }
+
+        void castLeap() {
+            Assertions.assertTrue(battle.castImmediate(new DefaultSkill(DHIL, LEAP_SLOT, LEVEL), dhil,
+                    List.of(enemy)), "precondition: 【盘拏耀跃】 is castable");
+        }
+
+        double penetration() {
+            return dhil.getAttribute(AttributeType.DAMAGE_PENETRATION_IMAGINARY).get();
+        }
     }
 
 
