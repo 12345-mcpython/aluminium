@@ -2192,57 +2192,71 @@ public final class TriggerInterpreter {
     }
 
     /**
+     * Who deals the instances of a {@code DAMAGE} effect: the rule owner unless the effect names another subject.
+     *
+     * <p><b>Why it is its own method now.</b> The damage path and the attack announcement must give the SAME answer:
+     * {@code DamageOp} decides from it whether the instances it just settled are "an attack by a summon", which is what
+     * {@link com.laosun.aluminium.enums.TriggerEvent#SUMMON_ATTACK} means. A second copy of these four cases is where the
+     * two would drift, and the drift would be silent - the event would name one unit while the damage belonged to another.
+     *
+     * <p>The four subjects: nothing stated (the rule owner), {@code "summon"} (the owner's memosprite), {@code "actor"}
+     * (the unit the event is about) and {@code "holder_of:<state>"} (the ally holding it).
+     *
+     * @param args the effect
+     * @param ctx  the firing context
+     * @return the unit the instances belong to
+     */
+    public static CanHit attackAttacker(DamageArgs args, TriggerContext ctx) {
+        CanHit attacker = ctx.owner();
+        if (args.attacker() == null || args.attacker().isBlank()) {
+            return attacker;
+        }
+        String named = args.attacker().trim();
+        if ("actor".equalsIgnoreCase(named)) {
+            if (ctx.actor() == null) {
+                throw new IllegalStateException("a DAMAGE states \"attacker\": \"actor\", but the event that fired it "
+                        + "carries no actor to deal it; name \"summon\" or say nothing (the rule owner deals it)");
+            }
+            return ctx.actor();
+        }
+        if (named.startsWith("holder_of:")) {
+            // The damage belongs to a THIRD party: neither the rule's owner (who caused the event) nor the event's actor.
+            String state = named.substring("holder_of:".length()).trim();
+            if (state.isEmpty()) {
+                throw new IllegalStateException(
+                        "a DAMAGE states \"attacker\": \"holder_of:\", which names no state; write the state the dealing unit "
+                                + "holds, e.g. \"holder_of:赐福\"");
+            }
+            CanHit holder = com.laosun.aluminium.trigger.TriggerTargets.holderOfOrNull(ctx.battle(), state, ctx.owner());
+            if (holder == null) {
+                throw new IllegalStateException("a DAMAGE states \"attacker\": \"holder_of:" + state + "\", but no living ally "
+                        + "carries that state; gate the rule with `any_ally has_state " + state + "` so it only fires while "
+                        + "somebody holds it");
+            }
+            return holder;
+        }
+        if (!"summon".equalsIgnoreCase(named)) {
+            throw new IllegalStateException("a DAMAGE states \"attacker\": \"" + named
+                    + "\", and the subjects this engine can name are \"summon\" (the rule owner's memosprite), "
+                    + "\"actor\" (the unit the event is about) and \"holder_of:<state>\" (the ally holding it)");
+        }
+        CanHit owner = ctx.owner();
+        CanHit summon = owner == null || ctx.battle() == null ? null : ctx.battle().summonOf(owner);
+        if (summon == null) {
+            throw new IllegalStateException("a DAMAGE states \"attacker\": \"summon\", but "
+                    + (owner == null ? "the rule has no owner" : owner.getName() + " has no summon on the field")
+                    + "; gate the rule with `self_summon_count >= 1` so it only fires while the memosprite is out");
+        }
+        return summon;
+    }
+    /**
      * The same, with the whole magnitude scaled by {@code blastShare} - how the neighbours of a BLAST centre are settled.
      *
      * @param blastShare the fraction of the centre's magnitude a neighbour takes ({@code 1.0} for the centre itself)
      */
     private static void damage(DamageArgs args, Magnitude magnitude, BattlePort battle, TriggerContext ctx,
                                CanHit victim, int divisor, double blastShare) {
-        CanHit attacker = ctx.owner();
-        // `"attacker": "summon"`: the sentence says the MEMOSPRITE deals it (1409's 忆灵技1: 「小伊卡对敌方全体造成…」).
-        // `"attacker": "actor"`: the sentence says the unit that CAUSED this event deals it (1202 Tingyun (停云)'s
-        // 「获得【赐福】的目标施放攻击后，会额外造成 1 次等同于**其自身** 40% 攻击力的雷属性附加伤害」 - the damage is the
-        // blessed ALLY's, not hers). Everything downstream - which unit's damage-dealt buffs apply, whose ATK the scale
-        // reads - follows this one choice, so it is resolved once here rather than patched per zone.
-        if (args.attacker() != null && !args.attacker().isBlank()) {
-            String named = args.attacker().trim();
-            if ("actor".equalsIgnoreCase(named)) {
-                if (ctx.actor() == null) {
-                    throw new IllegalStateException("a DAMAGE states \"attacker\": \"actor\", but the event that fired it "
-                            + "carries no actor to deal it; name \"summon\" or say nothing (the rule owner deals it)");
-                }
-                attacker = ctx.actor();
-            } else if (named.startsWith("holder_of:")) {
-                // 「获得【赐福】的目标立即对其造成…」 (1202 Tingyun (停云)'s TALENT): the damage belongs to a THIRD party - neither the
-                // rule's owner (who caused the event) nor the event's actor. The field's own javadoc named this sentence as the one
-                // it could not spell; the spelling is "the ally holding that state".
-                String state = named.substring("holder_of:".length()).trim();
-                if (state.isEmpty()) {
-                    throw new IllegalStateException(
-                            "a DAMAGE states \"attacker\": \"holder_of:\", which names no state; write the state the dealing unit "
-                                    + "holds, e.g. \"holder_of:赐福\"");
-                }
-                attacker = com.laosun.aluminium.trigger.TriggerTargets.holderOfOrNull(ctx.battle(), state, ctx.owner());
-                if (attacker == null) {
-                    throw new IllegalStateException("a DAMAGE states \"attacker\": \"holder_of:" + state + "\", but no living ally "
-                            + "carries that state; gate the rule with `any_ally has_state " + state + "` so it only fires while "
-                            + "somebody holds it");
-                }
-            } else if (!"summon".equalsIgnoreCase(named)) {
-                throw new IllegalStateException("a DAMAGE states \"attacker\": \"" + named
-                        + "\", and the subjects this engine can name are \"summon\" (the rule owner's memosprite), "
-                        + "\"actor\" (the unit the event is about) and \"holder_of:<state>\" (the ally holding it)");
-            } else {
-                CanHit owner = ctx.owner();
-                CanHit summon = owner == null || ctx.battle() == null ? null : ctx.battle().summonOf(owner);
-                if (summon == null) {
-                    throw new IllegalStateException("a DAMAGE states \"attacker\": \"summon\", but "
-                            + (owner == null ? "the rule has no owner" : owner.getName() + " has no summon on the field")
-                            + "; gate the rule with `self_summon_count >= 1` so it only fires while the memosprite is out");
-                }
-                attacker = summon;
-            }
-        }
+        CanHit attacker = attackAttacker(args, ctx);
         if (victim == null || victim.isDeath()) {
             return;
         }

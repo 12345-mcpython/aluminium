@@ -210,6 +210,34 @@ public class JingYuanLordTurnTest {
         Assertions.assertTrue(min >= 0 && total > 0, "the strike settled (" + total + ")");
     }
 
+    /**
+     * 天赋:「…行动结束后速度和**攻击段数恢复至初始状态**」.
+     *
+     * <p>This is the witness that a rule-delivered attack by a summon announces {@code SUMMON_ATTACK}: before that event
+     * was fired from the {@code DAMAGE} path, this clause never ran and the count stayed at seven after the Lord's own turn
+     * (measured: 7 in, 7 out).
+     */
+    @Test
+    public void theSegmentsResetAfterTheLordActs() {
+        Battle battle = scene();
+        Character jingYuan = battle.characters().getFirst();
+        Summon lord = battle.summonsOf(jingYuan).getFirst();
+        Enemy enemy = (Enemy) battle.enemies().getFirst();
+        for (int i = 0; i < 2; i++) {
+            battle.castImmediate(jingYuan.getSkills().get(com.laosun.aluminium.enums.SkillType.SKILL), jingYuan,
+                    List.of(enemy));
+            battle.processRequests();
+        }
+        Assertions.assertEquals(7, lord.getBuffManager().stacksOf("internal:1204/attack_segments"),
+                "precondition: two Skills took the count from three to seven");
+
+        battle.fire(TriggerPayload.Simple.of(TriggerEvent.TURN_START, lord, lord, 1, 0));
+        battle.processRequests();
+
+        Assertions.assertEquals(3, lord.getBuffManager().stacksOf("internal:1204/attack_segments"),
+                "「行动结束后…攻击段数恢复至初始状态」 - three is the talent's starting count");
+    }
+
     private static Battle scene() {
         Character jingYuan = CharacterFactory.create(JING_YUAN, LEVEL);
         Enemy enemy = BattleFixture.monster();

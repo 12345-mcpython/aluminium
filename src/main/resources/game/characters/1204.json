@@ -332,22 +332,14 @@
       ],
       "do": [
         {
-          "amount": 99.0,
-          "op": "REMOVE_BUFF",
+          "op": "SET_STACKS",
           "buff": "internal:1204/attack_segments",
+          "scale": "const:3",
           "target": "actor"
-        },
-        {
-          "max_stacks": 10,
-          "amount": 3.0,
-          "permanent": true,
-          "buff": "internal:1204/attack_segments",
-          "target": "actor",
-          "op": "ADD_STACK"
         }
       ],
       "source": "1204 景元 天赋 斩勘神形:「…行动结束后速度和攻击段数恢复至初始状态。」",
-      "_note": "「**行动结束后**速度和**攻击段数恢复至初始状态**」—— `SUMMON_ATTACK`（行动发生的那一刻）→ **先 `REMOVE_BUFF` 再 `ADD_STACK 3`**（`SET_STACKS` 的 `amount` 会被当成**属性比例**去解析，不能用数字 ⇒ 用「清掉再给回初始值」表达复位，判据实测通过）。⚠ 速度那半（「每增加 1 段，速度 +10 点」及其复位）**未接**：`MODIFY_ATTR` 没有「按层数线性」的写法。⚠ 顺序：本条排在 `talent_after_the_lord_acts` 之后、`the_lord_strikes_on_its_turn` 之前。"
+      "_note": "「**行动结束后**速度和**攻击段数恢复至初始状态**」—— `SUMMON_ATTACK`（行动发生的那一刻）→ **`SET_STACKS { scale: \"const:3\" }`**（复位 = 设成 3，不是「清掉再加 3」：旧的 `REMOVE_BUFF` 写法**没清干净**，段数会一路涨到上限 10 —— 2026-12-03 事件接通后判据当场抓到）。⚠ 速度那半（「每增加 1 段，速度 +10 点」及其复位）**未接**：`MODIFY_ATTR` 没有「按层数线性」的写法。⚠ 顺序：本条排在 `talent_after_the_lord_acts` 之后、`the_lord_strikes_on_its_turn` 之前。"
     }
   ]
 }

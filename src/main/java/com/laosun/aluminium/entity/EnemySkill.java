@@ -200,8 +200,9 @@ public class EnemySkill extends Skill {
         // to the rule owner's own. Not raised when nothing was hit: "an attack happened" is not "a unit
         // existed".
         if (!hitTargets.isEmpty()) {
-            battle.fire(TriggerPayload.Simple.of(TriggerEvent.SUMMON_ATTACK, user, hitTargets.iterator().next(),
-                    hitTargets.size(), 0));
+            // Through the port's guarded announcement: a DAMAGE rider hung on SUMMON_ATTACK is not a second attack, and
+            // firing this one bare would let that rider re-enter itself (measured: cone 23042's "next memosprite attack").
+            battle.fireSummonAttack(user, hitTargets.iterator().next(), hitTargets.size());
             // ...and the enemy's own half of the same fact. An enemy action runs its own path, so before this a
             // clause of the form "when an enemy attacks" had no event at all. The victim is passed as the target
             // (unlike the summon event, which passes null), because "an enemy attacked ME" is the clause that gets

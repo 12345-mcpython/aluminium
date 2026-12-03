@@ -100,6 +100,20 @@ public interface BattlePort {
     public int fire(TriggerPayload.ResourceChanged payload);
     public int fire(TriggerPayload.Simple payload);
     public int fireForAlly(TriggerPayload.AllySubject payload);
+
+    /**
+     * Announces 「the summon attacked」 ({@code SUMMON_ATTACK}), once per ATTACK rather than once per rider.
+     *
+     * <p><b>Why it is a port method and not a bare {@code fire}.</b> A {@code DAMAGE} effect attributed to a summon IS that
+     * summon's attack, so it announces itself like a cast does (1204's 「【神君】行动后…」, 1505's 行裁断, light cone 23042's
+     * "the memosprite's next attack"). But content also hangs DAMAGE riders on {@code SUMMON_ATTACK} itself, and a rider is
+     * not a second attack: without the guard the cone's own rider re-entered itself until the recursion limit tripped
+     * (measured on the replay gate). The counter lives here, where the announcement is made.
+     *
+     * @param summon the summon that attacked
+     * @param target the unit its attack was aimed at
+     */
+    public void fireSummonAttack(CanHit summon, CanHit target, int hitCount);
     public int getSkillPointMax();
     public int getSkillPoints();
     public int partyResourceValue(String id);

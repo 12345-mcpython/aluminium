@@ -3117,6 +3117,21 @@ public class Battle implements BattlePort {
         if (payload.event() == TriggerEvent.TURN_START) {
             oncePerTurnUsed.clear();
         }
+        // 「忆灵的下一次攻击后…」: content hangs DAMAGE riders on SUMMON_ATTACK, and a rider is not a second attack. The
+        // announcement is therefore non-reentrant HERE, at the one place every entry path (a cast through
+        // EnemySkill/SkillExecutor, a rule-delivered attack, or a hand-raised event) goes through. Measured: the cone's
+        // own rider re-entered itself until the trigger-recursion limit tripped on the replay gate.
+        if (payload.event() == TriggerEvent.SUMMON_ATTACK) {
+            if (summonAttackDepth > 0) {
+                return 0;
+            }
+            summonAttackDepth++;
+            try {
+                return triggerBus.fire(payload);
+            } finally {
+                summonAttackDepth--;
+            }
+        }
         return triggerBus.fire(payload);
     }
 
@@ -3365,8 +3380,22 @@ public class Battle implements BattlePort {
 
 
     /**
-     * Runs a <b>buff-path reaction</b> (today: a counter-attack) that must not nest.
-     *
+     * Depth of {@link #fireSummonAttack}'s announcement: a DAMAGE rider hung on {@code SUMMON_ATTACK} is not a second
+     * attack, and re-announcing it would let the rider re-enter itself (measured: light cone 23042's "next memosprite
+     * attack" rider tripped the trigger-recursion limit on the replay gate).
+     */
+    private int summonAttackDepth;
+
+    @Override
+    public void fireSummonAttack(CanHit summon, CanHit target, int hitCount) {
+        if (summon == null) {
+            return;
+        }
+        // The non-reentrancy guard lives in `fire(Simple)` - the one place every entry path goes through.
+        fire(TriggerPayload.Simple.of(TriggerEvent.SUMMON_ATTACK, summon, target, hitCount, 0));
+    }
+    /**
+     * Runs a <b>buff-path reaction</b> (today: a counter-attack) that must not nest.     *
      * <p>Note: Why this exists and why it is not {@link com.laosun.aluminium.battle.TriggerFiring#MAX_DEPTH}: a counter is triggered by HP loss,
      * and a counter's own damage causes HP loss. Two units wearing a counter would therefore hit each
      * other forever. The trigger-table version of a counter is stopped loudly by
