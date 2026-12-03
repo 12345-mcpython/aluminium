@@ -4,7 +4,7 @@
   "skill_levels": {"COMMON": 6, "SKILL": 10, "TALENT": 10, "ULTRA": 10},
   "_status": "partial",
   "_gaps": [
-    "⛔ 普攻 / 战技 / 天赋：未逐句读、未写（**秘技已落地**：`technique_taunts_and_softens` = 敌方全体嘲讽 1 回合 + 自身受到伤害 −90% / 2 回合，判据 `MortenaxTechniqueTest`）",
+    "⛔ 普攻 / 战技 / 天赋：未逐句读、未写（**秘技已落地**：`technique_taunts_and_softens` = 敌方全体嘲讽 1 回合 + 自身受到伤害 −90% / 2 回合，判据 `MortenaxTechniqueTest`）。⭐ **战技的伤害卡在数据上（2026-12-03 实测）**：`skills.json` 的 **150709（强化战技）行只有 `[0.1]`、`skill_introduction` 为空**（文档那一节同样只有 `[0.1]`）；150702（基础战技）行有 `[0.72, 4, 0.24, 0.1]`，但那一行**永远放不出来**（形态里必被 `REPLACE_SKILL` 换成 9 号槽、形态外被 `castable_when` 挡住）⇒ **不能拿基础行的数字顶替强化行**（`damage_parts` 只读技能自己那一行）。要落地得先有强化行自己的数字",
     "⭐ 【无量忿怒】状态本身**已落地（2026-12-03）**：`ult_enters_infinite_fury`（状态 + 暴击率/暴伤两个 `while_state` 修饰 + 三个 `REPLACE_SKILL`：普攻→8、战技→9、终结技→14）与 `zone_ends_takes_thousand_forgings_off` 的摘除，判据 `MortenaxFormTest`。数字读**终结技行**（`skill_param ULTRA:1/3`）而不是抄原文的 Lv1 文字 ⇒ Lv10 下暴伤是 0.5、防御是 −0.6。✅ ① 「**不在形态里不可施放战技**」已落（`skill_effects.json` 的 `1507/2.castable_when`，判据 `theSkillIsLockedOutsideTheForm`）；⛔ ① 的另一半「**HP ≤ 1 不可施放**」仍开 —— 条件词表只有百分比（`hp_percent`），1 点血在几千点上限下约等于 0，表达不了「≤ 1」；② 致死保护（不陷入无法战斗、解除结界、回 50% 生命上限）；③ 强化技能自己的伤害数据（强化战技的 4 次随机单体、强化终结技的 350% 生命上限）",
     "⛔ 星魂 2–6：未读、未写"
   ],
