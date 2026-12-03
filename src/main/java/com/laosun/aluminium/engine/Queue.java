@@ -220,6 +220,26 @@ public final class Queue {
     }
 
     /**
+     * The absolute global time of one combatant's next action, for readers that need to SEE a delay.
+     *
+     * <p>Why a readout exists at all: the delay itself is a private heap key ({@code nextActionTime}), so a clause like
+     * "each hit delays the target by 4%, at most 8 times per target per turn" could be written but never judged - the
+     * only public facts were "was it in the bar" and "who acts next". Reading the key makes the accumulated delay an
+     * observable consequence instead of an untestable promise.
+     *
+     * @param combatant the unit
+     * @return its next action time, or {@link Double#NaN} when it is not in the action bar
+     */
+    public double nextActionTimeOf(CanHit combatant) {
+        for (Signal s : heap) {
+            if (s.getCanHit() == combatant) {
+                return s.getNextActionTime();
+            }
+        }
+        return Double.NaN;
+    }
+
+    /**
      * Returns the combatant at the given logical queue position.
      * Note: requires snapshotting the heap; use sparingly.
      *
