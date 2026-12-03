@@ -4,9 +4,16 @@ import com.laosun.aluminium.engine.Battle;
 import com.laosun.aluminium.entity.Character;
 import com.laosun.aluminium.entity.Enemy;
 import com.laosun.aluminium.enums.AttributeType;
+import com.laosun.aluminium.enums.SkillType;
 import com.laosun.aluminium.enums.TriggerEvent;
+import com.laosun.aluminium.model.EffectSpec;
+import com.laosun.aluminium.model.TriggerSpec;
+import com.laosun.aluminium.skill.Skill;
+import com.laosun.aluminium.skill.SkillExecutor;
 import com.laosun.aluminium.test.support.BattleFixture;
+import com.laosun.aluminium.test.support.TriggerSpecs;
 import com.laosun.aluminium.trigger.TriggerPayload;
+import com.laosun.aluminium.trigger.TriggerTable;
 import com.laosun.aluminium.utils.CharacterFactory;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
@@ -14,8 +21,8 @@ import org.junit.jupiter.api.Test;
 import java.util.List;
 
 /**
- * 1505 绯英's Eidolon 6, second clause: 「绯英造成的欢愉伤害增笑 15%，每持有 100 点【好活当赏】额外增笑 2.00%，最高计入
- * 1000 点【好活当赏】」.
+ * 1505 绯英's Eidolon 6: 「绯英的【好活当赏】的持续时间增加 1 回合」 and 「绯英造成的欢愉伤害增笑 15%，每持有 100 点
+ * 【好活当赏】额外增笑 2.00%，最高计入 1000 点【好活当赏】」, plus the Ultimate refund.
  *
  * <p>增笑 is {@code ELATION_DAMAGE_AMP} (the Elation formula reads {@code 1 + amp}); the count is HER banger counter, read
  * through a number provider because the clause is "per 100 points of a resource", not "per stack". The value is re-asserted
@@ -26,6 +33,82 @@ public class EvanesciaEidolonSixTest {
     private static final int EVANESCIA = 1505;
     private static final int LEVEL = 80;
     private static final String GIFT = "elation:certified_banger";
+    private static final String PUNCHLINE = "elation:punchline";
+
+    /**
+     * 星魂 6, first clause: 「绯英的【好活当赏】的持续时间增加 1 回合」, read on the STATE layer.
+     *
+     * <p>The gift is laid down by the Aha moment's close, so the case opens a real moment (an Elation cast), lets it
+     * expire, and then counts how many of her own turn ends the state survives. One rank lower is the document's two
+     * turns; the Eidolon adds the third.
+     */
+    @Test
+    public void theSixthEidolonAddsATurnToTheGiftState() {
+        Assertions.assertEquals(2, giftStateTurnsAt(5), "「持续 2 回合」: two of her own turn ends at E5");
+        Assertions.assertEquals(3, giftStateTurnsAt(6), "「持续时间增加 1 回合」: the same state now survives a third");
+    }
+
+    /**
+     * The same clause on the OTHER layer - the frozen laugh count, whose duration is a constructor argument.
+     *
+     * <p>⚠ Read separately from the state on purpose: the two layers could disagree, and a bonus that reached only the
+     * state would leave the count expiring one turn earlier. The count is a share of the party pool, so the pool is
+     * filled first: with an empty pool both "expired" and "counted zero" would read the same.
+     */
+    @Test
+    public void theSixthEidolonAddsATurnEndToTheFrozenCount() {
+        Assertions.assertEquals(3, frozenCountTurnEndsAt(5), "「持续 2 回合」 counted as turn ends at E5");
+        Assertions.assertEquals(4, frozenCountTurnEndsAt(6), "「持续时间增加 1 回合」: the count survives one more turn end");
+    }
+
+    /** How many of her own turn ends the 【好活当赏】 state survives, opened through a real Aha moment. */
+    private static int giftStateTurnsAt(int eidolon) {
+        Character evanescia = CharacterFactory.create(EVANESCIA, LEVEL, false, null, null, eidolon);
+        Battle battle = new Battle(List.of(evanescia), List.of(BattleFixture.monster()), BattleFixture.seeded());
+        battle.startBattle();
+        battle.processRequests();
+        Skill elation = evanescia.getSkills().get(SkillType.ELATION_SKILL);
+        Assertions.assertNotNull(elation, "precondition: she has an elation skill, which opens the moment");
+        SkillExecutor.execute(battle, elation, evanescia, List.of(battle.enemies().get(0)));
+        battle.processRequests();
+        // The moment closes at the end of her turn, and THAT is where the gift is laid down.
+        evanescia.getBuffManager().afterMove();
+        battle.processRequests();
+        Assertions.assertTrue(evanescia.getBuffManager().hasState(GIFT), "precondition: the moment paid her the gift");
+        int turns = 0;
+        while (turns < 10 && evanescia.getBuffManager().hasState(GIFT)) {
+            evanescia.getBuffManager().afterMove();
+            turns++;
+        }
+        return turns;
+    }
+
+    /** How many of her own turn ends the FROZEN COUNT survives, taken through the engine's own gain path. */
+    private static int frozenCountTurnEndsAt(int eidolon) {
+        Character evanescia = CharacterFactory.create(EVANESCIA, LEVEL, false, null, null, eidolon);
+        Battle battle = BattleFixture.started(List.of(evanescia), List.of(BattleFixture.monster()));
+        battle.processRequests();
+        battle.partyResource(PUNCHLINE).gain(60);
+        // The gift as a GAIN of the resource: that path is where the count is frozen onto the holder.
+        EffectSpec effect = new EffectSpec();
+        TriggerSpecs.set(effect, "op", "GAIN_RESOURCE");
+        TriggerSpecs.set(effect, "resource", GIFT);
+        TriggerSpecs.set(effect, "amount", 1.0);
+        TriggerSpecs.set(effect, "target", "self");
+        TriggerSpec rule = TriggerSpecs.rule("TURN_START", List.of("actor == self"), effect);
+        evanescia.setTriggerTable(new TriggerTable(EVANESCIA, List.of(rule)));
+        battle.fire(TriggerPayload.Simple.of(TriggerEvent.TURN_START, evanescia, evanescia, 0, 0));
+        battle.processRequests();
+        Assertions.assertEquals(60, battle.laughSnapshotOf(evanescia),
+                "precondition: the gain froze the party pool onto her");
+        int turnEnds = 0;
+        while (turnEnds < 10 && battle.laughSnapshotOf(evanescia) > 0) {
+            battle.endTurnOf(evanescia);
+            battle.processRequests();
+            turnEnds++;
+        }
+        return turnEnds;
+    }
 
     @Test
     public void theSixthEidolonRaisesAmpByFifteenPlusTwoPerHundred() {
