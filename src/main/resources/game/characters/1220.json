@@ -9,7 +9,7 @@
     "⭐ **终结技的两条削韧从句已落地（2026-12-03）**：「期间可**无视弱点属性**削减目标韧性」= `ult_ignores_the_weakness_gate`（`CAST_SETUP` + `from_category ULTRA` → `IGNORE_WEAKNESS amount: 1`，同 1214）；「目标**未处于弱点击破状态**时弱点击破效率提高 **100%**」= `ult_break_efficiency_while_unbroken`（`MODIFY_ATTR WEAKNESS_BREAK_EFFICIENCY`，`percent_from_skill_param: \"ULTRA:1\"`，`until: cast_end`）；判据 `FeixiaoTest.theUltimateIgnoresWeaknessAndBreaksTwiceAsFast`（冰锋无风弱点：不用这两条 ⇒ 0；只用无视 ⇒ 90；实际 **180**）。⛔ **仍未写**：「**6 段连招**」（总共 700% = 6 次【闪裂刃舞】/【钺贯天冲】+ 160% 收尾）—— 引擎把这一行按**一发 160%** 结算（`params[0]`），6 段要用那两条强化终结技各自的行，而它们的段数/倍率没有可读的策展数据 ⇒ 需要数据或 `damage_parts` 策展。⭐ 原登记把「**160% 收尾**」也列进未写，那是**错的**：`params[0] = 1.6` 就是它，引擎已经结算。",
     "⛔ 秘技：每波开始、必定暴击、每多牵引 1 个敌人 +100% 最多 1000% 未写",
     "✅ **行迹「解形」的两半都已落地（2026-12-03）**：前半「施放终结技对敌方目标造成伤害时，被视为发动了追加攻击」= `trace_the_ultimate_counts_as_a_followup`（`BATTLE_START` → `APPLY_BUFF sys:ultimate_counts_as_follow_up`，只挂自己）；`SkillExecutor` 把她的终结技实例改报 `ADDITIONAL`（保留施放类别 `ULTRA`、仍算一次攻击），于是后半的 `trace_followup_crit_damage`（`instance` + `damage_type: ADDITIONAL` → `CRIT_ATTACK +0.36`）开始作用在终结技上 ✓。判据 `FeixiaoTest.theUltimateIsReclassifiedAsFollowUpDamage`（有/无标记 ⇒ 1.36 倍；普攻不受影响）。⭐ 原登记说「维度只有 ADDITIONAL 一个值，无法叠加两种身份」—— 引擎的解法是**换类型、留施放类别**，身份各占一个字段。",
-    "✅ **星魂 4 与 6 的前半已落（2026-11-10）**：`eidolon4_the_talent_followup_breaks_harder_and_speeds_her`（速度 +8% / 2 回合）、`eidolon6_her_ultimates_pierce_resistance`（`DEALING_DAMAGE` + `from_category ULTRA` → `RESISTANCE_REDUCTION 0.2` + `instance`），3/5 是等级 ✓。⛔ 仍开：星魂 1（「每次【闪裂刃舞】/【钺贯天冲】后终结技伤害 +10%，最多 5 层，持续至终结技行动结束」—— 需要在**终结技行动内**累计的层数）、星魂 2（「每回合最多 6 次」的追加攻击计数 —— 与天赋那条共用事件，需要区分「追加攻击」这一种）、星魂 4 的**削韧 +100%**（要指定那一发）、星魂 6 后半（「追加攻击**视为**终结技伤害」= 改写实例类别 ✗）。"
+    "✅ **星魂 4 与 6 的前半已落（2026-11-10）**：`eidolon4_the_talent_followup_breaks_harder_and_speeds_her`（速度 +8% / 2 回合）、`eidolon6_her_ultimates_pierce_resistance`（`DEALING_DAMAGE` + `from_category ULTRA` → `RESISTANCE_REDUCTION 0.2` + `instance`），3/5 是等级 ✓。✅ **星魂 2 已落地（2026-12-03）**：`eidolon2_each_ally_followup_pays_a_point`（`FOLLOW_UP` → `GAIN_RESOURCE 飞黄 1`，`per_turn: 6`），判据 `FeixiaoTest.theSecondEidolonPaysAPointPerAllyFollowUpUpToSix`。⛔ 仍开：星魂 1（「每次【闪裂刃舞】/【钺贯天冲】后终结技伤害 +10%，最多 5 层，持续至终结技行动结束」—— 需要在**终结技行动内**累计的层数）、星魂 4 的**削韧 +100%**（要指定那一发）、星魂 6 后半（「追加攻击**视为**终结技伤害」= 改写实例类别 ✗）。"
   ],
   "resources": [
     {
@@ -212,6 +212,21 @@
       ],
       "source": "1220 飞霄 终结技 凿破大荒: 「…目标未处于弱点击破状态时飞霄的弱点击破效率提高100%」",
       "_note": "「目标**未处于弱点击破状态**时，飞霄的**弱点击破效率提高 100%**」= `MODIFY_ATTR WEAKNESS_BREAK_EFFICIENCY` + `percent_from_skill_param: \"ULTRA:1\"`（L10 行 `[1.6, 1, 6, 7]` 的第 2 项 = **1** ✓；⚠ 这里**可以**读行：属性拼法接受 `percent_from_skill_param`，1310 的「完全燃烧」就用 `ULTRA:1` 读同一个属性 ✓）+ **`until: cast_end`**（只在**这一次施放**内有效 ✓ —— 比 `BOOST_TOUGHNESS` 的回合粒度更贴句子）。⚠ 条件里的 `target` 是**被施放的那个敌人** ✓（`CAST_SETUP` 的载荷带它 ✓），所以「未击破」按目标判 ✓。⭐ 引擎侧：`BreakService` 在削韧前乘 `(1 + WEAKNESS_BREAK_EFFICIENCY)` ✓。判据 `FeixiaoTest.theUltimateIgnoresWeaknessAndBreaksTwiceAsFast`（冰锋无风弱点：不无视 ⇒ 0；不加速 ⇒ 90；实际 **180** = 90 × 2）。"
+    },
+    {
+      "on": "FOLLOW_UP",
+      "id": "eidolon2_each_ally_followup_pays_a_point",
+      "min_eidolon": 2,
+      "per_turn": 6,
+      "do": [
+        {
+          "op": "GAIN_RESOURCE",
+          "resource": "char:1220/feihuang",
+          "amount": 1
+        }
+      ],
+      "source": "1220 飞霄 星魂 2 礼辰祷月: 「天赋效果中，我方目标每施放1次追加攻击即可使飞霄获得1点【飞黄】。该效果每回合最多触发6次。」",
+      "_note": "「天赋效果中，**我方目标每施放 1 次追加攻击**即可使飞霄获得 **1 点【飞黄】**。该效果**每回合最多触发 6 次**」= `FOLLOW_UP` → `GAIN_RESOURCE 飞黄 1` + **`per_turn: 6`** ✓。⚠ 事件用引擎的 `FOLLOW_UP`（`Battle.applyAdditionalDamage` 在**每一发追加攻击结算时**发出 ✓）—— 句子的「1 次追加攻击」= 引擎的**一个追加攻击实例** ✓（与 1223 行迹「墨毫绣衣」同一个口径 ✓）；⚠ 多段追加攻击会按实例各算一次 ⇒ 由 `per_turn: 6` 封顶 ✓（句子本来就有这个上限 ✓，所以偏差只会在「一发多段」时更快到顶，已在 `_gaps` 记）。⚠ `per_turn` 的额度在**她的回合边界**清（`Battle.beforeMove` ✓）—— 句子只说「每回合」，这里取她的回合 ✓（与同文件天赋「每回合最多1次…飞霄回合开始时重置」同一口径 ✓）。⚠ 不写 `actor` 条件：事件只由**我方**的追加攻击发出，且原文是「**我方目标**」（含她自己 ✓）。判据 `FeixiaoTest.theSecondEidolonPaysAPointPerAllyFollowUpUpToSix`。"
     },
     {
       "on": "BATTLE_START",

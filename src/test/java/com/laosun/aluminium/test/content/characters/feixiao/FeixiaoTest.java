@@ -359,6 +359,35 @@ public class FeixiaoTest {
                                 + nominal + ")"));
     }
 
+    /**
+     * 星魂 2: 「天赋效果中，我方目标每施放 1 次追加攻击即可使飞霄获得 1 点【飞黄】。该效果每回合最多触发 6 次」.
+     *
+     * <p>Fired through the engine's own {@code FOLLOW_UP} event (the one {@code applyAdditionalDamage} raises per
+     * instance): seven of them pay six points, because the per-turn allowance is six. The control is one rank lower,
+     * where nothing pays.
+     */
+    @Test
+    public void theSecondEidolonPaysAPointPerAllyFollowUpUpToSix() {
+        Assertions.assertEquals(0, pointsAfterFollowUps(1, 7), "control: the clause is Eidolon 2");
+        Assertions.assertEquals(6, pointsAfterFollowUps(2, 7), "seven follow-ups pay six, the per-turn allowance");
+    }
+
+    /** 【飞黄】's gain from {@code count} ally follow-ups at the asked rank. */
+    private static int pointsAfterFollowUps(int eidolon, int count) {
+        Character unit = CharacterFactory.create(FEIXIAO, LEVEL, false, null, null, eidolon);
+        Character ally = CharacterFactory.create(ALLY, LEVEL);
+        Enemy enemy = BattleFixture.monster();
+        Battle battle = new Battle(List.of(unit, ally), List.of(enemy), BattleFixture.seeded());
+        battle.startBattle();
+        battle.processRequests();
+        int start = unit.getResources().value(AUREUS);
+        for (int i = 0; i < count; i++) {
+            battle.fire(TriggerPayload.Simple.of(TriggerEvent.FOLLOW_UP, ally, enemy, 500, 0));
+            battle.processRequests();
+        }
+        return unit.getResources().value(AUREUS) - start;
+    }
+
     // ==================================================================
     // 【飞黄】: the every-two-attacks counter
     // ==================================================================
