@@ -1853,6 +1853,26 @@
       "key": "char:1505/accumulated_energy"
     },
     {
+      "name": "char:1505/ult_refund_paid_first",
+      "owner": "1505",
+      "kind": "char",
+      "used_by": [
+        "1505"
+      ],
+      "zh": "首次终结技回能已付",
+      "key": "char:1505/ult_refund_paid_first"
+    },
+    {
+      "name": "char:1505/ult_refund_charge",
+      "owner": "1505",
+      "kind": "char",
+      "used_by": [
+        "1505"
+      ],
+      "zh": "每四次终结技回能额度",
+      "key": "char:1505/ult_refund_charge"
+    },
+    {
       "name": "char:1506/barrier",
       "owner": "1506",
       "kind": "char",

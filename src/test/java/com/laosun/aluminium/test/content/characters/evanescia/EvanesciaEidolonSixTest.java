@@ -2,6 +2,7 @@ package com.laosun.aluminium.test.content.characters.evanescia;
 
 import com.laosun.aluminium.engine.Battle;
 import com.laosun.aluminium.entity.Character;
+import com.laosun.aluminium.entity.Enemy;
 import com.laosun.aluminium.enums.AttributeType;
 import com.laosun.aluminium.enums.TriggerEvent;
 import com.laosun.aluminium.test.support.BattleFixture;
@@ -34,6 +35,38 @@ public class EvanesciaEidolonSixTest {
         Assertions.assertEquals(0.25, ampAt(6, 500), 1e-9, "five hundred points is five steps");
         Assertions.assertEquals(0.35, ampAt(6, 1200), 1e-9,
                 "「最高计入 1000 点」 - twelve hundred points still pays ten steps");
+    }
+
+    /**
+     * 星魂 6, third clause: 「进入战斗首次施放终结技后，为绯英固定恢复 120 点能量，该效果每再施放 4 次终结技可触发 1 次」.
+     *
+     * <p>The promise is about WHICH casts pay: the first, then every fourth after it (the 5th, the 9th...). Energy is
+     * emptied before each event so the reading is the refund itself and not the bar's ceiling; the control is one rank
+     * lower, where nothing pays.
+     */
+    @Test
+    public void theSixthEidolonRefundsOnTheFirstThenEveryFourthUltimate() {
+        Assertions.assertArrayEquals(new int[]{120, 0, 0, 0, 120, 0, 0, 0, 120}, refundsOnNineCasts(6),
+                "「首次…每再施放 4 次终结技可触发 1 次」 - the 1st, 5th and 9th casts pay");
+        Assertions.assertArrayEquals(new int[]{0, 0, 0, 0, 0, 0, 0, 0, 0}, refundsOnNineCasts(5),
+                "control: the clause is Eidolon 6");
+    }
+
+    /** How much energy each of nine Ultimate events refunds, read one at a time with the bar emptied first. */
+    private static int[] refundsOnNineCasts(int eidolon) {
+        Character evanescia = CharacterFactory.create(EVANESCIA, LEVEL, false, null, null, eidolon);
+        Enemy enemy = BattleFixture.monster();
+        Battle battle = new Battle(List.of(evanescia), List.of(enemy), BattleFixture.alwaysRoll(1.0));
+        battle.startBattle();
+        battle.processRequests();
+        int[] refunded = new int[9];
+        for (int cast = 0; cast < refunded.length; cast++) {
+            evanescia.setCurrentEnergy(0);
+            battle.fire(TriggerPayload.Simple.of(TriggerEvent.ULT_CAST, evanescia, enemy, 0, 0));
+            battle.processRequests();
+            refunded[cast] = (int) Math.round(evanescia.getCurrentEnergy());
+        }
+        return refunded;
     }
 
     /** Her 增笑 panel after the battle has started with {@code banger} points credited and announced. */

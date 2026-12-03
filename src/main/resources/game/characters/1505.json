@@ -6,7 +6,7 @@
   "_gaps": [
     "⛔ 星魂 1 后半：「**【狐狸老师】施放攻击后会额外触发一次欢愉技**。欢愉技会使自身**额外获得 10 点【好活当赏】**」—— 缺「**欢愉技由谁施放 / 谁在持有**」这一层：引擎有 `CAST_SKILL` 能命令一次施放，但「【狐狸老师】这个召唤物/伙伴的攻击」没有可指名的单位（同 1112 账账、1204 神君那一族）。⇒ 登记。⚠ 星魂 1 的**前半**（全属性抗性穿透 +20%）已落地 ✓。",
     "✅ 星魂 2 后半的 **100% 半边已落地（2026-12-03）**：「触发…行迹【开不败】的获得好活当赏效果时，额外获得等同于本次获得的 **100%**」= 行迹规则 `kai_bu_bai_half_of_a_fallen_gift` 里的**第二个效果** `GAIN_RESOURCE { amountFromPrevious: true, amountPercent: 1.0, min_eidolon: 2 }`（`amountFromPrevious` 取前一个效果**已入账**的量），判据 `theSecondEidolonAddsAnotherHundredPercentOfTheOpenedGift`（E0 / E1 = 2，E2 = 4）。⚠⚠ **原登记说「缺按本次获得量的一部分再加一次的写法」是过期的**：`amountFromPrevious` + `amountPercent` 就是它（第一个读者是 `p1505_energy_sync` 的星魂半边），`MODIFY_RULE` 根本不是这条路的读者。⛔ **50% 半边仍开**：它骑在瞰众乐「队友获得【好活当赏】时转移 50%」上，而那条缺参演编号比较（见下条）。⚠ 星魂 2 的**前半**（暴击伤害 +36%）已落地 ✓。",
-    "⛔ 星魂 6（三条，② 已落地）：①「【好活当赏】**持续时间增加 1 回合**」—— 【好活当赏】在本文件里既是**资源**也是**状态**（`Battle.noteElationGift` 按固定 3 个回合边界放下它），但**没有「让另一个规则放下的状态多活 1 个回合」的词**：`APPLY_BUFF` 只会刷新或另加一份，不会延长已有的那份；② ✅ **已落地（2026-12-03）**：「欢愉伤害**增笑 15%**，每持有 **100 点**额外 **2%**，**最高计入 1000 点**」= `eidolon6_amp_base_and_per_hundred` + `eidolon6_amp_follows_the_banger`（`MODIFY_ATTR ELATION_DAMAGE_AMP` + `value` 表达式 `0.15 + min(floor(资源 / 100), 10) × 0.02`；开场一份、之后每次计数器变动重断言一份），判据 `theSixthEidolonRaisesAmpByFifteenPlusTwoPerHundred` —— 原登记说「缺按资源每 100 点缩放的拼法」，那是过期的；③「**进入战斗首次**施放终结技后固定恢复 **120** 能量，**每再施放 4 次**终结技可触发一次」—— 缺「每 N 次施放」的计数额度（同 1211 星魂 6 那一族：计数能从 `CAST_SETUP` 累出来，但「每 4 次」的额度没有读者）。⇒ ①③ 分别登记。",
+    "⛔ 星魂 6（三条，② 已落地）：①「【好活当赏】**持续时间增加 1 回合**」—— 【好活当赏】在本文件里既是**资源**也是**状态**（`Battle.noteElationGift` 按固定 3 个回合边界放下它），但**没有「让另一个规则放下的状态多活 1 个回合」的词**：`APPLY_BUFF` 只会刷新或另加一份，不会延长已有的那份；② ✅ **已落地（2026-12-03）**：「欢愉伤害**增笑 15%**，每持有 **100 点**额外 **2%**，**最高计入 1000 点**」= `eidolon6_amp_base_and_per_hundred` + `eidolon6_amp_follows_the_banger`（`MODIFY_ATTR ELATION_DAMAGE_AMP` + `value` 表达式 `0.15 + min(floor(资源 / 100), 10) × 0.02`；开场一份、之后每次计数器变动重断言一份），判据 `theSixthEidolonRaisesAmpByFifteenPlusTwoPerHundred` —— 原登记说「缺按资源每 100 点缩放的拼法」，那是过期的；③ ✅ **已落地（2026-12-03）**：「**进入战斗首次**施放终结技后固定恢复 **120** 能量，**每再施放 4 次**终结技可触发一次」= 三条规则 + 两个额度（`char:1505/ult_refund_paid_first` 首次标记、`char:1505/ult_refund_charge` 1..5 额度）—— 首次由标记那条付、之后每次 +1、满 5 付一次并退回 1 ⇒ 付在**第 1、5、9…** 次，判据 `theSixthEidolonRefundsOnTheFirstThenEveryFourthUltimate`（9 次 = 120/0/0/0/120/0/0/0/120，E6 与 E5 对照）。⚠ 原登记说缺「每 N 次施放」的计数额度 —— **不需要新词**：额度就是资源本身（`RESOURCE_CHANGED` + `self_resource:... >= 5` + `SPEND_RESOURCE 4`）。⇒ 只 ① 仍开。",
     "⛔ 行迹 瞰众乐 的另两句：① ✅ **已落地（2026-12-03）**「当场上敌方目标数量等于 3 或以上 / 2 / 1 时，终结技的弹射次数增加 1 / 2 / 4 次」= `trace_kanzhongle_bounce_tiers`（三条 `RAISE_SKILL_HITS` + `min_enemies` / `max_enemies` 窗口，施放时按当时的存活敌人数判）把加成加到 `skill_effects.json` 的 `1505/3` 第二段（`Bounce` + `times: 5` + **`bonus_hits: true`**）上，判据 `theKanzhongleTraceRaisesTheBounceCountByEnemyCount`（3 敌 = 3+6 = 9 发、2 敌 = 2+7 = 9 发、1 敌 = 1+9 = 10 发）。⭐ 原登记说这里缺「按敌方数分档」与「改 part 的 times」两个词，**本轮补的就是这两个**。② ⛔ 「当欢愉技的参演编号小于绯英的队友获得【好活当赏】时，绯英会将其中的 50% 变成自身的【好活当赏】」—— 缺**参演编号（Elation Participant ID）**这个序数：`RESOURCE_CHANGED` + `actor != self` 能表达「队友获得」，但「编号小于她」没有词（全库搜 `参演` 只有一句注释）⇒ 这条同时是星魂 2 那 50% 半边的触发源，一并卡住。",
     "⛔ 行迹 行裁断 未写：「【狐狸老师】施放攻击时会额外对目标施加易伤，使其受到的伤害提高 12%，持续 3 回合」—— 【狐狸老师】在本文件里**不是单位**（本文件没有 `memosprites/1505.json`，也没有一条 `SUMMON` 规则）⇒ 「它的攻击」没有事件源（与 1112 账账 / 1204 神君 / 1502 阿哈同一族：伙伴单位的行动）。易伤本身是现成的（`MODIFY_DAMAGE_TAKEN 0.12` + `turns: 3`），缺的只是施放者。"
   ],
@@ -35,6 +35,18 @@
       "initial": 0,
       "scope": "PARTY",
       "source": "1505 绯英 战技 风纪•尺出缭判: 「…并额外获得 10 点笑点」。⚠ 笑点是**队伍级**计数（阿哈/欢愉体系共用），数据里没有上限，所以 max 用 Integer.MAX_VALUE 表示\"游戏从未说过会满\"；scope 写 PARTY 表示它由**战斗**持有。"
+    },
+    {
+      "id": "char:1505/ult_refund_paid_first",
+      "max": 1,
+      "initial": 0,
+      "source": "1505 绯英 星魂 6: 「进入战斗首次施放终结技后，为绯英固定恢复 120 点能量」—— 需要一个「首次已付」的标记，否则无法区分第一次与之后每四次。"
+    },
+    {
+      "id": "char:1505/ult_refund_charge",
+      "max": 5,
+      "initial": 0,
+      "source": "1505 绯英 星魂 6: 「该效果每再施放 4 次终结技可触发 1 次」—— 一个 1..5 的额度：每次终结技 +1，到 5 付一次并退回 1（这样第 1、5、9… 次各付一次）。"
     }
   ],
   "rules": [
@@ -473,6 +485,82 @@
       ],
       "source": "1505 绯英 星魂 6 少女，见浮生入梦: 「…每持有100点【好活当赏】额外增笑2.00%，最高计入1000点【好活当赏】。」 参数 = [0.15, 1, 0.02, 120, 4]",
       "_note": "同一条星魂的**续写**：`RESOURCE_CHANGED` + `resource_changed:elation:certified_banger` ⇒ 每次她的【好活当赏】变动就重新断言同一个修饰器（同名同类替换 ⇒ 永远只有最新的那份生效 ✓）。⚠ 为什么不能只写 `BATTLE_START` 那条：修饰器持有的是**放下去那一刻**的数字，开场 0 点就只有 15%，之后拿到 500 点也不会变成 25%（这正是 `per_stack_live` 对**层数**解决、对**资源值**解决不了的那一格）。⚠ 与 `BATTLE_START` 那条同形是**必须**的：battle start 时若计数器还没有变动，就没有任何事件能落下第一份。"
+    },
+    {
+      "on": "ULT_CAST",
+      "id": "eidolon6_first_ultimate_refunds_energy",
+      "min_eidolon": 6,
+      "when": [
+        "actor == self",
+        "self_resource:char:1505/ult_refund_paid_first < 1"
+      ],
+      "do": [
+        {
+          "op": "GAIN_RESOURCE",
+          "resource": "char:1505/ult_refund_paid_first",
+          "amount": 1,
+          "target": "self"
+        },
+        {
+          "op": "GAIN_ENERGY",
+          "fixed": true,
+          "value": {
+            "type": "const",
+            "value": 120
+          },
+          "target": "self"
+        }
+      ],
+      "source": "1505 绯英 星魂 6 少女，见浮生入梦: 「进入战斗首次施放终结技后，为绯英固定恢复120点能量，该效果每再施放4次终结技可触发1次。」 参数 = [0.15, 1, 0.02, 120, 4]",
+      "_note": "「**进入战斗首次**施放终结技后，为绯英**固定恢复 120 点能量**」—— ① 首次的判据是标记 `char:1505/ult_refund_paid_first < 1`（**不能**用 `self_resource_before:`：那个只在 `RESOURCE_CHANGED` 上是一个数，`ULT_CAST` 上恒为假）；② 「**固定**恢复」= `fixed: true`（不吃能量恢复效率 ✓，与 1512 终结技同一拼法）；③ 120 与「每 4 次」的 4 都来自星魂参数 `[0.15, 1, 0.02, 120, 4]` ✓。"
+    },
+    {
+      "on": "ULT_CAST",
+      "id": "eidolon6_charge_after_the_first_ultimate",
+      "min_eidolon": 6,
+      "when": [
+        "actor == self",
+        "self_resource:char:1505/ult_refund_paid_first >= 1"
+      ],
+      "do": [
+        {
+          "op": "GAIN_RESOURCE",
+          "resource": "char:1505/ult_refund_charge",
+          "amount": 1,
+          "target": "self"
+        }
+      ],
+      "source": "1505 绯英 星魂 6: 「…该效果每再施放4次终结技可触发1次。」 参数 = [0.15, 1, 0.02, 120, 4]",
+      "_note": "「每**再**施放 4 次终结技可触发 1 次」—— 每次终结技给 `char:1505/ult_refund_charge` +1，到 5 由下一条付一次并退回 1 ⇒ 付在**第 1、5、9…** 次（1 是首次那条付的）。⚠ 判定用**标记**而不是「计数器为 0」：第一条在**同一事件里**先把标记写成 1，本条紧随其后读到的就是 1 ⇒ 第一次不会重复计一次 ✓（同事件按文件顺序求值）。"
+    },
+    {
+      "on": "RESOURCE_CHANGED",
+      "id": "eidolon6_every_fourth_ultimate_refunds_energy",
+      "min_eidolon": 6,
+      "when": [
+        "actor == self",
+        "resource_changed:char:1505/ult_refund_charge",
+        "self_resource:char:1505/ult_refund_charge >= 5"
+      ],
+      "do": [
+        {
+          "op": "GAIN_ENERGY",
+          "fixed": true,
+          "value": {
+            "type": "const",
+            "value": 120
+          },
+          "target": "self"
+        },
+        {
+          "op": "SPEND_RESOURCE",
+          "resource": "char:1505/ult_refund_charge",
+          "amount": 4,
+          "target": "self"
+        }
+      ],
+      "source": "1505 绯英 星魂 6: 「…该效果每再施放4次终结技可触发1次。」 参数 = [0.15, 1, 0.02, 120, 4]",
+      "_note": "额度满 5 ⇒ **付一次 120**（`fixed: true` ✓）并把额度**退回 1**（`SPEND_RESOURCE amount: 4` ⇒ 5−4 = 1，下一轮再从 1 数到 5 ✓）。⚠ 退回 1 而不是 0，是因为首次那次不计数（见上一条）；退回 0 会让下一次在第 5 次施放付，与「每再 4 次」差一。判据 `theSixthEidolonRefundsOnTheFirstThenEveryFourthUltimate`：9 次终结技的恢复量依次是 120/0/0/0/120/0/0/0/120。"
     }
   ]
 }
