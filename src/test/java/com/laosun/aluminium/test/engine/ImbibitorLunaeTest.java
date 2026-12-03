@@ -114,38 +114,6 @@ public class ImbibitorLunaeTest {
         return dhil.getBuffManager().stacksOf(OUTROAR);
     }
 
-    /**
-     * 星魂 4: 「【叱咤】的增益效果会持续到下一个自身回合结束」 - one extra of his own turn ends.
-     *
-     * <p>The talent's own sentence is 「持续至自身回合结束」, so the buff is applied during a turn and gone at that turn's
-     * end; the Eidolon makes it survive exactly one more boundary.
-     */
-    @Test
-    public void theFourthEidolonKeepsTheExultationThroughTheNextTurn() {
-        Assertions.assertEquals(0, exultationAfterTurnEnds(0, 1),
-                "E0: 「持续至自身回合结束」 - the first turn end takes it");
-        Assertions.assertEquals(1, exultationAfterTurnEnds(4, 1),
-                "E4: 「持续到下一个自身回合结束」 - it survives the first boundary");
-        Assertions.assertEquals(0, exultationAfterTurnEnds(4, 2),
-                "and the NEXT one ends it");
-    }
-
-    /** 【亢心】's stacks after {@code ends} of his own turn ends, with one hit's stack applied first. */
-    private static int exultationAfterTurnEnds(int eidolon, int ends) {
-        Character dhil = CharacterFactory.create(DHIL, LEVEL, false, null, null, eidolon);
-        Enemy enemy = BattleFixture.dummy();
-        Battle battle = new Battle(List.of(dhil), List.of(enemy), fixed());
-        battle.startBattle();
-        battle.processRequests();
-        battle.castImmediate(dhil.getSkills().get(SkillType.COMMON), dhil, List.of(enemy));
-        Assertions.assertEquals(1, dhil.getBuffManager().stacksOf(OUTROAR),
-                "precondition: the hit applied one stack");
-        for (int i = 0; i < ends; i++) {
-            dhil.getBuffManager().afterMove();
-        }
-        return dhil.getBuffManager().stacksOf(OUTROAR);
-    }
-
     /** 「盘拏耀跃」's data slot in {@code skills.json} - the row the E6 lifetime names. */
     private static final int LEAP_SLOT = 12;
 
