@@ -570,7 +570,11 @@ final class TriggerConditionParser {
             // The project already lives with this pair for attributes (JSON name vs enum name), so both are accepted --
             // `fromString` for the data's spelling, `valueOf` for the engine's.
             SkillCategory wanted = SkillCategory.fromString(stated);
-            if (wanted == null) {
+            // Note: `fromString` answers UNKNOWN (not null) for a spelling the data does not use, and the enum keeps
+            // UNKNOWN/UNSPECIFIED as placeholders - so the engine-name fallback has to run for those too. Without this,
+            // `from_category ELATION_DAMAGE` (8009's 阿哈咬它) was refused even though ELATION_DAMAGE is a real category:
+            // an Elation skill fires no SKILL_CAST, so its DAMAGE instances are the only place the clause can hang.
+            if (wanted == null || wanted == SkillCategory.UNKNOWN) {
                 try {
                     wanted = SkillCategory.valueOf(stated.trim().toUpperCase(java.util.Locale.ROOT));
                 } catch (IllegalArgumentException unknown) {

@@ -2794,6 +2794,16 @@
       "key": "char:8009/gift_bonus"
     },
     {
+      "name": "char:8009/aha_bite_pending",
+      "owner": "8009",
+      "kind": "char",
+      "used_by": [
+        "8009"
+      ],
+      "zh": "阿哈咬它：下一次战技的额外【好活当赏】",
+      "key": "char:8009/aha_bite_pending"
+    },
+    {
       "name": "char:8010/gift_bonus",
       "owner": "8010",
       "kind": "char",
@@ -2802,6 +2812,16 @@
       ],
       "zh": "下一次【好活当赏】的加成层数",
       "key": "char:8010/gift_bonus"
+    },
+    {
+      "name": "char:8010/aha_bite_pending",
+      "owner": "8010",
+      "kind": "char",
+      "used_by": [
+        "8010"
+      ],
+      "zh": "阿哈咬它：下一次战技的额外【好活当赏】",
+      "key": "char:8010/aha_bite_pending"
     },
     {
       "name": "char:8007/charge",
