@@ -6,7 +6,7 @@
 2. 不要添加 **任何** 辅助脚本在项目，如果添加请放在 build 文件夹下，如果实在不能放在 build 文件夹的**不要提交到 git**。
 3. **一定**要按照游戏内原文来写 trigger，如果有未知数值或机制不知道怎么实现的先看 turnbasedgamedata，也可以向用户提问。
 4. 交接文档不要提交到 git。
-5. 如果发现不是你修改的文件请不要回滚，如果项目因用户的修改无法运行请先询问用户。
+5. 发现不是你修改的文件请**不要**回滚，如果项目因用户的修改无法运行请先询问用户。
 6. 项目如果出现奇怪的问题 (比如 Gradle 明明应该运行成功却提示类不存在等问题) 请重试，如果还是无法解决问题请向用户提问。
 7. 不要在文档 (javadoc 提交的 markdown) 写任何会过时的数字 (见 1)。
 8. 此文档为最优先的行动纲要，如果与其他文档的纲要冲突请以此为主，并向用户提及该冲突。
@@ -73,7 +73,7 @@
 - 角色内容：`src/main/resources/game/characters/<cid>.json`。
 - 派生数据：`src/main/resources/data`；`skill_effects.json` 是生成物，部分被跟踪，重生成时要保留手改项。
 - 引擎：`src/main/java/com/laosun/aluminium/`；判据：`src/test/java/.../content/characters/<角色>/`。
-- 沙箱：Gradle 要写 `C:\Users\laosu\.gradle`；workspace-write 会因 `.lck` 失败，需要 full access。
+- 沙箱：Gradle 要写 `~\.gradle`；workspace-write 会因 `.lck` 失败，需要 full access。
 
 ## 一、行为准则
 
