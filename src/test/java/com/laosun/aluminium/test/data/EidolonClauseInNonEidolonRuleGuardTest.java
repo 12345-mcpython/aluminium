@@ -42,7 +42,11 @@ public class EidolonClauseInNonEidolonRuleGuardTest {
             Map.entry("1505.json :: kai_bu_bai_half_of_a_fallen_gift", 1),
             Map.entry("1505.json :: p1505_energy_sync", 1),
             Map.entry("1506.json :: p1506_ult_enters_godmode", 2),
-            Map.entry("1506.json :: p1506_leaving_godmode_clears_hidden", 2));
+            Map.entry("1506.json :: p1506_leaving_godmode_clears_hidden", 2),
+            // 1213's Eidolon 1 pays a SECOND stack of 【亢心】 per attack segment. It belongs to the talent's own effect
+            // list: the base stack is E0's sentence and the extra one is a `min_eidolon: 1` twin on the SAME event, so a
+            // separate rule would be the same rule written twice (and `ContentDuplicateGuardTest` says so).
+            Map.entry("1213.json :: talent_righteous_heart", 1));
 
     @Test
     public void noStarSoulClauseHidesInAPlainRule() throws IOException {
