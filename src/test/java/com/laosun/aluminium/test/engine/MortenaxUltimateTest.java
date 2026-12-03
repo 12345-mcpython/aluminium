@@ -43,8 +43,8 @@ public class MortenaxUltimateTest {
         for (int i = 0; i < foes.size(); i++) {
             Enemy foe = foes.get(i);
             Assertions.assertTrue(foe.getBuffManager().hasState(BALE_FIRE), "「使敌方全体陷入【煞火缠身】」");
-            Assertions.assertEquals(defenceBefore[i] * 0.7, foe.getAttribute(AttributeType.DEFENCE).get(), 1e-6,
-                    "「该状态下的敌方目标防御力降低 30.00%」");
+            Assertions.assertEquals(defenceBefore[i] * 0.4, foe.getAttribute(AttributeType.DEFENCE).get(), 1e-6,
+                    "「该状态下的敌方目标防御力降低 30.00%」 - the row cell at the ultimate Lv10 is 0.6, so DEF x0.4");
             Assertions.assertEquals(1, foe.getBuffManager().allBuffsOf(VulnerabilityBuff.class).size(),
                     "「受到的伤害提高 50.00%」");
         }

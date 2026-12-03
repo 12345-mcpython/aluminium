@@ -5,7 +5,7 @@
   "_status": "partial",
   "_gaps": [
     "⛔ 普攻 / 战技 / 天赋：未逐句读、未写（**秘技已落地**：`technique_taunts_and_softens` = 敌方全体嘲讽 1 回合 + 自身受到伤害 −90% / 2 回合，判据 `MortenaxTechniqueTest`）",
-    "⛔ 【无量忿怒】状态本身未写（当前只写了结界的具名修饰）",
+    "⭐ 【无量忿怒】状态本身**已落地（2026-12-03）**：`ult_enters_infinite_fury`（状态 + 暴击率/暴伤两个 `while_state` 修饰 + 三个 `REPLACE_SKILL`：普攻→8、战技→9、终结技→14）与 `zone_ends_takes_thousand_forgings_off` 的摘除，判据 `MortenaxFormTest`。数字读**终结技行**（`skill_param ULTRA:1/3`）而不是抄原文的 Lv1 文字 ⇒ Lv10 下暴伤是 0.5、防御是 −0.6。⛔ 仍开：① 「战技只在形态里可放、HP ≤ 1 不可放」的门（`skill_effects.json` 的 `castable_when`）；② 致死保护（不陷入无法战斗、解除结界、回 50% 生命上限）；③ 强化技能自己的伤害数据（强化战技的 4 次随机单体、强化终结技的 350% 生命上限）",
     "⛔ 星魂 2–6：未读、未写"
   ],
   "rules": [
@@ -80,6 +80,26 @@
           "op": "REMOVE_STATE",
           "buff": "char:1507/barrier",
           "target": "all_enemies"
+        },
+        {
+          "op": "REMOVE_STATE",
+          "buff": "char:1507/infinite_fury",
+          "target": "self"
+        },
+        {
+          "op": "REPLACE_SKILL",
+          "skill": "COMMON",
+          "remove": true
+        },
+        {
+          "op": "REPLACE_SKILL",
+          "skill": "SKILL",
+          "remove": true
+        },
+        {
+          "op": "REPLACE_SKILL",
+          "skill": "ULTRA",
+          "remove": true
         }
       ],
       "source": "1507 千冶•刃 终结技: 「…倒计时回合开始时**结界解除**且退出【无量忿怒】状态」（「结界持续期间」的收尾，由 千锻魂 那句推出）",
@@ -195,7 +215,8 @@
       "on": "ULT_CAST",
       "id": "ult_bale_fire_and_the_hp_cost",
       "when": [
-        "actor == self"
+        "actor == self",
+        "from_skill_id == 3"
       ],
       "do": [
         {
@@ -207,14 +228,25 @@
         {
           "op": "MODIFY_ATTR",
           "attribute": "DEFENCE",
-          "percent": -0.3,
+          "percent_from": {
+            "type": "negate",
+            "input": {
+              "type": "skill_param",
+              "skill": "ULTRA",
+              "index": 2
+            }
+          },
           "turns": 2,
           "while_holder_state": "char:1507/balefire_bind",
           "target": "all_enemies"
         },
         {
           "op": "MODIFY_DAMAGE_TAKEN",
-          "percent": 0.5,
+          "percent_from": {
+            "type": "skill_param",
+            "skill": "ULTRA",
+            "index": 5
+          },
           "turns": 2,
           "while_holder_state": "char:1507/balefire_bind",
           "target": "all_enemies"
@@ -222,12 +254,77 @@
         {
           "op": "CONSUME_HP",
           "scale": "owner_max_hp",
-          "percent": 0.2,
+          "percent_from": {
+            "type": "skill_param",
+            "skill": "ULTRA",
+            "index": 0
+          },
           "target": "self"
         }
       ],
       "source": "1507 千冶•刃 终结技 骸骨当炉，血肉即薪:「使敌方全体陷入【煞火缠身】，【煞火缠身】状态下的敌方目标防御力降低30.00%，受到的伤害提高50.00%，持续2回合。随后消耗等同于千冶•刃生命上限20%的生命值展开结界…」 参数 = [0.3, 0.5, 0.2]",
       "_note": "「使**敌方全体**陷入【**煞火缠身**】；该状态下的敌方目标**防御力降低 30%**、**受到的伤害提高 50%**，持续 **2 回合**。随后**消耗等同于生命上限 20% 的生命值**展开结界」—— ① 状态本身用 `APPLY_BUFF char:1507/balefire_bind`（后续句子会引用它）；② 两个修饰用 **`while_holder_state`** 绑在身上那个状态上（状态被提前摘掉时它们一起走 ✓，与 1307 的「风化 ⇒ 风抗 −25%」同一写法）；③ 生命值代价 = `CONSUME_HP { scale: owner_max_hp, percent: 0.2 }`（「不足则降至 1 点」由 `consumeHp` 的地板保证，1205/1008 同一拼法）。⚠ 仍登记：**无量忿怒**本身（暴击/暴伤/四个技能换槽）、致死保护、提前解除。判据 `MortenaxUltimateTest`。"
+
+    },
+    {
+      "on": "ULT_CAST",
+      "id": "ult_enters_infinite_fury",
+      "when": [
+        "actor == self",
+        "from_skill_id == 3"
+      ],
+      "do": [
+        {
+          "op": "APPLY_BUFF",
+          "buff": "char:1507/infinite_fury",
+          "permanent": true,
+          "target": "self"
+        },
+        {
+          "op": "MODIFY_ATTR",
+          "attribute": "CRIT_CHANCE",
+          "percent_from": {
+            "type": "skill_param",
+            "skill": "ULTRA",
+            "index": 1
+          },
+          "permanent": true,
+          "while_state": "char:1507/infinite_fury",
+          "target": "self"
+        },
+        {
+          "op": "MODIFY_ATTR",
+          "attribute": "CRIT_ATTACK",
+          "percent_from": {
+            "type": "skill_param",
+            "skill": "ULTRA",
+            "index": 3
+          },
+          "permanent": true,
+          "while_state": "char:1507/infinite_fury",
+          "target": "self"
+        },
+        {
+          "op": "REPLACE_SKILL",
+          "skill": "COMMON",
+          "skill_id": 8,
+          "permanent": true
+        },
+        {
+          "op": "REPLACE_SKILL",
+          "skill": "SKILL",
+          "skill_id": 9,
+          "permanent": true
+        },
+        {
+          "op": "REPLACE_SKILL",
+          "skill": "ULTRA",
+          "skill_id": 14,
+          "permanent": true
+        }
+      ],
+      "source": "1507 千冶•刃 终结技:「…结界持续期间，千冶•刃获得【无量忿怒】状态。【无量忿怒】状态下暴击率提高20%，暴击伤害提高60.00%，普攻获得强化，同时解放战技并获得全新终结技【千冶铸一，万劫烬灭】…」",
+      "_note": "「结界持续期间，千冶•刃**获得【无量忿怒】状态**。该状态下**暴击率提高 20%**、**暴击伤害提高 60%**、**普攻获得强化**、**解放战技**并**获得全新终结技【千冶铸一，万劫烬灭】**」—— ① 形态本身 = `APPLY_BUFF char:1507/infinite_fury`（`permanent`，寿命跟着结界，倒计时那条摘它）；② 两个面板修饰带 **`while_state`**（状态在就在、状态走就走，与 1310【完全燃烧】的 +60 速度同一写法）；③ 三个换槽 `REPLACE_SKILL`：普攻 → 数据槽 **8**（淬锋，断魄）、战技 → **9**（刃下，归葬 强化）、终结技 → **14**（千冶铸一，万劫烬灭），槽号取自 `skills.json` 的 150708 / 150709 / 150714 ✓；④ 「解放战技」= 旧战技本来就不能放，形态里换成 9 号槽 —— **「不在形态里不可施放」这道门还没写**（见 `_gaps`，需要 `skill_effects.json` 的 `castable_when`）。判据 `MortenaxFormTest`。"
     }
   ]
 }
