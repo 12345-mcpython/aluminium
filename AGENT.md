@@ -138,7 +138,7 @@
 - 条件/选择器：`target_buff_count`、`adjacent_enemies`、`lowest_stacks_enemy:<状态>`、`highest_stacks_enemy:<状态>`、
   `random_enemy_with_state`、`prefer`、`allies_of_path:`、`allies_with_path:`、`lowest_ally_hp_percent`、
   `target_toughness_percent`、`is_debuffed`、`any_ally has_state`、`self has_same_path_ally`、`!actor is_summon`（布尔可否定）、
-  `damage_is_main_target`、`damage_type_is`、`target_hp_percent_before`、`self_resource_before:<名>`。
+  `damage_is_main_target`、`damage_type_is`、`target_hp_percent_before`、`self_resource_before:<名>`、`self_hp`（**原始**当前生命值，配 `hp_percent` 用；「HP ≤ 1」这类句子只能用它）。
 - 数值/缩放：`floor`、`chance_from`、`const:`、`summon_attr:`/`actor_attr:` 作 DAMAGE 基数、`base_terms`（可带 `resource` 项与
   `cap`）、`parts`（一发多基数；每段取 SingleAttack / AoEAttack / `Bounce`（每发重抽一个随机目标））、`blast`（主目标幅度溅射）、`DAMAGE.addSettledFlat` + `ADD_DAMAGE{after_zones:true}`
   （已结算实例上的绝对加算）、`RAISE_SKILL_MULTIPLIER`（按行份额的倍率，可带敌人数窗口）、`RAISE_RESOURCE_MAX`（抬声明上限，区别于抬溢出额度的
