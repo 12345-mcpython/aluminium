@@ -9,6 +9,7 @@ import com.laosun.aluminium.enums.DamageElement;
 import com.laosun.aluminium.enums.DamageType;
 import com.laosun.aluminium.enums.DebuffClass;
 import com.laosun.aluminium.enums.SkillType;
+import com.laosun.aluminium.model.DoubleValue;
 import com.laosun.aluminium.test.support.BattleFixture;
 import com.laosun.aluminium.utils.CharacterFactory;
 import org.junit.jupiter.api.Assertions;
@@ -172,10 +173,10 @@ public class Herta1013Test {
     /**
      * 1013 黑塔: the Skill hits harder on a target above half HP («对生命值百分比大于等于50%的目标…伤害提高 20%»).
      *
-     * <p>⚠ The measured ratio is NOT 1.2: {@code BOOST_DAMAGE} adds into a zone that already carries something, so the ratio is
-     * {@code (1.2 + B) / (1 + B)} — measured 1.163, which fits B ≈ 0.23. The judge therefore pins a BAND (well above 1.0, below
-     * a plain 1.2): that still fails loudly if the clause ever stops applying, which is what an earlier note wrongly claimed it
-     * already had.
+     * <p>⚠ The measured ratio is NOT 1.2: {@code BOOST_DAMAGE} adds into a zone that already carries something, so the
+     * ratio is {@code (1.2 + B) / (1 + B)}; and since 行迹 效率 landed (2026-12-03) the clause itself is raised to 25%,
+     * so the reading is {@code (1.25 + B) / (1 + B)} - measured 1.204, which fits B ≈ 0.23. The judge therefore pins a
+     * BAND (well above 1.0, under a plain 1.25): that still fails loudly if the clause ever stops applying.
      */
     @Test
     public void theSkillHitsHarderAboveHalfHp() {
@@ -184,8 +185,8 @@ public class Herta1013Test {
         System.out.println("[1013] skill damage: full HP " + high + " ; low HP " + low + " ; ratio " + (high / low));
         Assertions.assertTrue(high > low, "「对高血量目标伤害提高」 must land");
         double ratio = high / low;
-        Assertions.assertTrue(ratio > 1.10 && ratio <= 1.2,
-                "an additive +20% into a zone that already carries something lands between 1.10 and 1.20, got " + ratio);
+        Assertions.assertTrue(ratio > 1.10 && ratio <= 1.25,
+                "an additive +25% into a zone that already carries something lands between 1.10 and 1.25, got " + ratio);
     }
 
     private static double damageAt(double fraction) {
@@ -248,6 +249,47 @@ public class Herta1013Test {
         double bystanderLoss() {
             return bystander.getMaxHp() - bystander.getCurrentHp();
         }
+    }
+
+    /**
+     * 行迹 效率: 「施放战技时，对目标造成的伤害提高效果额外再提高 25%」.
+     *
+     * <p>The skill's own boost is {@code BOOST_DAMAGE 0.2}; the trace amends that rule's percent by a factor of 1.25, so
+     * the additive zone reads 0.25 instead of 0.20. The control is the same cast after
+     * {@code resetTriggerLimits()} clears the amendment (the only one in this kit), with every other additive boost
+     * zeroed - so the two readings differ by exactly 1.25 / 1.20.
+     */
+    @Test
+    public void theEfficiencyTraceRaisesTheSkillBoostToAQuarter() {
+        double withTrace = skillDamageOnHealthyDummy(true);
+        double withoutTrace = skillDamageOnHealthyDummy(false);
+        System.out.println("[1013] skill boost: " + withTrace + " / " + withoutTrace);
+        Assertions.assertAll("行迹 效率: 「对目标造成的伤害提高效果额外再提高 25%」",
+                () -> Assertions.assertTrue(withTrace > 0 && withoutTrace > 0, "precondition: both casts dealt damage"),
+                () -> Assertions.assertEquals(1.25 / 1.20, withTrace / withoutTrace, 1e-6,
+                        "the skill's +20% boost becomes +25%"));
+    }
+
+    /** The Skill's damage on a full-HP dummy, with the trace's amendment either live or cleared. */
+    private static double skillDamageOnHealthyDummy(boolean withTrace) {
+        Character herta = CharacterFactory.create(1013, LEVEL);
+        Enemy dummy = BattleFixture.dummy();
+        Battle battle = new Battle(List.of(herta), List.of(dummy), BattleFixture.seeded());
+        battle.startBattle();
+        battle.processRequests();
+        herta.setAttribute(AttributeType.CRIT_CHANCE, new DoubleValue(0));
+        herta.setAttribute(AttributeType.ICE_DAMAGE_BOOST, new DoubleValue(0));
+        herta.setAttribute(AttributeType.ALL_DAMAGE_TYPE_BOOST, new DoubleValue(0));
+        herta.setAttribute(AttributeType.SKILL_DAMAGE_BOOST, new DoubleValue(0));
+        if (!withTrace) {
+            // Clears the BATTLE_START amendment (and nothing else this fixture reads).
+            herta.resetTriggerLimits();
+        }
+        double before = dummy.getCurrentHp();
+        Assertions.assertTrue(battle.castImmediate(herta.getSkills().get(SkillType.SKILL), herta, List.of(dummy)),
+                "precondition: the Skill is castable");
+        battle.processRequests();
+        return before - dummy.getCurrentHp();
     }
 
     private static Random fixed() {
