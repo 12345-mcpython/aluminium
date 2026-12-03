@@ -46,6 +46,49 @@ public class FireflyTest {
     }
 
     /**
+     * 战技: 「消耗等同于自身生命上限 40% 的生命值…固定恢复等同于自身 60% 能量上限的能量…若当前生命值不足…降至 1 点」.
+     *
+     * <p>One cast: the cost is 40% of Max HP, the refund is 60% of Max Energy (the battle-start talent floor already put
+     * her at half, so the refund lands exactly on full), and a cast from a sliver of HP stops at 1 instead of killing her.
+     */
+    @Test
+    public void theSkillPaysFortyPercentOfMaxHpAndReturnsSixtyPercentOfTheEnergyCap() {
+        Character firefly = CharacterFactory.create(FIREFLY, LEVEL);
+        Enemy enemy = BattleFixture.monster();
+        Battle battle = new Battle(List.of(firefly), List.of(enemy), BattleFixture.seeded());
+        battle.startBattle();
+        battle.processRequests();
+        double maxHp = firefly.getMaxHp();
+        double maxEnergy = firefly.getMaxEnergy();
+        double hpBefore = firefly.getCurrentHp();
+        Assertions.assertEquals(maxHp, hpBefore, 1e-6, "precondition: she starts at full HP");
+        // Below the cap, so the refund is measured rather than swallowed by the clamp.
+        firefly.setCurrentEnergy(0);
+        double energyBefore = firefly.getCurrentEnergy();
+
+        battle.fire(com.laosun.aluminium.trigger.TriggerPayload.Simple.of(
+                com.laosun.aluminium.enums.TriggerEvent.SKILL_CAST, firefly, enemy, 0, 0));
+        battle.processRequests();
+        double hpAfter = firefly.getCurrentHp();
+        double energyAfter = firefly.getCurrentEnergy();
+        Assertions.assertAll("「消耗等同于自身生命上限 40% 的生命值」+「固定恢复等同于自身 60% 能量上限的能量」",
+                () -> Assertions.assertEquals(hpBefore - maxHp * 0.4, hpAfter, 1e-6,
+                        "40% of Max HP is paid"),
+                () -> Assertions.assertEquals(maxEnergy * 0.6, energyAfter - energyBefore, 1e-6,
+                        "60% of the energy cap is restored"));
+
+        // 「若当前生命值不足…降至 1 点」: a second cast from 1 HP must leave her at 1, not dead.
+        firefly.takeDamage(firefly.getCurrentHp() - 1);
+        Assertions.assertEquals(1, firefly.getCurrentHp(), 1e-6, "precondition: one point of HP left");
+        battle.fire(com.laosun.aluminium.trigger.TriggerPayload.Simple.of(
+                com.laosun.aluminium.enums.TriggerEvent.SKILL_CAST, firefly, enemy, 0, 0));
+        battle.processRequests();
+        Assertions.assertEquals(1, firefly.getCurrentHp(), 1e-6,
+                "「若当前生命值不足，施放战技时当前生命值降至 1 点」 - the cost floors at one");
+        Assertions.assertFalse(firefly.isDeath(), "the cast must not kill her");
+    }
+
+    /**
      * Note: 100% means the wait is gone.
      */
     @Test
