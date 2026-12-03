@@ -292,6 +292,36 @@ public class Herta1013Test {
         return before - dummy.getCurrentHp();
     }
 
+    /**
+     * 行迹 冰结: 「施放终结技时，对冻结状态下的敌人造成的伤害提高 20%」.
+     *
+     * <p>One ultimate on two identical dummies, one carrying {@code ctrl:frozen}: the frozen one takes more. The reading is
+     * a band, not 1.2, for the same reason the Skill case is: the +20% is additive into a zone that already carries
+     * something, so the ratio is {@code (1.2 + B) / (1 + B)}.
+     */
+    @Test
+    public void theIceTraceHitsFrozenTargetsHarder() {
+        Character herta = CharacterFactory.create(HERTA, LEVEL);
+        Enemy frozen = BattleFixture.dummy();
+        Enemy plain = BattleFixture.dummy();
+        Battle battle = new Battle(List.of(herta), List.of(frozen, plain), BattleFixture.alwaysRoll(1.0));
+        battle.startBattle();
+        battle.processRequests();
+        frozen.getBuffManager().addBuff(new com.laosun.aluminium.buff.StateBuff("ctrl:frozen", 2, true));
+        double frozenBefore = frozen.getCurrentHp();
+        double plainBefore = plain.getCurrentHp();
+        Assertions.assertTrue(battle.castImmediate(herta.getSkills().get(SkillType.ULTRA), herta,
+                List.of(frozen, plain)), "precondition: the Ultimate lands");
+        battle.processRequests();
+        double frozenLoss = frozenBefore - frozen.getCurrentHp();
+        double plainLoss = plainBefore - plain.getCurrentHp();
+        Assertions.assertTrue(plainLoss > 0, "precondition: the plain dummy was hit too");
+        double ratio = frozenLoss / plainLoss;
+        System.out.println("[1013-ice] frozen " + frozenLoss + " vs plain " + plainLoss + " ratio=" + ratio);
+        Assertions.assertTrue(ratio > 1.1 && ratio <= 1.2,
+                "「对冻结状态下的敌人造成的伤害提高 20%」, additive into a non-empty zone: " + ratio);
+    }
+
     private static Random fixed() {
         // 1.0 = no crit: the measurements must not depend on a roll.
         return BattleFixture.alwaysRoll(1.0);
