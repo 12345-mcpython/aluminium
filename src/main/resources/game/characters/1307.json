@@ -10,7 +10,7 @@
     "⭐ **终结技的两半已落地（2026-11-04）**：`ULT_CAST` → `APPLY_BUFF 揭露 { turns: 2, all_enemies }` + `MODIFY_DAMAGE_TAKEN { 0.25, turns: 2, ticks_on: target, all_enemies }`。⚠ **近似两处**：① 寿命用**并列的 2 回合钟**而不是 `while_state`（gate 问的是规则主人，而【揭露】在受击者身上）；② 原文限定「**自身回合内**」的 +25%，这里写成窗口内常驻加成。⭐ 【揭露】的「【奥迹】不重置层数、每 2 回合最多 1 次」**已落地**（见 `eidolon6_*` 三条 + 判据）。⭐ **「【奥迹】目标被视为同时陷入风化、裂伤、灼烧、触电」已落地（2026-11-04）**：新增 **`counts_as` / `counts_as_requires`** 两个字段 —— 别名挂在**被创建的那一层 buff** 上，`BuffManager.hasState` 顺着别名回答（深度上限 4，防成环）⇒ ① 【奥迹】每一层带 `counts_as: [风化]`（技能说明的【奥迹】词条：「处于【奥迹】状态时，也会被视为陷入了风化状态」）；② 【揭露】带 `counts_as: [裂伤, 灼烧, 触电]` + **`counts_as_requires: 奥迹`**（「**当敌方目标处于【奥迹】状态时**」⇒ 只有**同时**有【奥迹】的【揭露】目标才算，别人的【揭露】不会被误判）。⚠ **不是**真挂四个持续伤害 —— 那样每回合会多跳四次伤害，原文没说。判据 `BuffAliasTest`（引擎三条：别名生效 / 前提条件 / 成环不递归）+ `BlackSwanTest.arcanaCountsAsWindShear`、`epiphanyMakesOnlyTheArcanaTargetsCount`（内容两条）。⭐ 连带精确了星魂 1 的「一处宽」：四条减抗现在只对**真正处于该状态（含别名）**的敌人成立。⚠ 上一轮那四次 `APPLY_BUFF { target: actor }` 的**失败原因仍没查清**：判据红、探针确认规则没进 ⇒ 疑似 `target: actor` 在 `TURN_START` 上不可用。本条改用别名后不再需要它，但那个坑还在 —— 下次写「回合开始时给敌人挂状态」时会再遇到。",
     "⭐ **星魂 4 与减抗的可写半已落地（2026-11-04）**：星魂 4 = 【揭露】期间效果抵抗 −10%（`EFFECT_RESISTANCE`，⚠ 并列 2 回合钟的近似）+ 「每回合开始回 8 能量」用**额度**表达（`揭露能量额度`，展开【揭露】时发 1 层、用掉 1 层 ⇒ 每个【揭露】窗口最多 1 次，再次展开即刷新）。判据 `eidolonFourPaysEightEnergyOncePerEpiphany`。⭐ **星魂 1 的按属性降抗已落地（2026-11-04）**：本会话新增 **7 个按元素抗性常量** `RESISTANCE_REDUCTION_<ELEMENT>`（`AttributeType.resistanceReductionFor` + `DamageService` 唯一读抗性处按**这一发的元素**取常量）⇒ 四条规则各 `percent: 0.25`（该属性名就是「降低」：**正数 = 抗性更低**，与全属性 `RESISTANCE_REDUCTION` 同一口径；`TriggerInterpreter.statModifier` 的 `negativeDirection` 覆盖按元素这一族，所以正数仍算 DEBUFF），判据 `eidolonOneLowersTheMatchingResistanceByAQuarter`（风那一发 +25%、冰不变、E0 不变、受害者的负面计数 +1）。⚠ **那处「宽」已在 2026-11-04 收盘**：四条减抗改成 `TURN_START` + `when: actor has_state <元素状态>` + `while_holder_state: <同一状态>`，且【奥迹】的「视为风化」别名让【奥迹】目标也吃风抗那一半 —— 此前「对全体敌人生效」的描述已过时。⚠ 仍是**回合粒度**的近似：状态在两次回合边界之间出现/消失时，减抗晚一拍跟上。⭐ **星魂 4 的「被消灭时」回能已落地**（与回合开始**共用同一额度**，判据 `eidolonFourSharesOneAllowanceBetweenTheTwoTriggers`）。⚠⚠ **2026-11-04 纠正两处归属错误**：① 此前记在这里的「星魂 6 三条规则」其实是**【终结技】的句子** —— 「【奥迹】每回合开始造成伤害后不会重置层数 / 最多触发 1 次」是终结技（**E0 就有**），却挂在 `min_eidolon: 6` 上，且常规重置压在 `max_eidolon: 5`；现已拆回终结技、合并成一条「额度 ≥1 就不重置」的规则，判据改成 E0 的 `theEpiphanyKeepsTheLayersForOneTurnStart` + `theUltimateGrantsOneKeepAtEveryEidolonRank`。② 「被消灭时叠 6 层」是**星魂 2** 的句子（星魂 1 是减抗），规则已改名 `eidolon2_kill_spreads_six_layers` 并把门槛改成 `min_eidolon: 2` —— 旧写法让 E1 就拿到 E2 的效果，**没有症状**。",
     "✅ **八条「额外 1 层【奥迹】」已落地（2026-12-03）**：普攻 4 条（`basic_extra_arcana_on_{wind_shear,bleed,burn,shock}`）+ 行迹 脏中躁动 4 条（`trace_extra_arcana_on_*`），形状 = 事件 + `target has_state dot:X` + `base_chance: 0.65` + `ADD_STACK`。⭐ **顺序承重**：两组都必须排在对应的**基础**规则（`skill_arcana_stack` / `basic_arcana_stack`）**之前** —— 引擎按文件顺序逐条判定同一事件的条件，而基础那条会当场叠 1 层、【奥迹】又带 `counts_as: dot:wind_shear` 别名 ⇒ 排在后面会让**第一次**攻击也多吃一层（实测 2 而不是 1，旧判据全红；行迹那四条因此被移到 `rules` 数组最前）。排前面读的是「这次攻击之前」的状态 ✓。判据 `BlackSwanTest.theExtraArcanaLayerPerDotState`（无状态 1 / 带灼烧 2 / 已带奥迹靠别名 2 / 掷点 0.99 失败 0 / 战技版同理）。",
-    "⛔ **行迹 杯底端倪 两句都未写，其中第一句「进入战斗时 65% 概率叠 1 层【奥迹】」这轮试过、回滚了（2026-11-08）**：语法完全可写（`BATTLE_START` + `all_enemies` + `base_chance: 0.65` + `ADD_STACK 奥迹 1`），但一挂上就有**四条既有判据**变红 —— 它们测的是「没有【奥迹】时的读数」（`BlackSwanTest.epiphanyMakesOnlyTheArcanaTargetsCount` / `arcanaCountsAsWindShear` / `theSkillStacksArcanaAndShredsDefence` / `eidolonSixAnswersATeammatesAttack`），而这条让**每个敌人在开战那一刻就带 1 层**（`alwaysRoll(0)` 的判据 ⇒ 必中）。⇒ 要落地它，必须**同时**改那四条的夹具（开局先清掉），是一次「一改四」的活，单独一条规则不能进。",
+    "✅ **行迹 杯底端倪 的两句都已落地（2026-12-03）**：① 「进入战斗时有 65% 的基础概率陷入 1 层【奥迹】」= `trace_the_field_enters_with_a_chance_of_arcana`（`BATTLE_START` + `all_enemies` + `base_chance: 0.65`）+ `trace_a_newcomer_enters_with_a_chance_of_arcana`（`ENEMY_ENTERED`，之后入场的敌人）；② 「单次攻击内每受到 1 次持续伤害，65% 陷入 1 层、单次攻击最多 3 层」= 天赋那条 `talent_each_dot_tick_may_add_a_layer` 的**收窄改宽**：去掉原先多余的 `target has_state 奥迹` 前置（两句原文都没有这个前置），加上 `actor is_ally`（「我方」）与 **`per_attack: 3`**（「单次攻击内最多 3 层」）。判据 `BlackSwanTest.theFieldEntersWithAChanceOfArcana` / `eachDotTickMayAddAnArcana`。⚠ 开局那层会改变「从 0 层起步」的夹具 ⇒ 既有判据在 `startBattle` 后统一 `clearArcanaAtStart(battle)`（19 处，由 `BlackSwanTest` 内的 helper 完成）。",
     "⛔ **星魂 6（强化前）的第二句未写（2026-11-04 首次登记）**：「每当黑天鹅使敌方目标陷入【奥迹】时，有 50% 的**固定概率**使**本次**叠加的层数额外提高 1 层」—— 缺「**本次**叠加」这个作用域：`STACK_GAINED`（条件 `stack_added 奥迹`）能让规则听到每一层，但它再加一层会**再发一次事件**（自我喂养）；而「固定概率」也不同于 `base_chance`（不吃效果命中/效果抵抗）。用「总是 +1 层」近似会改变层数分布，不能用，所以登记。",
     "⛔ **「强化后」整块（角色加强）未落地（2026-11-04 首次登记）**：文档的普攻/终结技/天赋/行迹/星魂各有一份**强化后**版本，本文件一律建**强化前**。其中至少三句是**新机制**：① 【奥迹】「层数达到上限后**可以继续叠加**，产生伤害后**移除超出上限**的层数」（上限外叠加）；② 「每陷入 1 层【奥迹】时，有 **50% 固定概率**使本次叠加层数额外提高 1 层」；③ 行迹把「使**自身**造成的伤害提高」改成「使**我方全体**造成的伤害提高」（范围变了，数值同一条）。⇒ 需要先决定**形态**怎么表达（同一个槽位的第二套从句 —— HANDOVER §7.2 的结构性缺口），再逐条落地；在那之前整块不能算「已完成」。"
   ],
@@ -87,6 +87,20 @@
       ],
       "source": "1307 黑天鹅 战技 失坠，伪神的黄昏 (130702, BPSkill/Blast): 「对指定敌方单体及其相邻目标造成等同于黑天鹅90%攻击力的风属性伤害，同时有100%的基础概率使目标与相邻目标陷入1层【奥迹】，此外有100%的基础概率使目标与相邻目标防御力降低20.80%，持续3回合。」",
       "_note": "「有 100% 的基础概率使**目标与相邻目标防御力降低 20.80%**，持续 **3 回合**」—— `MODIFY_ATTR DEFENCE percent: -0.208` ✓（负值即降低 ✓，20.80% 写作 **0.208** ✓）+ `turns: 3` ✓ + `target: target` ✓（**主目标** ✓，相邻登记 ✓）。⭐ 与上一条**分开成两条** ✓（一条只做一类事 ✓）以便**分别变异** ✓。"
+    },
+    {
+      "on": "BATTLE_START",
+      "id": "trace_the_field_enters_with_a_chance_of_arcana",
+      "do": [{"op": "ADD_STACK", "buff": "char:1307/arcana", "amount": 1, "max_stacks": 50, "base_chance": 0.65, "permanent": true, "target": "all_enemies"}],
+      "source": "1307 黑天鹅 行迹 杯底端倪 (1307102): 「在敌方目标进入战斗时，有65%的基础概率陷入1层【奥迹】。」",
+      "_note": "「在敌方目标**进入战斗时**，有 **65%** 的**基础概率**陷入 1 层【奥迹】」= `BATTLE_START` + `all_enemies` + `base_chance: 0.65` + `ADD_STACK 奥迹 1` ✓（开战前摆好的名册；之后加入的由下一条 `ENEMY_ENTERED` 接 ✓，与 1314 逆回购同一个分工）。⚠ **这条会让四条既有判据从「0 层」起步失效**（它们用 `alwaysRoll(0)` ⇒ 必中）⇒ 已在那四条里显式清空开局的【奥迹】，判据 `BlackSwanTest.theFieldEntersWithAChanceOfArcana`。"
+    },
+    {
+      "on": "ENEMY_ENTERED",
+      "id": "trace_a_newcomer_enters_with_a_chance_of_arcana",
+      "do": [{"op": "ADD_STACK", "buff": "char:1307/arcana", "amount": 1, "max_stacks": 50, "base_chance": 0.65, "permanent": true, "target": "target"}],
+      "source": "1307 黑天鹅 行迹 杯底端倪 (1307102): 「在敌方目标进入战斗时，有65%的基础概率陷入1层【奥迹】。」",
+      "_note": "同一条句子在**开战之后新入场**的敌人身上的那一半：`ENEMY_ENTERED` + `target` + 同一组数值 ✓（与 1314 的 `trace_reverse_repo_on_enemy_entry` 同分工）。"
     },
     {
       "on": "BATTLE_START",
@@ -351,9 +365,10 @@
       "on": "DEALING_DAMAGE",
       "id": "talent_each_dot_tick_may_add_a_layer",
       "when": [
-        "target has_state char:1307/arcana",
+        "actor is_ally",
         "damage_is_dot"
       ],
+      "per_attack": 3,
       "do": [
         {
           "op": "ADD_STACK",

@@ -30,6 +30,7 @@ public class BlackSwanTest {
         Enemy enemy = BattleFixture.monster();
         Battle battle = new Battle(List.of(blackSwan), List.of(enemy), fixed());
         battle.startBattle();
+        clearArcanaAtStart(battle);
         double defenceBefore = enemy.getAttribute(AttributeType.DEFENCE).get();
         Assertions.assertTrue(defenceBefore > 0, "the fixture must have defence to shred: " + defenceBefore);
         Assertions.assertEquals(0, enemy.getBuffManager().stacksOf("char:1307/arcana"), "nothing before the Skill");
@@ -60,6 +61,7 @@ public class BlackSwanTest {
         Enemy right = BattleFixture.monster();
         Battle battle = new Battle(List.of(blackSwan), List.of(left, aimed, right), fixed());
         battle.startBattle();
+        clearArcanaAtStart(battle);
         double aimedDefence = aimed.getAttribute(AttributeType.DEFENCE).get();
         double leftDefence = left.getAttribute(AttributeType.DEFENCE).get();
 
@@ -72,6 +74,58 @@ public class BlackSwanTest {
         Assertions.assertEquals(0.208, (leftDefence - left.getAttribute(AttributeType.DEFENCE).get()) / leftDefence, 1e-6,
                 "the neighbour's defence is lowered by the same 20.80%");
         Assertions.assertTrue(aimedDefence > 0, "the fixture must have defence to shred");
+    }
+
+    /**
+     * 行迹 杯底端倪, first sentence: 「在敌方目标进入战斗时，有 65% 的基础概率陷入 1 层【奥迹】」.
+     */
+    @Test
+    public void theFieldEntersWithAChanceOfArcana() {
+        Assertions.assertEquals(1, arcanaAtBattleStart(0.0), "roll 0: every enemy enters with one layer");
+        Assertions.assertEquals(0, arcanaAtBattleStart(0.99), "roll 0.99 fails the 65% chance");
+    }
+
+    private static int arcanaAtBattleStart(double roll) {
+        Character blackSwan = CharacterFactory.create(BLACK_SWAN, LEVEL);
+        Enemy enemy = BattleFixture.monster();
+        Battle battle = new Battle(List.of(blackSwan), List.of(enemy), BattleFixture.alwaysRoll(roll));
+        battle.startBattle();
+        battle.processRequests();
+        return enemy.getBuffManager().stacksOf("char:1307/arcana");
+    }
+
+    /**
+     * 天赋 强化前 / 行迹 杯底端倪, shared second sentence: a DoT tick on an enemy may add a layer (65%), capped at three per
+     * attack. The rule used to require the victim to ALREADY carry 【奥迹】 - neither sentence states that gate, so a tick on
+     * a bare target now qualifies; the enemy-side control keeps the 「我方」 qualifier load-bearing.
+     */
+    @Test
+    public void eachDotTickMayAddAnArcana() {
+        Assertions.assertEquals(1, arcanaAfterDotTick(true), "our DoT tick passes the 65% chance");
+        Assertions.assertEquals(0, arcanaAfterDotTick(false),
+                "control: a DoT applied by the enemy side is not 「我方」");
+    }
+
+    private static int arcanaAfterDotTick(boolean fromOurSide) {
+        Character blackSwan = CharacterFactory.create(BLACK_SWAN, LEVEL);
+        Enemy enemy = BattleFixture.monster();
+        Battle battle = new Battle(List.of(blackSwan), List.of(enemy), BattleFixture.alwaysRoll(0.0));
+        battle.startBattle();
+        battle.processRequests();
+        clearArcanaAtStart(battle);
+        com.laosun.aluminium.damage.Damage dot = new com.laosun.aluminium.damage.Damage(
+                fromOurSide ? blackSwan : enemy, enemy, DamageElement.WIND,
+                com.laosun.aluminium.enums.DamageType.DOT, 1000);
+        battle.applyDamage(enemy, dot);
+        battle.processRequests();
+        return enemy.getBuffManager().stacksOf("char:1307/arcana");
+    }
+
+    /** The 杯底端倪 start layer is 65% per enemy: tests that read a counter from zero clear it here. */
+    private static void clearArcanaAtStart(Battle battle) {
+        for (com.laosun.aluminium.entity.CanHit enemy : battle.enemies()) {
+            enemy.getBuffManager().removeNamedStacks("char:1307/arcana", Integer.MAX_VALUE);
+        }
     }
 
     private static Random fixed() {
@@ -120,6 +174,7 @@ public class BlackSwanTest {
         Enemy enemy = BattleFixture.dummy();
         Battle battle = new Battle(List.of(blackSwan), List.of(enemy), BattleFixture.alwaysRoll(roll));
         battle.startBattle();
+        clearArcanaAtStart(battle);
         battle.processRequests();
         for (int i = 0; i < preArcana; i++) {
             enemy.getBuffManager().addBuff(new com.laosun.aluminium.buff.StackBuff("char:1307/arcana", 1, true, 50));
@@ -152,6 +207,7 @@ public class BlackSwanTest {
         Enemy enemy = BattleFixture.monster();
         Battle battle = new Battle(List.of(blackSwan), List.of(enemy), fixed());
         battle.startBattle();
+        clearArcanaAtStart(battle);
         for (int i = 0; i < layers; i++) {
             enemy.getBuffManager().addBuff(new com.laosun.aluminium.buff.StackBuff("char:1307/arcana", 99, true, 50));
         }
@@ -186,6 +242,7 @@ public class BlackSwanTest {
         // Rolls are made to FAIL the 65% layer chance, so nothing else moves the count either.
         Battle battle = new Battle(List.of(blackSwan), List.of(left, enemy, right), BattleFixture.alwaysRoll(0.99));
         battle.startBattle();
+        clearArcanaAtStart(battle);
         for (int i = 0; i < layers; i++) {
             enemy.getBuffManager().addBuff(new com.laosun.aluminium.buff.StackBuff("char:1307/arcana", 99, true, 50));
         }
@@ -208,6 +265,7 @@ public class BlackSwanTest {
         Enemy right = BattleFixture.monster();
         Battle battle = new Battle(List.of(blackSwan), List.of(left, right), fixed());
         battle.startBattle();
+        clearArcanaAtStart(battle);
         double before = hitFor(blackSwan, left);
 
         battle.castImmediate(blackSwan.getSkills().get(com.laosun.aluminium.enums.SkillType.ULTRA),
@@ -239,6 +297,7 @@ public class BlackSwanTest {
         Enemy enemy = BattleFixture.monster();
         Battle battle = new Battle(List.of(blackSwan), List.of(enemy), fixed());
         battle.startBattle();
+        clearArcanaAtStart(battle);
         double start = blackSwan.getCurrentEnergy();
         battle.castImmediate(blackSwan.getSkills().get(com.laosun.aluminium.enums.SkillType.ULTRA),
                 blackSwan, List.of(enemy));
@@ -268,6 +327,7 @@ public class BlackSwanTest {
         Enemy enemy = BattleFixture.monster();
         Battle battle = new Battle(List.of(blackSwan), List.of(enemy), fixed());
         battle.startBattle();
+        clearArcanaAtStart(battle);
         battle.castImmediate(blackSwan.getSkills().get(com.laosun.aluminium.enums.SkillType.ULTRA),
                 blackSwan, List.of(enemy));
         battle.processRequests();
@@ -298,6 +358,7 @@ public class BlackSwanTest {
         Enemy enemy = BattleFixture.monster();
         Battle battle = new Battle(List.of(blackSwan), List.of(enemy), fixed());
         battle.startBattle();
+        clearArcanaAtStart(battle);
         for (int i = 0; i < 12; i++) {
             enemy.getBuffManager().addBuff(new com.laosun.aluminium.buff.StackBuff("char:1307/arcana", 99, true, 50));
         }
@@ -338,6 +399,7 @@ public class BlackSwanTest {
         Enemy right = BattleFixture.monster();
         Battle battle = new Battle(List.of(blackSwan), List.of(left, enemy, right), BattleFixture.alwaysRoll(0.99));
         battle.startBattle();
+        clearArcanaAtStart(battle);
         battle.castImmediate(blackSwan.getSkills().get(com.laosun.aluminium.enums.SkillType.ULTRA),
                 blackSwan, List.of(enemy));
         battle.processRequests();
@@ -370,6 +432,7 @@ public class BlackSwanTest {
         Enemy right = BattleFixture.monster();
         Battle battle = new Battle(List.of(blackSwan), List.of(left, enemy, right), BattleFixture.alwaysRoll(0.99));
         battle.startBattle();
+        clearArcanaAtStart(battle);
         if (withEpiphany) {
             battle.castImmediate(blackSwan.getSkills().get(com.laosun.aluminium.enums.SkillType.ULTRA),
                     blackSwan, List.of(enemy));
@@ -404,6 +467,7 @@ public class BlackSwanTest {
         Enemy enemy = BattleFixture.monster();
         Battle battle = new Battle(List.of(blackSwan), List.of(enemy), BattleFixture.alwaysRoll(roll));
         battle.startBattle();
+        clearArcanaAtStart(battle);
         battle.castImmediate(blackSwan.getSkills().get(com.laosun.aluminium.enums.SkillType.COMMON),
                 blackSwan, List.of(enemy));
         battle.processRequests();
@@ -430,6 +494,7 @@ public class BlackSwanTest {
         Enemy enemy = BattleFixture.monster();
         Battle battle = new Battle(List.of(blackSwan, ally), List.of(enemy), BattleFixture.alwaysRoll(0.0));
         battle.startBattle();
+        clearArcanaAtStart(battle);
         battle.fire(com.laosun.aluminium.trigger.TriggerPayload.Simple.of(
                 TriggerEvent.ALLY_ATTACK, byTeammate ? ally : blackSwan, enemy, 1, 0));
         battle.processRequests();
@@ -455,6 +520,7 @@ public class BlackSwanTest {
         Enemy enemy = BattleFixture.monster();
         Battle battle = new Battle(List.of(blackSwan), List.of(enemy), BattleFixture.alwaysRoll(0.0));
         battle.startBattle();
+        clearArcanaAtStart(battle);
         var boost = blackSwan.getAttribute(AttributeType.ALL_DAMAGE_TYPE_BOOST);
         return boost.get() - boost.baseValue();
     }
@@ -494,6 +560,7 @@ public class BlackSwanTest {
         Enemy victim = BattleFixture.dummy();
         Battle battle = new Battle(List.of(blackSwan), List.of(victim), BattleFixture.alwaysRoll(1.0));
         battle.startBattle();
+        clearArcanaAtStart(battle);
         victim.getBuffManager().addBuff(new com.laosun.aluminium.buff.StateBuff("dot:wind_shear", 2));
         battle.fire(com.laosun.aluminium.trigger.TriggerPayload.Simple.of(
                 TriggerEvent.TURN_START, victim, victim, 0, 0));
@@ -521,6 +588,7 @@ public class BlackSwanTest {
         Enemy enemy = BattleFixture.monster();
         Battle battle = new Battle(List.of(blackSwan), List.of(enemy), BattleFixture.alwaysRoll(0.0));
         battle.startBattle();
+        clearArcanaAtStart(battle);
         battle.castImmediate(blackSwan.getSkills().get(com.laosun.aluminium.enums.SkillType.ULTRA),
                 blackSwan, List.of(enemy));
         battle.processRequests();
@@ -545,6 +613,7 @@ public class BlackSwanTest {
         Enemy enemy = BattleFixture.monster();
         Battle battle = new Battle(List.of(blackSwan), List.of(enemy), BattleFixture.alwaysRoll(0.0));
         battle.startBattle();
+        clearArcanaAtStart(battle);
         var wind = com.laosun.aluminium.enums.AttributeType.RESISTANCE_REDUCTION_WIND;
 
         battle.fire(com.laosun.aluminium.trigger.TriggerPayload.Simple.of(
@@ -587,6 +656,7 @@ public class BlackSwanTest {
         Enemy enemy = BattleFixture.monster();
         Battle battle = new Battle(List.of(blackSwan), List.of(enemy), BattleFixture.alwaysRoll(0.0));
         battle.startBattle();
+        clearArcanaAtStart(battle);
         if (withArcana) {
             // Through the Skill's own rule: that is where the alias is declared, so applying the stack by hand would
             // test the alias's plumbing only if the test remembered to stamp it - which is exactly what is under test.
@@ -626,6 +696,7 @@ public class BlackSwanTest {
         Enemy enemy = BattleFixture.monster();
         Battle battle = new Battle(List.of(blackSwan), List.of(enemy), BattleFixture.alwaysRoll(0.0));
         battle.startBattle();
+        clearArcanaAtStart(battle);
         battle.castImmediate(blackSwan.getSkills().get(com.laosun.aluminium.enums.SkillType.ULTRA),
                 blackSwan, List.of(enemy));
         battle.processRequests();
