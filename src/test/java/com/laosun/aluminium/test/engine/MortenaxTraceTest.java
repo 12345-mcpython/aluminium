@@ -72,10 +72,43 @@ public class MortenaxTraceTest {
                 "「结界持续期间」 - the boost leaves with the zone");
     }
 
+    /**
+     * 万淬心's two branches: a Nihility ally means the whole side's ULTIMATE damage +75%; without one he himself gets +75%.
+     * Both sit on top of the zone's own +50%.
+     */
+    @Test
+    public void aNihilityAllyBranchesToTheUltimateBoost() {
+        Battle battle = scene(true, 1210);
+        Character mortenax = battle.characters().getFirst();
+        Character ally = battle.characters().get(1);
+        Assertions.assertEquals(0.75, mortenax.getAttribute(AttributeType.ULTIMATE_DAMAGE_BOOST).get(), 1e-6,
+                "「存在除千冶•刃之外的「虚无」命途角色时」 - the ULTIMATE damage rises 75%");
+        Assertions.assertEquals(0.75, ally.getAttribute(AttributeType.ULTIMATE_DAMAGE_BOOST).get(), 1e-6,
+                "「使我方目标造成的终结技伤害提高 75%」 - for the whole side");
+        Assertions.assertEquals(0.5, mortenax.getAttribute(AttributeType.ALL_DAMAGE_TYPE_BOOST).get(), 1e-6,
+                "and the other branch did NOT fire (only the zone's own 50%)");
+    }
+
+    @Test
+    public void withoutANihilityAllyHeGetsTheSeventyFive() {
+        Battle battle = scene(true, 1002);
+        Character mortenax = battle.characters().getFirst();
+        Character ally = battle.characters().get(1);
+        Assertions.assertEquals(0, ally.getAttribute(AttributeType.ULTIMATE_DAMAGE_BOOST).get(), 1e-6,
+                "「否则」 - no ultimate boost on this side");
+        Assertions.assertEquals(1.25, mortenax.getAttribute(AttributeType.ALL_DAMAGE_TYPE_BOOST).get(), 1e-6,
+                "「使千冶•刃造成的伤害额外提高 75%」 - the zone's 0.5 plus 0.75");
+        Assertions.assertEquals(0.5, ally.getAttribute(AttributeType.ALL_DAMAGE_TYPE_BOOST).get(), 1e-6,
+                "the ally still has the zone's own 50%");
+    }
     /** Her and one ally, with the zone optionally already open. */
     private static Battle scene(boolean withZone) {
+        return scene(withZone, ALLY);
+    }
+
+    private static Battle scene(boolean withZone, int allyCid) {
         Character mortenax = CharacterFactory.create(MORTENAX, LEVEL);
-        Character ally = CharacterFactory.create(ALLY, LEVEL);
+        Character ally = CharacterFactory.create(allyCid, LEVEL);
         Enemy enemy = BattleFixture.monster();
         Battle battle = new Battle(List.of(mortenax, ally), List.of(enemy), BattleFixture.alwaysRoll(0.0));
         battle.startBattle();
