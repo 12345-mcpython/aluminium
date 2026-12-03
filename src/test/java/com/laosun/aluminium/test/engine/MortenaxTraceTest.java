@@ -101,6 +101,34 @@ public class MortenaxTraceTest {
         Assertions.assertEquals(0.5, ally.getAttribute(AttributeType.ALL_DAMAGE_TYPE_BOOST).get(), 1e-6,
                 "the ally still has the zone's own 50%");
     }
+    /**
+     * 百炼骨: the energy bar opens battle with a 75% floor, and reaching the cap clears every debuff on him.
+     */
+    @Test
+    public void theEnergyFloorIsSeventyFivePercentAtBattleStart() {
+        Battle battle = scene(false);
+        Character mortenax = battle.characters().getFirst();
+        Assertions.assertEquals(mortenax.getMaxEnergy() * 0.75, mortenax.getCurrentEnergy(), 1e-6,
+                "「若能量不足 75% 则立刻恢复至 75%」");
+    }
+
+    @Test
+    public void reachingTheEnergyCapClearsHisDebuffs() {
+        Battle battle = scene(false);
+        Character mortenax = battle.characters().getFirst();
+        Enemy enemy = (Enemy) battle.enemies().getFirst();
+        // A debuff: vulnerability (a negative state).
+        mortenax.getBuffManager().addBuff(new com.laosun.aluminium.buff.VulnerabilityBuff(2, 0.12));
+        Assertions.assertEquals(1, mortenax.getBuffManager().countBuffs(com.laosun.aluminium.buff.VulnerabilityBuff.class),
+                "precondition: a debuff is on him");
+
+        mortenax.setCurrentEnergy(mortenax.getMaxEnergy());
+        battle.fire(TriggerPayload.Simple.of(TriggerEvent.ENERGY_GAINED, mortenax, mortenax, 1, 0));
+        battle.processRequests();
+
+        Assertions.assertEquals(0, mortenax.getBuffManager().countBuffs(com.laosun.aluminium.buff.VulnerabilityBuff.class),
+                "「当能量恢复至上限时解除自身所有负面效果」");
+    }
     /** Her and one ally, with the zone optionally already open. */
     private static Battle scene(boolean withZone) {
         return scene(withZone, ALLY);

@@ -5,7 +5,7 @@
   "_status": "partial",
   "_gaps": [
     "⛔ 天赋：未逐句读、未写（**普攻已落地**：`basic_attack_taunts_the_target` = 命中目标嘲讽 1 回合，伤害由技能行按生命上限结算，判据 `MortenaxBasicAttackTest`）。**已落地**：秘技（`technique_taunts_and_softens`，判据 `MortenaxTechniqueTest`）、天赋的**充能那一半**（`talent_charge_and_bale_fire_on_ally_attacks`：结界期间我方每次攻击 ⇒ 打到的敌人各得【煞火缠身】+ 她 +1 充能，判据 `MortenaxTalentChargeTest`）。⛔ **天赋的另一半仍开**：「充能 9 点且 HP > 1 时消耗 9、回 25 能量、额外施放一次战技（视为追加攻击）」—— 额外那一发要读**强化战技行**（没有伤害数字，见下），且「HP > 1」没有读当前生命值原值的条件词。⭐ **战技的伤害卡在数据上（2026-12-03 实测）**：`skills.json` 的 **150709（强化战技）行只有 `[0.1]`、`skill_introduction` 为空**（文档那一节同样只有 `[0.1]`）；150702（基础战技）行有 `[0.72, 4, 0.24, 0.1]`，但那一行**永远放不出来**（形态里必被 `REPLACE_SKILL` 换成 9 号槽、形态外被 `castable_when` 挡住）⇒ **不能拿基础行的数字顶替强化行**（`damage_parts` 只读技能自己那一行）。要落地得先有强化行自己的数字",
-    "⭐ 【无量忿怒】状态本身**已落地（2026-12-03）**：`ult_enters_infinite_fury`（状态 + 暴击率/暴伤两个 `while_state` 修饰 + 三个 `REPLACE_SKILL`：普攻→8、战技→9、终结技→14）与 `zone_ends_takes_thousand_forgings_off` 的摘除，判据 `MortenaxFormTest`。数字读**终结技行**（`skill_param ULTRA:1/3`）而不是抄原文的 Lv1 文字 ⇒ Lv10 下暴伤是 0.5、防御是 −0.6。✅ ① 「**不在形态里不可施放战技**」已落（`skill_effects.json` 的 `1507/2.castable_when`，判据 `theSkillIsLockedOutsideTheForm`）；⛔ ① 的另一半「**HP ≤ 1 不可施放**」仍开 —— 条件词表只有百分比（`hp_percent`），1 点血在几千点上限下约等于 0，表达不了「≤ 1」；② 致死保护（不陷入无法战斗、解除结界、回 50% 生命上限）；③ 强化技能自己的伤害数据（强化战技的 4 次随机单体、强化终结技的 350% 生命上限）",
+    "⭐ 【无量忿怒】状态本身**已落地（2026-12-03）**：`ult_enters_infinite_fury`（状态 + 暴击率/暴伤两个 `while_state` 修饰 + 三个 `REPLACE_SKILL`：普攻→8、战技→9、终结技→14）与 `zone_ends_takes_thousand_forgings_off` 的摘除，判据 `MortenaxFormTest`。数字读**终结技行**（`skill_param ULTRA:1/3`）而不是抄原文的 Lv1 文字 ⇒ Lv10 下暴伤是 0.5、防御是 −0.6。✅ ① 「**不在形态里不可施放战技**」已落（`skill_effects.json` 的 `1507/2.castable_when`，判据 `theSkillIsLockedOutsideTheForm`）；⛔ ① 的另一半「**HP ≤ 1 不可施放**」仍开 —— 条件词表只有百分比（`hp_percent`），1 点血在几千点上限下约等于 0，表达不了「≤ 1」；② 致死保护（不陷入无法战斗、解除结界、回 50% 生命上限）—— ⚠ 行迹【百炼骨】的 75% 能量地板在**战斗开始**与**结界解除（倒计时）**两个入口已落（`trace_bai_lian_gu_bank_and_floor` / `trace_bai_lian_gu_floor_when_the_zone_ends`），**「提前解除」那个入口**跟着本条一起等；【百炼骨】的另外三句（溢出 80、终结技清空回灌、满能量解负面）也已落（`trace_bai_lian_gu_*`，判据 `MortenaxTraceTest`）；③ 强化技能自己的伤害数据（强化战技的 4 次随机单体、强化终结技的 350% 生命上限）",
     "⛔ 星魂 2–6：**E2 的充能上限那一句已落（2026-12-03）**「千冶•刃充能点的上限降低至 7」= `charge_cap_nine_unless_eidolon_two`（声明写 7、E0/E1 抬 +2），判据 `MortenaxEidolonTwoCapTest`。⛔ 仍开：E2 的「追加攻击伤害 +75%」✅ **已落地（2026-12-03）**：`eidolon2_follow_up_damage_boost`（`MODIFY_ATTR FOLLOW_UP_DAMAGE_BOOST 0.75 all_allies`），判据 `MortenaxEidolonFourTest`；⛔ 仍开：E2 的「我方终结技伤害**视为**追加攻击」（分类改写）；E4：行迹【万淬心】的第一句「结界期间**我方目标造成的伤害提高 50%**」**已落地（2026-12-03）**（结界规则里加了一条 `MODIFY_ATTR ALL_DAMAGE_TYPE_BOOST 0.5` + `while_state`，目标 `all_allies`，判据 `MortenaxTraceTest`）；万淬心的**两支**也已落地（2026-12-03）：`trace_wan_cui_xin_ultimate_boost_with_another_nihility`（`allies_with_path:nihility >= 2` —— 她自己是虚无，所以「除她之外」是 ≥2 ⇒ 我方 `ULTIMATE_DAMAGE_BOOST +75%`）与 `trace_wan_cui_xin_her_own_boost_without_one`（`< 2` ⇒ 她自己 `ALL_DAMAGE_TYPE_BOOST +75%` 且 `coexist` 与 +50% 相加 = 1.25），判据 `MortenaxTraceTest` 的两条分支。E4 的「**额外 +50%**」**也已落地（2026-12-03）**：`eidolon4_wan_cui_xin_another_fifty`（`MODIFY_ATTR ALL_DAMAGE_TYPE_BOOST 0.5` + `coexist: true` 叠在行迹那层上 ⇒ 全队 1.0），判据 `MortenaxEidolonFourTest`（「额外」= 相加，不是抬到 50%）；E6 ✅ **已落地（2026-12-03）**：`eidolon6_charge_when_hurt_or_paying_hp`（`DEALING_DAMAGE`/`HP_CONSUMED` + 结界门 + `per_turn: 1`）与 `eidolon6_the_new_ultimate_hits_half_again`（`RAISE_SKILL_MULTIPLIER ULTRA +50%` ⇒ ×1.5），判据 `MortenaxEidolonSixChargeTest`。⚠ 「任意目标回合」按 `per_turn` 的语义近似成「她的回合」（更严），已登记"
   ],
   "resources": [
@@ -545,6 +545,73 @@
       ],
       "source": "1507 千冶•刃 星魂 4 锻打遗恨，后剑骨自成:「【万淬心】使我方目标造成的伤害额外提高50%。」 参数 = [0.5]",
       "_note": "「【万淬心】使我方目标造成的伤害**额外**提高 **50%**」—— 行迹那条已经给全体 +50%，本条 **`coexist: true`** 再叠一层 +50% ⇒ 全队读 **1.0**（`coexist` 是必须的：不写它会**替换**行迹那层，总数反而只有 0.5）。⚠ 口径说明：星魂表写的是「额外」，所以是**加在 50% 之上**，不是把它抬到 50%。判据 `MortenaxEidolonFourTest`。"
+
+    },
+    {
+      "on": "BATTLE_START",
+      "id": "trace_bai_lian_gu_bank_and_floor",
+      "do": [
+        {
+          "op": "RAISE_ENERGY_BANK",
+          "amount": 80,
+          "target": "self"
+        },
+        {
+          "op": "RAISE_ENERGY_TO",
+          "percent": 0.75,
+          "target": "self"
+        }
+      ],
+      "source": "1507 千冶•刃 行迹 百炼骨 (1507101):「千冶•刃可积攒最多80点溢出能量…战斗开始时或结界解除时，若能量不足75%则立刻恢复至75%。…」",
+      "_note": "「可积攒最多 **80** 点**溢出能量**；**战斗开始时**…若能量不足 **75%** 则立刻恢复至 **75%**」—— ① 溢出额度 = `RAISE_ENERGY_BANK { amount: 80 }`（1014 湖之祝福那一族）；② 「恢复至 75%」是**地板**不是加量 ⇒ `RAISE_ENERGY_TO { percent: 0.75 }`（`RaiseEnergyToOp` 自己就写明「a floor on the energy bar, not a gain」，高于它时不动 ✓）。结界解除时的那一半见下一条。判据 `MortenaxTraceTest`（她的能量在开场就抬到 75%）。"
+    },
+    {
+      "on": "ULT_CAST",
+      "id": "trace_bai_lian_gu_draws_the_bank_on_the_ultimate",
+      "when": [
+        "actor == self"
+      ],
+      "do": [
+        {
+          "op": "DRAW_ENERGY_BANK",
+          "target": "self"
+        }
+      ],
+      "source": "1507 千冶•刃 行迹 百炼骨 (1507101):「…施放终结技后清空并恢复相应的能量值。…」",
+      "_note": "「**施放终结技后清空并恢复相应的能量值**」= `DRAW_ENERGY_BANK` —— 这个 op 的 javadoc 就是这句（1014 的同一从句），金额不写在句子里、而是「它攒了多少」。⚠ 与 `RAISE_ENERGY_TO` 分开：一个是**把银行清进能量条**，一个是**给能量条地板**。"
+    },
+    {
+      "on": "COUNTDOWN_TURN",
+      "id": "trace_bai_lian_gu_floor_when_the_zone_ends",
+      "when": [
+        "actor == countdown"
+      ],
+      "do": [
+        {
+          "op": "RAISE_ENERGY_TO",
+          "percent": 0.75,
+          "target": "self"
+        }
+      ],
+      "source": "1507 千冶•刃 行迹 百炼骨 (1507101):「…战斗开始时或结界解除时，若能量不足75%则立刻恢复至75%。…」",
+      "_note": "同上第二条触发点「**结界解除时**」—— 挂在 `COUNTDOWN_TURN`（`actor == countdown`，与结界摘除那条同一事件），仍用 `RAISE_ENERGY_TO` 的地板语义。⚠ **提前解除**（致死保护那条）还没写，所以那个入口的 75% 也还没有。"
+    },
+    {
+      "on": "ENERGY_GAINED",
+      "id": "trace_bai_lian_gu_clears_the_debuffs_at_full_energy",
+      "when": [
+        "target == self",
+        "self_energy_percent >= 1.0"
+      ],
+      "do": [
+        {
+          "op": "DISPEL",
+          "amount": 999,
+          "target": "self"
+        }
+      ],
+      "source": "1507 千冶•刃 行迹 百炼骨 (1507101):「…当能量恢复至上限时解除自身所有负面效果。」",
+      "_note": "「当**能量恢复至上限**时**解除自身所有负面效果**」—— 事件 `ENERGY_GAINED` + `self_energy_percent >= 1.0` ⇒ `DISPEL { amount: 999, target: self }`（`DISPEL` 的「负面」由 `AbstractBuff.isDebuff()` 判定，不在这里猜：「所有负面」就是它的全集 ✓）。判据 `MortenaxTraceTest`（满能量时一层易伤被解掉）。"
     }
   ]
 }
