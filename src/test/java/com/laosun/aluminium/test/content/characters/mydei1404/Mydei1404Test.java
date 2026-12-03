@@ -322,6 +322,22 @@ public class Mydei1404Test {
                         "the cast ran slot 11 (槽 11), which is the row the sentence names"));
     }
 
+    /**
+     * Eidolon 6, second half: 「【弑神登神】所需的充能值降低至 100 点」 - at E5 a hundred while in 【血仇】 is not the
+     * gate; at E6 it fires the same slot-11 cast the 150 gate does.
+     */
+    @Test
+    public void theSixthEidolonLowersTheGodslayerCostToOneHundred() {
+        ChargeRead e5 = fireResourceChange(100, 5);
+        ChargeRead e6 = fireResourceChange(100, 6);
+        Assertions.assertAll("「【弑神登神】所需的充能值降低至 100 点」",
+                () -> Assertions.assertEquals(100, e5.charge(), "E5: a hundred is not the gate"),
+                () -> Assertions.assertEquals(0.0, e5.enemyLoss(), 1e-9, "E5: nothing cast"),
+                () -> Assertions.assertEquals(0, e6.charge(), "E6: a hundred is spent"),
+                () -> Assertions.assertTrue(e6.enemyLoss() > 0, "E6: 【弑神登神】 was cast"),
+                () -> Assertions.assertEquals(11, e6.skillSlot(), "E6: the cast ran slot 11"));
+    }
+
     // ==================================================================
     // Eidolons 2 / 4 / 6.
 
@@ -410,7 +426,11 @@ public class Mydei1404Test {
      * automatic cast did, and the slot the SKILL reports afterwards.
      */
     private static ChargeRead fireResourceChange(int amount) {
-        Character him = CharacterFactory.create(MYDEI, 80, false, null, null, 0);
+        return fireResourceChange(amount, 0);
+    }
+
+    private static ChargeRead fireResourceChange(int amount, int eidolon) {
+        Character him = CharacterFactory.create(MYDEI, 80, false, null, null, eidolon);
         Battle battle = new Battle(List.of(him),
                 List.of(BattleFixture.monster()), BattleFixture.seeded());
         battle.startBattle();
