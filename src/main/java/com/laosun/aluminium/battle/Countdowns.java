@@ -61,6 +61,32 @@ public final class Countdowns {
     }
 
     /**
+     * Takes countdowns off the action bar and out of the list - the other half of {@link #start}, for "dispels the Zone
+     * before its countdown's turn" (1507's 「解除结界退出【无量忿怒】」 on a lethal blow).
+     *
+     * <p>Matched by owner <b>and</b> name: a unit may place several countdowns, and removing "the one called X" must not
+     * take an unrelated clock with it. A name that matches nothing is not an error, for the same reason
+     * {@code REMOVE_STACK} is not: the sentence "when this ends, dispel it" runs on paths where the zone may already be
+     * gone.
+     *
+     * @param owner the unit that placed them
+     * @param name  the countdown's log name
+     * @return how many were removed
+     */
+    public int remove(CanHit owner, String name) {
+        int removed = 0;
+        java.util.Iterator<Countdown> it = countdowns.iterator();
+        while (it.hasNext()) {
+            Countdown countdown = it.next();
+            if (countdown.getOwner() == owner && countdown.getName().equals(name)) {
+                battle.queue().removeCombatant(countdown);
+                it.remove();
+                removed++;
+            }
+        }
+        return removed;
+    }
+    /**
      * @param owner the summoner
      * @return the countdowns it placed, in placement order
      */

@@ -131,6 +131,14 @@ public interface BattlePort {
     public List<Character> characters();
     public List<Countdown> countdowns();
     public List<Countdown> countdownsOf(CanHit owner);
+    /**
+     * Takes a named countdown off the action bar - the other half of {@code startCountdown}.
+     *
+     * @param owner the unit that placed it
+     * @param name  its log name
+     * @return how many were removed
+     */
+    public int removeCountdown(CanHit owner, String name);
     public List<Enemy> enemyUnits();
     public List<Signal> getQueueSnapshot();
     public List<Summon> summonsOf(CanHit master);

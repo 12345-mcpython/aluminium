@@ -48,6 +48,8 @@ public class MortenaxLethalTest {
         Assertions.assertFalse(mortenax.getBuffManager().hasState(FURY), "「退出【无量忿怒】状态」");
         Assertions.assertEquals(1, mortenax.getSkills().get(SkillType.COMMON).getSkillSlot(), "the swaps are gone with it");
         Assertions.assertEquals(3, mortenax.getSkills().get(SkillType.ULTRA).getSkillSlot());
+        Assertions.assertTrue(battle.countdownsOf(mortenax).isEmpty(),
+                "「解除结界」 - the countdown comes off the action bar too, not just the states");
     }
 
     /**

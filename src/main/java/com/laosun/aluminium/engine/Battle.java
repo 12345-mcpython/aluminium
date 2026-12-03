@@ -2765,6 +2765,16 @@ public class Battle implements BattlePort {
     public List<Countdown> countdownsOf(CanHit owner) {
         return countdowns.ownedBy(owner);
     }
+    /**
+     * Takes the countdowns a unit placed under that name off the action bar ("解除结界" before the clock's turn).
+     *
+     * @param owner the unit that placed them
+     * @param name  the countdown's log name
+     * @return how many were removed
+     */
+    public int removeCountdown(CanHit owner, String name) {
+        return countdowns.remove(owner, name);
+    }
 
     public double grantShield(CanHit target, double amount) {
         return sustain.grantShield(null, target, amount, "");

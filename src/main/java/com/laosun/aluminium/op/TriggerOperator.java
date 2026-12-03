@@ -147,6 +147,11 @@ public enum TriggerOperator {
     SPEND_RESOURCE(true),
     SPEND_STEPS(true),
     START_COUNTDOWN(true),
+    /**
+     * The other half of {@link #START_COUNTDOWN}: take a named countdown off the action bar - "解除结界" when the zone is
+     * dispelled before its clock's turn (1507's lethal blow).
+     */
+    REMOVE_COUNTDOWN(true),
     SUMMON(true),
     SUMMON_SERVANT(true),
     SUPER_BREAK(true),
