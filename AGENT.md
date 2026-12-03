@@ -147,7 +147,7 @@
 - 事件/寿命：`STACK_GAINED`、`OVERHEAL`、`SUMMON_LEFT`、`WEAKNESS_ADDED`、`next_skill:<槽位>`（下一次指定技能）、
   `until: cast_end` / `next_attack` / `next_skill` / `next_ultimate`、`while_state` / `while_holder_state` /
   `while_stacks` / `while_hp_percent` / `while_holder_hp_percent` / `while_summon_count` / `while_resource`；
-  `SUMMON_ATTACK` 也由**规则发的** `DAMAGE { attacker: summon / actor }` 发出（一次攻击一次，挂在它上面的增伤 rider 不再发第二次）。
+  `SUMMON_ATTACK` 也由**规则发的** `DAMAGE { attacker: summon / actor }` 发出（一次攻击一次，挂在它上面的增伤 rider 不再发第二次），且携带**命中集合**（`target: all_hit_enemies` 可用）。
 - 动作/目标：`attacker: "summon"` / `"actor"` / `"holder_of:<状态>"`、`target_summon`、`other_hit_enemies`、`panel_less`
   召唤（含 `summon_speed`）、`DISMISS_SUMMON`、`SUBLIMATED` 控制状态、`blocks: "skill,ultimate"`、
   `REPLACE_SKILL { remove: true }`、`DISPEL { kind: control }`、`MODIFY_DAMAGE_TAKEN { damage_type: BREAK }`、
