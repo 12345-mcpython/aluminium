@@ -384,6 +384,37 @@ public final class TriggerEffects {
     }
 
     /**
+     * 「且该弱点对应属性的抗性降低 20%，持续 2 回合」: the reduction a weakness insertion carries.
+     *
+     * <p><b>Why it lives here.</b> It is a {@code MODIFY_ATTR} in every respect except the attribute name: that one is
+     * chosen by the element the insertion RESOLVED (1006 inserts the party's first element, so the rule text cannot name
+     * it), and the sentence's own exception - 「若添加的是敌方目标原有属性的弱点，则不会触发」 - makes it a property of
+     * the INSERTION rather than of the cast. The lifetime, the roll and the buff construction are the same three calls
+     * {@link #modifyAttr} makes, so the two cannot disagree about what a modifier is; the one difference is
+     * {@code absolute = true}, because a stated {@code 0.2} is 0.2 points of the reduction, not 20% of whatever the
+     * victim's resistance happened to be.
+     *
+     * @param spec     the effect (its {@code turns} is the weakness's own duration - the sentence states one duration
+     *                 for both halves)
+     * @param weakness the element that was just inserted
+     * @param share    the reduction, positive (the attribute's own direction)
+     * @param battle   the battlefield
+     * @param ctx      the firing context
+     * @param victim   the unit the weakness landed on
+     */
+    public static void lowerInsertedWeaknessResistance(EffectSpec spec, DamageElement weakness, double share,
+                                                       BattlePort battle, TriggerContext ctx, CanHit victim) {
+        AttributeType attribute = AttributeType.resistanceReductionFor(weakness);
+        boolean permanent = TriggerLifetimes.unticked(spec);
+        int turns = permanent ? UNBOUNDED_DURATION_PLACEHOLDER : spec.getTurns();
+        AbstractBuff reduction = TriggerInterpreter.withSource(TriggerLifetimes.withTickOwner(
+                TriggerLifetimes.withLifetime(
+                        TriggerInterpreter.statModifier(attribute, share, turns, permanent, 1, true), spec),
+                spec, ctx), ctx);
+        TriggerInterpreter.attachRolled(battle, victim, reduction, spec, ctx);
+    }
+
+    /**
      * {@code CAST_SKILL}: the resolved target performs <b>one cast, right now</b>, with the numbers of the skill
      * the rule names -- "make it cast 1 time immediately...".
      *
