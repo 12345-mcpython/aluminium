@@ -125,9 +125,10 @@ public class CastCountedLaughsTest {
     /**
      * A party whose second unit commands the first one's {@code skill}, with the laugh count when one is stated.
      *
-     * <p>⚠ The caster's CRIT_CHANCE is pinned to 0 so the two readings differ by the laugh factor alone: a crit roll
-     * would make the ratio a coin toss rather than a measurement (the same reason the project's other comparative cases
-     * fix the random source).
+     * <p>⚠ The random source never crits ({@code alwaysRoll(1.0)}): the two readings must differ by the laugh factor alone.
+     * Pinning {@code CRIT_CHANCE} to 0 is no longer enough by itself - 1505's 行迹 adds +30% at {@code BATTLE_START} - and a
+     * crit roll turns the ratio into a coin toss instead of a measurement. Measured: this case went red the day that trace
+     * landed, and the pin alone did not fix it.
      */
     private static Battle build(String skill, Integer countedLaughs) {
         Character commander = Character.fromAttributes("commander", 1000, 100, 100, 100);
@@ -145,7 +146,7 @@ public class CastCountedLaughsTest {
         commander.setTriggerTable(new TriggerTable(1, List.of(
                 TriggerSpecs.rule(TriggerEvent.TURN_START.name(), List.of(), cast))));
         Battle battle = new Battle(List.of(caster, commander), List.of(BattleFixture.monster()),
-                BattleFixture.seeded());
+                BattleFixture.alwaysRoll(1.0));
         battle.startBattle();
         battle.processRequests();
         return battle;
