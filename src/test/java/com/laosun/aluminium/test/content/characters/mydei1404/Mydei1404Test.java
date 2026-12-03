@@ -508,6 +508,36 @@ public class Mydei1404Test {
         return before - enemy.getCurrentHp();
     }
 
+    /**
+     * 终结技: 「…并使目标与相邻目标陷入嘲讽状态，持续 2 回合」.
+     *
+     * <p>One cast aimed at the MIDDLE of three: all three carry the taunt - the aimed one through {@code target}, its two
+     * neighbours through the {@code adjacent_enemies} selector. A control enemy outside the blast is not touched; there is
+     * none here, so the case asserts the three and their count.
+     */
+    @Test
+    public void theUltimateTauntsTheTargetAndItsNeighbours() {
+        Character mydei = CharacterFactory.create(MYDEI, LEVEL);
+        Enemy left = BattleFixture.dummy();
+        Enemy centre = BattleFixture.dummy();
+        Enemy right = BattleFixture.dummy();
+        // 0.0: the taunt is a debuff, so it still rolls Effect Hit / RES - a constant 1.0 would fail a 100% base chance.
+        Battle battle = new Battle(List.of(mydei), List.of(left, centre, right),
+                BattleFixture.alwaysRoll(0.0));
+        battle.startBattle();
+        battle.processRequests();
+        Assertions.assertTrue(battle.castImmediate(mydei.getSkills().get(SkillType.ULTRA), mydei, List.of(centre)),
+                "precondition: the Ultimate lands");
+        battle.processRequests();
+        Assertions.assertAll("「使目标与相邻目标陷入嘲讽状态，持续 2 回合」",
+                () -> Assertions.assertEquals(1, centre.getBuffManager().allBuffsOf(
+                        com.laosun.aluminium.buff.TauntBuff.class).size(), "the aimed target"),
+                () -> Assertions.assertEquals(1, left.getBuffManager().allBuffsOf(
+                        com.laosun.aluminium.buff.TauntBuff.class).size(), "its left neighbour"),
+                () -> Assertions.assertEquals(1, right.getBuffManager().allBuffsOf(
+                        com.laosun.aluminium.buff.TauntBuff.class).size(), "its right neighbour"));
+    }
+
     private static Random fixed() {
         return BattleFixture.alwaysRoll(1.0);
     }
