@@ -1,5 +1,6 @@
 package com.laosun.aluminium.op;
 import com.laosun.aluminium.trigger.TriggerInterpreter;
+import com.laosun.aluminium.trigger.TriggerPayload;
 import com.laosun.aluminium.trigger.TriggerTargets;
 import com.laosun.aluminium.trigger.TriggerValidator;
 import com.laosun.aluminium.trigger.TriggerVocabulary;
@@ -192,6 +193,11 @@ public final class DamageOp implements OpHandler<DamageArgs> {
         if (times <= 0) {
             return;
         }
+        // Who deals these instances - the same answer the damage path gets, asked once, because the attack announcement
+        // below needs it too.
+        CanHit attacker = TriggerInterpreter.attackAttacker(args, ctx.firing());
+        java.util.Set<CanHit> hit = new java.util.LinkedHashSet<>();
+        CanHit firstHit = null;
         for (int repeat = 0; repeat < times; repeat++) {
             List<CanHit> victims = ctx.targets();
             int divisor = 1;
@@ -205,8 +211,18 @@ public final class DamageOp implements OpHandler<DamageArgs> {
                 divisor = Math.max(1, divisor);
             }
             for (CanHit victim : victims) {
+                if (victim != null && !victim.isDeath()) {
+                    hit.add(victim);
+                }
                 TriggerInterpreter.damage(args, ctx.effect(), ctx.battle(), ctx.firing(), victim, divisor);
             }
+        }
+        // 「【神君】行动时…」: a rule-delivered attack by a SUMMON is that summon's attack, so it announces itself the same way
+        // a real cast does (EnemySkill / SkillExecutor fire this very event). Without it the event only ever came from a
+        // cast, and rules keyed on it - 1204's "after the Lord acts" pair, 1505's 行裁断 - never fired: measured, the
+        // Lord's attack segments stayed at 7 after its own turn instead of resetting to 3.
+        if (!hit.isEmpty() && attacker instanceof com.laosun.aluminium.entity.Summon summon) {
+            ctx.battle().fireSummonAttack(summon, hit.iterator().next(), hit.size());
         }
     }
 }

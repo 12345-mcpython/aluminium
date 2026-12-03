@@ -125,9 +125,8 @@ public final class SkillExecutor {
             // wearer's memosprite uses its skill" (cone 23042's vulnerability, 1512's own damage boost) was dead.
             // Measured: no firing site for a DefaultSkill cast by a Summon.
             if (user instanceof com.laosun.aluminium.entity.Summon && !hitTargets.isEmpty()) {
-                battle.fire(TriggerPayload.Simple.of(
-                        com.laosun.aluminium.enums.TriggerEvent.SUMMON_ATTACK, user, hitTargets.iterator().next(),
-                        hitTargets.size(), 0));
+                // Guarded: a rider hung on SUMMON_ATTACK must not announce a second attack (cone 23042 measured it).
+                battle.fireSummonAttack(user, hitTargets.iterator().next(), hitTargets.size());
             }
             battle.grantSkillEnergy(user, skill, hitTargets);
         } finally {
