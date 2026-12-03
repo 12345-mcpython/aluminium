@@ -6,7 +6,7 @@
   "_note": "（原 `level_convention` 规则的 `_note`，2026-12-02 随 `skill_levels` 迁移并入 `_gaps`：其中「本文件说明自己的数字来自哪一行」那部分已由 `skill_levels` 取代，其余是登记。）\n本文件说明自己的数字来自哪一行（M-32）。⚠ **登记**：① **终结技**「造成**最多**等同于飞霄 **700% 攻击力**的风属性伤害，期间可**无视弱点属性削减**目标韧性，目标**未处于弱点击破状态**时飞霄的**弱点击破效率提高 100%**。其中，飞霄先对该目标发动【闪裂刃舞】或【钺贯天冲】，**总计 6 次**。最后对该目标造成 **160%** 攻击力风属性伤害」✗（**多段连招** ✗ + **无视弱点削韧** ✗ + **按目标是否处于击破状态**的条件 ✗ + 上限 ✗）；② **秘技**「进入战斗后**获得 1 点【飞黄】**…每个**波次**开始时对敌方全体造成 200% 攻击力风属性伤害，该伤害**必定造成暴击**。若牵引了**超过 1 个敌人**，每超过 1 个敌人，该伤害的倍率**提高 100%**，**最多提高至 1000%**」✗（⭐ **\"每多一个敌人 +100%\"是可数的形状** ✓ 但**引擎里没有\"牵引了几个敌人\"这个量** ✗ + **必定暴击** ✗ + 按波次 ✗ + 资源 ✗）；③ **行迹**段落**为空** ✓（文档未列 ✓）⇒ 无可写 ✓；④ **星魂**未读 ✗。 ⚠ **普攻钉第 6 行，其余三槽第 10 行**：文档里每个角色的普攻都写「100% 攻击力」，而普攻表的**第 6 行**才是 1.0（第 10 行是 1.4）—— 逐角色比对，文档数值全部等于第 6 行（AGENT §0.2 第 29 条）。",
   "_gaps": [
     "✅ **【飞黄】的计数已落地（2026-11-09）**：文件头声明资源 `飞黄`（`max: 12` = 文档原话「最多累计12点」），三条规则 —— `talent_flying_aureus_counts_a_teammates_attack`（`ALLY_ATTACK` + `actor != self` → 计数 +1）、`talent_flying_aureus_counts_her_own_non_ultimate_attack`（`actor == self` + **`from_skill_id != 3`** → +1）、`talent_flying_aureus_pays_a_point_every_two_attacks`（计数 ≥ 2 → `GAIN_RESOURCE 1` + 清零）。⚠ **排除的是「她的」终结技**：「飞霄的终结技攻击不计入」⇒ 用槽位而不是 `from_category ULTRA`（后者会把**队友的**终结技也排除，而文档是计数的）。判据 `FeixiaoFlyingAureusTest`：两次队友攻击 = 1 点、她的终结技攻击不计数、队友的终结技算。⛔ **仍未写**：「【飞黄】达到 **6** 点时可**激活终结技**」—— 引擎的终结技只认能量，没有「按池子解锁」的闸门。",
-    "⛔ 终结技：6 段连招 / 无视弱点削韧 / 未击破时削韧效率 +100% / 160% 收尾未写",
+    "⭐ **终结技的两条削韧从句已落地（2026-12-03）**：「期间可**无视弱点属性**削减目标韧性」= `ult_ignores_the_weakness_gate`（`CAST_SETUP` + `from_category ULTRA` → `IGNORE_WEAKNESS amount: 1`，同 1214）；「目标**未处于弱点击破状态**时弱点击破效率提高 **100%**」= `ult_break_efficiency_while_unbroken`（`MODIFY_ATTR WEAKNESS_BREAK_EFFICIENCY`，`percent_from_skill_param: \"ULTRA:1\"`，`until: cast_end`）；判据 `FeixiaoTest.theUltimateIgnoresWeaknessAndBreaksTwiceAsFast`（冰锋无风弱点：不用这两条 ⇒ 0；只用无视 ⇒ 90；实际 **180**）。⛔ **仍未写**：「**6 段连招**」（总共 700% = 6 次【闪裂刃舞】/【钺贯天冲】+ 160% 收尾）—— 引擎把这一行按**一发 160%** 结算（`params[0]`），6 段要用那两条强化终结技各自的行，而它们的段数/倍率没有可读的策展数据 ⇒ 需要数据或 `damage_parts` 策展。⭐ 原登记把「**160% 收尾**」也列进未写，那是**错的**：`params[0] = 1.6` 就是它，引擎已经结算。",
     "⛔ 秘技：每波开始、必定暴击、每多牵引 1 个敌人 +100% 最多 1000% 未写",
     "✅ **行迹「解形」的两半都已落地（2026-12-03）**：前半「施放终结技对敌方目标造成伤害时，被视为发动了追加攻击」= `trace_the_ultimate_counts_as_a_followup`（`BATTLE_START` → `APPLY_BUFF sys:ultimate_counts_as_follow_up`，只挂自己）；`SkillExecutor` 把她的终结技实例改报 `ADDITIONAL`（保留施放类别 `ULTRA`、仍算一次攻击），于是后半的 `trace_followup_crit_damage`（`instance` + `damage_type: ADDITIONAL` → `CRIT_ATTACK +0.36`）开始作用在终结技上 ✓。判据 `FeixiaoTest.theUltimateIsReclassifiedAsFollowUpDamage`（有/无标记 ⇒ 1.36 倍；普攻不受影响）。⭐ 原登记说「维度只有 ADDITIONAL 一个值，无法叠加两种身份」—— 引擎的解法是**换类型、留施放类别**，身份各占一个字段。",
     "✅ **星魂 4 与 6 的前半已落（2026-11-10）**：`eidolon4_the_talent_followup_breaks_harder_and_speeds_her`（速度 +8% / 2 回合）、`eidolon6_her_ultimates_pierce_resistance`（`DEALING_DAMAGE` + `from_category ULTRA` → `RESISTANCE_REDUCTION 0.2` + `instance`），3/5 是等级 ✓。⛔ 仍开：星魂 1（「每次【闪裂刃舞】/【钺贯天冲】后终结技伤害 +10%，最多 5 层，持续至终结技行动结束」—— 需要在**终结技行动内**累计的层数）、星魂 2（「每回合最多 6 次」的追加攻击计数 —— 与天赋那条共用事件，需要区分「追加攻击」这一种）、星魂 4 的**削韧 +100%**（要指定那一发）、星魂 6 后半（「追加攻击**视为**终结技伤害」= 改写实例类别 ✗）。"
@@ -175,6 +175,43 @@
       ],
       "source": "1220 飞霄 终结技: 「若目标处于弱点击破状态，伤害倍率提高30%」／「若目标未处于弱点击破状态，伤害倍率提高30%」（0.3 见 skill 122003 的 param_list）",
       "_note": "「若目标**（未）处于**弱点击破状态，**伤害倍率提高 30%**」—— ① **`弱点击破` 是引擎自己的状态名** ✓（`BuffManager.BROKEN_STATE` ✓）⇒ 条件写 **`target has_state 弱点击破`** ✓ 及其**取反** ✓；② 事件 **`DEALING_DAMAGE`** ✓ + **`BOOST_DAMAGE`** ✓（⚠ 加的是**本次伤害实例** ✗，不是属性 ✓ ⇒ 判据看**伤害数字** ✓ —— 第 99/270 轮把这点记成\"判据工具缺\" ✓，第 100/270 轮补上 ✓）；③ **两条规则互斥** ✓ ⇒ 与文档的两个分支一致 ✓（而不是同时 +60% ✗）；④ ⭐ **数值经查找核实** ✓：`0.3` 在她**自己的技能 `122003`** 的 `param_list` 里 ✓。 ⚠⚠ **2026-09-29 补两处守卫** ✓：① `actor == self` ✓（全队广播会让队友的伤害也吃到 ✗）；② **`from_skill ULTRA`** ✓ —— 原文是「**释放终结技**造成伤害时」✓，原写法对**任何**来源的伤害都生效 ✗。 ⚠ **按等级读**（AGENT §0.1.3）。 ⚠ 这一条**只能写字面值**：0.3 来自**数据槽 8**（强化终结技那一行），而 `percent_from_skill_param` 只接受 `SkillType`（COMMON/SKILL/ULTRA/TALENT），指不到槽 8。"
+    },
+    {
+      "on": "CAST_SETUP",
+      "id": "ult_ignores_the_weakness_gate",
+      "when": [
+        "actor == self",
+        "from_category ULTRA"
+      ],
+      "do": [
+        {
+          "op": "IGNORE_WEAKNESS",
+          "amount": 1,
+          "target": "self"
+        }
+      ],
+      "source": "1220 飞霄 终结技 凿破大荒: 「…期间可无视弱点属性削减目标韧性…」",
+      "_note": "「**期间可无视弱点属性削减目标韧性**」= `IGNORE_WEAKNESS { amount: 1 }` + `CAST_SETUP` + `from_category ULTRA` ✓ —— 与 1214 雪衣的终结技**同一个写法**：旗子挂在**这一次施放**上，`SkillExecutor` 把名义削韧变成实际削韧时读它并**消耗一次** ✓（只影响这一发，不会整场生效 ✓）。⚠ 覆盖的是**引擎建模的那一发**（160% 收尾）；「6 段连招」本身没写（见 `_gaps`）✓。判据 `FeixiaoTest.theUltimateIgnoresWeaknessAndBreaksTwiceAsFast`。"
+    },
+    {
+      "on": "CAST_SETUP",
+      "id": "ult_break_efficiency_while_unbroken",
+      "when": [
+        "actor == self",
+        "from_category ULTRA",
+        "!target has_state break:weakness"
+      ],
+      "do": [
+        {
+          "op": "MODIFY_ATTR",
+          "attribute": "WEAKNESS_BREAK_EFFICIENCY",
+          "percent_from_skill_param": "ULTRA:1",
+          "until": "cast_end",
+          "target": "self"
+        }
+      ],
+      "source": "1220 飞霄 终结技 凿破大荒: 「…目标未处于弱点击破状态时飞霄的弱点击破效率提高100%」",
+      "_note": "「目标**未处于弱点击破状态**时，飞霄的**弱点击破效率提高 100%**」= `MODIFY_ATTR WEAKNESS_BREAK_EFFICIENCY` + `percent_from_skill_param: \"ULTRA:1\"`（L10 行 `[1.6, 1, 6, 7]` 的第 2 项 = **1** ✓；⚠ 这里**可以**读行：属性拼法接受 `percent_from_skill_param`，1310 的「完全燃烧」就用 `ULTRA:1` 读同一个属性 ✓）+ **`until: cast_end`**（只在**这一次施放**内有效 ✓ —— 比 `BOOST_TOUGHNESS` 的回合粒度更贴句子）。⚠ 条件里的 `target` 是**被施放的那个敌人** ✓（`CAST_SETUP` 的载荷带它 ✓），所以「未击破」按目标判 ✓。⭐ 引擎侧：`BreakService` 在削韧前乘 `(1 + WEAKNESS_BREAK_EFFICIENCY)` ✓。判据 `FeixiaoTest.theUltimateIgnoresWeaknessAndBreaksTwiceAsFast`（冰锋无风弱点：不无视 ⇒ 0；不加速 ⇒ 90；实际 **180** = 90 × 2）。"
     },
     {
       "on": "BATTLE_START",
