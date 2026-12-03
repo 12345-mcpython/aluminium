@@ -17,24 +17,53 @@ public final class SkillBonuses {
 
     private final Map<SkillType, Integer> levels = new HashMap<>();
     private final Map<Integer, Integer> memospriteLevels = new HashMap<>();
-    private final Map<Integer, Integer> hitBonus = new HashMap<>();
 
     /**
-     * @param slot  the slot
-     * @param delta the extra hit segments
+     * One 「弹射次数增加 N」 clause on a data slot, with an optional enemy-count window.
+     *
+     * <p>The window is the same shape {@link MultiplierAmendment} uses, because the sentences are the same shape:
+     * 「当场上敌方目标数量等于 3 或以上 / 2 / 1 时…增加 1 / 2 / 4 次」 (1505's 瞰众乐). The count is read at CAST time, so a
+     * tier that only holds at some battlefield sizes has to be evaluated then, not when the rule was filed.
      */
-    public void raiseHits(int slot, int delta) {
+    public record HitAmendment(int delta, Integer minEnemies, Integer maxEnemies) {
+        boolean applies(int livingEnemies) {
+            return (minEnemies == null || livingEnemies >= minEnemies)
+                    && (maxEnemies == null || livingEnemies <= maxEnemies);
+        }
+    }
+
+    private final Map<Integer, List<HitAmendment>> hitBonus = new HashMap<>();
+
+    /**
+     * @param slot       the data slot
+     * @param delta      the extra hit segments
+     * @param minEnemies lower enemy-count bound, or {@code null}
+     * @param maxEnemies upper enemy-count bound, or {@code null}
+     */
+    public void raiseHits(int slot, int delta, Integer minEnemies, Integer maxEnemies) {
         if (slot > 0 && delta != 0) {
-            hitBonus.merge(slot, delta, Integer::sum);
+            hitBonus.computeIfAbsent(slot, key -> new java.util.ArrayList<>())
+                    .add(new HitAmendment(delta, minEnemies, maxEnemies));
         }
     }
 
     /**
-     * @param slot the slot
-     * @return the extra hit segments
+     * @param slot          the data slot
+     * @param livingEnemies how many enemies are alive right now
+     * @return the extra hit segments whose window holds; {@code 0} when none does
      */
-    public int hitBonus(int slot) {
-        return hitBonus.getOrDefault(slot, 0);
+    public int hitBonus(int slot, int livingEnemies) {
+        List<HitAmendment> filed = hitBonus.get(slot);
+        if (filed == null) {
+            return 0;
+        }
+        int total = 0;
+        for (HitAmendment amendment : filed) {
+            if (amendment.applies(livingEnemies)) {
+                total += amendment.delta();
+            }
+        }
+        return total;
     }
 
     /**

@@ -103,9 +103,9 @@ public class MishaTest {
         Battle battle = new Battle(new ArrayList<>(List.of(misha, CharacterFactory.create(1001, LEVEL))),
                 new ArrayList<>(List.of(enemy)), BattleFixture.alwaysRoll(0.0));
         battle.startBattle();
-        int before = misha.skillHitBonus(SkillType.ULTRA.ordinal() + 1);   // data slot 3 = the Ultimate
+        int before = misha.skillHitBonus(SkillType.ULTRA.ordinal() + 1, battle.enemies().size());   // data slot 3 = the Ultimate
         battle.fire(TriggerPayload.Simple.of(TriggerEvent.SKILL_POINT_SPENT, misha, misha, 1, 0));
-        int after = misha.skillHitBonus(SkillType.ULTRA.ordinal() + 1);
+        int after = misha.skillHitBonus(SkillType.ULTRA.ordinal() + 1, battle.enemies().size());
         System.out.println("[1312] ult hits " + before + " -> " + after);
         Assertions.assertEquals(before + 1, after, "「增加 1 段」");
     }
