@@ -8,7 +8,7 @@
     "✅ **【飞黄】的计数已落地（2026-11-09）**：文件头声明资源 `飞黄`（`max: 12` = 文档原话「最多累计12点」），三条规则 —— `talent_flying_aureus_counts_a_teammates_attack`（`ALLY_ATTACK` + `actor != self` → 计数 +1）、`talent_flying_aureus_counts_her_own_non_ultimate_attack`（`actor == self` + **`from_skill_id != 3`** → +1）、`talent_flying_aureus_pays_a_point_every_two_attacks`（计数 ≥ 2 → `GAIN_RESOURCE 1` + 清零）。⚠ **排除的是「她的」终结技**：「飞霄的终结技攻击不计入」⇒ 用槽位而不是 `from_category ULTRA`（后者会把**队友的**终结技也排除，而文档是计数的）。判据 `FeixiaoFlyingAureusTest`：两次队友攻击 = 1 点、她的终结技攻击不计数、队友的终结技算。⛔ **仍未写**：「【飞黄】达到 **6** 点时可**激活终结技**」—— 引擎的终结技只认能量，没有「按池子解锁」的闸门。",
     "⛔ 终结技：6 段连招 / 无视弱点削韧 / 未击破时削韧效率 +100% / 160% 收尾未写",
     "⛔ 秘技：每波开始、必定暴击、每多牵引 1 个敌人 +100% 最多 1000% 未写",
-    "⛔ 行迹「解形」：终结技伤害视为追加攻击未写",
+    "✅ **行迹「解形」的两半都已落地（2026-12-03）**：前半「施放终结技对敌方目标造成伤害时，被视为发动了追加攻击」= `trace_the_ultimate_counts_as_a_followup`（`BATTLE_START` → `APPLY_BUFF sys:ultimate_counts_as_follow_up`，只挂自己）；`SkillExecutor` 把她的终结技实例改报 `ADDITIONAL`（保留施放类别 `ULTRA`、仍算一次攻击），于是后半的 `trace_followup_crit_damage`（`instance` + `damage_type: ADDITIONAL` → `CRIT_ATTACK +0.36`）开始作用在终结技上 ✓。判据 `FeixiaoTest.theUltimateIsReclassifiedAsFollowUpDamage`（有/无标记 ⇒ 1.36 倍；普攻不受影响）。⭐ 原登记说「维度只有 ADDITIONAL 一个值，无法叠加两种身份」—— 引擎的解法是**换类型、留施放类别**，身份各占一个字段。",
     "✅ **星魂 4 与 6 的前半已落（2026-11-10）**：`eidolon4_the_talent_followup_breaks_harder_and_speeds_her`（速度 +8% / 2 回合）、`eidolon6_her_ultimates_pierce_resistance`（`DEALING_DAMAGE` + `from_category ULTRA` → `RESISTANCE_REDUCTION 0.2` + `instance`），3/5 是等级 ✓。⛔ 仍开：星魂 1（「每次【闪裂刃舞】/【钺贯天冲】后终结技伤害 +10%，最多 5 层，持续至终结技行动结束」—— 需要在**终结技行动内**累计的层数）、星魂 2（「每回合最多 6 次」的追加攻击计数 —— 与天赋那条共用事件，需要区分「追加攻击」这一种）、星魂 4 的**削韧 +100%**（要指定那一发）、星魂 6 后半（「追加攻击**视为**终结技伤害」= 改写实例类别 ✗）。"
   ],
   "resources": [
@@ -177,6 +177,20 @@
       "_note": "「若目标**（未）处于**弱点击破状态，**伤害倍率提高 30%**」—— ① **`弱点击破` 是引擎自己的状态名** ✓（`BuffManager.BROKEN_STATE` ✓）⇒ 条件写 **`target has_state 弱点击破`** ✓ 及其**取反** ✓；② 事件 **`DEALING_DAMAGE`** ✓ + **`BOOST_DAMAGE`** ✓（⚠ 加的是**本次伤害实例** ✗，不是属性 ✓ ⇒ 判据看**伤害数字** ✓ —— 第 99/270 轮把这点记成\"判据工具缺\" ✓，第 100/270 轮补上 ✓）；③ **两条规则互斥** ✓ ⇒ 与文档的两个分支一致 ✓（而不是同时 +60% ✗）；④ ⭐ **数值经查找核实** ✓：`0.3` 在她**自己的技能 `122003`** 的 `param_list` 里 ✓。 ⚠⚠ **2026-09-29 补两处守卫** ✓：① `actor == self` ✓（全队广播会让队友的伤害也吃到 ✗）；② **`from_skill ULTRA`** ✓ —— 原文是「**释放终结技**造成伤害时」✓，原写法对**任何**来源的伤害都生效 ✗。 ⚠ **按等级读**（AGENT §0.1.3）。 ⚠ 这一条**只能写字面值**：0.3 来自**数据槽 8**（强化终结技那一行），而 `percent_from_skill_param` 只接受 `SkillType`（COMMON/SKILL/ULTRA/TALENT），指不到槽 8。"
     },
     {
+      "on": "BATTLE_START",
+      "id": "trace_the_ultimate_counts_as_a_followup",
+      "do": [
+        {
+          "op": "APPLY_BUFF",
+          "buff": "sys:ultimate_counts_as_follow_up",
+          "permanent": true,
+          "target": "self"
+        }
+      ],
+      "source": "1220 飞霄 行迹「解形」(1220102): 「施放终结技对敌方目标造成伤害时，被视为发动了追加攻击。」",
+      "_note": "「施放终结技对敌方目标造成伤害时，**被视为发动了追加攻击**」= `APPLY_BUFF { buff: sys:ultimate_counts_as_follow_up, permanent, target: self }` ✓ —— 与 1507 星魂 2 用的是**同一个引擎标记**：`SkillExecutor.hit` 读到它就把**终结技实例**改报成 `ADDITIONAL`（引擎认作追加攻击的那一种），**保留施放类别 `ULTRA`**（所以同文件的「终结技伤害倍率 +30%」与 `eidolon6` 的穿透照常生效）且**仍然算一次攻击** ✓。⚠ 只作用于**她自己**（`target: self`）—— 与 1507 的「我方角色」不同 ✓。⭐ 两半现在**互相成就**：改报成 `ADDITIONAL` 之后，同一条行迹的 `trace_followup_crit_damage`（`instance` + `damage_type: ADDITIONAL`）开始给她的终结技加 **36 点暴伤** ✓ —— 正是原文第二句「追加攻击的暴击伤害提高 36%」 ✓。判据 `FeixiaoTest.theUltimateIsReclassifiedAsFollowUpDamage`。"
+    },
+    {
       "on": "DEALING_DAMAGE",
       "id": "trace_followup_crit_damage",
       "when": [
@@ -194,7 +208,7 @@
         }
       ],
       "source": "1220 飞霄 行迹「解形」(1220102): 「施放终结技对敌方目标造成伤害时，被视为发动了追加攻击。追加攻击的暴击伤害提高 36%」",
-      "_note": "⭐⭐ 用刚落地的**实例路径 + 伤害类型域** ✓：`MODIFY_ATTR` + `instance: true` + **`damage_type: \"ADDITIONAL\"`** ✓ （引擎把追加攻击记成这个类型 ✓）⇒ 只给**追加攻击那一次伤害**加暴击伤害 ✓。⭐ 数值 **36%** 取自**数据行** ✓（`skill_traces.json` 的 `1220102 param=[0.36]` ✓，第 106 条 ✓）。⚠ 存活期写 `permanent: true` 仅为通过加载器校验 ✓（instance 路径不读它 ✓）。⚠ **登记**：同句前半「施放终结技造成伤害时**被视为发动了追加攻击**」✗ 未写 —— 那要求引擎把一次**终结技**伤害同时按\"追加攻击\"处理 ✗（维度只有 `ADDITIONAL` 一个值 ✗，无法叠加两种身份 ✗）。"
+      "_note": "⭐⭐ 用刚落地的**实例路径 + 伤害类型域** ✓：`MODIFY_ATTR` + `instance: true` + **`damage_type: \"ADDITIONAL\"`** ✓ （引擎把追加攻击记成这个类型 ✓）⇒ 只给**追加攻击那一次伤害**加暴击伤害 ✓。⭐ 数值 **36%** 取自**数据行** ✓（`skill_traces.json` 的 `1220102 param=[0.36]` ✓，第 106 条 ✓）。⚠ 存活期写 `permanent: true` 仅为通过加载器校验 ✓（instance 路径不读它 ✓）。⭐ **同句前半已落地（2026-12-03）**：`trace_the_ultimate_counts_as_a_followup` 给自己的终结技挂 `sys:ultimate_counts_as_follow_up` ⇒ 她的终结技实例改报 `ADDITIONAL` ⇒ **本条开始对终结技生效** ✓（这正是句子要的：她的终结技既然是追加攻击，就吃「追加攻击暴伤 +36%」✓）。⚠ 原登记说「维度只有 `ADDITIONAL` 一个值，无法叠加两种身份」—— 引擎的做法是**换这一发的类型、保留施放类别**，两条身份各占一个字段 ✓。"
     },
     {
       "on": "ALLY_ATTACK",
