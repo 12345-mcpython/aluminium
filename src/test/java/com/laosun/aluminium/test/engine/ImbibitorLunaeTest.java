@@ -88,6 +88,32 @@ public class ImbibitorLunaeTest {
                 "control: the clause is Eidolon 6");
     }
 
+    /**
+     * 星魂 1: 「使【亢心】的可叠加层数增加 **4** 层」 - the talent's `max_stacks` 6 → 10.
+     *
+     * <p>Twelve hits in one battle (no turn boundary, so no expiry) reach each rank's ceiling: six at E0, ten at E1.
+     */
+    @Test
+    public void theFirstEidolonRaisesTheExultationCap() {
+        Assertions.assertEquals(6, exultationStacksAfterTwelveHits(0),
+                "「该效果可以叠加6层」: the E0 ceiling");
+        Assertions.assertEquals(10, exultationStacksAfterTwelveHits(1),
+                "「使【亢心】的可叠加层数增加4层」: six plus four");
+    }
+
+    /** 【亢心】's stacks after twelve basic-attack hits at the asked rank. */
+    private static int exultationStacksAfterTwelveHits(int eidolon) {
+        Character dhil = CharacterFactory.create(DHIL, LEVEL, false, null, null, eidolon);
+        Enemy enemy = BattleFixture.dummy();
+        Battle battle = new Battle(List.of(dhil), List.of(enemy), fixed());
+        battle.startBattle();
+        battle.processRequests();
+        for (int i = 0; i < 12; i++) {
+            battle.castImmediate(dhil.getSkills().get(SkillType.COMMON), dhil, List.of(enemy));
+        }
+        return dhil.getBuffManager().stacksOf(OUTROAR);
+    }
+
     /** 「盘拏耀跃」's data slot in {@code skills.json} - the row the E6 lifetime names. */
     private static final int LEAP_SLOT = 12;
 
