@@ -1,0 +1,89 @@
+package com.laosun.aluminium.test.engine;
+
+import com.laosun.aluminium.engine.Battle;
+import com.laosun.aluminium.entity.Character;
+import com.laosun.aluminium.entity.Enemy;
+import com.laosun.aluminium.enums.AttributeType;
+import com.laosun.aluminium.enums.SkillType;
+import com.laosun.aluminium.enums.TriggerEvent;
+import com.laosun.aluminium.test.support.BattleFixture;
+import com.laosun.aluminium.trigger.TriggerPayload;
+import com.laosun.aluminium.utils.CharacterFactory;
+import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.Test;
+
+import java.util.List;
+
+/**
+ * 1507 千冶•刃's two traces that ride the zone: 千锻魂's 「受到攻击后…」 half and 万淬心's 「结界持续期间，我方目标造成的伤害提高 50%」.
+ */
+public class MortenaxTraceTest {
+    private static final int MORTENAX = 1507;
+    private static final int ALLY = 1210;
+    private static final int LEVEL = 80;
+    private static final String BALE_FIRE = "char:1507/balefire_bind";
+    private static final String ZONE_MARK = "char:1507/thousand_forged_soul";
+
+    /**
+     * 千锻魂: an enemy that hits him takes the bind, and he gains one charge.
+     */
+    @Test
+    public void theEnemyThatHitsHimGetsTheBind() {
+        Battle battle = scene(true);
+        Character mortenax = battle.characters().getFirst();
+        Enemy enemy = (Enemy) battle.enemies().getFirst();
+
+        battle.fire(TriggerPayload.Simple.of(TriggerEvent.ENEMY_ATTACK, enemy, mortenax, 1, 0.0));
+        battle.processRequests();
+
+        Assertions.assertTrue(enemy.getBuffManager().hasState(BALE_FIRE), "「受到攻击后使对应目标陷入【煞火缠身】」");
+        Assertions.assertEquals(1, mortenax.getResources().value("char:1507/charge"), "「并使千冶•刃获得 1 点充能」");
+    }
+
+    /**
+     * 万淬心: while the zone is up the WHOLE side's damage is up 50%, and it leaves with the zone.
+     */
+    @Test
+    public void theZoneLiftsTheWholeSidesDamage() {
+        Battle battle = scene(false);
+        Character mortenax = battle.characters().getFirst();
+        Character ally = battle.characters().get(1);
+        Enemy enemy = (Enemy) battle.enemies().getFirst();
+        double hersBefore = mortenax.getAttribute(AttributeType.ALL_DAMAGE_TYPE_BOOST).get();
+        double allyBefore = ally.getAttribute(AttributeType.ALL_DAMAGE_TYPE_BOOST).get();
+
+        battle.castImmediate(mortenax.getSkills().get(SkillType.ULTRA), mortenax, List.of(enemy));
+        battle.processRequests();
+
+        Assertions.assertTrue(mortenax.getBuffManager().hasState(ZONE_MARK), "precondition: the zone is up");
+        Assertions.assertEquals(hersBefore + 0.5, mortenax.getAttribute(AttributeType.ALL_DAMAGE_TYPE_BOOST).get(), 1e-6,
+                "「我方目标造成的伤害提高 50%」 - on him too");
+        Assertions.assertEquals(allyBefore + 0.5, ally.getAttribute(AttributeType.ALL_DAMAGE_TYPE_BOOST).get(), 1e-6,
+                "and on every ally");
+
+        battle.fire(TriggerPayload.Simple.of(TriggerEvent.COUNTDOWN_TURN,
+                battle.countdownsOf(mortenax).getFirst(), mortenax, 0, 0));
+        // The ALLY's buff is pruned at a turn boundary of the ally's own (the gate is her state, but the pruning walks
+        // the carrier whose turn begins).
+        battle.setCurrentMove(new com.laosun.aluminium.engine.Signal(ally));
+        battle.beforeMove();
+        battle.processRequests();
+        Assertions.assertEquals(allyBefore, ally.getAttribute(AttributeType.ALL_DAMAGE_TYPE_BOOST).get(), 1e-6,
+                "「结界持续期间」 - the boost leaves with the zone");
+    }
+
+    /** Her and one ally, with the zone optionally already open. */
+    private static Battle scene(boolean withZone) {
+        Character mortenax = CharacterFactory.create(MORTENAX, LEVEL);
+        Character ally = CharacterFactory.create(ALLY, LEVEL);
+        Enemy enemy = BattleFixture.monster();
+        Battle battle = new Battle(List.of(mortenax, ally), List.of(enemy), BattleFixture.alwaysRoll(0.0));
+        battle.startBattle();
+        battle.processRequests();
+        if (withZone) {
+            battle.castImmediate(mortenax.getSkills().get(SkillType.ULTRA), mortenax, List.of(enemy));
+            battle.processRequests();
+        }
+        return battle;
+    }
+}
