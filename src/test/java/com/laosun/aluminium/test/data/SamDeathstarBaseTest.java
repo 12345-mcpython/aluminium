@@ -18,8 +18,11 @@ import java.nio.file.Path;
  * Breaking-Effect term is <b>clamped</b> at the row's own #7 (360%) before it is multiplied. A cap that is silently ignored would
  * inflate every hit of a build with more than 360% BE - a plausible wrong number with no symptom.
  *
- * <p>⚠ The Skill is reached only through 【完全燃烧】's skill swap, which this file does not implement yet, so the judge reads the
- * curated table. That is deliberate: the reading is wrong whether or not the skill can be cast today.
+ * <p>⚠ This judge reads the curated table rather than casting the skill: what it pins is the READING (which columns price the two
+ * terms, which cell caps the Breaking-Effect one), and a cast would not distinguish a wrong column from a wrong multiplier. The
+ * skill IS reachable since 【完全燃烧】's slot swap landed - `FireflyCombustionTest.theUltimateEntersCompleteCombustion` asserts the
+ * SKILL slot becomes data row 9 - and the cast path itself is judged on Blade (1205)'s Ultimate, which settles a {@code base_terms}
+ * row through a real cast.
  */
 public class SamDeathstarBaseTest {
     private static final Path DATA = Path.of("src/main/resources/data");
