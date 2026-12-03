@@ -321,8 +321,11 @@ public class EvanesciaTest {
     private double skillDamage(boolean keepTheGifts) {
         Character elation = CharacterFactory.create(WEARER, LEVEL);
         Enemy enemy = BattleFixture.monster();
+        // ⚠ `alwaysRoll(1.0)` = never crit. The arms differ by the rider alone; with the shipped random source the trace's
+        // +30% crit (wherever the roll lands) would make one arm crit and the other not, and the comparison would measure
+        // luck. Measured: this case went red the day the trace's crit chance landed.
         Battle battle = new Battle(List.of(elation, CharacterFactory.create(ALLY, LEVEL)), List.of(enemy),
-                BattleFixture.seeded());
+                BattleFixture.alwaysRoll(1.0));
         // ⚠ 1505's 「进入战斗后…获得 20 点【好活当赏】」 is the TECHNIQUE's clause: its rule carries self has_state sys:technique, so
         // the release must be declared BEFORE the battle starts (it was ungated until 2026-11-09).
         battle.markTechniqueUsed(elation);
@@ -339,8 +342,9 @@ public class EvanesciaTest {
         Character elation = CharacterFactory.create(WEARER, LEVEL);
         Enemy first = EnemyFactory.create(MONSTER, 90, 1);
         Enemy second = EnemyFactory.create(MONSTER, 90, 2);
+        // Never crit, for the same reason as `skillDamage`: the two arms must differ by the rider alone.
         Battle battle = new Battle(List.of(elation, CharacterFactory.create(ALLY, LEVEL)), List.of(first, second),
-                BattleFixture.seeded());
+                BattleFixture.alwaysRoll(1.0));
         // ⚠ 1505's 「进入战斗后…获得 20 点【好活当赏】」 is the TECHNIQUE's clause: its rule carries self has_state sys:technique, so
         // the release must be declared BEFORE the battle starts (it was ungated until 2026-11-09).
         battle.markTechniqueUsed(elation);

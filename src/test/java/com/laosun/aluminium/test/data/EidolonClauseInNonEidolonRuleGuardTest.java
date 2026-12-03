@@ -37,6 +37,9 @@ public class EidolonClauseInNonEidolonRuleGuardTest {
     private static final Map<String, Integer> BASELINE = Map.ofEntries(
             Map.entry("1203.json :: talent_zone_opens_at_two_stacks", 1),
             Map.entry("1408.json :: ult_transformation", 2),
+            // 1505's Eidolon-2 half must read the amount the PRECEDING effect credited (`amountFromPrevious`), and a separate
+            // rule has no such predecessor: the trace's own conversion and its Eidolon rider are one effect list by necessity.
+            Map.entry("1505.json :: kai_bu_bai_half_of_a_fallen_gift", 1),
             Map.entry("1505.json :: p1505_energy_sync", 1),
             Map.entry("1506.json :: p1506_ult_enters_godmode", 2),
             Map.entry("1506.json :: p1506_leaving_godmode_clears_hidden", 2));
