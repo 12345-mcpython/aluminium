@@ -222,6 +222,40 @@
       "_note": "「施放**欢愉技**时，使**自身暴击伤害提高 100%**，持续 **3 回合**」—— 事件与类别同星魂 4 ✓（`from_category ELATION_DAMAGE`），属性 `CRIT_ATTACK` ✓（引擎里「暴击伤害」就是它，`1201` 等文件同拼写）、`percent: 1.0`（= 100% ✓，不是 1% ✗）、`target: self` ✓（是**她自己**的暴击伤害 ✓，与星魂 2 给队友的欢愉度不同）。"
     },
     {
+      "on": "SKILL_CAST",
+      "id": "eidolon1_the_skill_stacks_the_next_gift",
+      "min_eidolon": 1,
+      "when": ["actor == self"],
+      "do": [{"op": "ADD_STACK", "buff": "char:8009/gift_bonus", "amount": 1, "max_stacks": 3, "permanent": true, "target": "self"}],
+      "source": "8009／8010 开拓者•欢愉 星魂 1 相信光的时间: 「施放战技后，下一次终结技使我方目标获得的【好活当赏】提高2点，该效果最多叠加3层。」 参数 = [2, 3]",
+      "_note": "「**施放战技后**，下一次终结技使我方目标获得的【好活当赏】提高 **2** 点，该效果**最多叠加 3 层**」的第一半 = 每次 `SKILL_CAST` 叠 1 层计数器（`max_stacks: 3` ✓，`permanent`：只由「下一次终结技」消费 ✓）。判据 `SiblingElationTest.theFirstEidolonRaisesTheGiftOnTheNextUltimate`。"
+    },
+    {
+      "on": "ULT_CAST",
+      "id": "eidolon1_the_next_ult_pays_the_bonus",
+      "min_eidolon": 1,
+      "when": ["actor == self", "target has_skill ELATION_SKILL"],
+      "do": [{
+        "op": "GAIN_RESOURCE",
+        "resource": "elation:certified_banger",
+        "target": "target",
+        "value": {"type": "mul", "inputs": [
+          {"type": "stacks", "buff": "char:8009/gift_bonus"},
+          {"type": "const", "value": 2}]}
+      }],
+      "source": "8009／8010 开拓者•欢愉 星魂 1: 「…下一次终结技使我方目标获得的【好活当赏】提高2点…」 参数 = [2, 3]",
+      "_note": "第二半 = **在下一次终结技上**额外给【好活当赏】补 `2 × 层数` ✓ —— `GAIN_RESOURCE` 的 `value` 表达式（引擎 2026-12-04 补上：`gainResource` 读 `value`、`requireResourceMovement` 放行、`NumberProviders` 有 `stacks`/`mul`），`target: target` 与基础那条一致（「我方目标」= 终结技指定的那个持有欢愉技的队友 ✓）。⚠ 数值 **2** 来自星魂 param 的第 1 项 ✓。"
+    },
+    {
+      "on": "ULT_CAST",
+      "id": "eidolon1_the_ult_spends_the_bonus",
+      "min_eidolon": 1,
+      "when": ["actor == self"],
+      "do": [{"op": "REMOVE_STATE", "buff": "char:8009/gift_bonus", "target": "self"}],
+      "source": "8009／8010 开拓者•欢愉 星魂 1: 「…**下一次**终结技…」 参数 = [2, 3]",
+      "_note": "「**下一次**终结技」⇒ 用掉就清空：`REMOVE_STATE` 清掉整个计数器 ✓（`StackBuff` 的整条移除 ✓）。⭐ **顺序承重**：这条必须排在 `eidolon1_the_next_ult_pays_the_bonus` **之后**（同事件的规则按文件顺序跑）—— 排在前面会把这次要付的层数先清掉。"
+    },
+    {
       "on": "BATTLE_START",
       "id": "eidolon3_levels",
       "min_eidolon": 3,
@@ -301,6 +335,6 @@
     }
   ],
   "_gaps": [
-    "⭐ **秘技已实现**（2026-11-02）：`technique_random_elation_boost` —— 「随机获得 1 种效果：小概率欢愉度 +**30%** / 大概率 +**20%**；下一次战斗开始时我方全体提高对应数值的欢愉度，持续 **3 回合**」= `MODIFY_ATTR ELATION_DAMAGE_BOOST` + `percent_from: { type: 「weighted_list」 }`，两个数值都按秘技行读。判据 `TrailblazerElationTechniqueTest`：结果**一定是 0.2 或 0.3 之一**（不会出现别的数）、对照组为 0 ✓。⚠ **未验证**：引擎的战斗 RNG 是确定性的，实测 60 次都落在「大概率 20%」这一支 ⇒ **30% 那一支在测试里取不到**，权重是否忠实于游戏无法证明（权重按「小 : 大 = 1 : 9」近似，数据没给真实比例）。⛔ 仍开：其余技能从句与星魂。 ⚠ **本条是「成果记录」，不是缺口**（它只是一条正面的落地说明）；真正的剩余面 —— 其余技能从句与各星魂 —— **尚未逐节列出**，所以**看到 `_gaps` 只有一条不要当成完全实现**。"
+    "⭐ **秘技已实现**（2026-11-02）：`technique_random_elation_boost` —— 「随机获得 1 种效果：小概率欢愉度 +**30%** / 大概率 +**20%**；下一次战斗开始时我方全体提高对应数值的欢愉度，持续 **3 回合**」= `MODIFY_ATTR ELATION_DAMAGE_BOOST` + `percent_from: { type: 「weighted_list」 }`，两个数值都按秘技行读。判据 `TrailblazerElationTechniqueTest`：结果**一定是 0.2 或 0.3 之一**（不会出现别的数）、对照组为 0 ✓。⚠ **未验证**：引擎的战斗 RNG 是确定性的，实测 60 次都落在「大概率 20%」这一支 ⇒ **30% 那一支在测试里取不到**，权重是否忠实于游戏无法证明（权重按「小 : 大 = 1 : 9」近似，数据没给真实比例）。⭐ **星魂 1 已落地（2026-12-04）**：`eidolon1_the_skill_stacks_the_next_gift`（`SKILL_CAST` → 叠 `gift_bonus`，`max_stacks: 3`）+ `eidolon1_the_next_ult_pays_the_bonus`（`ULT_CAST` 且目标有欢愉技 → `GAIN_RESOURCE` 的 **`value: mul(stacks, 2)`**）+ `eidolon1_the_ult_spends_the_bonus`（用掉即清空，顺序在付钱之后），判据 `SiblingElationTest.theFirstEidolonRaisesTheGiftOnTheNextUltimate`（E1 与 E0 的差：1 次战技 +2 / 3 次 +6 / 5 次仍 +6）。⛔ 仍开：其余技能从句与星魂 2–6 尚未逐节列出。 ⚠ **本条是「成果记录」，不是缺口**（它只是一条正面的落地说明）；真正的剩余面 —— 其余技能从句与各星魂 —— **尚未逐节列出**，所以**看到 `_gaps` 只有一条不要当成完全实现**。"
   ]
 }

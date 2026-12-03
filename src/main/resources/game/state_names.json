@@ -2784,6 +2784,26 @@
       "key": "char:8005/backup_dancer"
     },
     {
+      "name": "char:8009/gift_bonus",
+      "owner": "8009",
+      "kind": "char",
+      "used_by": [
+        "8009"
+      ],
+      "zh": "下一次【好活当赏】的加成层数",
+      "key": "char:8009/gift_bonus"
+    },
+    {
+      "name": "char:8010/gift_bonus",
+      "owner": "8010",
+      "kind": "char",
+      "used_by": [
+        "8010"
+      ],
+      "zh": "下一次【好活当赏】的加成层数",
+      "key": "char:8010/gift_bonus"
+    },
+    {
       "name": "char:8007/charge",
       "owner": "8007",
       "kind": "char",

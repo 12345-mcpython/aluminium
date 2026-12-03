@@ -34,6 +34,47 @@ public class SiblingElationTest {
     private static final int ELATION_ALLY = 1501;
     private static final int LEVEL = 80;
 
+    /** An ally that both carries an Elation skill AND declares 【好活当赏】(1506), for the Eidolon-1 gift test. */
+    private static final int GIFT_ALLY = 1513;
+
+    /**
+     * 星魂 1: 「施放战技后，下一次终结技使我方目标获得的【好活当赏】提高 2 点，该效果最多叠加 3 层」, for both ids.
+     *
+     * <p>Measured as the DIFFERENCE between E1 and E0 on the same fixture, so the ultimate's own 10-point grant cancels:
+     * one Skill adds 2, three add 6, and the counter stops at three (five Skills still add 6).
+     */
+    @Test
+    public void theFirstEidolonRaisesTheGiftOnTheNextUltimate() {
+        for (int cid : new int[]{8009, 8010}) {
+            Assertions.assertAll("cid " + cid + ": 「下一次终结技使我方目标获得的【好活当赏】提高2点，最多叠加3层」",
+                    () -> Assertions.assertEquals(2, giftBonus(cid, 1), "one Skill -> +2"),
+                    () -> Assertions.assertEquals(6, giftBonus(cid, 3), "three Skills -> +6"),
+                    () -> Assertions.assertEquals(6, giftBonus(cid, 5), "the counter stops at three"));
+        }
+    }
+
+    /** The E1-over-E0 gift difference after {@code skills} Skill casts and one Ultimate aimed at the gift ally. */
+    private static int giftBonus(int cid, int skills) {
+        return giftAfter(cid, 1, skills) - giftAfter(cid, 0, skills);
+    }
+
+    private static int giftAfter(int cid, int eidolon, int skills) {
+        Character trailblazer = CharacterFactory.create(cid, LEVEL, false, null, null, eidolon);
+        Character ally = CharacterFactory.create(GIFT_ALLY, LEVEL);
+        Enemy enemy = BattleFixture.monster();
+        Battle battle = new Battle(List.of(trailblazer, ally), List.of(enemy), BattleFixture.seeded());
+        battle.startBattle();
+        battle.processRequests();
+        int before = ally.getResources().value("elation:certified_banger");
+        for (int i = 0; i < skills; i++) {
+            battle.castImmediate(trailblazer.getSkills().get(SkillType.SKILL), trailblazer, List.of(enemy));
+            battle.processRequests();
+        }
+        battle.castImmediate(trailblazer.getSkills().get(SkillType.ULTRA), trailblazer, List.of(ally));
+        battle.processRequests();
+        return ally.getResources().value("elation:certified_banger") - before;
+    }
+
     /**
      * Note: The content's 0.5 against a reference 1.0, and the control, for BOTH ids.
      */
@@ -76,11 +117,12 @@ public class SiblingElationTest {
         for (int cid : new int[]{8009, 8010}) {
             var table = com.laosun.aluminium.data.TriggerTables.of(cid);
             //: FIVE clauses now (2026-11-09): 星魂 2 added 「终结技额外使指定我方单体的欢愉度提高 12%，持续 2 回合」.
-            // engine's reading of an Elation skill's row ("8 次随机单体 + 最后一次均分", whose leading column is a HIT
-            // COUNT): before that, a commanded Elation cast settled as ONE 800% instance. See `ElationRowTest`.
-            Assertions.assertEquals(5, table.ruleCount(TriggerEvent.ULT_CAST),
-                    "cid " + cid + ": the Ultimate has five clauses -- the CRIT DMG buff, the action advance when there is no Elation Skill, "
-                            + "gains 5 Punchline, \"if the target has an Elation Skill ... makes it immediately cast 1 Elation Skill\", and E2's 「欢愉度提高 12%」");
+            // +2 on 2026-12-04: Eidolon 1's gift bonus pays on the next Ultimate and is spent by it (two ULT_CAST rules,
+            // eidolon-gated; the Skill half is on SKILL_CAST, which this census does not count).
+            Assertions.assertEquals(7, table.ruleCount(TriggerEvent.ULT_CAST),
+                    "cid " + cid + ": the Ultimate has seven clauses -- the CRIT DMG buff, the action advance when there is no Elation Skill, "
+                            + "gains 5 Punchline, \"if the target has an Elation Skill ... makes it immediately cast 1 Elation Skill\", E2's 「欢愉度提高 12%」, "
+                            + "and E1's gift bonus + its spending");
             Assertions.assertEquals(2, table.ruleCount(TriggerEvent.ALLY_ATTACK),
                     "cid " + cid + ": the talent pays 3 elation:punchline on its own attack");
             // Four since 2026-11-02: the technique joined them on BATTLE_START (「下一次战斗开始时，使我方全体提高对应数值的
