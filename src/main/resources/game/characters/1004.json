@@ -4,8 +4,9 @@
   "skill_levels": {"COMMON": 6, "SKILL": 10, "TALENT": 10, "ULTRA": 10},
   "_status": "partial",
   "_gaps": [
+    "⛔ **终结技的禁锢「行动延后」数值是旧版的**：`E:\\aluminium_texts\\1004_瓦尔特.md` 里现行（强化后）那句写「禁锢状态下，敌方目标**行动延后 12%**，速度降低 10%」，旧版写 40%；`ult_imprison` 施加的 `ctrl:imprisoned` 由引擎内建，其延后比例是**控制常量的 40%**（旧版值）。⇒ 差一个「按单位/按次覆盖控制自带的延后比例」的写法；数值差已在语料里核实，不是猜。",
     "⭐ **行迹三条已落地（2026-11-03）**：惩戒 = `APPLY_BUFF base_chance: 1` + `MODIFY_DAMAGE_TAKEN 0.12`（`while_state` 只给真挂上的）；审判 = `GAIN_ENERGY 10`；裁决 = `DEALING_DAMAGE` + **`target has_state 弱点击破`**（`BuffManager.BROKEN_STATE` 的名字）→ 实例 +20%。判据 `WeltTest` 的 census 更新。",
-    "⭐ **【失重】状态已建模（2026-12-03）**：`char:1004/weightless` 由终结技那条追加的 `APPLY_BUFF { turns: 2, target: all_hit_enemies }` 施加（判据 `WeltWeightlessTest`）。⭐ **星魂 4 后半已落地（2026-12-03）**：「【失重】目标全属性抗性 −30%」= `eidolon4_weightless_targets_lose_resistance`（`RESISTANCE_REDUCTION 0.3` + `while_holder_state`，排在 `ult_imprison` 之后才看得到状态），判据 `WeltWeightlessTest`。⛔ **其余读者仍开**：星魂 6 后半 ✅ **已落地（2026-12-03）**：「施放战技或终结技击中减速目标时暴击率 +30% / 暴伤 +60%」= `eidolon6_crit_against_a_slowed_target_with_the_skill` + `…_with_the_ultimate`（`target is_slowed` + `from_category` + `instance: true`），判据 `WeltWeightlessTest`。⭐ **时序已核对**：`DamageService` 里 `DEALING_DAMAGE` 在暴击骰**之前**发出 ⇒ 在这里改暴击率真的会改这一发、以及现行终结技的「【失重】目标受到攻击时行动延后 4%，每目标每回合最多 8 次」（`DELAY` + 每目标每回合的触发上限；`per_subject` 是否够用未查）。原登记的「需要强化后的战技做成可区分形态」这个前提仍然作废（语料里是旧版/现行版一对）。**但原登记的「要强化后的战技做成可区分的形态」这个前提是错的（2026-11-25 订正，语料逐句核过）**：语料里「强化前 / 强化后」是**同一句的旧版与现行版**（`E:\\aluminium_texts\\1004_瓦尔特.md` 每段都是一对：终结技、战技、天赋、行迹各一组），现行版把旧版整段替换掉，**不是**可按状态切换的两种形态 ⇒ 要写的是**现行版那一份**，不需要任何「形态」谓词，也不需要 `REPLACE_SKILL`。真正缺的只有一样：**`char:1004/weightless` 这个状态** —— 现行终结技「施放终结技后使敌方全体陷入【失重】状态…持续 2 回合」，此前的规则只写了前半（禁锢），没有施加它。⇒ 下一步：终结技那条补 `APPLY_BUFF char:1004/weightless {target: all_hit_enemies, turns: 2}`，然后三条读【失重】的从句各写一条（数值取语料：抗性 −30%、对减速目标暴击率 +30% / 暴伤 +60%），再加一条「【失重】目标受到攻击时行动延后」的动作条。",
+    "⭐ **【失重】状态已建模（2026-12-03）**：`char:1004/weightless` 由终结技那条追加的 `APPLY_BUFF { turns: 2, target: all_hit_enemies }` 施加（判据 `WeltWeightlessTest`）。⭐ **星魂 4 后半已落地（2026-12-03）**：「【失重】目标全属性抗性 −30%」= `eidolon4_weightless_targets_lose_resistance`（`RESISTANCE_REDUCTION 0.3` + `while_holder_state`，排在 `ult_imprison` 之后才看得到状态），判据 `WeltWeightlessTest`。⭐ **它的读者全部落地（2026-12-03）**：星魂 6 后半 ✅ **已落地（2026-12-03）**：「施放战技或终结技击中减速目标时暴击率 +30% / 暴伤 +60%」= `eidolon6_crit_against_a_slowed_target_with_the_skill` + `…_with_the_ultimate`（`target is_slowed` + `from_category` + `instance: true`），判据 `WeltWeightlessTest`。⭐ **时序已核对**：`DamageService` 里 `DEALING_DAMAGE` 在暴击骰**之前**发出 ⇒ 在这里改暴击率真的会改这一发；现行终结技的「【失重】目标受到攻击时行动延后 4%，每目标每回合最多 8 次」= `ult_weightless_targets_are_delayed_when_hit`（`per_turn: 8` + **`per_subject: \"target\"`** ⇒ 每目标各自 8 次；判据 `WeltWeightlessTest`：九次攻击只付八份延后，读的是新加的 `Queue.nextActionTimeOf`）。原登记的「需要强化后的战技做成可区分形态」这个前提仍然作废（语料里是旧版/现行版一对）。**但原登记的「要强化后的战技做成可区分的形态」这个前提是错的（2026-11-25 订正，语料逐句核过）**：语料里「强化前 / 强化后」是**同一句的旧版与现行版**（`E:\\aluminium_texts\\1004_瓦尔特.md` 每段都是一对：终结技、战技、天赋、行迹各一组），现行版把旧版整段替换掉，**不是**可按状态切换的两种形态 ⇒ 要写的是**现行版那一份**，不需要任何「形态」谓词，也不需要 `REPLACE_SKILL`。真正缺的只有一样：**`char:1004/weightless` 这个状态** —— 现行终结技「施放终结技后使敌方全体陷入【失重】状态…持续 2 回合」，此前的规则只写了前半（禁锢），没有施加它。⇒ 下一步：终结技那条补 `APPLY_BUFF char:1004/weightless {target: all_hit_enemies, turns: 2}`，然后三条读【失重】的从句各写一条（数值取语料：抗性 −30%、对减速目标暴击率 +30% / 暴伤 +60%），再加一条「【失重】目标受到攻击时行动延后」的动作条。",
     "✅ **这一条整体都是过期的（2026-11-10 订正）**：① 「**受到攻击的每一个**」⇒ `target: all_hit_enemies`（1006/1103 早已在用）✓；② 天赋「击中**处于减速状态**的目标时额外造成 60% 攻击力虚数附加伤害」⇒ 规则 `talent_additional_damage_on_slowed` **早就在**，条件正是 **`target is_slowed`**（1002 用的同一个谓词）✓。⇒ 原文说「弹射到的那几个没有任何选择器能取到」与「需要一个『处于减速』的可问状态」**两条都不成立** —— 都只是当时没查。"
   ],
   "rules": [
@@ -445,6 +446,25 @@
       ],
       "source": "1004 瓦尔特 星魂 6（强化后）:「施放战技或终结技击中减速状态下的敌方目标时，造成伤害的暴击率提高30%，暴击伤害提高60%。」",
       "_note": "「战技**或终结技**」的终结技那一支 —— 与上一条**同一句、同一效果**，只差 `from_category`。拆两条是因为 `from_category` 只收一个类别；BASELINE 里记的是「一句两个触发点」（本类 javadoc 明说这是合法的一族）。"
+
+    },
+    {
+      "on": "ATTACK_FINISHED",
+      "id": "ult_weightless_targets_are_delayed_when_hit",
+      "per_turn": 8,
+      "per_subject": "target",
+      "when": [
+        "target has_state char:1004/weightless"
+      ],
+      "do": [
+        {
+          "op": "DELAY",
+          "percent": 0.04,
+          "target": "target"
+        }
+      ],
+      "source": "1004 瓦尔特 终结技 拟似黑洞（强化后）:「…【失重】状态下的敌方目标受到攻击时行动延后4.00%，该效果每个目标每回合内最多触发8次，【失重】状态持续2回合。」",
+      "_note": "「【失重】状态下的敌方目标**受到攻击时行动延后 4%**，该效果**每个目标每回合内最多触发 8 次**」—— ① 事件 `ATTACK_FINISHED`（「受到攻击时」，不分阵营：句子里没有限定是谁打的）；② 条件 `target has_state char:1004/weightless`；③ 延后 `DELAY { percent: 0.04 }`（引擎按 `10000/速度 × 4%` 落到行动条上）；④ ⭐ **「每个目标」的 8 次上限** = `per_turn: 8` + **`per_subject: \"target\"`**（`TriggerInterpreter.subjectSuffix` 把**目标身份**拼进限额键 ⇒ 每个敌人各自 8 次，而不是全队共享 8 次）。判据 `WeltWeightlessTest`（9 次攻击只延后 8 份 `10000/速度 × 4%`）。"
     }
   ]
 }

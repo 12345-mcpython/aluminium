@@ -4,7 +4,9 @@ import com.laosun.aluminium.engine.Battle;
 import com.laosun.aluminium.entity.Character;
 import com.laosun.aluminium.entity.Enemy;
 import com.laosun.aluminium.enums.SkillType;
+import com.laosun.aluminium.enums.TriggerEvent;
 import com.laosun.aluminium.test.support.BattleFixture;
+import com.laosun.aluminium.trigger.TriggerPayload;
 import com.laosun.aluminium.utils.CharacterFactory;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
@@ -67,6 +69,30 @@ public class WeltWeightlessTest {
         battle.castImmediate(welt.getSkills().get(SkillType.SKILL), welt, List.of(foe));
         battle.processRequests();
         return before - foe.getCurrentHp();
+    }
+    /**
+     * The current Ultimate's second half: each hit on a weightless enemy delays it by 4% of its period, and "每个目标每回合
+     * 最多 8 次" is a PER-TARGET cap - nine hits move its clock by eight periods' worth, not nine.
+     */
+    @Test
+    public void everyHitDelaysAWeightlessTargetButOnlyEightTimes() {
+        Character welt = CharacterFactory.create(WELT, LEVEL);
+        Enemy foe = BattleFixture.monster();
+        Battle battle = new Battle(List.of(welt), List.of(foe), BattleFixture.alwaysRoll(0.0));
+        battle.startBattle();
+        battle.processRequests();
+        foe.getBuffManager().addBuff(new com.laosun.aluminium.buff.StateBuff("char:1004/weightless", 2, false));
+        double period = 10000.0 / foe.getAttribute(com.laosun.aluminium.enums.AttributeType.SPEED).get();
+        double before = battle.queue().nextActionTimeOf(foe);
+        Assertions.assertFalse(Double.isNaN(before), "precondition: it is in the action bar");
+
+        for (int hit = 0; hit < 9; hit++) {
+            battle.fire(TriggerPayload.Simple.of(TriggerEvent.ATTACK_FINISHED, welt, foe, 1, 0.0));
+            battle.processRequests();
+        }
+
+        Assertions.assertEquals(8 * period * 0.04, battle.queue().nextActionTimeOf(foe) - before, 1e-6,
+                "「行动延后 4%，每个目标每回合内最多触发 8 次」 - nine hits pay eight delays");
     }
     private static double resistanceOf(int eidolon) {
         Character welt = CharacterFactory.create(WELT, LEVEL, false, null, null, eidolon);
