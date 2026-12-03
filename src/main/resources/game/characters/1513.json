@@ -8,7 +8,7 @@
     "⭐ 星魂 1 的 **20/30 两档已落地（2026-11-11）**：`eidolon1_autocasts_at_twenty` / `_at_thirty`（`RESOURCE_CHANGED` + `resource_changed:热意` + `self_resource:热意 >= 20/30` + **新变量 `self_resource_before:热意 < 20/30`** —— 后者是「这一次变化**之前**的值」，`current - event_amount`，只在 `RESOURCE_CHANGED` 且资源同名时才是一个数，否则 NaN ⇒ 比较为假）。⚠ **旧登记作废**：「缺阈值跨越」是错的（HP 有 `target_hp_percent_before`，资源本来没有 —— 这一棒补的是**资源的那一个**，不是 HP 那个）。✅ 星魂 2 的 **40/50** 两档**也已落地**：`RAISE_RESOURCE_MAX { 热意, amount: 20 }` 把**声明上限**抬到 50，再加 `eidolon2_autocasts_at_forty` / `_at_fifty`（与 10/20/30 三条逐字同形），判据 `AventurineWaveflairTest.theSecondEidolonRaisesTheCapAndAddsTheFortyAndFiftyCrossings`（含 E2 上限 = 50、39→40 与 49→50 的跨越、E1 上限仍 30 的反例）。⚠ 原登记说「`resources.max` 是静态声明，没有『星魂改上限』的写法」，那是过期的 —— `RAISE_RESOURCE_MAX` 抬的就是声明上限（与 `RAISE_RESOURCE_CAP` 的溢出额度不是一回事）。⚠ **近似**：一次变化**跨过两档**（如 9 → 25）时 10 与 20 两条都算「达到」⇒ 连放两次（句子的字面读法，未定夺）。",
     "✅ **星魂 2 的三句全部落地（2026-11-11）**：① 「施放欢愉技后**额外获得 4 点【热意】**」= `eidolon2_the_elation_skill_pays_four_more_fervor`（`CAST_SETUP` + `actor == self` + `from_category ElationDamage` + `min_eidolon: 2` → `GAIN_RESOURCE 热意 4`；事件必须是 `CAST_SETUP`，`SKILL_CAST` 不携带施放类别）；② 「【热意】**上限提高至 50 点**」= **`RAISE_RESOURCE_MAX { resource: 热意, amount: 20 }`**（`BATTLE_START` + `min_eidolon: 2` —— 抬的是**声明上限**，不是 `RAISE_RESOURCE_CAP` 的溢出额度）；③ 「达到 **40/50** 点时也会触发」= `eidolon2_autocasts_at_forty` / `_at_fifty`（与星魂 1 的 10/20/30 三条同形：`self_resource:热意 >= N` + **`self_resource_before:热意 < N`**）。判据 `AventurineWaveflairTest.theSecondEidolonRaisesTheCapAndAddsTheFortyAndFiftyCrossings`（含 E2 上限 = 50、39→40 与 49→50 的跨越、E1 上限仍是 30 的反例）。",
     "⛔ 星魂 6 只剩「阿哈时刻**外**施放时不再消耗【热意】」这一句**：另外两句已落地 —— ① 「施放 2 次欢愉技后」= 计数器 `char:1513/elation_casts`（`eidolon6_counts_her_elation_casts`，`CAST_SETUP` 上数）；② 「后续施放的所有欢愉技均为【All in！敬炽烈一夏】」= `eidolon6_all_in_from_the_third_cast_on`（`SKILL_CAST` + 计数 `>= 2` → `REPLACE_SKILL permanent`）。⛔ **剩下那半句写不了，原因已实测**：它要求「消耗」按**场合**开关，而消费与读取（`times_from: resource:热意`）**在同一条规则里**、且顺序承重；我把「花」拆成两条按 `self has_state elation:aha_instant` 分流的规则后，`AventurineWaveflairTest` 里那次施放**花不掉**热意（施放当下读不到时刻状态），两条既有的「消耗全部热意」判据当场红 ⇒ 拆分的代价大于收益，撤回并登记。⇒ 需要的是「按场合的消耗」这一词汇（或让 `SPEND_RESOURCE` 自己带一个条件），不是再拆一次规则。",
-    "⭐ **行迹 纵享惊涛 的前半已落地（2026-11-08）**：`trace_another_joy_path_lifts_the_party_elation`（`BATTLE_START` + `self has_same_path_ally` → `ELATION_DAMAGE_BOOST +0.2`，`all_allies`）与 `trace_another_joy_path_lifts_her_own_elation_more`（同条件 → `+0.8`，`self`，**`coexist: true`** —— 不加会把全体那 20% 顶掉）。⛔ **后半仍未写**：① 「只有她一名「欢愉」角色时，她的欢愉技**被视为追加攻击**」—— 需要一个「本次伤害算作追加攻击」的标记（实例上可以写 `as_attack` 一族，但「欢愉技的伤害算追加攻击」还要落在**分类**上）；② 「队友攻击后，她获得 **2** 点【好活当赏】和 **1** 个笑点」—— 资源两项都现成，可写；③ 「使**阿哈**速度提高 25，持续到阿哈时刻结束」—— 阿哈没有单位（同 1502）。 ⛔ **行迹后半仍未写，其中「阿哈速度 +25」这轮试到一半、回滚了（2026-11-08）**：阿哈是**非忆灵召唤物**，引擎已经有 `SummonFactory.panelLess`（面板 = 召唤者属性、共享实时，判据 `PanelLessSummonTest` ✓），但**放上场这条路没打通**：`SUMMON` op 在 `CharacterFactory.requireSummonable` 有一道**装配守卫** ——「用了 `SUMMON` 却没有 `memosprite` spec 的角色直接拒绝」。我加了 `panel_less: true` 标记并让守卫放行，守卫**仍然开火**（原因没查到），于是整条链（标记 / 守卫 / 解释器回退 / 两条内容规则）**一起回滚**，只留下已经提交并有判据的 `SummonFactory.panelLess`。⇒ **下一棒从这里接**：先让守卫认得 `panel_less`（`table.rulesFor(event).stream().flatMap(rule -> rule.effects().stream())` 这条读法没能拿到标记，值得先打印一次再改）。",
+    "⭐ **行迹 纵享惊涛 的前半已落地（2026-11-08）**：`trace_another_joy_path_lifts_the_party_elation`（`BATTLE_START` + `self has_same_path_ally` → `ELATION_DAMAGE_BOOST +0.2`，`all_allies`）与 `trace_another_joy_path_lifts_her_own_elation_more`（同条件 → `+0.8`，`self`，**`coexist: true`** —— 不加会把全体那 20% 顶掉）。⭐ **后半的两项已落地（2026-12-03）**：② 「队友攻击后，她获得 **2** 点【好活当赏】和 **1** 个笑点」= `trace_a_teammates_attack_pays_her_and_quickens_aha`（`ALLY_ATTACK` + `actor is_other_ally` → `GAIN_RESOURCE 好活当赏 2` + `GAIN_RESOURCE 笑点 1`；为此在 `resources` 里声明了 `elation:certified_banger`，上限同 1505／1506 用 `Integer.MAX_VALUE`）✓；③ 「使**阿哈**速度提高 **25**」= 同一规则里的 `MODIFY_ATTR SPEED { value: const 25 }`，目标 `summon`（`trace_aha_takes_the_field` 已把阿哈放上场）—— ⚠ 「持续到阿哈时刻结束」用 `turns: 3` **近似**（阿哈时刻没有独立的事件边界）✓ 已登记 ✓。⚠ 顺带**订正**：那条规则的门原写 `actor is_ally`（会把她**自己**的攻击也算成「队友」）⇒ 改为 `actor is_other_ally` ✓。⛔ **只剩 ①**：「只有她一名「欢愉」角色时，她的欢愉技**被视为追加攻击**」—— 它缺的不是「算作攻击」而是「算作**追加攻击**」这一**分类**事实，而且**改类型**在这里会伤到欢愉公式：`DamageType.ELATION` 的 `isBoostable = false`（欢愉增伤已折进基数，见 `SkillExecutor.hit` 的 `settledBase`）⇒ 改报 `ADDITIONAL` 会**丢掉欢愉基数**；即便加一个 `countsAsFollowUp` 旗标，`BattleDamage` 的 `FOLLOW_UP_DAMAGE_BOOST` 也只落在**可加成**的类型上 ⇒ 需要先定夺「欢愉伤害算追加攻击之后，**哪个读者**该看见它」（当前没有按追加攻击触发的事件，只有按类型的加成）。⇒ 这一条等一个真实读者再动，不先发明语义。",
     "✅ **欢愉技行里的「10 次 × 18%」那一段已落地（2026-11-11）**：`skill_effects.json` 为 1513 的槽 20/21 写了**策展行**（`damage_parts`: 全体段读索引 0 + 10 段各读索引 2/3）—— ⚠ 引擎的 `ElationDamage` 自动读法按 8009/8010 的**行布局**（`[次数, 每段份额, 末段份额]`），而 1513 的行是 `[全体份额, 次数, 每段份额]`，**列序不同**，自动读会把整发算成 0.6 并**静默丢掉**那 10 段。判据 `AventurineWaveflairElationRowTest`（数**实例数**：1 段全体 + 10 段 = **11**，槽 20 与 21 各一例）。⚠ **近似**：段形状只能用 `SingleAttack`（`settleParts` 支持的形状只有 SingleAttack / AoEAttack），所以那 10 段打在**主目标**上，而不是句子的「**随机**敌方单体」—— 单敌战场等价，多敌时会分叉，已记。⚠ 另：**基础【举杯】不消耗【热意】**（那句在**强化版【All in！】**的 151321 行里）—— 2026-11-11 已把 `fervor_extra_hit_per_point` 用 `from_skill_id == 21` 收窄到强化版；这是**旧内容的一处误归属**，判据 `AventurineWaveflairTest`。"
   ],
   "resources": [
@@ -24,6 +24,13 @@
       "max": 30,
       "source": "1513 砂金•戏浪 天赋 抛注，听深渊回响 (151304, Enhance): 「砂金•戏浪的【好活当赏】的持续时间增加1回合。队友施放攻击后，砂金•戏浪获得1点【热意】以及1个笑点，【热意】上限为30点。【热意】达到10点时，砂金•戏浪会立即施放1次固定计入20笑点的【举杯！敬炽烈一夏】…」",
       "note": "上限 **30** 是**文档原话** ✓（「【热意】**上限为 30 点**」✓）。⚠ 文档**没说初始值** ✗ ⇒ 保持默认 **0** ✓（与 1224/1412/1317/1201 同一判断 ✓）。⚠ 本文件只声明容量 ✓ 与四处**固定**获取（天赋 +1 ✓、战技 +4 ✓、终结技 +8 ✓、秘技 +2 ✓）；「达到 10 点时立即施放某个欢愉技」✓ 与「施放欢愉技时**消耗所有**热意、每点追加一次伤害」✓ **现在都已出货** ✓（`talent_autocasts_elation` ✓／`fervor_extra_hit_per_point` ✓）；⚠ 仍登记的是它的**强化后**几档与技能行里「10 次 × 18%」那一段 ✗。⚠⚠ 同族的**笑点** ✗ **没有上限** ✗（文档只说\"获得 4 个/6 个/20 个\" ✓）⇒ **不能声明** ✓ ⇒ 与它相关的从句一并登记 ✓（见各条注释 ✓）。"
+    },
+    {
+      "id": "elation:certified_banger",
+      "max": 2147483647,
+      "initial": 0,
+      "source": "1513 砂金•戏浪 行迹 纵享惊涛 (1513102):「队友施放攻击后，砂金•戏浪获得2点【好活当赏】和1个笑点…」；秘技「…并使自身获得2点【热意】和20点【好活当赏】」。⚠ 文档没有给她的【好活当赏】上限 ⇒ 同 1505／1506 的写法用 `Integer.MAX_VALUE` 表示「游戏从未说过会满」。",
+      "note": "⭐ 与 `elation:punchline` 同族：一个是**计数**（本项目用资源表达），一个是**队伍级**计数。⚠ 她**不**通过本资源读「持有【好活当赏】」—— 本文件的规则没有一条以它为门（她的行迹追加伤害那两句仍在 `_gaps` 里登记为「跨状态条件」），声明它只是因为行迹的「获得 2 点」需要一个落点。"
     },
     {
       "id": "elation:punchline",
@@ -536,11 +543,21 @@
     {
       "id": "trace_a_teammates_attack_pays_her_and_quickens_aha",
       "when": [
-        "actor is_ally"
+        "actor is_other_ally"
       ],
       "source": "1513 砂金•戏浪 行迹 纵享惊涛 (1513102):「队友施放攻击后，砂金•戏浪获得2点【好活当赏】和1个笑点，并使阿哈速度提高25，速度提高效果持续到阿哈时刻结束。」",
       "on": "ALLY_ATTACK",
       "do": [
+        {
+          "op": "GAIN_RESOURCE",
+          "resource": "elation:certified_banger",
+          "amount": 2
+        },
+        {
+          "op": "GAIN_RESOURCE",
+          "resource": "elation:punchline",
+          "amount": 1
+        },
         {
           "attribute": "SPEED",
           "target": "summon",
@@ -552,7 +569,7 @@
           }
         }
       ],
-      "_note": "「队友施放攻击后…并使**阿哈速度提高 25**，速度提高效果**持续到阿哈时刻结束**」—— 本条只写**阿哈那一段**：`MODIFY_ATTR SPEED { value: const 25 }`，目标 **`summon`**（规则主人的召唤物 = 阿哈 ✓，这一轮它真的在场上了）。⚠ 「+**25 点**」是**绝对量**不是百分比 ⇒ 必须走 `value` 通道（写成 `percent: 0.25` 会变成 +25%，那是另一个意思）。⚠ 「持续到阿哈时刻结束」用 `turns: 3` 近似（阿哈时刻没有独立的事件边界）。⚠ **同句的「2 点【好活当赏】+ 1 个笑点」不由本条给**：本文件已有 `talent_fervor_on_teammate_attack` 管资源，且【好活当赏】由阿哈时刻的机制负责 —— 本轮试过一起写，结果两处判据立刻红（笑点 1→2、开大前就有奖励）⇒ 只留速度这一半。"
+      "_note": "「**队友**施放攻击后，砂金•戏浪获得 **2 点【好活当赏】**和 **1 个笑点**，并使**阿哈速度提高 25**」—— ① 事件 `ALLY_ATTACK` + 门 **`actor is_other_ally`** ✓（「队友」✓ —— 她自己的攻击不算；⚠ **订正（2026-12-03）**：本条此前写的是 `actor is_ally`，那会把她**自己**的攻击也算成「队友」，与同文件的天赋 `talent_fervor_on_teammate_attack` 不一致 ✗）；② `GAIN_RESOURCE 好活当赏 2` ✓ + `GAIN_RESOURCE 笑点 1` ✓（与天赋那条**各是各的**：天赋给 1 热意 + 1 笑点，本条给 2 好活当赏 + 1 笑点 ⇒ 同一次队友攻击共 1 热意 / 2 好活当赏 / 2 笑点 ✓ —— 这是两句不同的话，不是同一条被写两次 ✓）；③ 「+**25 点**」是**绝对量**不是百分比 ⇒ `MODIFY_ATTR SPEED { value: const 25 }` + 目标 **`summon`**（规则主人的召唤物 = 阿哈 ✓，`trace_aha_takes_the_field` 已把它放上场）。⚠ 「持续到阿哈时刻结束」用 `turns: 3` **近似**（阿哈时刻没有独立的事件边界）✓ 已登记。判据 `AventurineWaveflairTest.aTeammatesAttackPaysTwoGiftsOneLaughAndSpeedsAha`。"
     },
     {
       "on": "CAST_SETUP",
