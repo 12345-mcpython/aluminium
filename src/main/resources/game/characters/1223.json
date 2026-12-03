@@ -219,6 +219,20 @@
       "_note": "「**每触发 1 次天赋的附加伤害**，貊泽恢复 **2 点能量**」—— ⭐ 与天赋那条**同一个触发点** ✓（`ALLY_ATTACK` + `target has_state 猎物` ✓），本条只做**回能** ✓（一条规则只做一类事 ✓，便于单独变异 ✓）。`min_eidolon: 1` ✓。"
     },
     {
+      "on": "BATTLE_START",
+      "id": "trace_the_ultimate_counts_as_a_followup",
+      "do": [
+        {
+          "op": "APPLY_BUFF",
+          "buff": "sys:ultimate_counts_as_follow_up",
+          "permanent": true,
+          "target": "self"
+        }
+      ],
+      "source": "1223 貊泽 行迹「不折镆干」(1223103): 「施放终结技造成伤害时，被视为发动了追加攻击。」",
+      "_note": "「施放终结技造成伤害时，**被视为发动了追加攻击**」= `APPLY_BUFF { buff: sys:ultimate_counts_as_follow_up, permanent, target: self }` ✓ —— 与 1507 星魂 2 / 1220 行迹用的是**同一个引擎标记**：`SkillExecutor.hit` 把**终结技实例**改报 `ADDITIONAL`（引擎认作追加攻击的那一种），**保留施放类别 `ULTRA`** 且**仍算一次攻击** ✓。⭐ 与同一条行迹的 `trace_prey_followup_taken` **互相成就**：那一半是「【猎物】**受到的追加攻击**伤害提高 25%」（`damage_type: ADDITIONAL`），改报之后**他自己的终结技**也吃这 25% ✓ —— 正是句子的意思 ✓。⚠ 只挂自己（`target: self`）✓。判据 `MozeTest.theUltimateCountsAsFollowUpDamage`。"
+    },
+    {
       "on": "SKILL_CAST",
       "id": "trace_prey_followup_taken",
       "when": [
@@ -234,8 +248,8 @@
           "target": "target"
         }
       ],
-      "source": "1223 貊泽 行迹「不折镝干」(1223103): 「施放终结技造成伤害时，被视为发动了追加攻击。【猎物】受到的追加攻击伤害提高 25%」",
-      "_note": "⭐ 作用域用 **`damage_type: \"ADDITIONAL\"`** ✓ —— 引擎把追加攻击记成这个类型 ✓（`Battle.applyAdditionalDamage` ✓）。⭐ 数值 **25%** 取自**数据行** ✓（`skill_traces.json` 的 `1223103 param=[0.25]` ✓，第 106 条 ✓）。⚠ **登记一处语义差** ✓：本条与【猎物】的施加挂在**同一次施放**上 ✓（都是 `permanent` ✓）；若【猎物】被**驱散**，本 zone 不会随之消失 ✗（引擎没有\"状态消失即撤销某修饰\"的通道 ✗）⇒ 已登记 ✓。"
+      "source": "1223 貊泽 行迹「不折镆干」(1223103): 「施放终结技造成伤害时，被视为发动了追加攻击。【猎物】受到的追加攻击伤害提高 25%」",
+      "_note": "⭐ 作用域用 **`damage_type: \"ADDITIONAL\"`** ✓ —— 引擎把追加攻击记成这个类型 ✓（`Battle.applyAdditionalDamage` ✓）。⭐ 数值 **25%** 取自**数据行** ✓（`skill_traces.json` 的 `1223103 param=[0.25]` ✓，第 106 条 ✓）。⭐ **同句前半已落地（2026-12-03）**：`trace_the_ultimate_counts_as_a_followup` 给自己的终结技挂 `sys:ultimate_counts_as_follow_up` ⇒ 他的终结技实例改报 `ADDITIONAL` ⇒ **本条也开始作用于他的终结技** ✓（句子要的正是这个：终结技既然是追加攻击，【猎物】就该多吃 25% ✓）。⚠ **登记一处语义差** ✓：本条与【猎物】的施加挂在**同一次施放**上 ✓（都是 `permanent` ✓）；若【猎物】被**驱散**，本 zone 不会随之消失 ✗（引擎没有\"状态消失即撤销某修饰\"的通道 ✗）⇒ 已登记 ✓。"
     },
     {
       "on": "FOLLOW_UP",
