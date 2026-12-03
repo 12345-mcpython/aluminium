@@ -1993,6 +1993,16 @@
       "key": "char:1507/infinite_fury"
     },
     {
+      "name": "char:1004/weightless",
+      "owner": "1004",
+      "kind": "char",
+      "used_by": [
+        "1004"
+      ],
+      "zh": "失重",
+      "key": "char:1004/weightless"
+    },
+    {
       "name": "char:1507/balefire_bind",
       "owner": "1507",
       "kind": "char",
