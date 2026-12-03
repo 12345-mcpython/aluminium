@@ -151,7 +151,8 @@
   召唤（含 `summon_speed`）、`DISMISS_SUMMON`、`SUBLIMATED` 控制状态、`blocks: "skill,ultimate"`、
   `REPLACE_SKILL { remove: true }`、`DISPEL { kind: control }`、`MODIFY_DAMAGE_TAKEN { damage_type: BREAK }`、
   `scope_category`、`ADD_STACK amount_from_skill_param`、`SHIELD` 的 `add_to_shield` + `cap_*`、`BOOST_TOUGHNESS` 的
-  `per_stack`、`VulnerabilityBuff.stackCap` / `setPerDebuffStackCap`。
+  `per_stack`、`VulnerabilityBuff.stackCap` / `setPerDebuffStackCap`、`ADD_ELEMENTAL_WEAKNESS { resistance_down }`
+  （植入时按**真插进去的元素**减抗，且「原有弱点」时不触发）。
 
 ### 3.8 最新缺口六族（按机制排，不按角色）
 
