@@ -23,6 +23,31 @@ public class MortenaxFormTest {
     private static final int LEVEL = 80;
     private static final String FURY = "char:1507/infinite_fury";
 
+    /**
+     * 「未处于【无量忿怒】状态…时，千冶•刃无法施放战技」 - read through the gate EVERY cast path consults.
+     *
+     * <p>The skill's second row (the enhanced one) is only installed while the form is up, so the gate belongs to the base
+     * row alone; the remaining half of the sentence (「当前生命值小于等于 1」) has no raw-HP condition in the vocabulary and
+     * stays registered.
+     */
+    @Test
+    public void theSkillIsLockedOutsideTheForm() {
+        Character mortenax = CharacterFactory.create(MORTENAX, LEVEL);
+        Enemy enemy = BattleFixture.monster();
+        Battle battle = new Battle(List.of(mortenax), List.of(enemy), BattleFixture.alwaysRoll(0.0));
+        battle.startBattle();
+        battle.processRequests();
+        Assertions.assertFalse(com.laosun.aluminium.trigger.SkillCastability.allows(
+                        mortenax.getSkills().get(SkillType.SKILL), mortenax, battle),
+                "outside the form the base Skill is uncastable");
+
+        battle.castImmediate(mortenax.getSkills().get(SkillType.ULTRA), mortenax, List.of(enemy));
+        battle.processRequests();
+        Assertions.assertTrue(com.laosun.aluminium.trigger.SkillCastability.allows(
+                        mortenax.getSkills().get(SkillType.SKILL), mortenax, battle),
+                "in the form the equipped Skill (row 9) is castable");
+    }
+
     @Test
     public void theUltimateEntersTheFormAndSwapsThreeSlots() {
         Character mortenax = CharacterFactory.create(MORTENAX, LEVEL);
