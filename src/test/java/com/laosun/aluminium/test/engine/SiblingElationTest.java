@@ -129,6 +129,42 @@ public class SiblingElationTest {
     }
 
     /**
+     * 行迹 阿哈咬它！: 「我方目标施放欢愉技后，开拓者下一次施放战技时额外获得 2 点【好活当赏】」, for both ids.
+     *
+     * <p>An Elation skill fires no {@code SKILL_CAST}, so the clause hangs on its damage ({@code from_category
+     * ELATION_DAMAGE}); the measured difference with and without such a cast is the 2 points on top of the Skill's own 20.
+     */
+    @Test
+    public void traceAhaBiteItPaysOnTheNextSkill() {
+        for (int cid : new int[]{8009, 8010}) {
+            int without = skillGift(cid, false);
+            int with = skillGift(cid, true);
+            Assertions.assertEquals(20, without, "cid " + cid + ": the Skill's own 20");
+            Assertions.assertEquals(2, with - without, "cid " + cid + ": 「额外获得2点」 after a teammate's Elation skill");
+        }
+    }
+
+    /** The gift the next Skill pays, optionally preceded by a teammate's Elation-damage cast. */
+    private static int skillGift(int cid, boolean elationCastFirst) {
+        Character trailblazer = CharacterFactory.create(cid, LEVEL);
+        Character ally = CharacterFactory.create(ELATION_ALLY, LEVEL);
+        Enemy enemy = BattleFixture.monster();
+        Battle battle = new Battle(List.of(trailblazer, ally), List.of(enemy), BattleFixture.seeded());
+        battle.startBattle();
+        battle.processRequests();
+        if (elationCastFirst) {
+            battle.fire(com.laosun.aluminium.trigger.TriggerPayload.Cast.of(
+                    TriggerEvent.DEALING_DAMAGE, ally, enemy, 0, 0,
+                    com.laosun.aluminium.enums.SkillCategory.ELATION_DAMAGE, 0, 0, List.of()));
+            battle.processRequests();
+        }
+        int before = trailblazer.getResources().value("elation:certified_banger");
+        battle.castImmediate(trailblazer.getSkills().get(SkillType.SKILL), trailblazer, List.of(enemy));
+        battle.processRequests();
+        return trailblazer.getResources().value("elation:certified_banger") - before;
+    }
+
+    /**
      * Note: The content's 0.5 against a reference 1.0, and the control, for BOTH ids.
      */
     @Test
