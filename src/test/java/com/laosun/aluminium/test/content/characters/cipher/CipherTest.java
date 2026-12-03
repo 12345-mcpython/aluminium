@@ -151,6 +151,15 @@ public class CipherTest {
             // Applied directly in BOTH paths: casting the Skill would also raise her ATTACK by 30% (its own rule), and the reference cannot
             // reproduce that without reproducing the whole rule. One difference between the paths is the point.
             enemy.getBuffManager().addBuff(new com.laosun.aluminium.buff.StateBuff("char:1406/regular_customer", 1, true));
+        } else {
+            // Since the talent's "no Patron on the field -> the highest-Max-HP enemy becomes one" landed, the shipped
+            // path marks the enemy at battle start. This control is "no mark at all", so strip it.
+            for (com.laosun.aluminium.buff.StateBuff buff : enemy.getBuffManager()
+                    .allBuffsOf(com.laosun.aluminium.buff.StateBuff.class)) {
+                if ("char:1406/regular_customer".equals(buff.getState())) {
+                    enemy.getBuffManager().removeBuff(buff);
+                }
+            }
         }
         double before = enemy.getCurrentHp();
         battle.fire(com.laosun.aluminium.trigger.TriggerPayload.Simple.of(TriggerEvent.ALLY_ATTACK, ally, enemy, 0, 0));
@@ -258,6 +267,34 @@ public class CipherTest {
                 () -> Assertions.assertEquals(1, zones.size(), "one zone effect is shipped"),
                 () -> Assertions.assertEquals(1.2, zones.getFirst().getBaseChance(), 1e-12,
                         "the stated 120% base chance is really on the effect"));
+    }
+
+    /**
+     * 天赋, first sentence: 「场上不存在陷入【老主顾】状态的敌方目标时，赛飞儿立即使当前场上生命上限最高的敌方单体目标成为【老主顾】」.
+     *
+     * <p>Three enemies at 10k / 20k / 30k Max HP, all full: the biggest starts as the Patron and nobody else does; after
+     * it dies the next biggest takes over (the {@code KILL} half of the same standing sentence).
+     */
+    @Test
+    public void theHighestHpEnemyBecomesThePatronWhenNoneIs() {
+        String patron = "char:1406/regular_customer";
+        Character cipher = CharacterFactory.create(CIPHER, LEVEL);
+        Enemy small = Enemy.fromAttributes("Small", 10000, 100, 100, 90);
+        Enemy mid = Enemy.fromAttributes("Mid", 20000, 100, 100, 90);
+        Enemy big = Enemy.fromAttributes("Big", 30000, 100, 100, 90);
+        Battle battle = new Battle(List.of(cipher), List.of(small, mid, big), BattleFixture.seeded());
+        battle.startBattle();
+        battle.processRequests();
+        Assertions.assertAll("「生命上限最高的敌方单体目标成为【老主顾】」",
+                () -> Assertions.assertTrue(big.getBuffManager().hasState(patron), "the biggest starts as the Patron"),
+                () -> Assertions.assertFalse(mid.getBuffManager().hasState(patron)
+                        || small.getBuffManager().hasState(patron), "and only it"));
+
+        battle.applyTrueDamage(cipher, big, DamageElement.ICE, big.getCurrentHp() * 2);
+        battle.processRequests();
+        Assertions.assertTrue(big.isDeath(), "precondition: the Patron died");
+        Assertions.assertTrue(mid.getBuffManager().hasState(patron),
+                "「场上不存在…时，立即…」 - the next biggest takes over");
     }
 
     /**
