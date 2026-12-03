@@ -187,6 +187,8 @@ public class EffectSpec implements Magnitude {
         copy.skillId = this.skillId;
         copy.stance = this.stance;
         copy.ignoreWeakness = this.ignoreWeakness;
+        // The insertion's own rider must survive a copy, or an amending rule drops it silently.
+        copy.resistanceDown = this.resistanceDown;
         return copy;
     }
 
@@ -1866,6 +1868,22 @@ public class EffectSpec implements Magnitude {
      * Whether {@link #stance} applies even when the element is not one of the target's weaknesses.
      */
     private Boolean ignoreWeakness;
+
+    /**
+     * {@code ADD_ELEMENTAL_WEAKNESS}: the matching element's resistance is lowered by this much <b>when the weakness is
+     * really inserted</b> - 「且该弱点对应属性的抗性降低 20%，持续 2 回合」 (1006 Silver Wolf (银狼)'s Skill).
+     *
+     * <p><b>Why it lives on this op rather than beside it.</b> The sentence's own exception is 「若添加的是敌方目标原有属性
+     * 的弱点，则不会触发对应属性的抗性降低效果」, so the reduction is a property of the INSERTION and not of the cast:
+     * a second rule on {@code SKILL_CAST} would have to re-ask "did the weakness go in", which only this op knows. The
+     * element is likewise dynamic (1006 inserts the party's first element), so the attribute
+     * ({@code RESISTANCE_REDUCTION_WIND} and its six siblings) cannot be named in the rule text at all.
+     *
+     * <p>Read by {@code ADD_ELEMENTAL_WEAKNESS} only. The value is a share in the attribute's own direction, i.e. a
+     * <b>positive</b> {@code 0.2} lowers the resistance by 20% - the same spelling the all-type constant uses.
+     */
+    @SerializedName("resistance_down")
+    private Double resistanceDown;
 
     /**
      * The stack cap, whichever spelling the rule used.

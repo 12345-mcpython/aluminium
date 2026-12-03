@@ -1,4 +1,5 @@
 package com.laosun.aluminium.op;
+import com.laosun.aluminium.trigger.TriggerEffects;
 import com.laosun.aluminium.trigger.TriggerPayload;
 import com.laosun.aluminium.trigger.TriggerValidator;
 import com.laosun.aluminium.trigger.TriggerVocabulary;
@@ -20,6 +21,11 @@ import java.util.List;
  * {@code random_absent} (an element the target does not already have). Neither is an error when it yields nothing -
  * the clause simply does nothing. A repeat insertion is <b>not</b> an insertion, so the check happens before the change
  * and the event fires only for a real one.
+ *
+ * <p>{@code resistance_down} rides the insertion: it lowers the victim's resistance to the element that was ACTUALLY
+ * inserted, for the same {@code turns}. That is where the sentence's exception lives (「若添加的是敌方目标原有属性的
+ * 弱点，则不会触发」), and it is why the reduction cannot be a second rule: only the insertion knows which element
+ * landed and whether it landed at all.
  */
 public final class AddElementalWeaknessOp implements OpHandler<AddElementalWeaknessArgs> {
 
@@ -31,7 +37,7 @@ public final class AddElementalWeaknessOp implements OpHandler<AddElementalWeakn
     @Override
     public AddElementalWeaknessArgs parse(EffectSpec effect) {
         return new AddElementalWeaknessArgs(effect.getElement() == null ? "" : effect.getElement().trim(),
-                effect.getTurns());
+                effect.getTurns(), effect.getResistanceDown());
     }
 
     @Override
@@ -46,6 +52,23 @@ public final class AddElementalWeaknessOp implements OpHandler<AddElementalWeakn
             throw new IllegalArgumentException("Op " + op().name() + " names element \"" + args.element()
                     + "\", which is neither a DamageElement nor one of " + TriggerVocabulary.SPECIAL_ELEMENTS
                     + " (source: " + rule.getSource() + ")");
+        }
+        if (args.resistanceDown() != null) {
+            // The attribute's own direction is "reduction", so a positive value lowers and a negative one would RAISE
+            // the resistance - a sentence this corpus never states. Refusing the sign keeps a typo from becoming a
+            // buff on the enemy with no symptom.
+            if (args.resistanceDown() <= 0) {
+                throw new IllegalArgumentException("Op " + op().name() + " states \"resistance_down\": "
+                        + args.resistanceDown() + "; the attribute IS the reduction, so the number is positive "
+                        + "(0.2 = 20% lower) (source: " + rule.getSource() + ")");
+            }
+            // The sentence that states a reduction states one duration for both halves; without `turns` the weakness
+            // would be permanent and the reduction would silently outlive the sentence.
+            if (args.turns() == null) {
+                throw new IllegalArgumentException("Op " + op().name() + " states \"resistance_down\" without "
+                        + "\"turns\": the reduction's duration is the weakness's own, so the sentence has to state it "
+                        + "(source: " + rule.getSource() + ")");
+            }
         }
         TriggerValidator.requireNoStackArguments(effect, op().name(), rule);
     }
@@ -85,6 +108,12 @@ public final class AddElementalWeaknessOp implements OpHandler<AddElementalWeakn
                     enemy.addWeakness(weakness, args.turns());
                 } else {
                     enemy.addWeakness(weakness);
+                }
+                // Before the announcement: a rule answering WEAKNESS_ADDED sees the insertion as the sentence states it,
+                // reduction included. Only on a real insertion - the "already weak" case is the sentence's exception.
+                if (args.resistanceDown() != null) {
+                    TriggerEffects.lowerInsertedWeaknessResistance(ctx.effect(), weakness, args.resistanceDown(),
+                            ctx.battle(), ctx.firing(), enemy);
                 }
                 ctx.battle().fire(TriggerPayload.Simple.of(TriggerEvent.WEAKNESS_ADDED,
                         ctx.firing().owner(), enemy, 0, 0));
