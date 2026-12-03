@@ -967,6 +967,11 @@ public final class TriggerInterpreter {
             amount = (int) Math.round(TriggerMagnitudes.castParamValue(magnitude, ctx,
                     magnitude.getScale().trim().substring(TriggerTable.CAST_SKILL_PARAM_PREFIX.length()))
                     * (magnitude.getPercent() == null ? 1 : magnitude.getPercent()));
+        } else if (magnitude.getValue() != null) {
+            // The amount is an EXPRESSION, the same `value` readers ADD_STACK already takes: "gain 2 points per counter
+            // layer" (8009's Eidolon 1) and "one point per 1% of Max HP lost" (1404's talent) are numbers no literal, no
+            // event share and no single attribute can state.
+            amount = (int) Math.round(TriggerMagnitudes.valueOf(magnitude, ctx));
         } else if (args.amountFromAttr() == null) {
             amount = (int) Math.round(scaledAmount(magnitude, ctx));
         } else {
