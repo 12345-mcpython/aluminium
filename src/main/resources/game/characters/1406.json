@@ -5,7 +5,7 @@
   "_status": "partial",
   "_note": "（原 `level_convention` 规则的 `_note`，2026-12-02 随 `skill_levels` 迁移并入 `_gaps`：其中「本文件说明自己的数字来自哪一行」那部分已由 `skill_levels` 取代，其余是登记。）\n本文件说明自己的数字来自哪一行（M-32）。⚠ **登记**：① **终结技**「对指定敌方单体造成等同于**当前天赋记录值** 25% 的**真实伤害**，并对…造成 40% 攻击力量子伤害和**总计**等同于当前记录值 **75%** 的**真实伤害**，该真实伤害由**所有技能目标均分**」✗（**记录器** ✗ + **真实伤害** ✗ + **均分** ✗）；② 天赋的「场上**不存在**陷入【老主顾】状态的敌方目标时，立即使**当前场上生命上限最高**的敌方单体目标成为【老主顾】」✗（\"不存在\"的持续判断 ✗ + `highest_max_hp` 选择器 ✗）；③ 「【老主顾】状态**仅对最新被施加的目标生效**」✗（\"只保留最新一个\"的不变量 ✗）；④ **行迹**段落**为空** ✓（文档未列 ✓）⇒ 无可写 ✓；⑤ **星魂 1**「记录的伤害值为原记录值的 **150%**。施放天赋的追加攻击时，赛飞儿的攻击力提高 **80%**，持续 2 回合」✗（记录器 ✗ + 后半**形状可写** ✓ 但依赖\"天赋的追加攻击\"这一事件 ✗）⇒ 一并登记 ✓。 ⚠ **普攻钉第 6 行，其余三槽第 10 行**：文档里每个角色的普攻都写「100% 攻击力」，而普攻表的**第 6 行**才是 1.0（第 10 行是 1.4）—— 逐角色比对，文档数值全部等于第 6 行（AGENT §0.2 第 29 条）。",
   "_gaps": [
-    "⛔ 战技：相邻目标虚弱 + 120% 基础概率未写",
+    "✅ **战技的两半已落地（2026-12-03）**：相邻目标 = `APPLY_BUFF`/`MODIFY_ATTR` 的第二组 `target: adjacent_enemies`；「120% 的基础概率」= 每个减益效果上的 `base_chance: 1.2`（仍走效果命中 × 抵抗管线，不是「必中」近似）；判据 `CipherTest.theSkillWeakensTheTargetAndItsNeighboursAtOneHundredAndTwentyPercent`。⭐ 原登记说「相邻没有选择器 / 120% 没法写」—— `adjacent_enemies` 与 `base_chance` 都是现成的。",
     "⛔ 天赋：记录我方对老主顾非真实伤害的 12%、不记溢出、终结技后清空未写",
     "✅ **天赋的记录器已落地（2026-11-09）**：「赛飞儿会记录**我方目标**对【老主顾】造成的**非真实伤害的 12%**」= `talent_records_a_share_of_damage_to_the_patron`（`DEALING_DAMAGE` + `actor is_ally` + `target has_state 老主顾` → `GAIN_RESOURCE 记录值` + `amountFromEvent` × `amountPercent: 0.12`）；资源 `记录值` 在文件头声明。⛔ **仍未写**：(a) 「**非真实伤害**」—— 引擎没有 `damage_is_true` 谓词（只有 `damage_is_attack` / `_dot` / `_additional`）⇒ 目前真实伤害也会被记；(b) 「**不记录溢出伤害**」—— 需要「实际扣血」而非「结算量」；(c) 「施放终结技后**清空**」与终结技「按记录值 #2% 的真实伤害」—— 前者是时机问题（终极技要读它），后者需要「按资源取份额的伤害」，`percent_from_resource` 是**基点**语义、且 `DAMAGE` 上是否可用**尚未实测**。",
     "⛔ 天赋：无老主顾时选生命上限最高目标；仅最新老主顾未写",
@@ -51,14 +51,31 @@
           "op": "APPLY_BUFF",
           "buff": "debuff:weakened",
           "turns": 2,
-          "target": "target"
+          "target": "target",
+          "base_chance": 1.2
         },
         {
           "op": "MODIFY_ATTR",
           "attribute": "ALL_DAMAGE_TYPE_BOOST",
           "percent": -0.1,
           "turns": 2,
-          "target": "target"
+          "target": "target",
+          "base_chance": 1.2
+        },
+        {
+          "op": "APPLY_BUFF",
+          "buff": "debuff:weakened",
+          "turns": 2,
+          "target": "adjacent_enemies",
+          "base_chance": 1.2
+        },
+        {
+          "op": "MODIFY_ATTR",
+          "attribute": "ALL_DAMAGE_TYPE_BOOST",
+          "percent": -0.1,
+          "turns": 2,
+          "target": "adjacent_enemies",
+          "base_chance": 1.2
         },
         {
           "op": "MODIFY_ATTR",
@@ -69,7 +86,7 @@
         }
       ],
       "source": "1406 赛飞儿 战技 嘿，空手套白银 (140602, BPSkill/Blast): 「有120%的基础概率使指定敌方单体及其相邻目标陷入虚弱状态，造成的伤害降低10%，使赛飞儿的攻击力提高30%，持续2回合，并对指定敌方单体造成等同于赛飞儿200%攻击力的量子属性伤害，对相邻目标造成等同于赛飞儿100%攻击力的量子属性伤害。」",
-      "_note": "「有 120% 的基础概率使指定敌方单体…陷入**虚弱**状态，**造成的伤害降低 10%**，使赛飞儿的**攻击力提高 30%**，持续 **2 回合**」—— ① 状态 `APPLY_BUFF 虚弱 turns 2` ✓；② 「造成的伤害降低 10%」用 **`MODIFY_ATTR ALL_DAMAGE_TYPE_BOOST percent: -0.1`** ✓（负值即降低 ✓）；③ 「使赛飞儿的攻击力提高 30%」⇒ `MODIFY_ATTR ATTACK percent: 0.3` + **`target: self`** ✓（加成在她**自己**身上 ✓，与减益的目标**不同** ✓ —— 这是本条的要点 ✓）。⚠ **登记**：① 「及**其相邻目标**」✗ —— **相邻**是伤害的**形状**（BLAST ✓），而 `APPLY_BUFF` 走**选择器** ✗ ⇒ 状态只落在**被指定**的那一个 ✓（精确的一半 ✓）；② 「**120% 的基础概率**」未写 ✗ —— 与 1218/1305 同一判断 ✓（\"基础概率\"要过效果命中×效果抵抗 ✓，不拿\"120% = 必中\"近似 ✗）。"
+      "_note": "「有 **120% 的基础概率**使**指定敌方单体及其相邻目标**陷入**虚弱**状态，**造成的伤害降低 10%**，使赛飞儿的**攻击力提高 30%**，持续 **2 回合**」—— ① 状态 `APPLY_BUFF 虚弱 turns 2` ✓ + 「造成的伤害降低 10%」= `MODIFY_ATTR ALL_DAMAGE_TYPE_BOOST percent: -0.1` ✓（负值即降低 ✓）；② **两半目标都写**：被指定目标用 `target: target`，相邻用 **`target: adjacent_enemies`** ✓（与 1307 战技的相邻选择器同写法 ✓；「相邻」是**伤害的形状**，但状态要靠选择器落到邻居身上 ✓ —— 原登记说这一点没有写法，**过期**）；③ 「**120% 的基础概率**」逐效果写 **`base_chance: 1.2`** ✓ —— 走效果命中 × 效果抵抗的管线 ✓，不是「120% = 必中」的近似 ✓（1.2 允许被高抵抗吃掉一部分 ✓）；④ 「使赛飞儿的攻击力提高 30%」⇒ `MODIFY_ATTR ATTACK percent: 0.3` + `target: self` ✓（加成在她**自己**身上，与减益的目标**不同** ✓）。判据 `CipherTest.theSkillWeakensTheTargetAndItsNeighboursAtOneHundredAndTwentyPercent`。"
     },
     {
       "on": "SKILL_CAST",
