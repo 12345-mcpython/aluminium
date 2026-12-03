@@ -101,6 +101,30 @@ public class ImbibitorLunaeTest {
                 "「使【亢心】的可叠加层数增加4层」: six plus four");
     }
 
+    /**
+     * 星魂 1, second half: 「且每段攻击额外获得 1 层【亢心】」 - one more stack per settled instance.
+     */
+    @Test
+    public void theFirstEidolonPaysASecondStackPerSegment() {
+        Assertions.assertEquals(3, exultationAfterCasts(0, 3),
+                "E0: the talent pays one stack per segment");
+        Assertions.assertEquals(6, exultationAfterCasts(1, 3),
+                "E1: 「且每段攻击额外获得1层【亢心】」 - two per segment");
+    }
+
+    /** 【亢心】's stacks after {@code casts} basic attacks at the asked rank (no turn boundary, so no expiry). */
+    private static int exultationAfterCasts(int eidolon, int casts) {
+        Character dhil = CharacterFactory.create(DHIL, LEVEL, false, null, null, eidolon);
+        Enemy enemy = BattleFixture.dummy();
+        Battle battle = new Battle(List.of(dhil), List.of(enemy), fixed());
+        battle.startBattle();
+        battle.processRequests();
+        for (int i = 0; i < casts; i++) {
+            battle.castImmediate(dhil.getSkills().get(SkillType.COMMON), dhil, List.of(enemy));
+        }
+        return dhil.getBuffManager().stacksOf(OUTROAR);
+    }
+
     /** 【亢心】's stacks after twelve basic-attack hits at the asked rank. */
     private static int exultationStacksAfterTwelveHits(int eidolon) {
         Character dhil = CharacterFactory.create(DHIL, LEVEL, false, null, null, eidolon);

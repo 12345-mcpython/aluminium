@@ -10,7 +10,7 @@
     "⛔ 【叱咤】从第 4 段攻击起每段叠层、暴击伤害 +12% 最多 4 层未写（缺本次攻击内的段序号）",
     "✅ **秘技已落地（2026-11-10）**：`technique_aoe_and_a_scale`（`BATTLE_START` + **`self has_state 秘技`** → `DAMAGE { skill: MAZE, damage_param: 0, element: Imaginary, all_enemies }` + `GAIN_RESOURCE 逆鳞 1`），资源 `逆鳞` 在文件头声明。⚠ 原登记说「缺『用过秘技』门槛」—— 那个门**一直有**，本条是**过期**的：真正缺的是**规则本身**。⚠ 未写：「【蟠跃】状态下可抵挡敌人的所有攻击」与 20 秒计时（地图效果）。",
     "⛔ 【逆鳞】的支付语义未写：「可用来抵扣战技点消耗、消耗【逆鳞】视为消耗战技点」—— 需要「先花逆鳞、再花战技点」的支付顺序（资源声明层）",
-    "✅ **星魂已读，2 / 3 / 5 已落（2026-11-10）**：2 = `eidolon2_the_ultimate_advances_her_and_pays_a_scale`（`ULT_CAST` → `ADVANCE 100%` + `GAIN_RESOURCE 逆鳞 1`，与终结技本身给的 2 个**相加**）；3/5 = 等级。✅ **星魂 6 已落地（2026-12-03）**：`eidolon6_the_next_fulgurant_leap_pierces`（`ULT_CAST` + `actor is_other_ally` → `MODIFY_ATTR DAMAGE_PENETRATION_IMAGINARY 0.2`，`max_stacks: 3`，**`until: next_skill:12`**），判据 `ImbibitorLunaeTest.theSixthEidolonStacksImaginaryPenetrationForTheNextLeap`。⚠ 原登记说「`until` 只到**种类**粒度」是**过期的**：`next_skill:<槽位>` 早已存在（1224 星魂 6 的第一个读者），`12` = 【盘拏耀跃】的数据槽。✅ **星魂 1 的前半已落地（2026-12-03）**：`eidolon1_raises_the_exultation_cap`（`MODIFY_RULE { rule: talent_righteous_heart, effect_max_stacks: 4 }`，`max_stacks` 6 → **10**），判据 `ImbibitorLunaeTest.theFirstEidolonRaisesTheExultationCap`。⚠ 原登记说「改**静态上限** ✗」是**过期的**：`effect_max_stacks` 就是那个口子（与 1305 星魂 1、1102 星魂 2、1206 星魂 6 同一族）。⛔ **仍未写两条**：星魂 1 的后半「且**每段攻击额外获得 1 层**【亢心】」（`ADD_STACK` 一次只加一层，需要「同一句话的第二次叠层」——等一个真实读者）；星魂 4（【叱咤】持续到**下一个自身回合结束** = 修饰寿命 ✗）。"
+    "✅ **星魂已读，2 / 3 / 5 已落（2026-11-10）**：2 = `eidolon2_the_ultimate_advances_her_and_pays_a_scale`（`ULT_CAST` → `ADVANCE 100%` + `GAIN_RESOURCE 逆鳞 1`，与终结技本身给的 2 个**相加**）；3/5 = 等级。✅ **星魂 6 已落地（2026-12-03）**：`eidolon6_the_next_fulgurant_leap_pierces`（`ULT_CAST` + `actor is_other_ally` → `MODIFY_ATTR DAMAGE_PENETRATION_IMAGINARY 0.2`，`max_stacks: 3`，**`until: next_skill:12`**），判据 `ImbibitorLunaeTest.theSixthEidolonStacksImaginaryPenetrationForTheNextLeap`。⚠ 原登记说「`until` 只到**种类**粒度」是**过期的**：`next_skill:<槽位>` 早已存在（1224 星魂 6 的第一个读者），`12` = 【盘拏耀跃】的数据槽。✅ **星魂 1 的前半已落地（2026-12-03）**：`eidolon1_raises_the_exultation_cap`（`MODIFY_RULE { rule: talent_righteous_heart, effect_max_stacks: 4 }`，`max_stacks` 6 → **10**），判据 `ImbibitorLunaeTest.theFirstEidolonRaisesTheExultationCap`。⚠ 原登记说「改**静态上限** ✗」是**过期的**：`effect_max_stacks` 就是那个口子（与 1305 星魂 1、1102 星魂 2、1206 星魂 6 同一族）。✅ **星魂 1 的后半也已落地（2026-12-03）**：「且每段攻击额外获得 1 层【亢心】」= 天赋规则里的**第二个效果**（`min_eidolon: 1`，同一形状）⇒ E1 起每段 2 层，判据 `ImbibitorLunaeTest.theFirstEidolonPaysASecondStackPerSegment`。⛔ **仍未写一条**：星魂 4（【**叱咤**】持续到**下一个自身回合结束**）—— ⚠ 它**不是**【亢心】（`char:1213/exultation`）：【叱咤】是**强化技能从第 4 段起**的暴击伤害 +12%/层、最多 4 层，而它**先要【叱咤】本身落地**：槽 10/12 的**分段模型**还没写（`skill_effects.json` 没有 1213 的 `segments`，`BLAST` 分支不按段结算）⇒ 「从第 4 段」读不出来。【叱咤】是另一个状态（`char:1213/outroar`），别把 E4 的 `effect_turns` 挂到 `talent_righteous_heart` 上（曾这样提交过一次，已 `git revert`）。"
   ],
   "resources": [
     {
@@ -36,10 +36,20 @@
           "turns": 1,
           "target": "self",
           "percent_from_skill_param": "TALENT:0"
+        },
+        {
+          "op": "MODIFY_ATTR",
+          "attribute": "ALL_DAMAGE_TYPE_BOOST",
+          "max_stacks": 6,
+          "buff": "char:1213/exultation",
+          "turns": 1,
+          "target": "self",
+          "percent_from_skill_param": "TALENT:0",
+          "min_eidolon": 1
         }
       ],
-      "source": "1213 丹恒•饮月 天赋 亢心 (121304, Enhance): 「丹恒•饮月施放每段攻击后获得1层【亢心】，使自身造成的伤害提高10.00%，该效果可以叠加6层，持续至自身回合结束。」",
-      "_note": "「施放**每段攻击后**获得 1 层【亢心】，使自身造成的伤害提高 **10.00%**，可叠加 **6 层**，**持续至自身回合结束**」—— ① 事件用 `DEALING_DAMAGE` ✓（**逐段** ✓，正是\"每段攻击后\" ✓）；② 形状与已出货的 **1302** 相同 ✓：`MODIFY_ATTR` + **`max_stacks`** + `buff` 名 ⇒ 引擎把**每层份额各自累加** ✓；⚠ ③ **时长**：「持续至自身回合结束」在引擎里**没有对应写法** ✗（`until` 只有 `next_attack`/`next_skill`/`next_ultimate` ✗），这里用 **`turns: 1`** ✓ —— 读源码确认：buff 的 `turns` 在**其 tick 拥有者的下一次 `beforeMove`** 递减 ✓，即\"到**下次自己回合开始**\" ✗，与\"到**本回合结束**\"**不完全相同** ✓。对一个**只影响他自己攻击**的伤害加成，两者**行为一致** ✓（他的攻击都发生在自己回合内 ✓）；但任何**之后读取该状态**的规则会看出差别 ✗ ⇒ 登记在案 ✓，不假装等同 ✓。 ⚠ **按等级读**（AGENT §0.1.3）。"
+      "source": "1213 丹恒•饮月 天赋 亢心 (121304, Enhance): 「丹恒•饮月施放每段攻击后获得1层【亢心】，使自身造成的伤害提高10.00%，该效果可以叠加6层，持续至自身回合结束。」；星魂 1 萦天：「…且每段攻击额外获得1层【亢心】。」",
+      "_note": "「施放**每段攻击后**获得 1 层【亢心】，使自身造成的伤害提高 **10.00%**，可叠加 **6 层**，**持续至自身回合结束**」—— ① 事件用 `DEALING_DAMAGE` ✓（**逐段** ✓，正是\"每段攻击后\" ✓）；② 形状与已出货的 **1302** 相同 ✓：`MODIFY_ATTR` + **`max_stacks`** + `buff` 名 ⇒ 引擎把**每层份额各自累加** ✓；⚠ ③ **时长**：「持续至自身回合结束」在引擎里**没有对应写法** ✗（`until` 只有 `next_attack`/`next_skill`/`next_ultimate` ✗），这里用 **`turns: 1`** ✓ —— 读源码确认：buff 的 `turns` 在**其 tick 拥有者的下一次 `beforeMove`** 递减 ✓，即\"到**下次自己回合开始**\" ✗，与\"到**本回合结束**\"**不完全相同** ✓。对一个**只影响他自己攻击**的伤害加成，两者**行为一致** ✓（他的攻击都发生在自己回合内 ✓）；但任何**之后读取该状态**的规则会看出差别 ✗ ⇒ 登记在案 ✓，不假装等同 ✓。 ⚠ **按等级读**（AGENT §0.1.3）。⭐ **星魂 1 的后半**「且每段攻击额外获得 1 层【亢心】」由**同一条规则里的第二个效果**承担（`min_eidolon: 1`）✓：E0 每段 1 层、E1 每段 2 层 —— 效果级星魂门，不拆规则、也不丢 `percent_from_skill_param` ✓。⚠ 引擎把 1213 的每段攻击结算成**一个实例**（`skill_effects.json` 没有他的 `segments`）⇒ 本条的「每段」= **已结算实例** ✓（与他自己的基础句同一个近似）。判据 `ImbibitorLunaeTest.theFirstEidolonPaysASecondStackPerSegment`。"
     },
     {
       "on": "ULT_CAST",
@@ -96,7 +106,7 @@
         }
       ],
       "source": "1213 丹恒•饮月 星魂 1 萦天: 「使【亢心】的可叠加层数增加4层。」 参数 = [4]",
-      "_note": "「使【亢心】的可叠加层数**增加 4 层**」= **`MODIFY_RULE { rule: talent_righteous_heart, effect_max_stacks: 4 }`** ✓（`max_stacks` 6 → **10**；`effect_max_stacks` 是**增量**，不是新上限 —— 与 1305 星魂 1「归纳上限提高 4 层」、1102 星魂 2、1206 星魂 6 同一族 ✓）。⚠ 原文**同句**的另一半「且每段攻击额外获得 1 层【亢心】」**仍未写**：`ADD_STACK` 一次只加**一层**（`amount` 不是层数 —— 1111 的登记与 `LukaTest` 已钉死这个口径），而「每段攻击额外获得 1 层」需要在**每段**上再触发一次同一条天赋；当前 `DEALING_DAMAGE` 的每段都已给 1 层，这一半是「再 +1/段」⇒ 需要「同一句话的第二次叠层」，等一个真实读者再动。判据 `ImbibitorLunaeTest.theFirstEidolonRaisesTheExultationCap`（E0 封顶 6、E1 封顶 10）。",
+      "_note": "「使【亢心】的可叠加层数**增加 4 层**」= **`MODIFY_RULE { rule: talent_righteous_heart, effect_max_stacks: 4 }`** ✓（`max_stacks` 6 → **10**；`effect_max_stacks` 是**增量**，不是新上限 —— 与 1305 星魂 1「归纳上限提高 4 层」、1102 星魂 2、1206 星魂 6 同一族 ✓）。⭐ **同句的另一半**「且每段攻击额外获得 1 层【亢心】」也已落地：天赋那条规则里加了**第二个效果**（`min_eidolon: 1`）⇒ E1 起每段 2 层 ✓（效果级星魂门；不拆规则，也不动 `percent_from_skill_param`）。判据 `ImbibitorLunaeTest.theFirstEidolonRaisesTheExultationCap`（E0 封顶 6、E1 封顶 10）与 `theFirstEidolonPaysASecondStackPerSegment`（3 次攻击：E0 = 3 层、E1 = 6 层）。⚠ 引擎把 1213 的每段攻击结算成一个实例（`skill_effects.json` 没有他的 `segments`）⇒「每段」= 已结算实例，与天赋基础句同一个近似 ✓。",
       "_status": "implemented"
     },
     {
