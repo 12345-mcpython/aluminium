@@ -6,7 +6,7 @@
   "_note": "（原 `level_convention` 规则的 `_note`，2026-12-02 随 `skill_levels` 迁移并入 `_gaps`：其中「本文件说明自己的数字来自哪一行」那部分已由 `skill_levels` 取代，其余是登记。）\n本文件说明自己的数字来自哪一行（M-32）。⚠ **登记**：① **终结技** ✗ —— 「将刃的当前生命值**转化为生命上限的 50%**，并对敌方单体造成等同于刃 40% 攻击力 + **100% 生命上限** + **100% 本场战斗中累计已损失生命值**的风属性伤害…累计已损失生命值**最高不超过生命上限的 90%**，施放终结技后**会清空并重新累计**」✗ —— **三项相加的混合基数**（第 174 轮的基数判定只能取一个属性 ✗）+ **全场累计的损失生命值** ✗（一个新资源 ✗）+ **使用后清空** ✗ + **把当前生命值设为 50%** ✗；② **强化普攻【无间剑树】** ✗（混合基数 + 10% 生命值代价 + 不恢复战技点 ✗，\"强化后\"形态同理 ✗）；③ **行迹**：本文档的行迹段落**为空** ✓（文档未列 ✓）⇒ 无可写 ✓；④ **星魂**未读 ✗（其中星魂 2「刃处于【地狱变】状态时，暴击率提高 15%」✗ —— 状态条件式 ✗，同 ② 一的判断 ✓）。 ⚠ **普攻钉第 6 行，其余三槽第 10 行**：文档里每个角色的普攻都写「100% 攻击力」，而普攻表的**第 6 行**才是 1.0（第 10 行是 1.4）—— 逐角色比对，文档数值全部等于第 6 行（AGENT §0.2 第 29 条）。",
   "_gaps": [
     "⛔ 【地狱变】**只剩三句**：① 「施放该战技后，本回合不会结束」（回合控制 ✗）；② 「该战技**无法恢复能量**」= **`blocks: skill, energy_gain`** ✓（`Battle.grantSkillEnergy` 读 `suppresses(energy_gain)`，1315 同拼法）—— ⚠ 本注记曾把这一句登记为「静默无效」，那条**作废**：读者一直都在；③ 「被敌方目标攻击的概率大幅提高」与**强化后**整块（仇恨是相对权重 ✗）。✅ **其余四句已落地（2026-11-11）**：`blocks: \"skill\"`（禁施放战技 ✓）、`MODIFY_ATTR ALL_DAMAGE_TYPE_BOOST` + `percent_from_skill_param: SKILL:3` + **`while_state: 地狱变`**（+40% 跟随状态 ✓）、`REPLACE_SKILL { skill: COMMON, skill_id: 8 }`（普攻换槽 ✓）、`CONSUME_HP`（30% 代价 + 1 点下限 ✓）。判据 `BladeHellscapeTest`（三例：只禁战技槽 / 状态没了修饰在下一个回合边界被摘掉 / 普攻槽变成 8）。",
-    "⛔ 天赋的「**消耗生命值时**」那一半未写（受击那一半已落地）：`HP_CONSUMED` 事件存在（`CONSUME_HP` 自己发），但要在它上面再挂一对同形规则（E0–E5 的 `max_stacks: 5` / E6 的 `max_stacks: 4`），本轮未做；「**满层立即追加攻击并清空**」**已落地**（`talent_followup_at_full_charge` + `_eidolon6` 变体，判据 `BladeTalentFollowupTest`）。",
+    "✅ **天赋的「消耗生命值时」那一半已落地（2026-12-03）**：`talent_charge_on_hp_cost` / `talent_charge_on_hp_cost_eidolon6`（`HP_CONSUMED` 上与受击那两条同形，层数上限 5 / 4），判据 `BladeTest.theChargeComesFromSpendingHealthToo`；「**满层立即追加攻击并清空**」原就落地（`talent_followup_at_full_charge` + `_eidolon6` 变体，判据 `BladeTalentFollowupTest`）。",
     "✅ **终结技的三项基座已落地（2026-11-09）**：「#1%攻击力 + #2%生命上限 + **#5%本场战斗中累计已损失生命值**」= 策展表 `1205/3` 的 **`base_terms` 三项**，第三项用**新字段 `resource: 累计损失生命`**（`base_terms` 的项原来只能读**属性**，读不了「一个记账」）。累加由 `talent_accumulates_the_life_he_lost`（`HP_LOST` + `target == self` + `amountFromEvent`）维护；资源在文件头声明（`max: Integer.MAX_VALUE`）。⛔ **仍未写**：① 「累计不超过刃生命上限的 **90%**」—— `GAIN_RESOURCE` 没有「按属性比例封顶」的写法；② 「施放终结技后**清空**并重新累计」—— 清零本身可写（`REMOVE_RESOURCE`），但终结技的伤害**要读它**，先清后算就错 ⇒ 需要「结算之后」的时机。",
     "✅ **强化普攻【无间剑树】的混合基数已落地（2026-11-09）**：行是 `[0.1, 0.56, 0.224, 1.4, 0.56]` —— #1 = 消耗 10% 生命上限（**不是伤害**）、主目标 = **#2 攻击力 + #4 生命上限**、相邻 = **#3 攻击力 + #5 生命上限**。引擎原来只读第 1 格当主份额、且只乘攻击力 ⇒ 生命上限那一项整个丢掉。修法：`SkillEffectSpec` 新增 **`base_terms`**（每项 `{main, adjacent, attribute}`，各项在**结算之前**相加 ⇒ 仍是一个实例、一次暴击），策展表给 `1205/8` 写了 ATTACK + HEALTH 两项。判据 `BladeEnhancedBasicBaseTest`：实测 `atk=543.312、maxHp=2118.917 ⇒ 基数 3270.74`，结算 **1682.09**（落在基数之下、且远高于「只乘攻击力」的 304）。",
     "✅ **星魂已读（2026-11-10）；1 与 6 的两半已于本轮落地**：星魂 2 **早就在**（`eidolon2_crit_while_hellscape`：`TURN_START` + `on_any: SKILL_CAST` + `self has_state 地狱变` → 暴击率 +15%），3/5 是等级 ✓。**星魂 1** ✅ `eidolon1_the_ultimates_designated_target_takes_the_tally` —— 新条件词 **`damage_is_main_target`**（只给 Blast 的**指定**目标，相邻那一发不吃）+ 新字段 **`after_zones`**（绝对量加在**已结算**的实例上，不进暴击/增伤/防御/抗性区）。**星魂 6** ✅ 两半：① 上限降到 **4 层**用「E6 变体 + `max_eidolon: 5` 互斥」写成（`talent_charge_on_hit_eidolon6` / `talent_followup_at_full_charge_eidolon6`）；② 追击 **+50% 生命上限** = 又一处 `after_zones`（`eidolon6_the_talent_followup_takes_half_the_max_hp`，用 `damage_type_is TALENT` 认那一发）。✅ **星魂 4（2026-11-11）**：「生命值百分比**从 >50% 降到 ≤50% 时** +20% 生命上限，最多 2 层」= `eidolon4_the_crossing_raises_his_max_hp`（`HP_LOST`）+ `eidolon4_the_crossing_raises_his_max_hp_on_hp_cost`（`HP_CONSUMED`，战技付的血也是「生命值百分比降低」）—— 条件就是**跨越**那一对（`target_hp_percent_before > 0.5` + `target_hp_percent <= 0.5`）；⚠ 旧登记「缺跨越事实」**作废**：`target_hp_percent_before` 第 181 轮就有（1203 先用），这一条当时只是没查。判据 `BladeEidolonFourTest`。⇒ **六条星魂全部落地**；`_status` 仍是 partial，因为地狱变那六句、天赋的消耗那半、终结技的 90% 上限与清空还没写。"
@@ -113,7 +113,7 @@
         }
       ],
       "source": "1205 刃 天赋 倏忽恩赐 (120504, Enhance/FollowUp): 「刃受到伤害或消耗生命值时，获得1层充能，最多叠加5层。该效果每次受到攻击最多叠加1层。…」",
-      "_note": "「刃**受到伤害**…获得 **1 层充能**，最多叠加 **5 层**。该效果**每次受到攻击最多叠加 1 层**」—— ① 事件 `TAKING_HIT` ✓ + `target == self` ✓；② 层数 `ADD_STACK` + **`max_stacks: 5`** ✓（与 8003 的【灼热意志】同形 ✓）；③ 「每次受到攻击最多叠加 1 层」在本写法下**自动成立** ✓（`TAKING_HIT` 每次受击只发一次 ✓）。⚠ **`max_eidolon: 5`** 与星魂 6 的变体（`max_stacks: 4`）互斥 —— 「充能的层数上限降低至4层」是**改一个已存在的数**，`MODIFY_RULE` 没有改 `max_stacks` 的口子 ⇒ 按 1210 星魂 6 的同一手法写成**变体规则** ✓。⚠ **登记**：① 「**或消耗生命值时**」✗（`HP_CONSUMED` 事件存在，但本条只挂了受击那一半 —— 消耗生命值的入口（战技的 `CONSUME_HP`）与受击是**两个事件**，补它要再加一对同形规则，未写）；② 「强化后」形态的两处数字 ✗。",
+      "_note": "「刃**受到伤害**…获得 **1 层充能**，最多叠加 **5 层**。该效果**每次受到攻击最多叠加 1 层**」—— ① 事件 `TAKING_HIT` ✓ + `target == self` ✓；② 层数 `ADD_STACK` + **`max_stacks: 5`** ✓（与 8003 的【灼热意志】同形 ✓）；③ 「每次受到攻击最多叠加 1 层」在本写法下**自动成立** ✓（`TAKING_HIT` 每次受击只发一次 ✓）。⚠ **`max_eidolon: 5`** 与星魂 6 的变体（`max_stacks: 4`）互斥 —— 「充能的层数上限降低至4层」是**改一个已存在的数**，`MODIFY_RULE` 没有改 `max_stacks` 的口子 ⇒ 按 1210 星魂 6 的同一手法写成**变体规则** ✓。⚠ **登记**：② 「强化后」形态的两处数字 ✗。⭐ **① 「或消耗生命值时」已落地（2026-12-03）**：`talent_charge_on_hp_cost` / `talent_charge_on_hp_cost_eidolon6`（`HP_CONSUMED` 上与受击那两条同形）。",
       "_status": "implemented"
     },
     {
@@ -135,6 +135,48 @@
       ],
       "source": "1205 刃 星魂 6 命留魂销，复返此身: 「充能的层数上限降低至4层。…」 参数 = [0.5]",
       "_note": "「充能的层数上限**降低至 4 层**」—— 层数上限写在 `ADD_STACK.max_stacks` 上，`MODIFY_RULE` 没有改它的口子 ⇒ 写成基础那条的 **E6 变体**（`min_eidolon: 6` + `max_stacks: 4`），基础那条加 `max_eidolon: 5` 与之互斥，同一时刻只有一条生效 ✓（与 1210 星魂 6、1313 星魂 6 同一手法）。判据 `BladeTalentFollowupTest.theSixthEidolonLowersTheChargeCapToFour`。",
+      "_status": "implemented"
+    },
+    {
+      "on": "HP_CONSUMED",
+      "id": "talent_charge_on_hp_cost",
+      "max_eidolon": 5,
+      "when": [
+        "target == self"
+      ],
+      "do": [
+        {
+          "op": "ADD_STACK",
+          "buff": "char:1205/charge",
+          "amount": 1,
+          "max_stacks": 5,
+          "permanent": true,
+          "target": "self"
+        }
+      ],
+      "source": "1205 刃 天赋 倏忽恩赐 (120504, Enhance/FollowUp): 「刃受到伤害**或消耗生命值时**，获得1层充能，最多叠加5层。…」",
+      "_note": "「…或**消耗生命值时**，获得 **1 层充能**，最多叠加 **5 层**」= 受击那半的**同形规则**，事件换成 **`HP_CONSUMED`** ✓（`CONSUME_HP` 自己发它，payload 的 actor/target 都是付血的人 ✓ ⇒ `target == self` ✓）。⚠ 两个入口是两个事件（受击 `TAKING_HIT` / 付血 `HP_CONSUMED`）⇒ 两条规则；「该效果每次受到攻击最多叠加 1 层」只管受击那半 ✓，付血这一半每次事件本来就是一层 ✓。⚠ 层数上限的两个变体与受击那两条逐字对应（E0–E5 = 5 / E6 = 4）✓；满层后的追击仍由 `STACK_GAINED` 那两条接管 ✓（不关心层数从哪个入口来 ✓）。判据 `BladeTest.theChargeComesFromSpendingHealthToo`（E5：连付 4 次 = 4 层；E6：第 4 次到顶 ⇒ 追击并清空 = 0）。",
+      "_status": "implemented"
+    },
+    {
+      "on": "HP_CONSUMED",
+      "id": "talent_charge_on_hp_cost_eidolon6",
+      "min_eidolon": 6,
+      "when": [
+        "target == self"
+      ],
+      "do": [
+        {
+          "op": "ADD_STACK",
+          "buff": "char:1205/charge",
+          "amount": 1,
+          "max_stacks": 4,
+          "permanent": true,
+          "target": "self"
+        }
+      ],
+      "source": "1205 刃 星魂 6 命留魂销，复返此身: 「充能的层数上限降低至4层。…」",
+      "_note": "受击那半的 E6 变体（`min_eidolon: 6` + `max_stacks: 4`）在**付血**入口上的同形；与 `talent_charge_on_hp_cost` 互斥 ✓。",
       "_status": "implemented"
     },
     {

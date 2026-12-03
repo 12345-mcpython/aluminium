@@ -296,6 +296,34 @@ public class BladeTest {
     }
 
     /**
+     * Talent's other half: 「…或**消耗生命值时**，获得 1 层充能」.
+     *
+     * <p>Spent HP is its own event ({@code HP_CONSUMED}, raised by {@code CONSUME_HP}), so the same shape hangs off it.
+     * The cap variants are the hit path's: four payments hold four layers at E5, while at E6 the fourth IS the cap - the
+     * follow-up pays and empties the counter.
+     */
+    @Test
+    public void theChargeComesFromSpendingHealthToo() {
+        Assertions.assertEquals(4, chargeAfterSpending(5, 4), "E5: four payments, cap five");
+        Assertions.assertEquals(0, chargeAfterSpending(6, 4),
+                "E6: the fourth payment reaches the cap, pays the follow-up and empties the counter");
+    }
+
+    /** 【充能】's layers after {@code payments} HP-consumption events at the asked rank. */
+    private static int chargeAfterSpending(int eidolon, int payments) {
+        Character blade = CharacterFactory.create(BLADE, LEVEL);
+        blade.setEidolonRank(eidolon);
+        Battle battle = new Battle(List.of(blade), List.of(BattleFixture.dummy()), fixed());
+        battle.startBattle();
+        battle.processRequests();
+        for (int i = 0; i < payments; i++) {
+            battle.fire(TriggerPayload.Simple.of(TriggerEvent.HP_CONSUMED, blade, blade, 0, 100));
+            battle.processRequests();
+        }
+        return blade.getBuffManager().stacksOf("char:1205/charge");
+    }
+
+    /**
      * E6: 「充能的层数上限降低至 4 层」 - the cap, and the threshold that follows from it, are four.
      */
     @Test
