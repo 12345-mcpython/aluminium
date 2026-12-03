@@ -46,6 +46,7 @@ public class MortenaxFormTest {
         Assertions.assertTrue(com.laosun.aluminium.trigger.SkillCastability.allows(
                         mortenax.getSkills().get(SkillType.SKILL), mortenax, battle),
                 "in the form the equipped Skill (row 9) is castable");
+
     }
 
     @Test

@@ -2251,6 +2251,10 @@ public class TriggerTable {
                     yield ctx.battle().hpLostThisAction(ctx.owner()) / ctx.owner().getMaxHp();
                 }
                 case "hp_percent" -> hpPercent(ctx.owner());
+                // 「未处于【无量忿怒】状态或当前生命值小于等于 1 时，无法施放战技」 (1507) needs the RAW current HP: a
+                // percentage cannot say "≤ 1" when the bar is thousands of points wide (1 HP reads as ~0.0002). The owner is
+                // the rule's own side, like `hp_percent`, so the two never disagree about whose bar is read.
+                case "self_hp" -> ctx.owner() == null ? Double.NaN : ctx.owner().getCurrentHp();
                 // "施放欢愉技计入的笑点大于等于 20 个" (reader: 1506 Silver Wolf LV.999's trace 1506102): the laugh points
                 // that Elation damage is computed from - the merged, frozen snapshots of 【好活当赏】, NOT the party's live
                 // pool, which is the same distinction the damage factor itself makes. A context with no battle answers
