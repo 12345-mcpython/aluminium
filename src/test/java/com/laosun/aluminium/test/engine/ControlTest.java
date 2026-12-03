@@ -421,12 +421,16 @@ public class ControlTest {
      * like 「never」, which is spelled by not writing the rule.
      */
     @Test
-    public void aBaseChanceOutsideZeroToOneIsRejected() {
-        Assertions.assertThrows(IllegalArgumentException.class,
-                () -> tableOf(TriggerSpecs.applyControl("ctrl:frozen", 1, 1.5, "target")), "a fraction of 1");
+    public void aBaseChanceOutsideTheStatedRangeIsRejected() {
+        Assertions.assertDoesNotThrow(
+                () -> tableOf(TriggerSpecs.applyControl("ctrl:frozen", 1, 1.5, "target")),
+                "「120% 的基础概率」 is a stated number (still rolled through effect hit / RES), not a fraction of 1");
         Assertions.assertThrows(IllegalArgumentException.class,
                 () -> tableOf(TriggerSpecs.applyControl("ctrl:frozen", 1, 0.0, "target")),
                 "0 would read like 「never」, which is spelled by not writing the rule");
+        Assertions.assertThrows(IllegalArgumentException.class,
+                () -> tableOf(TriggerSpecs.applyControl("ctrl:frozen", 1, 12.0, "target")),
+                "12 is a typo for 0.12");
     }
 
     /**

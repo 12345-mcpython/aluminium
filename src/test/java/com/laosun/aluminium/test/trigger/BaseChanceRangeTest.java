@@ -38,4 +38,17 @@ public class BaseChanceRangeTest {
         Assertions.assertThrows(IllegalArgumentException.class, () -> tableWith(0.0), "a base chance of 0 never fires");
         Assertions.assertThrows(IllegalArgumentException.class, () -> tableWith(12.0), "12 is a typo for 0.12");
     }
+
+    /** The shared validator ({@code MODIFY_DAMAGE_TAKEN}'s route) has the same range: "120% ... taken damage +30%". */
+    @Test
+    public void aHundredAndTwentyPercentLoadsForAVulnerabilityZoneToo() {
+        EffectSpec zone = new EffectSpec();
+        TriggerSpecs.set(zone, "op", "MODIFY_DAMAGE_TAKEN");
+        TriggerSpecs.set(zone, "percent", 0.3);
+        TriggerSpecs.set(zone, "turns", 2);
+        TriggerSpecs.set(zone, "target", "target");
+        TriggerSpecs.set(zone, "baseChance", 1.2);
+        Assertions.assertDoesNotThrow(() -> new TriggerTable(1001,
+                List.of(TriggerSpecs.rule("DEALING_DAMAGE", List.of(), zone))));
+    }
 }
