@@ -255,6 +255,54 @@ public class DanHengCombatMechanicsTest {
 
 
     /**
+     * 天赋: 「我方全体每累计恢复 10 点能量，迷迷都会获得 1% 充能」.
+     *
+     * <p>Energy gains are broadcast to every ally's table, so the Trailblazer's counter sees the WHOLE party's gains; each
+     * crossed ten pays one point of Mem's charge, and a single 25-point gain pays two (the spend re-raises the event until
+     * the remainder is under ten). Read on both ids, on the counts each step should add.
+     */
+    @Test
+    public void everyTenEnergyRestoredChargesMemByOnePercent() {
+        for (int cid : new int[]{8007, 8008}) {
+            Character tb = CharacterFactory.create(cid, LEVEL);
+            Character ally = CharacterFactory.create(1001, LEVEL);
+            Battle battle = new Battle(List.of(tb, ally), List.of(BattleFixture.dummy()), fixed());
+            battle.startBattle();
+            battle.processRequests();
+            Assertions.assertTrue(battle.castImmediate(tb.getSkills().get(SkillType.SKILL), tb, List.of(ally)),
+                    "precondition: the Skill summons Mem");
+            battle.processRequests();
+            var mem = battle.memospriteOf(tb);
+            Assertions.assertNotNull(mem, "precondition: Mem took the field");
+            String charge = "char:" + cid + "/charge";
+            String counter = "char:" + cid + "/party_energy";
+            int base = tb.getResources().value(counter);
+            int before = mem.getResources().value(charge);
+
+            battle.fire(com.laosun.aluminium.trigger.TriggerPayload.Simple.of(
+                    com.laosun.aluminium.enums.TriggerEvent.ENERGY_GAINED, ally, ally, 0, 25));
+            battle.processRequests();
+            int after25 = mem.getResources().value(charge);
+            battle.fire(com.laosun.aluminium.trigger.TriggerPayload.Simple.of(
+                    com.laosun.aluminium.enums.TriggerEvent.ENERGY_GAINED, ally, ally, 0, 4));
+            battle.processRequests();
+            int after29 = mem.getResources().value(charge);
+            battle.fire(com.laosun.aluminium.trigger.TriggerPayload.Simple.of(
+                    com.laosun.aluminium.enums.TriggerEvent.ENERGY_GAINED, ally, ally, 0, 1));
+            battle.processRequests();
+            int after30 = mem.getResources().value(charge);
+
+            Assertions.assertAll("cid " + cid + ": 「我方全体每累计恢复 10 点能量，迷迷获得 1% 充能」",
+                    () -> Assertions.assertEquals(before + (base + 25) / 10, after25,
+                            "cid " + cid + ": 25 restored pays two points (the remainder 5 stays counted)"),
+                    () -> Assertions.assertEquals(before + (base + 29) / 10, after29,
+                            "cid " + cid + ": four more cross no new ten (base " + base + ")"),
+                    () -> Assertions.assertEquals(before + (base + 30) / 10, after30,
+                            "cid " + cid + ": the tenth point pays the next charge"));
+        }
+    }
+
+    /**
      * 终结技:「召唤忆灵迷迷…随后**使迷迷**对敌方全体造成等同于迷迷 240% 攻击力的冰属性伤害」, and the toughness the same
      * instance carries: 终结技的韧性 60（数据 `stance_list.all`）：被交接的施放不削韧性，所以它必须由规则那一发带着。
      *
