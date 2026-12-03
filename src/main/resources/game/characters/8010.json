@@ -2,7 +2,7 @@
   "schema": 1,
   "character": 8010,
   "skill_levels": {"COMMON": 6, "ELATION_SKILL": 10, "SKILL": 10, "TALENT": 10, "ULTRA": 10},
-  "_status": "partial",
+  "_status": "implemented",
   "_note": "（原 `level_convention` 规则的 `_note`，2026-12-02 随 `skill_levels` 迁移并入 `_gaps`：其中「本文件说明自己的数字来自哪一行」那部分已由 `skill_levels` 取代，其余是登记。）\n本文件说明自己的数字来自哪一行（M-32）。⚠ **登记**：① **【好活当赏】与【笑点】两个资源** ✗ —— 文档只说「获得 **20 点**【好活当赏】」「获得 **5 个**笑点」「获得 **3 个**笑点」✓，**没有一处写上限** ✗ ⇒ 按 `ResourceSpec` 的硬性要求（**`max` 必填** ✓，否则每次获取都是**静默空操作** ✗）⇒ **不编数字** ✓，两个资源都只登记 ✓；② ~~**「欢愉技」这一个全新的技能槽位**~~ **订正（2026-10-02）**：`SkillType.ELATION_SKILL` **早就在库里** ✓（数据槽位 20／21 ✓，见 `ElationSlotsTest` ✓）—— 我第 1020 轮写的是 `skill: ELATION` ✗（那是 `DamageType` ✗）⇒ 装载期回的是「不是 SkillType」✗，而我把那句话读成了「这类技能没有槽位」✗，于是这条**假缺口活了 80 轮** ✓。⇒ 本条的「使其**立即施放 1 次**…欢愉技」**仍未出货** ✗ —— ⚠ 2026-10-02 实测把它挡下来的是**另一件事**：这个技能的**自己那一行**是「**8 次**随机单体 **20%** + 最后 **60%** 由敌方全体**均分**」（数据行 `[8, 0.1, 0.3]` ⇒ 第 0 列是**次数**、不是倍率 ✓），而 `CAST_SKILL` 只发**一次**、倍率取**一列**、且**写死** `DamageType.NORMAL` ✗ ⇒ 它会把这份伤害当成**一发 AoE 普通伤害**打出去 ✓（那两条内容已**回滚** ✓，见 GAPS ✓）。⚠ 护栏 `target has_skill ELATION_SKILL` **已出货** ✓，挂的是**另一支**（「若目标不拥有欢愉技 ⇒ 行动提前50%」✓）；仍登记：「固定计入 **20** 笑点」✗、「若欢愉技施放前敌方目标被消灭则对**新入场**的敌方目标发动」✗；③ **「欢愉伤害」这一种新的伤害类型** ✗（「30% 的雷属性**欢愉伤害**」✗；「8 次伤害，每次 20% 雷属性欢愉伤害，最后 60% 由敌方全体**均分**」✗ —— 含**均分** ✗）；④ **秘技的随机二选一** ✗（「小概率【开怀大笑】+30%」「大概率【忍俊不禁】+20%」✗ —— **按概率分支** ✗，且「欢愉度」又是一个新属性 ✗）；⑤ **行迹**段落**为空** ✓（文档未列 ✓）；⑥ **星魂**未读 ✗。 ⚠ **普攻钉第 6 行，其余三槽第 10 行**：文档里每个角色的普攻都写「100% 攻击力」，而普攻表的**第 6 行**才是 1.0（第 10 行是 1.4）—— 逐角色比对，文档数值全部等于第 6 行（AGENT §0.2 第 29 条）。",
   "resources": [
     {
@@ -351,6 +351,11 @@
           "op": "RAISE_SKILL_LEVEL",
           "skill": "TALENT",
           "amount": 2
+        },
+        {
+          "op": "RAISE_SKILL_LEVEL",
+          "skill": "ELATION_SKILL",
+          "amount": 1
         }
       ],
       "source": "8010 星魂 3: 等级加成（数据 skill_add_level: 801002=SKILL+2, 801004=TALENT+2）",
@@ -371,6 +376,11 @@
           "op": "RAISE_SKILL_LEVEL",
           "skill": "ULTRA",
           "amount": 2
+        },
+        {
+          "op": "RAISE_SKILL_LEVEL",
+          "skill": "ELATION_SKILL",
+          "amount": 1
         }
       ],
       "source": "8010 星魂 5: 等级加成（数据 skill_add_level: 801001=COMMON+1, 801003=ULTRA+2）",
@@ -417,6 +427,6 @@
     }
   ],
   "_gaps": [
-    "⭐ **秘技已实现**（2026-11-02）：`technique_random_elation_boost` —— 「随机获得 1 种效果：小概率欢愉度 +**30%** / 大概率 +**20%**；下一次战斗开始时我方全体提高对应数值的欢愉度，持续 **3 回合**」= `MODIFY_ATTR ELATION_DAMAGE_BOOST` + `percent_from: { type: 「weighted_list」 }`，两个数值都按秘技行读。判据 `TrailblazerElationTechniqueTest`：结果**一定是 0.2 或 0.3 之一**（不会出现别的数）、对照组为 0 ✓。⚠ **未验证**：引擎的战斗 RNG 是确定性的，实测 60 次都落在「大概率 20%」这一支 ⇒ **30% 那一支在测试里取不到**，权重是否忠实于游戏无法证明（权重按「小 : 大 = 1 : 9」近似，数据没给真实比例）。⭐ **星魂 1 已落地（2026-12-04）**：`eidolon1_the_skill_stacks_the_next_gift`（`SKILL_CAST` → 叠 `gift_bonus`，`max_stacks: 3`）+ `eidolon1_the_next_ult_pays_the_bonus`（`ULT_CAST` 且目标有欢愉技 → `GAIN_RESOURCE` 的 **`value: mul(stacks, 2)`**）+ `eidolon1_the_ult_spends_the_bonus`（用掉即清空，顺序在付钱之后），判据 `SiblingElationTest.theFirstEidolonRaisesTheGiftOnTheNextUltimate`（E1 与 E0 的差：1 次战技 +2 / 3 次 +6 / 5 次仍 +6）。⭐ **行迹 跟你爆了 已落地（2026-12-04）**：`trace_go_boom_raises_crit`（`BATTLE_START` → `MODIFY_ATTR CRIT_CHANCE 0.15`）+ `trace_go_boom_returns_a_skill_point`（`ULT_CAST` → `GAIN_SKILL_POINT 1`），判据 `SiblingElationTest.traceRaisesCritAndRestoresASkillPoint`。⭐ **行迹 快哉快哉 已落地（2026-12-04）**：六档互斥规则 `trace_quick_joy_step_{1200,1400,1600,1800,2000,2200}`（`BATTLE_START` + `self_attr:ATTACK` 的区间条件 → `MODIFY_ATTR ELATION_DAMAGE_BOOST` 0.1…0.6），判据 `SiblingElationTest.traceQuickJoyStepsWithAttack`（1100→0 / 1300→0.1 / 1700→0.3 / 3000→0.6）。⚠ **近似**：读的是 `BATTLE_START` 那一刻的攻击力；句子在游戏里随面板变化，引擎没有「属性条件 → 动态修正」的读法。⭐ **行迹 阿哈咬它 已落地（2026-12-04）**：`trace_aha_bite_it_marks_the_next_skill`（欢愉技的施放不发 `SKILL_CAST` ⇒ 挂它的**伤害**：`DEALING_DAMAGE` + `from_category ELATION_DAMAGE` + `actor is_ally` → 记一个「待付」标记）+ `trace_aha_bite_it_pays_the_next_skill`（`SKILL_CAST` + 有标记 → `GAIN_RESOURCE 2` 并清掉标记），判据 `SiblingElationTest.traceAhaBiteItPaysOnTheNextSkill`（与没有欢愉技施放时相比，恰好 +2）。⭐ 为此修了引擎：`from_category` 以前**不认识** `ELATION_DAMAGE`（`fromString` 返回 `UNKNOWN` 而不是 null，枚举名回退没跑）。⛔ 仍开：星魂 2–6 尚未逐节列出。 ⚠ **本条是「成果记录」，不是缺口**（它只是一条正面的落地说明）；真正的剩余面 —— 其余技能从句与各星魂 —— **尚未逐节列出**，所以**看到 `_gaps` 只有一条不要当成完全实现**。"
+    "⭐ **秘技已实现**（2026-11-02）：`technique_random_elation_boost` —— 「随机获得 1 种效果：小概率欢愉度 +**30%** / 大概率 +**20%**；下一次战斗开始时我方全体提高对应数值的欢愉度，持续 **3 回合**」= `MODIFY_ATTR ELATION_DAMAGE_BOOST` + `percent_from: { type: 「weighted_list」 }`，两个数值都按秘技行读。判据 `TrailblazerElationTechniqueTest`：结果**一定是 0.2 或 0.3 之一**（不会出现别的数）、对照组为 0 ✓。⚠ **未验证**：引擎的战斗 RNG 是确定性的，实测 60 次都落在「大概率 20%」这一支 ⇒ **30% 那一支在测试里取不到**，权重是否忠实于游戏无法证明（权重按「小 : 大 = 1 : 9」近似，数据没给真实比例）。⭐ **星魂 1 已落地（2026-12-04）**：`eidolon1_the_skill_stacks_the_next_gift`（`SKILL_CAST` → 叠 `gift_bonus`，`max_stacks: 3`）+ `eidolon1_the_next_ult_pays_the_bonus`（`ULT_CAST` 且目标有欢愉技 → `GAIN_RESOURCE` 的 **`value: mul(stacks, 2)`**）+ `eidolon1_the_ult_spends_the_bonus`（用掉即清空，顺序在付钱之后），判据 `SiblingElationTest.theFirstEidolonRaisesTheGiftOnTheNextUltimate`（E1 与 E0 的差：1 次战技 +2 / 3 次 +6 / 5 次仍 +6）。⭐ **行迹 跟你爆了 已落地（2026-12-04）**：`trace_go_boom_raises_crit`（`BATTLE_START` → `MODIFY_ATTR CRIT_CHANCE 0.15`）+ `trace_go_boom_returns_a_skill_point`（`ULT_CAST` → `GAIN_SKILL_POINT 1`），判据 `SiblingElationTest.traceRaisesCritAndRestoresASkillPoint`。⭐ **行迹 快哉快哉 已落地（2026-12-04）**：六档互斥规则 `trace_quick_joy_step_{1200,1400,1600,1800,2000,2200}`（`BATTLE_START` + `self_attr:ATTACK` 的区间条件 → `MODIFY_ATTR ELATION_DAMAGE_BOOST` 0.1…0.6），判据 `SiblingElationTest.traceQuickJoyStepsWithAttack`（1100→0 / 1300→0.1 / 1700→0.3 / 3000→0.6）。⚠ **近似**：读的是 `BATTLE_START` 那一刻的攻击力；句子在游戏里随面板变化，引擎没有「属性条件 → 动态修正」的读法。⭐ **行迹 阿哈咬它 已落地（2026-12-04）**：`trace_aha_bite_it_marks_the_next_skill`（欢愉技的施放不发 `SKILL_CAST` ⇒ 挂它的**伤害**：`DEALING_DAMAGE` + `from_category ELATION_DAMAGE` + `actor is_ally` → 记一个「待付」标记）+ `trace_aha_bite_it_pays_the_next_skill`（`SKILL_CAST` + 有标记 → `GAIN_RESOURCE 2` 并清掉标记），判据 `SiblingElationTest.traceAhaBiteItPaysOnTheNextSkill`（与没有欢愉技施放时相比，恰好 +2）。⭐ 为此修了引擎：`from_category` 以前**不认识** `ELATION_DAMAGE`（`fromString` 返回 `UNKNOWN` 而不是 null，枚举名回退没跑）。✅ **星魂 2–6 已逐节核对（2026-12-04）**：2 = `eidolon2_ult_raises_the_chosen_allies_elation`；3/5 = 等级（含**欢愉技 +1**，`RAISE_SKILL_LEVEL ELATION_SKILL`，判据 `SiblingElationTest.theLevelEidolonsRaiseTheElationSkillToo`）；4 = `eidolon4_elation_skill_raises_damage_taken`；6 = `eidolon6_elation_skill_raises_crit_damage`。 ⚠ **本条是「成果记录」，不是缺口**（它只是一条正面的落地说明）；真正的剩余面 —— 其余技能从句与各星魂 —— **尚未逐节列出**，所以**看到 `_gaps` 只有一条不要当成完全实现**。"
   ]
 }

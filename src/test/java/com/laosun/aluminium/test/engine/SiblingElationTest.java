@@ -165,6 +165,30 @@ public class SiblingElationTest {
     }
 
     /**
+     * 星魂 3 / 5 also raise the ELATION skill by one level (「欢愉技等级+1」), which the file's earlier note wrongly called
+     * un-writable ("the enhanced rows have no SkillType"): {@code SkillType.ELATION_SKILL} exists, so the raise is spelleable.
+     */
+    @Test
+    public void theLevelEidolonsRaiseTheElationSkillToo() {
+        for (int cid : new int[]{8009, 8010}) {
+            Assertions.assertEquals(1, elationLevel(cid, 3) - elationLevel(cid, 2), 1e-9,
+                    "cid " + cid + ": 星魂 3 「欢愉技等级+1」");
+            Assertions.assertEquals(1, elationLevel(cid, 5) - elationLevel(cid, 4), 1e-9,
+                    "cid " + cid + ": 星魂 5 「欢愉技等级+1」");
+        }
+    }
+
+    private static double elationLevel(int cid, int eidolon) {
+        Character trailblazer = CharacterFactory.create(cid, LEVEL, false, null, null, eidolon);
+        Battle battle = new Battle(List.of(trailblazer), List.of(BattleFixture.monster()), BattleFixture.seeded());
+        battle.startBattle();
+        battle.processRequests();
+        var skill = trailblazer.getSkills().get(SkillType.ELATION_SKILL);
+        Assertions.assertNotNull(skill, "cid " + cid + ": the pair carries an Elation skill");
+        return trailblazer.skillLevel(skill);
+    }
+
+    /**
      * Note: The content's 0.5 against a reference 1.0, and the control, for BOTH ids.
      */
     @Test
