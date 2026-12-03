@@ -364,6 +364,47 @@ public class MozeTest {
         Assertions.assertEquals(1.25, followUp / plain, 1e-6, "a follow-up instance rises by the authored 25%");
     }
 
+    /**
+     * 行迹 不折镆干, FIRST half: 「施放终结技造成伤害时，被视为发动了追加攻击」.
+     *
+     * <p>Read as the engine's own question - does an Ultimate instance answer {@code damage_type_is ADDITIONAL}? - through a
+     * scratch classifier rule, with the content table replaced for the cast so the talent's own follow-up cannot contribute
+     * an ADDITIONAL instance of its own. The marker is applied at battle start (before the swap), so the only variable is
+     * whether it is on the wearer.
+     */
+    @Test
+    public void theUltimateCountsAsFollowUpDamage() {
+        Assertions.assertEquals(0, additionalInstancesDuringUltimate(false),
+                "control: without the marker the Ultimate is settled as NORMAL");
+        Assertions.assertTrue(additionalInstancesDuringUltimate(true) > 0,
+                "with the marker the Ultimate answers damage_type_is ADDITIONAL");
+    }
+
+    /** How many of the Ultimate's own instances answer {@code damage_type_is ADDITIONAL}. */
+    private static int additionalInstancesDuringUltimate(boolean marker) {
+        Character unit = CharacterFactory.create(MOZE, LEVEL);
+        Enemy enemy = BattleFixture.dummy();
+        Battle battle = new Battle(List.of(unit), List.of(enemy), BattleFixture.seeded());
+        battle.startBattle();
+        battle.processRequests();
+        if (!marker) {
+            unit.getBuffManager().removeState(Battle.ULTIMATE_COUNTS_AS_FOLLOW_UP_STATE);
+        }
+        // The scratch classifier replaces her table, so the talent's own follow-up rule (which would add an ADDITIONAL
+        // instance in both runs) is out of the measurement; the marker, applied at battle start, stays.
+        EffectSpec effect = new EffectSpec();
+        TriggerSpecs.set(effect, "op", "ADD_STACK");
+        TriggerSpecs.set(effect, "buff", "count");
+        TriggerSpecs.set(effect, "maxStacks", 99);
+        TriggerSpecs.set(effect, "permanent", true);
+        TriggerSpecs.set(effect, "target", "self");
+        unit.setTriggerTable(new TriggerTable(MOZE, List.of(TriggerSpecs.rule("DEALING_DAMAGE",
+                List.of("damage_type_is ADDITIONAL"), effect))));
+        Assertions.assertTrue(battle.castImmediate(unit.getSkills().get(SkillType.ULTRA), unit, List.of(enemy)),
+                "precondition: the Ultimate is castable");
+        return unit.getBuffManager().stacksOf("count");
+    }
+
     @Test
     public void aFollowUpRestoresOneSkillPointOncePerTurn() {
         Character unit = CharacterFactory.create(MOZE, LEVEL);
