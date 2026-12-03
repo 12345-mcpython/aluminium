@@ -55,10 +55,16 @@ public final class ApplyBuffOp implements OpHandler<ApplyBuffArgs> {
         TriggerValidator.requireDuration(effect, op, rule);
         TriggerValidator.requireNoStackArguments(effect, op, rule);
         TriggerValidator.requireTickOwner(effect, op, rule);
-        if (effect.getBaseChance() != null && (effect.getBaseChance() <= 0 || effect.getBaseChance() > 1)) {
+        // Note: the ceiling is 3, not 1. The documents state base chances above 100% ("120% 的基础概率" - 1406's Skill),
+        // and the number is a real input (not a certainty): `DebuffService.tryApply` feeds it through
+        // `Battle.hitChance` (effect hit rate / effect RES) and only then clamps the result to 1, so 1.2 vs 1.0 matters
+        // exactly against a resisted target. Rejecting it forced content to write 1.0 and lose the overage.
+        // 3 is only a typo ceiling ("12" for "0.12" would otherwise read as an always-hit rule).
+        if (effect.getBaseChance() != null && (effect.getBaseChance() <= 0 || effect.getBaseChance() > 3)) {
             throw new IllegalArgumentException(
-                    "Op " + op + " has \"base_chance\": " + effect.getBaseChance() + ", but a base chance is a "
-                            + "fraction of 1 in (0, 1]: 0.8 = \"an 80% base chance\" (source: " + rule.getSource() + ")");
+                    "Op " + op + " has \"base_chance\": " + effect.getBaseChance() + ", but a base chance is in "
+                            + "(0, 3]: 0.8 = \"an 80% base chance\", 1.2 = \"a 120% base chance\" (the roll still "
+                            + "goes through effect hit rate / effect RES, then clamps to 1) (source: " + rule.getSource() + ")");
         }
     }
 
