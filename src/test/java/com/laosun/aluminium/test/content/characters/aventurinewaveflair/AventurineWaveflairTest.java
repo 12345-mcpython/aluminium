@@ -9,6 +9,8 @@ import com.laosun.aluminium.entity.Enemy;
 import com.laosun.aluminium.enums.AttributeType;
 import com.laosun.aluminium.enums.SkillType;
 import com.laosun.aluminium.enums.TriggerEvent;
+import com.laosun.aluminium.skill.Skill;
+import com.laosun.aluminium.skill.SkillExecutor;
 import com.laosun.aluminium.test.support.BattleFixture;
 import com.laosun.aluminium.test.support.TriggerSpecs;
 import com.laosun.aluminium.trigger.TriggerTable;
@@ -102,6 +104,49 @@ public class AventurineWaveflairTest {
         aventurine.getResources().gain("char:1513/heat", 41);
         Assertions.assertEquals(30, fervorOf(aventurine),
                 "「【char:1513/heat】上限为30点」 is the DECLARATION's clamp on one gain");
+    }
+
+    /**
+     * The talent: 「砂金•戏浪的【好活当赏】的持续时间增加1回合」 - on ONE unit, through a real Aha moment.
+     *
+     * <p>Two participants cast in the same moment, so the engine pays both in the same close and the reading is a
+     * difference rather than a single number: hers lasts one more of her own turn ends than the control's, which is
+     * what "per unit" means (the other participant keeps the document's two).
+     */
+    @Test
+    public void theTalentMakesHerGiftLastOneMoreTurn() {
+        Character sparkle = CharacterFactory.create(AVENTURINE, LEVEL);
+        Character control = CharacterFactory.create(ELATION_ALLY, LEVEL, false, null, null, 0);
+        Enemy enemy = BattleFixture.monster();
+        Battle battle = new Battle(List.of(sparkle, control), List.of(enemy), BattleFixture.seeded());
+        battle.startBattle();
+        battle.processRequests();
+        for (Character caster : List.of(sparkle, control)) {
+            Skill elation = caster.getSkills().get(SkillType.ELATION_SKILL);
+            Assertions.assertNotNull(elation, "precondition: " + caster.getCid() + " has an elation skill");
+            SkillExecutor.execute(battle, elation, caster, List.of(enemy));
+        }
+        battle.processRequests();
+        // The moment closes at the end of HER turn, and THAT is where the gift is laid down for every participant.
+        sparkle.getBuffManager().afterMove();
+        battle.processRequests();
+        String gift = "elation:certified_banger";
+        Assertions.assertTrue(sparkle.getBuffManager().hasState(gift), "precondition: the moment paid her");
+        Assertions.assertTrue(control.getBuffManager().hasState(gift), "precondition: and the other participant too");
+        Assertions.assertEquals(3, turnEndsUntilGone(sparkle, gift),
+                "「持续时间增加 1 回合」: three of her own turn ends");
+        Assertions.assertEquals(2, turnEndsUntilGone(control, gift),
+                "the bonus is per unit: the other participant keeps the document's two");
+    }
+
+    /** How many of the unit's own turn ends the named state survives. */
+    private static int turnEndsUntilGone(Character unit, String state) {
+        int turns = 0;
+        while (turns < 10 && unit.getBuffManager().hasState(state)) {
+            unit.getBuffManager().afterMove();
+            turns++;
+        }
+        return turns;
     }
 
     /**
