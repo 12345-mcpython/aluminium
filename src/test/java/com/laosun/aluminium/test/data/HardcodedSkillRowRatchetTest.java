@@ -118,7 +118,11 @@ public class HardcodedSkillRowRatchetTest {
     // 76 since 2026-12-03: 1004's Eidolon 6 writes 0.3 / 0.6 - 「暴击率提高 30%，暴击伤害提高 60%」 has NO param row of its
     // own (the doc's Eidolon 6 section states no 参数 line), and the two literals happen to equal cells of his skill rows,
     // so there is no row the clause could read.
-    private static final int BASELINE = 76;
+    // 80 since 2026-12-04: 8009/8010's trace 快哉快哉 writes the six brackets 0.1..0.6. Its trace param row states [1000,
+    // 200, 0.1, 0.6], so 0.1/0.6 are excused as "a trace states this number"; 0.3/0.5 are MULTIPLES of that stated 0.1 (the
+    // sentence is "每超过 200 点提高 #3%") and happen to equal cells of the pair's leveled rows, so the helper cannot see
+    // them. Traces are not leveled, so restating the multiple is exact - the same reason entry 74 above exists.
+    private static final int BASELINE = 80;
 
     /**
      * The ops whose magnitude is a <b>share of the skill row</b>. Counters are deliberately absent: "gain 1 point of

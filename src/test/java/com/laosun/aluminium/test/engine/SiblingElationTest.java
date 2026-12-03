@@ -100,6 +100,35 @@ public class SiblingElationTest {
     }
 
     /**
+     * 行迹 快哉快哉: 「若开拓者的攻击力高于 1000 点，每超过 200 点攻击力可使自身欢愉度提高 10.00%，最多提高 60.00%」, for
+     * both ids. Six exclusive brackets; the reading is the bracket the battle-start ATK falls in.
+     */
+    @Test
+    public void traceQuickJoyStepsWithAttack() {
+        for (int cid : new int[]{8009, 8010}) {
+            Assertions.assertAll("cid " + cid + ": 「每超过200点攻击力可使自身欢愉度提高10.00%，最多提高60.00%」",
+                    () -> Assertions.assertEquals(0.0, joyBoost(cid, 1100), 1e-9, "below 1200: no bracket"),
+                    () -> Assertions.assertEquals(0.1, joyBoost(cid, 1300), 1e-9, "1200-1399: +10%"),
+                    () -> Assertions.assertEquals(0.3, joyBoost(cid, 1700), 1e-9, "1600-1799: +30%"),
+                    () -> Assertions.assertEquals(0.6, joyBoost(cid, 3000), 1e-9, "2200 and above: the 60% cap"));
+        }
+    }
+
+    /** Elation boost gained at battle start with the panel ATK pinned to {@code attack}. */
+    private static double joyBoost(int cid, double attack) {
+        double raw = CharacterFactory.create(cid, LEVEL)
+                .getAttribute(AttributeType.ELATION_DAMAGE_BOOST).get();
+        Character trailblazer = CharacterFactory.create(cid, LEVEL);
+        trailblazer.setAttribute(AttributeType.ATTACK,
+                new com.laosun.aluminium.model.DoubleValue(attack));
+        Battle battle = new Battle(List.of(trailblazer, CharacterFactory.create(ELATION_ALLY, LEVEL)),
+                List.of(BattleFixture.monster()), BattleFixture.seeded());
+        battle.startBattle();
+        battle.processRequests();
+        return trailblazer.getAttribute(AttributeType.ELATION_DAMAGE_BOOST).get() - raw;
+    }
+
+    /**
      * Note: The content's 0.5 against a reference 1.0, and the control, for BOTH ids.
      */
     @Test
@@ -153,7 +182,8 @@ public class SiblingElationTest {
             // Four since 2026-11-02: the technique joined them on BATTLE_START (「下一次战斗开始时，使我方全体提高对应数值的
             // 欢愉度，持续3回合」).
             // +1 on 2026-12-04: the 行迹 「跟你爆了」 raises CRIT by 15% at battle start (4).
-            Assertions.assertEquals(4, table.ruleCount(TriggerEvent.BATTLE_START), "cid " + cid);
+            // +6 on 2026-12-04: the 行迹 「快哉快哉」's six exclusive ATK brackets (10).
+            Assertions.assertEquals(10, table.ruleCount(TriggerEvent.BATTLE_START), "cid " + cid);
         }
     }
 

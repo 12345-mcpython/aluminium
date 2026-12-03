@@ -272,6 +272,54 @@
     },
     {
       "on": "BATTLE_START",
+      "id": "trace_quick_joy_step_1200",
+      "when": ["self_attr:ATTACK >= 1200", "self_attr:ATTACK < 1400"],
+      "do": [{"op": "MODIFY_ATTR", "attribute": "ELATION_DAMAGE_BOOST", "percent": 0.1, "permanent": true, "target": "self"}],
+      "source": "8009／8010 开拓者•欢愉 行迹 快哉快哉 (8009101): 「若开拓者的攻击力高于1000点，每超过200点攻击力可使自身欢愉度提高10.00%，最多提高60.00%。」",
+      "_note": "「若攻击力**高于 1000**，每超过 **200** 点使**欢愉度**提高 **10%**，最多 **60%**」的第 1 档（1200–1399 ⇒ +10%）✓ —— 六档各一条、条件互斥（`>= 下界` + `< 上界`），所以只有一档命中 ✓。⚠ **近似（已登记）**：条件读的是 `BATTLE_START` 那一刻的**已结算攻击力**；句子在游戏里更像“随面板变化”，引擎没有「属性条件 → 动态修正」的读法。判据 `SiblingElationTest.traceQuickJoyStepsWithAttack`。"
+    },
+    {
+      "on": "BATTLE_START",
+      "id": "trace_quick_joy_step_1400",
+      "when": ["self_attr:ATTACK >= 1400", "self_attr:ATTACK < 1600"],
+      "do": [{"op": "MODIFY_ATTR", "attribute": "ELATION_DAMAGE_BOOST", "percent": 0.2, "permanent": true, "target": "self"}],
+      "source": "8009／8010 开拓者•欢愉 行迹 快哉快哉 (8009101): 「…每超过200点攻击力…提高10.00%…」",
+      "_note": "第 2 档（1400–1599 ⇒ +20%）✓。"
+    },
+    {
+      "on": "BATTLE_START",
+      "id": "trace_quick_joy_step_1600",
+      "when": ["self_attr:ATTACK >= 1600", "self_attr:ATTACK < 1800"],
+      "do": [{"op": "MODIFY_ATTR", "attribute": "ELATION_DAMAGE_BOOST", "percent": 0.3, "permanent": true, "target": "self"}],
+      "source": "8009／8010 开拓者•欢愉 行迹 快哉快哉 (8009101): 「…每超过200点攻击力…提高10.00%…」",
+      "_note": "第 3 档（1600–1799 ⇒ +30%）✓。"
+    },
+    {
+      "on": "BATTLE_START",
+      "id": "trace_quick_joy_step_1800",
+      "when": ["self_attr:ATTACK >= 1800", "self_attr:ATTACK < 2000"],
+      "do": [{"op": "MODIFY_ATTR", "attribute": "ELATION_DAMAGE_BOOST", "percent": 0.4, "permanent": true, "target": "self"}],
+      "source": "8009／8010 开拓者•欢愉 行迹 快哉快哉 (8009101): 「…每超过200点攻击力…提高10.00%…」",
+      "_note": "第 4 档（1800–1999 ⇒ +40%）✓。"
+    },
+    {
+      "on": "BATTLE_START",
+      "id": "trace_quick_joy_step_2000",
+      "when": ["self_attr:ATTACK >= 2000", "self_attr:ATTACK < 2200"],
+      "do": [{"op": "MODIFY_ATTR", "attribute": "ELATION_DAMAGE_BOOST", "percent": 0.5, "permanent": true, "target": "self"}],
+      "source": "8009／8010 开拓者•欢愉 行迹 快哉快哉 (8009101): 「…每超过200点攻击力…提高10.00%…」",
+      "_note": "第 5 档（2000–2199 ⇒ +50%）✓。"
+    },
+    {
+      "on": "BATTLE_START",
+      "id": "trace_quick_joy_step_2200",
+      "when": ["self_attr:ATTACK >= 2200"],
+      "do": [{"op": "MODIFY_ATTR", "attribute": "ELATION_DAMAGE_BOOST", "percent": 0.6, "permanent": true, "target": "self"}],
+      "source": "8009／8010 开拓者•欢愉 行迹 快哉快哉 (8009101): 「…最多提高60.00%。」",
+      "_note": "第 6 档（≥2200 ⇒ +60%，即上限 ✓；没有上界，因为句子给的就是封顶 ✓）。"
+    },
+    {
+      "on": "BATTLE_START",
       "id": "eidolon3_levels",
       "min_eidolon": 3,
       "do": [
@@ -350,6 +398,6 @@
     }
   ],
   "_gaps": [
-    "⭐ **秘技已实现**（2026-11-02）：`technique_random_elation_boost` —— 「随机获得 1 种效果：小概率欢愉度 +**30%** / 大概率 +**20%**；下一次战斗开始时我方全体提高对应数值的欢愉度，持续 **3 回合**」= `MODIFY_ATTR ELATION_DAMAGE_BOOST` + `percent_from: { type: 「weighted_list」 }`，两个数值都按秘技行读。判据 `TrailblazerElationTechniqueTest`：结果**一定是 0.2 或 0.3 之一**（不会出现别的数）、对照组为 0 ✓。⚠ **未验证**：引擎的战斗 RNG 是确定性的，实测 60 次都落在「大概率 20%」这一支 ⇒ **30% 那一支在测试里取不到**，权重是否忠实于游戏无法证明（权重按「小 : 大 = 1 : 9」近似，数据没给真实比例）。⭐ **星魂 1 已落地（2026-12-04）**：`eidolon1_the_skill_stacks_the_next_gift`（`SKILL_CAST` → 叠 `gift_bonus`，`max_stacks: 3`）+ `eidolon1_the_next_ult_pays_the_bonus`（`ULT_CAST` 且目标有欢愉技 → `GAIN_RESOURCE` 的 **`value: mul(stacks, 2)`**）+ `eidolon1_the_ult_spends_the_bonus`（用掉即清空，顺序在付钱之后），判据 `SiblingElationTest.theFirstEidolonRaisesTheGiftOnTheNextUltimate`（E1 与 E0 的差：1 次战技 +2 / 3 次 +6 / 5 次仍 +6）。⭐ **行迹 跟你爆了 已落地（2026-12-04）**：`trace_go_boom_raises_crit`（`BATTLE_START` → `MODIFY_ATTR CRIT_CHANCE 0.15`）+ `trace_go_boom_returns_a_skill_point`（`ULT_CAST` → `GAIN_SKILL_POINT 1`），判据 `SiblingElationTest.traceRaisesCritAndRestoresASkillPoint`。⛔ 仍开：行迹 快哉快哉（按攻击力台阶加欢愉度）、阿哈咬它（队友施放欢愉技后下一次战技 +2【好活当赏】），以及星魂 2–6 尚未逐节列出。 ⚠ **本条是「成果记录」，不是缺口**（它只是一条正面的落地说明）；真正的剩余面 —— 其余技能从句与各星魂 —— **尚未逐节列出**，所以**看到 `_gaps` 只有一条不要当成完全实现**。"
+    "⭐ **秘技已实现**（2026-11-02）：`technique_random_elation_boost` —— 「随机获得 1 种效果：小概率欢愉度 +**30%** / 大概率 +**20%**；下一次战斗开始时我方全体提高对应数值的欢愉度，持续 **3 回合**」= `MODIFY_ATTR ELATION_DAMAGE_BOOST` + `percent_from: { type: 「weighted_list」 }`，两个数值都按秘技行读。判据 `TrailblazerElationTechniqueTest`：结果**一定是 0.2 或 0.3 之一**（不会出现别的数）、对照组为 0 ✓。⚠ **未验证**：引擎的战斗 RNG 是确定性的，实测 60 次都落在「大概率 20%」这一支 ⇒ **30% 那一支在测试里取不到**，权重是否忠实于游戏无法证明（权重按「小 : 大 = 1 : 9」近似，数据没给真实比例）。⭐ **星魂 1 已落地（2026-12-04）**：`eidolon1_the_skill_stacks_the_next_gift`（`SKILL_CAST` → 叠 `gift_bonus`，`max_stacks: 3`）+ `eidolon1_the_next_ult_pays_the_bonus`（`ULT_CAST` 且目标有欢愉技 → `GAIN_RESOURCE` 的 **`value: mul(stacks, 2)`**）+ `eidolon1_the_ult_spends_the_bonus`（用掉即清空，顺序在付钱之后），判据 `SiblingElationTest.theFirstEidolonRaisesTheGiftOnTheNextUltimate`（E1 与 E0 的差：1 次战技 +2 / 3 次 +6 / 5 次仍 +6）。⭐ **行迹 跟你爆了 已落地（2026-12-04）**：`trace_go_boom_raises_crit`（`BATTLE_START` → `MODIFY_ATTR CRIT_CHANCE 0.15`）+ `trace_go_boom_returns_a_skill_point`（`ULT_CAST` → `GAIN_SKILL_POINT 1`），判据 `SiblingElationTest.traceRaisesCritAndRestoresASkillPoint`。⭐ **行迹 快哉快哉 已落地（2026-12-04）**：六档互斥规则 `trace_quick_joy_step_{1200,1400,1600,1800,2000,2200}`（`BATTLE_START` + `self_attr:ATTACK` 的区间条件 → `MODIFY_ATTR ELATION_DAMAGE_BOOST` 0.1…0.6），判据 `SiblingElationTest.traceQuickJoyStepsWithAttack`（1100→0 / 1300→0.1 / 1700→0.3 / 3000→0.6）。⚠ **近似**：读的是 `BATTLE_START` 那一刻的攻击力；句子在游戏里随面板变化，引擎没有「属性条件 → 动态修正」的读法。⛔ 仍开：行迹 阿哈咬它（队友施放欢愉技后下一次战技 +2【好活当赏】—— 引擎没有「施放欢愉技」事件），以及星魂 2–6 尚未逐节列出。 ⚠ **本条是「成果记录」，不是缺口**（它只是一条正面的落地说明）；真正的剩余面 —— 其余技能从句与各星魂 —— **尚未逐节列出**，所以**看到 `_gaps` 只有一条不要当成完全实现**。"
   ]
 }
