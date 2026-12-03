@@ -498,6 +498,32 @@ public class Jade1314Test {
         Assertions.assertFalse(battle.castImmediate(skill, jade, List.of(ally)), "and a scripted cast is refused too");
     }
 
+    /**
+     * 行迹 逆回购, second half: 「处于【收债人】状态的角色回合开始时，额外获得 3 层【当品】」.
+     *
+     * <p>The turn's owner must CARRY the contract, and the goods go to HER (the 【当品】 counter is Jade's). The negative
+     * half is a turn start without the contract: nothing.
+     */
+    @Test
+    public void theCollectorsTurnStartPaysThreeMoreGoods() {
+        Battle battle = battle();
+        Character jade = battle.characters().getFirst();
+        Character ally = battle.characters().get(1);
+        int before = jade.getBuffManager().stacksOf(GOODS);
+        ally.getBuffManager().addBuff(new StateBuff(COLLECTOR, 1));
+        battle.fire(TriggerPayload.Simple.of(TriggerEvent.TURN_START, ally, ally, 0, 0));
+        battle.processRequests();
+        int afterCollector = jade.getBuffManager().stacksOf(GOODS);
+        battle.fire(TriggerPayload.Simple.of(TriggerEvent.TURN_START, jade, jade, 0, 0));
+        battle.processRequests();
+        int afterJade = jade.getBuffManager().stacksOf(GOODS);
+        Assertions.assertAll("「处于收债人状态的角色回合开始时，额外获得 3 层当品」",
+                () -> Assertions.assertEquals(before + 3, afterCollector,
+                        "the collector's turn start pays three layers"),
+                () -> Assertions.assertEquals(afterCollector, afterJade,
+                        "a turn start without the contract pays nothing"));
+    }
+
     private static Battle battle() {
         Character jade = CharacterFactory.create(JADE, LEVEL);
         Battle battle = new Battle(new ArrayList<>(List.of(jade, CharacterFactory.create(1001, LEVEL))),
