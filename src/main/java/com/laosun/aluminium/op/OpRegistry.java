@@ -66,6 +66,7 @@ public final class OpRegistry {
             new RaiseSkillLevelOp(),
             new RaiseSkillHitsOp(),
             new StartCountdownOp(),
+            new RemoveCountdownOp(),
             new SpendStepsOp(),
             new ExtraTurnOp(),
         new CreditLaughPointsOp(),
