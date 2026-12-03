@@ -167,12 +167,19 @@ public final class RuleAmendments {
 
     /**
      * Clears the amendments a new battle must not inherit.
+     *
+     * <p>⚠ <b>All eight maps, not five.</b> The scale / cooldown / amount amendments were missing until 2026-12-03: a
+     * second battle on the same {@code Character} kept them while the other five were cleared. Measured by the 1013 trace
+     * judge - its "clear the amendment" control still read the scaled number, which is how the gap surfaced.
      */
     public void clearForNewBattle() {
         perTurn.clear();
         baseChance.clear();
         effectPercent.clear();
+        effectPercentScale.clear();
         effectTurns.clear();
         effectMaxStacks.clear();
+        effectAmount.clear();
+        cooldownDelta.clear();
     }
 }

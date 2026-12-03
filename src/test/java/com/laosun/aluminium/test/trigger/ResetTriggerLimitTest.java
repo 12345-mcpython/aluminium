@@ -73,4 +73,27 @@ public class ResetTriggerLimitTest {
                 "two fires before the reset (the second is capped) plus one after must be 2, got " + stacks);
         System.out.println("[reset] ok: stacks=" + stacks);
     }
+
+    /**
+     * Note: {@code resetTriggerLimits()} must clear EVERY kind of amendment, not just the firing limits - a scale /
+     * amount / cooldown amendment left over from a previous battle silently keeps changing the rule. Measured on
+     * 2026-12-03 by the 1013 trace judge, whose "clear the amendment" control still read the scaled number.
+     */
+    @Test
+    public void resetTriggerLimitsClearsEveryAmendmentKind() {
+        Character owner = CharacterFactory.create(OWNER, LEVEL);
+        Battle battle = new Battle(List.of(owner), List.of(EnemyFactory.create(1002011, 90, 1)),
+                BattleFixture.seeded());
+        battle.startBattle();
+        owner.amendRuleEffectPercent("probe", 0.1);
+        owner.amendRuleEffectPercentScale("probe", 1.25);
+        owner.amendRuleEffectAmount("probe", 2);
+        owner.addRuleCooldownDelta("probe", 1);
+        owner.resetTriggerLimits();
+        Assertions.assertAll("resetTriggerLimits clears every kind of amendment",
+                () -> Assertions.assertNull(owner.ruleEffectPercentScale("probe"), "scale"),
+                () -> Assertions.assertNull(owner.ruleEffectPercentBonus("probe"), "percent"),
+                () -> Assertions.assertNull(owner.ruleEffectAmountBonus("probe"), "amount"),
+                () -> Assertions.assertEquals(0, owner.ruleCooldownDelta("probe"), "cooldown"));
+    }
 }
