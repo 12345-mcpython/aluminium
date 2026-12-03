@@ -653,6 +653,15 @@ public final class TriggerInterpreter {
             // here would REPLACE it -- `shareOf` reads `percent` first -- so the amendment would erase the rule's own number instead of adding to it. `shareOf` adds it instead.
             amended = amended.withPercent(percentDelta);
         }
+        // Note: `amount_percent` is a second kind of share - the fraction a GAIN_RESOURCE takes of the event ("record 12%
+        // of the damage"). It used to be unreachable from MODIFY_RULE, which forced 1406's "记录值 150%" to be written as a
+        // duplicate rule (and tripped ContentDuplicateGuardTest). Same two readings as `percent`: scale multiplies, delta adds.
+        if (percentScale != null && effect.getAmountPercent() != null) {
+            amended = amended.withAmountPercent(amended.getAmountPercent() * (percentScale - 1));
+        }
+        if (percentDelta != null && effect.getAmountPercent() != null) {
+            amended = amended.withAmountPercent(percentDelta);
+        }
         if (turnsDelta != null) {
             amended = amended.withTurns(turnsDelta);
         }
