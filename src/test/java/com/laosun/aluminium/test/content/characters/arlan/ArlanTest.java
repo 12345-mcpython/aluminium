@@ -1,12 +1,17 @@
 package com.laosun.aluminium.test.content.characters.arlan;
 
 import com.laosun.aluminium.engine.Battle;
+import com.laosun.aluminium.buff.DotBuff;
+import com.laosun.aluminium.enums.AttributeType;
+import com.laosun.aluminium.enums.DamageElement;
 import com.laosun.aluminium.enums.DebuffClass;
 import com.laosun.aluminium.enums.SkillType;
 import com.laosun.aluminium.enums.TriggerEvent;
 import com.laosun.aluminium.entity.Character;
 import com.laosun.aluminium.entity.Enemy;
+import com.laosun.aluminium.model.DoubleValue;
 import com.laosun.aluminium.test.support.BattleFixture;
+import com.laosun.aluminium.trigger.TriggerPayload;
 import com.laosun.aluminium.utils.CharacterFactory;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
@@ -47,6 +52,72 @@ public class ArlanTest {
         Assertions.assertEquals(0.5, neighbourLoss / centreLoss, 0.02,
                 "「同时对其相邻目标造成等同于阿兰 160% 攻击力的雷属性伤害」 (at the same time deals Lightning damage to its adjacent targets equal to 160% of Arlan's ATK) — the data says 320%/160%: centre "
                         + centreLoss + " vs neighbours " + neighbourLoss);
+    }
+
+    /**
+     * 星魂 1 / 星魂 6: 「当前生命值百分比 ≤ 50% 时，战技/终结技造成的伤害提高 10% / 20%」.
+     *
+     * <p>Same cast at full HP and at 45%: every other boost is zeroed (his talent's missing-HP scaling is not written, so
+     * it cannot leak in), and the readings differ by exactly 1.1 / 1.2.
+     */
+    @Test
+    public void theEidolonsRaiseSkillAndUltimateDamageBelowHalf() {
+        Assertions.assertAll("星魂 1: 战技 +10% / 星魂 6: 终结技 +20% below half HP",
+                () -> Assertions.assertEquals(1.1, belowHalfRatio(1, SkillType.SKILL), 1e-6, "E1: the Skill's boost"),
+                () -> Assertions.assertEquals(1.2, belowHalfRatio(6, SkillType.ULTRA), 1e-6, "E6: the Ultimate's boost"));
+    }
+
+    /**
+     * 星魂 2: 「施放战技、终结技时，解除自身的 1 个负面效果」 - one per cast, both slots, and nothing below rank 2.
+     */
+    @Test
+    public void aCastShakesOffOneDebuff() {
+        Assertions.assertAll("E2 dispels exactly one per cast",
+                () -> Assertions.assertEquals(2, debuffsAfter(1, false), "control: E1 dispels nothing"),
+                () -> Assertions.assertEquals(1, debuffsAfter(2, false), "E2: the Skill takes one of the two"),
+                () -> Assertions.assertEquals(0, debuffsAfter(2, true), "E2: the Ultimate takes the other one"));
+    }
+
+    /** 【debuffs】 left after the cast(s) at the asked rank, from two Dot debuffs. */
+    private static int debuffsAfter(int eidolon, boolean alsoUlt) {
+        Character arlan = CharacterFactory.create(ARLAN, LEVEL);
+        arlan.setEidolonRank(eidolon);
+        Enemy enemy = BattleFixture.monster();
+        Battle battle = new Battle(List.of(arlan), List.of(enemy), fixed());
+        battle.startBattle();
+        arlan.getBuffManager().addBuff(new DotBuff(arlan, DamageElement.FIRE, 100, 3));
+        arlan.getBuffManager().addBuff(new DotBuff(arlan, DamageElement.FIRE, 100, 3));
+        battle.fire(TriggerPayload.Simple.of(TriggerEvent.SKILL_CAST, arlan, enemy, 0, 0));
+        if (alsoUlt) {
+            battle.fire(TriggerPayload.Simple.of(TriggerEvent.ULT_CAST, arlan, enemy, 0, 0));
+        }
+        return arlan.getBuffManager().debuffCount();
+    }
+
+    /** The cast's damage at 45% HP over the same cast at full HP, at the asked rank and slot. */
+    private static double belowHalfRatio(int eidolon, SkillType slot) {
+        return damageAt(eidolon, slot, 0.45) / damageAt(eidolon, slot, 1.0);
+    }
+
+    private static double damageAt(int eidolon, SkillType slot, double hpFraction) {
+        Character arlan = CharacterFactory.create(ARLAN, LEVEL);
+        arlan.setEidolonRank(eidolon);
+        Enemy enemy = BattleFixture.dummy();
+        Battle battle = new Battle(List.of(arlan), List.of(enemy), fixed());
+        battle.startBattle();
+        battle.processRequests();
+        arlan.setAttribute(AttributeType.CRIT_CHANCE, new DoubleValue(0));
+        arlan.setAttribute(AttributeType.THUNDER_DAMAGE_BOOST, new DoubleValue(0));
+        arlan.setAttribute(AttributeType.ALL_DAMAGE_TYPE_BOOST, new DoubleValue(0));
+        arlan.setAttribute(AttributeType.SKILL_DAMAGE_BOOST, new DoubleValue(0));
+        arlan.setAttribute(AttributeType.ULTIMATE_DAMAGE_BOOST, new DoubleValue(0));
+        arlan.setAttribute(AttributeType.FINAL_DAMAGE_BOOST, new DoubleValue(0));
+        arlan.takeDamage(arlan.getMaxHp() * (1 - hpFraction));
+        double before = enemy.getCurrentHp();
+        Assertions.assertTrue(battle.castImmediate(arlan.getSkills().get(slot), arlan, List.of(enemy)),
+                "precondition: the cast is allowed");
+        battle.processRequests();
+        return before - enemy.getCurrentHp();
     }
 
     /**
