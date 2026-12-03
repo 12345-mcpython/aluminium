@@ -4,7 +4,7 @@
   "skill_levels": {"COMMON": 6, "SKILL": 10, "TALENT": 10, "ULTRA": 10},
   "_status": "partial",
   "_gaps": [
-    "⛔ 普攻 / 天赋：未逐句读、未写。**已落地**：秘技（`technique_taunts_and_softens`，判据 `MortenaxTechniqueTest`）、天赋的**充能那一半**（`talent_charge_and_bale_fire_on_ally_attacks`：结界期间我方每次攻击 ⇒ 打到的敌人各得【煞火缠身】+ 她 +1 充能，判据 `MortenaxTalentChargeTest`）。⛔ **天赋的另一半仍开**：「充能 9 点且 HP > 1 时消耗 9、回 25 能量、额外施放一次战技（视为追加攻击）」—— 额外那一发要读**强化战技行**（没有伤害数字，见下），且「HP > 1」没有读当前生命值原值的条件词。⭐ **战技的伤害卡在数据上（2026-12-03 实测）**：`skills.json` 的 **150709（强化战技）行只有 `[0.1]`、`skill_introduction` 为空**（文档那一节同样只有 `[0.1]`）；150702（基础战技）行有 `[0.72, 4, 0.24, 0.1]`，但那一行**永远放不出来**（形态里必被 `REPLACE_SKILL` 换成 9 号槽、形态外被 `castable_when` 挡住）⇒ **不能拿基础行的数字顶替强化行**（`damage_parts` 只读技能自己那一行）。要落地得先有强化行自己的数字",
+    "⛔ 天赋：未逐句读、未写（**普攻已落地**：`basic_attack_taunts_the_target` = 命中目标嘲讽 1 回合，伤害由技能行按生命上限结算，判据 `MortenaxBasicAttackTest`）。**已落地**：秘技（`technique_taunts_and_softens`，判据 `MortenaxTechniqueTest`）、天赋的**充能那一半**（`talent_charge_and_bale_fire_on_ally_attacks`：结界期间我方每次攻击 ⇒ 打到的敌人各得【煞火缠身】+ 她 +1 充能，判据 `MortenaxTalentChargeTest`）。⛔ **天赋的另一半仍开**：「充能 9 点且 HP > 1 时消耗 9、回 25 能量、额外施放一次战技（视为追加攻击）」—— 额外那一发要读**强化战技行**（没有伤害数字，见下），且「HP > 1」没有读当前生命值原值的条件词。⭐ **战技的伤害卡在数据上（2026-12-03 实测）**：`skills.json` 的 **150709（强化战技）行只有 `[0.1]`、`skill_introduction` 为空**（文档那一节同样只有 `[0.1]`）；150702（基础战技）行有 `[0.72, 4, 0.24, 0.1]`，但那一行**永远放不出来**（形态里必被 `REPLACE_SKILL` 换成 9 号槽、形态外被 `castable_when` 挡住）⇒ **不能拿基础行的数字顶替强化行**（`damage_parts` 只读技能自己那一行）。要落地得先有强化行自己的数字",
     "⭐ 【无量忿怒】状态本身**已落地（2026-12-03）**：`ult_enters_infinite_fury`（状态 + 暴击率/暴伤两个 `while_state` 修饰 + 三个 `REPLACE_SKILL`：普攻→8、战技→9、终结技→14）与 `zone_ends_takes_thousand_forgings_off` 的摘除，判据 `MortenaxFormTest`。数字读**终结技行**（`skill_param ULTRA:1/3`）而不是抄原文的 Lv1 文字 ⇒ Lv10 下暴伤是 0.5、防御是 −0.6。✅ ① 「**不在形态里不可施放战技**」已落（`skill_effects.json` 的 `1507/2.castable_when`，判据 `theSkillIsLockedOutsideTheForm`）；⛔ ① 的另一半「**HP ≤ 1 不可施放**」仍开 —— 条件词表只有百分比（`hp_percent`），1 点血在几千点上限下约等于 0，表达不了「≤ 1」；② 致死保护（不陷入无法战斗、解除结界、回 50% 生命上限）；③ 强化技能自己的伤害数据（强化战技的 4 次随机单体、强化终结技的 350% 生命上限）",
     "⛔ 星魂 2–6：**E2 的充能上限那一句已落（2026-12-03）**「千冶•刃充能点的上限降低至 7」= `charge_cap_nine_unless_eidolon_two`（声明写 7、E0/E1 抬 +2），判据 `MortenaxEidolonTwoCapTest`。⛔ 仍开：E2 的「我方终结技伤害视为追加攻击」「追加攻击伤害 +75%」；E4「【万淬心】使我方伤害额外 +50%」（行迹【万淬心】本身也未写）；E6「结界期间受伤/耗血 +1 充能（任意目标回合结束后可再触发）」与「新终结技倍率 ×150%」"
   ],
@@ -374,6 +374,23 @@
       ],
       "source": "1507 千冶•刃 星魂 2 心若死灰，而炉火未熄:「…千冶•刃充能点的上限降低至7。」 参数 = [0.75, 7]",
       "_note": "「千冶•刃**充能点的上限降低至 7**」—— 声明的上限写作 **7**（`RAISE_RESOURCE_MAX` 只能加不能减），本条在 **E0/E1** 抬 **+2** ⇒ 9；到 E2 本条不再触发 ⇒ 7 ✓。与 1218 星魂 6「E4 再写一条只抬上限」同一手法。判据 `MortenaxEidolonTwoCapTest`。"
+
+    },
+    {
+      "on": "BASIC_ATTACK",
+      "id": "basic_attack_taunts_the_target",
+      "when": [
+        "actor == self"
+      ],
+      "do": [
+        {
+          "op": "TAUNT",
+          "turns": 1,
+          "target": "target"
+        }
+      ],
+      "source": "1507 千冶•刃 普攻 残锋，掠尽:「对指定敌方单体造成等同于千冶•刃50%生命上限的火属性伤害，并使目标陷入嘲讽状态，持续1回合。」",
+      "_note": "「对指定敌方单体造成等同于**生命上限 50%** 的火属性伤害，并使**目标**陷入**嘲讽**状态，持续 **1 回合**」—— ① **伤害来自技能行**（普攻槽 1；`damageBaseAttribute()` 按说明里的「生命上限」取 `HEALTH` ✓，不手抄 50%）；② 「使**目标**陷入嘲讽」= `TAUNT { turns: 1, target: target }`（这一发打中的那个敌人 ✓，与秘技那条「敌方全体」相对）；③ 嘲讽走效果命中/抵抗管线（100% 基础概率）。判据 `MortenaxBasicAttackTest`。"
     }
   ]
 }
