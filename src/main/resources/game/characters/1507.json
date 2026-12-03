@@ -189,6 +189,45 @@
       ],
       "source": "1507 千冶•刃 秘技 十方无赦:「立即攻击一定范围内的所有敌人，进入战斗后，使敌方全体陷入嘲讽状态，持续1回合，并使自身受到的伤害降低90%，持续2回合。」",
       "_note": "「使**敌方全体**陷入**嘲讽**状态，持续 **1 回合**，并使**自身受到的伤害降低 90%**，持续 **2 回合**」—— ① 嘲讽是 `TAUNT { turns: 1 }`（引擎的嘲讽是敌人身上的状态，由选目标策略读，不是属性）；② 「受到的伤害降低 90%」= `MODIFY_DAMAGE_TAKEN { percent: -0.9 }`（引擎语义 = 伤害 ×(1+p) ⇒ ×0.1 ✓，与结界那条 −0.5 同一口径）；③ 两者都只在**秘技已宣告**时生效（`self has_state sys:technique` ✓，与 1505 的秘技同一写法）。⚠ 秘技自身的**地图伤害**与削韧不在战斗内（`MazeAttack` 行），不在这里。判据 `MortenaxBladeTechniqueTest`。"
+
+    },
+    {
+      "on": "ULT_CAST",
+      "id": "ult_bale_fire_and_the_hp_cost",
+      "when": [
+        "actor == self"
+      ],
+      "do": [
+        {
+          "op": "APPLY_BUFF",
+          "buff": "char:1507/balefire_bind",
+          "turns": 2,
+          "target": "all_enemies"
+        },
+        {
+          "op": "MODIFY_ATTR",
+          "attribute": "DEFENCE",
+          "percent": -0.3,
+          "turns": 2,
+          "while_holder_state": "char:1507/balefire_bind",
+          "target": "all_enemies"
+        },
+        {
+          "op": "MODIFY_DAMAGE_TAKEN",
+          "percent": 0.5,
+          "turns": 2,
+          "while_holder_state": "char:1507/balefire_bind",
+          "target": "all_enemies"
+        },
+        {
+          "op": "CONSUME_HP",
+          "scale": "owner_max_hp",
+          "percent": 0.2,
+          "target": "self"
+        }
+      ],
+      "source": "1507 千冶•刃 终结技 骸骨当炉，血肉即薪:「使敌方全体陷入【煞火缠身】，【煞火缠身】状态下的敌方目标防御力降低30.00%，受到的伤害提高50.00%，持续2回合。随后消耗等同于千冶•刃生命上限20%的生命值展开结界…」 参数 = [0.3, 0.5, 0.2]",
+      "_note": "「使**敌方全体**陷入【**煞火缠身**】；该状态下的敌方目标**防御力降低 30%**、**受到的伤害提高 50%**，持续 **2 回合**。随后**消耗等同于生命上限 20% 的生命值**展开结界」—— ① 状态本身用 `APPLY_BUFF char:1507/balefire_bind`（后续句子会引用它）；② 两个修饰用 **`while_holder_state`** 绑在身上那个状态上（状态被提前摘掉时它们一起走 ✓，与 1307 的「风化 ⇒ 风抗 −25%」同一写法）；③ 生命值代价 = `CONSUME_HP { scale: owner_max_hp, percent: 0.2 }`（「不足则降至 1 点」由 `consumeHp` 的地板保证，1205/1008 同一拼法）。⚠ 仍登记：**无量忿怒**本身（暴击/暴伤/四个技能换槽）、致死保护、提前解除。判据 `MortenaxUltimateTest`。"
     }
   ]
 }
