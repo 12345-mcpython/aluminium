@@ -2,6 +2,7 @@ package com.laosun.aluminium.test.content.characters.blackswan;
 
 import com.laosun.aluminium.engine.Battle;
 import com.laosun.aluminium.enums.AttributeType;
+import com.laosun.aluminium.enums.DamageElement;
 import com.laosun.aluminium.enums.TriggerEvent;
 import com.laosun.aluminium.entity.Character;
 import com.laosun.aluminium.entity.Enemy;
@@ -419,34 +420,53 @@ public class BlackSwanTest {
     /**
      * 星魂 1: 「处于风化、dot:bleed、dot:burn、触电状态下的敌方目标对应的风、物理、火、雷属性抗性分别降低 25%」.
      *
-     * <p>Measured per element: the SAME hit lands harder in its own element and unchanged in the others, which is the difference
-     * between a per-element resistance reduction and an all-type one.
+     * <p>Measured on the <b>settled instance</b>, not on the modifier it leaves behind: the same hit lands 25% harder in the
+     * element the sentence names and does not move in an element it does not name. The two sides differ only in the eidolon
+     * rank - the victim carries the dot state in both - so the reduction is the only thing that can move the ratio.
+     *
+     * <p>The direction is the attribute's own: {@code RESISTANCE_REDUCTION_*} is a <b>reduction</b>, so a positive value
+     * means "the victim's resistance is lower", exactly like the all-type {@code RESISTANCE_REDUCTION}. Measured before the
+     * sign was fixed: the same hit settled at 75% (a -0.25 had been read as +25 resistance).
      */
     @Test
-    public void eidolonOneLowersFourResistancesByElement() {
-        Assertions.assertEquals(-0.25, resistanceReduction(1, "WIND"), 1e-9, "风 for dot:wind_shear (stored negative: the attribute is a REDUCTION)");
-        Assertions.assertEquals(-0.25, resistanceReduction(1, "PHYSICAL"), 1e-9, "物理 for dot:bleed");
-        Assertions.assertEquals(-0.25, resistanceReduction(1, "FIRE"), 1e-9, "火 for dot:burn");
-        Assertions.assertEquals(-0.25, resistanceReduction(1, "THUNDER"), 1e-9, "雷 for dot:shock");
-        Assertions.assertEquals(0.0, resistanceReduction(1, "ICE"), 1e-9, "冰 is not in the sentence");
-        Assertions.assertEquals(0.0, resistanceReduction(0, "WIND"), 1e-9, "and nothing at E0");
+    public void eidolonOneLowersTheMatchingResistanceByAQuarter() {
+        Assertions.assertEquals(1.25, settledOnDummy(1, DamageElement.WIND) / settledOnDummy(0, DamageElement.WIND), 1e-9,
+                "「对应的风属性抗性降低 25%」: the wind instance settles at 125% of the same instance without the reduction");
+        Assertions.assertEquals(settledOnDummy(0, DamageElement.ICE), settledOnDummy(1, DamageElement.ICE), 1e-9,
+                "「对应的风属性」 - an ice instance reads another constant and does not move");
+        Assertions.assertEquals(0, debuffsOnDummy(0), "control: no rule, no negative effect on the victim");
+        Assertions.assertEquals(1, debuffsOnDummy(1),
+                "the reduction IS a negative effect: a rule counting the victim's debuffs (1006's Eidolon 6 family) sees it");
     }
 
-    private static double resistanceReduction(int eidolon, String element) {
+    /** A victim in the wind state, which is the prerequisite the four reductions share. */
+    private record Fight(Battle battle, Enemy victim, Character caster) {
+    }
+
+    /**
+     * The same fixture at either eidolon rank: the victim carries the dot state in both arms, so the only difference is the
+     * rule. {@code alwaysRoll(1.0)} keeps crits out of the comparison.
+     */
+    private static Fight windShearFight(int eidolon) {
         Character blackSwan = CharacterFactory.create(BLACK_SWAN, LEVEL, false, null, null, eidolon);
-        Enemy enemy = BattleFixture.monster();
-        Battle battle = new Battle(List.of(blackSwan), List.of(enemy), BattleFixture.alwaysRoll(0.0));
+        Enemy victim = BattleFixture.dummy();
+        Battle battle = new Battle(List.of(blackSwan), List.of(victim), BattleFixture.alwaysRoll(1.0));
         battle.startBattle();
-        // The reductions are applied at the victim's turn start while it is in the matching dot state, so the fixture puts all
-        // four states on it and then starts its turn.
-        for (String state : new String[]{"dot:wind_shear", "dot:bleed", "dot:burn", "dot:shock"}) {
-            enemy.getBuffManager().addBuff(new com.laosun.aluminium.buff.StateBuff(state, 2));
-        }
+        victim.getBuffManager().addBuff(new com.laosun.aluminium.buff.StateBuff("dot:wind_shear", 2));
         battle.fire(com.laosun.aluminium.trigger.TriggerPayload.Simple.of(
-                TriggerEvent.TURN_START, enemy, enemy, 0, 0));
+                TriggerEvent.TURN_START, victim, victim, 0, 0));
         battle.processRequests();
-        return enemy.getAttribute(com.laosun.aluminium.enums.AttributeType.resistanceReductionFor(
-                com.laosun.aluminium.enums.DamageElement.valueOf(element))).get();
+        return new Fight(battle, victim, blackSwan);
+    }
+
+    private static double settledOnDummy(int eidolon, DamageElement element) {
+        Fight fight = windShearFight(eidolon);
+        return fight.battle().applyDamage(fight.victim(), new com.laosun.aluminium.damage.Damage(
+                fight.caster(), fight.victim(), element, com.laosun.aluminium.enums.DamageType.NORMAL, 1000));
+    }
+
+    private static int debuffsOnDummy(int eidolon) {
+        return windShearFight(eidolon).victim().getBuffManager().debuffCount();
     }
 
     /**
@@ -495,7 +515,8 @@ public class BlackSwanTest {
         battle.fire(com.laosun.aluminium.trigger.TriggerPayload.Simple.of(
                 TriggerEvent.TURN_START, enemy, enemy, 0, 0));
         battle.processRequests();
-        Assertions.assertEquals(-0.25, enemy.getAttribute(wind).get(), 1e-9, "with the state it applies");
+        Assertions.assertEquals(0.25, enemy.getAttribute(wind).get(), 1e-9,
+                "with the state it applies, stored positive: the attribute IS the reduction");
 
         enemy.getBuffManager().removeState("dot:wind_shear");
         enemy.getBuffManager().beforeMove();
@@ -514,8 +535,8 @@ public class BlackSwanTest {
     public void arcanaCountsAsWindShear() {
         Assertions.assertEquals(0.0, windReductionAfterTurnStart(false), 1e-9,
                 "control: no Arcana, so nothing is 视为风化 and no reduction lands");
-        Assertions.assertEquals(-0.25, windReductionAfterTurnStart(true), 1e-9,
-                "「被视为陷入了风化状态」 - the Arcana layers alone answer for dot:wind_shear (the reduction is stored negative)");
+        Assertions.assertEquals(0.25, windReductionAfterTurnStart(true), 1e-9,
+                "「被视为陷入了风化状态」 - the Arcana layers alone answer for dot:wind_shear");
     }
 
     /** The wind reduction on a victim after one of its turn starts, with or without Arcana from the Skill. */
@@ -552,7 +573,7 @@ public class BlackSwanTest {
 
         double[] both = resistancesAfterEpiphany(true);
         for (int i = 0; i < both.length; i++) {
-            Assertions.assertEquals(-0.25, both[i], 1e-9,
+            Assertions.assertEquals(0.25, both[i], 1e-9,
                     "「会被视为同时陷入了风化、dot:bleed、dot:burn、dot:shock」 - every one of the four, index " + i);
         }
     }
