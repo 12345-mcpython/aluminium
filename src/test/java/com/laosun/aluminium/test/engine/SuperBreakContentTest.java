@@ -32,6 +32,7 @@ import java.util.Random;
 public class SuperBreakContentTest {
     private static final int HARMONY = 8006;
     private static final int BLOOM = 1321;
+    private static final int FUGUE = 1225;
     private static final int ALLY = 1002;
     private static final int LEVEL = 80;
 
@@ -85,6 +86,31 @@ public class SuperBreakContentTest {
         Assertions.assertEquals(0.5, ally.getBuffManager().toughnessBoost(), 1e-9,
                 "「我方全体的弱点击破效率提高50%」 (all allies' Weakness Break Efficiency is raised by 50%) -- the boost reaches an ally, not just her");
         Assertions.assertEquals(0.5, bloom.getBuffManager().toughnessBoost(), 1e-9, "…and her (「我方全体」 (all allies) includes her)");
+    }
+
+    /**
+     * 1225 忘归人's talent: while she is on the field ANY of our attacks on a broken target converts its toughness into a
+     * 100% super-break instance - no mark on the attacker is required (unlike 【伴舞】).
+     */
+    @Test
+    public void fugueConvertsEveryAllysHitOnABrokenTarget() {
+        Assertions.assertTrue(fugueMatches(true),
+                "「忘归人在场时，我方攻击处于弱点击破状态的敌方目标后」 - an ally's hit matches");
+        Assertions.assertFalse(fugueMatches(false),
+                "control: the target is not broken, so nothing is converted");
+    }
+
+    private static boolean fugueMatches(boolean broken) {
+        Character fugue = CharacterFactory.create(FUGUE, LEVEL);
+        Character ally = CharacterFactory.create(ALLY, LEVEL);
+        Enemy enemy = enemyWithAToughnessBar();
+        Battle battle = new Battle(List.of(fugue, ally), List.of(enemy), fixed());
+        battle.startBattle();
+        if (broken) {
+            breakIt(battle, fugue, enemy);
+            Assertions.assertTrue(enemy.getBuffManager().hasState("break:weakness"), "precondition: the target is broken");
+        }
+        return !TriggerTables.of(FUGUE).matching(TriggerEvent.DEALING_DAMAGE, ctx(fugue, ally, enemy, battle)).isEmpty();
     }
 
     // ==================================================================
