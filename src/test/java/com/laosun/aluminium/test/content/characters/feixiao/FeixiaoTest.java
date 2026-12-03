@@ -274,6 +274,53 @@ public class FeixiaoTest {
                         "「追加攻击的暴击伤害提高36%」: the follow-up instance crits for exactly 36 points more"));
     }
 
+    /**
+     * 行迹 解形, FIRST half: 「施放终结技对敌方目标造成伤害时，被视为发动了追加攻击」.
+     *
+     * <p>The clause is a reclassification, and the engine keeps "is this a follow-up" in the damage type: the same trace's
+     * second half pays {@code CRIT_ATTACK +0.36} only on {@code ADDITIONAL} instances. So the reading is a differential on
+     * one board: her Ultimate with the marker (shipped) versus with it taken off by hand, on a wearer whose crit-damage
+     * panel is zeroed and whose roll cannot fail - the expected factor is exactly 1.36. The basic attack is the control:
+     * the marker names 「终结技」, so nothing else may move.
+     */
+    @Test
+    public void theUltimateIsReclassifiedAsFollowUpDamage() {
+        double ultWith = damageAfterCast(true, SkillType.ULTRA);
+        double ultWithout = damageAfterCast(false, SkillType.ULTRA);
+        double basicWith = damageAfterCast(true, SkillType.COMMON);
+        double basicWithout = damageAfterCast(false, SkillType.COMMON);
+        System.out.println("[1220] ultimate " + ultWith + " / " + ultWithout
+                + " ; basic " + basicWith + " / " + basicWithout);
+        Assertions.assertAll("行迹 解形 (1220102): 「施放终结技…被视为发动了追加攻击」",
+                () -> Assertions.assertTrue(ultWith > 0 && ultWithout > 0, "precondition: both casts dealt damage"),
+                () -> Assertions.assertEquals(1.36, ultWith / ultWithout, 1e-6,
+                        "the Ultimate now counts as a follow-up, so it collects the trace's own +36% follow-up CRIT DMG"),
+                () -> Assertions.assertTrue(basicWith > 0, "precondition: the basic attack deals damage"),
+                () -> Assertions.assertEquals(basicWith, basicWithout, 1e-9,
+                        "「终结技」: the marker does not reach a basic attack"));
+    }
+
+    /** One real cast with the marker on/off, on a wearer whose crit-damage panel is zeroed, against a dummy. */
+    private static double damageAfterCast(boolean marker, SkillType slot) {
+        Character unit = CharacterFactory.create(FEIXIAO, LEVEL);
+        Enemy enemy = BattleFixture.dummy();
+        Battle battle = new Battle(List.of(unit), List.of(enemy), BattleFixture.alwaysRoll(0.0));
+        battle.startBattle();
+        battle.processRequests();
+        // Zeroed so the trace's own +36 points are the whole difference between the two runs (the panel's 50% base
+        // would turn it into 1.86/1.50).
+        unit.setAttribute(AttributeType.CRIT_ATTACK, new DoubleValue(0));
+        if (!marker) {
+            unit.getBuffManager().removeState(Battle.ULTIMATE_COUNTS_AS_FOLLOW_UP_STATE);
+        }
+        double before = enemy.getCurrentHp();
+        Assertions.assertTrue(battle.castImmediate(unit.getSkills().get(slot), unit, List.of(enemy)),
+                "precondition: " + slot + " is castable");
+        battle.processRequests();
+        Assertions.assertFalse(enemy.isDeath(), "the dummy must survive the hit");
+        return before - enemy.getCurrentHp();
+    }
+
     // ==================================================================
     // 【飞黄】: the every-two-attacks counter
     // ==================================================================
