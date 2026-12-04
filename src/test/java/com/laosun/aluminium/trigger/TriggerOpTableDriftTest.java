@@ -8,6 +8,8 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Set;
 import java.util.TreeSet;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 /**
  * {@code TRIGGER.md} §5.1's fenced op list and {@link TriggerOperator#wiredNames()} must name the same ops - both
@@ -108,5 +110,31 @@ public class TriggerOpTableDriftTest {
         Assertions.assertEquals(TriggerOperator.wiredNames().size(), documented.size(),
                 "§5.1 parses to " + documented.size() + " distinct names while " + TriggerOperator.wiredNames().size()
                         + " are wired - an op is missing from the table, or one is listed twice: " + documented);
+    }
+
+    /**
+     * The heading's own count (「共 N 个」) is the number a reader trusts before scrolling - and it is the half a set
+     * comparison cannot see. On 2026-10-25 §4 drifted by one while its heading still said 39; the sibling
+     * {@link TriggerEventTableDriftTest#theHeadingCountIsTheEnumSize()} closes that half for §4, and this is the same
+     * layer for §5.1.
+     *
+     * <p>⚠ Matched on the heading line <b>only</b>, from the §5.1 heading to that line's end: §5.1's prose after the
+     * fenced block mentions counts of its own, and scanning the whole section could read one of those instead.
+     */
+    @Test
+    public void theHeadingCountIsTheOpCount() throws Exception {
+        String md = Files.readString(TRIGGER_MD);
+        int heading = md.indexOf(HEADING);
+        Assertions.assertTrue(heading > 0,
+                "TRIGGER.md no longer has a §5.1 heading; this guard cannot read its count");
+
+        int lineEnd = md.indexOf('\n', heading);
+        String headingLine = lineEnd > heading ? md.substring(heading, lineEnd) : md.substring(heading);
+
+        Matcher count = Pattern.compile("共\\s*(\\d+)\\s*个").matcher(headingLine);
+        Assertions.assertTrue(count.find(),
+                "§5.1's heading no longer states 「共 N 个」; this guard cannot read it: " + headingLine);
+        Assertions.assertEquals(TriggerOperator.wiredNames().size(), Integer.parseInt(count.group(1)),
+                "§5.1's heading count must be the number of wired TriggerOperator names");
     }
 }
