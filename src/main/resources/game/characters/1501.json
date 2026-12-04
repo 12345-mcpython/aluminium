@@ -60,10 +60,15 @@
           "op": "RAISE_SKILL_LEVEL",
           "skill": "SKILL",
           "amount": 2
+        },
+        {
+          "op": "RAISE_SKILL_LEVEL",
+          "skill": "ELATION_SKILL",
+          "amount": 1
         }
       ],
-      "source": "1501 星魂 3: 等级加成（数据 skill_add_level: 150101=COMMON+1, 150102=SKILL+2）",
-      "_note": "「等级 +N」取自 eidolons.json 的 `skill_add_level` ✓；⚠ 只映射 1/2/3/4 号槽，8/9/10/12 是强化行、没有 `SkillType` ⇒ 未写（见缺口）。",
+      "source": "1501 星魂 3: 等级加成（数据 skill_add_level: 150101=COMMON+1, 150102=SKILL+2, 150120=ELATION_SKILL+1）",
+      "_note": "「普攻+1；战技+2；**欢愉技+1**」—— ⭐ **2026-12-04 补**：`150120` 是欢愉技槽（20），旧版本漏了 ⇒ 欢愉技等级从来没升过。已加 `ELATION_SKILL +1`。数据里的 `150108`（强化普攻）不单写（继承槽位）。判据 `LevelRaisesMatchTheDataTest`。",
       "_status": "implemented"
     },
     {
@@ -80,10 +85,15 @@
           "op": "RAISE_SKILL_LEVEL",
           "skill": "TALENT",
           "amount": 2
+        },
+        {
+          "op": "RAISE_SKILL_LEVEL",
+          "skill": "ELATION_SKILL",
+          "amount": 1
         }
       ],
-      "source": "1501 星魂 5: 等级加成（数据 skill_add_level: 150103=ULTRA+2, 150104=TALENT+2）",
-      "_note": "「等级 +N」取自 eidolons.json 的 `skill_add_level` ✓；⚠ 只映射 1/2/3/4 号槽，8/9/10/12 是强化行、没有 `SkillType` ⇒ 未写（见缺口）。",
+      "source": "1501 星魂 5: 等级加成（数据 skill_add_level: 150103=ULTRA+2, 150104=TALENT+2, 150120=ELATION_SKILL+1）",
+      "_note": "「终结技+2；天赋+2；**欢愉技+1**」—— ⭐ **2026-12-04 补**：`150120` 的 +1 原来漏了。已加 `ELATION_SKILL +1`。判据 `LevelRaisesMatchTheDataTest`。",
       "_status": "implemented"
     }
   ]

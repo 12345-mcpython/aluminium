@@ -22,6 +22,10 @@ import java.util.Map;
  * row must belong to the right unit: the character's own slot ({@code cid*100 + slot}), or, for {@code memosprite: true},
  * the memosprite's row ({@code 1 + cid + two-digit slot}). A MEMOSPRITE row must never be mapped onto an owner slot.
  *
+ * <p><b>Both directions.</b> A written raise must match a data row, and every data row the engine can raise must be
+ * written: a MISSING raise is the same defect from the player side (a level that never rises). The one deliberate
+ * exception is ENHANCED_BASIC, whose replacement row inherits the base slot level and must not be raised twice.
+ *
  * <p>What it caught, and why the baseline is ZERO: the first run found 29 mismatches across the corpus. Most were the
  * SAME defect - a memosprite row ({@code 18xxx} / {@code 11xxx} / {@code 14xxx} ...) mapped onto an owner slot, which
  * silently hands out a level of the wrong skill (8007's Eidolon 3 gave a free Ultimate level out of Mem's skill row
@@ -61,6 +65,8 @@ public class LevelRaisesMatchTheDataTest {
                 int eidolon = rule.has("min_eidolon") ? rule.get("min_eidolon").getAsInt() : 0;
                 Map<Integer, Integer> rows = addLevels.getOrDefault(cid * 100 + eidolon, Map.of());
                 JsonArray effects = rule.has("do") ? rule.getAsJsonArray("do") : new JsonArray();
+                java.util.Set<String> raisedSkills = new java.util.HashSet<>();
+                java.util.Set<Integer> raisedMemospriteSlots = new java.util.HashSet<>();
                 for (JsonElement effectElement : effects) {
                     JsonObject effect = effectElement.getAsJsonObject();
                     if (!"RAISE_SKILL_LEVEL".equals(effect.has("op") ? effect.get("op").getAsString() : "")) {
@@ -71,6 +77,7 @@ public class LevelRaisesMatchTheDataTest {
                         // The memosprite rows are NOT `1 + owner + slot`: the 8007/8008 pair shares one Mem, so both
                         // files raise 18007xx. Match by suffix among rows outside the owner-prefix instead.
                         int skillId = effect.has("skill_id") ? effect.get("skill_id").getAsInt() : 0;
+                        raisedMemospriteSlots.add(skillId);
                         boolean matched = rows.entrySet().stream().anyMatch(row ->
                                 row.getKey() % 100 == skillId && row.getKey() / 100 != cid && row.getValue() == stated);
                         if (!matched) {
@@ -93,6 +100,7 @@ public class LevelRaisesMatchTheDataTest {
                             problems.add(cid + " " + id + ": unknown skill \"" + skill + "\"");
                             continue;
                         }
+                        raisedSkills.add(skill);
                         int row = cid * 100 + slot;
                         Integer amount = rows.get(row);
                         if (amount == null) {
@@ -102,6 +110,33 @@ public class LevelRaisesMatchTheDataTest {
                             problems.add(cid + " " + id + " raises " + skill + " by " + stated
                                     + " but the data says " + amount);
                         }
+                    }
+                }
+                // The other direction: every data row the engine CAN raise must be raised. A missing row is the same
+                // defect as a wrong one from the player's side (a level that never rises), and the shipped files had both.
+                for (var row : rows.entrySet()) {
+                    int rowId = row.getKey();
+                    int amount = row.getValue();
+                    if (rowId / 100 != cid) {
+                        int suffix = rowId % 100;
+                        if (!raisedMemospriteSlots.contains(suffix)) {
+                            problems.add(cid + " " + id + " does not raise memosprite skill " + suffix + " (+" + amount
+                                    + " in the data)");
+                        }
+                        continue;
+                    }
+                    int slot = rowId % 100;
+                    String skill = SLOTS.entrySet().stream()
+                            .filter(entry -> entry.getValue() == slot)
+                            .map(Map.Entry::getKey).findFirst().orElse(null);
+                    // ENHANCED_BASIC is deliberately NOT raised on its own: the replacement row inherits the base
+                    // slot level (1402 document says so, and its note records the same convention), so a separate
+                    // raise would double-count.
+                    if ("ENHANCED_BASIC".equals(skill)) {
+                        continue;
+                    }
+                    if (skill != null && !raisedSkills.contains(skill)) {
+                        problems.add(cid + " " + id + " does not raise " + skill + " (+" + amount + " in the data)");
                     }
                 }
             }
