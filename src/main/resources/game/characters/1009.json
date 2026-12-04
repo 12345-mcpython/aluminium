@@ -267,7 +267,7 @@
         }
       ],
       "source": "1009 艾丝妲 星魂 4 极光显现之时: 「天赋的蓄能层数大于等于2时，艾丝妲的能量恢复效率提高15%。」 参数 = [2, 0.15]",
-      "_note": "「天赋的蓄能层数**大于等于 2** 时，能量恢复效率提高 **15%**」—— ⭐ **2026-11-04 落地**：本会话给引擎加的**计数门槛**修饰（`while_stacks` + `while_stacks_min`；`AbstractBuff.gateStacks`，两条施加路径都接：`TriggerEffects` 的 MODIFY_ATTR 与 `TriggerInterpreter` 的 MODIFY_DAMAGE_TAKEN）。与 `per_stack` 的区别正是原句：`per_stack` **每层连续**缩放，这里是 **≥2 层才给、掉到 1 层就摘**。判据 `AstaClauseCoverageTest.eidolon4PaysOnlyAtTwoOrMoreCharges`（1 层 0、2 层 0.15、3 层仍 0.15；gate 只在**真过回合边界**时被扫）。"
+      "_note": "「天赋的蓄能层数**大于等于 2** 时，能量恢复效率提高 **15%**」—— ⭐ **2026-11-04 落地**：本会话给引擎加的**计数门槛**修饰（`while_stacks` + `while_stacks_min`；`AbstractBuff.gateStacks`，两条施加路径都接：`TriggerEffects` 的 MODIFY_ATTR 与 `TriggerInterpreter` 的 MODIFY_DAMAGE_TAKEN）。与 `per_stack` 的区别正是原句：`per_stack` **每层连续**缩放，这里是 **≥2 层才给、掉到 1 层就摘**。判据 `AstaTest.eidolon4PaysOnlyAtTwoOrMoreCharges`（1 层 0、2 层 0.15、3 层仍 0.15；gate 只在**真过回合边界**时被扫）。"
     }
   ],
   "_gaps": []
