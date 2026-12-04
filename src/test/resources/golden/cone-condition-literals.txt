@@ -1,0 +1,14 @@
+# The conditions of the pinned cone rules, one per line:
+#   <cone id> <event> <rule id prefix> | <condition> ;; <condition>
+#
+# Every line is read on wearer 1210 at level 80, exactly as ConeConditionCoverageTest did.
+# The conditions are generated - run the regenerateConditions task after changing a rule when-clause.
+
+21061 DEALING_DAMAGE cone21061_vulnerability | actor == self
+23019 CAST_SETUP cone23019_ult_damage | actor == self ;; from_category ULTRA
+23019 CAST_SETUP cone23019_ult_skill_point | actor == self ;; from_category ULTRA ;; self_attr:breaking_effect >= 1.5
+23041 DEALING_DAMAGE cone23041_defence_down | actor == self
+23046 CAST_SETUP cone23046_skill_stacks | actor == self ;; from_category BPSKILL
+23051 CAST_SETUP cone23051_ult_heal | actor == self ;; from_category ULTRA
+23063 CAST_SETUP cone23063_ult_skill_point | actor == self ;; from_category ULTRA
+24003 CAST_SETUP cone24003_ult_dot | actor == self ;; from_category ULTRA
