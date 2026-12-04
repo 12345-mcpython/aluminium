@@ -48,17 +48,50 @@ public final class ApplyDotOp implements OpHandler<ApplyDotArgs> {
         }
         TriggerValidator.requirePositiveTurns(effect, op, rule);
         TriggerValidator.requireBaseChance(effect, op, rule);
-        TriggerValidator.requireDotStackCap(effect, op, rule);
+        requireDotStackCap(effect, op, rule);
         if (Boolean.TRUE.equals(effect.getPermanent()) || TriggerLifetimes.eventBound(effect)) {
             throw new IllegalArgumentException(
                     "Op " + op + " states a number of turns and nothing else; \"permanent\" / \"until\" "
                             + "would be a damage-over-time that never ends (source: " + rule.getSource() + ")");
         }
-        TriggerValidator.requireNoMalformedArguments(effect, op, rule);
+        requireNoMalformedArguments(effect, op, rule);
     }
 
     @Override
     public void apply(OpContext ctx, ApplyDotArgs args) {
         TriggerEffects.applyDot(ctx, args);
+    }
+
+    /**
+     * "at most N stacks": the only stack-family field a DOT may state, and it must be a real ceiling.
+     */
+    private static void requireDotStackCap(EffectSpec effect, String op, TriggerSpec spec) {
+        if (effect.stackCap() == null) {
+            return;
+        }
+        if (effect.stackCap() <= 0) {
+            throw new IllegalArgumentException(
+                    "Op " + op + " states \"max_stacks\": " + effect.stackCap()
+                            + ", but a layer ceiling is a positive count (say nothing for an uncapped DOT) (source: "
+                            + spec.getSource() + ")");
+        }
+    }
+
+    /**
+     * Refuses the arguments {@code APPLY_DOT} has no use for ({@code attribute} / {@code buff} / {@code skill} /
+     * {@code damage_param}).
+     *
+     * <p>Same reasoning as {@code requireNoTarget} / {@code requireNoStackArguments}: a field the interpreter never
+     * reads is a rule that says one thing and does another.
+     */
+    private static void requireNoMalformedArguments(EffectSpec effect, String op, TriggerSpec spec) {
+        // `buff` is allowed as the DOT's NAME: "make it enter the [游丝] state" names a state the element
+        // alone cannot express. It is a name only -- the DOT's identity for merging stays its element.
+        if (effect.getAttribute() != null || effect.getSkill() != null
+                || effect.getDamageParam() != null) {
+            throw new IllegalArgumentException(
+                    "Op " + op + " takes an element, a magnitude and a duration; it has no \"attribute\" / "
+                            + "\"buff\" / \"skill\" / \"damage_param\" (source: " + spec.getSource() + ")");
+        }
     }
 }
