@@ -1251,39 +1251,6 @@ public final class TriggerValidator {
     }
 
     /**
-     * Validates the optional stack cap of a {@code MODIFY_ATTR} effect <b>at load time</b>.
-     *
-     * <p>Same discipline as the rest of the vocabulary ("reject loudly at load, naming the phase"): a
-     * cap of {@code 0} would create a modifier that never applies, a negative one is meaningless, and a
-     * misspelled argument name would otherwise be ignored by Gson and quietly leave the rule
-     * non-stacking - the exact "rule fires, nothing accumulates" symptom the author would never notice.
-     *
-     * <p>Also rejects the two spellings being stated at once, and any use of the argument on an op that
-     * has no stacking concept.
-     */
-    public static void requireStackCap(EffectSpec effect, String op, TriggerSpec spec) {
-        if (effect.getMaxStacks() != null && effect.getStacks() != null) {
-            throw new IllegalArgumentException(
-                    "Op " + op + " states both \"max_stacks\" and its alias \"stacks\"; use one "
-                            + "(source: " + spec.getSource() + ")");
-        }
-        Integer cap = effect.stackCap();
-        if (cap == null) {
-            return;
-        }
-        if (cap <= 0) {
-            throw new IllegalArgumentException(
-                    "Op " + op + " has a non-positive stack cap (" + cap
-                            + "); such a modifier would never apply (source: " + spec.getSource() + ")");
-        }
-        if (cap > Constant.MAX_STACKS_LIMIT) {
-            throw new IllegalArgumentException(
-                    "Op " + op + " has a stack cap of " + cap + ", above the engine's limit of "
-                            + Constant.MAX_STACKS_LIMIT + " (source: " + spec.getSource() + ")");
-        }
-    }
-
-    /**
      * Rejects the stacking / "until the battle ends" arguments on ops that do not have those concepts.
      *
      * <p>A Gson field is simply {@code null} when the JSON omits it, which means an argument written on
