@@ -1,16 +1,12 @@
 package com.laosun.aluminium.test.content.lightcones;
 
-import com.laosun.aluminium.engine.Battle;
 import com.laosun.aluminium.enums.AttributeType;
 import com.laosun.aluminium.enums.DamageElement;
 import com.laosun.aluminium.enums.DamageType;
 import com.laosun.aluminium.enums.SkillType;
-import com.laosun.aluminium.entity.Character;
 import com.laosun.aluminium.damage.Damage;
-import com.laosun.aluminium.equipment.Weapon;
 import com.laosun.aluminium.entity.Enemy;
-import com.laosun.aluminium.test.support.BattleFixture;
-import com.laosun.aluminium.utils.CharacterFactory;
+import com.laosun.aluminium.test.support.LightConeFixture;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 
@@ -29,7 +25,6 @@ import java.util.List;
  * the row says so.
  */
 public class LightConeAuditBatchSixTest {
-    private static final int LEVEL = 80;
     private static final int WEARER = 1002;
     private static final int ALLY = 1204;
 
@@ -138,31 +133,13 @@ public class LightConeAuditBatchSixTest {
         return settled.get(0).breakdown().get("BoostArea");
     }
 
-    private static final class Fixture {
-        private final Character wearer;
-        private final Character ally;
-        private final Battle battle;
-
+    private static final class Fixture extends LightConeFixture {
         private Fixture(Integer cone, boolean withAlly) {
-            this(cone, withAlly, WEARER, 1);
+            super(cone, withAlly, WEARER, ALLY, 1);
         }
 
         private Fixture(Integer cone, boolean withAlly, int wearerId, int enemies) {
-            Weapon weapon = cone == null ? null : Weapon.build(cone, LEVEL, false, 1);
-            this.wearer = CharacterFactory.create(wearerId, LEVEL, false, weapon);
-            this.ally = CharacterFactory.create(ALLY, LEVEL);
-            List<Character> party = withAlly ? List.of(wearer, ally) : List.of(wearer);
-            List<Enemy> foes = new ArrayList<>();
-            for (int i = 0; i < enemies; i++) {
-                foes.add(BattleFixture.dummy());
-            }
-            this.battle = new Battle(party, foes, BattleFixture.alwaysRoll(0.9999));
-            battle.startBattle();
-            battle.processRequests();
-        }
-
-        private double attribute(AttributeType type) {
-            return wearer.getAttribute(type).get();
+            super(cone, withAlly, wearerId, ALLY, enemies);
         }
     }
 }

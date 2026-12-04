@@ -1,6 +1,5 @@
 package com.laosun.aluminium.test.content.lightcones;
 
-import com.laosun.aluminium.engine.Battle;
 import com.laosun.aluminium.enums.AttributeType;
 import com.laosun.aluminium.enums.DamageElement;
 import com.laosun.aluminium.enums.DamageType;
@@ -9,10 +8,8 @@ import com.laosun.aluminium.enums.TriggerEvent;
 import com.laosun.aluminium.entity.Character;
 import com.laosun.aluminium.damage.Damage;
 import com.laosun.aluminium.engine.Signal;
-import com.laosun.aluminium.equipment.Weapon;
 import com.laosun.aluminium.entity.Enemy;
-import com.laosun.aluminium.test.support.BattleFixture;
-import com.laosun.aluminium.utils.CharacterFactory;
+import com.laosun.aluminium.test.support.LightConeFixture;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 
@@ -31,7 +28,6 @@ import java.util.List;
  * registered; the case below pins today's reading, so it goes red when the capability lands.
  */
 public class LightConeAuditBatchThreeTest {
-    private static final int LEVEL = 80;
     private static final int WEARER = 1002;
     private static final int ALLY = 1204;
 
@@ -225,19 +221,9 @@ public class LightConeAuditBatchThreeTest {
         throw new AssertionError("the wearer never got a turn");
     }
 
-    private static final class Fixture {
-        private final Character wearer;
-        private final Character ally;
-        private final Battle battle;
-
+    private static final class Fixture extends LightConeFixture {
         private Fixture(Integer cone, boolean withAlly) {
-            Weapon weapon = cone == null ? null : Weapon.build(cone, LEVEL, false, 1);
-            this.wearer = CharacterFactory.create(WEARER, LEVEL, false, weapon);
-            this.ally = CharacterFactory.create(ALLY, LEVEL);
-            List<Character> party = withAlly ? List.of(wearer, ally) : List.of(wearer);
-            this.battle = new Battle(party, List.of(BattleFixture.dummy()), BattleFixture.alwaysRoll(0.9999));
-            battle.startBattle();
-            battle.processRequests();
+            super(cone, withAlly, WEARER, ALLY, 1);
         }
     }
 }

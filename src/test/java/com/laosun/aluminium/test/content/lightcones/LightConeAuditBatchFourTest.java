@@ -5,10 +5,8 @@ import com.laosun.aluminium.enums.AttributeType;
 import com.laosun.aluminium.enums.SkillType;
 import com.laosun.aluminium.entity.Character;
 import com.laosun.aluminium.damage.Damage;
-import com.laosun.aluminium.equipment.Weapon;
-import com.laosun.aluminium.test.support.BattleFixture;
 import com.laosun.aluminium.test.support.TestTurns;
-import com.laosun.aluminium.utils.CharacterFactory;
+import com.laosun.aluminium.test.support.LightConeFixture;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 
@@ -30,7 +28,6 @@ import java.util.List;
  * </ul>
  */
 public class LightConeAuditBatchFourTest {
-    private static final int LEVEL = 80;
     private static final int WEARER = 1002;
     private static final int ALLY = 1204;
 
@@ -177,23 +174,13 @@ public class LightConeAuditBatchFourTest {
         return f.wearer.getAttribute(AttributeType.ATTACK).get() - before;
     }
 
-    private static final class Fixture {
-        private final Character wearer;
-        private final Character ally;
-        private final Battle battle;
-
+    private static final class Fixture extends LightConeFixture {
         private Fixture(Integer cone, boolean withAlly) {
             this(cone, withAlly, WEARER);
         }
 
         private Fixture(Integer cone, boolean withAlly, int wearerId) {
-            Weapon weapon = cone == null ? null : Weapon.build(cone, LEVEL, false, 1);
-            this.wearer = CharacterFactory.create(wearerId, LEVEL, false, weapon);
-            this.ally = CharacterFactory.create(ALLY, LEVEL);
-            List<Character> party = withAlly ? List.of(wearer, ally) : List.of(wearer);
-            this.battle = new Battle(party, List.of(BattleFixture.dummy()), BattleFixture.alwaysRoll(0.9999));
-            battle.startBattle();
-            battle.processRequests();
+            super(cone, withAlly, wearerId, ALLY, 1);
         }
     }
 }

@@ -1,23 +1,17 @@
 package com.laosun.aluminium.test.content.lightcones;
 
 import com.google.gson.JsonObject;
-import com.google.gson.JsonParser;
-import com.laosun.aluminium.engine.Battle;
 import com.laosun.aluminium.enums.AttributeType;
 import com.laosun.aluminium.enums.TriggerEvent;
-import com.laosun.aluminium.entity.Character;
-import com.laosun.aluminium.equipment.Weapon;
 import com.laosun.aluminium.buff.BuffManager;
 import com.laosun.aluminium.buff.StateBuff;
-import com.laosun.aluminium.test.support.BattleFixture;
-import com.laosun.aluminium.utils.CharacterFactory;
+import com.laosun.aluminium.test.support.LightConeFixture;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 
-import java.io.InputStream;
-import java.io.InputStreamReader;
-import java.nio.charset.StandardCharsets;
 import java.util.List;
+
+import static com.laosun.aluminium.test.support.LightConeJson.read;
 
 /**
  * The twelfth audit batch of light cones (21042-21048), each clause read as a BATTLE.
@@ -30,7 +24,6 @@ import java.util.List;
  * spelling. Their cases read the FILE, because the missing half is a condition that does not exist rather than a wrong number.
  */
 public class LightConeAuditBatchTwelveTest {
-    private static final int LEVEL = 80;
     private static final int WEARER = 1002;
     private static final int ALLY = 1204;
 
@@ -138,40 +131,9 @@ public class LightConeAuditBatchTwelveTest {
 
     // ==================================================================
 
-    private static JsonObject read(int cone, String level, String id) {
-        String path = "/game/light_cones/" + cone + ".json";
-        try (InputStream stream = LightConeAuditBatchTwelveTest.class.getResourceAsStream(path)) {
-            Assertions.assertNotNull(stream, "missing resource " + path);
-            JsonObject root = JsonParser.parseReader(new InputStreamReader(stream, StandardCharsets.UTF_8)).getAsJsonObject();
-            for (com.google.gson.JsonElement each : root.getAsJsonArray(level)) {
-                JsonObject rule = each.getAsJsonObject();
-                if (id.equals(rule.get("id").getAsString())) {
-                    return rule;
-                }
-            }
-            throw new AssertionError("no rule " + id + " in " + path);
-        } catch (java.io.IOException failure) {
-            throw new IllegalStateException(failure);
-        }
-    }
-
-    private static final class Fixture {
-        private final Character wearer;
-        private final Character ally;
-        private final Battle battle;
-
+            private static final class Fixture extends LightConeFixture {
         private Fixture(Integer cone, boolean withAlly) {
-            Weapon weapon = cone == null ? null : Weapon.build(cone, LEVEL, false, 1);
-            this.wearer = CharacterFactory.create(WEARER, LEVEL, false, weapon);
-            this.ally = CharacterFactory.create(ALLY, LEVEL);
-            List<Character> party = withAlly ? List.of(wearer, ally) : List.of(wearer);
-            this.battle = new Battle(party, List.of(BattleFixture.dummy()), BattleFixture.alwaysRoll(0.9999));
-            battle.startBattle();
-            battle.processRequests();
-        }
-
-        private double attribute(AttributeType type) {
-            return wearer.getAttribute(type).get();
+            super(cone, withAlly, WEARER, ALLY, 1);
         }
     }
 }

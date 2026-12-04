@@ -9,17 +9,17 @@ import com.laosun.aluminium.enums.SkillType;
 import com.laosun.aluminium.enums.TriggerEvent;
 import com.laosun.aluminium.entity.Character;
 import com.laosun.aluminium.damage.Damage;
-import com.laosun.aluminium.equipment.Weapon;
 import com.laosun.aluminium.entity.Enemy;
 import com.laosun.aluminium.trigger.TriggerTable;
-import com.laosun.aluminium.test.support.BattleFixture;
 import com.laosun.aluminium.test.support.TriggerSpecs;
-import com.laosun.aluminium.utils.CharacterFactory;
+import com.laosun.aluminium.test.support.LightConeFixture;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 
 import java.util.ArrayList;
 import java.util.List;
+
+import static com.laosun.aluminium.test.support.LightConeJson.read;
 
 /**
  * The fifth audit batch of light cones (21000-21005), each clause read as a BATTLE.
@@ -34,7 +34,6 @@ import java.util.List;
  * </ul>
  */
 public class LightConeAuditBatchFiveTest {
-    private static final int LEVEL = 80;
     private static final int WEARER = 1002;
     private static final int ALLY = 1204;
 
@@ -141,16 +140,6 @@ public class LightConeAuditBatchFiveTest {
 
     // ==================================================================
 
-    private static com.google.gson.JsonObject read(String path) {
-        try (java.io.InputStream stream = LightConeAuditBatchFiveTest.class.getResourceAsStream(path)) {
-            Assertions.assertNotNull(stream, "missing resource " + path);
-            return com.google.gson.JsonParser.parseReader(
-                    new java.io.InputStreamReader(stream, java.nio.charset.StandardCharsets.UTF_8)).getAsJsonObject();
-        } catch (java.io.IOException failure) {
-            throw new IllegalStateException(failure);
-        }
-    }
-
     private static double boostAgainst(int debuffs) {
         Fixture f = new Fixture(21001, true);
         Fixture bare = new Fixture(null, true);
@@ -186,10 +175,7 @@ public class LightConeAuditBatchFiveTest {
         return settled.getFirst().breakdown().get("BoostArea");
     }
 
-    private static final class Fixture {
-        private final Character wearer;
-        private final Character ally;
-        private final Battle battle;
+    private static final class Fixture extends LightConeFixture {
         private double ultBoostSeen = -1;
 
         private Fixture(Integer cone, boolean withAlly) {
@@ -201,17 +187,7 @@ public class LightConeAuditBatchFiveTest {
         }
 
         private Fixture(Integer cone, boolean withAlly, int wearerId, int enemies) {
-            Weapon weapon = cone == null ? null : Weapon.build(cone, LEVEL, false, 1);
-            this.wearer = CharacterFactory.create(wearerId, LEVEL, false, weapon);
-            this.ally = CharacterFactory.create(ALLY, LEVEL);
-            List<Character> party = withAlly ? List.of(wearer, ally) : List.of(wearer);
-            List<Enemy> foes = new ArrayList<>();
-            for (int i = 0; i < enemies; i++) {
-                foes.add(BattleFixture.dummy());
-            }
-            this.battle = new Battle(party, foes, BattleFixture.alwaysRoll(0.9999));
-            battle.startBattle();
-            battle.processRequests();
+            super(cone, withAlly, wearerId, ALLY, enemies);
         }
 
         private double critChance() {

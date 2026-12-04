@@ -1,18 +1,16 @@
 package com.laosun.aluminium.test.content.lightcones;
 
 import com.google.gson.JsonObject;
-import com.google.gson.JsonParser;
-import com.laosun.aluminium.engine.Battle;
 import com.laosun.aluminium.enums.AttributeType;
 import com.laosun.aluminium.enums.TriggerEvent;
-import com.laosun.aluminium.entity.Character;
-import com.laosun.aluminium.equipment.Weapon;
-import com.laosun.aluminium.test.support.BattleFixture;
-import com.laosun.aluminium.utils.CharacterFactory;
+import com.laosun.aluminium.test.support.LightConeFixture;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
+
+import static com.laosun.aluminium.test.support.LightConeJson.rule;
+import static com.laosun.aluminium.test.support.LightConeJson.rules;
 
 /**
  * The twenty-second audit batch of light cones (23026-23030).
@@ -21,7 +19,6 @@ import java.util.List;
  * unconditional vulnerability with no state and no chance; 23027 was missing its speed clause entirely.
  */
 public class LightConeAuditBatchTwentyTwoTest {
-    private static final int LEVEL = 80;
     private static final int WEARER = 1002;
     private static final int ALLY = 1204;
 
@@ -121,51 +118,9 @@ public class LightConeAuditBatchTwentyTwoTest {
 
     // ==================================================================
 
-    private static JsonObject rule(int cone, String id) {
-        try (java.io.InputStream stream = LightConeAuditBatchTwentyTwoTest.class
-                .getResourceAsStream("/game/light_cones/" + cone + ".json")) {
-            Assertions.assertNotNull(stream, "missing cone " + cone);
-            JsonObject root = JsonParser.parseReader(
-                    new java.io.InputStreamReader(stream, java.nio.charset.StandardCharsets.UTF_8)).getAsJsonObject();
-            for (com.google.gson.JsonElement each : root.getAsJsonArray("1")) {
-                JsonObject candidate = each.getAsJsonObject();
-                if (id.equals(candidate.get("id").getAsString())) {
-                    return candidate;
-                }
-            }
-            throw new AssertionError("no rule " + id);
-        } catch (java.io.IOException e) {
-            throw new IllegalStateException(e);
-        }
-    }
-
-    private static int rules(int cone) {
-        try (java.io.InputStream stream = LightConeAuditBatchTwentyTwoTest.class
-                .getResourceAsStream("/game/light_cones/" + cone + ".json")) {
-            Assertions.assertNotNull(stream, "missing cone " + cone);
-            return JsonParser.parseReader(new java.io.InputStreamReader(stream, java.nio.charset.StandardCharsets.UTF_8))
-                    .getAsJsonObject().getAsJsonArray("1").size();
-        } catch (java.io.IOException e) {
-            throw new IllegalStateException(e);
-        }
-    }
-
-    private static final class Fixture {
-        private final Character wearer;
-        private final Character ally;
-        private final Battle battle;
-
+                private static final class Fixture extends LightConeFixture {
         private Fixture(Integer cone) {
-            Weapon weapon = cone == null ? null : Weapon.build(cone, LEVEL, false, 1);
-            this.wearer = CharacterFactory.create(WEARER, LEVEL, false, weapon);
-            this.ally = CharacterFactory.create(ALLY, LEVEL);
-            this.battle = new Battle(List.of(wearer, ally), List.of(BattleFixture.dummy()), BattleFixture.alwaysRoll(0.9999));
-            battle.startBattle();
-            battle.processRequests();
-        }
-
-        private double attribute(AttributeType type) {
-            return wearer.getAttribute(type).get();
+            super(cone, true, WEARER, ALLY, 1);
         }
     }
 }
