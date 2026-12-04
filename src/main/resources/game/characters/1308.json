@@ -242,15 +242,10 @@
           "op": "RAISE_SKILL_LEVEL",
           "skill": "ULTRA",
           "amount": 2
-        },
-        {
-          "op": "RAISE_SKILL_LEVEL",
-          "skill": "TALENT",
-          "amount": 2
         }
       ],
-      "source": "1308 星魂 3: 等级加成（数据 skill_add_level: 130801=COMMON+1, 130803=ULTRA+2, 130814=TALENT+2）",
-      "_note": "「等级 +N」取自 eidolons.json 的 `skill_add_level` ✓；⚠ 只映射 1/2/3/4 号槽，8/9/10/12 是强化行、没有 `SkillType` ⇒ 未写（见缺口）。",
+      "source": "1308 星魂 3: 等级加成（数据 skill_add_level: 130801=COMMON+1, 130803=ULTRA+2）",
+      "_note": "「普攻+1；终结技+2」✓。⚠ **2026-12-04 修**：旧版本还有一条 `TALENT +2`，来源是数据里的 **`130814`** —— 强化行（槽 14），不是天赋 ✗。已删。判据 `LevelRaisesMatchTheDataTest`。",
       "_status": "implemented"
     },
     {

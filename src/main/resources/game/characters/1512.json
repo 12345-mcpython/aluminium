@@ -538,12 +538,25 @@
         },
         {
           "op": "RAISE_SKILL_LEVEL",
-          "skill": "ULTRA",
+          "memosprite": true,
+          "skill_id": 3,
+          "amount": 1
+        },
+        {
+          "op": "RAISE_SKILL_LEVEL",
+          "memosprite": true,
+          "skill_id": 5,
+          "amount": 1
+        },
+        {
+          "op": "RAISE_SKILL_LEVEL",
+          "memosprite": true,
+          "skill_id": 6,
           "amount": 1
         }
       ],
-      "source": "1512 星魂 3: 等级加成（数据 skill_add_level: 151202=SKILL+2, 151204=TALENT+2, 1151203=ULTRA+1）",
-      "_note": "「等级 +N」取自 eidolons.json 的 `skill_add_level` ✓；⚠ 只映射 1/2/3/4 号槽，8/9/10/12 是强化行、没有 `SkillType` ⇒ 未写（见缺口）。",
+      "source": "1512 星魂 3: 等级加成（数据 skill_add_level: 151202=SKILL+2, 151204=TALENT+2, 1151203/1151205/1151206=忆灵各+1）",
+      "_note": "「战技+2；天赋+2；忆灵天赋+1」—— ⚠ **2026-12-04 修**：旧版本把 **`1151203`**（忆灵行）映射成 `ULTRA+1` ⇒ 终结技白送一级。已改为 `memosprite: true, skill_id: 3/5/6`。判据 `LevelRaisesMatchTheDataTest`。",
       "_status": "implemented"
     },
     {
@@ -563,12 +576,13 @@
         },
         {
           "op": "RAISE_SKILL_LEVEL",
-          "skill": "COMMON",
+          "memosprite": true,
+          "skill_id": 1,
           "amount": 1
         }
       ],
-      "source": "1512 星魂 5: 等级加成（数据 skill_add_level: 151201=COMMON+1, 151203=ULTRA+2, 1151201=COMMON+1）",
-      "_note": "「等级 +N」取自 eidolons.json 的 `skill_add_level` ✓；⚠ 只映射 1/2/3/4 号槽，8/9/10/12 是强化行、没有 `SkillType` ⇒ 未写（见缺口）。",
+      "source": "1512 星魂 5: 等级加成（数据 skill_add_level: 151201=COMMON+1, 151203=ULTRA+2, 1151201=忆灵+1）",
+      "_note": "「普攻+1；终结技+2；忆灵技+1」—— ⚠ **2026-12-04 修**：旧版本把 **`1151201`**（忆灵行）也映射成第二个 `COMMON+1` ⇒ 普攻被抬两级。已改为 `memosprite: true, skill_id: 1`。判据 `LevelRaisesMatchTheDataTest`。",
       "_status": "implemented"
     }
     ,
