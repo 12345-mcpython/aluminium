@@ -98,7 +98,7 @@
         }
       ],
       "source": "1008 阿兰 星魂 1 万死不辞: 「当前生命值百分比小于等于50%时，战技造成的伤害提高10%。」 参数 = [0.1]",
-      "_note": "「**当前生命值百分比**小于等于 50% 时，**战技**造成的伤害提高 **10%**」= ① `hp_percent <= 0.5` ✓（**自己的**血量，不是目标 ✓ —— 变量给的是**分数**，写 0.5 不是 50 ✓）；② `from_skill SKILL` ✓（只认战技槽）；③ `BOOST_DAMAGE 0.1` ✓。判据 `ArlanEidolonBoostTest.theSkillHitsHarderBelowHalf`（血量 100% vs 45%，其余增益清零后的比值 **1.1**）。"
+      "_note": "「**当前生命值百分比**小于等于 50% 时，**战技**造成的伤害提高 **10%**」= ① `hp_percent <= 0.5` ✓（**自己的**血量，不是目标 ✓ —— 变量给的是**分数**，写 0.5 不是 50 ✓）；② `from_skill SKILL` ✓（只认战技槽）；③ `BOOST_DAMAGE 0.1` ✓。判据 `ArlanTest.theEidolonsRaiseSkillAndUltimateDamageBelowHalf`（血量 100% vs 45%，其余增益清零后的比值 **1.1**）。"
     },
     {
       "on": "SKILL_CAST",
@@ -118,7 +118,7 @@
         }
       ],
       "source": "1008 阿兰 星魂 2 除制去缚: 「施放战技、终结技时，解除自身的1个负面效果。」",
-      "_note": "「**施放战技、终结技时**，解除自身的 **1 个负面效果**」= `SKILL_CAST` + **`on_any: [ULT_CAST]`**（同一条规则吃两个事件 ✓，与 1205 星魂 2 的写法一致 ✓）+ `DISPEL { amount: 1, target: self }` ✓（`DISPEL` 按 `AbstractBuff.isDebuff()` 认负面 ✓，**最新的先解** ✓，只解 1 个 ✓）。判据 `ArlanEidolonBoostTest.aCastShakesOffOneDebuff`（DotBuff 挂身，技能/终结技各解一层）。"
+      "_note": "「**施放战技、终结技时**，解除自身的 **1 个负面效果**」= `SKILL_CAST` + **`on_any: [ULT_CAST]`**（同一条规则吃两个事件 ✓，与 1205 星魂 2 的写法一致 ✓）+ `DISPEL { amount: 1, target: self }` ✓（`DISPEL` 按 `AbstractBuff.isDebuff()` 认负面 ✓，**最新的先解** ✓，只解 1 个 ✓）。判据 `ArlanTest.aCastShakesOffOneDebuff`（DotBuff 挂身，技能/终结技各解一层）。"
     },
     {
       "on": "DEALING_DAMAGE",
@@ -136,7 +136,7 @@
         }
       ],
       "source": "1008 阿兰 星魂 6 以身作引: 「当前生命值百分比小于等于50%时，终结技造成的伤害提高20%，且对相邻目标的伤害倍率提高到与主目标相同的伤害倍率。」 参数 = [0.2]",
-      "_note": "「**当前生命值百分比**小于等于 50% 时，**终结技**造成的伤害提高 **20%**」= `hp_percent <= 0.5` + `from_skill ULTRA` → `BOOST_DAMAGE 0.2` ✓。⛔ 同句后半「**对相邻目标的伤害倍率提高到与主目标相同**」**未写**（需要改写 Blast 的相邻份额 —— 引擎没有这个口子；`_gaps` 已登记）。判据 `ArlanEidolonBoostTest.theUltimateHitsHarderBelowHalf`（比值 **1.2**）。"
+      "_note": "「**当前生命值百分比**小于等于 50% 时，**终结技**造成的伤害提高 **20%**」= `hp_percent <= 0.5` + `from_skill ULTRA` → `BOOST_DAMAGE 0.2` ✓。⛔ 同句后半「**对相邻目标的伤害倍率提高到与主目标相同**」**未写**（需要改写 Blast 的相邻份额 —— 引擎没有这个口子；`_gaps` 已登记）。判据 `ArlanTest.theEidolonsRaiseSkillAndUltimateDamageBelowHalf`（比值 **1.2**）。"
     },
     {
       "on": "BATTLE_START",
