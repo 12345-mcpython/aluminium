@@ -403,15 +403,10 @@
           "op": "RAISE_SKILL_LEVEL",
           "skill": "SKILL",
           "amount": 2
-        },
-        {
-          "op": "RAISE_SKILL_LEVEL",
-          "skill": "COMMON",
-          "amount": 2
         }
       ],
-      "source": "1404 星魂 3: 等级加成（数据 skill_add_level: 140401=COMMON+1, 140402=SKILL+2, 140411=COMMON+2）",
-      "_note": "「等级 +N」取自 eidolons.json 的 `skill_add_level` ✓；⚠ 只映射 1/2/3/4 号槽，8/9/10/12 是强化行、没有 `SkillType` ⇒ 未写（见缺口）。",
+      "source": "1404 星魂 3: 等级加成（数据 skill_add_level: 140401=COMMON+1, 140402=SKILL+2）",
+      "_note": "「等级 +N」取自 eidolons.json 的 `skill_add_level` ✓。⚠ **2026-12-04 修**：旧版本多了一条 `COMMON +2`，来源是数据里的 **`140411`** —— 那是**强化普攻**的行（槽 11），不是普攻 ✗；而且它与 `140401=COMMON+1` 叠加，普攻被抬了 **3 级**。已删。数据里 `140409` / `140411` 是强化行（槽 9 / 11），引擎没有对应的 `SkillType` ⇒ 不写（强化槽继承基础槽的等级）。判据 `LevelRaisesMatchTheDataTest`。",
       "_status": "implemented"
     },
     {

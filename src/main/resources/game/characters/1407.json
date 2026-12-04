@@ -264,17 +264,31 @@
         },
         {
           "op": "RAISE_SKILL_LEVEL",
-          "skill": "ULTRA",
+          "memosprite": true,
+          "skill_id": 3,
           "amount": 1
         },
         {
           "op": "RAISE_SKILL_LEVEL",
-          "skill": "SKILL",
+          "memosprite": true,
+          "skill_id": 5,
+          "amount": 1
+        },
+        {
+          "op": "RAISE_SKILL_LEVEL",
+          "memosprite": true,
+          "skill_id": 6,
+          "amount": 1
+        },
+        {
+          "op": "RAISE_SKILL_LEVEL",
+          "memosprite": true,
+          "skill_id": 12,
           "amount": 1
         }
       ],
-      "source": "1407 星魂 3: 等级加成（数据 skill_add_level: 140701=COMMON+1, 140703=ULTRA+2, 1140703=ULTRA+1, 1140712=SKILL+1）",
-      "_note": "「等级 +N」取自 eidolons.json 的 `skill_add_level` ✓；⚠ 只映射 1/2/3/4 号槽，8/9/10/12 是强化行、没有 `SkillType` ⇒ 未写（见缺口）。",
+      "source": "1407 星魂 3: 等级加成（数据 skill_add_level: 140701=COMMON+1, 140703=ULTRA+2, 1140703/1140705/1140706/1140712=忆灵各+1）",
+      "_note": "「终结技等级+2；普攻等级+1；**忆灵天赋**等级+1」—— ⚠ **2026-12-04 修**：旧版本把 `11407xx`（**忆灵**的行）当成主人槽位，映射成 `ULTRA+1` 与 `SKILL+1` ⇒ 终结技被抬三级、战技被白送一级。已改为 `memosprite: true, skill_id: 3/5/6/12`（与 1402 同一写法）。数据里的 `140709`（强化战技，槽 9）不单写（继承基础槽）。判据 `LevelRaisesMatchTheDataTest`。",
       "_status": "implemented"
     },
     {
@@ -294,17 +308,19 @@
         },
         {
           "op": "RAISE_SKILL_LEVEL",
-          "skill": "COMMON",
+          "memosprite": true,
+          "skill_id": 1,
           "amount": 1
         },
         {
           "op": "RAISE_SKILL_LEVEL",
-          "skill": "SKILL",
+          "memosprite": true,
+          "skill_id": 2,
           "amount": 1
         }
       ],
-      "source": "1407 星魂 5: 等级加成（数据 skill_add_level: 140702=SKILL+2, 140704=TALENT+2, 1140701=COMMON+1, 1140702=SKILL+1）",
-      "_note": "「等级 +N」取自 eidolons.json 的 `skill_add_level` ✓；⚠ 只映射 1/2/3/4 号槽，8/9/10/12 是强化行、没有 `SkillType` ⇒ 未写（见缺口）。",
+      "source": "1407 星魂 5: 等级加成（数据 skill_add_level: 140702=SKILL+2, 140704=TALENT+2, 1140701/1140702=忆灵各+1）",
+      "_note": "「战技等级+2；天赋等级+2；**忆灵技**等级+1」—— ⚠ **2026-12-04 修**：旧版本把 `1140701` / `1140702`（**忆灵**的行）映射成 `COMMON+1` 与 `SKILL+1` ⇒ 普攻白送一级、战技被抬到 +3。已改为 `memosprite: true, skill_id: 1/2`。判据 `LevelRaisesMatchTheDataTest`。",
       "_status": "implemented"
     }
   ]

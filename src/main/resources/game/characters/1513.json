@@ -357,12 +357,17 @@
         },
         {
           "op": "RAISE_SKILL_LEVEL",
-          "skill": "COMMON",
+          "skill": "ELATION_SKILL",
+          "amount": 1
+        },
+        {
+          "op": "RAISE_SKILL_LEVEL",
+          "skill": "ELATION_EXTRA",
           "amount": 1
         }
       ],
-      "source": "1513 星魂 3: 等级加成（数据 skill_add_level: 151302=SKILL+2, 151304=TALENT+2, 151321=COMMON+1）",
-      "_note": "「等级 +N」取自 eidolons.json 的 `skill_add_level` ✓；⚠ 只映射 1/2/3/4 号槽，8/9/10/12 是强化行、没有 `SkillType` ⇒ 未写（见缺口）。",
+      "source": "1513 星魂 3: 等级加成（数据 skill_add_level: 151302=SKILL+2, 151304=TALENT+2, 151320=ELATION_SKILL+1, 151321=ELATION_EXTRA+1）",
+      "_note": "「战技+2；天赋+2；欢愉技+1」—— ⚠ **2026-12-04 修**：旧版本把 `151321`（**欢愉伤害**槽 21）映射成 `COMMON+1` ⇒ 普攻白送一级、欢愉体系反而没加。已改为 `ELATION_SKILL +1` 与 `ELATION_EXTRA +1`。判据 `LevelRaisesMatchTheDataTest`。",
       "_status": "implemented"
     },
     {
@@ -382,12 +387,17 @@
         },
         {
           "op": "RAISE_SKILL_LEVEL",
-          "skill": "COMMON",
+          "skill": "ELATION_SKILL",
+          "amount": 1
+        },
+        {
+          "op": "RAISE_SKILL_LEVEL",
+          "skill": "ELATION_EXTRA",
           "amount": 1
         }
       ],
-      "source": "1513 星魂 5: 等级加成（数据 skill_add_level: 151301=COMMON+1, 151303=ULTRA+2, 151321=COMMON+1）",
-      "_note": "「等级 +N」取自 eidolons.json 的 `skill_add_level` ✓；⚠ 只映射 1/2/3/4 号槽，8/9/10/12 是强化行、没有 `SkillType` ⇒ 未写（见缺口）。",
+      "source": "1513 星魂 5: 等级加成（数据 skill_add_level: 151301=COMMON+1, 151303=ULTRA+2, 151320=ELATION_SKILL+1, 151321=ELATION_EXTRA+1）",
+      "_note": "「普攻+1；终结技+2；欢愉技+1」—— ⚠ **2026-12-04 修**：旧版本多了一条 `COMMON+1`（又是 `151321`）⇒ 普攻被抬两级。已改为 `ELATION_SKILL +1` 与 `ELATION_EXTRA +1`。判据 `LevelRaisesMatchTheDataTest`。",
       "_status": "implemented"
     },
     {

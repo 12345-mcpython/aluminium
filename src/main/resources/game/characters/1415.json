@@ -909,52 +909,103 @@
         },
         {
           "op": "RAISE_SKILL_LEVEL",
-          "skill": "TALENT",
-          "amount": 2
-        },
-        {
-          "op": "RAISE_SKILL_LEVEL",
-          "skill": "COMMON",
+          "memosprite": true,
+          "skill_id": 1,
           "amount": 1
         },
         {
           "op": "RAISE_SKILL_LEVEL",
-          "skill": "SKILL",
+          "memosprite": true,
+          "skill_id": 2,
           "amount": 1
         },
         {
           "op": "RAISE_SKILL_LEVEL",
-          "skill": "ULTRA",
+          "memosprite": true,
+          "skill_id": 13,
           "amount": 1
         },
         {
           "op": "RAISE_SKILL_LEVEL",
-          "skill": "TALENT",
+          "memosprite": true,
+          "skill_id": 14,
           "amount": 1
         },
         {
           "op": "RAISE_SKILL_LEVEL",
-          "skill": "COMMON",
+          "memosprite": true,
+          "skill_id": 15,
           "amount": 1
         },
         {
           "op": "RAISE_SKILL_LEVEL",
-          "skill": "SKILL",
+          "memosprite": true,
+          "skill_id": 16,
           "amount": 1
         },
         {
           "op": "RAISE_SKILL_LEVEL",
-          "skill": "ULTRA",
+          "memosprite": true,
+          "skill_id": 17,
           "amount": 1
         },
         {
           "op": "RAISE_SKILL_LEVEL",
-          "skill": "TALENT",
+          "memosprite": true,
+          "skill_id": 18,
+          "amount": 1
+        },
+        {
+          "op": "RAISE_SKILL_LEVEL",
+          "memosprite": true,
+          "skill_id": 19,
+          "amount": 1
+        },
+        {
+          "op": "RAISE_SKILL_LEVEL",
+          "memosprite": true,
+          "skill_id": 20,
+          "amount": 1
+        },
+        {
+          "op": "RAISE_SKILL_LEVEL",
+          "memosprite": true,
+          "skill_id": 21,
+          "amount": 1
+        },
+        {
+          "op": "RAISE_SKILL_LEVEL",
+          "memosprite": true,
+          "skill_id": 22,
+          "amount": 1
+        },
+        {
+          "op": "RAISE_SKILL_LEVEL",
+          "memosprite": true,
+          "skill_id": 23,
+          "amount": 1
+        },
+        {
+          "op": "RAISE_SKILL_LEVEL",
+          "memosprite": true,
+          "skill_id": 24,
+          "amount": 1
+        },
+        {
+          "op": "RAISE_SKILL_LEVEL",
+          "memosprite": true,
+          "skill_id": 25,
+          "amount": 1
+        },
+        {
+          "op": "RAISE_SKILL_LEVEL",
+          "memosprite": true,
+          "skill_id": 26,
           "amount": 1
         }
       ],
-      "source": "1415 星魂 3: 等级加成（数据 skill_add_level: 141503=ULTRA+2, 141504=TALENT+2, 141514=TALENT+2, 1141501=COMMON+1, 1141502=SKILL+1, 1141513=ULTRA+1, 1141514=TALENT+1, 1141521=COMMON+1, 1141522=SKILL+1, 1141523=ULTRA+1, 1141524=TALENT+1）",
-      "_note": "「等级 +N」取自 eidolons.json 的 `skill_add_level` ✓；⚠ 只映射 1/2/3/4 号槽，8/9/10/12 是强化行、没有 `SkillType` ⇒ 未写（见缺口）。",
+      "source": "1415 星魂 3: 等级加成（数据 skill_add_level: 141503=ULTRA+2, 141504=TALENT+2, 11415xx=忆灵各+1）",
+      "_note": "「终结技+2；天赋+2；忆灵天赋+1」—— ⚠ **2026-12-04 修**：旧版本把十余条 `11415xx`（**忆灵**的行）全都映射成主人的槽位 ⇒ 普攻 +2、战技 +2、终结技 +3、天赋 +3（而且 `141514` 是槽 14 的强化行，不是天赋）。已改为 `memosprite: true, skill_id: 1/2/13..26`（数据里 1141501/1141502/1141513..1141526 共 16 条）。判据 `LevelRaisesMatchTheDataTest`。",
       "_status": "implemented"
     },
     {
@@ -974,12 +1025,19 @@
         },
         {
           "op": "RAISE_SKILL_LEVEL",
-          "skill": "ULTRA",
+          "memosprite": true,
+          "skill_id": 3,
+          "amount": 1
+        },
+        {
+          "op": "RAISE_SKILL_LEVEL",
+          "memosprite": true,
+          "skill_id": 5,
           "amount": 1
         }
       ],
-      "source": "1415 星魂 5: 等级加成（数据 skill_add_level: 141501=COMMON+1, 141502=SKILL+2, 1141503=ULTRA+1）",
-      "_note": "「等级 +N」取自 eidolons.json 的 `skill_add_level` ✓；⚠ 只映射 1/2/3/4 号槽，8/9/10/12 是强化行、没有 `SkillType` ⇒ 未写（见缺口）。",
+      "source": "1415 星魂 5: 等级加成（数据 skill_add_level: 141501=COMMON+1, 141502=SKILL+2, 1141503/1141505=忆灵各+1）",
+      "_note": "「普攻+1；战技+2；忆灵技+1」—— ⚠ **2026-12-04 修**：旧版本把 `1141503`（忆灵行）映射成 `ULTRA+1` ⇒ 终结技白送一级（数据里根本没有 `141503` 这一条）。已改为 `memosprite: true, skill_id: 3/5`；`141508` 是槽 8 的强化行，不写。判据 `LevelRaisesMatchTheDataTest`。",
       "_status": "implemented"
     },
     {

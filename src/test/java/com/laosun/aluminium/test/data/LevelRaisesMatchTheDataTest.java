@@ -22,14 +22,11 @@ import java.util.Map;
  * row must belong to the right unit: the character's own slot ({@code cid*100 + slot}), or, for {@code memosprite: true},
  * the memosprite's row ({@code 1 + cid + two-digit slot}). A MEMOSPRITE row must never be mapped onto an owner slot.
  *
- * <p>What it would have caught: 8007/8008's Eidolon 3 raised {@code ULTRA+1} out of the data row {@code 1800703}, which is
- * Mem's own skill row (its text is 「使我方全体的暴击伤害提高…」) - a free Ultimate level with no symptom, and the pair's
- * Eidolon 5 raised {@code COMMON} twice because {@code 1800701} was mapped the same way as {@code 800701}.
- *
- * <p><b>A ratchet, not a clean list.</b> The first run found pre-existing mismatches in several characters (1220, 1308,
- * 1317, 1404, 1407, 1413, 1415, ...); they are listed in the failure message and the count may only go DOWN. Fixing them
- * needs a per-clause reading of those characters' documents, which is its own workstream - this guard is here so no NEW
- * mismatch can be introduced, and so the old ones stay visible.
+ * <p>What it caught, and why the baseline is ZERO: the first run found 29 mismatches across the corpus. Most were the
+ * SAME defect - a memosprite row ({@code 18xxx} / {@code 11xxx} / {@code 14xxx} ...) mapped onto an owner slot, which
+ * silently hands out a level of the wrong skill (8007's Eidolon 3 gave a free Ultimate level out of Mem's skill row
+ * {@code 1800703}). All of them are fixed now; a non-zero count means a NEW mismatch was introduced, and the failure
+ * message names it.
  */
 public class LevelRaisesMatchTheDataTest {
 
@@ -39,7 +36,7 @@ public class LevelRaisesMatchTheDataTest {
             "ENHANCED_BASIC", 8, "ELATION_SKILL", 20, "ELATION_EXTRA", 21);
 
     /** How many mismatches the corpus carries today; may only go down. */
-    private static final int BASELINE = 22;
+    private static final int BASELINE = 0;
 
     @Test
     public void everyRaiseMatchesTheDataRowOfThatEidolon() {
