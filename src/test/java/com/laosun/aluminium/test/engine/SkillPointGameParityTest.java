@@ -46,7 +46,7 @@ import java.util.function.Supplier;
  *       constant 5.
  * </ul>
  *
- * <p>Note: Note: this project's spec document {@code HSR.md} ({@code E:\code\blog\hsr\HSR.md})
+ * <p>Note: Note: this project's spec document {@code HSR.md}
  * has no skill point section at all - only one sentence in §6.1, "punchline: the counter above
  * the skill points", mentions it. So the rule set above is reverse-engineered from the game
  * mechanics and the character documents, not given by the spec.
