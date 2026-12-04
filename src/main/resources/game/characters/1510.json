@@ -7,7 +7,7 @@
   "_gaps": [
     "⛔ 境界【拓星视界】与场上方单位「拓星者」未写",
     "⛔ 助战技「视为姬子•启行施放战技」的事件转义未写",
-    "✅ **战技的跨单位状态条件已落地（2026-11-09）**：`skill_semaphore_raises_party_damage`（`SKILL_CAST` + `actor == self` → `MODIFY_ATTR ALL_DAMAGE_TYPE_BOOST 0.2` + `while_state: 领航旗语` + `permanent` + `target: all_allies`）。⭐ 这一句此前被登记成「跨单位状态不可写」—— **`while_state` 的 gate 读的是规则主人的状态**（`gateBroken` 读 `gateOwner = ctx.owner()`），所以「她持有 ⇒ 全队得到修饰、她一失去就撤掉」正好能写（1303 阮•梅 是同一句式）。判据 `HimekoNovaSemaphoreTest`：战技后队友的 `ALL_DAMAGE_TYPE_BOOST` 恰好 +0.2，她自己也在「我方全体」里。",
+    "✅ **战技的跨单位状态条件已落地（2026-11-09）**：`skill_semaphore_raises_party_damage`（`SKILL_CAST` + `actor == self` → `MODIFY_ATTR ALL_DAMAGE_TYPE_BOOST 0.2` + `while_state: 领航旗语` + `permanent` + `target: all_allies`）。⭐ 这一句此前被登记成「跨单位状态不可写」—— **`while_state` 的 gate 读的是规则主人的状态**（`gateBroken` 读 `gateOwner = ctx.owner()`），所以「她持有 ⇒ 全队得到修饰、她一失去就撤掉」正好能写（1303 阮•梅 是同一句式）。判据 `HimekoTest`：战技后队友的 `ALL_DAMAGE_TYPE_BOOST` 恰好 +0.2，她自己也在「我方全体」里。",
     "⛔ 天赋 / 终结技 / 强化终结技 / 秘技：未逐句读、未写",
     "⛔ 行迹 / 星魂 1–6：未读、未写"
   ],
