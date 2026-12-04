@@ -41,8 +41,7 @@ public class EvanesciaFoxTeacherTest {
         for (int i = 0; i < 3; i++) {
             foes.add(BattleFixture.monster());
         }
-        Battle battle = new Battle(List.of(evanescia), foes, BattleFixture.alwaysRoll(1.0));
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(evanescia), foes, BattleFixture.alwaysRoll(1.0));
         battle.processRequests();
         Assertions.assertEquals(1, battle.summonsOf(evanescia).size(),
                 "「【狐狸老师】」 - a panel-less companion takes the field at battle start");
@@ -72,8 +71,7 @@ public class EvanesciaFoxTeacherTest {
         for (int i = 0; i < 3; i++) {
             foes.add(BattleFixture.monster());
         }
-        Battle battle = new Battle(List.of(evanescia), foes, BattleFixture.alwaysRoll(1.0));
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(evanescia), foes, BattleFixture.alwaysRoll(1.0));
         battle.processRequests();
         Enemy first = foes.getFirst();
         double plain = battle.applyDamage(first, new Damage(evanescia, first, DamageElement.PHYSICAL,

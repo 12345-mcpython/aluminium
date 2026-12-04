@@ -109,11 +109,10 @@ public class SettledDamageTotalTest {
      * One firing per entry, each returning the total HP the whole enemy side lost to it.
      */
     private static double[] lostAfterFiring(List<TriggerSpec> specs, int firings) {
-        Battle battle = new Battle(
+        Battle battle = BattleFixture.started(
                 List.of(CharacterFactory.create(WOLF, 80), CharacterFactory.create(ALLY, 80)),
                 List.of(BattleFixture.monster(), BattleFixture.monster()),
                 new Random(SEED));
-        battle.startBattle();
         battle.processRequests();
         Character wolf = battle.characters().getFirst();
         wolf.setTriggerTable(new TriggerTable(WOLF, specs));

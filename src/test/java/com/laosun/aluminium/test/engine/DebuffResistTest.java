@@ -292,8 +292,7 @@ public class DebuffResistTest {
             this.owner.setTriggerTable(effects.length == 0
                     ? new TriggerTable(OWNER, List.of())
                     : new TriggerTable(OWNER, List.of(TriggerSpecs.rule("ALLY_ATTACK", null, effects))));
-            this.battle = new Battle(List.of(owner), List.of(enemy), fixed(roll));
-            battle.startBattle();
+            this.battle = BattleFixture.started(List.of(owner), List.of(enemy), fixed(roll));
         }
 
         private Fixture() {

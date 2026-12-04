@@ -29,9 +29,8 @@ public class TimeWaitsForNoOneTest {
         Character wearer = CharacterFactory.create(WEARER, LEVEL, true, Weapon.build(23013, LEVEL, false, 1));
         Character ally = CharacterFactory.create(1001, LEVEL);
         Enemy enemy = BattleFixture.monster();
-        Battle battle = new Battle(new ArrayList<>(List.of(wearer, ally)), new ArrayList<>(List.of(enemy)),
+        Battle battle = BattleFixture.started(new ArrayList<>(List.of(wearer, ally)), new ArrayList<>(List.of(enemy)),
                 BattleFixture.seeded());
-        battle.startBattle();
 
         Assertions.assertTrue(wearer.getResources().has("internal:23013/healing_recorded"), "the cone declares the counter");
         Assertions.assertEquals(0, wearer.getResources().value("internal:23013/healing_recorded"), "and it starts empty");

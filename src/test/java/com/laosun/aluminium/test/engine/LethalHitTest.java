@@ -67,9 +67,8 @@ public class LethalHitTest {
     @Test
     public void jingliuDiesToASecondLethalBlow() {
         Character her = CharacterFactory.create(JINGLIU, 80, false, null, null, 0);
-        Battle battle = new Battle(List.of(her),
+        Battle battle = BattleFixture.started(List.of(her),
                 List.of(BattleFixture.monster()), BattleFixture.seeded());
-        battle.startBattle();
         battle.processRequests();
 
         battle.applyTrueDamage(battle.enemies().getFirst(), her, DamageElement.ICE, her.getCurrentHp() * 2.0);
@@ -89,9 +88,8 @@ public class LethalHitTest {
      */
     private static Character survivor(int cid, boolean transform) {
         Character her = CharacterFactory.create(cid, 80, false, null, null, 0);
-        Battle battle = new Battle(List.of(her),
+        Battle battle = BattleFixture.started(List.of(her),
                 List.of(BattleFixture.monster()), BattleFixture.seeded());
-        battle.startBattle();
         battle.processRequests();
 
         if (transform) {

@@ -104,8 +104,7 @@ public class SummonOpTest {
     public void herUltimateSummonsItAndSomeoneElsesDoesNot() {
         Character aglaea = CharacterFactory.create(AGLAEA, LEVEL);
         Character ally = CharacterFactory.create(NO_MEMOSPRITE, LEVEL);
-        Battle battle = new Battle(List.of(aglaea, ally), List.of(monster()), BattleFixture.seeded());
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(aglaea, ally), List.of(monster()), BattleFixture.seeded());
 
         Assertions.assertNull(battle.memospriteOf(aglaea), "her file has no battle-start rule");
 
@@ -125,8 +124,7 @@ public class SummonOpTest {
     @Test
     public void summoningAgainKeepsTheSameOne() {
         Character aglaea = CharacterFactory.create(AGLAEA, LEVEL);
-        Battle battle = new Battle(List.of(aglaea), List.of(monster()), BattleFixture.seeded());
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(aglaea), List.of(monster()), BattleFixture.seeded());
 
         battle.fire(com.laosun.aluminium.trigger.TriggerPayload.Simple.of(TriggerEvent.ULT_CAST, aglaea, null, 0, 0));
         Summon first = battle.memospriteOf(aglaea);
@@ -223,8 +221,7 @@ public class SummonOpTest {
     @Test
     public void firingItForACharacterWithNoSpecFailsLoudly() {
         Character himeko = CharacterFactory.create(NO_MEMOSPRITE, LEVEL);
-        Battle battle = new Battle(List.of(himeko), List.of(monster()), BattleFixture.seeded());
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(himeko), List.of(monster()), BattleFixture.seeded());
         himeko.setTriggerTable(new TriggerTable(NO_MEMOSPRITE, List.of(summonRule())));
 
         IllegalArgumentException refused = Assertions.assertThrows(IllegalArgumentException.class,

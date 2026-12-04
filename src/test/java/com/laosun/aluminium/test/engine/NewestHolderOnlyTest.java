@@ -67,8 +67,7 @@ public class NewestHolderOnlyTest {
         TriggerSpecs.set(rule, "when", List.of("actor == self"));
         wearer.setTriggerTable(new TriggerTable(WEARER, List.of(rule)));
         Enemy enemy = BattleFixture.monster();
-        Battle battle = new Battle(List.of(wearer, a), List.of(enemy), BattleFixture.seeded());
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(wearer, a), List.of(enemy), BattleFixture.seeded());
 
         battle.fire(com.laosun.aluminium.trigger.TriggerPayload.Simple.of(TriggerEvent.SKILL_CAST, wearer, a, 0, 0));      // Note: a gets the mark
         boolean aHad = marked(battle, a);

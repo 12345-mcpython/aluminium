@@ -57,9 +57,8 @@ public class OverflowOnlyFeedsTheCaptureTest {
      */
     private static int[] run(boolean overflowOnly) {
         Character spare = CharacterFactory.create(SPARE, LEVEL);
-        Battle battle = new Battle(List.of(spare),
+        Battle battle = BattleFixture.started(List.of(spare),
                 List.of(BattleFixture.monster()), BattleFixture.seeded());
-        battle.startBattle();
         battle.processRequests();
         spare = battle.characters().getFirst();
         spare.getResources().register(SPENT, MAX, 0, OVERFLOW);

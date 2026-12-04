@@ -38,8 +38,7 @@ public class ChorusTest {
         ally = CharacterFactory.create(ALLY, LEVEL);
         double allyBase = ally.getAttribute(AttributeType.ATTACK).get();
         enemy = BattleFixture.monster();
-        Battle battle = new Battle(List.of(wearer, ally), List.of(enemy), BattleFixture.seeded());
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(wearer, ally), List.of(enemy), BattleFixture.seeded());
         return battle;
     }
 

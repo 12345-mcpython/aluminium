@@ -29,8 +29,7 @@ public class ConeUltBreakSpeedTest {
     public void cone20020GivesAttackOnTheUltimate() {
         Character unit = wearer(20020, 1);
         Enemy enemy = enemy();
-        Battle battle = new Battle(List.of(unit), List.of(enemy), BattleFixture.seeded());
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(unit), List.of(enemy), BattleFixture.seeded());
         battle.setCurrentMove(new Signal(unit));
         battle.beforeMove();
         double before = unit.getAttribute(AttributeType.ATTACK).get();
@@ -45,8 +44,7 @@ public class ConeUltBreakSpeedTest {
     public void cone20017HealsOnBreakingAWeakness() {
         Character unit = wearer(20017, 1);
         Enemy enemy = enemy();
-        Battle battle = new Battle(List.of(unit), List.of(enemy), BattleFixture.seeded());
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(unit), List.of(enemy), BattleFixture.seeded());
         battle.setCurrentMove(new Signal(unit));
         battle.beforeMove();
         unit.takeDamage(unit.getMaxHp() * 0.5);

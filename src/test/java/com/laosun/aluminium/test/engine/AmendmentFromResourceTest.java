@@ -58,9 +58,8 @@ public class AmendmentFromResourceTest {
 
     private static double gained(int basisPoints) {
         Character spare = CharacterFactory.create(SPARE, LEVEL);
-        Battle battle = new Battle(List.of(spare),
+        Battle battle = BattleFixture.started(List.of(spare),
                 List.of(BattleFixture.monster()), BattleFixture.seeded());
-        battle.startBattle();
         battle.processRequests();
         spare = battle.characters().getFirst();
         spare.getResources().register(SIZED_BY, 99999, 0);

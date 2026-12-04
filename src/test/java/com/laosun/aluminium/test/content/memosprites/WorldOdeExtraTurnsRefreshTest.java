@@ -43,9 +43,8 @@ public class WorldOdeExtraTurnsRefreshTest {
      */
     private static double[] run(boolean everBurning) {
         Character him = CharacterFactory.create(PHAINON, LEVEL);
-        Battle battle = new Battle(List.of(him),
+        Battle battle = BattleFixture.started(List.of(him),
                 List.of(BattleFixture.monster()), BattleFixture.seeded());
-        battle.startBattle();
         battle.processRequests();
         him = battle.characters().getFirst();
         // The ode grants [永续的燃烧], so it must land before his transformation.

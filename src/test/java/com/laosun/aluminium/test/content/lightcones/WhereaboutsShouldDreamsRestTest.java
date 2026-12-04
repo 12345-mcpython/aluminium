@@ -50,8 +50,7 @@ public class WhereaboutsShouldDreamsRestTest {
                 ? CharacterFactory.create(WEARER, LEVEL, true, Weapon.build(CONE, LEVEL, false, 1))
                 : CharacterFactory.create(WEARER, LEVEL);
         enemy = BattleFixture.monster();
-        battle = new Battle(List.of(wearer, CharacterFactory.create(ALLY, LEVEL)), List.of(enemy), BattleFixture.seeded());
-        battle.startBattle();
+        battle = BattleFixture.started(List.of(wearer, CharacterFactory.create(ALLY, LEVEL)), List.of(enemy), BattleFixture.seeded());
         return battle;
     }
 
@@ -124,9 +123,8 @@ public class WhereaboutsShouldDreamsRestTest {
         private Fixture(int rank) {
             wearer = CharacterFactory.create(CONE_WEARER, LEVEL, true, Weapon.build(CONE, LEVEL, false, rank));
             ally = CharacterFactory.create(CONE_ALLY, LEVEL);
-            battle = new Battle(new ArrayList<>(List.of(wearer, ally)), new ArrayList<>(List.of(enemy)),
+            battle = BattleFixture.started(new ArrayList<>(List.of(wearer, ally)), new ArrayList<>(List.of(enemy)),
                     BattleFixture.seeded());
-            battle.startBattle();
         }
 
         /** 「当装备者对敌方目标造成击破伤害时」: the BREAK event with the wearer as its actor. */

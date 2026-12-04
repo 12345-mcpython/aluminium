@@ -247,10 +247,9 @@ public class OneOfEffectTest {
      * The same firing, with a rule of three marks where the THIRD is {@code always}: A/B are the pool, C is constant.
      */
     private static Character marksWithAnAlwaysEffect(int seed) {
-        Battle battle = new Battle(
+        Battle battle = BattleFixture.started(
                 List.of(CharacterFactory.create(WOLF, 80), CharacterFactory.create(ALLY, 80)),
                 List.of(BattleFixture.monster()), new Random(seed));
-        battle.startBattle();
         battle.processRequests();
         Character wolf = battle.characters().getFirst();
         EffectSpec constant = mark(C);
@@ -276,10 +275,9 @@ public class OneOfEffectTest {
      * Applies one firing of a three-effect rule and returns the unit, so the caller can read the markers.
      */
     private static Character marksAfterOneFiring(int seed, boolean oneOf) {
-        Battle battle = new Battle(
+        Battle battle = BattleFixture.started(
                 List.of(CharacterFactory.create(WOLF, 80), CharacterFactory.create(ALLY, 80)),
                 List.of(BattleFixture.monster()), new Random(seed));
-        battle.startBattle();
         battle.processRequests();
         Character wolf = battle.characters().getFirst();
         wolf.setTriggerTable(table(spec(oneOf, 3)));

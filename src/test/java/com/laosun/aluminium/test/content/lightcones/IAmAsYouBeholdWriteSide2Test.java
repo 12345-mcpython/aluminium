@@ -41,8 +41,7 @@ public class IAmAsYouBeholdWriteSide2Test {
     private static double ultimateDamage(boolean scaled) {
         Character wearer = CharacterFactory.create(WEARER, LEVEL);
         Enemy enemy = BattleFixture.monster();
-        Battle battle = new Battle(List.of(wearer), List.of(enemy), BattleFixture.seeded());
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(wearer), List.of(enemy), BattleFixture.seeded());
 
         EffectSpec boost = new EffectSpec();
         TriggerSpecs.set(boost, "op", "BOOST_DAMAGE");

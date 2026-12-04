@@ -47,8 +47,7 @@ public class TheBirthOfTheSelfTest {
                 ? CharacterFactory.create(WEARER, LEVEL, true, Weapon.build(CONE, LEVEL, false, 1))
                 : CharacterFactory.create(WEARER, LEVEL);
         Enemy enemy = BattleFixture.monster();
-        Battle battle = new Battle(List.of(unit), List.of(enemy), BattleFixture.seeded());
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(unit), List.of(enemy), BattleFixture.seeded());
         while (enemy.getCurrentHp() / enemy.getMaxHp() > enemyHpShare) {
             battle.applyDamage(enemy, new Damage(unit, enemy, DamageElement.PHYSICAL, DamageType.NORMAL,
                     enemy.getMaxHp() * 0.1));
@@ -64,8 +63,7 @@ public class TheBirthOfTheSelfTest {
                 ? CharacterFactory.create(WEARER, LEVEL, true, Weapon.build(CONE, LEVEL, false, 1))
                 : CharacterFactory.create(WEARER, LEVEL);
         Enemy enemy = BattleFixture.monster();
-        Battle battle = new Battle(List.of(unit), List.of(enemy), BattleFixture.seeded());
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(unit), List.of(enemy), BattleFixture.seeded());
         while (enemy.getCurrentHp() / enemy.getMaxHp() > enemyHpShare) {
             battle.applyDamage(enemy, new Damage(unit, enemy, DamageElement.PHYSICAL, DamageType.NORMAL,
                     enemy.getMaxHp() * 0.1));
@@ -148,9 +146,8 @@ public class TheBirthOfTheSelfTest {
         Run() {
             wearer = CharacterFactory.create(RUN_WEARER, LEVEL, true, Weapon.build(21006, LEVEL, false, 1));
             enemy = BattleFixture.monster();
-            battle = new Battle(new ArrayList<>(List.of(wearer)), new ArrayList<>(List.of(enemy)),
+            battle = BattleFixture.started(new ArrayList<>(List.of(wearer)), new ArrayList<>(List.of(enemy)),
                     BattleFixture.seeded());
-            battle.startBattle();
             battle.addDamageObserver((Damage damage, double applied, double hpLost, double shield, boolean died) ->
                     settled.add(damage));
         }

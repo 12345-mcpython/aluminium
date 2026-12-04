@@ -51,8 +51,7 @@ public class TriggerPayloadTest {
                 TriggerSpecs.rule("ALLY_ATTACK", List.of("from_skill SKILL", "hit_count >= 1"), gain("ally"))),
                 List.of()));
 
-        Battle battle = new Battle(List.of(owner), List.of(BattleFixture.monster()), new Random(0));
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(owner), List.of(BattleFixture.monster()), new Random(0));
         Enemy foe = battle.enemyUnits().getFirst();
 
         battle.castImmediate(owner.getSkills().get(SkillType.SKILL), owner, List.of(foe));
@@ -94,8 +93,7 @@ public class TriggerPayloadTest {
         doomed.setAttribute(AttributeType.HEALTH, new DoubleValue(1));
         doomed.heal(1);
 
-        Battle battle = new Battle(List.of(owner), List.of(first, broken, doomed), new Random(0));
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(owner), List.of(first, broken, doomed), new Random(0));
 
         battle.castImmediate(owner.getSkills().get(SkillType.COMMON), owner, List.of(first));
         Assertions.assertEquals(1, owner.getResources().value("dealing"),
@@ -131,8 +129,7 @@ public class TriggerPayloadTest {
                 List.of()));
 
         Enemy foe = EnemyFactory.create(8002040, 90, 1);
-        Battle battle = new Battle(List.of(owner), List.of(foe), BattleFixture.alwaysRoll(0.0));
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(owner), List.of(foe), BattleFixture.alwaysRoll(0.0));
 
         battle.applyDamage(foe, new Damage(owner, foe, DamageElement.PHYSICAL, DamageType.NORMAL, 100));
         Assertions.assertEquals(0, owner.getResources().value("anyTaking"),
@@ -171,9 +168,8 @@ public class TriggerPayloadTest {
                 TriggerSpecs.rule("ENERGY_GAINED", List.of(), gain("energy"))),
                 List.of()));
 
-        Battle battle = new Battle(List.of(owner), List.of(BattleFixture.monster()),
+        Battle battle = BattleFixture.started(List.of(owner), List.of(BattleFixture.monster()),
                 BattleFixture.alwaysRoll(0.0));
-        battle.startBattle();
 
         owner.takeDamage(200);
         battle.heal(owner, owner, 100);
@@ -201,9 +197,8 @@ public class TriggerPayloadTest {
                 TriggerSpecs.rule("RESOURCE_CHANGED", List.of("resource_changed:res"), energyGain())),
                 List.of()));
 
-        Battle battle = new Battle(List.of(owner), List.of(BattleFixture.monster()),
+        Battle battle = BattleFixture.started(List.of(owner), List.of(BattleFixture.monster()),
                 BattleFixture.alwaysRoll(0.0));
-        battle.startBattle();
 
         battle.fireStateEnded(owner, "test", 2);
         Assertions.assertEquals(1, owner.getResources().value("state"),
@@ -226,9 +221,8 @@ public class TriggerPayloadTest {
                 TriggerSpecs.rule("SKILL_POINT_GAINED", List.of("skill_point >= 4"), gain("sp"))),
                 List.of()));
 
-        Battle battle = new Battle(List.of(owner), List.of(BattleFixture.monster()),
+        Battle battle = BattleFixture.started(List.of(owner), List.of(BattleFixture.monster()),
                 BattleFixture.alwaysRoll(0.0));
-        battle.startBattle();
 
         battle.gainSkillPoint(1);
         Assertions.assertEquals(1, owner.getResources().value("sp"),

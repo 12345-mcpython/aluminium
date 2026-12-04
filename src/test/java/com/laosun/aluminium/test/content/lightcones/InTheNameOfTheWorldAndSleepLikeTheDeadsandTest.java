@@ -48,8 +48,7 @@ public class InTheNameOfTheWorldAndSleepLikeTheDeadsandTest {
     private static double settled(boolean debuffed) {
         Character unit = CharacterFactory.create(WEARER, LEVEL, true, Weapon.build(23004, LEVEL, false, 5));
         Enemy enemy = BattleFixture.monster();
-        Battle battle = new Battle(List.of(unit), List.of(enemy), BattleFixture.seeded());
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(unit), List.of(enemy), BattleFixture.seeded());
         if (debuffed) {
             enemy.getBuffManager().addBuff(new DotBuff(unit, DamageElement.FIRE, 100, 3));
         }

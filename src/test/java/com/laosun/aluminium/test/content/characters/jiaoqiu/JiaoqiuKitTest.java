@@ -66,8 +66,7 @@ public class JiaoqiuKitTest {
     public void theStacksStopAtFiveAndTheBurnIsReal() {
         Character jiaoqiu = CharacterFactory.create(JIAOQIU, LEVEL);
         Enemy enemy = BattleFixture.monster();
-        Battle battle = new Battle(List.of(jiaoqiu), List.of(enemy), fixed());
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(jiaoqiu), List.of(enemy), fixed());
 
         for (int i = 0; i < 7; i++) {
             battle.fire(TriggerPayload.Simple.of(TriggerEvent.ALLY_ATTACK, jiaoqiu, enemy, 0, 0));
@@ -115,8 +114,7 @@ public class JiaoqiuKitTest {
     public void theResistPenaltyFollowsTheLayersAndReturnsToZero() {
         Character jiaoqiu = CharacterFactory.create(JIAOQIU, LEVEL);
         Enemy enemy = BattleFixture.monster();
-        Battle battle = new Battle(List.of(jiaoqiu), List.of(enemy), fixed());
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(jiaoqiu), List.of(enemy), fixed());
         double bare = enemy.getAttribute(AttributeType.RESISTANCE_REDUCTION).get();
 
         battle.fire(TriggerPayload.Simple.of(TriggerEvent.ALLY_ATTACK, jiaoqiu, enemy, 0, 0));
@@ -321,8 +319,7 @@ public class JiaoqiuKitTest {
         jiaoqiu.getAttribute(AttributeType.EFFECT_HIT_RATE)
                 .addBase(effectHitRate - jiaoqiu.getAttribute(AttributeType.EFFECT_HIT_RATE).get());
         Enemy enemy = BattleFixture.enemy(BattleFixture.MONSTER_ID, BattleFixture.MONSTER_LEVEL);
-        Battle battle = new Battle(List.of(jiaoqiu), List.of(enemy), BattleFixture.seeded());
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(jiaoqiu), List.of(enemy), BattleFixture.seeded());
         battle.processRequests();
         return jiaoqiu.getAttribute(AttributeType.ATTACK).get();
     }
@@ -331,8 +328,7 @@ public class JiaoqiuKitTest {
     private static double burnTick(int eidolon) {
         Character jiaoqiu = CharacterFactory.create(JIAOQIU, LEVEL, true, null, null, eidolon);
         Enemy enemy = BattleFixture.monster();
-        Battle battle = new Battle(List.of(jiaoqiu), List.of(enemy), fixed());
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(jiaoqiu), List.of(enemy), fixed());
         battle.fire(TriggerPayload.Simple.of(TriggerEvent.ALLY_ATTACK, jiaoqiu, enemy, 0, 0));
         double before = enemy.getCurrentHp();
         battle.tickDots(enemy);
@@ -342,8 +338,7 @@ public class JiaoqiuKitTest {
     private static int layersAfterOneHit(int eidolon) {
         Character jiaoqiu = CharacterFactory.create(JIAOQIU, LEVEL, true, null, null, eidolon);
         Enemy enemy = BattleFixture.monster();
-        Battle battle = new Battle(List.of(jiaoqiu), List.of(enemy), fixed());
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(jiaoqiu), List.of(enemy), fixed());
         battle.fire(TriggerPayload.Simple.of(TriggerEvent.ALLY_ATTACK, jiaoqiu, enemy, 0, 0));
         return enemy.getBuffManager().stacksOf(ASHEN);
     }
@@ -352,8 +347,7 @@ public class JiaoqiuKitTest {
         Character jiaoqiu = CharacterFactory.create(JIAOQIU, LEVEL, true, null, null, eidolon);
         Character attacker = CharacterFactory.create(ATTACKER, LEVEL);
         Enemy enemy = BattleFixture.monster();
-        Battle battle = new Battle(List.of(jiaoqiu, attacker), List.of(enemy), BattleFixture.alwaysRoll(0.0));
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(jiaoqiu, attacker), List.of(enemy), BattleFixture.alwaysRoll(0.0));
         enemy.getBuffManager().addBuff(new StackBuff(ASHEN, 1, true, 5));
         return battle.applyDamage(enemy, new Damage(attacker, enemy, DamageElement.PHYSICAL, DamageType.NORMAL, 100));
     }
@@ -383,8 +377,7 @@ public class JiaoqiuKitTest {
                 enemies.add(BattleFixture.enemy(BattleFixture.MONSTER_ID, BattleFixture.MONSTER_LEVEL));
             }
             enemy = enemies.getFirst();
-            battle = new Battle(List.of(jiaoqiu), List.copyOf(enemies), BattleFixture.seeded());
-            battle.startBattle();
+            battle = BattleFixture.started(List.of(jiaoqiu), List.copyOf(enemies), BattleFixture.seeded());
             battle.processRequests();
         }
 

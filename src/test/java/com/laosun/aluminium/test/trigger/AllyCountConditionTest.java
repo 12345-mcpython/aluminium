@@ -63,8 +63,7 @@ public class AllyCountConditionTest {
             team.add(CharacterFactory.create(TEAMMATE, LEVEL));
         }
         Enemy enemy = BattleFixture.monster();
-        Battle battle = new Battle(team, List.of(enemy), BattleFixture.seeded());
-        battle.startBattle();
+        Battle battle = BattleFixture.started(team, List.of(enemy), BattleFixture.seeded());
         battle.setCurrentMove(new Signal(wearer));
         battle.beforeMove();
         battle.afterMove();

@@ -32,8 +32,7 @@ public class AcheronTest {
     public void theSkillFeedsSlashedDreamUpToNine() {
         Character acheron = CharacterFactory.create(ACHERON, LEVEL);
         Enemy enemy = BattleFixture.monster();
-        Battle battle = new Battle(List.of(acheron), List.of(enemy), fixed());
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(acheron), List.of(enemy), fixed());
 
         Assertions.assertEquals(0, dreamOf(acheron), "the document states no initial value, so it starts at 0");
         battle.fire(com.laosun.aluminium.trigger.TriggerPayload.Simple.of(TriggerEvent.SKILL_CAST, acheron, enemy, 0, 0));
@@ -76,8 +75,7 @@ public class AcheronTest {
     public void ultimateDamageIsAmplifiedAndNormalIsNot() {
         Character unit = CharacterFactory.create(ACHERON, LEVEL);
         Enemy enemy = BattleFixture.monster();
-        Battle battle = new Battle(List.of(unit), List.of(enemy), BattleFixture.seeded());
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(unit), List.of(enemy), BattleFixture.seeded());
         double normal = battle.applyDamage(enemy, new Damage(unit, enemy, DamageElement.THUNDER, DamageType.NORMAL, 1000));
         double ultra = battle.applyDamage(enemy, new Damage(unit, enemy, DamageElement.THUNDER, DamageType.ULTRA, 1000));
         System.out.println("[1308] normal=" + normal + " ultra=" + ultra + " ratio=" + (ultra / normal));

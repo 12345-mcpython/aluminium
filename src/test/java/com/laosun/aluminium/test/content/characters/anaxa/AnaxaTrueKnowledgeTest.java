@@ -55,9 +55,8 @@ public class AnaxaTrueKnowledgeTest {
     private static Enemy field(int total) {
         Character anaxa = CharacterFactory.create(ANAXA, LEVEL);
         Enemy enemy = BattleFixture.monster();
-        Battle battle = new Battle(new ArrayList<>(List.of(anaxa, CharacterFactory.create(1001, LEVEL))),
+        Battle battle = BattleFixture.started(new ArrayList<>(List.of(anaxa, CharacterFactory.create(1001, LEVEL))),
                 new ArrayList<>(List.of(enemy)), BattleFixture.alwaysRoll(0.0));
-        battle.startBattle();
         // Top it up to the wanted TOTAL rather than assuming what the fixture starts with.
         for (DamageElement element : EXTRA) {
             if (enemy.weaknessCount() >= total) {
@@ -75,9 +74,8 @@ public class AnaxaTrueKnowledgeTest {
     private static double boostArea(int total) {
         Character anaxa = CharacterFactory.create(ANAXA, LEVEL);
         Enemy enemy = field(total);
-        Battle battle = new Battle(new ArrayList<>(List.of(anaxa, CharacterFactory.create(1001, LEVEL))),
+        Battle battle = BattleFixture.started(new ArrayList<>(List.of(anaxa, CharacterFactory.create(1001, LEVEL))),
                 new ArrayList<>(List.of(enemy)), BattleFixture.alwaysRoll(0.0));
-        battle.startBattle();
         Damage damage = new Damage(anaxa, enemy, DamageElement.WIND, DamageType.NORMAL, 100);
         battle.applyDamage(enemy, damage);
         return damage.breakdown().getOrDefault("BoostArea", 0.0);

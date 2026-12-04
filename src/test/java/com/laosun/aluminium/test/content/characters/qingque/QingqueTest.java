@@ -29,8 +29,7 @@ public class QingqueTest {
         Character qingque = CharacterFactory.create(QINGQUE, LEVEL);
         Character ally = CharacterFactory.create(ALLY, LEVEL);
         Enemy enemy = BattleFixture.monster();
-        Battle battle = new Battle(List.of(qingque, ally), List.of(enemy), fixed());
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(qingque, ally), List.of(enemy), fixed());
 
         Assertions.assertEquals(0, tilesOf(qingque), "the document states no initial value, so it starts at 0");
         battle.fire(com.laosun.aluminium.trigger.TriggerPayload.Simple.of(TriggerEvent.TURN_START, ally, enemy, 0, 0));
@@ -69,8 +68,7 @@ public class QingqueTest {
         Character qingque = CharacterFactory.create(QINGQUE, LEVEL);
         Character ally = CharacterFactory.create(ALLY, LEVEL);
         Enemy enemy = BattleFixture.monster();
-        Battle battle = new Battle(List.of(qingque, ally), List.of(enemy), fixed());
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(qingque, ally), List.of(enemy), fixed());
         double before = qingque.getAttribute(AttributeType.ALL_DAMAGE_TYPE_BOOST).get();
 
         for (int i = 0; i < 5; i++) {

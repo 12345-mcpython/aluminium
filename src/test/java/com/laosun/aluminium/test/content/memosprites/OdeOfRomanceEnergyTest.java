@@ -69,9 +69,8 @@ public class OdeOfRomanceEnergyTest {
     private static Battle freshBattle() {
         Character cyrene = CharacterFactory.create(CYRENE, LEVEL);
         Character aglaea = CharacterFactory.create(AGLAEA, LEVEL);
-        Battle battle = new Battle(List.of(cyrene, aglaea),
+        Battle battle = BattleFixture.started(List.of(cyrene, aglaea),
                 List.of(BattleFixture.monster()), BattleFixture.seeded());
-        battle.startBattle();
         battle.processRequests();
         return battle;
     }

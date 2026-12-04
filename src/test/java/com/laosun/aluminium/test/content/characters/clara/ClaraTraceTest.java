@@ -130,8 +130,7 @@ public class ClaraTraceTest {
 
     private static Battle battleWith(Random rng) {
         Character clara = CharacterFactory.create(CLARA, LEVEL);
-        Battle battle = new Battle(List.of(clara), List.of(dummy()), rng);
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(clara), List.of(dummy()), rng);
         return battle;
     }
 

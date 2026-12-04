@@ -80,8 +80,7 @@ public class ElationLaughMultiplierTest {
     private static double damageWithPoolThenGrowth(int atGrant, int after) {
         Character pearl = CharacterFactory.create(PEARL, 80);
         var enemy = BattleFixture.monster();
-        Battle battle = new Battle(List.of(pearl, CharacterFactory.create(ALLY, 80)), List.of(enemy), BattleFixture.seeded());
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(pearl, CharacterFactory.create(ALLY, 80)), List.of(enemy), BattleFixture.seeded());
         battle.processRequests();
         Character mine = battle.characters().getFirst();
         Character ally = battle.characters().get(1);
@@ -121,8 +120,7 @@ public class ElationLaughMultiplierTest {
     private static double damage(boolean normal, int laughs, boolean counted) {
         Character pearl = CharacterFactory.create(PEARL, 80);
         var enemy = BattleFixture.monster();
-        Battle battle = new Battle(List.of(pearl, CharacterFactory.create(ALLY, 80)), List.of(enemy), BattleFixture.seeded());
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(pearl, CharacterFactory.create(ALLY, 80)), List.of(enemy), BattleFixture.seeded());
         battle.processRequests();
         Character mine = battle.characters().getFirst();
         Character ally = battle.characters().get(1);

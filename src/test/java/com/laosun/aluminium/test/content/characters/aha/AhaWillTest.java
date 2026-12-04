@@ -88,9 +88,8 @@ public class AhaWillTest {
     // ==================================================================
 
     private static Battle newBattle() {
-        Battle battle = new Battle(new ArrayList<>(List.of(CharacterFactory.create(AHA, LEVEL))),
+        Battle battle = BattleFixture.started(new ArrayList<>(List.of(CharacterFactory.create(AHA, LEVEL))),
                 new ArrayList<>(List.of(BattleFixture.monster())), BattleFixture.seeded());
-        battle.startBattle();
         battle.processRequests();
         return battle;
     }

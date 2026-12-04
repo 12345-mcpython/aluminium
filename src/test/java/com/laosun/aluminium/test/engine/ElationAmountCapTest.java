@@ -26,9 +26,8 @@ public class ElationAmountCapTest {
 
     private int mirrored(double energy) {
         Character elation = CharacterFactory.create(WEARER, LEVEL);
-        Battle battle = new Battle(List.of(elation, CharacterFactory.create(ALLY, LEVEL)),
+        Battle battle = BattleFixture.started(List.of(elation, CharacterFactory.create(ALLY, LEVEL)),
                 List.of(BattleFixture.monster()), BattleFixture.seeded());
-        battle.startBattle();
         int before = elation.getResources().value(GIFTS);
         battle.fire(com.laosun.aluminium.trigger.TriggerPayload.Simple.of(TriggerEvent.ENERGY_GAINED, elation, elation, 1, energy));
         return elation.getResources().value(GIFTS) - before;

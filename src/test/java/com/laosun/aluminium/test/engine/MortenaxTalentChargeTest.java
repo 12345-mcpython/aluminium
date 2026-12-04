@@ -76,8 +76,7 @@ public class MortenaxTalentChargeTest {
         Character mortenax = CharacterFactory.create(MORTENAX, LEVEL);
         Character ally = CharacterFactory.create(ALLY, LEVEL);
         Enemy enemy = BattleFixture.monster();
-        Battle battle = new Battle(List.of(mortenax, ally), List.of(enemy), BattleFixture.alwaysRoll(0.0));
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(mortenax, ally), List.of(enemy), BattleFixture.alwaysRoll(0.0));
         battle.processRequests();
         if (withZone) {
             battle.castImmediate(mortenax.getSkills().get(SkillType.ULTRA), mortenax, List.of(enemy));

@@ -32,9 +32,8 @@ public class BladeZoneDelayTest {
     public void theTalentExtraSkillDelaysTheZoneCountdown() {
         Character blade = CharacterFactory.create(BLADE, LEVEL, true, null, null, 1);
         Enemy enemy = BattleFixture.monster();
-        Battle battle = new Battle(new ArrayList<>(List.of(blade, CharacterFactory.create(1001, LEVEL))),
+        Battle battle = BattleFixture.started(new ArrayList<>(List.of(blade, CharacterFactory.create(1001, LEVEL))),
                 new ArrayList<>(List.of(enemy)), BattleFixture.alwaysRoll(0.0));
-        battle.startBattle();
         battle.castImmediate(blade.getSkills().get(SkillType.ULTRA), blade, List.of(enemy));
         Countdown zone = battle.countdowns().get(battle.countdowns().size() - 1);
         double before = remaining(battle, zone);

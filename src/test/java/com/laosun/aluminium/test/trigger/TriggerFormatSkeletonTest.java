@@ -148,9 +148,8 @@ public class TriggerFormatSkeletonTest {
 
         Character original = CharacterFactory.create(1003, LEVEL);
         original.setTriggerTable(table);
-        Battle battle = new Battle(List.of(original), List.of(BattleFixture.monster()),
+        Battle battle = BattleFixture.started(List.of(original), List.of(BattleFixture.monster()),
                 BattleFixture.alwaysRoll(0.0));
-        battle.startBattle();
         Character hero = (Character) battle.allies().stream()
                 .filter(unit -> unit instanceof Character)
                 .findFirst()

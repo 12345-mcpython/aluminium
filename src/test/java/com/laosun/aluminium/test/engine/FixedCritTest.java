@@ -182,8 +182,7 @@ public class FixedCritTest {
         hero.setTriggerTable(new TriggerTable(MARCH, rules));
         Enemy enemy = BattleFixture.monster();
         enemy.setAttribute(AttributeType.EFFECT_RESISTANCE, new DoubleValue(0));
-        Battle battle = new Battle(List.of(hero), List.of(enemy), rng);
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(hero), List.of(enemy), rng);
 
         double before = enemy.getCurrentHp();
         battle.fire(com.laosun.aluminium.trigger.TriggerPayload.Simple.of(TriggerEvent.ALLY_ATTACK, hero, enemy, 0, 0));

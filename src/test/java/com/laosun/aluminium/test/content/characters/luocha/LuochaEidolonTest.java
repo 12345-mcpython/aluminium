@@ -51,9 +51,8 @@ public class LuochaEidolonTest {
         Character luocha = CharacterFactory.create(LUOCHA, LEVEL, true, null, null, 1);
         Character ally = CharacterFactory.create(ALLY, LEVEL);
         Enemy enemy = BattleFixture.monster();
-        Battle battle = new Battle(new ArrayList<>(List.of(luocha, ally)),
+        Battle battle = BattleFixture.started(new ArrayList<>(List.of(luocha, ally)),
                 new ArrayList<>(List.of(enemy)), BattleFixture.alwaysRoll(0.0));
-        battle.startBattle();
 
         // The zone is opened by his Talent; the judge puts it up directly so the clause under test is the only variable.
         luocha.getBuffManager().addBuff(new StateBuff(ZONE, 2, false));
@@ -127,9 +126,8 @@ public class LuochaEidolonTest {
             luocha = CharacterFactory.create(LUOCHA, LEVEL, true, null, null, eidolon);
             ally = CharacterFactory.create(E2_ALLY, LEVEL);
             Enemy enemy = BattleFixture.monster();
-            battle = new Battle(new ArrayList<>(List.of(luocha, ally)),
+            battle = BattleFixture.started(new ArrayList<>(List.of(luocha, ally)),
                     new ArrayList<>(List.of(enemy)), BattleFixture.seeded());
-            battle.startBattle();
             if (hpShare < 1.0) {
                 ally.consumeHp(ally.getMaxHp() * (1.0 - hpShare));
             }
@@ -159,9 +157,8 @@ public class LuochaEidolonTest {
     private static Battle battle(int eidolon) {
         Character luocha = CharacterFactory.create(LUOCHA, LEVEL, true, null, null, eidolon);
         Enemy enemy = BattleFixture.monster();
-        Battle battle = new Battle(new ArrayList<>(List.of(luocha, CharacterFactory.create(1001, LEVEL))),
+        Battle battle = BattleFixture.started(new ArrayList<>(List.of(luocha, CharacterFactory.create(1001, LEVEL))),
                 new ArrayList<>(List.of(enemy)), BattleFixture.alwaysRoll(0.0));
-        battle.startBattle();
         return battle;
     }
 
@@ -188,9 +185,8 @@ public class LuochaEidolonTest {
         Character luocha = CharacterFactory.create(LUOCHA, LEVEL, true, null, null, 4);
         Character ally = CharacterFactory.create(ALLY, LEVEL);
         Enemy enemy = BattleFixture.monster();
-        Battle battle = new Battle(new ArrayList<>(List.of(luocha, ally)),
+        Battle battle = BattleFixture.started(new ArrayList<>(List.of(luocha, ally)),
                 new ArrayList<>(List.of(enemy)), BattleFixture.alwaysRoll(0.0));
-        battle.startBattle();
         if (withZone) {
             luocha.getBuffManager().addBuff(new StateBuff(ZONE, 2, false));
             battle.castImmediate(luocha.getSkills().get(SkillType.SKILL), luocha, List.of(ally));

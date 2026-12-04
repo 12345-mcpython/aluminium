@@ -88,9 +88,8 @@ public class MooncocoonTest {
     private static Scene alone() {
         Character owner = CharacterFactory.create(OWNER, 80, false, null, null, 0);
         Character victim = CharacterFactory.create(VICTIM, 80, false, null, null, 0);
-        Battle battle = new Battle(List.of(owner, victim),
+        Battle battle = BattleFixture.started(List.of(owner, victim),
                 List.of(BattleFixture.monster()), BattleFixture.seeded());
-        battle.startBattle();
         battle.processRequests();
         return new Scene(battle, victim);
     }
@@ -102,9 +101,8 @@ public class MooncocoonTest {
         Character owner = CharacterFactory.create(OWNER, 80, false, null, null, 0);
         Character healer = CharacterFactory.create(HEALER, 80, false, null, null, 0);
         Character victim = CharacterFactory.create(VICTIM, 80, false, null, null, 0);
-        Battle battle = new Battle(List.of(owner, healer, victim),
+        Battle battle = BattleFixture.started(List.of(owner, healer, victim),
                 List.of(BattleFixture.monster()), BattleFixture.seeded());
-        battle.startBattle();
         battle.processRequests();
         return new Scene(battle, victim);
     }

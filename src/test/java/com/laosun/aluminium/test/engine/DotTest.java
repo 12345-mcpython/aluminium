@@ -385,8 +385,7 @@ public class DotTest {
             this.enemy = dummy(100_000, 100, 100);
             this.hero.setTriggerTable(new TriggerTable(0,
                     List.of(TriggerSpecs.rule("ALLY_ATTACK", null, effect))));
-            this.battle = new Battle(List.of(hero), List.of(enemy), BattleFixture.seeded());
-            battle.startBattle();
+            this.battle = BattleFixture.started(List.of(hero), List.of(enemy), BattleFixture.seeded());
         }
 
         private int fire() {

@@ -64,8 +64,7 @@ public class BondmateHolderTest {
                 TriggerSpecs.rule("SKILL_CAST", List.of("actor == self"), holderBuff()))));
         Character first = CharacterFactory.create(ALLY, LEVEL);
         Character second = CharacterFactory.create(OTHER_ALLY, LEVEL);
-        Battle battle = new Battle(List.of(him, first, second), List.of(dummy()), BattleFixture.seeded());
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(him, first, second), List.of(dummy()), BattleFixture.seeded());
 
         double firstBefore = first.getAttribute(AttributeType.ATTACK).get();
         double secondBefore = second.getAttribute(AttributeType.ATTACK).get();
@@ -116,8 +115,7 @@ public class BondmateHolderTest {
     @Test
     public void hisTechniqueGivesHimTheBondmate() {
         Character without = CharacterFactory.create(DHPT, LEVEL);
-        Battle plain = new Battle(List.of(without), List.of(dummy()), BattleFixture.seeded());
-        plain.startBattle();
+        Battle plain = BattleFixture.started(List.of(without), List.of(dummy()), BattleFixture.seeded());
         Assertions.assertFalse(without.getBuffManager().hasState(BONDMATE),
                 "no technique was used, so nothing may be granted");
 
@@ -141,8 +139,7 @@ public class BondmateHolderTest {
     public void hisTraceBuffsWhoeverJustBecameTheBondmate() {
         Character him = CharacterFactory.create(DHPT, LEVEL);
         Character ally = CharacterFactory.create(ALLY, LEVEL);
-        Battle battle = new Battle(List.of(him, ally), List.of(dummy()), BattleFixture.seeded());
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(him, ally), List.of(dummy()), BattleFixture.seeded());
         double himBefore = him.getAttribute(AttributeType.ATTACK).get();
         double allyBefore = ally.getAttribute(AttributeType.ATTACK).get();
 
@@ -163,12 +160,10 @@ public class BondmateHolderTest {
     public void hisTraceAdvancesHimAtBattleStart() {
         Character plain = CharacterFactory.create(DHPT, LEVEL);
         plain.setTriggerTable(TriggerTable.EMPTY);
-        Battle baseline = new Battle(List.of(plain), List.of(dummy()), BattleFixture.seeded());
-        baseline.startBattle();
+        Battle baseline = BattleFixture.started(List.of(plain), List.of(dummy()), BattleFixture.seeded());
 
         Character him = CharacterFactory.create(DHPT, LEVEL);
-        Battle battle = new Battle(List.of(him), List.of(dummy()), BattleFixture.seeded());
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(him), List.of(dummy()), BattleFixture.seeded());
 
         double untouched = timeRemaining(baseline, plain);
         Assertions.assertTrue(untouched > 0, "precondition: there was a wait to shorten (" + untouched + ")");
@@ -184,8 +179,7 @@ public class BondmateHolderTest {
         Character him = CharacterFactory.create(DHPT, LEVEL);
         Character ally = CharacterFactory.create(ALLY, LEVEL);
         Enemy enemy = BattleFixture.monster();
-        Battle battle = new Battle(List.of(him, ally), List.of(enemy), BattleFixture.seeded());
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(him, ally), List.of(enemy), BattleFixture.seeded());
 
         double before = him.getCurrentEnergy();
         battle.fire(com.laosun.aluminium.trigger.TriggerPayload.Simple.of(TriggerEvent.ALLY_ATTACK, him, enemy, 0, 0));

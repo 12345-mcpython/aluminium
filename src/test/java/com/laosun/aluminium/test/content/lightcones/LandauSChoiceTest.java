@@ -32,9 +32,8 @@ public class LandauSChoiceTest {
     public void theReductionIsSixteenPercentOfTheSameIncomingHit() {
         Character wearer = CharacterFactory.create(WEARER, LEVEL);
         Enemy enemy = BattleFixture.monster();
-        Battle battle = new Battle(new ArrayList<>(List.of(wearer)), new ArrayList<>(List.of(enemy)),
+        Battle battle = BattleFixture.started(new ArrayList<>(List.of(wearer)), new ArrayList<>(List.of(enemy)),
                 BattleFixture.seeded());
-        battle.startBattle();
 
         double[] loss = new double[1];
         battle.addDamageObserver((Damage damage, double applied, double hpLost, double shield, boolean died) ->
@@ -57,9 +56,8 @@ public class LandauSChoiceTest {
     public void theShippedRulesCarryTheTwoNumbers() {
         Character wearer = CharacterFactory.create(WEARER, LEVEL, true, Weapon.build(21009, LEVEL, false, 1));
         Enemy enemy = BattleFixture.monster();
-        Battle battle = new Battle(new ArrayList<>(List.of(wearer)), new ArrayList<>(List.of(enemy)),
+        Battle battle = BattleFixture.started(new ArrayList<>(List.of(wearer)), new ArrayList<>(List.of(enemy)),
                 BattleFixture.seeded());
-        battle.startBattle();
         var rules = wearer.getTriggerTable().rulesFor(com.laosun.aluminium.enums.TriggerEvent.BATTLE_START).stream()
                 .filter(r -> r.id().startsWith("landau_")).toList();
         Assertions.assertEquals(2, rules.size(), "aggro up and damage taken down");

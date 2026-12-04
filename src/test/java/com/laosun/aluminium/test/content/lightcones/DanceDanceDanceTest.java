@@ -59,8 +59,7 @@ public class DanceDanceDanceTest {
         Character wearer = CharacterFactory.create(WEARER, LEVEL, true, Weapon.build(CONE, LEVEL, false, 1));
         Character ally = CharacterFactory.create(ALLY, LEVEL);
         Enemy enemy = BattleFixture.monster();
-        Battle battle = new Battle(List.of(wearer, ally), List.of(enemy), BattleFixture.seeded());
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(wearer, ally), List.of(enemy), BattleFixture.seeded());
         double before = timeRemaining(battle, ally);
         battle.fire(com.laosun.aluminium.trigger.TriggerPayload.Simple.of(TriggerEvent.ULT_CAST, wearer, enemy, 0, 0));
         double after = timeRemaining(battle, ally);
@@ -72,8 +71,7 @@ public class DanceDanceDanceTest {
         Character plainAlly = CharacterFactory.create(ALLY, LEVEL);
         Character plainWearer = CharacterFactory.create(WEARER, LEVEL);
         Enemy other = BattleFixture.monster();
-        Battle plain = new Battle(List.of(plainWearer, plainAlly), List.of(other), BattleFixture.seeded());
-        plain.startBattle();
+        Battle plain = BattleFixture.started(List.of(plainWearer, plainAlly), List.of(other), BattleFixture.seeded());
         double plainBefore = timeRemaining(plain, plainAlly);
         plain.fire(com.laosun.aluminium.trigger.TriggerPayload.Simple.of(TriggerEvent.ULT_CAST, plainWearer, other, 0, 0));
         double plainAfter = timeRemaining(plain, plainAlly);

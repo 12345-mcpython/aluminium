@@ -47,9 +47,8 @@ public class StateEndedEnergyProbeTest {
      */
     private static double gain(double missing) {
         Character owner = CharacterFactory.create(OWNER, 80, false, null, null, 1);
-        Battle battle = new Battle(List.of(owner),
+        Battle battle = BattleFixture.started(List.of(owner),
                 List.of(BattleFixture.monster()), BattleFixture.seeded());
-        battle.startBattle();
         battle.processRequests();
 
         if (missing > 0) {

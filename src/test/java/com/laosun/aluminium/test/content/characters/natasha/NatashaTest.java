@@ -164,9 +164,8 @@ public class NatashaTest {
 
     private static int level(SkillType slot, int eidolon) {
         Character natasha = CharacterFactory.create(NATASHA, LEVEL, false, null, null, eidolon);
-        Battle battle = new Battle(List.of(natasha),
+        Battle battle = BattleFixture.started(List.of(natasha),
                 List.of(EnemyFactory.create(MONSTER, LEVEL, 1)), BattleFixture.alwaysRoll(1.0));
-        battle.startBattle();
         return battle.characters().getFirst().skillLevelBonus(slot);
     }
 
@@ -234,9 +233,8 @@ public class NatashaTest {
     private static double energyGained(int eidolon, boolean targetHer) {
         Character natasha = CharacterFactory.create(NATASHA, LEVEL, false, null, null, eidolon);
         Character mate = CharacterFactory.create(TEAMMATE, LEVEL, false, null, null, 0);
-        Battle battle = new Battle(List.of(natasha, mate),
+        Battle battle = BattleFixture.started(List.of(natasha, mate),
                 List.of(EnemyFactory.create(MONSTER, LEVEL, 1)), BattleFixture.alwaysRoll(1.0));
-        battle.startBattle();
 
         Character victim = targetHer ? natasha : mate;
         double before = natasha.getCurrentEnergy();
@@ -412,8 +410,7 @@ public class NatashaTest {
         Character healer = CharacterFactory.create(healerCid, LEVEL);
         Character target = CharacterFactory.create(TARGET_ALLY, LEVEL);
         Enemy enemy = BattleFixture.monster();
-        Battle battle = new Battle(List.of(healer, target), List.of(enemy), BattleFixture.seeded());
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(healer, target), List.of(enemy), BattleFixture.seeded());
         return battle.calculateHeal(healer, target, BASE_HEAL);
     }
 

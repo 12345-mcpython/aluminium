@@ -164,9 +164,8 @@ public class SushangTest {
 
         private ClauseFixture(int eidolon) {
             sushang = CharacterFactory.create(SUSHANG, 80, false, null, null, eidolon);
-            battle = new Battle(List.of(sushang, CharacterFactory.create(ALLY_1002, 80)), List.of(enemy),
+            battle = BattleFixture.started(List.of(sushang, CharacterFactory.create(ALLY_1002, 80)), List.of(enemy),
                     BattleFixture.seeded());
-            battle.startBattle();
             battle.processRequests();
         }
 
@@ -313,9 +312,8 @@ public class SushangTest {
         private EidolonFixture(int eidolon, Enemy enemy) {
             this.enemy = enemy;
             this.sushang = CharacterFactory.create(SUSHANG, LEVEL, true, null, null, eidolon);
-            this.battle = new Battle(new ArrayList<>(List.of(sushang, ally)), new ArrayList<>(List.of(enemy)),
+            this.battle = BattleFixture.started(new ArrayList<>(List.of(sushang, ally)), new ArrayList<>(List.of(enemy)),
                     BattleFixture.alwaysRoll(0.0));
-            battle.startBattle();
         }
 
         private void castSkill() {
@@ -349,11 +347,10 @@ public class SushangTest {
      * One battle: the ultimate opens the 2-extra-roll marker, then one skill cast settles 剑势.
      */
     private static List<Double> swordStancePerAttack(int eidolonRank) {
-        Battle battle = new Battle(
+        Battle battle = BattleFixture.started(
                 List.of(CharacterFactory.create(SUSHANG, 80, false, null, null, eidolonRank),
                         CharacterFactory.create(ALLY_1204, 80)),
                 List.of(BattleFixture.dummy()), BattleFixture.alwaysRoll(0.0));
-        battle.startBattle();
         battle.processRequests();
         Character sushang = battle.characters().getFirst();
 
@@ -489,11 +486,10 @@ public class SushangTest {
     private static final java.util.Random RNG_ALWAYS_PASSES = BattleFixture.alwaysRoll(0.0);
 
     private static Battle newBattle(int eidolonRank, java.util.Random rng) {
-        Battle battle = new Battle(
+        Battle battle = BattleFixture.started(
                 List.of(CharacterFactory.create(SUSHANG, 80, false, null, null, eidolonRank),
                         CharacterFactory.create(ALLY_1204, 80)),
                 List.of(BattleFixture.monster()), rng);
-        battle.startBattle();
         battle.processRequests();
         return battle;
     }

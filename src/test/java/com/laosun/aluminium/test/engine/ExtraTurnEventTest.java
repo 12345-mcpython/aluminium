@@ -57,9 +57,8 @@ public class ExtraTurnEventTest {
         Character pearl = CharacterFactory.create(PEARL, 80);
         Character ally = CharacterFactory.create(ALLY, 80);
         installCounters(ally);
-        Battle battle = new Battle(List.of(pearl, ally), List.of(BattleFixture.monster()),
+        Battle battle = BattleFixture.started(List.of(pearl, ally), List.of(BattleFixture.monster()),
                 BattleFixture.seeded());
-        battle.startBattle();
         battle.processRequests();
 
         // One ordinary turn first: it must move nothing, so the readings below are about EXTRA turns.
@@ -100,9 +99,8 @@ public class ExtraTurnEventTest {
         Character pearl = CharacterFactory.create(PEARL, 80);
         Character ally = CharacterFactory.create(ALLY, 80);
         installCounters(ally);
-        Battle battle = new Battle(List.of(pearl, ally), List.of(BattleFixture.monster()),
+        Battle battle = BattleFixture.started(List.of(pearl, ally), List.of(BattleFixture.monster()),
                 BattleFixture.seeded());
-        battle.startBattle();
         battle.processRequests();
 
         Assertions.assertTrue(battle.grantExtraTurn(ally));
@@ -127,9 +125,8 @@ public class ExtraTurnEventTest {
         Character ally = CharacterFactory.create(ALLY, 80);
         installCounters(ally);
         Character outsider = CharacterFactory.create(ALLY, 80);
-        Battle battle = new Battle(List.of(pearl, ally), List.of(BattleFixture.monster()),
+        Battle battle = BattleFixture.started(List.of(pearl, ally), List.of(BattleFixture.monster()),
                 BattleFixture.seeded());
-        battle.startBattle();
         battle.processRequests();
 
         Assertions.assertFalse(battle.grantExtraTurn(outsider),

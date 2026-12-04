@@ -40,8 +40,7 @@ public class LongMayRainbowsAdornTheSkyHpCostTest {
     private static Scene scene() {
         Character wearer = CharacterFactory.create(WEARER, 80, true, Weapon.build(CONE, 80, false, 1));
         Character ally = CharacterFactory.create(ALLY, 80);
-        Battle battle = new Battle(List.of(wearer, ally), List.of(BattleFixture.dummy()), BattleFixture.seeded());
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(wearer, ally), List.of(BattleFixture.dummy()), BattleFixture.seeded());
         battle.processRequests();
         List<Damage> settled = new ArrayList<>();
         battle.addDamageObserver((damage, applied, hpLoss, shieldAbsorbed, died) -> settled.add(damage));

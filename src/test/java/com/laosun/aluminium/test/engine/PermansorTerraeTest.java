@@ -32,8 +32,7 @@ public class PermansorTerraeTest {
         Character dhpt = CharacterFactory.create(DHPT, LEVEL);
         Character ally = CharacterFactory.create(ALLY, LEVEL);
         Enemy enemy = BattleFixture.monster();
-        Battle battle = new Battle(List.of(dhpt, ally), List.of(enemy), fixed());
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(dhpt, ally), List.of(enemy), fixed());
         double expected = dhpt.getAttribute(AttributeType.ATTACK).get() * 0.2 + 400;
 
         battle.castImmediate(dhpt.getSkills().get(SkillType.SKILL), dhpt, List.of(ally));
@@ -52,8 +51,7 @@ public class PermansorTerraeTest {
         Character dhpt = CharacterFactory.create(DHPT, LEVEL);
         Character ally = CharacterFactory.create(ALLY, LEVEL);
         Enemy enemy = BattleFixture.monster();
-        Battle battle = new Battle(List.of(dhpt, ally), List.of(enemy), fixed());
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(dhpt, ally), List.of(enemy), fixed());
 
         battle.castImmediate(dhpt.getSkills().get(SkillType.ULTRA), dhpt, List.of(enemy));
 

@@ -19,9 +19,8 @@ public class UltimateActivationTest {
     public void herUltimateMakesTheOthersReady() {
         Character cyrene = CharacterFactory.create(1415, 80);
         Character ally = CharacterFactory.create(1405, 80);
-        Battle battle = new Battle(List.of(cyrene, ally),
+        Battle battle = BattleFixture.started(List.of(cyrene, ally),
                 List.of(EnemyFactory.create(1002011, 100, 1)), BattleFixture.seeded());
-        battle.startBattle();
         battle.processRequests();
         boolean beforeAlly = battle.isUltraReady(battle.characters().get(1));
         cyrene = battle.characters().get(0);

@@ -21,9 +21,8 @@ public class EarthOdeRaisesTheBondmatesDamageTest {
         Character cyrene = CharacterFactory.create(1415, 80);
         Character him = CharacterFactory.create(1414, 80);
         Character ally = CharacterFactory.create(1405, 80);
-        Battle battle = new Battle(List.of(cyrene, him, ally),
+        Battle battle = BattleFixture.started(List.of(cyrene, him, ally),
                 List.of(EnemyFactory.create(1002011, 100, 1)), BattleFixture.seeded());
-        battle.startBattle();
         battle.processRequests();
         // his own skill hands [同袍] to the one it is aimed at
         him = battle.characters().get(1);

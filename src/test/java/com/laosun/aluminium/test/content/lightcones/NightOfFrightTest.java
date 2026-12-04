@@ -33,8 +33,7 @@ public class NightOfFrightTest {
         Character hurt = CharacterFactory.create(HURT_ALLY, LEVEL);
         Character healthy = CharacterFactory.create(HEALTHY_ALLY, LEVEL);
         Enemy enemy = BattleFixture.monster();
-        Battle battle = new Battle(List.of(wearer, hurt, healthy), List.of(enemy), BattleFixture.seeded());
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(wearer, hurt, healthy), List.of(enemy), BattleFixture.seeded());
         battle.applyDamage(hurt, new com.laosun.aluminium.damage.Damage(enemy, hurt,
                 com.laosun.aluminium.enums.DamageElement.PHYSICAL,
                 com.laosun.aluminium.enums.DamageType.NORMAL, hurt.getMaxHp() * 0.5));

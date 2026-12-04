@@ -48,8 +48,7 @@ public class DazzledByAFloweryWorldTest {
                 ? CharacterFactory.create(WEARER, LEVEL, true, Weapon.build(CONE, LEVEL, false, 1))
                 : CharacterFactory.create(WEARER, LEVEL);
         enemy = BattleFixture.monster();
-        Battle battle = new Battle(List.of(wearer), List.of(enemy), BattleFixture.seeded());
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(wearer), List.of(enemy), BattleFixture.seeded());
         wearer.getAttribute(AttributeType.CRIT_CHANCE)
                 .addModifier(DoubleValue.Modifier.pure(-1.0, DoubleValue.Modifier.ModifierSource.BUFF, 230531));
         return battle;
@@ -144,9 +143,8 @@ public class DazzledByAFloweryWorldTest {
     @Test
     public void theWearerCountsWhenSheIsAnElationCharacter() {
         Character wearer = CharacterFactory.create(ELATION[0], LEVEL, true, Weapon.build(CONE, LEVEL, false, 1));
-        Battle battle = new Battle(new ArrayList<>(List.of(wearer, CharacterFactory.create(CONE_WEARER, LEVEL))),
+        Battle battle = BattleFixture.started(new ArrayList<>(List.of(wearer, CharacterFactory.create(CONE_WEARER, LEVEL))),
                 new ArrayList<>(List.of(BattleFixture.monster())), BattleFixture.seeded());
-        battle.startBattle();
         Assertions.assertEquals(6, battle.getSkillPointMax(),
                 "the wearer is an Elation character herself, so the party has one");
     }
@@ -159,8 +157,7 @@ public class DazzledByAFloweryWorldTest {
         for (int i = 0; i < elationAllies; i++) {
             party.add(CharacterFactory.create(ELATION[i], LEVEL));
         }
-        Battle battle = new Battle(party, new ArrayList<>(List.of(BattleFixture.monster())), BattleFixture.seeded());
-        battle.startBattle();
+        Battle battle = BattleFixture.started(party, new ArrayList<>(List.of(BattleFixture.monster())), BattleFixture.seeded());
         return battle.getSkillPointMax();
     }
 }

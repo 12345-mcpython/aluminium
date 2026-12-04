@@ -28,9 +28,8 @@ public class SkyOdeEnergyTest {
 
         Character cyrene = CharacterFactory.create(CYRENE, LEVEL);
         Character hyacine = CharacterFactory.create(HYACINE, LEVEL);
-        Battle probe = new Battle(List.of(cyrene, hyacine),
+        Battle probe = BattleFixture.started(List.of(cyrene, hyacine),
                 List.of(BattleFixture.monster()), BattleFixture.seeded());
-        probe.startBattle();
         probe.processRequests();
         var demiurge = probe.summonServant(probe.characters().get(0));
         var ode = demiurge.skillAt(19);
@@ -49,9 +48,8 @@ public class SkyOdeEnergyTest {
     private static double energyAfter(boolean castTheOde) {
         Character cyrene = CharacterFactory.create(CYRENE, LEVEL);
         Character hyacine = CharacterFactory.create(HYACINE, LEVEL);
-        Battle battle = new Battle(List.of(cyrene, hyacine),
+        Battle battle = BattleFixture.started(List.of(cyrene, hyacine),
                 List.of(BattleFixture.monster()), BattleFixture.seeded());
-        battle.startBattle();
         battle.processRequests();
         cyrene = battle.characters().get(0);
         hyacine = battle.characters().get(1);

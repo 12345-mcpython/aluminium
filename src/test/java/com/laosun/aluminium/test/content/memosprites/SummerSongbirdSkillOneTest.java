@@ -69,9 +69,8 @@ public class SummerSongbirdSkillOneTest {
      */
     private static void assertPerEnemyBase(int level, double share, String why) {
         Character robin = CharacterFactory.create(ROBIN, 80);
-        Battle battle = new Battle(List.of(robin),
+        Battle battle = BattleFixture.started(List.of(robin),
                 List.of(BattleFixture.dummy(), BattleFixture.dummy()), BattleFixture.seeded());
-        battle.startBattle();
         battle.processRequests();
         // Note: 1512's talent summons this memosprite on a condition, not at battle start, so the judge puts it on the field
         // through the same seam the engine uses (idempotent per summoner - a second call refreshes, it does not duplicate).

@@ -55,9 +55,8 @@ public class HolderAttrScaleTest {
         Character bystander = CharacterFactory.create(BYSTANDER, LEVEL);
         owner.setTriggerTable(new TriggerTable(OWNER, List.of(
                 TriggerSpecs.rule("SKILL_CAST", List.of("actor == self"), holderDefenceShare()))));
-        Battle battle = new Battle(List.of(owner, holder, bystander),
+        Battle battle = BattleFixture.started(List.of(owner, holder, bystander),
                 List.of(BattleFixture.monster()), BattleFixture.seeded());
-        battle.startBattle();
 
         double ownerBefore = owner.getAttribute(AttributeType.DEFENCE).get();
         double holderBefore = holder.getAttribute(AttributeType.DEFENCE).get();
@@ -103,9 +102,8 @@ public class HolderAttrScaleTest {
         Character bystander = CharacterFactory.create(BYSTANDER, LEVEL);
         owner.setTriggerTable(new TriggerTable(OWNER, List.of(
                 TriggerSpecs.rule("SKILL_CAST", List.of("actor == self"), holderDefenceShare()))));
-        Battle battle = new Battle(List.of(owner, bystander),
+        Battle battle = BattleFixture.started(List.of(owner, bystander),
                 List.of(BattleFixture.monster()), BattleFixture.seeded());
-        battle.startBattle();
         double ownerBefore = owner.getAttribute(AttributeType.DEFENCE).get();
 
         IllegalStateException refused = Assertions.assertThrows(IllegalStateException.class,
@@ -197,9 +195,8 @@ public class HolderAttrScaleTest {
         Character bystander = CharacterFactory.create(BYSTANDER, LEVEL);
         owner.setTriggerTable(new TriggerTable(OWNER, List.of(
                 TriggerSpecs.rule("SKILL_CAST", List.of("actor == self"), defensiveRider()))));
-        Battle battle = new Battle(List.of(owner, bystander),
+        Battle battle = BattleFixture.started(List.of(owner, bystander),
                 List.of(BattleFixture.monster()), BattleFixture.seeded());
-        battle.startBattle();
 
         IllegalStateException refused = Assertions.assertThrows(IllegalStateException.class,
                 () -> battle.fire(com.laosun.aluminium.trigger.TriggerPayload.Simple.of(TriggerEvent.SKILL_CAST, owner, bystander, 0, 0)),
@@ -226,8 +223,7 @@ public class HolderAttrScaleTest {
         owner.setTriggerTable(new TriggerTable(OWNER, List.of(
                 TriggerSpecs.rule("SKILL_CAST", List.of("actor == self"), riderOn(attribute)))));
         Enemy enemy = BattleFixture.monster();
-        Battle battle = new Battle(List.of(owner, first, second), List.of(enemy), BattleFixture.seeded());
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(owner, first, second), List.of(enemy), BattleFixture.seeded());
         battle.processRequests();
 
         marked.getBuffManager().addBuff(new StateBuff(MARK, 3, false));

@@ -143,8 +143,7 @@ public class AllEnemiesTargetTest {
             this.owner = owner;
             this.first = EnemyFactory.create(ICE_EDGE, 90, 1);
             this.second = EnemyFactory.create(ICE_EDGE, 90, 1);
-            this.battle = new Battle(List.of(owner), List.of(first, second), BattleFixture.seeded());
-            battle.startBattle();
+            this.battle = BattleFixture.started(List.of(owner), List.of(first, second), BattleFixture.seeded());
         }
 
         private int fire() {

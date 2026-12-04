@@ -110,9 +110,8 @@ public class ThoughWorldsApartTest {
             wearer = CharacterFactory.create(CONE_WEARER, LEVEL, true, Weapon.build(CONE, LEVEL, false, rank));
             summonOwner = CharacterFactory.create(SUMMON_OWNER, LEVEL);
             plain = CharacterFactory.create(PLAIN_ALLY, LEVEL);
-            battle = new Battle(new ArrayList<>(List.of(wearer, summonOwner, plain)),
+            battle = BattleFixture.started(new ArrayList<>(List.of(wearer, summonOwner, plain)),
                     new ArrayList<>(List.of(enemy)), BattleFixture.seeded());
-            battle.startBattle();
             if (withSummon && battle.memospriteOf(summonOwner) == null) {
                 battle.summonMemosprite(summonOwner);
             }

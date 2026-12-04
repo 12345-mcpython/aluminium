@@ -40,8 +40,7 @@ public class DamageIsAttackConditionTest {
         TriggerSpec rule = TriggerSpecs.rule("DEALING_DAMAGE", List.of("damage_is_attack"),
                 TriggerSpecs.modifyAttr("ATTACK", 0.1, 1));
         wearer.setTriggerTable(new TriggerTable(WEARER, List.of(rule)));
-        Battle battle = new Battle(List.of(wearer), List.of(enemy), BattleFixture.seeded());
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(wearer), List.of(enemy), BattleFixture.seeded());
         return battle;
     }
 

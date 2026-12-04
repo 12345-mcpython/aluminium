@@ -174,8 +174,7 @@ public class FlamesAfarTest {
                         .plus(new TriggerTable(WEARER, List.of(payRule))));
             }
             enemy = BattleFixture.monster();
-            battle = new Battle(List.of(wearer), List.of(enemy), BattleFixture.seeded());
-            battle.startBattle();
+            battle = BattleFixture.started(List.of(wearer), List.of(enemy), BattleFixture.seeded());
             battle.processRequests();
         }
 

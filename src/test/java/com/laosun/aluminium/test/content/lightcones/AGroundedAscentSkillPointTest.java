@@ -35,8 +35,7 @@ public class AGroundedAscentSkillPointTest {
     private static int pointsAfterAllyCasts(int casts) {
         Character wearer = CharacterFactory.create(WEARER, 80, true, Weapon.build(CONE, 80, false, 1));
         Character ally = CharacterFactory.create(ALLY, 80);
-        Battle battle = new Battle(List.of(wearer, ally), List.of(EnemyFactory.create(1002011, 100, 1)), BattleFixture.seeded());
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(wearer, ally), List.of(EnemyFactory.create(1002011, 100, 1)), BattleFixture.seeded());
         battle.processRequests();
         wearer = battle.characters().getFirst();
         ally = battle.characters().get(1);

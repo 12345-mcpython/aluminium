@@ -68,8 +68,7 @@ public class ElationMomentIsSystemTest {
             caster = CharacterFactory.create(cid, LEVEL);
             List<Enemy> foes = new ArrayList<>();
             foes.add(BattleFixture.monster());
-            battle = new Battle(new ArrayList<>(List.of(caster)), foes, BattleFixture.seeded());
-            battle.startBattle();
+            battle = BattleFixture.started(new ArrayList<>(List.of(caster)), foes, BattleFixture.seeded());
             battle.processRequests();
         }
 

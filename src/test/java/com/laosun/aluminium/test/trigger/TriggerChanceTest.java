@@ -80,8 +80,7 @@ public class TriggerChanceTest {
     @Test
     public void chanceOneAlwaysFiresWithoutConsumingADraw() {
         CountingRandom rng = new CountingRandom(0.99);
-        Battle battle = new Battle(List.of(ownerWith(chanceRule(1.0, null))), List.of(dummy()), rng);
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(ownerWith(chanceRule(1.0, null))), List.of(dummy()), rng);
         drainSkillPoints(battle);
         int drawsBefore = rng.draws();
 
@@ -169,8 +168,7 @@ public class TriggerChanceTest {
     }
 
     private static Battle battleWith(Random rng, TriggerSpec... specs) {
-        Battle battle = new Battle(List.of(ownerWith(specs)), List.of(dummy()), rng);
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(ownerWith(specs)), List.of(dummy()), rng);
         return battle;
     }
 

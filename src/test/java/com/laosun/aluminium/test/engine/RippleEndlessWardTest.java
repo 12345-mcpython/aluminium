@@ -32,8 +32,7 @@ public class RippleEndlessWardTest {
      */
     private static int lengthenable(boolean thenTheUltimate) {
         Character cyrene = CharacterFactory.create(1415, 80);
-        Battle battle = new Battle(List.of(cyrene), List.of(EnemyFactory.create(1002011, 100, 1)), BattleFixture.seeded());
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(cyrene), List.of(EnemyFactory.create(1002011, 100, 1)), BattleFixture.seeded());
         battle.processRequests();
         cyrene = battle.characters().getFirst();
         com.laosun.aluminium.skill.SkillExecutor.execute(battle, cyrene.getSkills().get(SkillType.SKILL),

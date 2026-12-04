@@ -33,8 +33,7 @@ public class ConeBreakAndAuraTest {
         // earlier draw is identical. It stopped being identical on 2026-11-04, when `ADD_STACK`'s stated `base_chance`
         // (cone 23035 states 「100% 的基础概率」) started actually rolling: the extra draw moved which of the two ordinary
         // hits crit, and the ratio read 1.5 (= one crit) for a sentence that touches BREAK damage only.
-        Battle battle = new Battle(List.of(units), List.of(enemy), BattleFixture.alwaysRoll(0.0));
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(units), List.of(enemy), BattleFixture.alwaysRoll(0.0));
         return battle;
     }
 
@@ -76,8 +75,7 @@ public class ConeBreakAndAuraTest {
         // A second, clean enemy for the reference readings.
         Enemy reference = BattleFixture.monster();
         // Note: the same FIXED roll as the battle above - a ratio is crit-free only when both sides crit.
-        Battle plain = new Battle(List.of(without), List.of(reference), BattleFixture.alwaysRoll(0.0));
-        plain.startBattle();
+        Battle plain = BattleFixture.started(List.of(without), List.of(reference), BattleFixture.alwaysRoll(0.0));
         double breakPlain = plain.applyDamage(reference, new Damage(without, reference, DamageElement.FIRE, DamageType.BREAK, 1000));
         double ordinaryPlain = plain.applyDamage(reference, new Damage(without, reference, DamageElement.FIRE, DamageType.NORMAL, 1000));
         System.out.println("[23035] break " + breakWith + " vs " + breakPlain + " ratio=" + (breakWith / breakPlain)

@@ -80,9 +80,8 @@ public class EvanesciaTest {
         elation.setTriggerTable(new TriggerTable(WEARER, List.of(
                 TriggerSpecs.rule("BATTLE_START", List.of(), raiseCritDamage()),
                 TriggerSpecs.rule("BATTLE_START", List.of(), derive()))));
-        Battle battle = new Battle(List.of(elation, CharacterFactory.create(ALLY, LEVEL)),
+        Battle battle = BattleFixture.started(List.of(elation, CharacterFactory.create(ALLY, LEVEL)),
                 List.of(BattleFixture.monster()), BattleFixture.seeded());
-        battle.startBattle();
         double critDamage = elation.getAttribute(AttributeType.CRIT_ATTACK).get();
         int elationValue = elation.getResources().value("elation:elation_degree");
         System.out.println("[1505] with a raised panel: crit damage=" + critDamage + " -> Elation (elation:elation_degree)="
@@ -312,8 +311,7 @@ public class EvanesciaTest {
     private static double attributeAt(int eidolon, AttributeType type) {
         Character owner = CharacterFactory.create(WEARER, 80, false, null, null, eidolon);
         Enemy enemy = BattleFixture.enemy(BattleFixture.MONSTER_ID, BattleFixture.MONSTER_LEVEL);
-        Battle battle = new Battle(List.of(owner), List.of(enemy), BattleFixture.seeded());
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(owner), List.of(enemy), BattleFixture.seeded());
         battle.processRequests();
         return owner.getAttribute(type).get();
     }

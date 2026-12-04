@@ -34,8 +34,7 @@ public class ElationBoostTest {
     private void build(double boost) {
         wearer = CharacterFactory.create(WEARER, LEVEL);
         enemy = BattleFixture.monster();
-        battle = new Battle(List.of(wearer, CharacterFactory.create(ALLY, LEVEL)), List.of(enemy), BattleFixture.seeded());
-        battle.startBattle();
+        battle = BattleFixture.started(List.of(wearer, CharacterFactory.create(ALLY, LEVEL)), List.of(enemy), BattleFixture.seeded());
         if (boost != 0) {
             EffectSpec spec = new EffectSpec();
             TriggerSpecs.set(spec, "op", "MODIFY_ATTR");

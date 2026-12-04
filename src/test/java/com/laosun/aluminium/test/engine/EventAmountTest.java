@@ -88,8 +88,7 @@ public class EventAmountTest {
         // Note: A 1,000,000-HP dummy, so the reading is the rider itself and not the target's own health bar (measured:
         // the standard monster is ~1358 HP and would clamp a 2000-point attack's rider).
         Enemy enemy = BattleFixture.dummy();
-        Battle battle = new Battle(List.of(owner), List.of(enemy), BattleFixture.seeded());
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(owner), List.of(enemy), BattleFixture.seeded());
         double before = enemy.getCurrentHp();
         battle.fireAfterAttack(owner, enemy, List.of(enemy), total);
         battle.processRequests();
@@ -114,8 +113,7 @@ public class EventAmountTest {
                 List.of("actor == self", "resource_changed:充能"), effect)),
                 List.of(new ResourceSpec("充能", 8))));
         Enemy enemy = BattleFixture.monster();
-        Battle battle = new Battle(List.of(owner), List.of(enemy), BattleFixture.seeded());
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(owner), List.of(enemy), BattleFixture.seeded());
         double before = enemy.getCurrentHp();
         // Note: `resource_changed:<name>` reads what the battle was TOLD changed, and the SUBJECT must be the enemy: with
         // the carrier as the target, three repetitions were clamped by its own 1358-point health bar (104instead of

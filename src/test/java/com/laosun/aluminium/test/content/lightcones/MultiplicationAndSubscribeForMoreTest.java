@@ -28,8 +28,7 @@ public class MultiplicationAndSubscribeForMoreTest {
     public void theBasicAttackAdvancesTheWearersNextAction() {
         Character unit = CharacterFactory.create(WEARER, LEVEL, true, Weapon.build(20015, LEVEL, false, 5));
         Enemy enemy = BattleFixture.monster();
-        Battle battle = new Battle(List.of(unit), List.of(enemy), BattleFixture.seeded());
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(unit), List.of(enemy), BattleFixture.seeded());
         battle.setCurrentMove(new Signal(unit));
         battle.beforeMove();
         double before = timeRemaining(battle, unit);

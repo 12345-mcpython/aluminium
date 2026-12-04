@@ -41,9 +41,8 @@ public class WaveLimitCapTest {
                 "precondition: the data spelling reaches the field");
         owner.setTriggerTable(new TriggerTable(OWNER, List.of(rule), List.of()));
 
-        Battle battle = new Battle(List.of(owner),
+        Battle battle = BattleFixture.started(List.of(owner),
                 List.of(BattleFixture.monster()), BattleFixture.seeded());
-        battle.startBattle();
         battle.processRequests();
         battle.beginWave();
 

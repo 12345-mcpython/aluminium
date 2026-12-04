@@ -170,8 +170,7 @@ public class DamageScopeBoostTest {
     private static double settledDamage(SkillType slot, AttributeType boost, double value) {
         Character hero = boostedHero(boost, value);
         Enemy dummy = dummy();
-        Battle battle = new Battle(List.of(hero), List.of(dummy), BattleFixture.seeded());
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(hero), List.of(dummy), BattleFixture.seeded());
 
         Skill skill = hero.getSkills().get(slot);
         Assertions.assertNotNull(skill, "precondition: the hero carries the " + slot + " slot");
@@ -186,8 +185,7 @@ public class DamageScopeBoostTest {
     private static double additionalDamage(AttributeType boost, double value) {
         Character hero = boostedHero(boost, value);
         Enemy dummy = dummy();
-        Battle battle = new Battle(List.of(hero), List.of(dummy), BattleFixture.seeded());
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(hero), List.of(dummy), BattleFixture.seeded());
         return battle.applyDamage(dummy, new Damage(hero, dummy, DamageElement.FIRE,
                 DamageType.ADDITIONAL, 1000));
     }
@@ -195,8 +193,7 @@ public class DamageScopeBoostTest {
     private static double dotDamage(AttributeType boost, double value) {
         Character hero = boostedHero(boost, value);
         Enemy dummy = dummy();
-        Battle battle = new Battle(List.of(hero), List.of(dummy), BattleFixture.seeded());
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(hero), List.of(dummy), BattleFixture.seeded());
         return battle.applyDamage(dummy, new Damage(hero, dummy, DamageElement.FIRE,
                 DamageType.DOT, 1000));
     }

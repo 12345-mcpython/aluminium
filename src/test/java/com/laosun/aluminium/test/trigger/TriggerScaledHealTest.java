@@ -218,15 +218,13 @@ public class TriggerScaledHealTest {
     }
 
     private static Battle battleWith(TriggerSpec... specs) {
-        Battle battle = new Battle(List.of(ownerWith(specs)), List.of(dummy()), BattleFixture.seeded());
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(ownerWith(specs)), List.of(dummy()), BattleFixture.seeded());
         return battle;
     }
 
     private static Battle withAlly(TriggerSpec... specs) {
-        Battle battle = new Battle(List.of(ownerWith(specs), CharacterFactory.create(ALLY, LEVEL)),
+        Battle battle = BattleFixture.started(List.of(ownerWith(specs), CharacterFactory.create(ALLY, LEVEL)),
                 List.of(dummy()), BattleFixture.seeded());
-        battle.startBattle();
         return battle;
     }
 

@@ -115,8 +115,7 @@ public class RobinSummerettoTest {
     public void theSummonArrivesWithTheDocumentedPanel() {
         Character robin = CharacterFactory.create(ROBIN, LEVEL);
         Enemy enemy = BattleFixture.monster();
-        Battle battle = new Battle(List.of(robin), List.of(enemy), fixed());
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(robin), List.of(enemy), fixed());
 
         Assertions.assertNull(battle.memospriteOf(robin), "no Skill, no memosprite");
 
@@ -174,8 +173,7 @@ public class RobinSummerettoTest {
     private static BandScene bandScene() {
         Character robin = CharacterFactory.create(ROBIN, 80);
         Character ally = CharacterFactory.create(ALLY, 80);
-        Battle battle = new Battle(List.of(robin, ally), List.of(BattleFixture.monster()), BattleFixture.seeded());
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(robin, ally), List.of(BattleFixture.monster()), BattleFixture.seeded());
         battle.processRequests();
         return new BandScene(battle, robin);
     }
@@ -244,8 +242,7 @@ public class RobinSummerettoTest {
     private static TalentScene talentScene() {
         Character robin = CharacterFactory.create(ROBIN, 80);
         Character ally = CharacterFactory.create(ALLY, 80);
-        Battle battle = new Battle(List.of(robin, ally), List.of(BattleFixture.monster()), BattleFixture.seeded());
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(robin, ally), List.of(BattleFixture.monster()), BattleFixture.seeded());
         battle.processRequests();
         battle.partyResource(VIBES).setValue(0);
         return new TalentScene(battle, robin, ally);
@@ -366,8 +363,7 @@ public class RobinSummerettoTest {
     private static double memoBoost(int vibes, boolean fever) {
         Character robin = CharacterFactory.create(ROBIN, 80);
         Character ally = CharacterFactory.create(ALLY, 80);
-        Battle battle = new Battle(List.of(robin, ally), List.of(BattleFixture.monster()), BattleFixture.seeded());
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(robin, ally), List.of(BattleFixture.monster()), BattleFixture.seeded());
         battle.processRequests();
         battle.summonMemosprite(robin);
         battle.processRequests();
@@ -395,8 +391,7 @@ public class RobinSummerettoTest {
     private static double boostAfterWarmUp(int vibes, boolean fever) {
         Character robin = CharacterFactory.create(ROBIN, 80);
         Character ally = CharacterFactory.create(ALLY, 80);
-        Battle battle = new Battle(List.of(robin, ally), List.of(BattleFixture.monster()), BattleFixture.seeded());
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(robin, ally), List.of(BattleFixture.monster()), BattleFixture.seeded());
         battle.processRequests();
         if (fever) {
             robin.getBuffManager().addBuff(new StateBuff(FEVER, 99));
@@ -472,8 +467,7 @@ public class RobinSummerettoTest {
     private static double ignoreAt(int vibes, boolean fever) {
         Character robin = CharacterFactory.create(ROBIN, 80);
         Character ally = CharacterFactory.create(ALLY, 80);
-        Battle battle = new Battle(List.of(robin, ally), List.of(BattleFixture.monster()), BattleFixture.seeded());
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(robin, ally), List.of(BattleFixture.monster()), BattleFixture.seeded());
         battle.processRequests();
         if (vibes > 0) {
             Assertions.assertNotNull(battle.partyResource(VIBES), "the file declares the party gauge");
@@ -542,8 +536,7 @@ public class RobinSummerettoTest {
                 ? CharacterFactory.create(ROBIN, 80, true, Weapon.build(23042, 80, false, 5))
                 : CharacterFactory.create(ROBIN, 80);
         Character ally = CharacterFactory.create(ALLY, 80);
-        Battle battle = new Battle(List.of(robin, ally), List.of(BattleFixture.monster()), BattleFixture.seeded());
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(robin, ally), List.of(BattleFixture.monster()), BattleFixture.seeded());
         battle.processRequests();
         ((com.laosun.aluminium.entity.Enemy) battle.enemies().get(0)).breakEnemy(DamageElement.ICE);
         if (withCone) {
@@ -715,8 +708,7 @@ public class RobinSummerettoTest {
 
         private Fixture(int eidolon) {
             robin = CharacterFactory.create(ROBIN, 80, false, null, null, eidolon);
-            battle = new Battle(List.of(robin, ally), List.of(enemy), BattleFixture.seeded());
-            battle.startBattle();
+            battle = BattleFixture.started(List.of(robin, ally), List.of(enemy), BattleFixture.seeded());
             battle.processRequests();
         }
 
@@ -843,8 +835,7 @@ public class RobinSummerettoTest {
 
         private StorageFixture(int eidolon) {
             robin = CharacterFactory.create(ROBIN, LEVEL, false, null, null, eidolon);
-            battle = new Battle(List.of(robin, ally), List.of(enemy), BattleFixture.seeded());
-            battle.startBattle();
+            battle = BattleFixture.started(List.of(robin, ally), List.of(enemy), BattleFixture.seeded());
             battle.processRequests();
             // 「晴空乐手」全员登台 = two Skill casts (the first summons, its +6 气氛值 crosses the thresholds for the rest).
             for (int i = 0; i < 2; i++) {
@@ -964,8 +955,7 @@ public class RobinSummerettoTest {
     private static Scene scene() {
         Character robin = CharacterFactory.create(ROBIN, 80);
         Character ally = CharacterFactory.create(1409, 80);
-        Battle battle = new Battle(List.of(robin, ally), List.of(BattleFixture.monster()), BattleFixture.seeded());
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(robin, ally), List.of(BattleFixture.monster()), BattleFixture.seeded());
         Skill ultimate = robin.getSkills().get(com.laosun.aluminium.enums.SkillType.ULTRA);
         Assertions.assertNotNull(ultimate, "1512 has an ultimate row");
         return new Scene(battle, robin, ally, ultimate);
@@ -1039,8 +1029,7 @@ public class RobinSummerettoTest {
     private static BanScene banScene() {
         Character robin = CharacterFactory.create(ROBIN, 80);
         Character cyrene = CharacterFactory.create(CYRENE, 80);
-        Battle battle = new Battle(List.of(robin, cyrene), List.of(BattleFixture.monster()), BattleFixture.seeded());
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(robin, cyrene), List.of(BattleFixture.monster()), BattleFixture.seeded());
         return new BanScene(battle, robin, cyrene, robin.getSkills().get(SkillType.ULTRA));
     }
 

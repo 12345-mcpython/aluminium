@@ -167,8 +167,7 @@ public class DerivedModifierTest {
         ally.setAttribute(AttributeType.BREAKING_EFFECT, new DoubleValue(9.0));
         owner.setTriggerTable(new TriggerTable(OWNER, List.of(
                 rule("SKILL_CAST", derived("BREAKING_EFFECT", "BREAKING_EFFECT", 0.5, 0.0, "target")))));
-        Battle battle = new Battle(List.of(owner, ally), List.of(dummy()), BattleFixture.seeded());
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(owner, ally), List.of(dummy()), BattleFixture.seeded());
         double allyBare = ally.getAttribute(AttributeType.BREAKING_EFFECT).get();
 
         battle.fire(com.laosun.aluminium.trigger.TriggerPayload.Simple.of(TriggerEvent.SKILL_CAST, owner, ally, 0, 0));
@@ -295,8 +294,7 @@ public class DerivedModifierTest {
         Character ally = CharacterFactory.create(ALLY, LEVEL);
         owner.setTriggerTable(new TriggerTable(OWNER, List.of(rule)));
         tweak.accept(owner);
-        Battle battle = new Battle(List.of(owner, ally), List.of(dummy()), BattleFixture.seeded());
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(owner, ally), List.of(dummy()), BattleFixture.seeded());
         return battle;
     }
 

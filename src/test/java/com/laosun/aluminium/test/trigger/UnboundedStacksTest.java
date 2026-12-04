@@ -72,9 +72,8 @@ public class UnboundedStacksTest {
         Character unit = CharacterFactory.create(CID, 80);
         unit.setTriggerTable(new TriggerTable(CID,
                 List.of(TriggerSpecs.rule("TURN_START", List.of(), effect))));
-        Battle battle = new Battle(new ArrayList<>(List.of(unit, CharacterFactory.create(1002, 80))),
+        Battle battle = BattleFixture.started(new ArrayList<>(List.of(unit, CharacterFactory.create(1002, 80))),
                 new ArrayList<>(List.of(BattleFixture.monster())), BattleFixture.seeded());
-        battle.startBattle();
         for (int i = 0; i < 5; i++) {
             battle.fire(TriggerPayload.Simple.of(TriggerEvent.TURN_START, unit, unit, 0, 0));
         }

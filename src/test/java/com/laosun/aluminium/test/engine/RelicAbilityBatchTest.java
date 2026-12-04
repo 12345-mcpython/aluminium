@@ -121,16 +121,14 @@ public class RelicAbilityBatchTest {
         new Battle(List.of(musketeer), List.of(dummy()), BattleFixture.seeded()).startBattle();
 
         Character scholar = wearing(SCHOLAR);
-        Battle scholarBattle = new Battle(List.of(scholar), List.of(dummy()), BattleFixture.seeded());
-        scholarBattle.startBattle();
+        Battle scholarBattle = BattleFixture.started(List.of(scholar), List.of(dummy()), BattleFixture.seeded());
         double scholarSkill = boostOf(scholar, AttributeType.SKILL_DAMAGE_BOOST);
         double scholarUltimate = boostOf(scholar, AttributeType.ULTIMATE_DAMAGE_BOOST);
         scholarBattle.fire(com.laosun.aluminium.trigger.TriggerPayload.Simple.of(TriggerEvent.ULT_CAST, scholar, null, 0, 0));
         double scholarSkillAfterUltimate = boostOf(scholar, AttributeType.SKILL_DAMAGE_BOOST);
 
         Character firesmith = wearing(FIRESMITH);
-        Battle firesmithBattle = new Battle(List.of(firesmith), List.of(dummy()), BattleFixture.seeded());
-        firesmithBattle.startBattle();
+        Battle firesmithBattle = BattleFixture.started(List.of(firesmith), List.of(dummy()), BattleFixture.seeded());
         double firesmithSkill = boostOf(firesmith, AttributeType.SKILL_DAMAGE_BOOST);
         // Measured as a delta: the relic's random sub-stats can carry FIRE_DAMAGE_BOOST themselves, which is
         // how the first draft of this case came out at 0.444.
@@ -277,8 +275,7 @@ public class RelicAbilityBatchTest {
     public void theWearersRulesAnswerOnlyToHerOwnActions() {
         Character thief = wearing(THIEF);
         Character thiefAlly = CharacterFactory.create(ALLY, LEVEL);
-        Battle thiefBattle = new Battle(List.of(thief, thiefAlly), List.of(dummy()), BattleFixture.seeded());
-        thiefBattle.startBattle();
+        Battle thiefBattle = BattleFixture.started(List.of(thief, thiefAlly), List.of(dummy()), BattleFixture.seeded());
         double energyBefore = thief.getCurrentEnergy();
         thiefBattle.fire(com.laosun.aluminium.trigger.TriggerPayload.Simple.of(TriggerEvent.BREAK, thiefAlly, dummy(), 0, 0));
         double energyAfterTeammateBreak = thief.getCurrentEnergy();
@@ -291,9 +288,8 @@ public class RelicAbilityBatchTest {
         pioneerAlly.setAttribute(AttributeType.CRIT_CHANCE, new DoubleValue(0));
         Enemy debuffed = dummy();
         Enemy clean = dummy();
-        Battle pioneerBattle = new Battle(List.of(pioneer, pioneerAlly), List.of(debuffed, clean),
+        Battle pioneerBattle = BattleFixture.started(List.of(pioneer, pioneerAlly), List.of(debuffed, clean),
                 BattleFixture.seeded());
-        pioneerBattle.startBattle();
         debuffed.getBuffManager().addBuff(new com.laosun.aluminium.buff.DotBuff(
                 pioneer, DamageElement.FIRE, 1, 2));      // any debuff: the count is what the text asks for
 
@@ -305,8 +301,7 @@ public class RelicAbilityBatchTest {
 
         Character valorous = wearing(VALOROUS);
         Character valorousAlly = CharacterFactory.create(ALLY, LEVEL);
-        Battle valorousBattle = new Battle(List.of(valorous, valorousAlly), List.of(dummy()), BattleFixture.seeded());
-        valorousBattle.startBattle();
+        Battle valorousBattle = BattleFixture.started(List.of(valorous, valorousAlly), List.of(dummy()), BattleFixture.seeded());
         valorousBattle.fire(com.laosun.aluminium.trigger.TriggerPayload.Simple.of(TriggerEvent.FOLLOW_UP, valorousAlly, dummy(), 0, 0));
         double ultimateAfterTeammateFollowUp = boostOf(valorous, AttributeType.ULTIMATE_DAMAGE_BOOST);
         valorousBattle.fire(com.laosun.aluminium.trigger.TriggerPayload.Simple.of(TriggerEvent.FOLLOW_UP, valorous, dummy(), 0, 0));
@@ -346,8 +341,7 @@ public class RelicAbilityBatchTest {
     public void theShatteredWorldNeedsItsMemospriteAndThenBoostsBoth() {
         Character wearer = wearing(SHATTERED_WORLD);
         Character ally = CharacterFactory.create(ALLY, LEVEL);
-        Battle battle = new Battle(List.of(wearer, ally), List.of(dummy()), BattleFixture.seeded());
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(wearer, ally), List.of(dummy()), BattleFixture.seeded());
         double wearerHp = wearer.getMaxHp();
         double allyBoost = boostOf(ally, AttributeType.ALL_DAMAGE_TYPE_BOOST);
 
@@ -417,8 +411,7 @@ public class RelicAbilityBatchTest {
     public void preBattleMemospriteEffectsLandOnArrivalAndRespectTheirThresholds() {
         Character demesne = wearing(SERENE_DEMESNE);             // 谧宁拾骨地 (Bone Collection's Serene Demesne): HP >= 5000 -> CRIT DMG +28%
         demesne.setAttribute(AttributeType.HEALTH, new DoubleValue(6_000));
-        Battle demesneBattle = new Battle(List.of(demesne), List.of(dummy()), BattleFixture.seeded());
-        demesneBattle.startBattle();
+        Battle demesneBattle = BattleFixture.started(List.of(demesne), List.of(dummy()), BattleFixture.seeded());
         double demesneWearerBoost = boostOf(demesne, AttributeType.CRIT_ATTACK);
         Summon demesneSprite = demesneBattle.summon(demesne, MONSTER, 1);
         demesneBattle.processRequests();                         // where SUMMONED is fired, by design
@@ -426,16 +419,14 @@ public class RelicAbilityBatchTest {
 
         Character demesneBelow = wearing(SERENE_DEMESNE);
         demesneBelow.setAttribute(AttributeType.HEALTH, new DoubleValue(4_000));
-        Battle demesneBelowBattle = new Battle(List.of(demesneBelow), List.of(dummy()), BattleFixture.seeded());
-        demesneBelowBattle.startBattle();
+        Battle demesneBelowBattle = BattleFixture.started(List.of(demesneBelow), List.of(dummy()), BattleFixture.seeded());
         Summon demesneBelowSprite = demesneBelowBattle.summon(demesneBelow, MONSTER, 1);
         demesneBelowBattle.processRequests();                    // where SUMMONED is fired, by design
         double demesneBelowSpriteBoost = boostOf(demesneBelowSprite, AttributeType.CRIT_ATTACK);
 
         Character poet = wearing(POET);                          // 哀歌覆国的诗人 (Poet of Mourning Collapse): SPD < 110 / < 95
         poet.setAttribute(AttributeType.SPEED, new DoubleValue(90));
-        Battle poetBattle = new Battle(List.of(poet), List.of(dummy()), BattleFixture.seeded());
-        poetBattle.startBattle();
+        Battle poetBattle = BattleFixture.started(List.of(poet), List.of(dummy()), BattleFixture.seeded());
         Summon poetSprite = poetBattle.summon(poet, MONSTER, 1);
         poetBattle.processRequests();                            // where SUMMONED is fired, by design
         // Measured on the memosprite: its panel states HEALTH and SPEED only, so its CRIT Rate IS the buff
@@ -446,8 +437,7 @@ public class RelicAbilityBatchTest {
 
         Character tree = wearing(RAPT_BROODING);                 // 渊思寂虑的巨树 (Giant Tree of Rapt Brooding): SPD >= 135 / >= 180
         tree.setAttribute(AttributeType.SPEED, new DoubleValue(190));
-        Battle treeBattle = new Battle(List.of(tree), List.of(dummy()), BattleFixture.seeded());
-        treeBattle.startBattle();
+        Battle treeBattle = BattleFixture.started(List.of(tree), List.of(dummy()), BattleFixture.seeded());
         Summon treeSprite = treeBattle.summon(tree, MONSTER, 1);
         treeBattle.processRequests();                            // where SUMMONED is fired, by design
         double treeWearerHealing = boostOf(tree, AttributeType.OUTGOING_HEALING_BOOST);
@@ -491,16 +481,14 @@ public class RelicAbilityBatchTest {
     public void castsOnAnAllyReachTheAimedAllyAndTheParty() {
         Character messenger = wearing(MESSENGER);
         Character messengerAlly = CharacterFactory.create(1210, LEVEL);
-        Battle messengerBattle = new Battle(List.of(messenger, messengerAlly), List.of(dummy()), BattleFixture.seeded());
-        messengerBattle.startBattle();
+        Battle messengerBattle = BattleFixture.started(List.of(messenger, messengerAlly), List.of(dummy()), BattleFixture.seeded());
         double speedBefore = boostOf(messengerAlly, AttributeType.SPEED);
 
         messengerBattle.castImmediate(new DefaultSkill(WEARER, ULT_SLOT, 1), messenger, List.of(messengerAlly));
         double speedAfterAllyUltimate = boostOf(messengerAlly, AttributeType.SPEED);
 
-        Battle aimedAtEnemy = new Battle(List.of(wearing(MESSENGER), CharacterFactory.create(1210, LEVEL)),
+        Battle aimedAtEnemy = BattleFixture.started(List.of(wearing(MESSENGER), CharacterFactory.create(1210, LEVEL)),
                 List.of(dummy()), BattleFixture.seeded());
-        aimedAtEnemy.startBattle();
         Character second = aimedAtEnemy.characters().get(1);
         double secondBefore = boostOf(second, AttributeType.SPEED);
 
@@ -510,9 +498,8 @@ public class RelicAbilityBatchTest {
 
         Character watchmaker = wearing(WATCHMAKER);
         Character watchmakerAlly = CharacterFactory.create(1210, LEVEL);
-        Battle watchmakerBattle = new Battle(List.of(watchmaker, watchmakerAlly), List.of(dummy()),
+        Battle watchmakerBattle = BattleFixture.started(List.of(watchmaker, watchmakerAlly), List.of(dummy()),
                 BattleFixture.seeded());
-        watchmakerBattle.startBattle();
         double breakEffectBefore = boostOf(watchmakerAlly, AttributeType.BREAKING_EFFECT);
 
         watchmakerBattle.castImmediate(new DefaultSkill(WEARER, ULT_SLOT, 1), watchmaker, List.of(watchmakerAlly));
@@ -520,8 +507,7 @@ public class RelicAbilityBatchTest {
 
         Character sacerdos = wearing(SACERDOS);
         Character sacerdosAlly = CharacterFactory.create(1210, LEVEL);
-        Battle sacerdosBattle = new Battle(List.of(sacerdos, sacerdosAlly), List.of(dummy()), BattleFixture.seeded());
-        sacerdosBattle.startBattle();
+        Battle sacerdosBattle = BattleFixture.started(List.of(sacerdos, sacerdosAlly), List.of(dummy()), BattleFixture.seeded());
         double critDamageBefore = boostOf(sacerdosAlly, AttributeType.CRIT_ATTACK);
 
         sacerdosBattle.castImmediate(new DefaultSkill(WEARER, SKILL_SLOT, 1), sacerdos, List.of(sacerdosAlly));
@@ -575,8 +561,7 @@ public class RelicAbilityBatchTest {
     private static double grantedDamageBoost(double maxEnergy) {
         Character wearer = wearing(AMPHOREUS);
         wearer.setMaxEnergy(maxEnergy);
-        Battle battle = new Battle(List.of(wearer), List.of(dummy()), BattleFixture.seeded());
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(wearer), List.of(dummy()), BattleFixture.seeded());
 
         for (com.laosun.aluminium.buff.StatModifierBuff buff
                 : wearer.getBuffManager().allBuffsOf(com.laosun.aluminium.buff.StatModifierBuff.class)) {
@@ -593,8 +578,7 @@ public class RelicAbilityBatchTest {
     private static double grantedCritRateWith(int allyCid) {
         Character wearer = wearing(IZUMO);
         Character ally = CharacterFactory.create(allyCid, LEVEL);
-        Battle battle = new Battle(List.of(wearer, ally), List.of(dummy()), BattleFixture.seeded());
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(wearer, ally), List.of(dummy()), BattleFixture.seeded());
 
         for (com.laosun.aluminium.buff.StatModifierBuff buff
                 : wearer.getBuffManager().allBuffsOf(com.laosun.aluminium.buff.StatModifierBuff.class)) {
@@ -616,8 +600,7 @@ public class RelicAbilityBatchTest {
         if (fireWeak) {
             target.setStanceWeak(java.util.Set.of(DamageElement.FIRE));
         }
-        Battle battle = new Battle(List.of(wearer), List.of(target), BattleFixture.seeded());
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(wearer), List.of(target), BattleFixture.seeded());
         double before = boostOf(wearer, AttributeType.BREAKING_EFFECT);
 
         battle.castImmediate(new DefaultSkill(WEARER, 1, 1), wearer, List.of(target));
@@ -632,8 +615,7 @@ public class RelicAbilityBatchTest {
         Character wearer = wearing(REVELRY);
         wearer.setAttribute(AttributeType.ATTACK, new DoubleValue(attack));
         Enemy enemy = dummy();
-        Battle battle = new Battle(List.of(wearer), List.of(enemy), BattleFixture.seeded());
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(wearer), List.of(enemy), BattleFixture.seeded());
         enemy.getBuffManager().addBuff(
                 new com.laosun.aluminium.buff.DotBuff(wearer, DamageElement.FIRE, 100, 3));
         double before = enemy.getCurrentHp();
@@ -655,8 +637,7 @@ public class RelicAbilityBatchTest {
     private static double dotBoostAtAttack(double attack) {
         Character wearer = wearing(REVELRY);
         wearer.setAttribute(AttributeType.ATTACK, new DoubleValue(attack));
-        Battle battle = new Battle(List.of(wearer), List.of(dummy()), BattleFixture.seeded());
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(wearer), List.of(dummy()), BattleFixture.seeded());
 
         for (com.laosun.aluminium.buff.StatModifierBuff buff
                 : wearer.getBuffManager().allBuffsOf(com.laosun.aluminium.buff.StatModifierBuff.class)) {
@@ -690,8 +671,7 @@ public class RelicAbilityBatchTest {
     private static double damageBoostAtSpeed(double speed) {
         Character wearer = wearing(GLAMOTH);
         wearer.setAttribute(AttributeType.SPEED, new DoubleValue(speed));
-        Battle battle = new Battle(List.of(wearer), List.of(dummy()), BattleFixture.seeded());
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(wearer), List.of(dummy()), BattleFixture.seeded());
         return boostOf(wearer, AttributeType.ALL_DAMAGE_TYPE_BOOST);
     }
 
@@ -706,8 +686,7 @@ public class RelicAbilityBatchTest {
     private static double brokenKeelCritDamageAt(double effectRes) {
         Character wearer = wearing(BROKEN_KEEL);
         wearer.setAttribute(AttributeType.EFFECT_RESISTANCE, new DoubleValue(effectRes));
-        Battle battle = new Battle(List.of(wearer), List.of(dummy()), BattleFixture.seeded());
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(wearer), List.of(dummy()), BattleFixture.seeded());
         return wearer.getAttribute(AttributeType.CRIT_ATTACK).get();
     }
 

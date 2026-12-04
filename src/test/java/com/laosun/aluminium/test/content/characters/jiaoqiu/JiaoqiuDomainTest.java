@@ -129,9 +129,8 @@ public class JiaoqiuDomainTest {
         Character jiaoqiu = CharacterFactory.create(JIAOQIU, LEVEL);
         Enemy low = BattleFixture.monster();
         Enemy high = BattleFixture.monster();
-        Battle battle = new Battle(new ArrayList<>(List.of(jiaoqiu, CharacterFactory.create(1001, LEVEL))),
+        Battle battle = BattleFixture.started(new ArrayList<>(List.of(jiaoqiu, CharacterFactory.create(1001, LEVEL))),
                 new ArrayList<>(List.of(low, high)), BattleFixture.alwaysRoll(0.0));
-        battle.startBattle();
 
         low.getBuffManager().addBuff(new StackBuff(ASHEN, 1, true, 5));
         for (int i = 0; i < 3; i++) {
@@ -179,8 +178,7 @@ public class JiaoqiuDomainTest {
         double ruleShare = share;
         int ruleTurns = turns;
 
-        Battle battle = new Battle(List.of(unit), List.of(enemy), BattleFixture.seeded());
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(unit), List.of(enemy), BattleFixture.seeded());
         battle.fire(TriggerPayload.Simple.of(TriggerEvent.ULT_CAST, unit, enemy, 0, 0));
         double normal = battle.applyDamage(enemy, new Damage(unit, enemy, DamageElement.FIRE, DamageType.NORMAL, 1000));
         double ultra = battle.applyDamage(enemy, new Damage(unit, enemy, DamageElement.FIRE, DamageType.ULTRA, 1000));
@@ -197,8 +195,7 @@ public class JiaoqiuDomainTest {
     public void theTieredRuleStatesItsBaseSharePerLayerAndCeiling() {
         Character unit = CharacterFactory.create(JIAOQIU, LEVEL);
         Enemy enemy = BattleFixture.monster();
-        Battle battle = new Battle(List.of(unit), List.of(enemy), BattleFixture.seeded());
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(unit), List.of(enemy), BattleFixture.seeded());
         // Note: `matching` EVALUATES the rule's conditions, so the counter must really be stacked: the character's own ADD_STACK rule
         // (on ALLY_ATTACK) is what creates it -- a hand-made state does not register (round 219/240).
         battle.fire(TriggerPayload.Simple.of(TriggerEvent.ALLY_ATTACK, unit, enemy, 0, 0));
@@ -234,9 +231,8 @@ public class JiaoqiuDomainTest {
     private static Battle battle() {
         Character jiaoqiu = CharacterFactory.create(JIAOQIU, LEVEL);
         Enemy enemy = BattleFixture.monster();
-        Battle battle = new Battle(new ArrayList<>(List.of(jiaoqiu, CharacterFactory.create(1001, LEVEL))),
+        Battle battle = BattleFixture.started(new ArrayList<>(List.of(jiaoqiu, CharacterFactory.create(1001, LEVEL))),
                 new ArrayList<>(List.of(enemy)), BattleFixture.alwaysRoll(0.0));
-        battle.startBattle();
         return battle;
     }
 
@@ -247,9 +243,8 @@ public class JiaoqiuDomainTest {
 
         private Fixture() {
             jiaoqiu = CharacterFactory.create(JIAOQIU, LEVEL);
-            battle = new Battle(new ArrayList<>(List.of(jiaoqiu, CharacterFactory.create(1001, LEVEL))),
+            battle = BattleFixture.started(new ArrayList<>(List.of(jiaoqiu, CharacterFactory.create(1001, LEVEL))),
                     new ArrayList<>(List.of(enemy)), BattleFixture.alwaysRoll(0.0));
-            battle.startBattle();
             ultimate();
         }
 

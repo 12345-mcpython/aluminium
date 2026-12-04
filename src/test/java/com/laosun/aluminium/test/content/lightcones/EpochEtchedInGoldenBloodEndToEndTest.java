@@ -29,9 +29,8 @@ public class EpochEtchedInGoldenBloodEndToEndTest {
     public void castingASkillOnAnAllyBuffsThatAllyThroughTheEngine() {
         Character wearer = CharacterFactory.create(1210, LEVEL, true, Weapon.build(23048, LEVEL, false, 1));
         Character ally = CharacterFactory.create(1001, LEVEL);
-        Battle battle = new Battle(List.of(wearer, ally), List.of(EnemyFactory.create(1002011, 90, 1)),
+        Battle battle = BattleFixture.started(List.of(wearer, ally), List.of(EnemyFactory.create(1002011, 90, 1)),
                 BattleFixture.seeded());
-        battle.startBattle();
 
         Assertions.assertEquals(0.0, ally.getAttribute(AttributeType.SKILL_DAMAGE_BOOST).get(), 1e-9,
                 "nothing yet");

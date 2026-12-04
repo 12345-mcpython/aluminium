@@ -41,9 +41,8 @@ public class SilverWolfEidolonOneTest {
         Character wolf = CharacterFactory.create(WOLF, LEVEL, true, null, null, eidolon);
         Character holder = CharacterFactory.create(ALLY, LEVEL);
         Enemy enemy = BattleFixture.monster();
-        Battle battle = new Battle(new ArrayList<>(List.of(wolf, holder)),
+        Battle battle = BattleFixture.started(new ArrayList<>(List.of(wolf, holder)),
                 new ArrayList<>(List.of(enemy)), BattleFixture.alwaysRoll(0.0));
-        battle.startBattle();
         // One vulnerability plus one DOT per element: distinct kinds, because the same kind refreshes instead of stacking.
         enemy.getBuffManager().addBuff(new VulnerabilityBuff(1, 0.01));
         DamageElement[] elements = {DamageElement.FIRE, DamageElement.ICE, DamageElement.THUNDER, DamageElement.WIND};
@@ -80,9 +79,8 @@ public class SilverWolfEidolonOneTest {
         Character wolf = CharacterFactory.create(WOLF, LEVEL, true, null, null, eidolon);
         Character holder = CharacterFactory.create(ALLY, LEVEL);
         Enemy enemy = BattleFixture.monster();
-        Battle battle = new Battle(new ArrayList<>(List.of(wolf, holder)),
+        Battle battle = BattleFixture.started(new ArrayList<>(List.of(wolf, holder)),
                 new ArrayList<>(List.of(enemy)), BattleFixture.alwaysRoll(0.0));
-        battle.startBattle();
         enemy.getBuffManager().addBuff(new VulnerabilityBuff(1, 0.01));
         DamageElement[] elements = {DamageElement.FIRE, DamageElement.ICE, DamageElement.THUNDER, DamageElement.WIND};
         for (int i = 1; i < debuffs; i++) {

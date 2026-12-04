@@ -77,9 +77,8 @@ public class SampoTest {
     private static double instances(int eidolon) {
         Character sampo = CharacterFactory.create(SAMPO, LEVEL, true, null, null, eidolon);
         Enemy enemy = BattleFixture.monster();
-        Battle battle = new Battle(new ArrayList<>(List.of(sampo, CharacterFactory.create(1001, LEVEL))),
+        Battle battle = BattleFixture.started(new ArrayList<>(List.of(sampo, CharacterFactory.create(1001, LEVEL))),
                 new ArrayList<>(List.of(enemy)), BattleFixture.alwaysRoll(0.99));
-        battle.startBattle();
         double[] count = new double[1];
         battle.addDamageObserver((damage, applied, hpLoss, shield, died) -> {
             if (damage.getDefender() == enemy) {
@@ -136,9 +135,8 @@ public class SampoTest {
 
         private EidolonTwoFixture(int eidolon) {
             sampo = CharacterFactory.create(SAMPO, LEVEL, true, null, null, eidolon);
-            battle = new Battle(new ArrayList<>(List.of(sampo, CharacterFactory.create(1001, LEVEL))),
+            battle = BattleFixture.started(new ArrayList<>(List.of(sampo, CharacterFactory.create(1001, LEVEL))),
                     new ArrayList<>(List.of(corpse, other)), BattleFixture.alwaysRoll(0.0));
-            battle.startBattle();
         }
 
         private void windtorn(Enemy enemy, int layers) {
@@ -188,9 +186,8 @@ public class SampoTest {
         Character sampo = CharacterFactory.create(SAMPO, LEVEL, true, null, null, eidolon);
         Enemy enemy = BattleFixture.monster();
         // The talent rolls 65% for the windshear; a zero roll makes the fixture about the multiplier, not the dice.
-        Battle battle = new Battle(new ArrayList<>(List.of(sampo, CharacterFactory.create(1001, LEVEL))),
+        Battle battle = BattleFixture.started(new ArrayList<>(List.of(sampo, CharacterFactory.create(1001, LEVEL))),
                 new ArrayList<>(List.of(enemy)), BattleFixture.alwaysRoll(0.0));
-        battle.startBattle();
         battle.castImmediate(sampo.getSkills().get(SkillType.COMMON), sampo, List.of(enemy));
         return enemy.getBuffManager().activeBuffs().stream()
                 .filter(buff -> buff instanceof DotBuff)
@@ -202,9 +199,8 @@ public class SampoTest {
     private static int level(int eidolon, SkillType slot) {
         // Levels are raised by BATTLE_START rules, so the battle must have started before the slot reads its level.
         Character sampo = CharacterFactory.create(SAMPO, LEVEL, true, null, null, eidolon);
-        Battle battle = new Battle(new ArrayList<>(List.of(sampo)), new ArrayList<>(List.of(BattleFixture.monster())),
+        Battle battle = BattleFixture.started(new ArrayList<>(List.of(sampo)), new ArrayList<>(List.of(BattleFixture.monster())),
                 BattleFixture.seeded());
-        battle.startBattle();
         return 1 + sampo.skillLevelBonus(slot);
     }
 
@@ -248,11 +244,10 @@ public class SampoTest {
 
         private EidolonFourFixture(int eidolon, int layers) {
             sampo = CharacterFactory.create(SAMPO, LEVEL, true, null, null, eidolon);
-            battle = new Battle(new ArrayList<>(List.of(sampo, CharacterFactory.create(1001, LEVEL))),
+            battle = BattleFixture.started(new ArrayList<>(List.of(sampo, CharacterFactory.create(1001, LEVEL))),
                     // 0.99 fails the talent's 65% roll: otherwise the Skill itself adds a windshear layer and the
                     // threshold (and the tick it triggers) would move between the two runs.
                     new ArrayList<>(List.of(enemy)), BattleFixture.alwaysRoll(0.99));
-            battle.startBattle();
             for (int i = 0; i < layers; i++) {
                 enemy.getBuffManager().addBuff(new DotBuff(sampo, DamageElement.WIND, TICK, 3, 0, "dot:wind_shear"));
             }
@@ -284,9 +279,8 @@ public class SampoTest {
             him.getBuffManager().addBuff(new StateBuff("sys:technique", 1));
         }
         Enemy enemy = BattleFixture.monster();
-        Battle battle = new Battle(new ArrayList<>(List.of(him)), new ArrayList<>(List.of(enemy)),
+        Battle battle = BattleFixture.started(new ArrayList<>(List.of(him)), new ArrayList<>(List.of(enemy)),
                 BattleFixture.alwaysRoll(0.0));
-        battle.startBattle();
         // The action bar owns the wait, so the judge reads its own snapshot ({@code remainingWaitOf} in the Hyacine tests).
         for (var signal : battle.queue().snapshot()) {
             if (signal.getCanHit() == enemy) {
@@ -368,9 +362,8 @@ public class SampoTest {
 
         private TraceFixture() {
             sampo = CharacterFactory.create(SAMPO, LEVEL);
-            battle = new Battle(new ArrayList<>(List.of(sampo, CharacterFactory.create(1001, LEVEL))),
+            battle = BattleFixture.started(new ArrayList<>(List.of(sampo, CharacterFactory.create(1001, LEVEL))),
                     new ArrayList<>(List.of(enemy)), BattleFixture.alwaysRoll(0.0));
-            battle.startBattle();
         }
     }
 }

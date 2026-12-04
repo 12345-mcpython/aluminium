@@ -32,8 +32,7 @@ public class MortenaxEidolonTwoCapTest {
     private static int capAt(int eidolon) {
         Character mortenax = CharacterFactory.create(MORTENAX, LEVEL, false, null, null, eidolon);
         Enemy enemy = BattleFixture.monster();
-        Battle battle = new Battle(List.of(mortenax), List.of(enemy), BattleFixture.alwaysRoll(0.0));
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(mortenax), List.of(enemy), BattleFixture.alwaysRoll(0.0));
         battle.processRequests();
         mortenax.getResources().gain("char:1507/charge", 20);
         return mortenax.getResources().value("char:1507/charge");

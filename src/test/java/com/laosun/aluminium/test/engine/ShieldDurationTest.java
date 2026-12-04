@@ -281,8 +281,7 @@ public class ShieldDurationTest {
             // rules built here and nothing else.
             caster.setTriggerTable(new TriggerTable(casterCid, List.of(specs)));
             ally.setTriggerTable(new TriggerTable(allyCid, List.of()));
-            this.battle = new Battle(List.of(caster, ally), List.of(dummy()), BattleFixture.seeded());
-            battle.startBattle();
+            this.battle = BattleFixture.started(List.of(caster, ally), List.of(dummy()), BattleFixture.seeded());
         }
 
         /**

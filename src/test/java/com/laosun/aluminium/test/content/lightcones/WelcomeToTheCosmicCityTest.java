@@ -39,8 +39,7 @@ public class WelcomeToTheCosmicCityTest {
         wearer.getAttribute(AttributeType.CRIT_CHANCE)
                 .addModifier(DoubleValue.Modifier.pure(-1.0, DoubleValue.Modifier.ModifierSource.BUFF, 230570));
         enemy = BattleFixture.monster();
-        Battle battle = new Battle(List.of(wearer), List.of(enemy), BattleFixture.seeded());
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(wearer), List.of(enemy), BattleFixture.seeded());
         return battle;
     }
 
@@ -78,8 +77,7 @@ public class WelcomeToTheCosmicCityTest {
                     .addModifier(DoubleValue.Modifier.pure(-1.0, DoubleValue.Modifier.ModifierSource.BUFF, 230571));
         }
         Enemy target = BattleFixture.monster();
-        Battle armed = new Battle(List.of(wearer, ally), List.of(target), BattleFixture.seeded());
-        armed.startBattle();
+        Battle armed = BattleFixture.started(List.of(wearer, ally), List.of(target), BattleFixture.seeded());
         double boosted = armed.applyDamage(target, new Damage(ally, target, DamageElement.FIRE, DamageType.ELATION, 1000));
 
         Character plainWearer = CharacterFactory.create(WEARER, LEVEL);
@@ -87,8 +85,7 @@ public class WelcomeToTheCosmicCityTest {
         plainAlly.getAttribute(AttributeType.CRIT_CHANCE)
                 .addModifier(DoubleValue.Modifier.pure(-1.0, DoubleValue.Modifier.ModifierSource.BUFF, 230572));
         Enemy other = BattleFixture.monster();
-        Battle plain = new Battle(List.of(plainWearer, plainAlly), List.of(other), BattleFixture.seeded());
-        plain.startBattle();
+        Battle plain = BattleFixture.started(List.of(plainWearer, plainAlly), List.of(other), BattleFixture.seeded());
         double plainHit = plain.applyDamage(other, new Damage(plainAlly, other, DamageElement.FIRE, DamageType.ELATION, 1000));
         System.out.println("[23057] a teammate's elation hit: armed=" + boosted + " plain=" + plainHit);
         Assertions.assertEquals(1.0, boosted / plainHit, 1e-9,

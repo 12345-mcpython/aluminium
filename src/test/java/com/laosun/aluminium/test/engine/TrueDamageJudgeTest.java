@@ -64,8 +64,7 @@ public class TrueDamageJudgeTest {
         Character owner = CharacterFactory.create(OWNER, LEVEL, false, null, null, 0);
         owner.setTriggerTable(new TriggerTable(OWNER, withRider ? List.of(rider(damageType)) : List.of()));
         Enemy enemy = Enemy.fromAttributes("d" + defence, 1_000_000, defence, 100, 100);
-        Battle battle = new Battle(List.of(owner), List.of(enemy), BattleFixture.seeded());
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(owner), List.of(enemy), BattleFixture.seeded());
         double before = enemy.getCurrentHp();
         owner.getSkills().get(SkillType.COMMON).execute(battle, owner, List.of(enemy));
         battle.processRequests();

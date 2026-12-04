@@ -26,8 +26,7 @@ public class EnemyCampConditionTest {
     @Test
     public void theEnemySideIsAskableAndTheAllySideIsNotIt() {
         Enemy enemy = EnemyFactory.create(1002011, 100, 1);
-        Battle battle = new Battle(List.of(CharacterFactory.create(HERO, 80)), List.of(enemy), BattleFixture.seeded());
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(CharacterFactory.create(HERO, 80)), List.of(enemy), BattleFixture.seeded());
         battle.processRequests();
         Character hero = battle.characters().getFirst();
 

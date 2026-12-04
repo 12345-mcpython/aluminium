@@ -236,9 +236,8 @@ public class SilverWolfLV999KitTest {
         Character injector = Character.fromAttributes("injector", 10_000, 100, 100, 100);
         injector.setTriggerTable(new TriggerTable(9999, List.of(TriggerSpecs.rule(
                 TriggerEvent.TURN_START.name(), List.of(), control()))));
-        Battle battle = new Battle(List.of(wolf, injector), List.of(BattleFixture.monster()),
+        Battle battle = BattleFixture.started(List.of(wolf, injector), List.of(BattleFixture.monster()),
                 BattleFixture.alwaysRoll(0.0));
-        battle.startBattle();
         battle.processRequests();
 
         battle.fire(com.laosun.aluminium.trigger.TriggerPayload.Simple.of(TriggerEvent.TURN_START, injector, wolf, 0, 0));
@@ -488,11 +487,10 @@ public class SilverWolfLV999KitTest {
     }
 
     private static Battle newBattleNoCrit(int eidolonRank) {
-        Battle battle = new Battle(
+        Battle battle = BattleFixture.started(
                 List.of(CharacterFactory.create(WOLF, 80, false, null, null, eidolonRank),
                         CharacterFactory.create(ALLY, 80)),
                 List.of(BattleFixture.monster()), BattleFixture.alwaysRoll(0.9999));
-        battle.startBattle();
         battle.processRequests();
         return battle;
     }
@@ -502,11 +500,10 @@ public class SilverWolfLV999KitTest {
     }
 
     private static Battle newBattle(int eidolonRank) {
-        Battle battle = new Battle(
+        Battle battle = BattleFixture.started(
                 List.of(CharacterFactory.create(WOLF, 80, false, null, null, eidolonRank),
                         CharacterFactory.create(ALLY, 80)),
                 List.of(BattleFixture.monster()), BattleFixture.seeded());
-        battle.startBattle();
         battle.processRequests();
         return battle;
     }
@@ -576,9 +573,8 @@ public class SilverWolfLV999KitTest {
     @Test
     public void theShippedDeclarationsCarryTheirNumbers() {
         Character wolf = CharacterFactory.create(WOLF, LEVEL);
-        Battle battle = new Battle(List.of(wolf, CharacterFactory.create(ALLY, LEVEL)),
+        Battle battle = BattleFixture.started(List.of(wolf, CharacterFactory.create(ALLY, LEVEL)),
                 List.of(BattleFixture.monster()), BattleFixture.seeded());
-        battle.startBattle();
         var spec = wolf.getTriggerTable().resources().stream()
                 .filter(resource -> resource.id().equals(HIDDEN)).findFirst().orElseThrow();
         var rules = wolf.getTriggerTable().rulesFor(TriggerEvent.CAST_SETUP).stream()
@@ -631,10 +627,9 @@ public class SilverWolfLV999KitTest {
      * kit's fixture passes {@code promoted = false}. That is a different stat sheet, so the two fixtures are not unified.
      */
     private static Battle newPromotedBattle() {
-        Battle battle = new Battle(
+        Battle battle = BattleFixture.started(
                 List.of(CharacterFactory.create(WOLF, 80), CharacterFactory.create(ALLY, 80)),
                 List.of(BattleFixture.monster()), BattleFixture.seeded());
-        battle.startBattle();
         battle.processRequests();
         return battle;
     }

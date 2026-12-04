@@ -76,9 +76,8 @@ public class IntoTheUnreachableVeilTest {
 
         private Fixture(int cid, double energy) {
             wearer = CharacterFactory.create(cid, LEVEL, true, Weapon.build(CONE, LEVEL, false, 1));
-            battle = new Battle(new ArrayList<>(List.of(wearer)), new ArrayList<>(List.of(enemy)),
+            battle = BattleFixture.started(new ArrayList<>(List.of(wearer)), new ArrayList<>(List.of(enemy)),
                     BattleFixture.seeded());
-            battle.startBattle();
             wearer.setCurrentEnergy(energy);
         }
 

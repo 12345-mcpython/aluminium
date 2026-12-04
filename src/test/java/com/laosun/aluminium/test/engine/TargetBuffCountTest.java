@@ -80,8 +80,7 @@ public class TargetBuffCountTest {
         TriggerSpec rule = TriggerSpecs.rule("SKILL_CAST", List.of("target_buff_count >= 1"), effect);
         owner.setTriggerTable(new TriggerTable(OWNER, List.of(rule)));
 
-        Battle battle = new Battle(List.of(owner), List.of(enemy), BattleFixture.seeded());
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(owner), List.of(enemy), BattleFixture.seeded());
         battle.processRequests();
         Scene scene = new Scene(battle, owner, enemy);
         setup.accept(scene);

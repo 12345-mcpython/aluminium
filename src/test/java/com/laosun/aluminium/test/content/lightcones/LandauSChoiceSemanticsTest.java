@@ -47,8 +47,7 @@ public class LandauSChoiceSemanticsTest {
         Character unit = CharacterFactory.create(WEARER, LEVEL, true,
                 withCone ? Weapon.build(21009, LEVEL, false, 5) : null);
         Enemy enemy = BattleFixture.monster();
-        Battle battle = new Battle(List.of(unit), List.of(enemy), BattleFixture.seeded());
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(unit), List.of(enemy), BattleFixture.seeded());
         double aggro = battle.aggroOf(unit);
         double ratio = unit.getAttribute(AttributeType.AGGRO_ADDED_RATIO).get();
         double before = unit.getCurrentHp();

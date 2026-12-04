@@ -40,8 +40,7 @@ public class TimesFromStepsTest {
         carrier.setTriggerTable(table());
         Enemy enemy = BattleFixture.monster();
         enemy.setMaxStance(10_000);
-        Battle battle = new Battle(List.of(carrier), List.of(enemy), BattleFixture.alwaysRoll(0.99));
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(carrier), List.of(enemy), BattleFixture.alwaysRoll(0.99));
         battle.processRequests();
         for (int i = 0; i < layers; i++) {
             battle.fire(TriggerPayload.Simple.of(TriggerEvent.TOUGHNESS_REDUCED, carrier, enemy, 1, 0));

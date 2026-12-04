@@ -128,8 +128,7 @@ public class RobinTest {
         Character owner = CharacterFactory.create(ROBIN, LEVEL);
         Character ally = CharacterFactory.create(ALLY, LEVEL);
         Enemy enemy = BattleFixture.monster();
-        Battle battle = new Battle(List.of(owner, ally), List.of(enemy), BattleFixture.seeded());
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(owner, ally), List.of(enemy), BattleFixture.seeded());
         owner.getBuffManager().addBuff(new StateBuff("char:1309/concerto", 3, true));
         ally.getAttribute(AttributeType.CRIT_CHANCE)
                 .addModifier(DoubleValue.Modifier.pure(2.0, DoubleValue.Modifier.ModifierSource.BUFF, 130901));
@@ -144,9 +143,8 @@ public class RobinTest {
         Character noStateOwner = CharacterFactory.create(ROBIN, LEVEL);
         Character noStateAlly = CharacterFactory.create(ALLY, LEVEL);
         Enemy noStateEnemy = BattleFixture.monster();
-        Battle noStateBattle = new Battle(List.of(noStateOwner, noStateAlly), List.of(noStateEnemy),
+        Battle noStateBattle = BattleFixture.started(List.of(noStateOwner, noStateAlly), List.of(noStateEnemy),
                 BattleFixture.seeded());
-        noStateBattle.startBattle();
         noStateAlly.getAttribute(AttributeType.CRIT_CHANCE)
                 .addModifier(DoubleValue.Modifier.pure(2.0, DoubleValue.Modifier.ModifierSource.BUFF, 130902));
         double noStateNormal = noStateBattle.applyDamage(noStateEnemy,
@@ -189,9 +187,7 @@ public class RobinTest {
         Character counter = Character.fromAttributes("counter", 10_000, 100, 100, 100);
         counter.setTriggerTable(new TriggerTable(9998, List.of(TriggerSpecs.rule(
                 TriggerEvent.ULT_CAST.name(), List.of(), stack()))));
-        Battle battle = new Battle(List.of(robin, ally, injector, counter), List.of(monster()), fixed());
-
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(robin, ally, injector, counter), List.of(monster()), fixed());
         battle.castImmediate(robin.getSkills().get(SkillType.ULTRA), robin, List.of(monster()));
 
         Assertions.assertEquals(1, counter.getBuffManager().stacksOf("计数"),
@@ -320,8 +316,7 @@ public class RobinTest {
         if (!keepRules) {
             robin.setTriggerTable(new TriggerTable(ROBIN, List.of()));
         }
-        Battle battle = new Battle(List.of(robin, control), List.of(dummy()), BattleFixture.seeded());
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(robin, control), List.of(dummy()), BattleFixture.seeded());
         return battle;
     }
 
@@ -501,8 +496,7 @@ public class RobinTest {
                 ally.setTriggerTable(allyTable);
             }
             Enemy enemy = BattleFixture.monster();
-            battle = new Battle(List.of(robin, ally), List.of(enemy), BattleFixture.seeded());
-            battle.startBattle();
+            battle = BattleFixture.started(List.of(robin, ally), List.of(enemy), BattleFixture.seeded());
             allyPenetrationBefore = ally.getAttribute(AttributeType.DAMAGE_PENETRATION).get();
             allyEffectResistanceBefore = ally.getAttribute(AttributeType.EFFECT_RESISTANCE).get();
             if (castNow) {

@@ -28,8 +28,7 @@ public class WavestriderCaptainHelpTest {
     private static final int ALLY = 1002;
 
     private static Battle battle(Character wearer, Character ally) {
-        Battle b = new Battle(List.of(wearer, ally), List.of(EnemyFactory.create(1002011, 90, 1)), BattleFixture.seeded());
-        b.startBattle();
+        Battle b = BattleFixture.started(List.of(wearer, ally), List.of(EnemyFactory.create(1002011, 90, 1)), BattleFixture.seeded());
         return b;
     }
 

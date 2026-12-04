@@ -11,6 +11,7 @@ import com.laosun.aluminium.entity.Enemy;
 import com.laosun.aluminium.entity.EnemyFactory;
 import com.laosun.aluminium.utils.CharacterFactory;
 import com.laosun.aluminium.utils.RelicFactory;
+import com.laosun.aluminium.test.support.BattleFixture;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 
@@ -58,8 +59,7 @@ public class ArcadiaDamageTest {
 
     private static double wearerBoost(int allies) {
         Character wearer = CharacterFactory.create(WEARER, LEVEL, true, null, RelicFactory.suit(321, 5, RELIC_LEVEL));
-        Battle battle = new Battle(party(wearer, allies), List.of(EnemyFactory.create(VICTIM, 90, 1)), new Random(0));
-        battle.startBattle();
+        Battle battle = BattleFixture.started(party(wearer, allies), List.of(EnemyFactory.create(VICTIM, 90, 1)), new Random(0));
         driveTurn(battle, wearer);
         return wearer.getAttribute(AttributeType.ALL_DAMAGE_TYPE_BOOST).get();
     }
@@ -79,8 +79,7 @@ public class ArcadiaDamageTest {
                 return 0.99;
             }
         };
-        Battle battle = new Battle(party(master, allies), List.of(victim), noCrit);
-        battle.startBattle();
+        Battle battle = BattleFixture.started(party(master, allies), List.of(victim), noCrit);
         Summon memosprite = battle.summonMemosprite(master);
         Assertions.assertNotNull(memosprite, "precondition: the memosprite is out");
         driveTurn(battle, master);

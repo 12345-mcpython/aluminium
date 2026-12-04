@@ -69,13 +69,12 @@ public class HookTest {
 
         private BurnFixture(int eidolon) {
             hook = CharacterFactory.create(HOOK, LEVEL, true, null, null, eidolon);
-            battle = new Battle(List.of(hook), List.of(enemy), new Random() {
+            battle = BattleFixture.started(List.of(hook), List.of(enemy), new Random() {
                 @Override
                 public double nextDouble() {
                     return 0.0;
                 }
             });
-            battle.startBattle();
         }
     }
 
@@ -130,9 +129,8 @@ public class HookTest {
 
         private EnhancedSkillFixture() {
             hook = CharacterFactory.create(HOOK, LEVEL);
-            battle = new Battle(new ArrayList<>(List.of(hook)),
+            battle = BattleFixture.started(new ArrayList<>(List.of(hook)),
                     new ArrayList<>(List.of(main, neighbour)), BattleFixture.seeded());
-            battle.startBattle();
         }
 
         private void castUltimate() {
@@ -247,8 +245,7 @@ public class HookTest {
             for (int i = 0; i < enemyCount; i++) {
                 enemies.add(BattleFixture.enemy(BattleFixture.MONSTER_ID, BattleFixture.MONSTER_LEVEL));
             }
-            battle = new Battle(List.of(hook), List.copyOf(enemies), BattleFixture.seeded());
-            battle.startBattle();
+            battle = BattleFixture.started(List.of(hook), List.copyOf(enemies), BattleFixture.seeded());
             battle.processRequests();
         }
 
@@ -302,9 +299,8 @@ public class HookTest {
     private static double damage(int eidolon, boolean burning) {
         Character hook = CharacterFactory.create(HOOK, LEVEL, true, null, null, eidolon);
         Enemy enemy = BattleFixture.monster();
-        Battle battle = new Battle(new ArrayList<>(List.of(hook, CharacterFactory.create(1001, LEVEL))),
+        Battle battle = BattleFixture.started(new ArrayList<>(List.of(hook, CharacterFactory.create(1001, LEVEL))),
                 new ArrayList<>(List.of(enemy)), BattleFixture.alwaysRoll(0.99));
-        battle.startBattle();
         if (burning) {
             enemy.getBuffManager().addBuff(new DotBuff(hook, DamageElement.FIRE, 10, 3, 0, "dot:burn"));
         }
@@ -317,9 +313,8 @@ public class HookTest {
         Character hook = CharacterFactory.create(HOOK, LEVEL, true, null, null, eidolon);
         // A monster with NO Fire weakness: a Fire break would attach its own burn (3 turns) and blur the count.
         Enemy enemy = BattleFixture.enemy(100201602, LEVEL);
-        Battle battle = new Battle(new ArrayList<>(List.of(hook, CharacterFactory.create(1001, LEVEL))),
+        Battle battle = BattleFixture.started(new ArrayList<>(List.of(hook, CharacterFactory.create(1001, LEVEL))),
                 new ArrayList<>(List.of(enemy)), BattleFixture.seeded());
-        battle.startBattle();
         battle.castImmediate(hook.getSkills().get(SkillType.SKILL), hook, List.of(enemy));
         List<DotBuff> dots = enemy.getBuffManager().activeBuffs().stream()
                 .filter(DotBuff.class::isInstance).map(DotBuff.class::cast)
@@ -355,13 +350,12 @@ public class HookTest {
     private double energyFromOneBasicAttack(boolean burning) {
         Character hook = CharacterFactory.create(HOOK, LEVEL);
         Enemy enemy = Enemy.fromAttributes("Test Dummy", 20000, 100, 100, 90);
-        Battle battle = new Battle(List.of(hook), List.of(enemy), new Random() {
+        Battle battle = BattleFixture.started(List.of(hook), List.of(enemy), new Random() {
             @Override
             public double nextDouble() {
                 return 0.0;
             }
         });
-        battle.startBattle();
         if (burning) {
             battle.castImmediate(hook.getSkills().get(SkillType.SKILL), hook, List.of(enemy));
             Assertions.assertTrue(enemy.getBuffManager().hasState("dot:burn"), "precondition: the target burns");

@@ -101,8 +101,7 @@ public class SeeleClauseCoverageTest {
 
         private Fixture(int eidolon) {
             seele = CharacterFactory.create(SEELE, 80, false, null, null, eidolon);
-            battle = new Battle(List.of(seele), List.of(enemy), BattleFixture.seeded());
-            battle.startBattle();
+            battle = BattleFixture.started(List.of(seele), List.of(enemy), BattleFixture.seeded());
             battle.processRequests();
         }
 

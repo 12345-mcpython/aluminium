@@ -50,8 +50,7 @@ public class LightConeBoostTwoTest {
         Character wearer = CharacterFactory.create(WEARER, LEVEL, true,
                 Weapon.build(weaponId, LEVEL, false, rank));
         Enemy enemy = EnemyFactory.create(1002011, 90, 1);
-        Battle battle = new Battle(List.of(wearer), List.of(enemy), BattleFixture.seeded());
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(wearer), List.of(enemy), BattleFixture.seeded());
         return wearer.getAttribute(attribute).get();
     }
 }

@@ -52,8 +52,7 @@ public class AttackFinishedHitSetTest {
         for (int i = 0; i < targets; i++) {
             foes.add(BattleFixture.monster());
         }
-        Battle fight = new Battle(List.of(caster, CharacterFactory.create(ALLY, LEVEL)), foes, new Random(seed));
-        fight.startBattle();
+        Battle fight = BattleFixture.started(List.of(caster, CharacterFactory.create(ALLY, LEVEL)), foes, new Random(seed));
         var skill = caster.getSkills().values().stream()
                 .filter(candidate -> candidate.getData() != null
                         && candidate.getData().getCategory() == SkillCategory.BPSKILL)

@@ -72,8 +72,7 @@ public class LightConeAuditBatchSevenTest {
     public void coneTwoInnocentHealsOffItsEffectResistance() {
         Character wearer = CharacterFactory.create(WEARER, LEVEL, false, Weapon.build(21014, LEVEL, false, 1));
         Character bare = CharacterFactory.create(WEARER, LEVEL);
-        Battle battle = new Battle(List.of(wearer), List.of(BattleFixture.dummy()), BattleFixture.alwaysRoll(0.9999));
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(wearer), List.of(BattleFixture.dummy()), BattleFixture.alwaysRoll(0.9999));
         battle.processRequests();
         double effRes = wearer.getAttribute(AttributeType.EFFECT_RESISTANCE).get()
                 - bare.getAttribute(AttributeType.EFFECT_RESISTANCE).get();

@@ -32,9 +32,8 @@ public class EvernightTechniqueTest {
         if (technique) {
             her.getBuffManager().addBuff(new StateBuff("sys:technique", 1));
         }
-        Battle battle = new Battle(new ArrayList<>(List.of(her)),
+        Battle battle = BattleFixture.started(new ArrayList<>(List.of(her)),
                 new ArrayList<>(List.of(BattleFixture.dummy())), BattleFixture.alwaysRoll(0.0));
-        battle.startBattle();
         return her.getResources().value("char:1413/myriad_essence");
     }
 }

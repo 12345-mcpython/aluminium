@@ -161,8 +161,7 @@ public class LowestHpAllyTest {
                     other.setTriggerTable(new TriggerTable(0, List.of()));
                 }
             }
-            Battle battle = new Battle(party, List.of(dummy()), BattleFixture.seeded());
-            battle.startBattle();
+            Battle battle = BattleFixture.started(party, List.of(dummy()), BattleFixture.seeded());
             return battle;
         }
 

@@ -222,8 +222,7 @@ public class DrRatioClauseCoverageTest {
         Character ratio = CharacterFactory.create(DR_RATIO, 80, false, null, null, eidolon);
         Character ally = CharacterFactory.create(1002, 80);
         Enemy enemy = BattleFixture.enemy(BattleFixture.MONSTER_ID, BattleFixture.MONSTER_LEVEL);
-        Battle battle = new Battle(List.of(ratio, ally), List.of(enemy), BattleFixture.alwaysRoll(0.0));
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(ratio, ally), List.of(enemy), BattleFixture.alwaysRoll(0.0));
         battle.processRequests();
         double[] biggest = {0};
         battle.addDamageObserver((damage, applied, hpLoss, shieldAbsorbed, died) ->
@@ -266,8 +265,7 @@ public class DrRatioClauseCoverageTest {
 
         private Fixture(int eidolon) {
             ratio = CharacterFactory.create(DR_RATIO, 80, false, null, null, eidolon);
-            battle = new Battle(List.of(ratio, ally), List.of(enemy), BattleFixture.seeded());
-            battle.startBattle();
+            battle = BattleFixture.started(List.of(ratio, ally), List.of(enemy), BattleFixture.seeded());
             battle.processRequests();
         }
 

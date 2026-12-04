@@ -108,9 +108,8 @@ public class CastTargetTest {
      */
     @Test
     public void herSkillAdvancesTheAllySheAimedAt() {
-        Battle battle = new Battle(List.of(CharacterFactory.create(BRONYA, LEVEL),
+        Battle battle = BattleFixture.started(List.of(CharacterFactory.create(BRONYA, LEVEL),
                 CharacterFactory.create(ALLY, LEVEL)), List.of(dummy()), BattleFixture.seeded());
-        battle.startBattle();
         Character bronya = battle.characters().getFirst();
         Character ally = battle.characters().get(1);
         double bronyaBefore = timeRemaining(battle, bronya);
@@ -158,8 +157,7 @@ public class CastTargetTest {
     public void theAuthoredRulesStateTheirShape() {
         Character bronya = CharacterFactory.create(BRONYA, LEVEL);
         Character ally = CharacterFactory.create(ALLY, LEVEL);
-        Battle battle = new Battle(List.of(bronya, ally), List.of(dummy()), BattleFixture.seeded());
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(bronya, ally), List.of(dummy()), BattleFixture.seeded());
         TriggerTable table = TriggerTables.of(BRONYA);
 
         TriggerTable.TriggerContext aimed =

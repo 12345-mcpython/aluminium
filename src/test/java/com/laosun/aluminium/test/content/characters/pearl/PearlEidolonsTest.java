@@ -393,8 +393,7 @@ public class PearlEidolonsTest {
             team.add(CharacterFactory.create(ELATION, 80));
         }
         team.add(CharacterFactory.create(HUNTER, 80));
-        Battle battle = new Battle(team, List.of(EnemyFactory.create(1002011, 100, 1)), BattleFixture.seeded());
-        battle.startBattle();
+        Battle battle = BattleFixture.started(team, List.of(EnemyFactory.create(1002011, 100, 1)), BattleFixture.seeded());
         battle.processRequests();
         Character mine = battle.characters().stream().filter(c -> c.getCid() == PEARL).findFirst().orElseThrow();
         return mine.getAttribute(AttributeType.ELATION_DAMAGE_BOOST).get();
@@ -420,11 +419,10 @@ public class PearlEidolonsTest {
     }
 
     private static Battle saveBattle(int eidolonRank) {
-        Battle battle = new Battle(
+        Battle battle = BattleFixture.started(
                 List.of(CharacterFactory.create(PEARL, 80, false, null, null, eidolonRank),
                         CharacterFactory.create(ALLY, 80)),
                 List.of(BattleFixture.monster()), BattleFixture.seeded());
-        battle.startBattle();
         battle.processRequests();
         return battle;
     }
@@ -436,8 +434,7 @@ public class PearlEidolonsTest {
     }
 
     private static Fraction fractions(int eidolonRank) {
-        Battle battle = new Battle(team(eidolonRank), List.of(BattleFixture.monster()), BattleFixture.seeded());
-        battle.startBattle();
+        Battle battle = BattleFixture.started(team(eidolonRank), List.of(BattleFixture.monster()), BattleFixture.seeded());
         battle.processRequests();
         Character pearl = battle.characters().get(0);
         Character elationA = battle.characters().get(1);
@@ -485,10 +482,9 @@ public class PearlEidolonsTest {
      * Returns a NON-Pearl ally's 增笑 at the given Eidolon rank -- "我方全体目标" includes the others.
      */
     private static double ampAt(int rank) {
-        Battle battle = new Battle(List.of(CharacterFactory.create(PEARL, 80, true, null, null, rank),
+        Battle battle = BattleFixture.started(List.of(CharacterFactory.create(PEARL, 80, true, null, null, rank),
                 CharacterFactory.create(ALLY, 80)),
                 List.of(EnemyFactory.create(1002011, 100, 1)), BattleFixture.seeded());
-        battle.startBattle();
         battle.processRequests();
         Character ally = battle.characters().get(1);
         return ally.getAttribute(AttributeType.ELATION_DAMAGE_AMP).get();
@@ -532,11 +528,10 @@ public class PearlEidolonsTest {
     }
 
     private static Battle turnBattle(int eidolonRank) {
-        Battle battle = new Battle(
+        Battle battle = BattleFixture.started(
                 List.of(CharacterFactory.create(PEARL, 80, false, null, null, eidolonRank),
                         CharacterFactory.create(ELATION_ALLY, 80), CharacterFactory.create(HUNTER, 80)),
                 List.of(BattleFixture.monster()), BattleFixture.seeded());
-        battle.startBattle();
         battle.processRequests();
         battle.characters().get(1).getBuffManager()
                 .addBuff(new com.laosun.aluminium.buff.StateBuff("char:1503/aesthetic_original", 3, false));
@@ -559,8 +554,7 @@ public class PearlEidolonsTest {
             team.add(CharacterFactory.create(ELATION, 80));
         }
         team.add(CharacterFactory.create(HUNTER, 80));
-        Battle battle = new Battle(team, List.of(BattleFixture.monster()), BattleFixture.seeded());
-        battle.startBattle();
+        Battle battle = BattleFixture.started(team, List.of(BattleFixture.monster()), BattleFixture.seeded());
         battle.processRequests();
         Character pearl = battle.characters().get(0);
         Character attacker = battle.characters().get(battle.characters().size() - 1);
@@ -596,8 +590,7 @@ public class PearlEidolonsTest {
         // ⚠ And a source that never crits: the two instances settle in sequence from one generator, so a crit roll
         // whose OUTCOME changes with the numbers shifts every later roll - measured as a 1.4% wobble in a difference
         // that is supposed to be exactly E6's own instance.
-        Battle battle = new Battle(team, List.of(enemy), new NoCrit());
-        battle.startBattle();
+        Battle battle = BattleFixture.started(team, List.of(enemy), new NoCrit());
         battle.processRequests();
         Character her = battle.characters().getFirst();
 

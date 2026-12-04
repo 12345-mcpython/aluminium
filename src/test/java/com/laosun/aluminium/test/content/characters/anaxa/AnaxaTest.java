@@ -62,8 +62,7 @@ public class AnaxaTest {
                     TriggerEvent.ALLY_ATTACK.name(), List.of("actor == self"), effect))));
         }
         Enemy enemy = BattleFixture.monster();
-        Battle battle = new Battle(List.of(anaxa), List.of(enemy), fixed());
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(anaxa), List.of(enemy), fixed());
         double before = enemy.getAttribute(AttributeType.DEFENCE).get();
         battle.castImmediate(anaxa.getSkills().get(com.laosun.aluminium.enums.SkillType.SKILL), anaxa, List.of(enemy));
         return before - enemy.getAttribute(AttributeType.DEFENCE).get();
@@ -75,8 +74,7 @@ public class AnaxaTest {
     private static double basicAttackDrop() {
         Character anaxa = CharacterFactory.create(ANAXA, LEVEL);
         Enemy enemy = BattleFixture.monster();
-        Battle battle = new Battle(List.of(anaxa), List.of(enemy), fixed());
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(anaxa), List.of(enemy), fixed());
         double before = enemy.getAttribute(AttributeType.DEFENCE).get();
         battle.castImmediate(anaxa.getSkills().get(com.laosun.aluminium.enums.SkillType.COMMON), anaxa, List.of(enemy));
         return before - enemy.getAttribute(AttributeType.DEFENCE).get();

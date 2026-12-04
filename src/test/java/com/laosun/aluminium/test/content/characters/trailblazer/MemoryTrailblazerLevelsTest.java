@@ -42,8 +42,7 @@ public class MemoryTrailblazerLevelsTest {
 
     private static double level(int cid, int eidolon, SkillType slot) {
         Character unit = CharacterFactory.create(cid, LEVEL, false, null, null, eidolon);
-        Battle battle = new Battle(List.of(unit), List.of(BattleFixture.monster()), BattleFixture.seeded());
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(unit), List.of(BattleFixture.monster()), BattleFixture.seeded());
         battle.processRequests();
         Assertions.assertNotNull(unit.getSkills().get(slot), "cid " + cid + ": has a " + slot + " row");
         return unit.skillLevel(unit.getSkills().get(slot));

@@ -33,8 +33,7 @@ public class NeverForgetHerFlameWeaknessTest {
     private static Object[] scene() {
         Character wearer = CharacterFactory.create(WEARER, LEVEL, true, Weapon.build(23050, LEVEL, false, 1));
         Enemy enemy = BattleFixture.monster();
-        Battle battle = new Battle(List.of(wearer), List.of(enemy), BattleFixture.seeded());
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(wearer), List.of(enemy), BattleFixture.seeded());
         return new Object[]{battle, wearer, enemy};
     }
 

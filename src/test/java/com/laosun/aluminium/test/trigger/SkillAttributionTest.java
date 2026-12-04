@@ -249,8 +249,7 @@ public class SkillAttributionTest {
             // character is built, and the manager keeps it even though the table is replaced below.
             hero.setTriggerTable(new TriggerTable(HIMEKO, rules));
             this.enemy = breakableEnemy();
-            this.battle = new Battle(List.of(hero), List.of(enemy), fixed(0.0));
-            battle.startBattle();
+            this.battle = BattleFixture.started(List.of(hero), List.of(enemy), fixed(0.0));
         }
 
         private void breakWith(com.laosun.aluminium.skill.Skill skill) {
@@ -278,8 +277,7 @@ public class SkillAttributionTest {
     private static Outcome shippedSkillBreak(int rank) {
         Character hero = CharacterFactory.create(HIMEKO, LEVEL, true, null, null, rank);
         Enemy enemy = breakableEnemy();
-        Battle battle = new Battle(List.of(hero), List.of(enemy), fixed(0.0));
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(hero), List.of(enemy), fixed(0.0));
 
         battle.castImmediate(new DefaultSkill(HIMEKO, SKILL_SLOT, 1), hero, List.of(enemy));
 

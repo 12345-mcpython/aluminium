@@ -49,9 +49,8 @@ public class OverflowOnlySpendTest {
      */
     private static int[] run(int start) {
         Character spare = CharacterFactory.create(SPARE, LEVEL);
-        Battle battle = new Battle(List.of(spare),
+        Battle battle = BattleFixture.started(List.of(spare),
                 List.of(BattleFixture.monster()), BattleFixture.seeded());
-        battle.startBattle();
         battle.processRequests();
         spare = battle.characters().getFirst();
         spare.getResources().register(MARK, MAX, 0, OVERFLOW);

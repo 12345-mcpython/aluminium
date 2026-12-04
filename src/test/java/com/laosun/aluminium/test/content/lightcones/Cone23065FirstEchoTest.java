@@ -94,9 +94,8 @@ public class Cone23065FirstEchoTest {
             wearer = CharacterFactory.create(WEARER, LEVEL, true, Weapon.build(CONE, LEVEL, false, 1));
             ally = CharacterFactory.create(ALLY, LEVEL);
             enemy = BattleFixture.monster();
-            battle = new Battle(new ArrayList<>(List.of(wearer, ally)),
+            battle = BattleFixture.started(new ArrayList<>(List.of(wearer, ally)),
                     new ArrayList<>(List.of(enemy)), BattleFixture.seeded());
-            battle.startBattle();
             battle.processRequests();
         }
 

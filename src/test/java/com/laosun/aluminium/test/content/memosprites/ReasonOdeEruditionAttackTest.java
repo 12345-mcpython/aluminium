@@ -73,9 +73,8 @@ public class ReasonOdeEruditionAttackTest {
         Character anaxa = CharacterFactory.create(ANAXA, LEVEL);
         Character jingYuan = CharacterFactory.create(JING_YUAN, LEVEL);
         Character tribbie = CharacterFactory.create(TRIBBIE, LEVEL);
-        Battle battle = new Battle(List.of(cyrene, anaxa, jingYuan, tribbie),
+        Battle battle = BattleFixture.started(List.of(cyrene, anaxa, jingYuan, tribbie),
                 List.of(BattleFixture.monster()), BattleFixture.seeded());
-        battle.startBattle();
         battle.processRequests();
         if (castTheOde) {
             var sprite = battle.summonServant(battle.characters().get(0));

@@ -70,9 +70,8 @@ public class LifeShouldBeCastToFlamesTest {
         Run() {
             wearer = CharacterFactory.create(CONE_WEARER, LEVEL, true, Weapon.build(23041, LEVEL, false, 1));
             enemy = BattleFixture.monster();
-            battle = new Battle(new ArrayList<>(List.of(wearer)), new ArrayList<>(List.of(enemy)),
+            battle = BattleFixture.started(new ArrayList<>(List.of(wearer)), new ArrayList<>(List.of(enemy)),
                     BattleFixture.seeded());
-            battle.startBattle();
         }
 
         /**

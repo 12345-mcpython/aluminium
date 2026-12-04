@@ -56,8 +56,7 @@ public class EventPredicateTest {
     @Test
     public void theStrictBoundExcludesTheBoundary() {
         Character unit = CharacterFactory.create(1001, 80);
-        Battle battle = new Battle(List.of(unit), List.of(BattleFixture.monster()), BattleFixture.seeded());
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(unit), List.of(BattleFixture.monster()), BattleFixture.seeded());
         var compiled = Predicates.compile(spec("{\"type\": \"entity\", \"entity\": \"self\", \"json\": {\"attribute\": {\"name\": \"SPEED\", \"gt\": 200}}}"),
                 TriggerSpecs.rule("TURN_START", List.of()), null);
         TriggerTable.TriggerContext ctx = context(unit, battle);

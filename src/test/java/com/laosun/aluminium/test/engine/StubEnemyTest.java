@@ -147,8 +147,7 @@ public class StubEnemyTest {
     public void itFightsInABattle() {
         Character pearl = CharacterFactory.create(PEARL, 80);
         Enemy stub = StubEnemy.named("陪练木桩").withHealth(100_000).withAttack(500).build();
-        Battle battle = new Battle(List.of(pearl), List.of(stub), BattleFixture.seeded());
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(pearl), List.of(stub), BattleFixture.seeded());
         battle.processRequests();
         Assertions.assertEquals(1, battle.enemyUnits().size(), "the battle took the stub as its enemy");
         Assertions.assertSame(stub, battle.enemyUnits().getFirst(), "and it is this instance");

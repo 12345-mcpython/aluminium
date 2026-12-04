@@ -62,8 +62,7 @@ public class UltimateCountsAsFollowUpTest {
     private static double settledDamage(SkillType slot, boolean marker) {
         Character hero = CharacterFactory.create(HERO, LEVEL);
         Enemy dummy = Enemy.fromAttributes("dummy", 1_000_000, 100, 100, 100);
-        Battle battle = new Battle(List.of(hero), List.of(dummy), BattleFixture.seeded());
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(hero), List.of(dummy), BattleFixture.seeded());
         battle.processRequests();
         // The boost zone is ADDITIVE, so the baselines are removed and the follow-up share is the only one left.
         // Crit is zeroed for the same reason: two runs must be comparable to the last bit.

@@ -45,8 +45,7 @@ public class MakeFarewellsMoreBeautifulTest {
                 ? CharacterFactory.create(WEARER, LEVEL, true, Weapon.build(CONE, LEVEL, false, 1))
                 : CharacterFactory.create(WEARER, LEVEL);
         enemy = BattleFixture.monster();
-        battle = new Battle(List.of(wearer, CharacterFactory.create(ALLY, LEVEL)), List.of(enemy), BattleFixture.seeded());
-        battle.startBattle();
+        battle = BattleFixture.started(List.of(wearer, CharacterFactory.create(ALLY, LEVEL)), List.of(enemy), BattleFixture.seeded());
     }
 
     private double ignore() {
@@ -117,9 +116,8 @@ public class MakeFarewellsMoreBeautifulTest {
         Run() {
             wearer = CharacterFactory.create(MEMOSPRITE_WEARER, LEVEL, true, Weapon.build(23040, LEVEL, false, 1));
             enemy = BattleFixture.monster();
-            battle = new Battle(new ArrayList<>(List.of(wearer)), new ArrayList<>(List.of(enemy)),
+            battle = BattleFixture.started(new ArrayList<>(List.of(wearer)), new ArrayList<>(List.of(enemy)),
                     BattleFixture.seeded());
-            battle.startBattle();
         }
 
         void summonLeaves() {

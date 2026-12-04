@@ -284,9 +284,8 @@ public class PelaTest {
     public void thePartyGainsTenPercentEffectHit() {
         Character pela = CharacterFactory.create(PELA, LEVEL);
         Character ally = CharacterFactory.create(TRACE_ALLY, LEVEL);
-        Battle battle = new Battle(new ArrayList<>(List.of(pela, ally)),
+        Battle battle = BattleFixture.started(new ArrayList<>(List.of(pela, ally)),
                 new ArrayList<>(List.of(BattleFixture.monster())), BattleFixture.alwaysRoll(0.0));
-        battle.startBattle();
         double traceAllyEffectHit = ally.getAttribute(AttributeType.EFFECT_HIT_RATE).get();
 
         TriggerFixture f = new TriggerFixture();
@@ -331,9 +330,8 @@ public class PelaTest {
 
         Character pela = CharacterFactory.create(PELA, LEVEL);
         Enemy enemy = BattleFixture.monster();
-        Battle battle = new Battle(new ArrayList<>(List.of(pela, CharacterFactory.create(1001, LEVEL))),
+        Battle battle = BattleFixture.started(new ArrayList<>(List.of(pela, CharacterFactory.create(1001, LEVEL))),
                 new ArrayList<>(List.of(enemy)), BattleFixture.alwaysRoll(0.0));
-        battle.startBattle();
         // Note: the sentence is 「施放战技**解除增益效果时**」 — so the fixture has to give the enemy something to dispel.
         // Before 2026-11-02 the rule fired on every Skill (the engine had no way to ask), which is why this board did not
         // need the buff; now the condition is real (the `nothing` board above holds the "nothing to dispel" half).
@@ -429,9 +427,8 @@ public class PelaTest {
 
     private static double enemyResistance(int eidolon) {
         Character her = CharacterFactory.create(1106, 80, true, null, null, eidolon);
-        Battle battle = new Battle(new ArrayList<>(List.of(her)),
+        Battle battle = BattleFixture.started(new ArrayList<>(List.of(her)),
                 new ArrayList<>(List.of(BattleFixture.dummy())), BattleFixture.alwaysRoll(0.0));
-        battle.startBattle();
         var enemy = battle.enemyUnits().getFirst();
         battle.castImmediate(her.getSkills().get(SkillType.SKILL), her, List.of(enemy));
         battle.processRequests();
@@ -444,9 +441,8 @@ public class PelaTest {
     private static double boostArea(boolean debuffed) {
         Character pela = CharacterFactory.create(PELA, LEVEL);
         Enemy enemy = BattleFixture.monster();
-        Battle battle = new Battle(new ArrayList<>(List.of(pela, CharacterFactory.create(TRACE_ALLY, LEVEL))),
+        Battle battle = BattleFixture.started(new ArrayList<>(List.of(pela, CharacterFactory.create(TRACE_ALLY, LEVEL))),
                 new ArrayList<>(List.of(enemy)), BattleFixture.alwaysRoll(0.0));
-        battle.startBattle();
         if (debuffed) {
             enemy.getBuffManager().addBuff(new VulnerabilityBuff(1, 0.01));
         }

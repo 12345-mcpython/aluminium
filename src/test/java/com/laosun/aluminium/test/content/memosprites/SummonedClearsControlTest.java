@@ -31,9 +31,8 @@ public class SummonedClearsControlTest {
     public void onlyTheControlClassGoes() {
         Character cyrene = CharacterFactory.create(CYRENE, LEVEL);
         Character ally = CharacterFactory.create(ALLY, LEVEL);
-        Battle battle = new Battle(List.of(cyrene, ally),
+        Battle battle = BattleFixture.started(List.of(cyrene, ally),
                 List.of(BattleFixture.monster()), BattleFixture.seeded());
-        battle.startBattle();
         battle.processRequests();
         cyrene = battle.characters().get(0);
         Character finalAlly = battle.characters().get(1);

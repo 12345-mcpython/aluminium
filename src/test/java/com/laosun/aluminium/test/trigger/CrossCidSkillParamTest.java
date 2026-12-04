@@ -87,9 +87,8 @@ public class CrossCidSkillParamTest {
         owner.setTriggerTable(new TriggerTable(OWNER, List.of(
                 TriggerSpecs.rule("TURN_START", List.of(), boost))));
 
-        Battle battle = new Battle(List.of(owner, other),
+        Battle battle = BattleFixture.started(List.of(owner, other),
                 List.of(BattleFixture.monster()), BattleFixture.seeded());
-        battle.startBattle();
         battle.processRequests();
         Character subject = battle.characters().get(0);
         double before = subject.getAttribute(AttributeType.ATTACK).get();

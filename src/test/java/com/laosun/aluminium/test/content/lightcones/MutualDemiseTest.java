@@ -51,8 +51,7 @@ public class MutualDemiseTest {
     private static double gain(double fraction) {
         Character unit = CharacterFactory.create(WEARER, LEVEL, true, Weapon.build(20016, LEVEL, false, 5));
         Enemy enemy = BattleFixture.monster();
-        Battle battle = new Battle(List.of(unit), List.of(enemy), BattleFixture.seeded());
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(unit), List.of(enemy), BattleFixture.seeded());
         double base = unit.getAttribute(AttributeType.CRIT_CHANCE).get();
         int guard = 0;
         while (fraction > 0 && unit.getCurrentHp() / unit.getMaxHp() >= fraction && guard++ < 80) {
@@ -75,9 +74,8 @@ public class MutualDemiseTest {
     private void build() {
         wearer = CharacterFactory.create(CONE_WEARER, LEVEL, true, Weapon.build(20016, LEVEL, false, 1));
         enemy = BattleFixture.monster();
-        battle = new Battle(new ArrayList<>(List.of(wearer)), new ArrayList<>(List.of(enemy)),
+        battle = BattleFixture.started(new ArrayList<>(List.of(wearer)), new ArrayList<>(List.of(enemy)),
                 BattleFixture.seeded());
-        battle.startBattle();
     }
 
     private double crit() {

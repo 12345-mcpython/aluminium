@@ -25,9 +25,8 @@ public class YukongTechniqueTest {
         if (technique) {
             her.getBuffManager().addBuff(new StateBuff("sys:technique", 1));
         }
-        Battle battle = new Battle(new ArrayList<>(List.of(her)),
+        Battle battle = BattleFixture.started(new ArrayList<>(List.of(her)),
                 new ArrayList<>(List.of(BattleFixture.dummy())), BattleFixture.alwaysRoll(0.0));
-        battle.startBattle();
         System.out.println("[1207] technique=" + technique + " stacks=" + her.getBuffManager().stacksOf("char:1207/string_command"));
         return her.getBuffManager().stacksOf("char:1207/string_command");
     }

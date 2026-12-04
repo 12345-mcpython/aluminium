@@ -34,8 +34,7 @@ public class AglaeaMemospritesTest {
     public void theMemoSpriteFightsWithHerAttack() {
         Character aglaea = CharacterFactory.create(AGLAEA, LEVEL);
         Enemy enemy = BattleFixture.monster();
-        Battle battle = new Battle(List.of(aglaea), List.of(enemy), BattleFixture.alwaysRoll(0.0));
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(aglaea), List.of(enemy), BattleFixture.alwaysRoll(0.0));
         Summon garmentmaker = battle.summonMemosprite(aglaea);
         battle.processRequests();
 
@@ -55,8 +54,7 @@ public class AglaeaMemospritesTest {
     public void theSpeedingSummerPutsItAtTheFront() {
         Character aglaea = CharacterFactory.create(AGLAEA, LEVEL);
         Enemy enemy = BattleFixture.monster();
-        Battle battle = new Battle(List.of(aglaea), List.of(enemy), BattleFixture.alwaysRoll(0.0));
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(aglaea), List.of(enemy), BattleFixture.alwaysRoll(0.0));
 
         Summon garmentmaker = battle.summonMemosprite(aglaea);
         battle.processRequests();
@@ -79,8 +77,7 @@ public class AglaeaMemospritesTest {
         Enemy left = BattleFixture.monster();
         Enemy aimed = BattleFixture.monster();
         Enemy right = BattleFixture.monster();
-        Battle battle = new Battle(List.of(aglaea), List.of(left, aimed, right), BattleFixture.alwaysRoll(0.0));
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(aglaea), List.of(left, aimed, right), BattleFixture.alwaysRoll(0.0));
         Summon garmentmaker = battle.summonMemosprite(aglaea);
         battle.processRequests();
 
@@ -113,8 +110,7 @@ public class AglaeaMemospritesTest {
         // mix 5 unexplained points into the reading. Measured 2026-11-04: hers read 25, a teammate's leaves exactly 20.
         Character ally = CharacterFactory.create(1001, LEVEL);
         Enemy enemy = BattleFixture.monster();
-        Battle battle = new Battle(List.of(aglaea, ally), List.of(enemy), BattleFixture.alwaysRoll(0.0));
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(aglaea, ally), List.of(enemy), BattleFixture.alwaysRoll(0.0));
         Summon garmentmaker = battle.summonMemosprite(aglaea);
         battle.processRequests();
         double before = aglaea.getCurrentEnergy();
@@ -139,8 +135,7 @@ public class AglaeaMemospritesTest {
     public void theMemospriteStacksSpeedOnlyOnAThreadedHit() {
         Character aglaea = CharacterFactory.create(AGLAEA, LEVEL);
         Enemy enemy = BattleFixture.monster();
-        Battle battle = new Battle(List.of(aglaea), List.of(enemy), BattleFixture.alwaysRoll(0.0));
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(aglaea), List.of(enemy), BattleFixture.alwaysRoll(0.0));
         Summon garmentmaker = battle.summonMemosprite(aglaea);
         battle.processRequests();
         double base = garmentmaker.getAttribute(com.laosun.aluminium.enums.AttributeType.SPEED).get();
@@ -176,8 +171,7 @@ public class AglaeaMemospritesTest {
     public void theStanceSpeedFollowsTheLayersLive() {
         Character aglaea = CharacterFactory.create(AGLAEA, LEVEL);
         Enemy enemy = BattleFixture.monster();
-        Battle battle = new Battle(List.of(aglaea), List.of(enemy), BattleFixture.alwaysRoll(0.0));
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(aglaea), List.of(enemy), BattleFixture.alwaysRoll(0.0));
         double base = aglaea.getAttribute(com.laosun.aluminium.enums.AttributeType.SPEED).get();
 
         battle.castImmediate(aglaea.getSkills().get(com.laosun.aluminium.enums.SkillType.ULTRA),
@@ -213,8 +207,7 @@ public class AglaeaMemospritesTest {
     private static int layersAfterHerAttack(int eidolon) {
         Character aglaea = CharacterFactory.create(AGLAEA, LEVEL, false, null, null, eidolon);
         Enemy enemy = BattleFixture.monster();
-        Battle battle = new Battle(List.of(aglaea), List.of(enemy), BattleFixture.alwaysRoll(0.0));
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(aglaea), List.of(enemy), BattleFixture.alwaysRoll(0.0));
         Summon garmentmaker = battle.summonMemosprite(aglaea);
         battle.processRequests();
         for (int hit = 0; hit < 9; hit++) {
@@ -236,8 +229,7 @@ public class AglaeaMemospritesTest {
     public void theKeptLayerComesBackOnTheNextSummon() {
         Character aglaea = CharacterFactory.create(AGLAEA, LEVEL);
         Enemy enemy = BattleFixture.monster();
-        Battle battle = new Battle(List.of(aglaea), List.of(enemy), BattleFixture.alwaysRoll(0.0));
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(aglaea), List.of(enemy), BattleFixture.alwaysRoll(0.0));
         Summon first = battle.summonMemosprite(aglaea);
         battle.processRequests();
         for (int layer = 0; layer < 2; layer++) {
@@ -270,8 +262,7 @@ public class AglaeaMemospritesTest {
     public void theCountdownDestroysTheGarmentmaker() {
         Character aglaea = CharacterFactory.create(AGLAEA, LEVEL);
         Enemy enemy = BattleFixture.monster();
-        Battle battle = new Battle(List.of(aglaea), List.of(enemy), BattleFixture.alwaysRoll(0.0));
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(aglaea), List.of(enemy), BattleFixture.alwaysRoll(0.0));
         battle.castImmediate(aglaea.getSkills().get(com.laosun.aluminium.enums.SkillType.ULTRA), aglaea, List.of(enemy));
         battle.processRequests();
         Summon garmentmaker = battle.summonOf(aglaea);
@@ -294,8 +285,7 @@ public class AglaeaMemospritesTest {
     public void theGarmentmakerShrugsOffControl() {
         Character aglaea = CharacterFactory.create(AGLAEA, LEVEL);
         Enemy enemy = BattleFixture.monster();
-        Battle battle = new Battle(List.of(aglaea), List.of(enemy), BattleFixture.alwaysRoll(0.0));
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(aglaea), List.of(enemy), BattleFixture.alwaysRoll(0.0));
         Summon garmentmaker = battle.summonMemosprite(aglaea);
         battle.processRequests();
 

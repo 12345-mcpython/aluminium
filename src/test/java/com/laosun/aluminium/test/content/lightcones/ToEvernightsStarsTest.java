@@ -118,9 +118,8 @@ public class ToEvernightsStarsTest {
 
         private Fixture() {
             wearer = CharacterFactory.create(WEARER, LEVEL, true, Weapon.build(CONE, LEVEL, false, 1));
-            battle = new Battle(new ArrayList<>(List.of(wearer, CharacterFactory.create(ALLY, LEVEL))),
+            battle = BattleFixture.started(new ArrayList<>(List.of(wearer, CharacterFactory.create(ALLY, LEVEL))),
                     new ArrayList<>(List.of(enemy)), BattleFixture.seeded());
-            battle.startBattle();
             Summon found = battle.memospriteOf(wearer);
             if (found == null) {
                 found = battle.summonMemosprite(wearer);

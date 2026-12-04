@@ -141,11 +141,10 @@ public class AlliesOfPathExceptSelectorTest {
         final Character aimed;
 
         Fixture() {
-            battle = new Battle(
+            battle = BattleFixture.started(
                     List.of(CharacterFactory.create(PEARL, LEVEL), CharacterFactory.create(ELATION_MATE, LEVEL),
                             CharacterFactory.create(HUNTER, LEVEL), CharacterFactory.create(1101, LEVEL)),
                     List.of(BattleFixture.monster()), BattleFixture.seeded());
-            battle.startBattle();
             battle.processRequests();
             owner = battle.characters().get(0);
             mate = battle.characters().get(1);

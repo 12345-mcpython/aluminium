@@ -62,8 +62,7 @@ public class SiblingElationTest {
         Character trailblazer = CharacterFactory.create(cid, LEVEL, false, null, null, eidolon);
         Character ally = CharacterFactory.create(GIFT_ALLY, LEVEL);
         Enemy enemy = BattleFixture.monster();
-        Battle battle = new Battle(List.of(trailblazer, ally), List.of(enemy), BattleFixture.seeded());
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(trailblazer, ally), List.of(enemy), BattleFixture.seeded());
         battle.processRequests();
         int before = ally.getResources().value("elation:certified_banger");
         for (int i = 0; i < skills; i++) {
@@ -85,9 +84,8 @@ public class SiblingElationTest {
                     .getAttribute(AttributeType.CRIT_CHANCE).get();
             Character trailblazer = CharacterFactory.create(cid, LEVEL);
             Character ally = CharacterFactory.create(ELATION_ALLY, LEVEL);
-            Battle battle = new Battle(List.of(trailblazer, ally),
+            Battle battle = BattleFixture.started(List.of(trailblazer, ally),
                     List.of(BattleFixture.monster()), BattleFixture.seeded());
-            battle.startBattle();
             battle.processRequests();
             Assertions.assertEquals(0.15, trailblazer.getAttribute(AttributeType.CRIT_CHANCE).get() - rawCrit, 1e-9,
                     "cid " + cid + ": 「自身暴击率提高15%」");
@@ -121,9 +119,8 @@ public class SiblingElationTest {
         Character trailblazer = CharacterFactory.create(cid, LEVEL);
         trailblazer.setAttribute(AttributeType.ATTACK,
                 new com.laosun.aluminium.model.DoubleValue(attack));
-        Battle battle = new Battle(List.of(trailblazer, CharacterFactory.create(ELATION_ALLY, LEVEL)),
+        Battle battle = BattleFixture.started(List.of(trailblazer, CharacterFactory.create(ELATION_ALLY, LEVEL)),
                 List.of(BattleFixture.monster()), BattleFixture.seeded());
-        battle.startBattle();
         battle.processRequests();
         return trailblazer.getAttribute(AttributeType.ELATION_DAMAGE_BOOST).get() - raw;
     }
@@ -149,8 +146,7 @@ public class SiblingElationTest {
         Character trailblazer = CharacterFactory.create(cid, LEVEL);
         Character ally = CharacterFactory.create(ELATION_ALLY, LEVEL);
         Enemy enemy = BattleFixture.monster();
-        Battle battle = new Battle(List.of(trailblazer, ally), List.of(enemy), BattleFixture.seeded());
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(trailblazer, ally), List.of(enemy), BattleFixture.seeded());
         battle.processRequests();
         if (elationCastFirst) {
             battle.fire(com.laosun.aluminium.trigger.TriggerPayload.Cast.of(
@@ -180,8 +176,7 @@ public class SiblingElationTest {
 
     private static double elationLevel(int cid, int eidolon) {
         Character trailblazer = CharacterFactory.create(cid, LEVEL, false, null, null, eidolon);
-        Battle battle = new Battle(List.of(trailblazer), List.of(BattleFixture.monster()), BattleFixture.seeded());
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(trailblazer), List.of(BattleFixture.monster()), BattleFixture.seeded());
         battle.processRequests();
         var skill = trailblazer.getSkills().get(SkillType.ELATION_SKILL);
         Assertions.assertNotNull(skill, "cid " + cid + ": the pair carries an Elation skill");
@@ -211,8 +206,7 @@ public class SiblingElationTest {
         for (int cid : new int[]{8009, 8010}) {
             Character tb = CharacterFactory.create(cid, LEVEL);
             Enemy enemy = BattleFixture.monster();
-            Battle battle = new Battle(List.of(tb), List.of(enemy), fixed());
-            battle.startBattle();
+            Battle battle = BattleFixture.started(List.of(tb), List.of(enemy), fixed());
             double before = tb.getCurrentEnergy();
 
             battle.fire(com.laosun.aluminium.trigger.TriggerPayload.Simple.of(TriggerEvent.ALLY_ATTACK, tb, enemy, 0, 0));
@@ -286,8 +280,7 @@ public class SiblingElationTest {
     private static double[] advanceAfterUltimate(int allyCid) {
         Character tb = CharacterFactory.create(8010, LEVEL);
         Character ally = CharacterFactory.create(allyCid, LEVEL);
-        Battle battle = new Battle(List.of(tb, ally), List.of(BattleFixture.monster()), fixed());
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(tb, ally), List.of(BattleFixture.monster()), fixed());
         double before = timeRemaining(battle, ally);
         battle.fire(com.laosun.aluminium.trigger.TriggerPayload.Simple.of(TriggerEvent.ULT_CAST, tb, ally, 0, 0));
         return new double[]{before, timeRemaining(battle, ally)};
@@ -322,8 +315,7 @@ public class SiblingElationTest {
                     TriggerEvent.ULT_CAST.name(), List.of("actor == self"), effect))));
         }
         Enemy enemy = BattleFixture.monster();
-        Battle battle = new Battle(List.of(tb, ally), List.of(enemy), fixed());
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(tb, ally), List.of(enemy), fixed());
         double before = ally.getAttribute(AttributeType.CRIT_ATTACK).get();
         battle.fire(com.laosun.aluminium.trigger.TriggerPayload.Simple.of(TriggerEvent.ULT_CAST, tb, ally, 0, 0));
         return ally.getAttribute(AttributeType.CRIT_ATTACK).get() - before;

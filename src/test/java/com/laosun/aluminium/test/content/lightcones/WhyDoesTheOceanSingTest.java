@@ -82,9 +82,8 @@ public class WhyDoesTheOceanSingTest {
         Character wearer = CharacterFactory.create(CONE_WEARER, LEVEL, true, Weapon.build(23047, LEVEL, false, 1));
         Character ally = CharacterFactory.create(1001, LEVEL);
         Enemy enemy = BattleFixture.monster();
-        Battle battle = new Battle(new ArrayList<>(List.of(wearer, ally)), new ArrayList<>(List.of(enemy)),
+        Battle battle = BattleFixture.started(new ArrayList<>(List.of(wearer, ally)), new ArrayList<>(List.of(enemy)),
                 BattleFixture.alwaysRoll(0.0));
-        battle.startBattle();
 
         battle.fire(com.laosun.aluminium.trigger.TriggerPayload.Simple.of(
                 TriggerEvent.DEBUFF_APPLIED, ally, enemy, 0, 0));
@@ -109,9 +108,8 @@ public class WhyDoesTheOceanSingTest {
         Character wearer = CharacterFactory.create(CONE_WEARER, LEVEL, true, Weapon.build(23047, LEVEL, false, 1));
         Character ally = CharacterFactory.create(1001, LEVEL);
         Enemy enemy = BattleFixture.monster();
-        Battle battle = new Battle(new ArrayList<>(List.of(wearer, ally)), new ArrayList<>(List.of(enemy)),
+        Battle battle = BattleFixture.started(new ArrayList<>(List.of(wearer, ally)), new ArrayList<>(List.of(enemy)),
                 BattleFixture.alwaysRoll(0.0));
-        battle.startBattle();
         battle.fire(com.laosun.aluminium.trigger.TriggerPayload.Simple.of(
                 TriggerEvent.DEBUFF_APPLIED, wearer, enemy, 0, 0));
         battle.processRequests();
@@ -133,9 +131,8 @@ public class WhyDoesTheOceanSingTest {
         Character wearer = CharacterFactory.create(CONE_WEARER, LEVEL, true, Weapon.build(23047, LEVEL, false, 1));
         Character ally = CharacterFactory.create(1001, LEVEL);
         Enemy enemy = BattleFixture.monster();
-        Battle battle = new Battle(new ArrayList<>(List.of(wearer, ally)), new ArrayList<>(List.of(enemy)),
+        Battle battle = BattleFixture.started(new ArrayList<>(List.of(wearer, ally)), new ArrayList<>(List.of(enemy)),
                 BattleFixture.seeded());
-        battle.startBattle();
         double before = ally.getAttribute(com.laosun.aluminium.enums.AttributeType.SPEED).get();
 
         battle.fire(com.laosun.aluminium.trigger.TriggerPayload.Simple.of(
@@ -180,9 +177,8 @@ public class WhyDoesTheOceanSingTest {
         Run() {
             wearer = CharacterFactory.create(CONE_WEARER, LEVEL, true, Weapon.build(23047, LEVEL, false, 1));
             enemy = BattleFixture.monster();
-            battle = new Battle(new ArrayList<>(List.of(wearer)), new ArrayList<>(List.of(enemy)),
+            battle = BattleFixture.started(new ArrayList<>(List.of(wearer)), new ArrayList<>(List.of(enemy)),
                     BattleFixture.seeded());
-            battle.startBattle();
             enemy.getBuffManager().addBuff(new com.laosun.aluminium.buff.StateBuff("char:23047/soul_bewitched", 3));
         }
 

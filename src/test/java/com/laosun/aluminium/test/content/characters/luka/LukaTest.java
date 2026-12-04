@@ -358,9 +358,8 @@ public class LukaTest {
 
         private CycleFixture() {
             luka = CharacterFactory.create(LUKA, LEVEL);
-            battle = new Battle(new ArrayList<>(List.of(luka, CharacterFactory.create(1001, LEVEL))),
+            battle = BattleFixture.started(new ArrayList<>(List.of(luka, CharacterFactory.create(1001, LEVEL))),
                     new ArrayList<>(List.of(enemy)), BattleFixture.seeded());
-            battle.startBattle();
         }
 
         private int stacks() {
@@ -384,9 +383,8 @@ public class LukaTest {
 
         private UltFixture() {
             luka = CharacterFactory.create(LUKA, LEVEL);
-            battle = new Battle(new ArrayList<>(List.of(luka, CharacterFactory.create(1001, LEVEL))),
+            battle = BattleFixture.started(new ArrayList<>(List.of(luka, CharacterFactory.create(1001, LEVEL))),
                     new ArrayList<>(List.of(enemy)), BattleFixture.seeded());
-            battle.startBattle();
         }
 
         private void castUltimate() {
@@ -402,8 +400,7 @@ public class LukaTest {
 
         private TraceFixture() {
             luka = CharacterFactory.create(LUKA, 80);
-            battle = new Battle(List.of(luka), List.of(enemy), BattleFixture.seeded());
-            battle.startBattle();
+            battle = BattleFixture.started(List.of(luka), List.of(enemy), BattleFixture.seeded());
             battle.processRequests();
         }
 

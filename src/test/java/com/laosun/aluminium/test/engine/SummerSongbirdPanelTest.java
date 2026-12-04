@@ -33,9 +33,8 @@ public class SummerSongbirdPanelTest {
     @Test
     public void theMemospriteInheritsHerPanelAsRatios() {
         Character robin = CharacterFactory.create(ROBIN, 80);
-        Battle battle = new Battle(List.of(robin),
+        Battle battle = BattleFixture.started(List.of(robin),
                 List.of(BattleFixture.monster()), BattleFixture.seeded());
-        battle.startBattle();
         battle.processRequests();
 
         Summon bird = battle.summonMemosprite(robin);

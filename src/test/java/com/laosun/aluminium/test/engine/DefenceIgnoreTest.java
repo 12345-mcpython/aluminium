@@ -124,8 +124,7 @@ public class DefenceIgnoreTest {
     public void theGrantExpiresWithItsTurnCount() {
         Character attacker = attackerWith(defenceIgnoreRule(0.5, 3));
         Enemy target = freshMonster();
-        Battle battle = new Battle(List.of(attacker), List.of(target), BattleFixture.seeded());
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(attacker), List.of(target), BattleFixture.seeded());
         double whileBuffed = hit(battle, attacker);
         double granted = attacker.getAttribute(AttributeType.DEFENCE_IGNORE).get();
         for (int turn = 0; turn < 3; turn++) {
@@ -191,8 +190,7 @@ public class DefenceIgnoreTest {
     @Test
     public void atRankFourTheUltimateGrantsIt() {
         Character jade = jadeAt(4);
-        Battle battle = new Battle(List.of(jade), List.of(freshMonster()), BattleFixture.seeded());
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(jade), List.of(freshMonster()), BattleFixture.seeded());
 
         battle.fire(com.laosun.aluminium.trigger.TriggerPayload.Simple.of(TriggerEvent.ULT_CAST, jade, null, 0, 0));
 
@@ -206,8 +204,7 @@ public class DefenceIgnoreTest {
     @Test
     public void belowRankFourNothingIsGranted() {
         Character jade = jadeAt(3);
-        Battle battle = new Battle(List.of(jade), List.of(freshMonster()), BattleFixture.seeded());
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(jade), List.of(freshMonster()), BattleFixture.seeded());
 
         battle.fire(com.laosun.aluminium.trigger.TriggerPayload.Simple.of(TriggerEvent.ULT_CAST, jade, null, 0, 0));
 
@@ -222,8 +219,7 @@ public class DefenceIgnoreTest {
     public void anAllyUltimateDoesNotGrantIt() {
         Character jade = jadeAt(4);
         Character ally = CharacterFactory.create(ATTACKER, LEVEL);
-        Battle battle = new Battle(List.of(jade, ally), List.of(freshMonster()), BattleFixture.seeded());
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(jade, ally), List.of(freshMonster()), BattleFixture.seeded());
 
         battle.fire(com.laosun.aluminium.trigger.TriggerPayload.Simple.of(TriggerEvent.ULT_CAST, ally, null, 0, 0));
 
@@ -257,8 +253,7 @@ public class DefenceIgnoreTest {
                 .map(p -> defenceIgnoreRule(p, null, maxStacks))
                 .toArray(TriggerSpec[]::new));
         Enemy target = freshMonster();
-        Battle battle = new Battle(List.of(attacker), List.of(target), BattleFixture.seeded());
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(attacker), List.of(target), BattleFixture.seeded());
         return hit(battle, attacker);
     }
 

@@ -354,9 +354,8 @@ public class LuochaTest {
             for (int i = 0; i < enemyCount; i++) {
                 enemies.add(BattleFixture.monster());
             }
-            battle = new Battle(new ArrayList<>(List.of(luocha, CharacterFactory.create(ALLY_FOR_DISPEL, LEVEL))),
+            battle = BattleFixture.started(new ArrayList<>(List.of(luocha, CharacterFactory.create(ALLY_FOR_DISPEL, LEVEL))),
                     new ArrayList<>(enemies), BattleFixture.seeded());
-            battle.startBattle();
         }
 
         private void castUltimate() {

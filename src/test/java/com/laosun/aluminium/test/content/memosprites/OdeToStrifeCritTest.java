@@ -50,9 +50,8 @@ public class OdeToStrifeCritTest {
                 return 0.0;
             }
         };
-        Battle battle = new Battle(List.of(cyrene, mydei),
+        Battle battle = BattleFixture.started(List.of(cyrene, mydei),
                 List.of(BattleFixture.monster()), alwaysCrit);
-        battle.startBattle();
         battle.processRequests();
         Summon demiurge = battle.summonServant(cyrene);
         battle.processRequests();

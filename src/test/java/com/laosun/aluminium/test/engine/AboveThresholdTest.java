@@ -54,9 +54,8 @@ public class AboveThresholdTest {
         TriggerSpecs.set(effect, "target", "self");
         owner.setTriggerTable(new TriggerTable(OWNER, List.of(TriggerSpecs.rule("BATTLE_START",
                 List.of(), effect))));
-        Battle battle = new Battle(List.of(owner),
+        Battle battle = BattleFixture.started(List.of(owner),
                 List.of(BattleFixture.monster()), BattleFixture.seeded());
-        battle.startBattle();
         battle.processRequests();
         return owner.getAttribute(AttributeType.ALL_DAMAGE_TYPE_BOOST).get();
     }

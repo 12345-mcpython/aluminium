@@ -98,9 +98,8 @@ public class SleepLikeTheDeadTest {
             DoubleValue chance = wearer.getAttribute(AttributeType.CRIT_CHANCE);
             // Force the roll: far below zero never crits, far above one always does.
             chance.addModifier(DoubleValue.Modifier.pure(crits ? 10 : -10));
-            battle = new Battle(new ArrayList<>(List.of(wearer, CharacterFactory.create(ALLY, LEVEL))),
+            battle = BattleFixture.started(new ArrayList<>(List.of(wearer, CharacterFactory.create(ALLY, LEVEL))),
                     new ArrayList<>(List.of(enemy)), BattleFixture.seeded());
-            battle.startBattle();
         }
 
         /**

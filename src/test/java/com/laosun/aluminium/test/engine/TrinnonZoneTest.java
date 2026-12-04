@@ -44,8 +44,7 @@ public class TrinnonZoneTest {
         Character trinnon = CharacterFactory.create(TRINNON, LEVEL);
         Character ally = CharacterFactory.create(ALLY, LEVEL);
         Enemy enemy = BattleFixture.monster();
-        Battle battle = new Battle(List.of(trinnon, ally), List.of(enemy), BattleFixture.seeded());
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(trinnon, ally), List.of(enemy), BattleFixture.seeded());
         if (withZone) {
             battle.castImmediate(trinnon.getSkills().get(SkillType.ULTRA), trinnon, List.of(enemy));
         }

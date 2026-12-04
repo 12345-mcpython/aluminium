@@ -33,8 +33,7 @@ public class RappaTest {
     public void everyBreakAddsOneChargeUpToTen() {
         Character rappa = CharacterFactory.create(RAPPA, LEVEL);
         Enemy enemy = BattleFixture.monster();
-        Battle battle = new Battle(List.of(rappa), List.of(enemy), fixed());
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(rappa), List.of(enemy), fixed());
 
         Assertions.assertEquals(0, chargeOf(rappa), "the document states no initial value, so it starts at 0");
         battle.fire(com.laosun.aluminium.trigger.TriggerPayload.Simple.of(TriggerEvent.BREAK, rappa, enemy, 0, 0));
@@ -79,8 +78,7 @@ public class RappaTest {
     public void breakDamageIsAmplifiedByExactlyTheAuthoredShare() {
         Character unit = CharacterFactory.create(RAPPA, LEVEL);
         Enemy enemy = BattleFixture.monster();
-        Battle battle = new Battle(List.of(unit), List.of(enemy), BattleFixture.seeded());
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(unit), List.of(enemy), BattleFixture.seeded());
         double normal = battle.applyDamage(enemy, new Damage(unit, enemy, DamageElement.FIRE, DamageType.NORMAL, 1000));
         battle.fire(com.laosun.aluminium.trigger.TriggerPayload.Simple.of(TriggerEvent.BREAK, unit, enemy, 0, 0));
         double breaking = battle.applyDamage(enemy, new Damage(unit, enemy, DamageElement.FIRE, DamageType.BREAK, 1000));

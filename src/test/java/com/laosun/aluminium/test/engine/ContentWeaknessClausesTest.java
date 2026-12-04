@@ -137,8 +137,7 @@ public class ContentWeaknessClausesTest {
     public void theInsertedWeaknessFromContentActuallyExpires() {
         Character bto = CharacterFactory.create(1315, LEVEL);
         Enemy enemy = EnemyFactory.create(MONSTER, 90, 1);
-        Battle battle = new Battle(List.of(bto), List.of(enemy), BattleFixture.seeded());
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(bto), List.of(enemy), BattleFixture.seeded());
         Assertions.assertFalse(enemy.isWeakTo(DamageElement.PHYSICAL), "1002011 must not already have Physical");
         bto.setCurrentEnergy(bto.getMaxEnergy());
         Assertions.assertTrue(battle.castUltra(bto, List.of(enemy)), "the ultimate must cast at full energy");

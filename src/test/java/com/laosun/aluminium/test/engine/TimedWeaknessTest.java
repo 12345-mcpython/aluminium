@@ -56,8 +56,7 @@ public class TimedWeaknessTest {
         TriggerSpecs.set(rule, "when", List.of("actor == self"));
         wearer.setTriggerTable(new TriggerTable(WEARER, List.of(rule)));
 
-        Battle battle = new Battle(List.of(wearer), List.of(enemy), BattleFixture.seeded());
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(wearer), List.of(enemy), BattleFixture.seeded());
         Assertions.assertFalse(enemy.isWeakTo(chosen), "the enemy must not already have it");
 
         battle.fire(com.laosun.aluminium.trigger.TriggerPayload.Simple.of(TriggerEvent.SKILL_CAST, wearer, enemy, 0, 0));

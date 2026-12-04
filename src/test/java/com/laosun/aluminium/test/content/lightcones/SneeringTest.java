@@ -89,8 +89,7 @@ public class SneeringTest {
             wearer = CharacterFactory.create(WEARER, LEVEL, true,
                     withCone ? Weapon.build(20023, LEVEL, false, rank) : null);
             enemy = BattleFixture.monster();
-            battle = new Battle(List.of(wearer), List.of(enemy), BattleFixture.seeded());
-            battle.startBattle();
+            battle = BattleFixture.started(List.of(wearer), List.of(enemy), BattleFixture.seeded());
             battle.processRequests();
         }
 

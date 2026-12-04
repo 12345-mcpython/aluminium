@@ -32,9 +32,8 @@ public class UltCritDamageTraceTest {
     @Test
     public void withoutEidolonOneTheUltimateRaisesNothing() {
         Character owner = CharacterFactory.create(OWNER, 80, false, null, null, 0);
-        Battle battle = new Battle(List.of(owner),
+        Battle battle = BattleFixture.started(List.of(owner),
                 List.of(BattleFixture.monster()), BattleFixture.seeded());
-        battle.startBattle();
         battle.processRequests();
 
         double before = owner.getAttribute(AttributeType.CRIT_ATTACK).get();
@@ -55,9 +54,8 @@ public class UltCritDamageTraceTest {
     @Test
     public void beforeTheUltimateThePanelIsUntouched() {
         Character owner = CharacterFactory.create(OWNER, 80, false, null, null, 0);
-        Battle battle = new Battle(List.of(owner),
+        Battle battle = BattleFixture.started(List.of(owner),
                 List.of(BattleFixture.monster()), BattleFixture.seeded());
-        battle.startBattle();
         battle.processRequests();
 
         double before = owner.getAttribute(AttributeType.CRIT_ATTACK).get();

@@ -81,13 +81,12 @@ public class RolledStateTest {
         }
         pela.setTriggerTable(new TriggerTable(CID, List.of(TriggerSpecs.rule("KILL", List.of("actor == self"), state))));
 
-        Battle battle = new Battle(List.of(pela), List.of(enemy), new Random() {
+        Battle battle = BattleFixture.started(List.of(pela), List.of(enemy), new Random() {
             @Override
             public double nextDouble() {
                 return roll;
             }
         });
-        battle.startBattle();
         battle.fire(com.laosun.aluminium.trigger.TriggerPayload.Simple.of(TriggerEvent.KILL, pela, enemy, 0, 0));
         return enemy.getBuffManager().hasState("char:1106/general_solution");
     }

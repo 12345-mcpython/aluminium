@@ -174,8 +174,7 @@ public class HimekoTest {
         Character ally = CharacterFactory.create(ALLY, LEVEL);
         Enemy first = dummy();
         Enemy second = dummy();
-        Battle battle = new Battle(List.of(himeko, ally), List.of(first, second), BattleFixture.seeded());
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(himeko, ally), List.of(first, second), BattleFixture.seeded());
         chargeTo(himeko, first, battle);
 
         // 1. The follow-up cannot retrigger itself: the first ally attack spends the charge, the second finds none.
@@ -216,8 +215,7 @@ public class HimekoTest {
         Character ally = CharacterFactory.create(ALLY, LEVEL);
         Enemy first = dummy();
         Enemy second = dummy();
-        Battle battle = new Battle(List.of(himeko, ally), List.of(first, second), BattleFixture.seeded());
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(himeko, ally), List.of(first, second), BattleFixture.seeded());
         chargeTo(himeko, first, battle);
         himeko.getResources().spend(CHARGE, 1);
         Assertions.assertEquals(2, himeko.getResources().value(CHARGE), "precondition: 2 of 3");
@@ -249,8 +247,7 @@ public class HimekoTest {
         himeko.setAttribute(AttributeType.CRIT_CHANCE, new DoubleValue(0));
         Enemy first = dummy();
         Enemy second = dummy();
-        Battle battle = new Battle(List.of(himeko), List.of(first, second), BattleFixture.seeded());
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(himeko), List.of(first, second), BattleFixture.seeded());
         chargeTo(himeko, first, battle);
 
         double secondBefore = second.getCurrentHp();
@@ -489,8 +486,7 @@ public class HimekoTest {
         Character her = CharacterFactory.create(HIMEKO, LEVEL);
         Enemy victim = BattleFixture.monster();
         // Roll under the 50% base chance: the burn lands.
-        Battle battle = new Battle(List.of(her), List.of(victim), always(0.1));
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(her), List.of(victim), always(0.1));
         battle.castImmediate(her.getSkills().get(SkillType.COMMON), her, List.of(victim));
         battle.processRequests();
         boolean burning = victim.getBuffManager().hasState("dot:burn") || victim.getBuffManager().stacksOf("dot:burn") > 0;
@@ -508,8 +504,7 @@ public class HimekoTest {
     public void eidolonOneSpeedsHerUpAfterTheFollowUp() {
         Character her = CharacterFactory.create(HIMEKO, LEVEL, false, null, null, 1);
         Enemy victim = BattleFixture.monster();
-        Battle battle = new Battle(List.of(her), List.of(victim), always(0.99));
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(her), List.of(victim), always(0.99));
         double before = her.getAttribute(AttributeType.SPEED).get();
         battle.fire(com.laosun.aluminium.trigger.TriggerPayload.Simple.of(com.laosun.aluminium.enums.TriggerEvent.FOLLOW_UP, her, victim, 0, 0));
         battle.processRequests();
@@ -597,8 +592,7 @@ public class HimekoTest {
             her.consumeHp(her.getMaxHp() * 0.3);
         }
         Enemy victim = BattleFixture.monster();
-        Battle battle = new Battle(List.of(her), List.of(victim), rolls);
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(her), List.of(victim), rolls);
         java.util.List<com.laosun.aluminium.damage.Damage> settled = new java.util.ArrayList<>();
         battle.addDamageObserver((damage, applied, hpLoss, shieldAbsorbed, died) -> settled.add(damage));
         battle.castImmediate(her.getSkills().get(SkillType.COMMON), her, List.of(victim));
@@ -613,8 +607,7 @@ public class HimekoTest {
             her.consumeHp(her.getMaxHp() * 0.3);
         }
         Enemy victim = BattleFixture.monster();
-        Battle battle = new Battle(List.of(her), List.of(victim), always(0.99));
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(her), List.of(victim), always(0.99));
         java.util.List<com.laosun.aluminium.damage.Damage> settled = new java.util.ArrayList<>();
         battle.addDamageObserver((damage, applied, hpLoss, shieldAbsorbed, died) -> settled.add(damage));
         battle.castImmediate(her.getSkills().get(SkillType.COMMON), her, List.of(victim));
@@ -629,16 +622,14 @@ public class HimekoTest {
         victim.setAttribute(AttributeType.HEALTH, new DoubleValue(900000));
         victim.heal(900000);
         victim.takeDamage(victim.getCurrentHp() * 0.6);
-        Battle battle = new Battle(List.of(her), List.of(victim), always(0.99));
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(her), List.of(victim), always(0.99));
         double before = victim.getCurrentHp();
         battle.castImmediate(her.getSkills().get(SkillType.COMMON), her, List.of(victim));
         double dealt = before - victim.getCurrentHp();
 
         Character reference = CharacterFactory.create(HIMEKO, LEVEL);
         Enemy other = BattleFixture.monster();
-        Battle clean = new Battle(List.of(reference), List.of(other), always(0.99));
-        clean.startBattle();
+        Battle clean = BattleFixture.started(List.of(reference), List.of(other), always(0.99));
         double cleanBefore = other.getCurrentHp();
         clean.castImmediate(reference.getSkills().get(SkillType.COMMON), reference, List.of(other));
         return (dealt / (cleanBefore - other.getCurrentHp())) - 1.0;
@@ -688,8 +679,7 @@ public class HimekoTest {
     public void aKillFromAnotherSourceDoesNotPayHerExtra() {
         Character hero = CharacterFactory.create(HIMEKO, LEVEL);
         Enemy enemy = weakEnemy();
-        Battle battle = new Battle(List.of(hero), List.of(enemy), fixed());
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(hero), List.of(enemy), fixed());
         enemy.takeDamage(enemy.getMaxHp() - 1);
         double before = hero.getCurrentEnergy();
 
@@ -713,8 +703,7 @@ public class HimekoTest {
     private static double ultimateEnergy(boolean theEnemyDies) {
         Character hero = CharacterFactory.create(HIMEKO, LEVEL);
         Enemy enemy = weakEnemy();
-        Battle battle = new Battle(List.of(hero), List.of(enemy), fixed());
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(hero), List.of(enemy), fixed());
         if (theEnemyDies) {
             enemy.takeDamage(enemy.getMaxHp() - 1);
         }

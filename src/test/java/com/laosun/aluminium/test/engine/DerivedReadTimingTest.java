@@ -42,9 +42,8 @@ public class DerivedReadTimingTest {
     @Test
     public void aDerivedReadSeesAnAttributeGrantedEarlierInTheSameEvent() {
         Character pearl = CharacterFactory.create(PEARL, 80);
-        Battle battle = new Battle(List.of(pearl, CharacterFactory.create(HUNTER, 80)),
+        Battle battle = BattleFixture.started(List.of(pearl, CharacterFactory.create(HUNTER, 80)),
                 List.of(BattleFixture.monster()), BattleFixture.seeded());
-        battle.startBattle();
         battle.processRequests();
         Character her = battle.characters().getFirst();
 

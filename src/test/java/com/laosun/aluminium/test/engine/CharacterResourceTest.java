@@ -218,16 +218,14 @@ public class CharacterResourceTest {
         Character empty = characterWithCharge(0);
         charged.setTriggerTable(new TriggerTable(PLAIN, List.of(chargeThresholdRule())));
         empty.setTriggerTable(new TriggerTable(PLAIN, List.of()));
-        Battle battle = new Battle(List.of(charged, empty), List.of(dummy()), BattleFixture.seeded());
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(charged, empty), List.of(dummy()), BattleFixture.seeded());
         int ownerFires = battle.fire(com.laosun.aluminium.trigger.TriggerPayload.Simple.of(TriggerEvent.ALLY_ATTACK, empty, null, 1, 0));
 
         Character chargedAgain = characterWithCharge(0);
         Character fullActor = characterWithCharge(3);
         chargedAgain.setTriggerTable(new TriggerTable(PLAIN, List.of(chargeThresholdRule())));
         fullActor.setTriggerTable(new TriggerTable(PLAIN, List.of()));
-        Battle mirror = new Battle(List.of(chargedAgain, fullActor), List.of(dummy()), BattleFixture.seeded());
-        mirror.startBattle();
+        Battle mirror = BattleFixture.started(List.of(chargedAgain, fullActor), List.of(dummy()), BattleFixture.seeded());
         int actorOnly = mirror.fire(com.laosun.aluminium.trigger.TriggerPayload.Simple.of(TriggerEvent.ALLY_ATTACK, fullActor, null, 1, 0));
 
         int undeclared = fireWithUndeclaredResource();
@@ -362,8 +360,7 @@ public class CharacterResourceTest {
     private static int fireAtCharge(int charge) {
         Character owner = characterWithCharge(charge);
         owner.setTriggerTable(new TriggerTable(PLAIN, List.of(chargeThresholdRule())));
-        Battle battle = new Battle(List.of(owner), List.of(dummy()), BattleFixture.seeded());
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(owner), List.of(dummy()), BattleFixture.seeded());
         return battle.fire(com.laosun.aluminium.trigger.TriggerPayload.Simple.of(TriggerEvent.ALLY_ATTACK, owner, null, 1, 0));
     }
 
@@ -377,8 +374,7 @@ public class CharacterResourceTest {
                 TriggerSpecs.modifyAttr("ATTACK", 0.12, 1));
         TriggerSpecs.set(spec, "when", List.of("self_resource:" + CHARGE + " >= 0"));
         owner.setTriggerTable(new TriggerTable(PLAIN, List.of(spec)));
-        Battle battle = new Battle(List.of(owner), List.of(dummy()), BattleFixture.seeded());
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(owner), List.of(dummy()), BattleFixture.seeded());
         return battle.fire(com.laosun.aluminium.trigger.TriggerPayload.Simple.of(TriggerEvent.ALLY_ATTACK, owner, null, 1, 0));
     }
 

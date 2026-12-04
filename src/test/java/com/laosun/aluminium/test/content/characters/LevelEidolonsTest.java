@@ -41,9 +41,8 @@ public class LevelEidolonsTest {
 
     private static int level(int cid, int eidolon, SkillType slot) {
         Character unit = CharacterFactory.create(cid, LEVEL, true, null, null, eidolon);
-        Battle battle = new Battle(new ArrayList<>(List.of(unit, CharacterFactory.create(1001, LEVEL))),
+        Battle battle = BattleFixture.started(new ArrayList<>(List.of(unit, CharacterFactory.create(1001, LEVEL))),
                 new ArrayList<>(List.of(BattleFixture.monster())), BattleFixture.alwaysRoll(0.0));
-        battle.startBattle();
         return unit.skillLevelBonus(slot);
     }
 }

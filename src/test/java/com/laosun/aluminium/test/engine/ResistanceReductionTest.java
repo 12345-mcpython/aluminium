@@ -44,8 +44,7 @@ public class ResistanceReductionTest {
         applier.setTriggerTable(new TriggerTable(9996, List.of(TriggerSpecs.rule(
                 TriggerEvent.TURN_START.name(), List.of(), reduction(0.2)))));
         Enemy enemy = BattleFixture.monster();
-        Battle battle = new Battle(List.of(caster, applier), List.of(enemy), BattleFixture.seeded());
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(caster, applier), List.of(enemy), BattleFixture.seeded());
         double before = hit(battle, caster, enemy);
 
         battle.fire(com.laosun.aluminium.trigger.TriggerPayload.Simple.of(TriggerEvent.TURN_START, applier, enemy, 0, 0));
@@ -109,8 +108,7 @@ public class ResistanceReductionTest {
         // (it had none until 2026-11-09, which is why this test passed at E0).
         fuxuan.setEidolonRank(6);
         Enemy first = BattleFixture.monster();
-        Battle firstBattle = new Battle(List.of(fuxuan), List.of(first), BattleFixture.seeded());
-        firstBattle.startBattle();
+        Battle firstBattle = BattleFixture.started(List.of(fuxuan), List.of(first), BattleFixture.seeded());
 
         firstBattle.castImmediate(fuxuan.getSkills().get(SkillType.ULTRA), fuxuan, List.of(first));
 
@@ -119,8 +117,7 @@ public class ResistanceReductionTest {
 
         Character nihility = CharacterFactory.create(1304, LEVEL);
         Enemy second = BattleFixture.monster();
-        Battle secondBattle = new Battle(List.of(nihility), List.of(second), BattleFixture.seeded());
-        secondBattle.startBattle();
+        Battle secondBattle = BattleFixture.started(List.of(nihility), List.of(second), BattleFixture.seeded());
 
         secondBattle.castImmediate(nihility.getSkills().get(SkillType.COMMON), nihility, List.of(second));
 

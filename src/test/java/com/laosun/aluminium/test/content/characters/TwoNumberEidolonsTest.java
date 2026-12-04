@@ -42,9 +42,8 @@ public class TwoNumberEidolonsTest {
 
     private static double measure(int cid, int eidolon, AttributeType attribute) {
         Character unit = CharacterFactory.create(cid, LEVEL, true, null, null, eidolon);
-        Battle battle = new Battle(new ArrayList<>(List.of(unit, CharacterFactory.create(1001, LEVEL))),
+        Battle battle = BattleFixture.started(new ArrayList<>(List.of(unit, CharacterFactory.create(1001, LEVEL))),
                 new ArrayList<>(List.of(BattleFixture.monster())), BattleFixture.alwaysRoll(0.0));
-        battle.startBattle();
         return unit.getAttribute(attribute).get();
     }
 
@@ -53,9 +52,8 @@ public class TwoNumberEidolonsTest {
         Enemy enemy = BattleFixture.monster();
         // 1002 has no TALENT row, and 1504's kit commands an ally's talent - so pair it with someone who has one.
         Character ally = CharacterFactory.create(1101, LEVEL);
-        Battle battle = new Battle(new ArrayList<>(List.of(unit, ally)),
+        Battle battle = BattleFixture.started(new ArrayList<>(List.of(unit, ally)),
                 new ArrayList<>(List.of(enemy)), BattleFixture.alwaysRoll(0.0));
-        battle.startBattle();
         double base = unit.getAttribute(attribute).get();
         // Fire the event rather than casting: her kit's other Ultimate clauses command an ALLY's talent, and that path
         // needs a skill_effects row this judge is not about.

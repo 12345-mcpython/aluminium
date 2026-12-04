@@ -83,13 +83,12 @@ public class DotCapTest {
         Character owner = CharacterFactory.create(OWNER, LEVEL);
         Enemy enemy = BattleFixture.monster();
         owner.setTriggerTable(new TriggerTable(OWNER, List.of(rule(maxStacks))));
-        Battle battle = new Battle(List.of(owner), List.of(enemy), new Random() {
+        Battle battle = BattleFixture.started(List.of(owner), List.of(enemy), new Random() {
             @Override
             public double nextDouble() {
                 return 0.0;
             }
         });
-        battle.startBattle();
         for (int i = 0; i < applications; i++) {
             battle.fire(com.laosun.aluminium.trigger.TriggerPayload.Simple.of(TriggerEvent.KILL, owner, enemy, 0, 0));
         }

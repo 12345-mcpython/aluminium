@@ -72,8 +72,7 @@ public class CyreneCombatTest {
 
     private static Scene scene() {
         Character cyrene = CharacterFactory.create(CYRENE, 80);
-        Battle battle = new Battle(List.of(cyrene), List.of(BattleFixture.monster()), BattleFixture.seeded());
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(cyrene), List.of(BattleFixture.monster()), BattleFixture.seeded());
         return new Scene(battle, cyrene, cyrene.getSkills().get(SkillType.ULTRA));
     }
 
@@ -98,8 +97,7 @@ public class CyreneCombatTest {
     @Test
     public void aRefusedCastDoesNotSpendTheSingleUse() {
         Character cyrene = CharacterFactory.create(CYRENE, 80);
-        Battle battle = new Battle(List.of(cyrene), List.of(BattleFixture.monster()), BattleFixture.seeded());
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(cyrene), List.of(BattleFixture.monster()), BattleFixture.seeded());
         Skill ultimate = cyrene.getSkills().get(SkillType.ULTRA);
 
         // A refused cast never reaches the marking: this one is refused for having no target list at all, which is the
@@ -150,8 +148,7 @@ public class CyreneCombatTest {
     public void theUltimateRaisesTheCritRateAndPanelsTheMemosprite() {
         Character cyrene = CharacterFactory.create(CYRENE, 80);
         Character ally = CharacterFactory.create(ALLY, 80);
-        Battle battle = new Battle(List.of(cyrene, ally), List.of(BattleFixture.monster()), BattleFixture.seeded());
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(cyrene, ally), List.of(BattleFixture.monster()), BattleFixture.seeded());
         battle.processRequests();
         double before = cyrene.getAttribute(AttributeType.CRIT_CHANCE).get();
         SkillExecutor.execute(battle, cyrene.getSkills().get(SkillType.ULTRA), cyrene,
@@ -210,9 +207,8 @@ public class CyreneCombatTest {
     public void theSinglePartLandsFirstAndTheAreaPartReachesEveryEnemy() {
         Character cyrene = CharacterFactory.create(CYRENE, 80);
         Character ally = CharacterFactory.create(ALLY, 80);
-        Battle battle = new Battle(List.of(cyrene, ally),
+        Battle battle = BattleFixture.started(List.of(cyrene, ally),
                 List.of(BattleFixture.dummy(), BattleFixture.dummy()), BattleFixture.seeded());
-        battle.startBattle();
         battle.processRequests();
         // The ultimate is what replaces her basic attack with the enhanced row (REPLACE_SKILL in 1415.json).
         SkillExecutor.execute(battle, cyrene.getSkills().get(SkillType.ULTRA), cyrene,
@@ -347,9 +343,8 @@ public class CyreneCombatTest {
         Character hyacine = CharacterFactory.create(1409, 80);
         Character evernight = CharacterFactory.create(1413, 80);
         Character robin = CharacterFactory.create(1512, 80);
-        Battle battle = new Battle(new ArrayList<>(List.of(cyrene, hyacine, evernight, robin)),
+        Battle battle = BattleFixture.started(new ArrayList<>(List.of(cyrene, hyacine, evernight, robin)),
                 new ArrayList<>(List.of(dummy())), noCrit());
-        battle.startBattle();
         battle.processRequests();
 
         Summon demiurge = battle.summonMemosprite(cyrene);
@@ -387,8 +382,7 @@ public class CyreneCombatTest {
     public void everyAllyHitGetsATrueRiderOfTwentyFourPercent() {
         Character cyrene = CharacterFactory.create(CYRENE, 80);
         Character ally = CharacterFactory.create(ALLY, 80);
-        Battle battle = new Battle(List.of(cyrene, ally), List.of(BattleFixture.monster()), BattleFixture.seeded());
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(cyrene, ally), List.of(BattleFixture.monster()), BattleFixture.seeded());
         battle.processRequests();
         // Her Skill opens the barrier.
         SkillExecutor.execute(battle, cyrene.getSkills().get(SkillType.SKILL), cyrene,
@@ -439,8 +433,7 @@ public class CyreneCombatTest {
             allies.add(CharacterFactory.create(cid, 80));
         }
         Enemy target = dummy();
-        Battle battle = new Battle(new ArrayList<>(allies), new ArrayList<>(List.of(target)), noCrit());
-        battle.startBattle();
+        Battle battle = BattleFixture.started(new ArrayList<>(allies), new ArrayList<>(List.of(target)), noCrit());
         battle.processRequests();
         Assertions.assertNotNull(battle.summonMemosprite(cyrene), "precondition: 德谬歌 is on the field");
         // The zone has to be up - the rider is gated on 「结界」 (1415's skill deploys it).

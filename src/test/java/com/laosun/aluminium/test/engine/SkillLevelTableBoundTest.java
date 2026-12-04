@@ -33,9 +33,8 @@ public class SkillLevelTableBoundTest {
     @Test
     public void aRaisePastTheTableStopsAtTheTableAndTheSkillStillWorks() {
         Character pearl = CharacterFactory.create(PEARL, 80, false, null, null, 3);
-        Battle battle = new Battle(List.of(pearl, CharacterFactory.create(ALLY, 80)),
+        Battle battle = BattleFixture.started(List.of(pearl, CharacterFactory.create(ALLY, 80)),
                 List.of(BattleFixture.monster()), BattleFixture.seeded());
-        battle.startBattle();
         battle.processRequests();
         Character her = battle.characters().getFirst();
         var common = her.getSkills().get(SkillType.COMMON);
@@ -66,9 +65,8 @@ public class SkillLevelTableBoundTest {
     @Test
     public void theBasicStillDealsDamageWhenTheRaiseWouldOvershoot() {
         Character pearl = CharacterFactory.create(PEARL, 80, false, null, null, 3);
-        Battle battle = new Battle(List.of(pearl, CharacterFactory.create(ALLY, 80)),
+        Battle battle = BattleFixture.started(List.of(pearl, CharacterFactory.create(ALLY, 80)),
                 List.of(BattleFixture.monster()), BattleFixture.seeded());
-        battle.startBattle();
         battle.processRequests();
         Character her = battle.characters().getFirst();
         var victim = battle.enemyUnits().getFirst();
@@ -88,9 +86,8 @@ public class SkillLevelTableBoundTest {
     @Test
     public void theConventionsOwnLevelIsInsideTheTable() {
         Character pearl = CharacterFactory.create(PEARL, 80, false, null, null, 0);
-        Battle battle = new Battle(List.of(pearl, CharacterFactory.create(ALLY, 80)),
+        Battle battle = BattleFixture.started(List.of(pearl, CharacterFactory.create(ALLY, 80)),
                 List.of(BattleFixture.monster()), BattleFixture.seeded());
-        battle.startBattle();
         battle.processRequests();
         Character her = battle.characters().getFirst();
         var common = her.getSkills().get(SkillType.COMMON);

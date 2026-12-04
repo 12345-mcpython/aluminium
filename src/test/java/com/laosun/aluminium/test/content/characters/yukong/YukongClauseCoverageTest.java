@@ -75,8 +75,7 @@ public class YukongClauseCoverageTest {
 
         private Fixture() {
             yukong = CharacterFactory.create(YUKONG, 80);
-            battle = new Battle(List.of(yukong, ally), List.of(enemy), BattleFixture.seeded());
-            battle.startBattle();
+            battle = BattleFixture.started(List.of(yukong, ally), List.of(enemy), BattleFixture.seeded());
             battle.processRequests();
         }
 

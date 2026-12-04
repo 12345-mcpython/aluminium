@@ -49,9 +49,8 @@ public class CoupDeMainTest {
     public void theCoupEndsBySpendingSixCharge() {
         Character owner = CharacterFactory.create(OWNER, 80);
         Character ally = CharacterFactory.create(ALLY, 80);
-        Battle battle = new Battle(List.of(owner, ally),
+        Battle battle = BattleFixture.started(List.of(owner, ally),
                 List.of(BattleFixture.monster()), BattleFixture.seeded());
-        battle.startBattle();
         battle.processRequests();
 
         Skill hers = owner.getSkills().get(SkillType.SKILL);
@@ -80,9 +79,8 @@ public class CoupDeMainTest {
     private static double damageDealt(boolean keepPeerage) {
         Character owner = CharacterFactory.create(OWNER, 80);
         Character ally = CharacterFactory.create(ALLY, 80);
-        Battle battle = new Battle(List.of(owner, ally),
+        Battle battle = BattleFixture.started(List.of(owner, ally),
                 List.of(BattleFixture.monster()), BattleFixture.seeded());
-        battle.startBattle();
         battle.processRequests();
 
         Skill hers = owner.getSkills().get(SkillType.SKILL);

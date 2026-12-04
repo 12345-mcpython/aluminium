@@ -144,9 +144,8 @@ public class ResourceChangeScopeTest {
     private static Battle battleWith(Character receiver, TriggerSpec giverRule) {
         Character giver = Character.fromAttributes("giver", 1000, 100, 100, 100);
         giver.setTriggerTable(new TriggerTable(1, List.of(giverRule)));
-        Battle battle = new Battle(List.of(receiver, giver), List.of(BattleFixture.monster()),
+        Battle battle = BattleFixture.started(List.of(receiver, giver), List.of(BattleFixture.monster()),
                 BattleFixture.seeded());
-        battle.startBattle();
         battle.processRequests();
         return battle;
     }

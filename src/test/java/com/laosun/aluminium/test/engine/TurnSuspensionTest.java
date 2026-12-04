@@ -95,8 +95,7 @@ public class TurnSuspensionTest {
         private Fixture() {
             march.setTriggerTable(new TriggerTable(MARCH, List.of(turnStartMarker())));
             ally.setTriggerTable(new TriggerTable(ALLY, List.of(turnStartMarker())));
-            battle = new Battle(List.of(march, ally), List.of(BattleFixture.monster()), fixed());
-            battle.startBattle();
+            battle = BattleFixture.started(List.of(march, ally), List.of(BattleFixture.monster()), fixed());
         }
 
         /**

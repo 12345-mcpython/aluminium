@@ -65,8 +65,7 @@ public class MortenaxEidolonFourTest {
         Character mortenax = CharacterFactory.create(MORTENAX, LEVEL, false, null, null, eidolon);
         Character ally = CharacterFactory.create(ALLY, LEVEL);
         Enemy dummy = BattleFixture.dummy();
-        Battle battle = new Battle(List.of(mortenax, ally), List.of(dummy), BattleFixture.seeded());
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(mortenax, ally), List.of(dummy), BattleFixture.seeded());
         battle.processRequests();
         // Why AFTER the start: the E2 rule's own +75% lands at battle start and must stay; these are the OTHER shares
         // of the same additive bucket, and removing them makes the two ranks comparable.
@@ -93,8 +92,7 @@ public class MortenaxEidolonFourTest {
         Character mortenax = CharacterFactory.create(MORTENAX, LEVEL, false, null, null, eidolon);
         Character ally = CharacterFactory.create(ALLY, LEVEL);
         Enemy enemy = BattleFixture.monster();
-        Battle battle = new Battle(List.of(mortenax, ally), List.of(enemy), BattleFixture.alwaysRoll(0.0));
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(mortenax, ally), List.of(enemy), BattleFixture.alwaysRoll(0.0));
         battle.processRequests();
         if (withZone) {
             battle.castImmediate(mortenax.getSkills().get(SkillType.ULTRA), mortenax, List.of(enemy));

@@ -41,8 +41,7 @@ public class DebuffAppliedTierTest {
     private static double critDamage(int debuffs, boolean empower) {
         Character unit = CharacterFactory.create(WEARER, LEVEL, true, null, RelicFactory.suit(117, 4, RELIC_LEVEL));
         Enemy enemy = BattleFixture.monster();
-        Battle battle = new Battle(List.of(unit), List.of(enemy), BattleFixture.seeded());
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(unit), List.of(enemy), BattleFixture.seeded());
         for (int index = 0; index < debuffs; index++) {
             enemy.getBuffManager().addBuff(new DotBuff(unit, DamageElement.FIRE, 100, 3));
         }

@@ -33,8 +33,7 @@ public class FireflyTest {
     public void theSkillLeavesThreeQuartersOfTheWait() {
         Character firefly = CharacterFactory.create(FIREFLY, LEVEL);
         Enemy enemy = BattleFixture.monster();
-        Battle battle = new Battle(List.of(firefly), List.of(enemy), fixed());
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(firefly), List.of(enemy), fixed());
         double before = remaining(battle, firefly);
         Assertions.assertTrue(before > 0, "the fixture must have a wait to skip: " + before);
 
@@ -55,8 +54,7 @@ public class FireflyTest {
     public void theSkillPaysFortyPercentOfMaxHpAndReturnsSixtyPercentOfTheEnergyCap() {
         Character firefly = CharacterFactory.create(FIREFLY, LEVEL);
         Enemy enemy = BattleFixture.monster();
-        Battle battle = new Battle(List.of(firefly), List.of(enemy), BattleFixture.seeded());
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(firefly), List.of(enemy), BattleFixture.seeded());
         battle.processRequests();
         double maxHp = firefly.getMaxHp();
         double maxEnergy = firefly.getMaxEnergy();
@@ -95,8 +93,7 @@ public class FireflyTest {
     public void theUltimateRemovesTheWaitEntirely() {
         Character firefly = CharacterFactory.create(FIREFLY, LEVEL);
         Enemy enemy = BattleFixture.monster();
-        Battle battle = new Battle(List.of(firefly), List.of(enemy), fixed());
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(firefly), List.of(enemy), fixed());
         double before = remaining(battle, firefly);
         Assertions.assertTrue(before > 0, "the fixture must have a wait to skip: " + before);
 
@@ -112,8 +109,7 @@ public class FireflyTest {
     @Test
     public void theFloorRaisesLowEnergyAndLeavesHighEnergyAlone() {
         Character firefly = CharacterFactory.create(FIREFLY, LEVEL);
-        Battle battle = new Battle(List.of(firefly), List.of(EnemyFactory.create(1002011, 100, 1)), BattleFixture.seeded());
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(firefly), List.of(EnemyFactory.create(1002011, 100, 1)), BattleFixture.seeded());
         battle.processRequests();
         firefly = battle.characters().getFirst();
         double max = firefly.getMaxEnergy();
@@ -188,8 +184,7 @@ public class FireflyTest {
 
     private static Character wearer(Battle[] out) {
         Character c = CharacterFactory.create(FIREFLY, LEVEL);
-        Battle b = new Battle(List.of(c), List.of(EnemyFactory.create(1002011, 90, 1)), BattleFixture.seeded());
-        b.startBattle();
+        Battle b = BattleFixture.started(List.of(c), List.of(EnemyFactory.create(1002011, 90, 1)), BattleFixture.seeded());
         out[0] = b;
         return c;
     }

@@ -99,8 +99,7 @@ public class JingyuanEidolonOneTest {
                 enemy.setStance(100_000);
                 enemies.add(enemy);
             }
-            battle = new Battle(List.of(character), enemies, BattleFixture.alwaysRoll(0.0));
-            battle.startBattle();
+            battle = BattleFixture.started(List.of(character), enemies, BattleFixture.alwaysRoll(0.0));
             battle.processRequests();
             lord = battle.summonsOf(character).getFirst();
         }

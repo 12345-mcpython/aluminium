@@ -41,8 +41,7 @@ public class FlickeringStarsDefenceIgnoreTest {
                 : CharacterFactory.create(WEARER, LEVEL);
         ally = CharacterFactory.create(ALLY, LEVEL);
         enemy = BattleFixture.monster();
-        Battle battle = new Battle(List.of(wearer, ally), List.of(enemy), BattleFixture.seeded());
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(wearer, ally), List.of(enemy), BattleFixture.seeded());
         for (Character unit : List.of(wearer, ally)) {
             unit.getAttribute(AttributeType.CRIT_CHANCE)
                     .addModifier(DoubleValue.Modifier.pure(-1.0, DoubleValue.Modifier.ModifierSource.BUFF, 230611));

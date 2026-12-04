@@ -57,9 +57,8 @@ public class SkyOdeHealingTotalTest {
         Character cyrene = CharacterFactory.create(CYRENE, LEVEL);
         Character hyacine = CharacterFactory.create(HYACINE, LEVEL);
         Character healer = CharacterFactory.create(HEALER, LEVEL);
-        Battle battle = new Battle(List.of(cyrene, hyacine, healer),
+        Battle battle = BattleFixture.started(List.of(cyrene, hyacine, healer),
                 List.of(BattleFixture.monster()), BattleFixture.seeded());
-        battle.startBattle();
         battle.processRequests();
         cyrene = battle.characters().get(0);
         hyacine = battle.characters().get(1);

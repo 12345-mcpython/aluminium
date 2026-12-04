@@ -32,9 +32,8 @@ public class LawOdeCritDamageTest {
         Character cyrene = CharacterFactory.create(CYRENE, LEVEL);
         Character cerydra = CharacterFactory.create(CERYDRA, LEVEL);
         Character plain = CharacterFactory.create(PLAIN, LEVEL);
-        Battle battle = new Battle(List.of(cyrene, cerydra, plain),
+        Battle battle = BattleFixture.started(List.of(cyrene, cerydra, plain),
                 List.of(BattleFixture.monster()), BattleFixture.seeded());
-        battle.startBattle();
         battle.processRequests();
         cyrene = battle.characters().get(0);
         cerydra = battle.characters().get(1);

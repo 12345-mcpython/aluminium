@@ -44,8 +44,7 @@ public class SuperBreakContentTest {
         Character harmony = CharacterFactory.create(HARMONY, LEVEL);
         Character ally = CharacterFactory.create(ALLY, LEVEL);
         Enemy enemy = enemyWithAToughnessBar();
-        Battle battle = new Battle(List.of(harmony, ally), List.of(enemy), fixed());
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(harmony, ally), List.of(enemy), fixed());
         battle.castImmediate(harmony.getSkills().get(SkillType.ULTRA), harmony, List.of(ally, harmony));
         breakIt(battle, harmony, enemy);
         Assertions.assertTrue(ally.getBuffManager().hasState("char:8005/backup_dancer"), "precondition: the ally carries 【char:8005/backup_dancer】 (Backup Dancer)");
@@ -77,8 +76,7 @@ public class SuperBreakContentTest {
         Character bloom = CharacterFactory.create(BLOOM, LEVEL);
         Character ally = CharacterFactory.create(ALLY, LEVEL);
         Enemy enemy = enemyWithAToughnessBar();
-        Battle battle = new Battle(List.of(bloom, ally), List.of(enemy), fixed());
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(bloom, ally), List.of(enemy), fixed());
         Assertions.assertEquals(0.0, ally.getBuffManager().toughnessBoost(), 1e-9, "nothing before the cast");
 
         battle.castImmediate(bloom.getSkills().get(SkillType.SKILL), bloom, List.of(enemy));
@@ -104,8 +102,7 @@ public class SuperBreakContentTest {
         Character fugue = CharacterFactory.create(FUGUE, LEVEL);
         Character ally = CharacterFactory.create(ALLY, LEVEL);
         Enemy enemy = enemyWithAToughnessBar();
-        Battle battle = new Battle(List.of(fugue, ally), List.of(enemy), fixed());
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(fugue, ally), List.of(enemy), fixed());
         if (broken) {
             breakIt(battle, fugue, enemy);
             Assertions.assertTrue(enemy.getBuffManager().hasState("break:weakness"), "precondition: the target is broken");

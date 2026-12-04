@@ -86,8 +86,7 @@ public class JingYuanLordTurnTest {
         Character jingYuan = CharacterFactory.create(JING_YUAN, LEVEL, false, null, null, 4);
         Enemy enemy = BattleFixture.monster();
         enemy.setMaxStance(100_000);
-        Battle battle = new Battle(List.of(jingYuan), List.of(enemy), BattleFixture.alwaysRoll(0.0));
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(jingYuan), List.of(enemy), BattleFixture.alwaysRoll(0.0));
         battle.processRequests();
         Summon lord = battle.summonsOf(jingYuan).getFirst();
         battle.castImmediate(jingYuan.getSkills().get(com.laosun.aluminium.enums.SkillType.SKILL), jingYuan,
@@ -126,8 +125,7 @@ public class JingYuanLordTurnTest {
         Character jingYuan = CharacterFactory.create(JING_YUAN, LEVEL, false, null, null, eidolon);
         Enemy enemy = BattleFixture.monster();
         enemy.setMaxStance(100_000);
-        Battle battle = new Battle(List.of(jingYuan), List.of(enemy), BattleFixture.alwaysRoll(0.0));
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(jingYuan), List.of(enemy), BattleFixture.alwaysRoll(0.0));
         battle.processRequests();
         Summon lord = battle.summonsOf(jingYuan).getFirst();
         for (int i = 0; i < 2; i++) {
@@ -186,8 +184,7 @@ public class JingYuanLordTurnTest {
         for (Enemy each : List.of(left, centre, right)) {
             each.setMaxStance(100_000);
         }
-        Battle battle = new Battle(List.of(jingYuan), List.of(left, centre, right), BattleFixture.alwaysRoll(0.0));
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(jingYuan), List.of(left, centre, right), BattleFixture.alwaysRoll(0.0));
         battle.processRequests();
         Summon lord = battle.summonsOf(jingYuan).getFirst();
         battle.castImmediate(jingYuan.getSkills().get(com.laosun.aluminium.enums.SkillType.SKILL), jingYuan,
@@ -242,8 +239,7 @@ public class JingYuanLordTurnTest {
         Character jingYuan = CharacterFactory.create(JING_YUAN, LEVEL);
         Enemy enemy = BattleFixture.monster();
         enemy.setMaxStance(10_000);
-        Battle battle = new Battle(List.of(jingYuan), List.of(enemy), BattleFixture.alwaysRoll(0.0));
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(jingYuan), List.of(enemy), BattleFixture.alwaysRoll(0.0));
         battle.processRequests();
         return battle;
     }

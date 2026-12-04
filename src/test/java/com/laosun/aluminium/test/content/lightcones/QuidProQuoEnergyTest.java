@@ -34,8 +34,7 @@ public class QuidProQuoEnergyTest {
         Character low = CharacterFactory.create(ALLY_LOW, LEVEL);
         Character full = CharacterFactory.create(ALLY_FULL, LEVEL);
         Enemy enemy = BattleFixture.monster();
-        Battle battle = new Battle(List.of(wearer, low, full), List.of(enemy), BattleFixture.seeded());
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(wearer, low, full), List.of(enemy), BattleFixture.seeded());
 
         wearer.setCurrentEnergy(wearer.getMaxEnergy());          // Note: the wearer at full energy: if it were picked, that would be plainly visible
         low.setCurrentEnergy(low.getMaxEnergy() * 0.3);          // Note: below 50%
@@ -78,8 +77,7 @@ public class QuidProQuoEnergyTest {
         Character a = CharacterFactory.create(ALLY_LOW, LEVEL);
         Character b = CharacterFactory.create(ALLY_FULL, LEVEL);
         Enemy enemy = BattleFixture.monster();
-        Battle battle = new Battle(List.of(wearer, a, b), List.of(enemy), BattleFixture.seeded());
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(wearer, a, b), List.of(enemy), BattleFixture.seeded());
 
         wearer.setCurrentEnergy(wearer.getMaxEnergy() * 0.3);   // Note: the only one below 50%
         a.setCurrentEnergy(a.getMaxEnergy());

@@ -34,8 +34,7 @@ public class ToughnessReducedEventTest {
     public void aRealReductionReportsItsAmount() {
         Character owner = characterWith(counterOn(TriggerEvent.TOUGHNESS_REDUCED));
         Enemy enemy = BattleFixture.monster();   // weak to Fire
-        Battle battle = new Battle(List.of(owner), List.of(enemy), BattleFixture.alwaysRoll(0.0));
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(owner), List.of(enemy), BattleFixture.alwaysRoll(0.0));
         double before = enemy.getStance();
 
         battle.reduceToughness(owner, enemy, DamageElement.FIRE, 30, null);
@@ -50,8 +49,7 @@ public class ToughnessReducedEventTest {
     public void aHitAgainstANonWeaknessIsSilent() {
         Character owner = characterWith(counterOn(TriggerEvent.TOUGHNESS_REDUCED));
         Enemy enemy = BattleFixture.monster();   // NOT weak to Ice
-        Battle battle = new Battle(List.of(owner), List.of(enemy), BattleFixture.alwaysRoll(0.0));
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(owner), List.of(enemy), BattleFixture.alwaysRoll(0.0));
 
         battle.reduceToughness(owner, enemy, DamageElement.ICE, 30, null);
 

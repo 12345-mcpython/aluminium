@@ -40,8 +40,7 @@ public class ThisIsMeTest {
     private Battle battle(int rank) {
         wearer = CharacterFactory.create(WEARER, LEVEL, true, Weapon.build(CONE, LEVEL, false, rank));
         enemy = BattleFixture.monster();
-        Battle battle = new Battle(List.of(wearer), List.of(enemy), BattleFixture.seeded());
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(wearer), List.of(enemy), BattleFixture.seeded());
         wearer.getAttribute(AttributeType.CRIT_CHANCE)
                 .addModifier(com.laosun.aluminium.model.DoubleValue.Modifier.pure(-1.0,
                         com.laosun.aluminium.model.DoubleValue.Modifier.ModifierSource.BUFF, 210301));
@@ -150,9 +149,8 @@ public class ThisIsMeTest {
                 ? CharacterFactory.create(CONE_WEARER, LEVEL, true, Weapon.build(21030, LEVEL, false, 1))
                 : CharacterFactory.create(CONE_WEARER, LEVEL);
         Enemy enemy = BattleFixture.monster();
-        Battle battle = new Battle(new ArrayList<>(List.of(wearer)), new ArrayList<>(List.of(enemy)),
+        Battle battle = BattleFixture.started(new ArrayList<>(List.of(wearer)), new ArrayList<>(List.of(enemy)),
                 BattleFixture.seeded());
-        battle.startBattle();
         wearer.setCurrentEnergy(wearer.getMaxEnergy());
         double[] flat = new double[1];
         battle.addDamageObserver((Damage damage, double applied, double hpLoss, double shield, boolean died) -> {

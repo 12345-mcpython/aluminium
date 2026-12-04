@@ -61,8 +61,7 @@ public class TheUnreachableSideTest {
         Character withCone = wearer(true);
         Character without = wearer(false);
         Enemy enemy = BattleFixture.monster();
-        Battle battle = new Battle(List.of(withCone, without), List.of(enemy), BattleFixture.seeded());
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(withCone, without), List.of(enemy), BattleFixture.seeded());
         double before = withCone.getAttribute(AttributeType.ALL_DAMAGE_TYPE_BOOST).get();
         battle.applyDamage(withCone, new Damage(enemy, withCone, DamageElement.PHYSICAL, DamageType.NORMAL, 20));
         double afterHit = withCone.getAttribute(AttributeType.ALL_DAMAGE_TYPE_BOOST).get();
@@ -82,8 +81,7 @@ public class TheUnreachableSideTest {
     public void payingAnHpPriceAlsoRaisesDamage() {
         Character withCone = wearer(true);
         Enemy enemy = BattleFixture.monster();
-        Battle battle = new Battle(List.of(withCone), List.of(enemy), BattleFixture.seeded());
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(withCone), List.of(enemy), BattleFixture.seeded());
         double before = withCone.getAttribute(AttributeType.ALL_DAMAGE_TYPE_BOOST).get();
         battle.fire(com.laosun.aluminium.trigger.TriggerPayload.Simple.of(TriggerEvent.HP_CONSUMED, withCone, withCone, 100, 0));
         double after = withCone.getAttribute(AttributeType.ALL_DAMAGE_TYPE_BOOST).get();

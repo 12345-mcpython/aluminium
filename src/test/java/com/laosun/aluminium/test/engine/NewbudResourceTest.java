@@ -29,8 +29,7 @@ public class NewbudResourceTest {
     public void aPointLostIsAPointOfNewbud() {
         Character castorice = CharacterFactory.create(CASTORICE, 80, false, null, null, 0);
         Enemy enemy = BattleFixture.monster();
-        Battle battle = new Battle(List.of(castorice), List.of(enemy), BattleFixture.seeded());
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(castorice), List.of(enemy), BattleFixture.seeded());
         Assertions.assertNotNull(battle.partyResource("char:1407/rosebud"),
                 "the battle must know 【char:1407/rosebud】 (does the declaration say scope PARTY?)");
         int before = battle.partyResourceValue("char:1407/rosebud");

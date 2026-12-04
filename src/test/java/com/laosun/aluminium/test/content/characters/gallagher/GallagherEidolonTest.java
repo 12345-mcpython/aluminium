@@ -27,8 +27,7 @@ public class GallagherEidolonTest {
     public void theSecondEidolonCleansesAndHardensTheTarget() {
         Character gallagher = CharacterFactory.create(GALLAGHER, LEVEL, false, null, null, 2);
         Character ally = CharacterFactory.create(ALLY, LEVEL);
-        Battle battle = new Battle(List.of(gallagher, ally), List.of(BattleFixture.dummy()), BattleFixture.seeded());
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(gallagher, ally), List.of(BattleFixture.dummy()), BattleFixture.seeded());
         ally.getBuffManager().addBuff(com.laosun.aluminium.buff.StatModifierBuff.percentDebuff(
                 AttributeType.SPEED, -0.2, 3));
         int debuffs = ally.getBuffManager().debuffCount();
@@ -53,8 +52,7 @@ public class GallagherEidolonTest {
 
     private static double breakEffect(int eidolon) {
         Character gallagher = CharacterFactory.create(GALLAGHER, LEVEL, false, null, null, eidolon);
-        Battle battle = new Battle(List.of(gallagher), List.of(BattleFixture.dummy()), BattleFixture.seeded());
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(gallagher), List.of(BattleFixture.dummy()), BattleFixture.seeded());
         return gallagher.getAttribute(AttributeType.BREAKING_EFFECT).get();
     }
 
@@ -69,8 +67,7 @@ public class GallagherEidolonTest {
     private static int tipsyTurns(int eidolon) {
         Character gallagher = CharacterFactory.create(GALLAGHER, LEVEL, false, null, null, eidolon);
         com.laosun.aluminium.entity.Enemy enemy = BattleFixture.dummy();
-        Battle battle = new Battle(List.of(gallagher), List.of(enemy), BattleFixture.seeded());
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(gallagher), List.of(enemy), BattleFixture.seeded());
         // Clear whatever the technique put there, so the reading is the Ultimate's own state.
         for (com.laosun.aluminium.buff.AbstractBuff buff : List.copyOf(enemy.getBuffManager().activeBuffs())) {
             if ("char:1301/intoxication".equals(buff.getBuffName())) {
@@ -98,8 +95,7 @@ public class GallagherEidolonTest {
         com.laosun.aluminium.entity.Enemy enemy = BattleFixture.monster();
         enemy.setMaxStance(1000);
         enemy.setStance(1000);
-        Battle battle = new Battle(List.of(gallagher), List.of(enemy), BattleFixture.seeded());
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(gallagher), List.of(enemy), BattleFixture.seeded());
         double before = enemy.getStance();
         battle.reduceToughness(gallagher, enemy, com.laosun.aluminium.enums.DamageElement.FIRE, points, null);
         return before - enemy.getStance();

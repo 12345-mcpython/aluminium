@@ -280,9 +280,8 @@ public class PerStepsTest {
     }
 
     private void fight() {
-        battle = new Battle(List.of(unit, CharacterFactory.create(ALLY, 80)),
+        battle = BattleFixture.started(List.of(unit, CharacterFactory.create(ALLY, 80)),
                 List.of(BattleFixture.monster()), BattleFixture.seeded());
-        battle.startBattle();
         battle.processRequests();
         battle.fire(com.laosun.aluminium.trigger.TriggerPayload.Simple.of(TriggerEvent.TURN_START, unit, unit, 0, 0));
         battle.processRequests();

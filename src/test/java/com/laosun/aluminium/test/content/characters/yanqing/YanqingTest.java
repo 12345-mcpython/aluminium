@@ -59,8 +59,7 @@ public class YanqingTest {
     public void theSkillSyncsAndRaisesBothCritStats() {
         Character yanqing = CharacterFactory.create(YANQING, LEVEL);
         Enemy enemy = BattleFixture.monster();
-        Battle battle = new Battle(List.of(yanqing), List.of(enemy), fixed(0.0));
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(yanqing), List.of(enemy), fixed(0.0));
         double critBefore = yanqing.getAttribute(AttributeType.CRIT_CHANCE).get();
         double dmgBefore = yanqing.getAttribute(AttributeType.CRIT_ATTACK).get();
 
@@ -108,8 +107,7 @@ public class YanqingTest {
     private static double ultCritDamageGain(boolean synced) {
         Character yanqing = CharacterFactory.create(YANQING, LEVEL);
         Enemy enemy = BattleFixture.monster();
-        Battle battle = new Battle(List.of(yanqing), List.of(enemy), fixed(0.0));
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(yanqing), List.of(enemy), fixed(0.0));
         if (synced) {
             // The state is applied DIRECTLY, so the Skill's own CRIT modifiers cannot interfere: this clause is about the Ultimate alone.
             yanqing.getBuffManager().addBuff(new com.laosun.aluminium.buff.StateBuff("char:1209/blade_and_mind", 1, false));
@@ -125,8 +123,7 @@ public class YanqingTest {
     private static double followUpLoss(double roll) {
         Character yanqing = CharacterFactory.create(YANQING, LEVEL);
         Enemy enemy = BattleFixture.monster();
-        Battle battle = new Battle(List.of(yanqing), List.of(enemy), fixed(roll));
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(yanqing), List.of(enemy), fixed(roll));
         double before = enemy.getCurrentHp();
         battle.fire(com.laosun.aluminium.trigger.TriggerPayload.Simple.of(TriggerEvent.ALLY_ATTACK, yanqing, enemy, 0, 0));
         return before - enemy.getCurrentHp();
@@ -142,9 +139,8 @@ public class YanqingTest {
     @Test
     public void bothCritChanceSourcesAreCounted() {
         Character owner = CharacterFactory.create(YANQING, 80, false, null, null, 0);
-        Battle battle = new Battle(List.of(owner),
+        Battle battle = BattleFixture.started(List.of(owner),
                 List.of(BattleFixture.monster()), BattleFixture.seeded());
-        battle.startBattle();
         battle.processRequests();
         double base = owner.getAttribute(AttributeType.CRIT_CHANCE).get();
 
@@ -164,9 +160,8 @@ public class YanqingTest {
     public void aKillExtendsTheUltimatesBuffs() {
         Character yanqing = CharacterFactory.create(YANQING, LEVEL, true, null, null, 6);
         Enemy enemy = BattleFixture.monster();
-        Battle battle = new Battle(new ArrayList<>(List.of(yanqing, CharacterFactory.create(1001, LEVEL))),
+        Battle battle = BattleFixture.started(new ArrayList<>(List.of(yanqing, CharacterFactory.create(1001, LEVEL))),
                 new ArrayList<>(List.of(enemy)), BattleFixture.alwaysRoll(0.0));
-        battle.startBattle();
         battle.castImmediate(yanqing.getSkills().get(SkillType.ULTRA), yanqing, List.of(enemy));
 
         int before = namedTurns(yanqing);
@@ -199,8 +194,7 @@ public class YanqingTest {
     private static double shareUsed(double hpShare) {
         Character yanqing = CharacterFactory.create(YANQING, 80);
         Enemy enemy = BattleFixture.enemy(BattleFixture.MONSTER_ID, BattleFixture.MONSTER_LEVEL);
-        Battle battle = new Battle(List.of(yanqing), List.of(enemy), BattleFixture.alwaysRoll(0.9999));
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(yanqing), List.of(enemy), BattleFixture.alwaysRoll(0.9999));
         battle.processRequests();
         battle.applyDamage(enemy, new com.laosun.aluminium.damage.Damage(yanqing, enemy,
                 com.laosun.aluminium.enums.DamageElement.QUANTUM, com.laosun.aluminium.enums.DamageType.TRUE,
@@ -236,8 +230,7 @@ public class YanqingTest {
     public void theTraceRaisesEffectResistanceForTheTurn() {
         Character unit = CharacterFactory.create(YANQING, LEVEL);
         Enemy enemy = BattleFixture.monster();
-        Battle battle = new Battle(List.of(unit), List.of(enemy), BattleFixture.seeded());
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(unit), List.of(enemy), BattleFixture.seeded());
         battle.setCurrentMove(new Signal(unit));
         battle.beforeMove();
         double before = unit.getAttribute(AttributeType.EFFECT_RESISTANCE).get();
@@ -321,8 +314,7 @@ public class YanqingTest {
         Enemy enemy = BattleFixture.monster();
         enemy.setMaxStance(10_000);
         enemy.setStance(10_000);
-        Battle battle = new Battle(List.of(yanqing), List.of(enemy), BattleFixture.alwaysRoll(0.0));
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(yanqing), List.of(enemy), BattleFixture.alwaysRoll(0.0));
         return battle;
     }
 
@@ -365,8 +357,7 @@ public class YanqingTest {
     public void theFollowUpCanFreeze() {
         Character yanqing = CharacterFactory.create(YANQING, LEVEL);
         Enemy enemy = Enemy.fromAttributes("Test Dummy", 20000, 100, 100, 90);
-        Battle battle = new Battle(List.of(yanqing), List.of(enemy), BattleFixture.alwaysRoll(0.0));
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(yanqing), List.of(enemy), BattleFixture.alwaysRoll(0.0));
 
         battle.fire(TriggerPayload.Simple.of(TriggerEvent.ALLY_ATTACK, yanqing, enemy, 1, 0));
         battle.processRequests();

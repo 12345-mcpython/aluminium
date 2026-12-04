@@ -306,11 +306,10 @@ public class SilverWolfLV999EidolonLevelsTest {
     }
 
     private static Battle battleAt(int eidolonRank) {
-        Battle battle = new Battle(
+        Battle battle = BattleFixture.started(
                 List.of(CharacterFactory.create(WOLF, 80, false, null, null, eidolonRank),
                         CharacterFactory.create(ALLY, 80)),
                 List.of(BattleFixture.monster()), BattleFixture.seeded());
-        battle.startBattle();
         battle.processRequests();
         return battle;
     }
@@ -330,9 +329,8 @@ public class SilverWolfLV999EidolonLevelsTest {
     public void theSlot21RowIsShareFirstAndSettlesOneBigInstance() {
         // Note: Through a started battle, because her level comes from her own data (`skill_levels`) plus the per-battle raises (a table read at level
         // 1 would answer [0.45, 6.0] and hide which column is which - measured).
-        Battle battle = new Battle(List.of(CharacterFactory.create(WOLF, 80)), List.of(BattleFixture.monster()),
+        Battle battle = BattleFixture.started(List.of(CharacterFactory.create(WOLF, 80)), List.of(BattleFixture.monster()),
                 new NoCrit());
-        battle.startBattle();
         battle.processRequests();
         Character wolf = battle.characters().getFirst();
         var skill = wolf.getSkills().get(SkillType.ELATION_EXTRA);
@@ -610,10 +608,9 @@ public class SilverWolfLV999EidolonLevelsTest {
      * {@link #read(int)} for several gains in a row, which is what tells "recomputes" from "accumulates".
      */
     private static Reading read(int[] gains) {
-        Battle battle = new Battle(
+        Battle battle = BattleFixture.started(
                 List.of(CharacterFactory.create(WOLF, 80), CharacterFactory.create(ALLY, 80)),
                 List.of(BattleFixture.monster()), BattleFixture.seeded());
-        battle.startBattle();
         battle.processRequests();
         Character wolf = battle.characters().getFirst();
         TriggerTable withGrant = wolf.getTriggerTable().plus(new TriggerTable(WOLF,
@@ -645,8 +642,7 @@ public class SilverWolfLV999EidolonLevelsTest {
         feeder.setTriggerTable(new TriggerTable(1, List.of(
                 TriggerSpecs.rule(TriggerEvent.DAMAGE_SETTLED.name(), List.of(), grant))));
         enemy = BattleFixture.monster();
-        battle = new Battle(List.of(wolf, feeder), List.of(enemy), BattleFixture.seeded());
-        battle.startBattle();
+        battle = BattleFixture.started(List.of(wolf, feeder), List.of(enemy), BattleFixture.seeded());
         battle.processRequests();
     }
 

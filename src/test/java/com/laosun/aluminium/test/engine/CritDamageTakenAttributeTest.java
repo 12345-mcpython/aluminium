@@ -44,9 +44,8 @@ public class CritDamageTakenAttributeTest {
         Character attacker = CharacterFactory.create(1101, 80);
         var enemy = BattleFixture.dummy();
         enemy.getAttribute(AttributeType.CRIT_DAMAGE_TAKEN).base(critDamageTaken);
-        Battle battle = new Battle(new ArrayList<>(List.of(attacker)), new ArrayList<>(List.of(enemy)),
+        Battle battle = BattleFixture.started(new ArrayList<>(List.of(attacker)), new ArrayList<>(List.of(enemy)),
                 BattleFixture.alwaysRoll(0.0));
-        battle.startBattle();
         double before = enemy.getCurrentHp();
         battle.castImmediate(attacker.getSkills().get(SkillType.COMMON), attacker, List.of(enemy));
         battle.processRequests();

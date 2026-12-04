@@ -32,9 +32,7 @@ public class EvernightMemospriteAggroTest {
     public void herMemospriteCarriesTheAggroRatioItsProseNeverNames() {
         Character her = CharacterFactory.create(EVERNIGHT, LEVEL);
         Character ally = CharacterFactory.create(ALLY, LEVEL);
-        Battle battle = new Battle(List.of(her, ally), List.of(dummy()), BattleFixture.seeded());
-
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(her, ally), List.of(dummy()), BattleFixture.seeded());
 
         Summon evey = battle.memospriteOf(her);
         Assertions.assertNotNull(evey, "precondition: Evernight (长夜月)'s talent summons Evey (长夜) at battle start");

@@ -71,8 +71,7 @@ public class TribbieTest {
         Character tribbie = CharacterFactory.create(TRIBBIE, LEVEL);
         Character ally = CharacterFactory.create(ALLY, LEVEL);
         Enemy enemy = BattleFixture.monster();
-        Battle battle = new Battle(List.of(tribbie, ally), List.of(enemy), fixed());
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(tribbie, ally), List.of(enemy), fixed());
         double before = enemy.getCurrentHp();
         battle.fire(com.laosun.aluminium.trigger.TriggerPayload.Simple.of(TriggerEvent.ULT_CAST, teammate ? ally : tribbie, tribbie, 0, 0));
         return before - enemy.getCurrentHp();
@@ -105,9 +104,8 @@ public class TribbieTest {
         Character tribbie = CharacterFactory.create(TRIBBIE, LEVEL);
         Character ally = CharacterFactory.create(ALLY, LEVEL);
         Enemy first = BattleFixture.monster();
-        Battle battle = new Battle(new ArrayList<>(List.of(tribbie, ally)), new ArrayList<>(List.of(first)),
+        Battle battle = BattleFixture.started(new ArrayList<>(List.of(tribbie, ally)), new ArrayList<>(List.of(first)),
                 BattleFixture.alwaysRoll(0.99));
-        battle.startBattle();
 
         // The only enemy dies; now the other ally casts their Ultimate - there is nobody to hit.
         battle.applyTrueDamage(ally, first, DamageElement.PHYSICAL, first.getCurrentHp() * 10);
@@ -138,9 +136,8 @@ public class TribbieTest {
     @Test
     public void theZoneIsAStateThatEndsOnItsOwn() {
         Character tribbie = CharacterFactory.create(TRIBBIE, LEVEL);
-        Battle battle = new Battle(List.of(tribbie, CharacterFactory.create(ALLY, LEVEL)),
+        Battle battle = BattleFixture.started(List.of(tribbie, CharacterFactory.create(ALLY, LEVEL)),
                 List.of(BattleFixture.monster()), BattleFixture.seeded());
-        battle.startBattle();
         battle.processRequests();
         Assertions.assertFalse(tribbie.getBuffManager().hasState(ZONE),
                 "precondition: no zone before the ultimate");
@@ -171,9 +168,8 @@ public class TribbieTest {
         Character tribbie = CharacterFactory.create(TRIBBIE, LEVEL);
         Character ally = CharacterFactory.create(ALLY, LEVEL);
         Enemy enemy = BattleFixture.monster();
-        Battle battle = new Battle(new ArrayList<>(List.of(tribbie, ally)), new ArrayList<>(List.of(enemy)),
+        Battle battle = BattleFixture.started(new ArrayList<>(List.of(tribbie, ally)), new ArrayList<>(List.of(enemy)),
                 BattleFixture.alwaysRoll(0.99));
-        battle.startBattle();
         double before = enemy.getCurrentHp();
         battle.fire(TriggerPayload.Cast.of(TriggerEvent.ULT_CAST, ally, enemy, 0, 0,
                 SkillCategory.ULTRA, 3, 0, List.of()));
@@ -197,8 +193,7 @@ public class TribbieTest {
         }
         Character ally = CharacterFactory.create(ALLY, LEVEL);
         Enemy enemy = BattleFixture.monster();
-        Battle battle = new Battle(List.of(tribbie, ally), List.of(enemy), fixed());
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(tribbie, ally), List.of(enemy), fixed());
         double before = enemy.getCurrentHp();
         battle.fire(com.laosun.aluminium.trigger.TriggerPayload.Simple.of(TriggerEvent.ULT_CAST, ally, tribbie, 0, 0));
         return before - enemy.getCurrentHp();

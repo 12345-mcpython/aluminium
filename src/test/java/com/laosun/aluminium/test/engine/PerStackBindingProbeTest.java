@@ -23,8 +23,7 @@ public class PerStackBindingProbeTest {
     public void printTheCompiledSpec() {
         Character unit = CharacterFactory.create(1001, 80);
         Enemy enemy = EnemyFactory.create(1002011, 90, 1);
-        Battle battle = new Battle(List.of(unit), List.of(enemy), BattleFixture.seeded());
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(unit), List.of(enemy), BattleFixture.seeded());
         enemy.getBuffManager().addBuff(new DotBuff(unit, DamageElement.FIRE, 100, 3));
         enemy.getBuffManager().addBuff(new DotBuff(unit, DamageElement.ICE, 100, 3));
         TriggerTable table = RelicTriggerTables.of(116).at(4);

@@ -28,8 +28,7 @@ public class SilverWolfTest {
     public void theUltimateShredsFortyFivePercentOfTheDefence() {
         Character silverWolf = CharacterFactory.create(SILVER_WOLF, LEVEL);
         Enemy enemy = BattleFixture.monster();
-        Battle battle = new Battle(List.of(silverWolf), List.of(enemy), fixed());
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(silverWolf), List.of(enemy), fixed());
         double before = enemy.getAttribute(AttributeType.DEFENCE).get();
         Assertions.assertTrue(before > 0, "the fixture must have defence to shred: " + before);
 
@@ -76,8 +75,7 @@ public class SilverWolfTest {
         Character silverWolf = CharacterFactory.create(SILVER_WOLF, LEVEL);
         Enemy enemy = BattleFixture.dummy();
         // alwaysRoll(0.0): every stated base chance lands (the Skill's 10% reduction carries one).
-        Battle battle = new Battle(List.of(silverWolf), List.of(enemy), BattleFixture.alwaysRoll(0.0));
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(silverWolf), List.of(enemy), BattleFixture.alwaysRoll(0.0));
         if (alreadyWeak) {
             enemy.addWeakness(DamageElement.QUANTUM);
         }

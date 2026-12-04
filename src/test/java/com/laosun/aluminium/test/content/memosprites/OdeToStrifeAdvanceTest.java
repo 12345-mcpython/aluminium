@@ -85,9 +85,8 @@ public class OdeToStrifeAdvanceTest {
     private Character scene(boolean inBloodfeud) {
         Character cyrene = CharacterFactory.create(CYRENE, LEVEL);
         Character mydei = CharacterFactory.create(MYDEI, LEVEL);
-        battle = new Battle(List.of(cyrene, mydei),
+        battle = BattleFixture.started(List.of(cyrene, mydei),
                 List.of(BattleFixture.monster()), BattleFixture.seeded());
-        battle.startBattle();
         battle.processRequests();
         lastSummon = battle.summonServant(cyrene);
         battle.processRequests();

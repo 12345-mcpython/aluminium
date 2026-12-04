@@ -133,8 +133,7 @@ public class AhaMomentTest {
             List<Enemy> foes = new ArrayList<>();
             foes.add(BattleFixture.monster());
             foes.add(BattleFixture.monster());
-            battle = new Battle(new ArrayList<>(List.of(aha, ally)), foes, BattleFixture.seeded());
-            battle.startBattle();
+            battle = BattleFixture.started(new ArrayList<>(List.of(aha, ally)), foes, BattleFixture.seeded());
             battle.processRequests();
             battle.addDamageObserver((Damage damage, double applied, double hpLost, double shield, boolean died) -> {
                 if (!damage.isOnAttackerSide(aha)) {

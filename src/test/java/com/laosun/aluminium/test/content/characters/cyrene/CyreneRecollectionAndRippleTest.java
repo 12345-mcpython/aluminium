@@ -61,8 +61,7 @@ public class CyreneRecollectionAndRippleTest {
     @Test
     public void theBasicAttackPaysOneOutsideTheRippleAndThreeInside() {
         Character cyrene = CharacterFactory.create(CYRENE, 80);
-        Battle battle = new Battle(List.of(cyrene), List.of(BattleFixture.monster()), BattleFixture.seeded());
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(cyrene), List.of(BattleFixture.monster()), BattleFixture.seeded());
         double beforeOrdinary = cyrene.getResources().get(RECOLLECTION).exactValue();
 
         SkillExecutor.execute(battle, cyrene.getSkills().get(SkillType.COMMON), cyrene,
@@ -103,8 +102,7 @@ public class CyreneRecollectionAndRippleTest {
     @Test
     public void theCapOverflowsToTwentySevenAndAFullPoolCleansesHer() {
         Character her = CharacterFactory.create(CYRENE, LEVEL);
-        Battle battle = new Battle(List.of(her), List.of(EnemyFactory.create(MONSTER, 100, 1)), BattleFixture.seeded());
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(her), List.of(EnemyFactory.create(MONSTER, 100, 1)), BattleFixture.seeded());
         battle.processRequests();
         her = battle.characters().getFirst();
         var res = her.getResources().get(RECOLLECTION);
@@ -147,8 +145,7 @@ public class CyreneRecollectionAndRippleTest {
 
     private static int debuffsLeft(boolean enterTheRipple) {
         Character her = CharacterFactory.create(CYRENE, LEVEL);
-        Battle battle = new Battle(List.of(her), List.of(EnemyFactory.create(MONSTER, 100, 1)), BattleFixture.seeded());
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(her), List.of(EnemyFactory.create(MONSTER, 100, 1)), BattleFixture.seeded());
         battle.processRequests();
         her = battle.characters().getFirst();
         Assertions.assertTrue(her.getSkills().containsKey(SkillType.ULTRA), "precondition: her ultimate");
@@ -189,8 +186,7 @@ public class CyreneRecollectionAndRippleTest {
 
     private static Battle battle() {
         Character cyrene = CharacterFactory.create(CYRENE, 80);
-        Battle battle = new Battle(List.of(cyrene), List.of(BattleFixture.monster()), BattleFixture.seeded());
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(cyrene), List.of(BattleFixture.monster()), BattleFixture.seeded());
         return battle;
     }
 

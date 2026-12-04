@@ -64,9 +64,8 @@ public class PoisedToBloomTest {
         Character loner = CharacterFactory.create(byPath.get(lonerPath).get(0), LEVEL);
         Character wearerPlain = CharacterFactory.create(WEARER, LEVEL);
 
-        battle = new Battle(List.of(wearerWithCone, twinA, twinB, loner), List.of(BattleFixture.monster()),
+        battle = BattleFixture.started(List.of(wearerWithCone, twinA, twinB, loner), List.of(BattleFixture.monster()),
                 BattleFixture.seeded());
-        battle.startBattle();
         // baselines, read from a battle with no cone at all
         double twinABase = CharacterFactory.create(byPath.get(twinPath).get(0), LEVEL)
                 .getAttribute(AttributeType.CRIT_ATTACK).get();
@@ -94,8 +93,7 @@ public class PoisedToBloomTest {
         Character a = CharacterFactory.create(1002, LEVEL);
         Character b = CharacterFactory.create(1002, LEVEL);
         Character c = CharacterFactory.create(1002, LEVEL);
-        battle = new Battle(List.of(a, b, c), List.of(BattleFixture.monster()), BattleFixture.seeded());
-        battle.startBattle();
+        battle = BattleFixture.started(List.of(a, b, c), List.of(BattleFixture.monster()), BattleFixture.seeded());
         System.out.println("[21046] without the cone: " + a.getAttribute(AttributeType.CRIT_ATTACK).get());
         Assertions.assertEquals(0.5, a.getAttribute(AttributeType.CRIT_ATTACK).get(), 1e-9,
                 "no cone, no change to the baseline (false case)");

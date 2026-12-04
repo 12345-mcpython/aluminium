@@ -109,8 +109,7 @@ public class Hysilens1410Test {
         Character hysilens = CharacterFactory.create(HYSILENS, LEVEL);
         Character ally = CharacterFactory.create(ALLY, LEVEL);
         Enemy enemy = BattleFixture.monster();
-        Battle battle = new Battle(List.of(hysilens, ally), List.of(enemy), fixed());
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(hysilens, ally), List.of(enemy), fixed());
         if (afterSkill) {
             battle.castImmediate(hysilens.getSkills().get(com.laosun.aluminium.enums.SkillType.SKILL), hysilens, List.of(enemy));
         }
@@ -134,8 +133,7 @@ public class Hysilens1410Test {
                 TriggerEvent.SKILL_CAST.name(), List.of("actor == self"), effect))));
         Character ally = CharacterFactory.create(ALLY, LEVEL);
         Enemy enemy = BattleFixture.monster();
-        Battle battle = new Battle(List.of(hysilens, ally), List.of(enemy), fixed());
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(hysilens, ally), List.of(enemy), fixed());
         battle.castImmediate(hysilens.getSkills().get(com.laosun.aluminium.enums.SkillType.SKILL), hysilens, List.of(enemy));
         double before = enemy.getCurrentHp();
         battle.applyDamage(enemy, new Damage(ally, enemy, com.laosun.aluminium.enums.DamageElement.PHYSICAL,
@@ -157,8 +155,7 @@ public class Hysilens1410Test {
             hysilens.setEidolonRank(eidolon);
             ally = CharacterFactory.create(ALLY, LEVEL);
             Enemy enemy = BattleFixture.monster();
-            battle = new Battle(List.of(hysilens, ally), List.of(enemy), BattleFixture.seeded());
-            battle.startBattle();
+            battle = BattleFixture.started(List.of(hysilens, ally), List.of(enemy), BattleFixture.seeded());
             battle.processRequests();
         }
 

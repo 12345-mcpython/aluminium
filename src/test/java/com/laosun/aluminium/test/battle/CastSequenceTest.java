@@ -7,6 +7,7 @@ import com.laosun.aluminium.entity.Character;
 import com.laosun.aluminium.enums.AttributeType;
 import com.laosun.aluminium.enums.SkillType;
 import com.laosun.aluminium.utils.CharacterFactory;
+import com.laosun.aluminium.test.support.BattleFixture;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 
@@ -51,8 +52,7 @@ public class CastSequenceTest {
     public void everySettlementCarriesTheCastThatMadeIt() {
         Character character = attacker();
         Enemy enemy = dummy();
-        Battle battle = new Battle(List.of(character), new ArrayList<>(List.of(enemy)), noCrit());
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(character), new ArrayList<>(List.of(enemy)), noCrit());
         Assertions.assertEquals(0, battle.castSequence(), "nothing has been cast yet");
 
         List<Long> stamped = new ArrayList<>();
@@ -78,8 +78,7 @@ public class CastSequenceTest {
     public void damageOutsideACastIsStampedZero() {
         Character character = attacker();
         Enemy enemy = dummy();
-        Battle battle = new Battle(List.of(character), new ArrayList<>(List.of(enemy)), noCrit());
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(character), new ArrayList<>(List.of(enemy)), noCrit());
 
         List<Long> stamped = new ArrayList<>();
         battle.addDamageObserver((damage, applied, hpLoss, shieldAbsorbed, died) -> stamped.add(damage.castSequence()));

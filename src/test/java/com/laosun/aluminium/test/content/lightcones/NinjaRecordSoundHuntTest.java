@@ -79,8 +79,7 @@ public class NinjaRecordSoundHuntTest {
         Character withCone = wearer(true);
         Character without = wearer(false);
         Enemy enemy = BattleFixture.monster();
-        Battle battle = new Battle(List.of(withCone, without), List.of(enemy), BattleFixture.seeded());
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(withCone, without), List.of(enemy), BattleFixture.seeded());
         double before = withCone.getAttribute(AttributeType.CRIT_ATTACK).get();
         battle.applyDamage(withCone, new Damage(enemy, withCone, DamageElement.PHYSICAL, DamageType.NORMAL, 20));
         double afterLoss = withCone.getAttribute(AttributeType.CRIT_ATTACK).get();
@@ -98,8 +97,7 @@ public class NinjaRecordSoundHuntTest {
         Character healer = CharacterFactory.create(WEARER, LEVEL);
         Character target = wearer(true);
         Enemy enemy = BattleFixture.monster();
-        Battle battle = new Battle(List.of(healer, target), List.of(enemy), BattleFixture.seeded());
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(healer, target), List.of(enemy), BattleFixture.seeded());
         // NOT via battle.heal on a damaged target: losing HP would already fire the OTHER half of the disjunction, and the two
         // write the same modifier (same value, so the second replaces the first and nothing moves). Emitting HEALED directly
         // isolates this half, which is exactly what the clause says ("after recovering HP").

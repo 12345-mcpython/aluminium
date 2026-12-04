@@ -56,8 +56,7 @@ public class TechniqueHarvestTest {
         Character plain = CharacterFactory.create(DANHENG, LEVEL);
         double before = plain.getAttribute(AttributeType.ATTACK).get();
         Enemy enemy = BattleFixture.monster();
-        Battle battle = new Battle(List.of(plain), List.of(enemy), fixed());
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(plain), List.of(enemy), fixed());
 
         Assertions.assertEquals(before, plain.getAttribute(AttributeType.ATTACK).get(), 1e-9,
                 "「使用秘技后」 (after using the Technique) -- without the technique nothing happens");

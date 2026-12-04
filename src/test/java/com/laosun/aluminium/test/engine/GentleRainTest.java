@@ -74,8 +74,7 @@ public class GentleRainTest {
         Character wearer = CharacterFactory.create(WEARER, LEVEL, true, null, RelicFactory.suit(125, 4, RELIC_LEVEL));
         Character ally = CharacterFactory.create(ALLY, LEVEL);
         Enemy enemy = BattleFixture.monster();
-        Battle battle = new Battle(List.of(wearer, ally), List.of(enemy), BattleFixture.seeded());
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(wearer, ally), List.of(enemy), BattleFixture.seeded());
         double baseSpeed = wearer.getAttribute(AttributeType.SPEED).baseValue();
         double baseCrit = ally.getAttribute(AttributeType.CRIT_ATTACK).baseValue();
         ally.takeDamage(ally.getCurrentHp() * 0.5);

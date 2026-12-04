@@ -84,8 +84,7 @@ public class AventurineWaveflairTest {
         Character aventurine = CharacterFactory.create(AVENTURINE, LEVEL);
         Character ally = CharacterFactory.create(ALLY, LEVEL);
         Enemy enemy = BattleFixture.monster();
-        Battle battle = new Battle(List.of(aventurine, ally), List.of(enemy), fixed());
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(aventurine, ally), List.of(enemy), fixed());
 
         Assertions.assertEquals(0, fervorOf(aventurine), "no initial value is stated, so it starts at 0");
         battle.fire(com.laosun.aluminium.trigger.TriggerPayload.Simple.of(TriggerEvent.ALLY_ATTACK, ally, enemy, 0, 0));
@@ -118,8 +117,7 @@ public class AventurineWaveflairTest {
         Character sparkle = CharacterFactory.create(AVENTURINE, LEVEL);
         Character control = CharacterFactory.create(ELATION_ALLY, LEVEL, false, null, null, 0);
         Enemy enemy = BattleFixture.monster();
-        Battle battle = new Battle(List.of(sparkle, control), List.of(enemy), BattleFixture.seeded());
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(sparkle, control), List.of(enemy), BattleFixture.seeded());
         battle.processRequests();
         for (Character caster : List.of(sparkle, control)) {
             Skill elation = caster.getSkills().get(SkillType.ELATION_SKILL);
@@ -157,8 +155,7 @@ public class AventurineWaveflairTest {
         Character aventurine = CharacterFactory.create(AVENTURINE, LEVEL);
         Character ally = CharacterFactory.create(ALLY, LEVEL);
         Enemy enemy = BattleFixture.monster();
-        Battle battle = new Battle(List.of(aventurine, ally), List.of(enemy), fixed());
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(aventurine, ally), List.of(enemy), fixed());
         double before = aventurine.getAttribute(AttributeType.SPEED).get();
         double base = aventurine.getAttribute(AttributeType.SPEED).baseValue();
         int fervor = fervorOf(aventurine);
@@ -199,8 +196,7 @@ public class AventurineWaveflairTest {
         Character waveflair = CharacterFactory.create(AVENTURINE, LEVEL);
         Enemy enemy = BattleFixture.monster();
         Character ally = CharacterFactory.create(1204, LEVEL);
-        Battle battle = new Battle(List.of(waveflair, ally), List.of(enemy), BattleFixture.alwaysRoll(0.0));
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(waveflair, ally), List.of(enemy), BattleFixture.alwaysRoll(0.0));
         battle.processRequests();
         Summon aha = battle.summonsOf(waveflair).stream()
                 .filter(summon -> "阿哈".equals(summon.getName()))
@@ -220,8 +216,7 @@ public class AventurineWaveflairTest {
     public void ahaTakesTheFieldWithHerOwnPanel() {
         Character waveflair = CharacterFactory.create(AVENTURINE, LEVEL);
         Enemy enemy = BattleFixture.monster();
-        Battle battle = new Battle(List.of(waveflair), List.of(enemy), BattleFixture.alwaysRoll(0.0));
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(waveflair), List.of(enemy), BattleFixture.alwaysRoll(0.0));
         battle.processRequests();
 
         Summon aha = battle.summonsOf(waveflair).stream()
@@ -272,9 +267,8 @@ public class AventurineWaveflairTest {
     private static int instancesOf(int slot) {
         Character aventurine = CharacterFactory.create(AVENTURINE, LEVEL);
         Enemy enemy = BattleFixture.dummy();
-        Battle battle = new Battle(new ArrayList<>(List.of(aventurine)), new ArrayList<>(List.of(enemy)),
+        Battle battle = BattleFixture.started(new ArrayList<>(List.of(aventurine)), new ArrayList<>(List.of(enemy)),
                 BattleFixture.alwaysRoll(0.0));
-        battle.startBattle();
         aventurine.setTriggerTable(new TriggerTable(AVENTURINE, List.of(countingRule())));
         battle.processRequests();
         battle.castImmediate(new com.laosun.aluminium.skill.DefaultSkill(AVENTURINE, slot, LEVEL), aventurine,
@@ -399,9 +393,8 @@ public class AventurineWaveflairTest {
     private static Scene fight() {
         Character her = CharacterFactory.create(AVENTURINE, 80, false, null, null, 0);
         Character mate = CharacterFactory.create(ALLY, 80, false, null, null, 0);
-        Battle battle = new Battle(List.of(her, mate),
+        Battle battle = BattleFixture.started(List.of(her, mate),
                 List.of(BattleFixture.monster()), BattleFixture.seeded());
-        battle.startBattle();
         battle.processRequests();
         return new Scene(battle, her, mate);
     }
@@ -483,8 +476,7 @@ public class AventurineWaveflairTest {
             owner.getAttribute(AttributeType.SPEED).addBase(speedBonus);
         }
         Enemy enemy = BattleFixture.enemy(BattleFixture.MONSTER_ID, BattleFixture.MONSTER_LEVEL);
-        Battle battle = new Battle(List.of(owner), List.of(enemy), BattleFixture.seeded());
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(owner), List.of(enemy), BattleFixture.seeded());
         battle.processRequests();
         return owner.getAttribute(type).get();
     }
@@ -494,8 +486,7 @@ public class AventurineWaveflairTest {
         Character owner = CharacterFactory.create(AVENTURINE, 80);
         owner.getAttribute(AttributeType.SPEED).addBase(speed - owner.getAttribute(AttributeType.SPEED).get());
         Enemy enemy = BattleFixture.enemy(BattleFixture.MONSTER_ID, BattleFixture.MONSTER_LEVEL);
-        Battle battle = new Battle(List.of(owner), List.of(enemy), BattleFixture.seeded());
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(owner), List.of(enemy), BattleFixture.seeded());
         battle.processRequests();
         return owner.getAttribute(AttributeType.ELATION_DAMAGE_BOOST).get();
     }
@@ -508,8 +499,7 @@ public class AventurineWaveflairTest {
 
         private Fixture(int eidolon) {
             owner = CharacterFactory.create(AVENTURINE, 80, false, null, null, eidolon);
-            battle = new Battle(List.of(owner, ally), List.of(enemy), BattleFixture.seeded());
-            battle.startBattle();
+            battle = BattleFixture.started(List.of(owner, ally), List.of(enemy), BattleFixture.seeded());
             battle.processRequests();
         }
 
@@ -758,8 +748,7 @@ public class AventurineWaveflairTest {
                 new com.laosun.aluminium.model.DoubleValue(0));
         ally = CharacterFactory.create(ELATION_ALLY, 80);
         enemy = BattleFixture.monster();
-        battle = new Battle(List.of(wolf, ally), List.of(enemy), BattleFixture.seeded());
-        battle.startBattle();
+        battle = BattleFixture.started(List.of(wolf, ally), List.of(enemy), BattleFixture.seeded());
         battle.processRequests();
     }
 

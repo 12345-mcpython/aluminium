@@ -40,8 +40,7 @@ public class EidolonBatchTest {
         // `min_eidolon` at all - so this test passed at E0, which is exactly what hid the bug.
         unit.setEidolonRank(eidolon);
         Enemy enemy = BattleFixture.monster();
-        Battle battle = new Battle(List.of(unit), List.of(enemy), BattleFixture.seeded());
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(unit), List.of(enemy), BattleFixture.seeded());
         battle.setCurrentMove(new Signal(unit));
         battle.beforeMove();
         double before = unit.getAttribute(attribute).get();

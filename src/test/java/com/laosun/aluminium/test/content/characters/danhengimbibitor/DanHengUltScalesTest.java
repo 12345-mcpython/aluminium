@@ -42,9 +42,8 @@ public class DanHengUltScalesTest {
 
         private Fixture() {
             danHeng = CharacterFactory.create(DAN_HENG, LEVEL);
-            battle = new Battle(new ArrayList<>(List.of(danHeng, CharacterFactory.create(1001, LEVEL))),
+            battle = BattleFixture.started(new ArrayList<>(List.of(danHeng, CharacterFactory.create(1001, LEVEL))),
                     new ArrayList<>(List.of(BattleFixture.monster())), BattleFixture.seeded());
-            battle.startBattle();
         }
 
         private void ultimate() {

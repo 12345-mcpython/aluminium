@@ -12,6 +12,7 @@ import com.laosun.aluminium.entity.EnemyFactory;
 import com.laosun.aluminium.trigger.TriggerTable;
 import com.laosun.aluminium.test.support.TriggerSpecs;
 import com.laosun.aluminium.utils.CharacterFactory;
+import com.laosun.aluminium.test.support.BattleFixture;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 
@@ -68,8 +69,7 @@ public class LightConeSlowedTargetTest {
             }
         };
         Enemy enemy = EnemyFactory.create(MONSTER, 90, 1);
-        Battle battle = new Battle(List.of(wearer, ally), List.of(enemy), noCrit);
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(wearer, ally), List.of(enemy), noCrit);
         if (slowed) {
             // ⚠ Slow is a NEGATIVE SPEED modifier (that is what `is_slowed` reads), not a buff named 减速 - the old version of
             // this fixture applied such a buff, which is why it could never have caught the no-op.

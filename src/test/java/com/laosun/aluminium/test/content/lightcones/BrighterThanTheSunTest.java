@@ -31,8 +31,7 @@ public class BrighterThanTheSunTest {
 
     private Battle battleWith(Character unit) {
         Enemy enemy = BattleFixture.monster();
-        Battle battle = new Battle(List.of(unit), List.of(enemy), BattleFixture.seeded());
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(unit), List.of(enemy), BattleFixture.seeded());
         return battle;
     }
 

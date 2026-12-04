@@ -206,8 +206,7 @@ public class SummonFieldTest {
     @Test
     public void theSummonSelectorFailsLoudlyWhenNothingIsOut() {
         Character owner = CharacterFactory.create(AGLAEA, LEVEL);
-        Battle battle = new Battle(List.of(owner), List.of(monster()), BattleFixture.seeded());
-        battle.startBattle();                       // start with the table empty, so nothing fires inside it
+        Battle battle = BattleFixture.started(List.of(owner), List.of(monster()), BattleFixture.seeded());                       // start with the table empty, so nothing fires inside it
         owner.setTriggerTable(new TriggerTable(AGLAEA, List.of(summonAttackRule())));
 
         IllegalStateException refused = Assertions.assertThrows(IllegalStateException.class,
@@ -328,8 +327,7 @@ public class SummonFieldTest {
                 : CharacterFactory.create(AGLAEA, LEVEL);
         // Make the wearer unambiguously first, so the turn this case opens is hers.
         wearer.setAttribute(AttributeType.SPEED, new DoubleValue(10_000));
-        Battle battle = new Battle(List.of(wearer), List.of(monster()), BattleFixture.seeded());
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(wearer), List.of(monster()), BattleFixture.seeded());
         // Note: the turn is OPENED FIRST, and the memosprite is summoned afterwards. Why the order matters: memosprite
         // skill 3 (「衣匠被召唤时，使自身行动提前 100%」) is authored into 1402's table (2026-11-04), so a memosprite
         // summoned before the first step takes the opening turn, and this case is about the WEARER's turn start.

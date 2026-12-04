@@ -207,8 +207,7 @@ public class FireflyCombustionTest {
             firefly.setEidolonRank(eidolon);
             ally = CharacterFactory.create(ALLY, LEVEL);
             enemy = BattleFixture.monster();
-            battle = new Battle(List.of(firefly, ally), List.of(enemy), BattleFixture.seeded());
-            battle.startBattle();
+            battle = BattleFixture.started(List.of(firefly, ally), List.of(enemy), BattleFixture.seeded());
             battle.processRequests();
         }
 

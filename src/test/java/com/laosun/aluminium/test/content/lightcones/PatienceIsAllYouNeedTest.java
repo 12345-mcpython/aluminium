@@ -40,8 +40,7 @@ public class PatienceIsAllYouNeedTest {
         wearer.getAttribute(com.laosun.aluminium.enums.AttributeType.EFFECT_HIT_RATE)
                 .addModifier(com.laosun.aluminium.model.DoubleValue.Modifier.pure(
                         1.0, com.laosun.aluminium.model.DoubleValue.Modifier.ModifierSource.BUFF, 230600));
-        Battle battle = new Battle(List.of(wearer), List.of(enemy), BattleFixture.seeded());
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(wearer), List.of(enemy), BattleFixture.seeded());
         return battle;
     }
 

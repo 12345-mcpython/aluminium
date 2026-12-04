@@ -25,8 +25,7 @@ public class MultiMemospriteTest {
 
     private static Battle battle() {
         Character owner = CharacterFactory.create(OWNER, 80);
-        Battle battle = new Battle(List.of(owner), List.of(BattleFixture.monster()), BattleFixture.seeded());
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(owner), List.of(BattleFixture.monster()), BattleFixture.seeded());
         return battle;
     }
 

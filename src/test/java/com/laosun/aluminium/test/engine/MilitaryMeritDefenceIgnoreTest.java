@@ -32,9 +32,8 @@ public class MilitaryMeritDefenceIgnoreTest {
         // pass only because the Skill rule carried a copy of that clause; with the copy gone the gate is the honest one.
         Character owner = CharacterFactory.create(OWNER, 80, true, null, null, 1);
         Character ally = CharacterFactory.create(ALLY, 80);
-        Battle battle = new Battle(List.of(owner, ally),
+        Battle battle = BattleFixture.started(List.of(owner, ally),
                 List.of(BattleFixture.monster()), BattleFixture.seeded());
-        battle.startBattle();
         battle.processRequests();
 
         Skill skill = owner.getSkills().get(SkillType.SKILL);

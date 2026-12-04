@@ -62,8 +62,7 @@ public class DamageStanceTest {
 
     private static double fire(Double stance, boolean ignoreWeakness, DamageElement element, Enemy enemy) {
         Character owner = CharacterFactory.create(OWNER, LEVEL);
-        Battle battle = new Battle(List.of(owner), List.of(enemy), BattleFixture.alwaysRoll(0.0));
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(owner), List.of(enemy), BattleFixture.alwaysRoll(0.0));
         EffectSpec effect = new EffectSpec();
         TriggerSpecs.set(effect, "op", "DAMAGE");
         TriggerSpecs.set(effect, "element", element.name().charAt(0) + element.name().substring(1).toLowerCase());

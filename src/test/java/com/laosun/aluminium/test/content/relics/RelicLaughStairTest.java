@@ -38,9 +38,8 @@ public class RelicLaughStairTest {
     public void theCounterBelongsToTheBattleNotToOneCharacter() {
         Character wearer = CharacterFactory.create(1002, LEVEL, true, null, RelicFactory.suit(129, 4, RELIC_LEVEL));
         Character plain = CharacterFactory.create(1003, LEVEL);
-        Battle battle = new Battle(new ArrayList<>(List.of(wearer, plain)),
+        Battle battle = BattleFixture.started(new ArrayList<>(List.of(wearer, plain)),
                 new ArrayList<>(List.of(BattleFixture.monster())), BattleFixture.seeded());
-        battle.startBattle();
 
         Assertions.assertFalse(BattleResources.declared().isEmpty(), "the pack declares at least one battle counter");
         Assertions.assertNotNull(battle.partyResource("elation:punchline"),
@@ -54,9 +53,8 @@ public class RelicLaughStairTest {
     @Test
     public void theShippedRuleCarriesTheNumbers() {
         Character wearer = CharacterFactory.create(1002, LEVEL, true, null, RelicFactory.suit(129, 4, RELIC_LEVEL));
-        Battle battle = new Battle(new ArrayList<>(List.of(wearer)),
+        Battle battle = BattleFixture.started(new ArrayList<>(List.of(wearer)),
                 new ArrayList<>(List.of(BattleFixture.monster())), BattleFixture.seeded());
-        battle.startBattle();
 
         var stairs = wearer.getTriggerTable().rulesFor(TriggerEvent.DEALING_DAMAGE).stream()
                 .filter(rule -> rule.id().equals("relic129_every_five_laughs_adds_one_percent")).toList();

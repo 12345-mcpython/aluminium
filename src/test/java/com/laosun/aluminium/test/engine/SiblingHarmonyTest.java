@@ -29,8 +29,7 @@ public class SiblingHarmonyTest {
         Character tb = CharacterFactory.create(TB, LEVEL);
         Character ally = CharacterFactory.create(ALLY, LEVEL);
         Enemy enemy = BattleFixture.monster();
-        Battle battle = new Battle(List.of(tb, ally), List.of(enemy), fixed());
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(tb, ally), List.of(enemy), fixed());
         double before = ally.getAttribute(AttributeType.BREAKING_EFFECT).get();
 
         battle.castImmediate(tb.getSkills().get(SkillType.ULTRA), tb, List.of(enemy));

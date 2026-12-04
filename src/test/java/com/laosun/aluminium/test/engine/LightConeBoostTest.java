@@ -66,8 +66,7 @@ public class LightConeBoostTest {
         // Note: A battle has to START: the rules hang on BATTLE_START, and without it the attribute reads 0.0 while the
         // table visibly carries the rules -- measured by a probe before this line existed (rules=2, value 0.28).
         Enemy enemy = EnemyFactory.create(1002011, 90, 1);
-        Battle battle = new Battle(List.of(wearer), List.of(enemy), BattleFixture.seeded());
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(wearer), List.of(enemy), BattleFixture.seeded());
         return wearer.getAttribute(attribute).get();
     }
 }

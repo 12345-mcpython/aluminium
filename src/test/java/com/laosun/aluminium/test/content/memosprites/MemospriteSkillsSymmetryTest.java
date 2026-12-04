@@ -25,8 +25,7 @@ public class MemospriteSkillsSymmetryTest {
 
     private static String slots(boolean viaServant) {
         Character cyrene = CharacterFactory.create(1415, 80);
-        Battle battle = new Battle(List.of(cyrene), List.of(EnemyFactory.create(1002011, 100, 1)), BattleFixture.seeded());
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(cyrene), List.of(EnemyFactory.create(1002011, 100, 1)), BattleFixture.seeded());
         battle.processRequests();
         var dragon = viaServant
                 ? battle.summonServant(battle.characters().get(0))

@@ -32,8 +32,7 @@ public class ValorousFollowUpTest {
         Character wearer = wearer();
         Character ally = CharacterFactory.create(ALLY, LEVEL);
         Enemy enemy = BattleFixture.monster();
-        Battle battle = new Battle(List.of(wearer, ally), List.of(enemy), BattleFixture.seeded());
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(wearer, ally), List.of(enemy), BattleFixture.seeded());
         battle.setCurrentMove(new Signal(wearer));
         battle.beforeMove();
         double baseline = wearer.getAttribute(AttributeType.FOLLOW_UP_DAMAGE_BOOST).get();
@@ -50,8 +49,7 @@ public class ValorousFollowUpTest {
         Character wearer = wearer();
         Character ally = CharacterFactory.create(ALLY, LEVEL);
         Enemy enemy = BattleFixture.monster();
-        Battle battle = new Battle(List.of(wearer, ally), List.of(enemy), BattleFixture.seeded());
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(wearer, ally), List.of(enemy), BattleFixture.seeded());
         battle.setCurrentMove(new Signal(wearer));
         battle.beforeMove();
         double boostBefore = wearer.getAttribute(AttributeType.FOLLOW_UP_DAMAGE_BOOST).get();

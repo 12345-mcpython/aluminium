@@ -49,9 +49,7 @@ public class TechniqueShieldTest {
         Character gepard = CharacterFactory.create(GEPARD, LEVEL);
         Character ally = CharacterFactory.create(ALLY, LEVEL);
         Enemy enemy = BattleFixture.monster();
-        Battle battle = new Battle(List.of(gepard, ally), List.of(enemy), fixed());
-
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(gepard, ally), List.of(enemy), fixed());
 
         Assertions.assertEquals(0.0, ally.getShield(), 1e-9,
                 "「使用秘技后」 (after using the Technique) -- the shield is the technique's, so without it there is none");

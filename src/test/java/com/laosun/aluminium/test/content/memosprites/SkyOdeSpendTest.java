@@ -32,9 +32,8 @@ public class SkyOdeSpendTest {
     public void aSkillAndAnUltimateSpendOneLayerEachAndABasicSpendsNone() {
         Character hyacine = CharacterFactory.create(HYACINE, LEVEL);
         Character ally = CharacterFactory.create(ALLY, LEVEL);
-        Battle battle = new Battle(List.of(hyacine, ally),
+        Battle battle = BattleFixture.started(List.of(hyacine, ally),
                 List.of(BattleFixture.monster()), BattleFixture.seeded());
-        battle.startBattle();
         battle.processRequests();
         hyacine = battle.characters().get(0);
         ally = battle.characters().get(1);

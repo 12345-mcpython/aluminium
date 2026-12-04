@@ -161,9 +161,8 @@ public class PearlKitTest {
     public void theToleranceTraceRaisesThePartysEffectResistanceWhileHoldingTheCounter() {
         Character pearl = pearlWith(1200, 0);
         Character ally = CharacterFactory.create(HUNTER, 80);
-        Battle battle = new Battle(List.of(pearl, ally), List.of(BattleFixture.monster()),
+        Battle battle = BattleFixture.started(List.of(pearl, ally), List.of(BattleFixture.monster()),
                 BattleFixture.seeded());
-        battle.startBattle();
         battle.processRequests();
 
         double pearlBefore = pearl.getAttribute(AttributeType.EFFECT_RESISTANCE).get();
@@ -209,9 +208,8 @@ public class PearlKitTest {
      */
     @Test
     public void theSkillHealsThePartyAndTheLowestAllyAgain() {
-        Battle battle = new Battle(List.of(CharacterFactory.create(PEARL, 80), CharacterFactory.create(ALLY, 80)),
+        Battle battle = BattleFixture.started(List.of(CharacterFactory.create(PEARL, 80), CharacterFactory.create(ALLY, 80)),
                 List.of(EnemyFactory.create(1002011, 100, 1)), BattleFixture.seeded());
-        battle.startBattle();
         battle.processRequests();
         Character pearl = battle.characters().get(0);
         Character ally = battle.characters().get(1);
@@ -326,9 +324,8 @@ public class PearlKitTest {
      */
     @Test
     public void theUltimateMarksTheArchetypeAndTheDeepLearner() {
-        Battle battle = new Battle(List.of(CharacterFactory.create(PEARL, 80), CharacterFactory.create(ELATION, 80),
+        Battle battle = BattleFixture.started(List.of(CharacterFactory.create(PEARL, 80), CharacterFactory.create(ELATION, 80),
                 CharacterFactory.create(HUNTER, 80)), List.of(EnemyFactory.create(1002011, 100, 1)), BattleFixture.seeded());
-        battle.startBattle();
         battle.processRequests();
         Character pearl = battle.characters().get(0);
         Character elation = battle.characters().get(1);
@@ -408,9 +405,8 @@ public class PearlKitTest {
      */
     @Test
     public void anAllyTurnStartGrantsFiveCappedAtFifty() {
-        Battle battle = new Battle(List.of(CharacterFactory.create(PEARL, 80), CharacterFactory.create(ALLY, 80)),
+        Battle battle = BattleFixture.started(List.of(CharacterFactory.create(PEARL, 80), CharacterFactory.create(ALLY, 80)),
                 List.of(EnemyFactory.create(1002011, 100, 1)), BattleFixture.seeded());
-        battle.startBattle();
         battle.processRequests();
         Character pearl = battle.characters().get(0);
         Character ally = battle.characters().get(1);
@@ -685,9 +681,8 @@ public class PearlKitTest {
     @Test
     public void theTenDataRowsReachThePanel() {
         Character pearl = CharacterFactory.create(PEARL, LEVEL);
-        Battle battle = new Battle(List.of(pearl, CharacterFactory.create(ALLY, LEVEL)),
+        Battle battle = BattleFixture.started(List.of(pearl, CharacterFactory.create(ALLY, LEVEL)),
                 List.of(BattleFixture.monster()), BattleFixture.seeded());
-        battle.startBattle();
         battle.processRequests();
         Character her = battle.characters().getFirst();
 
@@ -720,9 +715,8 @@ public class PearlKitTest {
     @Test
     public void theSpeedRowsAreNineFlatPoints() {
         Character pearl = CharacterFactory.create(PEARL, LEVEL);
-        Battle battle = new Battle(List.of(pearl), List.of(BattleFixture.monster()),
+        Battle battle = BattleFixture.started(List.of(pearl), List.of(BattleFixture.monster()),
                 BattleFixture.seeded());
-        battle.startBattle();
         battle.processRequests();
         Character her = battle.characters().getFirst();
         double speed = her.getAttribute(AttributeType.SPEED).get();
@@ -750,8 +744,7 @@ public class PearlKitTest {
         archetype.setAttribute(AttributeType.ELATION_DAMAGE_BOOST, new DoubleValue(archetypeElationBoost));
         List<Character> team = new ArrayList<>(List.of(pearl, archetype, CharacterFactory.create(HUNTER, 80)));
         Enemy enemy = BattleFixture.monster();
-        Battle battle = new Battle(team, List.of(enemy), BattleFixture.seeded());
-        battle.startBattle();
+        Battle battle = BattleFixture.started(team, List.of(enemy), BattleFixture.seeded());
         battle.processRequests();
         Character her = battle.characters().getFirst();
 
@@ -771,9 +764,8 @@ public class PearlKitTest {
     private static Character pearlWith(double defence, int eidolon) {
         Character pearl = CharacterFactory.create(PEARL, 80, false, null, null, eidolon);
         pearl.setAttribute(AttributeType.DEFENCE, new DoubleValue(defence));
-        Battle battle = new Battle(List.of(pearl, CharacterFactory.create(HUNTER, 80)),
+        Battle battle = BattleFixture.started(List.of(pearl, CharacterFactory.create(HUNTER, 80)),
                 List.of(BattleFixture.monster()), BattleFixture.seeded());
-        battle.startBattle();
         battle.processRequests();
         return battle.characters().getFirst();
     }
@@ -794,9 +786,8 @@ public class PearlKitTest {
             pearl.setTriggerTable(TriggerTable.EMPTY);      // her Eidolon rank stays; only the rules go
         }
         Enemy enemy = BattleFixture.monster();
-        Battle battle = new Battle(List.of(pearl, CharacterFactory.create(HUNTER, 80)), List.of(enemy),
+        Battle battle = BattleFixture.started(List.of(pearl, CharacterFactory.create(HUNTER, 80)), List.of(enemy),
                 BattleFixture.seeded());
-        battle.startBattle();
         battle.processRequests();
         Character her = battle.characters().getFirst();
         Enemy victim = battle.enemyUnits().getFirst();
@@ -837,20 +828,18 @@ public class PearlKitTest {
     }
 
     private static Battle counterBattle(int archetype) {
-        Battle battle = new Battle(
+        Battle battle = BattleFixture.started(
                 List.of(CharacterFactory.create(PEARL, 80), CharacterFactory.create(archetype, 80)),
                 List.of(BattleFixture.monster()), BattleFixture.seeded());
-        battle.startBattle();
         battle.processRequests();
         return battle;
     }
 
     private static Battle counterBattle() {
-        Battle battle = new Battle(
+        Battle battle = BattleFixture.started(
                 List.of(CharacterFactory.create(PEARL, 80), CharacterFactory.create(ELATION_ALLY, 80),
                         CharacterFactory.create(HUNTER, 80)),
                 List.of(BattleFixture.monster()), BattleFixture.seeded());
-        battle.startBattle();
         battle.processRequests();
         return battle;
     }
@@ -881,11 +870,10 @@ public class PearlKitTest {
     }
 
     private static Battle turnBattle() {
-        Battle battle = new Battle(
+        Battle battle = BattleFixture.started(
                 List.of(CharacterFactory.create(PEARL, 80), CharacterFactory.create(ELATION_ALLY, 80),
                         CharacterFactory.create(HUNTER, 80)),
                 List.of(BattleFixture.monster()), BattleFixture.seeded());
-        battle.startBattle();
         battle.processRequests();
         // The archetype mark is normally applied by her ultimate; this case is about the reward, so it is set directly.
         battle.characters().get(1).getBuffManager()
@@ -908,9 +896,8 @@ public class PearlKitTest {
      * Who was handed the extra turn, or {@code null} when the Ultimate granted none.
      */
     private static Character extraTurnActorWith(int elationAllies) {
-        Battle battle = new Battle(team(elationAllies), List.of(BattleFixture.monster()),
+        Battle battle = BattleFixture.started(team(elationAllies), List.of(BattleFixture.monster()),
                 BattleFixture.seeded());
-        battle.startBattle();
         battle.processRequests();
         Character archetype = battle.characters().get(battle.characters().size() - 1);
         battle.fire(com.laosun.aluminium.trigger.TriggerPayload.Simple.of(TriggerEvent.ULT_CAST, battle.characters().get(0), archetype, 0, 0));
@@ -960,8 +947,7 @@ public class PearlKitTest {
         if (!fireTheUltimate) {
             fresh.getFirst().setTriggerTable(TriggerTable.EMPTY);
         }
-        Battle battle = new Battle(fresh, List.of(BattleFixture.monster()), BattleFixture.seeded());
-        battle.startBattle();
+        Battle battle = BattleFixture.started(fresh, List.of(BattleFixture.monster()), BattleFixture.seeded());
         battle.processRequests();
         Character archetype = battle.characters().get(battle.characters().size() - 1);
         if (fireTheUltimate) {
@@ -980,10 +966,9 @@ public class PearlKitTest {
      * Effective levels for a Pearl at the given Eidolon rank: ULTRA, COMMON, SKILL, TALENT.
      */
     private static int[] levels(int rank) {
-        Battle battle = new Battle(List.of(CharacterFactory.create(PEARL, LEVEL, true, null, null, rank),
+        Battle battle = BattleFixture.started(List.of(CharacterFactory.create(PEARL, LEVEL, true, null, null, rank),
                 CharacterFactory.create(ALLY, LEVEL)),
                 List.of(EnemyFactory.create(1002011, 100, 1)), BattleFixture.seeded());
-        battle.startBattle();
         battle.processRequests();
         Character pearl = battle.characters().get(0);
         return new int[]{
@@ -996,9 +981,8 @@ public class PearlKitTest {
 
     private static double speedOf() {
         Character pearl = CharacterFactory.create(PEARL, LEVEL);
-        Battle battle = new Battle(List.of(pearl), List.of(BattleFixture.monster()),
+        Battle battle = BattleFixture.started(List.of(pearl), List.of(BattleFixture.monster()),
                 BattleFixture.seeded());
-        battle.startBattle();
         battle.processRequests();
         return battle.characters().getFirst().getAttribute(AttributeType.SPEED).get();
     }
@@ -1014,9 +998,8 @@ public class PearlKitTest {
     private static double attributeWithNoRules(AttributeType attribute) {
         Character pearl = CharacterFactory.create(PEARL, LEVEL);
         pearl.setTriggerTable(TriggerTable.EMPTY);
-        Battle battle = new Battle(List.of(pearl), List.of(BattleFixture.monster()),
+        Battle battle = BattleFixture.started(List.of(pearl), List.of(BattleFixture.monster()),
                 BattleFixture.seeded());
-        battle.startBattle();
         battle.processRequests();
         return battle.characters().getFirst().getAttribute(attribute).get();
     }

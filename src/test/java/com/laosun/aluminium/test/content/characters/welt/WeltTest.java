@@ -59,9 +59,8 @@ public class WeltTest {
     /** Raw damage of four consecutive basic attacks in ONE battle, so the crit stream is the same for all of them. */
     private static double[] damages() {
         Character him = CharacterFactory.create(WELT, LEVEL, true, null, null, 1);
-        Battle battle = new Battle(new ArrayList<>(List.of(him)),
+        Battle battle = BattleFixture.started(new ArrayList<>(List.of(him)),
                 new ArrayList<>(List.of(BattleFixture.dummy())), BattleFixture.alwaysRoll(0.0));
-        battle.startBattle();
         var enemy = battle.enemyUnits().getFirst();
         battle.castImmediate(him.getSkills().get(SkillType.ULTRA), him, List.of(enemy));
         battle.processRequests();

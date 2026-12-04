@@ -52,8 +52,7 @@ public class MemoryTrailblazerEidolonSixTest {
         // A toughness bar big enough that the 60-point hit cannot break it: breaking would add a BREAK instance.
         enemy.setMaxStance(100_000);
         enemy.setStance(100_000);
-        Battle battle = new Battle(List.of(unit), List.of(enemy), BattleFixture.alwaysRoll(1.0));
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(unit), List.of(enemy), BattleFixture.alwaysRoll(1.0));
 
         List<Damage> settled = new ArrayList<>();
         battle.addDamageObserver((damage, applied, hpLoss, shieldAbsorbed, died) -> settled.add(damage));

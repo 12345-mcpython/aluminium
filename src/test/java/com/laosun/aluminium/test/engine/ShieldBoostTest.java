@@ -318,8 +318,7 @@ public class ShieldBoostTest {
         Character giver = CharacterFactory.create(WEARER, LEVEL);
         Character shielded = CharacterFactory.create(WEARER, LEVEL);
         Enemy enemy = EnemyFactory.create(MONSTER, 90, 1);
-        Battle battle = new Battle(List.of(giver, shielded), List.of(enemy), BattleFixture.seeded());
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(giver, shielded), List.of(enemy), BattleFixture.seeded());
         return battle;
     }
 

@@ -28,8 +28,7 @@ public class PasskeyTest {
     public void oneSkillPerTurnGrantsEnergy() {
         Character unit = CharacterFactory.create(WEARER, LEVEL, true, Weapon.build(20013, LEVEL, false, 1));
         Enemy enemy = BattleFixture.monster();
-        Battle battle = new Battle(List.of(unit), List.of(enemy), BattleFixture.seeded());
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(unit), List.of(enemy), BattleFixture.seeded());
         double start = unit.getCurrentEnergy();
         battle.setCurrentMove(new Signal(unit));
         battle.beforeMove();

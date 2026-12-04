@@ -193,9 +193,8 @@ public class BailuClauseCoverageTest {
     public void theInvigorationHealsTheHitAllyTwice() {
         Character bailu = CharacterFactory.create(BAILU, 80);
         Character ally = CharacterFactory.create(ALLY, 80);
-        Battle battle = new Battle(List.of(bailu, ally), List.of(BattleFixture.dummy()),
+        Battle battle = BattleFixture.started(List.of(bailu, ally), List.of(BattleFixture.dummy()),
                 BattleFixture.alwaysRoll(0.0));
-        battle.startBattle();
         battle.processRequests();
         battle.castImmediate(bailu.getSkills().get(SkillType.ULTRA), bailu, List.of(ally, bailu));
         battle.processRequests();
@@ -244,9 +243,8 @@ public class BailuClauseCoverageTest {
             if (technique) {
                 bailu.getBuffManager().addBuff(new StateBuff("sys:technique", 1));
             }
-            battle = new Battle(List.of(bailu, ally), List.of(BattleFixture.dummy()),
+            battle = BattleFixture.started(List.of(bailu, ally), List.of(BattleFixture.dummy()),
                     BattleFixture.alwaysRoll(0.0));
-            battle.startBattle();
             battle.processRequests();
             if (ultimate) {
                 battle.castImmediate(bailu.getSkills().get(SkillType.ULTRA), bailu, List.of(ally, bailu));

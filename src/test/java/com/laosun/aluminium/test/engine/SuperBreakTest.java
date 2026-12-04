@@ -152,8 +152,7 @@ public class SuperBreakTest {
             }
         }
         Assertions.assertNotNull(enemy, "no enemy weak to " + element + " in the probed range");
-        Battle battle = new Battle(List.of(hero, CharacterFactory.create(ALLY, LEVEL)), List.of(enemy), fixed());
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(hero, CharacterFactory.create(ALLY, LEVEL)), List.of(enemy), fixed());
         return new Char(hero, enemy, battle);
     }
 

@@ -39,8 +39,7 @@ public class ConeAuraPartyTest {
         Character ally = CharacterFactory.create(ALLY, LEVEL);
         Enemy enemy = BattleFixture.monster();
         List<Character> party = withWearer ? List.of(wearer(cone), ally) : List.of(ally);
-        Battle battle = new Battle(party, List.of(enemy), BattleFixture.seeded());
-        battle.startBattle();
+        Battle battle = BattleFixture.started(party, List.of(enemy), BattleFixture.seeded());
         return battle.applyDamage(ally, new Damage(enemy, ally, DamageElement.PHYSICAL, DamageType.NORMAL, 1000));
     }
 
@@ -77,8 +76,7 @@ public class ConeAuraPartyTest {
         Character wearer = wearer(23011);
         Character ally = CharacterFactory.create(ALLY, LEVEL);
         Enemy enemy = BattleFixture.monster();
-        Battle battle = new Battle(List.of(wearer, ally), List.of(enemy), BattleFixture.seeded());
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(wearer, ally), List.of(enemy), BattleFixture.seeded());
         double before = ally.getAttribute(AttributeType.ALL_DAMAGE_TYPE_BOOST).get();
         // The FALSE case first: the ALLY losing HP must not move the party bonus.
         battle.applyDamage(ally, new Damage(enemy, ally, DamageElement.PHYSICAL, DamageType.NORMAL, 20));

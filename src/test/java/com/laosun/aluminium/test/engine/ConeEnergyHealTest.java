@@ -39,8 +39,7 @@ public class ConeEnergyHealTest {
     @Test
     public void cone20010HealsOnTheUltimateByMaxHpShare() {
         Character unit = wearer(20010, 1);
-        Battle battle = new Battle(List.of(unit), List.of(enemy()), BattleFixture.seeded());
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(unit), List.of(enemy()), BattleFixture.seeded());
         unit.takeDamage(unit.getMaxHp() * 0.5);
         double before = unit.getCurrentHp();
         battle.fire(com.laosun.aluminium.trigger.TriggerPayload.Simple.of(TriggerEvent.ULT_CAST, unit, null, 0, 0));

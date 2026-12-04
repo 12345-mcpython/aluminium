@@ -53,9 +53,8 @@ public class AhaTechniqueTest {
         Board board = new Board();
 
         // The only grant is the technique's; a board built WITHOUT Aha has no pending extra turn at all.
-        Battle other = new Battle(new ArrayList<>(List.of(CharacterFactory.create(1001, LEVEL))),
+        Battle other = BattleFixture.started(new ArrayList<>(List.of(CharacterFactory.create(1001, LEVEL))),
                 new ArrayList<>(List.of(BattleFixture.monster())), BattleFixture.seeded());
-        other.startBattle();
         other.processRequests();
 
         Assertions.assertNull(other.getExtraTurnActor(),
@@ -73,8 +72,7 @@ public class AhaTechniqueTest {
             aha = CharacterFactory.create(AHA, LEVEL);
             List<Enemy> foes = new ArrayList<>();
             foes.add(BattleFixture.monster());
-            battle = new Battle(new ArrayList<>(List.of(aha)), foes, BattleFixture.seeded());
-            battle.startBattle();
+            battle = BattleFixture.started(new ArrayList<>(List.of(aha)), foes, BattleFixture.seeded());
             battle.processRequests();
         }
     }

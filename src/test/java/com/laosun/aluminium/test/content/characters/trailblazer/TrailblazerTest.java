@@ -52,9 +52,8 @@ public class TrailblazerTest {
         for (int cid : new int[]{8001, 8002}) {
             Character unit = CharacterFactory.create(cid, LEVEL, true, null, null, 6);
             Enemy enemy = BattleFixture.monster();
-            Battle battle = new Battle(new ArrayList<>(List.of(unit, CharacterFactory.create(1001, LEVEL))),
+            Battle battle = BattleFixture.started(new ArrayList<>(List.of(unit, CharacterFactory.create(1001, LEVEL))),
                     new ArrayList<>(List.of(enemy)), BattleFixture.alwaysRoll(0.0));
-            battle.startBattle();
             double before = unit.getAttribute(AttributeType.ATTACK).get();
             battle.fire(TriggerPayload.Simple.of(TriggerEvent.KILL, unit, enemy, 0, 0));
             double after = unit.getAttribute(AttributeType.ATTACK).get();
@@ -70,9 +69,8 @@ public class TrailblazerTest {
         for (int cid : new int[]{8001, 8002}) {
             Character unit = CharacterFactory.create(cid, LEVEL, true, null, null, 1);
             Enemy enemy = BattleFixture.monster();
-            Battle battle = new Battle(new ArrayList<>(List.of(unit, CharacterFactory.create(1001, LEVEL))),
+            Battle battle = BattleFixture.started(new ArrayList<>(List.of(unit, CharacterFactory.create(1001, LEVEL))),
                     new ArrayList<>(List.of(enemy)), BattleFixture.alwaysRoll(0.0));
-            battle.startBattle();
             unit.setCurrentEnergy(0);
             battle.fire(new TriggerPayload.Cast(TriggerEvent.KILL, unit, enemy, 1, 0.0,
                     SkillCategory.ULTRA, 800103, 0, List.of(enemy)));
@@ -145,9 +143,8 @@ public class TrailblazerTest {
         for (int cid : new int[]{8009, 8010}) {
             Character trailblazer = CharacterFactory.create(cid, LEVEL);
             Enemy enemy = BattleFixture.monster();
-            Battle battle = new Battle(new ArrayList<>(List.of(trailblazer, CharacterFactory.create(1001, LEVEL))),
+            Battle battle = BattleFixture.started(new ArrayList<>(List.of(trailblazer, CharacterFactory.create(1001, LEVEL))),
                     new ArrayList<>(List.of(enemy)), BattleFixture.alwaysRoll(0.0));
-            battle.startBattle();
             int laughsBefore = battle.partyResourceValue("elation:punchline");
             int giftBefore = trailblazer.getResources().value("elation:certified_banger");
 
@@ -177,9 +174,8 @@ public class TrailblazerTest {
     private static double healedAgainst(int cid, boolean physical) {
         Character unit = CharacterFactory.create(cid, LEVEL, true, null, null, 2);
         Enemy enemy = BattleFixture.monster();
-        Battle battle = new Battle(new ArrayList<>(List.of(unit, CharacterFactory.create(1001, LEVEL))),
+        Battle battle = BattleFixture.started(new ArrayList<>(List.of(unit, CharacterFactory.create(1001, LEVEL))),
                 new ArrayList<>(List.of(enemy)), BattleFixture.alwaysRoll(0.0));
-        battle.startBattle();
         // Give it exactly one weakness: the clause reads what the enemy is weak to.
         if (physical) {
             enemy.addWeakness(DamageElement.PHYSICAL);
@@ -211,18 +207,16 @@ public class TrailblazerTest {
 
     private static Battle battle(int eidolon) {
         Character trailblazer = CharacterFactory.create(TRAILBLAZER, LEVEL, true, null, null, eidolon);
-        Battle battle = new Battle(new ArrayList<>(List.of(trailblazer, CharacterFactory.create(ALLY, LEVEL))),
+        Battle battle = BattleFixture.started(new ArrayList<>(List.of(trailblazer, CharacterFactory.create(ALLY, LEVEL))),
                 new ArrayList<>(List.of(BattleFixture.monster())), BattleFixture.alwaysRoll(0.0));
-        battle.startBattle();
         return battle;
     }
 
     private static double allyBreak(int eidolon) {
         Character trailblazer = CharacterFactory.create(TRAILBLAZER, LEVEL, true, null, null, eidolon);
         Character ally = CharacterFactory.create(ALLY, LEVEL);
-        Battle battle = new Battle(new ArrayList<>(List.of(trailblazer, ally)),
+        Battle battle = BattleFixture.started(new ArrayList<>(List.of(trailblazer, ally)),
                 new ArrayList<>(List.of(BattleFixture.monster())), BattleFixture.alwaysRoll(0.0));
-        battle.startBattle();
         return ally.getAttribute(AttributeType.BREAKING_EFFECT).get();
     }
 
@@ -237,9 +231,8 @@ public class TrailblazerTest {
     private static double rider(int cid, int bonusGift) {
         Character trailblazer = CharacterFactory.create(cid, LEVEL);
         Enemy enemy = BattleFixture.monster();
-        Battle battle = new Battle(new ArrayList<>(List.of(trailblazer, CharacterFactory.create(1001, LEVEL))),
+        Battle battle = BattleFixture.started(new ArrayList<>(List.of(trailblazer, CharacterFactory.create(1001, LEVEL))),
                 new ArrayList<>(List.of(enemy)), BattleFixture.alwaysRoll(0.0));
-        battle.startBattle();
         if (bonusGift > 0) {
             trailblazer.getResources().gain("elation:certified_banger", bonusGift);
         }

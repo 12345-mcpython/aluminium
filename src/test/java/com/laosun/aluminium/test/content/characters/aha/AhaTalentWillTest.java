@@ -77,9 +77,8 @@ public class AhaTalentWillTest {
             aha = CharacterFactory.create(AHA, LEVEL);
             ally = CharacterFactory.create(1001, LEVEL);
             enemy = BattleFixture.monster();
-            battle = new Battle(new ArrayList<>(List.of(aha, ally)),
+            battle = BattleFixture.started(new ArrayList<>(List.of(aha, ally)),
                     new ArrayList<>(List.of(enemy)), BattleFixture.seeded());
-            battle.startBattle();
             battle.processRequests();
         }
 

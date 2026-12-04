@@ -34,9 +34,8 @@ public class ValueExpressionTest {
     public void aConstantExpressionIsTheWholeMagnitude() {
         Character original = CharacterFactory.create(1003, LEVEL);
         original.setTriggerTable(TriggerTables.of(9014));
-        Battle battle = new Battle(List.of(original), List.of(BattleFixture.monster()),
+        Battle battle = BattleFixture.started(List.of(original), List.of(BattleFixture.monster()),
                 BattleFixture.alwaysRoll(0.0));
-        battle.startBattle();
         Character hero = (Character) battle.allies().stream()
                 .filter(unit -> unit instanceof Character)
                 .findFirst()
@@ -99,9 +98,8 @@ public class ValueExpressionTest {
         // assembly point does this from the file when the character is built).
         original.getResources().register("probe", 99, 10);
         original.setTriggerTable(TriggerTables.of(9015));
-        Battle battle = new Battle(List.of(original), List.of(BattleFixture.monster()),
+        Battle battle = BattleFixture.started(List.of(original), List.of(BattleFixture.monster()),
                 BattleFixture.alwaysRoll(0.0));
-        battle.startBattle();
         Character hero = (Character) battle.allies().stream()
                 .filter(unit -> unit instanceof Character)
                 .findFirst()
@@ -131,9 +129,8 @@ public class ValueExpressionTest {
     public void valueWorksOnAShareOnlyOp() {
         Character original = CharacterFactory.create(1003, LEVEL);
         original.setTriggerTable(TriggerTables.of(9016));
-        Battle battle = new Battle(List.of(original), List.of(BattleFixture.monster()),
+        Battle battle = BattleFixture.started(List.of(original), List.of(BattleFixture.monster()),
                 BattleFixture.alwaysRoll(0.0));
-        battle.startBattle();
         Character hero = (Character) battle.allies().stream()
                 .filter(unit -> unit instanceof Character)
                 .findFirst()
@@ -151,9 +148,8 @@ public class ValueExpressionTest {
         Character original = CharacterFactory.create(1003, LEVEL);
         original.getResources().register("probe", 10, 0);
         original.setTriggerTable(TriggerTables.of(9018));
-        Battle battle = new Battle(List.of(original), List.of(BattleFixture.monster()),
+        Battle battle = BattleFixture.started(List.of(original), List.of(BattleFixture.monster()),
                 BattleFixture.alwaysRoll(0.0));
-        battle.startBattle();
         Character hero = (Character) battle.allies().stream()
                 .filter(unit -> unit instanceof Character)
                 .findFirst()

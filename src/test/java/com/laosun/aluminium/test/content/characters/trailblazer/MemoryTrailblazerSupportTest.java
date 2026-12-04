@@ -147,9 +147,8 @@ public class MemoryTrailblazerSupportTest {
         Character trailblazer = CharacterFactory.create(cid, LEVEL, false, null, null, eidolon);
         Character aglaea = CharacterFactory.create(MEMOSPRITE_OWNER, LEVEL);
         com.laosun.aluminium.entity.Enemy enemy = BattleFixture.monster();
-        Battle battle = new Battle(List.of(trailblazer, aglaea),
+        Battle battle = BattleFixture.started(List.of(trailblazer, aglaea),
                 List.of(enemy), BattleFixture.seeded());
-        battle.startBattle();
         battle.processRequests();
         battle.castImmediate(aglaea.getSkills().get(SkillType.SKILL), aglaea,
                 List.of(battle.enemies().getFirst()));
@@ -202,9 +201,8 @@ public class MemoryTrailblazerSupportTest {
     private static double critGain(int cid, int eidolon) {
         Character trailblazer = CharacterFactory.create(cid, LEVEL, false, null, null, eidolon);
         Character ally = CharacterFactory.create(ALLY, LEVEL);
-        Battle battle = new Battle(List.of(trailblazer, ally),
+        Battle battle = BattleFixture.started(List.of(trailblazer, ally),
                 List.of(BattleFixture.monster()), BattleFixture.seeded());
-        battle.startBattle();
         battle.processRequests();
         double before = ally.getAttribute(AttributeType.CRIT_CHANCE).get();
         // The Event was fired through the request path in the first version, but a Summon-category row carries no

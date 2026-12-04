@@ -64,8 +64,7 @@ public class EvanesciaEidolonSixTest {
     /** How many of her own turn ends the 【好活当赏】 state survives, opened through a real Aha moment. */
     private static int giftStateTurnsAt(int eidolon) {
         Character evanescia = CharacterFactory.create(EVANESCIA, LEVEL, false, null, null, eidolon);
-        Battle battle = new Battle(List.of(evanescia), List.of(BattleFixture.monster()), BattleFixture.seeded());
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(evanescia), List.of(BattleFixture.monster()), BattleFixture.seeded());
         battle.processRequests();
         Skill elation = evanescia.getSkills().get(SkillType.ELATION_SKILL);
         Assertions.assertNotNull(elation, "precondition: she has an elation skill, which opens the moment");
@@ -139,8 +138,7 @@ public class EvanesciaEidolonSixTest {
     private static int[] refundsOnNineCasts(int eidolon) {
         Character evanescia = CharacterFactory.create(EVANESCIA, LEVEL, false, null, null, eidolon);
         Enemy enemy = BattleFixture.monster();
-        Battle battle = new Battle(List.of(evanescia), List.of(enemy), BattleFixture.alwaysRoll(1.0));
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(evanescia), List.of(enemy), BattleFixture.alwaysRoll(1.0));
         battle.processRequests();
         int[] refunded = new int[9];
         for (int cast = 0; cast < refunded.length; cast++) {

@@ -7,6 +7,7 @@ import com.laosun.aluminium.entity.Character;
 import com.laosun.aluminium.entity.Summon;
 import com.laosun.aluminium.enums.AttributeType;
 import com.laosun.aluminium.utils.CharacterFactory;
+import com.laosun.aluminium.test.support.BattleFixture;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 
@@ -47,8 +48,7 @@ public class SummonedBufferStaleArrivalTest {
     @Test
     public void anArrivalThatLeftBeforeTheSettleIsNotAnnounced() {
         Character evernight = CharacterFactory.create(1413, 80);
-        Battle battle = new Battle(List.of(evernight), new ArrayList<>(List.of(dummy())), noCrit());
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(evernight), new ArrayList<>(List.of(dummy())), noCrit());
 
         Summon summon = battle.summonMemosprite(evernight);
         summon.perish();

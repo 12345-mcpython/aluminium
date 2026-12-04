@@ -34,8 +34,7 @@ public class ShieldStackingTest {
         Enemy enemy = BattleFixture.monster();
         enemy.setMaxStance(100_000);
         enemy.setStance(100_000);
-        Battle battle = new Battle(List.of(dhpt), List.of(enemy), BattleFixture.alwaysRoll(0.0));
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(dhpt), List.of(enemy), BattleFixture.alwaysRoll(0.0));
         Assertions.assertEquals(0.0, dhpt.getShield(), 1e-9, "precondition: he starts with no shield");
 
         List<Double> shields = new ArrayList<>();

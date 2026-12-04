@@ -32,8 +32,7 @@ public class AventurineTest {
         Character aventurine = CharacterFactory.create(AVENTURINE, LEVEL);
         Character ally = CharacterFactory.create(ALLY, LEVEL);
         Enemy enemy = BattleFixture.monster();
-        Battle battle = new Battle(List.of(aventurine, ally), List.of(enemy), fixed());
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(aventurine, ally), List.of(enemy), fixed());
 
         double expected = aventurine.getAttribute(AttributeType.DEFENCE).get() * 0.24 + 320;
         Assertions.assertTrue(aventurine.getShield() > 0, "「我方全体提供护盾【坚垣筹码】」 (provides all allies with a shield, [坚垣筹码]) -- himself");
@@ -49,8 +48,7 @@ public class AventurineTest {
     public void hisUltimateUnnervesTheTarget() {
         Character aventurine = CharacterFactory.create(AVENTURINE, LEVEL);
         Enemy enemy = Enemy.fromAttributes("Dummy", 40000, 500, 100, 90);
-        Battle battle = new Battle(List.of(aventurine), List.of(enemy), fixed());
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(aventurine), List.of(enemy), fixed());
         Assertions.assertFalse(enemy.getBuffManager().hasState("char:1304/panic"), "precondition: not unnerved yet");
 
         battle.castImmediate(aventurine.getSkills().get(SkillType.ULTRA), aventurine, List.of(enemy));

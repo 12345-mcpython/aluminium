@@ -51,8 +51,7 @@ public class MemoryTrailblazerEidolonFourTest {
         Character trailblazer = CharacterFactory.create(cid, LEVEL, false, null, null, eidolon);
         Character ally = CharacterFactory.create(1002, LEVEL);
         com.laosun.aluminium.entity.Enemy enemy = BattleFixture.monster();
-        Battle battle = new Battle(List.of(trailblazer, ally), List.of(enemy), BattleFixture.seeded());
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(trailblazer, ally), List.of(enemy), BattleFixture.seeded());
         battle.processRequests();
         battle.castImmediate(trailblazer.getSkills().get(SkillType.SKILL), trailblazer,
                 List.of(battle.enemies().getFirst()));
@@ -78,9 +77,8 @@ public class MemoryTrailblazerEidolonFourTest {
     private static int chargeGain(int cid, int eidolon) {
         Character trailblazer = CharacterFactory.create(cid, LEVEL, false, null, null, eidolon);
         Character aglaea = CharacterFactory.create(AGLAEA, LEVEL);
-        Battle battle = new Battle(List.of(trailblazer, aglaea),
+        Battle battle = BattleFixture.started(List.of(trailblazer, aglaea),
                 List.of(BattleFixture.monster()), BattleFixture.seeded());
-        battle.startBattle();
         battle.processRequests();
         // Mem has to be on the field for the charge to have a recipient.
         battle.castImmediate(trailblazer.getSkills().get(SkillType.SKILL), trailblazer,

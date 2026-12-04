@@ -30,9 +30,8 @@ public class AhaMomentTest {
     @Test
     public void theMomentExpiresAndTheRewardLands() {
         Character owner = CharacterFactory.create(OWNER, 80, false, null, null, 0);
-        Battle battle = new Battle(List.of(owner),
+        Battle battle = BattleFixture.started(List.of(owner),
                 List.of(BattleFixture.monster()), BattleFixture.seeded());
-        battle.startBattle();
         battle.processRequests();
         Assertions.assertFalse(owner.getBuffManager().hasState(MOMENT), "precondition: not on yet");
 

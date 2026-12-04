@@ -116,9 +116,8 @@ public class PerStackArithmeticTest {
             TriggerSpec rule = TriggerSpecs.rule("BASIC_ATTACK", List.of("actor == self"), stack, attr);
             TriggerSpecs.set(rule, "id", "per_stack_probe");
             owner.setTriggerTable(new TriggerTable(OWNER, List.of(rule)));
-            battle = new Battle(List.of(owner, CharacterFactory.create(1001, LEVEL)),
+            battle = BattleFixture.started(List.of(owner, CharacterFactory.create(1001, LEVEL)),
                     List.of(BattleFixture.monster()), BattleFixture.seeded());
-            battle.startBattle();
         }
 
         private double base() {

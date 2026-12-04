@@ -58,8 +58,7 @@ public class ElationRowTest {
         him.setTriggerTable(new TriggerTable(AVENTURINE, List.of(
                 TriggerSpecs.rule("DEALING_DAMAGE", List.of("actor == self"), counter))));
 
-        Battle battle = new Battle(List.of(him), List.of(BattleFixture.monster()), BattleFixture.seeded());
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(him), List.of(BattleFixture.monster()), BattleFixture.seeded());
         battle.processRequests();
         battle.castImmediate(him.getSkills().get(SkillType.ELATION_SKILL), him,
                 List.of(battle.enemies().getFirst()));

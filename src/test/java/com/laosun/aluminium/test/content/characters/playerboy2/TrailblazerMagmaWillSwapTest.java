@@ -37,8 +37,7 @@ public class TrailblazerMagmaWillSwapTest {
             Enemy enemy = BattleFixture.monster();
             enemy.setMaxStance(10_000);
             enemy.setStance(10_000);
-            Battle battle = new Battle(List.of(trailblazer), List.of(enemy), BattleFixture.alwaysRoll(0.0));
-            battle.startBattle();
+            Battle battle = BattleFixture.started(List.of(trailblazer), List.of(enemy), BattleFixture.alwaysRoll(0.0));
             Assertions.assertEquals(1, trailblazer.getSkills().get(SkillType.COMMON).getSkillSlot(),
                     "cid " + cid + ": precondition, the plain basic");
 

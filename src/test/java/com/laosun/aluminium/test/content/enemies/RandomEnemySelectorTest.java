@@ -6,6 +6,7 @@ import com.laosun.aluminium.entity.Character;
 import com.laosun.aluminium.entity.Enemy;
 import com.laosun.aluminium.entity.EnemyFactory;
 import com.laosun.aluminium.utils.CharacterFactory;
+import com.laosun.aluminium.test.support.BattleFixture;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 
@@ -32,9 +33,8 @@ public class RandomEnemySelectorTest {
         Character elation = CharacterFactory.create(WEARER, LEVEL);
         Enemy first = EnemyFactory.create(MONSTER, 90, 1);
         Enemy second = EnemyFactory.create(MONSTER, 90, 2);
-        Battle battle = new Battle(List.of(elation, CharacterFactory.create(ALLY, LEVEL)), List.of(first, second),
+        Battle battle = BattleFixture.started(List.of(elation, CharacterFactory.create(ALLY, LEVEL)), List.of(first, second),
                 new Random(seed));
-        battle.startBattle();
         double firstBefore = first.getCurrentHp();
         double secondBefore = second.getCurrentHp();
         battle.castImmediate(elation.getSkills().get(SkillType.ULTRA), elation, List.of(first, second));

@@ -176,8 +176,7 @@ public class DamageChainFactorsTest {
                               java.util.function.Consumer<Enemy> enemyChange) {
         Character hero = attacker();
         Enemy enemy = defender();
-        Battle battle = new Battle(List.of(hero), List.of(enemy), BattleFixture.alwaysRoll(0.99));
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(hero), List.of(enemy), BattleFixture.alwaysRoll(0.99));
         heroChange.accept(hero);
         enemyChange.accept(enemy);
         return battle.applyDamage(enemy, new Damage(hero, enemy, DamageElement.WIND, DamageType.NORMAL, 1000));

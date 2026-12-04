@@ -45,9 +45,8 @@ public class LushakaTheSunkenSeasPartyFirstTest {
     public void theFirstCharacterGetsTheAttackAndTheWearerDoesNot() {
         Character ally = CharacterFactory.create(1001, LEVEL);
         Character wearer = CharacterFactory.create(1210, LEVEL);
-        Battle battle = new Battle(List.of(ally, wearer), List.of(EnemyFactory.create(1002011, 90, 1)),
+        Battle battle = BattleFixture.started(List.of(ally, wearer), List.of(EnemyFactory.create(1002011, 90, 1)),
                 BattleFixture.seeded());
-        battle.startBattle();
         Assertions.assertSame(ally, battle.characters().getFirst(),
                 "the party list order is what 'the first character' means");
         var rule = RelicTriggerTables.of(317).at(2).rulesFor(TriggerEvent.BATTLE_START).getFirst();

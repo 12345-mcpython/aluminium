@@ -50,9 +50,8 @@ public class DecayAndResistEidolonTest {
     private static double damageTaken(int eidolon) {
         Character silverWolf = CharacterFactory.create(1006, LEVEL, true, null, null, eidolon);
         Enemy enemy = BattleFixture.monster();
-        Battle battle = new Battle(new ArrayList<>(List.of(silverWolf, CharacterFactory.create(1001, LEVEL))),
+        Battle battle = BattleFixture.started(new ArrayList<>(List.of(silverWolf, CharacterFactory.create(1001, LEVEL))),
                 new ArrayList<>(List.of(enemy)), BattleFixture.alwaysRoll(0.0));
-        battle.startBattle();
         double before = enemy.getCurrentHp();
         battle.applyDamage(enemy, new com.laosun.aluminium.damage.Damage(
                 silverWolf, enemy, com.laosun.aluminium.enums.DamageElement.QUANTUM,
@@ -68,9 +67,8 @@ public class DecayAndResistEidolonTest {
     private static int chargeAfterTwoTurns(int eidolon) {
         Character asta = CharacterFactory.create(1009, LEVEL, true, null, null, eidolon);
         Enemy enemy = BattleFixture.monster();
-        Battle battle = new Battle(new ArrayList<>(List.of(asta, CharacterFactory.create(1001, LEVEL))),
+        Battle battle = BattleFixture.started(new ArrayList<>(List.of(asta, CharacterFactory.create(1001, LEVEL))),
                 new ArrayList<>(List.of(enemy)), BattleFixture.alwaysRoll(0.0));
-        battle.startBattle();
         for (int i = 0; i < 6; i++) {
             asta.getBuffManager().addBuff(new com.laosun.aluminium.buff.StackBuff("char:1009/charge", 1, true, 99));
         }
@@ -84,9 +82,8 @@ public class DecayAndResistEidolonTest {
     private static double resDrop(int eidolon) {
         Character wolf = CharacterFactory.create(1006, LEVEL, true, null, null, eidolon);
         Enemy enemy = BattleFixture.monster();
-        Battle battle = new Battle(new ArrayList<>(List.of(wolf, CharacterFactory.create(1001, LEVEL))),
+        Battle battle = BattleFixture.started(new ArrayList<>(List.of(wolf, CharacterFactory.create(1001, LEVEL))),
                 new ArrayList<>(List.of(enemy)), BattleFixture.alwaysRoll(0.0));
-        battle.startBattle();
         double before = enemy.getAttribute(AttributeType.EFFECT_RESISTANCE).get();
         battle.fire(TriggerPayload.Simple.of(TriggerEvent.WAVE_START, wolf, enemy, 1, 0));
         return enemy.getAttribute(AttributeType.EFFECT_RESISTANCE).get() - before;

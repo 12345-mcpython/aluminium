@@ -25,9 +25,8 @@ public class CyreneTechniqueTest {
         if (technique) {
             her.getBuffManager().addBuff(new StateBuff("sys:technique", 1));
         }
-        Battle battle = new Battle(new ArrayList<>(List.of(her)),
+        Battle battle = BattleFixture.started(new ArrayList<>(List.of(her)),
                 new ArrayList<>(List.of(BattleFixture.dummy())), BattleFixture.alwaysRoll(0.0));
-        battle.startBattle();
         System.out.println("[1415] technique=" + technique + " zone=" + her.getBuffManager().hasState("char:1415/barrier"));
         return her.getBuffManager().hasState("char:1415/barrier");
     }

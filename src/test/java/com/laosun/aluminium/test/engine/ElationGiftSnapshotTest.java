@@ -183,11 +183,10 @@ public class ElationGiftSnapshotTest {
         final Character other;
 
         Fixture() {
-            battle = new Battle(
+            battle = BattleFixture.started(
                     List.of(CharacterFactory.create(PEARL, 80), CharacterFactory.create(ALLY, 80),
                             CharacterFactory.create(OTHER, 80)),
                     List.of(BattleFixture.monster()), BattleFixture.seeded());
-            battle.startBattle();
             battle.processRequests();
             pearl = battle.characters().get(0);
             ally = battle.characters().get(1);

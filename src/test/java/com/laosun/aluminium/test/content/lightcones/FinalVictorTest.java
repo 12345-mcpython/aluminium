@@ -33,8 +33,7 @@ public class FinalVictorTest {
     }
 
     private Battle battleWith(Character unit, Enemy enemy) {
-        Battle battle = new Battle(List.of(unit), List.of(enemy), BattleFixture.seeded());
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(unit), List.of(enemy), BattleFixture.seeded());
         return battle;
     }
 
@@ -73,8 +72,7 @@ public class FinalVictorTest {
         Character wearer = wearer(true);
         Character ally = CharacterFactory.create(1002, LEVEL);
         Enemy enemy = BattleFixture.monster();
-        Battle battle = new Battle(List.of(wearer, ally), List.of(enemy), BattleFixture.seeded());
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(wearer, ally), List.of(enemy), BattleFixture.seeded());
         double before = wearer.getAttribute(AttributeType.CRIT_ATTACK).get();
         ally.getAttribute(AttributeType.CRIT_CHANCE)
                 .addModifier(DoubleValue.Modifier.pure(1.0, DoubleValue.Modifier.ModifierSource.BUFF, 210371));

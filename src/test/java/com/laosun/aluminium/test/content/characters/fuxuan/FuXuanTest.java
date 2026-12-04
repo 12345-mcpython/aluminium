@@ -76,8 +76,7 @@ public class FuXuanTest {
         Character fuxuan = CharacterFactory.create(FUXUAN, LEVEL);
         Character ally = CharacterFactory.create(ALLY_1002, LEVEL);
         Enemy enemy = BattleFixture.monster();
-        Battle battle = new Battle(List.of(fuxuan, ally), List.of(enemy), fixed());
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(fuxuan, ally), List.of(enemy), fixed());
         double hpBefore = ally.getAttribute(AttributeType.HEALTH).get();
         double critBefore = ally.getAttribute(AttributeType.CRIT_CHANCE).get();
         double expected = fuxuan.getAttribute(AttributeType.HEALTH).get() * 0.06;
@@ -123,8 +122,7 @@ public class FuXuanTest {
                 TriggerEvent.BATTLE_START.name(), List.of(), effect))));
         Character ally = CharacterFactory.create(ALLY_1002, LEVEL);
         Enemy enemy = BattleFixture.monster();
-        Battle battle = new Battle(List.of(fuxuan, ally), List.of(enemy), fixed());
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(fuxuan, ally), List.of(enemy), fixed());
         double before = ally.getCurrentHp();
         battle.applyDamage(ally, new Damage(enemy, ally, com.laosun.aluminium.enums.DamageElement.PHYSICAL,
                 com.laosun.aluminium.enums.DamageType.NORMAL, 1000));
@@ -147,9 +145,8 @@ public class FuXuanTest {
         Character fuxuan = CharacterFactory.create(FUXUAN, LEVEL, true, null, null, 2);
         Character ally = CharacterFactory.create(ALLY_1001, LEVEL);
         Enemy enemy = BattleFixture.monster();
-        Battle battle = new Battle(new ArrayList<>(List.of(fuxuan, ally)),
+        Battle battle = BattleFixture.started(new ArrayList<>(List.of(fuxuan, ally)),
                 new ArrayList<>(List.of(enemy)), BattleFixture.alwaysRoll(0.0));
-        battle.startBattle();
         fuxuan.getBuffManager().addBuff(new StateBuff(ZONE, 3, false));
 
         battle.applyTrueDamage(enemy, ally, DamageElement.PHYSICAL, ally.getCurrentHp() * 10);
@@ -309,8 +306,7 @@ public class FuXuanTest {
 
         private ClauseFixture(int eidolon) {
             fuXuan = CharacterFactory.create(FUXUAN, 80, false, null, null, eidolon);
-            battle = new Battle(List.of(fuXuan, ally), List.of(enemy), BattleFixture.seeded());
-            battle.startBattle();
+            battle = BattleFixture.started(List.of(fuXuan, ally), List.of(enemy), BattleFixture.seeded());
             battle.processRequests();
         }
 
@@ -426,9 +422,8 @@ public class FuXuanTest {
 
         private TalentFixture() {
             fuxuan = CharacterFactory.create(FUXUAN, LEVEL);
-            battle = new Battle(new ArrayList<>(List.of(fuxuan, CharacterFactory.create(1001, LEVEL))),
+            battle = BattleFixture.started(new ArrayList<>(List.of(fuxuan, CharacterFactory.create(1001, LEVEL))),
                     new ArrayList<>(List.of(enemy)), BattleFixture.alwaysRoll(0.99));
-            battle.startBattle();
         }
     }
 

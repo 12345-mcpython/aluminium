@@ -47,8 +47,7 @@ public class JourneyForeverPeacefulTest {
 
     private double hit(Character unit, boolean shielded) {
         Enemy enemy = BattleFixture.monster();
-        Battle battle = new Battle(List.of(unit), List.of(enemy), BattleFixture.seeded());
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(unit), List.of(enemy), BattleFixture.seeded());
         if (shielded) {
             battle.grantShield(unit, unit, 500);
         }
@@ -74,8 +73,7 @@ public class JourneyForeverPeacefulTest {
         // (measured: boostedShield returned exactly 1000 until a battle was started).
         Character bare = ally(false);
         Enemy enemy = BattleFixture.monster();
-        Battle battle = new Battle(List.of(unit, bare), List.of(enemy), BattleFixture.seeded());
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(unit, bare), List.of(enemy), BattleFixture.seeded());
         double boostWith = Battle.boostedShield(unit, 1000);
         double boostWithout = Battle.boostedShield(bare, 1000);
         System.out.println("[21053] boostedShield with cone=" + boostWith + " without=" + boostWithout);
@@ -124,9 +122,8 @@ public class JourneyForeverPeacefulTest {
                     : CharacterFactory.create(WEARER, LEVEL);
             ally = CharacterFactory.create(SHIELD_ALLY, LEVEL);
             enemy = BattleFixture.monster();
-            battle = new Battle(new ArrayList<>(List.of(wearer, ally)), new ArrayList<>(List.of(enemy)),
+            battle = BattleFixture.started(new ArrayList<>(List.of(wearer, ally)), new ArrayList<>(List.of(enemy)),
                     BattleFixture.seeded());
-            battle.startBattle();
             // NORMAL only: a break instance is settled on the same attack and is an order of magnitude larger (measured:
             // the second hit broke the target and the last-settled value was 4843.99 against a 536.48 normal hit).
             battle.addDamageObserver((Damage damage, double applied, double hpLost, double shield, boolean died) -> {
@@ -174,9 +171,8 @@ public class JourneyForeverPeacefulTest {
     @Test
     public void theShippedNumbersAreTheTwoShares() {
         Character wearer = CharacterFactory.create(WEARER, LEVEL, true, Weapon.build(21053, LEVEL, false, 1));
-        Battle battle = new Battle(new ArrayList<>(List.of(wearer)),
+        Battle battle = BattleFixture.started(new ArrayList<>(List.of(wearer)),
                 new ArrayList<>(List.of(BattleFixture.monster())), BattleFixture.seeded());
-        battle.startBattle();
         Assertions.assertEquals(0.12, wearer.getAttribute(AttributeType.SHIELD_BOOST).get(), 1e-9,
                 "「使装备者提供的护盾量提高 12%」");
     }

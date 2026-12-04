@@ -81,8 +81,7 @@ public class DrivenUltimateCostTest {
     public void theUltimateIsNotStillReadyAfterBeingCast() {
         Character hero = CharacterFactory.create(HIMEKO, LEVEL);
         Enemy foe = enemy();
-        Battle battle = new Battle(List.of(hero), List.of(foe), BattleFixture.seeded());
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(hero), List.of(foe), BattleFixture.seeded());
         hero.gainEnergy(hero.getMaxEnergy());
 
         Skill ultra = hero.getSkills().get(SkillType.ULTRA);
@@ -112,8 +111,7 @@ public class DrivenUltimateCostTest {
         Character hero = CharacterFactory.create(HIMEKO, LEVEL);
         Enemy foe = enemy();
 
-        Battle battle = new Battle(List.of(hero), List.of(foe), BattleFixture.seeded());
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(hero), List.of(foe), BattleFixture.seeded());
         battle.setCurrentMove(new Signal(hero));
 
         // (a) not ready: the ordinary path must REFUSE rather than hand out a free ultimate.

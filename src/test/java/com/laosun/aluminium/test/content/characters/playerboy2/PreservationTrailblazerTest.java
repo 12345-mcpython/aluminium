@@ -36,8 +36,7 @@ public class PreservationTrailblazerTest {
     public void hisTalentStacksMagmaWillUpToEight() {
         Character tb = CharacterFactory.create(TB3, LEVEL);
         Enemy enemy = BattleFixture.monster();
-        Battle battle = new Battle(List.of(tb), List.of(enemy), fixed());
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(tb), List.of(enemy), fixed());
 
         for (int i = 0; i < 8; i++) {
             battle.fire(com.laosun.aluminium.trigger.TriggerPayload.Simple.of(TriggerEvent.TAKING_HIT, enemy, tb, 0, 0));
@@ -65,8 +64,7 @@ public class PreservationTrailblazerTest {
             Character tb = CharacterFactory.create(cid, LEVEL);
             Character ally = CharacterFactory.create(ALLY, LEVEL);
             Enemy enemy = BattleFixture.monster();
-            Battle battle = new Battle(List.of(tb, ally), List.of(enemy), fixed());
-            battle.startBattle();
+            Battle battle = BattleFixture.started(List.of(tb, ally), List.of(enemy), fixed());
             double expected = tb.getAttribute(AttributeType.DEFENCE).get() * 0.06 + 80;
 
             battle.castImmediate(tb.getSkills().get(com.laosun.aluminium.enums.SkillType.SKILL), tb, List.of(enemy));
@@ -92,8 +90,7 @@ public class PreservationTrailblazerTest {
 
         Character without = CharacterFactory.create(TB3, LEVEL);
         Enemy enemy2 = BattleFixture.monster();
-        Battle plain = new Battle(List.of(without), List.of(enemy2), fixed());
-        plain.startBattle();
+        Battle plain = BattleFixture.started(List.of(without), List.of(enemy2), fixed());
         Assertions.assertEquals(0.0, without.getShield(), 1e-9,
                 "「使用秘技后」 (after using the Technique) -- undeclared, so no shield");
     }
@@ -316,8 +313,7 @@ public class PreservationTrailblazerTest {
             enemy = BattleFixture.monster();
             enemy.setMaxStance(100_000);
             enemy.setStance(100_000);
-            battle = new Battle(List.of(unit), List.of(enemy), fixed());
-            battle.startBattle();
+            battle = BattleFixture.started(List.of(unit), List.of(enemy), fixed());
             battle.processRequests();
             baseDefence = unit.getAttribute(AttributeType.DEFENCE).get();
         }

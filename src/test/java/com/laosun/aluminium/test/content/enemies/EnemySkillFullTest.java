@@ -181,8 +181,7 @@ public class EnemySkillFullTest {
                 Character.fromAttributes("middle", HERO_HP, 100, 100, 100),
                 Character.fromAttributes("right", HERO_HP, 100, 100, 100));
         Enemy enemy = EnemyFactory.create(ICE_EDGE, ENEMY_LEVEL, 1);
-        Battle battle = new Battle(team, List.of(enemy), BattleFixture.seeded());
-        battle.startBattle();
+        Battle battle = BattleFixture.started(team, List.of(enemy), BattleFixture.seeded());
         enemy.setAttribute(AttributeType.CRIT_CHANCE, new DoubleValue(0));
         return battle;
     }

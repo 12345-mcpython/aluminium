@@ -75,9 +75,8 @@ public class EidolonGateTest {
     @Test
     public void theGateReadsTheRulesOwnerNotATeammate() {
         Character unranked = owner(OWNER, 0, gatedRule(2));
-        Battle battle = new Battle(List.of(unranked, CharacterFactory.create(ALLY, LEVEL, true, null, null, 2)),
+        Battle battle = BattleFixture.started(List.of(unranked, CharacterFactory.create(ALLY, LEVEL, true, null, null, 2)),
                 List.of(dummy()), BattleFixture.seeded());
-        battle.startBattle();
 
         Assertions.assertEquals(0, battle.fire(com.laosun.aluminium.trigger.TriggerPayload.Simple.of(TriggerEvent.ALLY_ATTACK, unranked, null, 1, 0)),
                 "a rank-2 ally's rank must not unlock the rank-0 character's Eidolon");

@@ -125,8 +125,7 @@ public class GuinaifenTraceTest {
      */
     private static Battle newBattle(List<Character> team) {
         team.forEach(GuinaifenTraceTest::neutralise);
-        Battle battle = new Battle(team, List.of(dummy()), BattleFixture.seeded());
-        battle.startBattle();
+        Battle battle = BattleFixture.started(team, List.of(dummy()), BattleFixture.seeded());
         return battle;
     }
 
@@ -138,8 +137,7 @@ public class GuinaifenTraceTest {
         if (!keepRules) {
             hero.setTriggerTable(new TriggerTable(GUINAIFEN, List.of()));
         }
-        Battle battle = new Battle(List.of(hero), List.of(dummy()), BattleFixture.seeded());
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(hero), List.of(dummy()), BattleFixture.seeded());
         return battle.queue().snapshot().stream()
                 .filter(signal -> signal.getCanHit() == hero)
                 .findFirst()

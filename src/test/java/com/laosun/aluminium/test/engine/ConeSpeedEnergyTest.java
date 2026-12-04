@@ -48,8 +48,7 @@ public class ConeSpeedEnergyTest {
     public void cone21048GrantsEnergyOnlyAgainstABrokenTargetAndOnlySoOften() {
         Character unit = CharacterFactory.create(WEARER, LEVEL, true, Weapon.build(21048, LEVEL, false, 1));
         Enemy enemy = BattleFixture.monster();
-        Battle battle = new Battle(List.of(unit), List.of(enemy), BattleFixture.seeded());
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(unit), List.of(enemy), BattleFixture.seeded());
         battle.setCurrentMove(new Signal(unit));
         battle.beforeMove();
         double before = unit.getCurrentEnergy();
@@ -71,8 +70,7 @@ public class ConeSpeedEnergyTest {
     public void cone21048AlsoGrantsThroughOnAny() {
         Character unit = CharacterFactory.create(WEARER, LEVEL, true, Weapon.build(21048, LEVEL, false, 1));
         Enemy enemy = BattleFixture.monster();
-        Battle battle = new Battle(List.of(unit), List.of(enemy), BattleFixture.seeded());
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(unit), List.of(enemy), BattleFixture.seeded());
         battle.setCurrentMove(new Signal(unit));
         battle.beforeMove();
         battle.reduceToughness(unit, enemy, enemy.getStanceWeak().iterator().next(), 999);

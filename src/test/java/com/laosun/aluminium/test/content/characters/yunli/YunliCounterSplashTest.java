@@ -62,9 +62,8 @@ public class YunliCounterSplashTest {
                 enemy.setMaxStance(100_000);
                 enemy.setStance(100_000);
             }
-            battle = new Battle(new ArrayList<>(List.of(yunli)), new ArrayList<>(List.of(left, middle, right)),
+            battle = BattleFixture.started(new ArrayList<>(List.of(yunli)), new ArrayList<>(List.of(left, middle, right)),
                     BattleFixture.alwaysRoll(0.0));
-            battle.startBattle();
             battle.processRequests();
             leftBefore = left.getCurrentHp();
             centreBefore = middle.getCurrentHp();

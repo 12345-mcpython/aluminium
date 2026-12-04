@@ -110,9 +110,8 @@ public class EvernightDreamDumpTest {
     private static Scene castScene(int points) {
         Character evernight = CharacterFactory.create(EVERNIGHT, 80);
         evernight.setAttribute(AttributeType.HEALTH, new DoubleValue(MASTER_MAX_HP));
-        Battle battle = new Battle(List.of(evernight),
+        Battle battle = BattleFixture.started(List.of(evernight),
                 List.of(BattleFixture.dummy(), BattleFixture.dummy()), BattleFixture.seeded());
-        battle.startBattle();
         battle.processRequests();
         Summon evey = battle.memospriteOf(evernight);
         Assertions.assertNotNull(evey, "precondition: her talent summons 「长夜」 at battle start");

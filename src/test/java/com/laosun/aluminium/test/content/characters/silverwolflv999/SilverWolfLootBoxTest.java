@@ -223,10 +223,9 @@ public class SilverWolfLootBoxTest {
      * The wolf with her zone and 【无敌玩家】 up, and TWO enemies so a box's own damage is unmistakable.
      */
     private static Battle boxBattle(ChanceRng rng) {
-        Battle battle = new Battle(
+        Battle battle = BattleFixture.started(
                 List.of(CharacterFactory.create(WOLF, 80), CharacterFactory.create(ALLY, 80)),
                 List.of(BattleFixture.monster(), BattleFixture.monster()), rng);
-        battle.startBattle();
         battle.processRequests();
         Character wolf = battle.characters().getFirst();
         wolf.getResources().gain(GIFT, 1);
@@ -353,10 +352,9 @@ public class SilverWolfLootBoxTest {
 
     private static Fixture fixture(int skillPoints, int hiddenScore, int roll) {
         WeightRng rng = new WeightRng(roll);
-        Battle battle = new Battle(
+        Battle battle = BattleFixture.started(
                 List.of(CharacterFactory.create(WOLF, 80), CharacterFactory.create(ALLY, 80)),
                 List.of(BattleFixture.monster(), BattleFixture.monster()), rng);
-        battle.startBattle();
         battle.processRequests();
         // ⚠ The skill points are brought to the requested value BEFORE the box is armed: a battle opens with 3 of them, so
         // a lower value means SPENDING - and spending fires SKILL_POINT_SPENT. Nothing triggers here because the zone and
@@ -579,9 +577,8 @@ public class SilverWolfLootBoxTest {
         for (int i = 0; i < enemies; i++) {
             roster.add(BattleFixture.monster());
         }
-        Battle battle = new Battle(
+        Battle battle = BattleFixture.started(
                 List.of(CharacterFactory.create(WOLF, 80), CharacterFactory.create(ALLY, 80)), roster, rng);
-        battle.startBattle();
         battle.processRequests();
         Character wolf = battle.characters().getFirst();
         wolf.getResources().gain(GIFT, 1);

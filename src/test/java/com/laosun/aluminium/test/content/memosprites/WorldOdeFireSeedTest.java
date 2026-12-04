@@ -34,9 +34,8 @@ public class WorldOdeFireSeedTest {
     private static int seedAfterOde(boolean castTheOde) {
         Character cyrene = CharacterFactory.create(CYRENE, LEVEL);
         Character him = CharacterFactory.create(PHAINON, LEVEL);
-        Battle battle = new Battle(List.of(cyrene, him),
+        Battle battle = BattleFixture.started(List.of(cyrene, him),
                 List.of(BattleFixture.monster()), BattleFixture.seeded());
-        battle.startBattle();
         battle.processRequests();
         cyrene = battle.characters().get(0);
         him = battle.characters().get(1);

@@ -44,9 +44,8 @@ public class FallenStarAnchorageCompanionTest {
         // 1001 March 7th (三月七) and 1002 Dan Heng (丹恒) are both companions; 1210 (Guinaifen (桂乃芬)) is not.
         Character wearer = CharacterFactory.create(1001, LEVEL);
         Character ally = CharacterFactory.create(1002, LEVEL);
-        Battle battle = new Battle(List.of(wearer, ally), List.of(EnemyFactory.create(1002011, 90, 1)),
+        Battle battle = BattleFixture.started(List.of(wearer, ally), List.of(EnemyFactory.create(1002011, 90, 1)),
                 BattleFixture.seeded());
-        battle.startBattle();
         TriggerTable.TriggerContext ctx = new TriggerTable.TriggerContext(wearer, wearer, wearer, 0, 0, null,
                 battle, SkillCategory.UNSPECIFIED);
         // Note: matching() EVALUATES the conditions; apply() does not. The first version of this test used apply() and
@@ -55,9 +54,8 @@ public class FallenStarAnchorageCompanionTest {
                 "two companions must match");
 
         Character lonely = CharacterFactory.create(1210, LEVEL);
-        Battle other = new Battle(List.of(lonely, ally), List.of(EnemyFactory.create(1002011, 90, 1)),
+        Battle other = BattleFixture.started(List.of(lonely, ally), List.of(EnemyFactory.create(1002011, 90, 1)),
                 BattleFixture.seeded());
-        other.startBattle();
         TriggerTable.TriggerContext ctx2 = new TriggerTable.TriggerContext(lonely, lonely, lonely, 0, 0, null,
                 other, SkillCategory.UNSPECIFIED);
         Assertions.assertEquals(0, RelicTriggerTables.of(327).at(2).matching(TriggerEvent.BATTLE_START, ctx2).size(),

@@ -51,8 +51,7 @@ public class LowHpDamageClauseTest {
                 return 0.99;
             }
         };
-        Battle battle = new Battle(List.of(wearer), List.of(victim), noCrit);
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(wearer), List.of(victim), noCrit);
         double before = victim.getCurrentHp();
         battle.castImmediate(wearer.getSkills().get(SkillType.COMMON), wearer, List.of(victim));
         double dealt = before - victim.getCurrentHp();

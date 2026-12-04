@@ -37,8 +37,7 @@ public class TrailblazerDestructionTest {
     public void hisTalentStacksAttackOnBreaksAndStopsAtTwo() {
         Character tb = CharacterFactory.create(TB, LEVEL);
         Enemy enemy = BattleFixture.monster();
-        Battle battle = new Battle(List.of(tb), List.of(enemy), fixed());
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(tb), List.of(enemy), fixed());
         double before = tb.getAttribute(AttributeType.ATTACK).get();
 
         battle.fire(com.laosun.aluminium.trigger.TriggerPayload.Simple.of(TriggerEvent.BREAK, tb, enemy, 0, 0));
@@ -83,8 +82,7 @@ public class TrailblazerDestructionTest {
     private static void assertDelta(int cid, String counter, int layers, double shareOfBase) {
         Character trailblazer = CharacterFactory.create(cid, LEVEL);
         Enemy enemy = BattleFixture.monster();
-        Battle battle = new Battle(List.of(trailblazer), List.of(enemy), BattleFixture.seeded());
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(trailblazer), List.of(enemy), BattleFixture.seeded());
         double base = trailblazer.getAttribute(AttributeType.DEFENCE).baseValue();
         double before = trailblazer.getAttribute(AttributeType.DEFENCE).get();
         for (int i = 0; i < layers; i++) {
@@ -114,8 +112,7 @@ public class TrailblazerDestructionTest {
             }
         }
         Assertions.assertNotNull(enemy, "no enemy weak to " + element + " in the probed range");
-        Battle battle = new Battle(List.of(trailblazer), List.of(enemy), BattleFixture.seeded());
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(trailblazer), List.of(enemy), BattleFixture.seeded());
         if (broken) {
             battle.reduceToughness(trailblazer, enemy, element, 999);
             Assertions.assertTrue(enemy.getBuffManager().hasState("break:weakness"),

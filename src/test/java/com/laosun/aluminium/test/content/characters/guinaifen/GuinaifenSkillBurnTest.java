@@ -24,9 +24,8 @@ public class GuinaifenSkillBurnTest {
     public void theSkillBurnsEverythingItHit() {
         Character unit = CharacterFactory.create(GUINAIFEN, LEVEL);
         Enemy enemy = BattleFixture.monster();
-        Battle battle = new Battle(new ArrayList<>(List.of(unit, CharacterFactory.create(1001, LEVEL))),
+        Battle battle = BattleFixture.started(new ArrayList<>(List.of(unit, CharacterFactory.create(1001, LEVEL))),
                 new ArrayList<>(List.of(enemy)), BattleFixture.alwaysRoll(0.0));
-        battle.startBattle();
         Assertions.assertFalse(enemy.getBuffManager().hasState("dot:burn"), "precondition: not burning yet");
 
         battle.castImmediate(unit.getSkills().get(SkillType.SKILL), unit, List.of(enemy));

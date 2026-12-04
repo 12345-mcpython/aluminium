@@ -41,9 +41,8 @@ public class ActorAttrScaleTest {
     public void theShareIsOfTheActorNotTheOwner() {
         Character cyrene = CharacterFactory.create(CYRENE, LEVEL);
         Character recipient = CharacterFactory.create(RECIPIENT, LEVEL);
-        Battle battle = new Battle(List.of(cyrene, recipient),
+        Battle battle = BattleFixture.started(List.of(cyrene, recipient),
                 List.of(BattleFixture.monster()), BattleFixture.seeded());
-        battle.startBattle();
         battle.processRequests();
         Summon demiurge = battle.summonServant(cyrene);
         battle.processRequests();

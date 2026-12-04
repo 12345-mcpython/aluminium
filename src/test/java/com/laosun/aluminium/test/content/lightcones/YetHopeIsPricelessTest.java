@@ -33,9 +33,8 @@ public class YetHopeIsPricelessTest {
         double natural = wearer.getAttribute(AttributeType.CRIT_ATTACK).get();
         wearer.getAttribute(AttributeType.CRIT_ATTACK)
                 .addModifier(DoubleValue.Modifier.pure(critDamage - natural));
-        Battle battle = new Battle(new ArrayList<>(List.of(wearer)),
+        Battle battle = BattleFixture.started(new ArrayList<>(List.of(wearer)),
                 new ArrayList<>(List.of(BattleFixture.monster())), BattleFixture.seeded());
-        battle.startBattle();
         return wearer.getAttribute(AttributeType.FOLLOW_UP_DAMAGE_BOOST).get();
     }
 

@@ -125,9 +125,8 @@ public class Mydei1404Test {
     @Test
     public void aLethalBlowEndsItAndHeSurvives() {
         Character him = CharacterFactory.create(MYDEI, 80, false, null, null, 0);
-        Battle battle = new Battle(List.of(him),
+        Battle battle = BattleFixture.started(List.of(him),
                 List.of(BattleFixture.monster()), BattleFixture.seeded());
-        battle.startBattle();
         battle.processRequests();
 
         chargeToAHundred(battle, him);
@@ -150,9 +149,8 @@ public class Mydei1404Test {
     @Test
     public void withoutBloodfeudTheBlowKills() {
         Character him = CharacterFactory.create(MYDEI, 80, false, null, null, 0);
-        Battle battle = new Battle(List.of(him),
+        Battle battle = BattleFixture.started(List.of(him),
                 List.of(BattleFixture.monster()), BattleFixture.seeded());
-        battle.startBattle();
         battle.processRequests();
         Assertions.assertFalse(him.getBuffManager().hasState(STATE), "precondition: no [char:1404/blood_feud] (Vendetta) yet");
 
@@ -170,9 +168,8 @@ public class Mydei1404Test {
     @Test
     public void theRaiseFollowsTheState() {
         Character him = CharacterFactory.create(MYDEI, 80, false, null, null, 0);
-        Battle battle = new Battle(List.of(him),
+        Battle battle = BattleFixture.started(List.of(him),
                 List.of(BattleFixture.monster()), BattleFixture.seeded());
-        battle.startBattle();
         battle.processRequests();
         Skill ult = him.getSkills().get(SkillType.ULTRA);
         Assertions.assertNotNull(ult, "precondition: he has an ultimate");
@@ -208,9 +205,8 @@ public class Mydei1404Test {
     @Test
     public void theTurnStartPaysTheSkillsCost() {
         Character him = CharacterFactory.create(MYDEI, 80, false, null, null, 0);
-        Battle battle = new Battle(List.of(him),
+        Battle battle = BattleFixture.started(List.of(him),
                 List.of(BattleFixture.monster()), BattleFixture.seeded());
-        battle.startBattle();
         battle.processRequests();
         him.getBuffManager().addBuff(new StateBuff(STATE, 9, true));
         battle.processRequests();
@@ -253,9 +249,8 @@ public class Mydei1404Test {
         TriggerSpecs.set(swap, "target", "self");
         him.setTriggerTable(new TriggerTable(MYDEI,
                 List.of(TriggerSpecs.rule("BATTLE_START", List.of(), swap)), List.of()));
-        Battle battle = new Battle(List.of(him),
+        Battle battle = BattleFixture.started(List.of(him),
                 List.of(BattleFixture.monster()), BattleFixture.seeded());
-        battle.startBattle();
         battle.processRequests();
 
         int slot = him.getSkills().get(SkillType.SKILL).getSkillSlot();
@@ -274,9 +269,8 @@ public class Mydei1404Test {
     @Test
     public void theSwapReachesTheCast() {
         Character him = CharacterFactory.create(MYDEI, 80, false, null, null, 0);
-        Battle battle = new Battle(List.of(him),
+        Battle battle = BattleFixture.started(List.of(him),
                 List.of(BattleFixture.monster()), BattleFixture.seeded());
-        battle.startBattle();
         battle.processRequests();
         him.getBuffManager().addBuff(new StateBuff(STATE, 9, true));
         battle.processRequests();
@@ -285,9 +279,8 @@ public class Mydei1404Test {
         double commanded = before - battle.enemies().getFirst().getCurrentHp();
 
         Character byHand = CharacterFactory.create(MYDEI, 80, false, null, null, 0);
-        Battle other = new Battle(List.of(byHand),
+        Battle other = BattleFixture.started(List.of(byHand),
                 List.of(BattleFixture.monster()), BattleFixture.seeded());
-        other.startBattle();
         other.processRequests();
         // Note: AFTER startBattle, so the slot carries the level the convention gives it -- the trap the earlier attempt fell into.
         byHand.getSkills().put(SkillType.SKILL, new com.laosun.aluminium.skill.DefaultSkill(
@@ -431,9 +424,8 @@ public class Mydei1404Test {
 
     private static ChargeRead fireResourceChange(int amount, int eidolon) {
         Character him = CharacterFactory.create(MYDEI, 80, false, null, null, eidolon);
-        Battle battle = new Battle(List.of(him),
+        Battle battle = BattleFixture.started(List.of(him),
                 List.of(BattleFixture.monster()), BattleFixture.seeded());
-        battle.startBattle();
         battle.processRequests();
         him.getBuffManager().addBuff(new StateBuff(STATE, 9, true));
         battle.processRequests();
@@ -468,8 +460,7 @@ public class Mydei1404Test {
             // take different paths through the rules.
             ally = CharacterFactory.create(ALLY, LEVEL);
             enemy = BattleFixture.monster();
-            battle = new Battle(List.of(him, ally), List.of(enemy), BattleFixture.alwaysRoll(0.0));
-            battle.startBattle();
+            battle = BattleFixture.started(List.of(him, ally), List.of(enemy), BattleFixture.alwaysRoll(0.0));
             battle.processRequests();
         }
 
@@ -542,9 +533,8 @@ public class Mydei1404Test {
         Enemy centre = BattleFixture.dummy();
         Enemy right = BattleFixture.dummy();
         // 0.0: the taunt is a debuff, so it still rolls Effect Hit / RES - a constant 1.0 would fail a 100% base chance.
-        Battle battle = new Battle(List.of(mydei), List.of(left, centre, right),
+        Battle battle = BattleFixture.started(List.of(mydei), List.of(left, centre, right),
                 BattleFixture.alwaysRoll(0.0));
-        battle.startBattle();
         battle.processRequests();
         Assertions.assertTrue(battle.castImmediate(mydei.getSkills().get(SkillType.ULTRA), mydei, List.of(centre)),
                 "precondition: the Ultimate lands");

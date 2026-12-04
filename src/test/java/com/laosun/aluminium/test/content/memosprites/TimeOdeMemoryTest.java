@@ -35,9 +35,8 @@ public class TimeOdeMemoryTest {
     private static int memoryAfterSkill(boolean castTheOde) {
         Character cyrene = CharacterFactory.create(CYRENE, LEVEL);
         Character longnight = CharacterFactory.create(LONGNIGHT, LEVEL);
-        Battle battle = new Battle(List.of(cyrene, longnight),
+        Battle battle = BattleFixture.started(List.of(cyrene, longnight),
                 List.of(BattleFixture.monster()), BattleFixture.seeded());
-        battle.startBattle();
         battle.processRequests();
         cyrene = battle.characters().get(0);
         longnight = battle.characters().get(1);

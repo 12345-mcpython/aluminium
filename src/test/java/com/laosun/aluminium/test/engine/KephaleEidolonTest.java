@@ -38,8 +38,7 @@ public class KephaleEidolonTest {
         Character owner = CharacterFactory.create(OWNER, LEVEL, true, null, null, RANK);
         Character partner = CharacterFactory.create(ALLY, LEVEL);
         Enemy enemy = BattleFixture.monster();
-        Battle battle = new Battle(List.of(owner, partner), List.of(enemy), BattleFixture.seeded());
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(owner, partner), List.of(enemy), BattleFixture.seeded());
         Character candidate = false ? owner : partner;
         if (gated) {
             battle.castImmediate(owner.getSkills().get(SkillType.SKILL), owner, List.of(partner));

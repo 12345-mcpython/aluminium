@@ -156,8 +156,7 @@ public class March7thKitTest {
     public void herSkillCleansesOneDebuffFromTheAimedAlly() {
         Character march = CharacterFactory.create(MARCH, LEVEL);
         Character ally = CharacterFactory.create(ALLY, LEVEL);
-        Battle battle = new Battle(List.of(march, ally), List.of(dummy()), BattleFixture.seeded());
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(march, ally), List.of(dummy()), BattleFixture.seeded());
         ally.getBuffManager().addBuff(new DotBuff(march, DamageElement.WIND, 100, 3));
         Assertions.assertEquals(1, ally.getBuffManager().debuffCount(), "precondition: the ally carries one debuff");
         Assertions.assertEquals(0, march.getBuffManager().debuffCount(), "and she does not");
@@ -211,8 +210,7 @@ public class March7thKitTest {
     public void theShieldFollowsTheSkillsLevel() {
         Character atFive = CharacterFactory.create(MARCH, LEVEL, true, null, null, 5);
         Character ally = CharacterFactory.create(ALLY, LEVEL);
-        Battle battle = new Battle(List.of(atFive, ally), List.of(dummy()), BattleFixture.seeded());
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(atFive, ally), List.of(dummy()), BattleFixture.seeded());
 
         int level = atFive.skillLevel(atFive.getSkills().get(com.laosun.aluminium.enums.SkillType.SKILL));
         Assertions.assertEquals(12, level, "precondition: 星魂 5's 「战技等级+2」 on top of the file's Lv10 convention");
@@ -299,8 +297,7 @@ public class March7thKitTest {
         march.setAttribute(AttributeType.EFFECT_HIT_RATE, new DoubleValue(1.0));
         Enemy enemy = EnemyFactory.create(ORDINARY_MONSTER, 90, 1);
         enemy.setAttribute(AttributeType.EFFECT_RESISTANCE, new DoubleValue(0));
-        Battle battle = new Battle(List.of(march), List.of(enemy), BattleFixture.seeded());
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(march), List.of(enemy), BattleFixture.seeded());
 
         battle.castImmediate(march.getSkills().get(com.laosun.aluminium.enums.SkillType.ULTRA), march,
                 List.of(enemy));
@@ -361,8 +358,7 @@ public class March7thKitTest {
         Character march = CharacterFactory.create(MARCH, LEVEL);
         march.setAttribute(AttributeType.EFFECT_HIT_RATE, new DoubleValue(10.0));
         Enemy immune = dummy();
-        Battle battle = new Battle(List.of(march), List.of(immune), BattleFixture.seeded());
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(march), List.of(immune), BattleFixture.seeded());
 
         battle.castImmediate(march.getSkills().get(com.laosun.aluminium.enums.SkillType.ULTRA), march,
                 List.of(immune));
@@ -389,9 +385,7 @@ public class March7thKitTest {
     public void herSecondEidolonShieldsTheMostHurtAllyAtBattleStart() {
         Character march = CharacterFactory.create(MARCH, LEVEL, true, null, null, 2);
         Character ally = CharacterFactory.create(ALLY, LEVEL);
-        Battle battle = new Battle(List.of(march, ally), List.of(dummy()), BattleFixture.seeded());
-
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(march, ally), List.of(dummy()), BattleFixture.seeded());
 
         double expected = 0.24 * march.getAttribute(AttributeType.DEFENCE).get() + 320;
         Assertions.assertEquals(expected, march.getShield(), EPS,
@@ -407,9 +401,7 @@ public class March7thKitTest {
     @Test
     public void theSecondEidolonsShieldDoesNotExistBelowItsRank() {
         Character march = CharacterFactory.create(MARCH, LEVEL, true, null, null, 1);
-        Battle battle = new Battle(List.of(march), List.of(dummy()), BattleFixture.seeded());
-
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(march), List.of(dummy()), BattleFixture.seeded());
 
         Assertions.assertEquals(0, march.getShield(), EPS, "Eidolon 1 does not grant it");
     }
@@ -788,8 +780,7 @@ public class March7thKitTest {
         enemy.setAttribute(AttributeType.EFFECT_RESISTANCE, new DoubleValue(0));
         enemy.setAttribute(AttributeType.HEALTH, new DoubleValue(5_000_000));
         enemy.heal(5_000_000);
-        Battle battle = new Battle(List.of(march), List.of(enemy), BattleFixture.seeded());
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(march), List.of(enemy), BattleFixture.seeded());
 
         battle.castImmediate(
                 march.getSkills().get(com.laosun.aluminium.enums.SkillType.ULTRA), march, List.of(enemy));
@@ -812,8 +803,7 @@ public class March7thKitTest {
             this.march = CharacterFactory.create(MARCH, LEVEL);
             this.ally = CharacterFactory.create(ALLY, LEVEL);
             this.enemy = dummy();
-            this.battle = new Battle(List.of(march, ally), List.of(enemy), BattleFixture.seeded());
-            battle.startBattle();
+            this.battle = BattleFixture.started(List.of(march, ally), List.of(enemy), BattleFixture.seeded());
         }
 
         /**

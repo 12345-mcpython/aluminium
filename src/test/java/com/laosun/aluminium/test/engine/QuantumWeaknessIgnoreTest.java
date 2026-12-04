@@ -39,8 +39,7 @@ public class QuantumWeaknessIgnoreTest {
         enemy.setStanceWeak(forceWeakness
                 ? java.util.Set.of(DamageElement.QUANTUM)
                 : java.util.Set.of(DamageElement.FIRE));
-        Battle battle = new Battle(List.of(unit), List.of(enemy), BattleFixture.seeded());
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(unit), List.of(enemy), BattleFixture.seeded());
         Damage damage = new Damage(unit, enemy, DamageElement.QUANTUM, DamageType.NORMAL, 1000);
         battle.applyDamage(enemy, damage);
         return damage.getDefenceIgnore();

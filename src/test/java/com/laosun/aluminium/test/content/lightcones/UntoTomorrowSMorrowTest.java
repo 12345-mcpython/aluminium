@@ -36,8 +36,7 @@ public class UntoTomorrowSMorrowTest {
                 : CharacterFactory.create(WEARER, LEVEL);
         attacker = CharacterFactory.create(ATTACKER, LEVEL);
         enemy = BattleFixture.monster();
-        battle = new Battle(List.of(wearer, attacker), List.of(enemy), BattleFixture.seeded());
-        battle.startBattle();
+        battle = BattleFixture.started(List.of(wearer, attacker), List.of(enemy), BattleFixture.seeded());
     }
 
     private double dealtByAttacker() {

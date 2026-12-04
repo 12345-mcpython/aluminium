@@ -39,8 +39,7 @@ public class GeniusesGreetingsAndTheStorySNextPageTest {
                 : CharacterFactory.create(MASTER, LEVEL, true, Weapon.build(cone, LEVEL, false, 1));
         ally = CharacterFactory.create(ALLY, LEVEL);
         enemy = BattleFixture.monster();
-        Battle battle = new Battle(List.of(wearer, ally), List.of(enemy), BattleFixture.seeded());
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(wearer, ally), List.of(enemy), BattleFixture.seeded());
         memosprite = battle.summonMemosprite(wearer);
         return battle;
     }

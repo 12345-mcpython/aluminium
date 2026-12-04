@@ -372,17 +372,15 @@ public class TriggerLimitTest {
 
     private static Battle battleWith(TriggerSpec... specs) {
         Character owner = ownerWith(specs);
-        Battle battle = new Battle(List.of(owner), List.of(dummy()), BattleFixture.seeded());
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(owner), List.of(dummy()), BattleFixture.seeded());
         drainSkillPoints(battle);
         return battle;
     }
 
     private static Battle withAlly(TriggerSpec... specs) {
         Character owner = ownerWith(specs);
-        Battle battle = new Battle(List.of(owner, CharacterFactory.create(ALLY, LEVEL)),
+        Battle battle = BattleFixture.started(List.of(owner, CharacterFactory.create(ALLY, LEVEL)),
                 List.of(dummy()), BattleFixture.seeded());
-        battle.startBattle();
         drainSkillPoints(battle);
         return battle;
     }

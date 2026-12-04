@@ -46,8 +46,7 @@ public class YaoGuangTest {
     private void build() {
         yaoguang = CharacterFactory.create(WEARER, LEVEL);
         ally = CharacterFactory.create(ALLY, LEVEL);
-        battle = new Battle(List.of(yaoguang, ally), List.of(BattleFixture.monster()), BattleFixture.seeded());
-        battle.startBattle();
+        battle = BattleFixture.started(List.of(yaoguang, ally), List.of(BattleFixture.monster()), BattleFixture.seeded());
     }
 
     /**
@@ -63,9 +62,8 @@ public class YaoGuangTest {
         Character yaoguang = CharacterFactory.create(WEARER, LEVEL);
         Enemy first = BattleFixture.monster();
         Enemy second = BattleFixture.monster();
-        Battle battle = new Battle(new ArrayList<>(List.of(yaoguang)),
+        Battle battle = BattleFixture.started(new ArrayList<>(List.of(yaoguang)),
                 new ArrayList<>(List.of(first, second)), BattleFixture.alwaysRoll(0.0));
-        battle.startBattle();
 
         double lost = 0;
         for (Enemy enemy : List.of(first, second)) {
@@ -113,9 +111,8 @@ public class YaoGuangTest {
         if (holdTheState) {
             her.getBuffManager().addBuff(new StateBuff("elation:certified_banger", 1));
         }
-        Battle battle = new Battle(new ArrayList<>(List.of(her, ally)),
+        Battle battle = BattleFixture.started(new ArrayList<>(List.of(her, ally)),
                 new ArrayList<>(List.of(BattleFixture.dummy())), BattleFixture.alwaysRoll(0.0));
-        battle.startBattle();
         var enemy = battle.enemyUnits().getFirst();
         double before = enemy.getCurrentHp();
         battle.castImmediate(ally.getSkills().get(SkillType.COMMON), ally, List.of(enemy));
@@ -183,9 +180,8 @@ public class YaoGuangTest {
     public void theZoneRaisesThePartysElationByAFifthOfHers() {
         Character her = CharacterFactory.create(1502, 80);
         Character ally = CharacterFactory.create(1101, 80);
-        Battle battle = new Battle(new ArrayList<>(List.of(her, ally)),
+        Battle battle = BattleFixture.started(new ArrayList<>(List.of(her, ally)),
                 new ArrayList<>(List.of(BattleFixture.dummy())), BattleFixture.alwaysRoll(0.0));
-        battle.startBattle();
         // A Character attribute is a DoubleValue with modifiers; a fixture writes the BASE and recomputes.
         her.getAttribute(AttributeType.ELATION_DAMAGE_BOOST).base(0.5);
         her.getAttribute(AttributeType.ELATION_DAMAGE_BOOST).get();
@@ -228,9 +224,8 @@ public class YaoGuangTest {
     }
 
     private static Battle zoneBattle(Character yao, Enemy enemy) {
-        Battle battle = new Battle(new ArrayList<>(List.of(yao, CharacterFactory.create(1001, LEVEL))),
+        Battle battle = BattleFixture.started(new ArrayList<>(List.of(yao, CharacterFactory.create(1001, LEVEL))),
                 new ArrayList<>(List.of(enemy)), BattleFixture.alwaysRoll(0.0));
-        battle.startBattle();
         return battle;
     }
 }

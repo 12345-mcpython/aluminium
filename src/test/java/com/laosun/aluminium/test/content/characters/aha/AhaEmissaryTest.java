@@ -121,9 +121,8 @@ public class AhaEmissaryTest {
             aha = CharacterFactory.create(AHA, LEVEL);
             ally = CharacterFactory.create(ALLY, LEVEL);
             enemy = BattleFixture.monster();
-            battle = new Battle(new ArrayList<>(List.of(aha, ally)),
+            battle = BattleFixture.started(new ArrayList<>(List.of(aha, ally)),
                     new ArrayList<>(List.of(enemy)), BattleFixture.seeded());
-            battle.startBattle();
             battle.processRequests();
             battle.addDamageObserver((com.laosun.aluminium.damage.Damage damage, double applied, double hpLost,
                                       double shield, boolean died) -> settled.add(damage));

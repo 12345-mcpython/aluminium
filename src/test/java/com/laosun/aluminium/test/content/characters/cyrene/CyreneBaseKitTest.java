@@ -60,8 +60,7 @@ public class CyreneBaseKitTest {
     public void bothWritersFeedRecollectionUpToItsStatedOverflow() {
         Character cyrene = CharacterFactory.create(CYRENE, LEVEL);
         Enemy enemy = BattleFixture.monster();
-        Battle battle = new Battle(List.of(cyrene), List.of(enemy), fixed());
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(cyrene), List.of(enemy), fixed());
 
         Assertions.assertEquals(0, recollectionOf(cyrene), "the document states no initial value, so it starts at 0");
         battle.fire(com.laosun.aluminium.trigger.TriggerPayload.Simple.of(TriggerEvent.BASIC_ATTACK, cyrene, enemy, 0, 0));
@@ -139,8 +138,7 @@ public class CyreneBaseKitTest {
         List<Character> team = withCyrene
                 ? List.of(teammate, CharacterFactory.create(CYRENE, LEVEL))
                 : List.of(teammate);
-        Battle battle = new Battle(team, List.of(enemy), BattleFixture.seeded());
-        battle.startBattle();
+        Battle battle = BattleFixture.started(team, List.of(enemy), BattleFixture.seeded());
         return teammate.getAttribute(AttributeType.ALL_DAMAGE_TYPE_BOOST).get();
     }
 
@@ -178,9 +176,8 @@ public class CyreneBaseKitTest {
             owner.setTriggerTable(owner.getTriggerTable()
                     .plus(new TriggerTable(CYRENE, List.of(TriggerSpecs.rule("BATTLE_START", List.of(), raise)))));
         }
-        Battle battle = new Battle(List.of(owner),
+        Battle battle = BattleFixture.started(List.of(owner),
                 List.of(BattleFixture.monster()), BattleFixture.seeded());
-        battle.startBattle();
         battle.processRequests();
         battle.fire(com.laosun.aluminium.trigger.TriggerPayload.Simple.of(TriggerEvent.TURN_START, owner, owner, 0, 0));
         battle.processRequests();
@@ -211,9 +208,8 @@ public class CyreneBaseKitTest {
     public void theBattleStartGivesTheBoostAndTheFutureThenTheAllySpendsIt() {
         Character cyrene = CharacterFactory.create(CYRENE, LEVEL);
         Character him = CharacterFactory.create(ANAXA, LEVEL);
-        Battle battle = new Battle(List.of(cyrene, him),
+        Battle battle = BattleFixture.started(List.of(cyrene, him),
                 List.of(EnemyFactory.create(MONSTER, 100, 1)), BattleFixture.seeded());
-        battle.startBattle();
         battle.processRequests();
         double boost = battle.characters().get(1).getAttribute(AttributeType.ALL_DAMAGE_TYPE_BOOST).get();
         boolean allyHasFuture = battle.characters().get(1).getBuffManager().hasState(FUTURE);

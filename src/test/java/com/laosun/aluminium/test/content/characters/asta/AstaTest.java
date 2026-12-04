@@ -52,8 +52,7 @@ public class AstaTest {
         Character asta = CharacterFactory.create(ASTA, LEVEL);
         Character ally = CharacterFactory.create(ALLY, LEVEL);
         Enemy enemy = BattleFixture.monster();
-        Battle battle = new Battle(List.of(asta, ally), List.of(enemy), fixed());
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(asta, ally), List.of(enemy), fixed());
         double before = ally.getAttribute(AttributeType.SPEED).get();
 
         battle.castImmediate(asta.getSkills().get(SkillType.ULTRA), asta, List.of(ally));
@@ -110,8 +109,7 @@ public class AstaTest {
         Character asta = CharacterFactory.create(1009, 80, false, null, null, 4);
         com.laosun.aluminium.entity.Enemy enemy =
                 BattleFixture.enemy(BattleFixture.MONSTER_ID, BattleFixture.MONSTER_LEVEL);
-        Battle battle = new Battle(List.of(asta), List.of(enemy), BattleFixture.seeded());
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(asta), List.of(enemy), BattleFixture.seeded());
         battle.processRequests();
         for (int i = 0; i < charges; i++) {
             asta.getBuffManager().addBuff(new StackBuff("char:1009/charge", 99, true, 99));
@@ -137,9 +135,8 @@ public class AstaTest {
     public void everyChargeRaisesEveryonesAttackAndStopsAtFive() {
         Character asta = CharacterFactory.create(ASTA, LEVEL);
         Character ally = CharacterFactory.create(1001, LEVEL);
-        Battle battle = new Battle(new ArrayList<>(List.of(asta, ally)),
+        Battle battle = BattleFixture.started(new ArrayList<>(List.of(asta, ally)),
                 new ArrayList<>(List.of(BattleFixture.monster())), BattleFixture.seeded());
-        battle.startBattle();
 
         double astaBase = asta.getAttribute(AttributeType.ATTACK).baseValue();
         double allyBase = ally.getAttribute(AttributeType.ATTACK).baseValue();
@@ -174,9 +171,8 @@ public class AstaTest {
     @Test
     public void theFirstTurnPaysNothingAndEveryLaterOneSpendsThree() {
         Character asta = CharacterFactory.create(ASTA, LEVEL);
-        Battle battle = new Battle(new ArrayList<>(List.of(asta, CharacterFactory.create(1001, LEVEL))),
+        Battle battle = BattleFixture.started(new ArrayList<>(List.of(asta, CharacterFactory.create(1001, LEVEL))),
                 new ArrayList<>(List.of(BattleFixture.monster())), BattleFixture.seeded());
-        battle.startBattle();
         for (int i = 0; i < 6; i++) {
             asta.getBuffManager().addBuff(new com.laosun.aluminium.buff.StackBuff(CHARGE, 1, true, 99));
         }
@@ -214,9 +210,8 @@ public class AstaTest {
         for (int i = 0; i < targets; i++) {
             enemies.add(BattleFixture.enemy(803201006, LEVEL));   // no Fire weakness, so only the base layers count
         }
-        Battle battle = new Battle(new ArrayList<>(List.of(asta, CharacterFactory.create(1001, LEVEL))),
+        Battle battle = BattleFixture.started(new ArrayList<>(List.of(asta, CharacterFactory.create(1001, LEVEL))),
                 enemies, BattleFixture.alwaysRoll(0.0));
-        battle.startBattle();
         int before = asta.getBuffManager().stacksOf(CHARGE);
         battle.fire(TriggerPayload.Cast.of(TriggerEvent.ALLY_ATTACK, asta, enemies.getFirst(),
                 targets, 0, com.laosun.aluminium.enums.SkillCategory.NORMAL, 1, 0, new ArrayList<com.laosun.aluminium.entity.CanHit>(enemies)));
@@ -236,9 +231,8 @@ public class AstaTest {
         Character asta = CharacterFactory.create(ASTA, LEVEL);
         // 803201006 weakness = [Thunder, Wind] (no Fire); the standard fixture already has Fire.
         Enemy enemy = fireWeakness ? BattleFixture.monster() : BattleFixture.enemy(803201006, LEVEL);
-        Battle battle = new Battle(new ArrayList<>(List.of(asta, CharacterFactory.create(1001, LEVEL))),
+        Battle battle = BattleFixture.started(new ArrayList<>(List.of(asta, CharacterFactory.create(1001, LEVEL))),
                 new ArrayList<>(List.of(enemy)), BattleFixture.alwaysRoll(0.0));
-        battle.startBattle();
         int before = asta.getBuffManager().stacksOf(CHARGE);
         battle.applyDamage(enemy, new Damage(asta, enemy, DamageElement.FIRE, DamageType.NORMAL, 100));
         return asta.getBuffManager().stacksOf(CHARGE) - before;

@@ -115,8 +115,7 @@ public class SundayTest {
     public void theChosenAllyAndItsSummonActImmediately() {
         Character sunday = CharacterFactory.create(SUNDAY, LEVEL);
         Character ally = CharacterFactory.create(MEMOSPRITE_ALLY, LEVEL);
-        Battle battle = new Battle(List.of(sunday, ally), List.of(dummy()), BattleFixture.seeded());
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(sunday, ally), List.of(dummy()), BattleFixture.seeded());
         Summon evey = battle.summonMemosprite(ally);
         battle.processRequests();
         double sundayBefore = timeRemaining(battle, sunday);
@@ -144,8 +143,7 @@ public class SundayTest {
     public void aHarmonyTargetGetsTheShareButNotTheAdvance() {
         Character sunday = CharacterFactory.create(SUNDAY, LEVEL);
         Character harmony = CharacterFactory.create(HARMONY_ALLY, LEVEL);
-        Battle battle = new Battle(List.of(sunday, harmony), List.of(dummy()), BattleFixture.seeded());
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(sunday, harmony), List.of(dummy()), BattleFixture.seeded());
         double harmonyBefore = timeRemaining(battle, harmony);
 
         cast(battle, sunday, harmony);
@@ -176,8 +174,7 @@ public class SundayTest {
 
         Character sunday = CharacterFactory.create(SUNDAY, LEVEL);
         Character ally = CharacterFactory.create(ERUDITION_ALLY, LEVEL);
-        Battle battle = new Battle(List.of(sunday, ally), List.of(dummy()), BattleFixture.seeded());
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(sunday, ally), List.of(dummy()), BattleFixture.seeded());
 
         cast(battle, sunday, ally);
 
@@ -216,8 +213,7 @@ public class SundayTest {
 
         //  ...and casting it on somebody new takes it off the previous holder: "仅对 ...最新的施放目标生效".
         Character second = CharacterFactory.create(ERUDITION_ALLY, LEVEL);
-        Battle next = new Battle(List.of(sunday, first, second), List.of(dummy()), BattleFixture.seeded());
-        next.startBattle();
+        Battle next = BattleFixture.started(List.of(sunday, first, second), List.of(dummy()), BattleFixture.seeded());
         next.stepForward();
         next.beforeMove();
         next.afterMove();                                  // Sunday's turn comes first (96 speed vs 112)
@@ -241,8 +237,7 @@ public class SundayTest {
     public void theUltimateRestoresAShareOfTheAllysMaxEnergy() {
         Character sunday = CharacterFactory.create(SUNDAY, LEVEL);
         Character ally = CharacterFactory.create(ERUDITION_ALLY, LEVEL);
-        Battle battle = new Battle(List.of(sunday, ally), List.of(dummy()), BattleFixture.seeded());
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(sunday, ally), List.of(dummy()), BattleFixture.seeded());
         double before = ally.getCurrentEnergy();
         double max = ally.getMaxEnergy();
 
@@ -345,8 +340,7 @@ public class SundayTest {
     public void theSupportHalfOfTheCastRaisesTheCritRateAndDispelsOneDebuff() {
         Character sunday = CharacterFactory.create(SUNDAY, LEVEL);
         Character ally = CharacterFactory.create(ALLY, LEVEL);
-        Battle battle = new Battle(List.of(sunday, ally), List.of(BattleFixture.dummy()), BattleFixture.seeded());
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(sunday, ally), List.of(BattleFixture.dummy()), BattleFixture.seeded());
         // Real debuffs: a bare StateBuff is not counted by debuffCount (it carries no debuff role), so the first version
         // of this test read 0 before and 0 after and proved nothing.
         ally.getBuffManager().addBuff(com.laosun.aluminium.buff.StatModifierBuff.percentDebuff(
@@ -373,8 +367,7 @@ public class SundayTest {
     @Test
     public void theWhiskPaysTwentyFiveEnergyAtBattleStart() {
         Character sunday = CharacterFactory.create(SUNDAY, LEVEL);
-        Battle battle = new Battle(List.of(sunday), List.of(BattleFixture.dummy()), BattleFixture.seeded());
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(sunday), List.of(BattleFixture.dummy()), BattleFixture.seeded());
         Assertions.assertEquals(25.0, sunday.getCurrentEnergy(), EXACT_EPS,
                 "「战斗开始时，星期日恢复 25 点能量」 (no other rule pays him anything at start)");
     }
@@ -388,8 +381,7 @@ public class SundayTest {
         Character sunday = CharacterFactory.create(SUNDAY, LEVEL);
         Character ally = CharacterFactory.create(ALLY, LEVEL);
         sunday.getBuffManager().addBuff(new com.laosun.aluminium.buff.StateBuff("sys:technique", 1));
-        Battle battle = new Battle(List.of(sunday, ally), List.of(BattleFixture.dummy()), BattleFixture.seeded());
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(sunday, ally), List.of(BattleFixture.dummy()), BattleFixture.seeded());
 
         battle.castImmediate(sunday.getSkills().get(SkillType.SKILL), sunday, List.of(ally));
         battle.processRequests();
@@ -411,8 +403,7 @@ public class SundayTest {
     public void theLentenGiftLiftsTheRestoreToFortyPoints() {
         Character sunday = CharacterFactory.create(SUNDAY, LEVEL);
         Character ally = CharacterFactory.create(ALLY, LEVEL);
-        Battle battle = new Battle(List.of(sunday, ally), List.of(BattleFixture.dummy()), BattleFixture.seeded());
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(sunday, ally), List.of(BattleFixture.dummy()), BattleFixture.seeded());
         ally.setCurrentEnergy(0);
         Assertions.assertTrue(ally.getMaxEnergy() * 0.2 < 40,
                 "precondition: 20 percent of the ally maximum is below the floor (" + ally.getMaxEnergy() + ")");
@@ -434,8 +425,7 @@ public class SundayTest {
     private static double boostAfterCastAt(int allyCid, boolean withMemosprite) {
         Character sunday = CharacterFactory.create(SUNDAY, LEVEL);
         Character ally = CharacterFactory.create(allyCid, LEVEL);
-        Battle battle = new Battle(List.of(sunday, ally), List.of(dummy()), BattleFixture.seeded());
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(sunday, ally), List.of(dummy()), BattleFixture.seeded());
         if (withMemosprite) {
             battle.summonMemosprite(ally);
             battle.processRequests();
@@ -480,8 +470,7 @@ public class SundayTest {
         Character sunday = CharacterFactory.create(SUNDAY, LEVEL);
         Character ally = CharacterFactory.create(allyCid, LEVEL);
         ally.setAttribute(AttributeType.SPEED, new DoubleValue(150));
-        Battle battle = new Battle(List.of(sunday, ally), List.of(dummy()), BattleFixture.seeded());
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(sunday, ally), List.of(dummy()), BattleFixture.seeded());
         castUltimate(battle, sunday, ally);
         return battle;
     }

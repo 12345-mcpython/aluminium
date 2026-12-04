@@ -55,8 +55,7 @@ public class MemospriteBoostTest {
     public void theMemospriteIsTheOneThatQualifies() {
         Character master = CharacterFactory.create(SUMMONER, LEVEL);
         Enemy enemy = BattleFixture.monster();
-        Battle battle = new Battle(List.of(master), List.of(enemy), new Random(0));
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(master), List.of(enemy), new Random(0));
         Summon memosprite = battle.summonMemosprite(master);
         Assertions.assertNotNull(memosprite, "precondition: the memosprite is out");
         Assertions.assertSame(memosprite, battle.memospriteOf(master),
@@ -92,8 +91,7 @@ public class MemospriteBoostTest {
                 return 0.99;
             }
         };
-        Battle battle = new Battle(List.of(master), List.of(enemy), noCrit);
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(master), List.of(enemy), noCrit);
         Summon memosprite = battle.summonMemosprite(master);
         Assertions.assertNotNull(memosprite, "precondition: the memosprite is out");
         double before = enemy.getCurrentHp();

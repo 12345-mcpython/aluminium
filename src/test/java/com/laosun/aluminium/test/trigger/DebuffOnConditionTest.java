@@ -44,8 +44,7 @@ public class DebuffOnConditionTest {
         TriggerSpecs.set(pay, "target", "self");
         owner.setTriggerTable(new TriggerTable(UNIT, List.of(TriggerSpecs.rule("DEALING_DAMAGE",
                 List.of("actor == self", condition), pay))));
-        battle = new Battle(List.of(owner), List.of(enemy), BattleFixture.seeded());
-        battle.startBattle();
+        battle = BattleFixture.started(List.of(owner), List.of(enemy), BattleFixture.seeded());
     }
 
     private boolean matches() {

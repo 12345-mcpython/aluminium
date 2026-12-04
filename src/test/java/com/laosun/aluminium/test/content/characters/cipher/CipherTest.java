@@ -56,8 +56,7 @@ public class CipherTest {
         Character cipher = CharacterFactory.create(CIPHER, LEVEL);
         Character ally = CharacterFactory.create(ALLY, LEVEL);
         Enemy enemy = BattleFixture.monster();
-        Battle battle = new Battle(List.of(cipher, ally), List.of(enemy), fixed());
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(cipher, ally), List.of(enemy), fixed());
         double before = cipher.getAttribute(AttributeType.ATTACK).get();
         double base = cipher.getAttribute(AttributeType.ATTACK).baseValue();
 
@@ -97,8 +96,7 @@ public class CipherTest {
     public void followUpCritDamageDoublesTheCritBonus() {
         Character unit = CharacterFactory.create(CIPHER, LEVEL);
         Enemy enemy = BattleFixture.monster();
-        Battle battle = new Battle(List.of(unit), List.of(enemy), BattleFixture.seeded());
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(unit), List.of(enemy), BattleFixture.seeded());
         unit.getAttribute(AttributeType.CRIT_CHANCE)
                 .addModifier(DoubleValue.Modifier.pure(2.0, DoubleValue.Modifier.ModifierSource.BUFF, 140601));
         Assertions.assertTrue(unit.getAttribute(AttributeType.CRIT_CHANCE).get() >= 1.0,
@@ -145,8 +143,7 @@ public class CipherTest {
                             List.of("actor is_other_ally", "target has_state char:1406/regular_customer"), effect))));
         }
         Enemy enemy = BattleFixture.monster();
-        Battle battle = new Battle(List.of(cipher, ally), List.of(enemy), fixed());
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(cipher, ally), List.of(enemy), fixed());
         if (mark) {
             // Applied directly in BOTH paths: casting the Skill would also raise her ATTACK by 30% (its own rule), and the reference cannot
             // reproduce that without reproducing the whole rule. One difference between the paths is the point.
@@ -179,8 +176,7 @@ public class CipherTest {
         Enemy left = BattleFixture.dummy();
         Enemy centre = BattleFixture.dummy();
         Enemy right = BattleFixture.dummy();
-        Battle battle = new Battle(List.of(cipher), List.of(left, centre, right), BattleFixture.alwaysRoll(0.85));
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(cipher), List.of(left, centre, right), BattleFixture.alwaysRoll(0.85));
         battle.processRequests();
         // 20% effect RES against a 0.85 roll: 100% base gives 0.8 (fails), 120% gives 0.96 (passes). Her own effect hit
         // rate is zeroed so the arithmetic is the base chance's alone.
@@ -220,8 +216,7 @@ public class CipherTest {
         cipher.setEidolonRank(eidolon);
         Character ally = CharacterFactory.create(ALLY, LEVEL);
         Enemy enemy = BattleFixture.monster();
-        Battle battle = new Battle(List.of(cipher, ally), List.of(enemy), BattleFixture.alwaysRoll(0.0));
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(cipher, ally), List.of(enemy), BattleFixture.alwaysRoll(0.0));
         battle.processRequests();
         enemy.getBuffManager().addBuff(new com.laosun.aluminium.buff.StateBuff("char:1406/regular_customer", 1, true));
         double base = cipher.getAttribute(AttributeType.ATTACK).baseValue();
@@ -244,8 +239,7 @@ public class CipherTest {
         Character cipher = CharacterFactory.create(CIPHER, LEVEL);
         cipher.setEidolonRank(2);
         Enemy enemy = BattleFixture.monster();
-        Battle battle = new Battle(List.of(cipher), List.of(enemy), BattleFixture.alwaysRoll(0.0));
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(cipher), List.of(enemy), BattleFixture.alwaysRoll(0.0));
         battle.processRequests();
         battle.fire(com.laosun.aluminium.trigger.TriggerPayload.Simple.of(
                 TriggerEvent.DEALING_DAMAGE, cipher, enemy, 0, 0));
@@ -282,8 +276,7 @@ public class CipherTest {
         Enemy small = Enemy.fromAttributes("Small", 10000, 100, 100, 90);
         Enemy mid = Enemy.fromAttributes("Mid", 20000, 100, 100, 90);
         Enemy big = Enemy.fromAttributes("Big", 30000, 100, 100, 90);
-        Battle battle = new Battle(List.of(cipher), List.of(small, mid, big), BattleFixture.seeded());
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(cipher), List.of(small, mid, big), BattleFixture.seeded());
         battle.processRequests();
         Assertions.assertAll("「生命上限最高的敌方单体目标成为【老主顾】」",
                 () -> Assertions.assertTrue(big.getBuffManager().hasState(patron), "the biggest starts as the Patron"),
@@ -314,8 +307,7 @@ public class CipherTest {
         Character cipher = CharacterFactory.create(CIPHER, LEVEL);
         cipher.setEidolonRank(eidolon);
         Enemy enemy = BattleFixture.dummy();
-        Battle battle = new Battle(List.of(cipher), List.of(enemy), BattleFixture.seeded());
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(cipher), List.of(enemy), BattleFixture.seeded());
         battle.processRequests();
         battle.fire(com.laosun.aluminium.trigger.TriggerPayload.Cast.of(
                 TriggerEvent.DEALING_DAMAGE, cipher, enemy, 0, 1000, category, 0, 0, List.of(enemy)));

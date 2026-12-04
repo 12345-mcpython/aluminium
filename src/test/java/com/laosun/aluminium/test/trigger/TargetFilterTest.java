@@ -107,8 +107,7 @@ public class TargetFilterTest {
         private Fixture(String filter) {
             this.filter = List.of(filter);
             hero.setTriggerTable(new TriggerTable(CID, List.of(rule(this.filter))));
-            battle = new Battle(List.of(hero), List.of(first, second), fixed());
-            battle.startBattle();
+            battle = BattleFixture.started(List.of(hero), List.of(first, second), fixed());
         }
 
         /**

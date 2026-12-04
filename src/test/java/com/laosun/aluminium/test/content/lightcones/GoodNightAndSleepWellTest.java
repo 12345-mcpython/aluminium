@@ -69,8 +69,7 @@ public class GoodNightAndSleepWellTest {
     private static double[] settledWithCount(int debuffs) {
         Character unit = CharacterFactory.create(WEARER, LEVEL, true, Weapon.build(21001, LEVEL, false, 5));
         Enemy enemy = BattleFixture.monster();
-        Battle battle = new Battle(List.of(unit), List.of(enemy), BattleFixture.seeded());
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(unit), List.of(enemy), BattleFixture.seeded());
         if (debuffs >= 1) {
             enemy.getBuffManager().addBuff(new DotBuff(unit, DamageElement.FIRE, 100, 3));
         }
@@ -99,9 +98,8 @@ public class GoodNightAndSleepWellTest {
 
     private static double boostWith(int debuffs) {
         Character wearer = CharacterFactory.create(CONE_WEARER, LEVEL, false, Weapon.build(CONE, LEVEL, false, 1));
-        Battle battle = new Battle(List.of(wearer), List.of(BattleFixture.dummy()),
+        Battle battle = BattleFixture.started(List.of(wearer), List.of(BattleFixture.dummy()),
                 BattleFixture.alwaysRoll(0.9999));
-        battle.startBattle();
         battle.processRequests();
 
         var enemy = battle.enemies().getFirst();

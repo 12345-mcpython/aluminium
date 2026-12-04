@@ -57,8 +57,7 @@ public class AmberTest {
     private static double[] defence(double fraction) {
         Character unit = CharacterFactory.create(WEARER, LEVEL, true, Weapon.build(20003, LEVEL, false, 5));
         Enemy enemy = BattleFixture.monster();
-        Battle battle = new Battle(List.of(unit), List.of(enemy), BattleFixture.seeded());
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(unit), List.of(enemy), BattleFixture.seeded());
         if (fraction > 0) {
             int guard = 0;
             while (unit.getCurrentHp() / unit.getMaxHp() >= fraction && guard++ < 80) {

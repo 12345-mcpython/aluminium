@@ -45,8 +45,7 @@ public class TheDayTheCosmosFellTest {
                 : CharacterFactory.create(WEARER, LEVEL);
         Character ally = CharacterFactory.create(ALLY, LEVEL);
         enemy = EnemyFactory.create(MONSTER, 90, 1);
-        battle = new Battle(List.of(wearer, ally), List.of(enemy), BattleFixture.seeded());
-        battle.startBattle();
+        battle = BattleFixture.started(List.of(wearer, ally), List.of(enemy), BattleFixture.seeded());
     }
 
     private boolean matches(int weakHitCount) {
@@ -119,8 +118,7 @@ public class TheDayTheCosmosFellTest {
         for (int i = 0; i < targets; i++) {
             foes.add(EnemyFactory.create(WEAK_MONSTER, 90, 1));
         }
-        Battle fight = new Battle(List.of(caster, CharacterFactory.create(ALLY, LEVEL)), foes, BattleFixture.seeded());
-        fight.startBattle();
+        Battle fight = BattleFixture.started(List.of(caster, CharacterFactory.create(ALLY, LEVEL)), foes, BattleFixture.seeded());
         var skill = caster.getSkills().values().stream()
                 .filter(candidate -> candidate.getData() != null
                         && candidate.getData().getCategory() == SkillCategory.BPSKILL)

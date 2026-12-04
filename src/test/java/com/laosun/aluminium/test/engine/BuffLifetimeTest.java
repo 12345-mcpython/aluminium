@@ -305,8 +305,7 @@ public class BuffLifetimeTest {
     public void relic305TwoPieceGrantsCritRateUntilTheFirstAttack() {
         // What the authored rule is: filed at the 2-piece tier, it states a lifetime, not a turn count.
         Character reader = wearer(1.3);
-        Battle readerBattle = new Battle(List.of(reader), List.of(monster()), BattleFixture.seeded());
-        readerBattle.startBattle();
+        Battle readerBattle = BattleFixture.started(List.of(reader), List.of(monster()), BattleFixture.seeded());
         List<TriggerTable.CompiledRule> rules = RelicTriggerTables.of(STELLAR_DIFFERENTIATOR).at(2)
                 .matching(TriggerEvent.BATTLE_START,
                         new TriggerTable.TriggerContext(reader, reader, null, 0, 0, null, readerBattle));
@@ -376,8 +375,7 @@ public class BuffLifetimeTest {
         for (int i = 1; i < teamSize; i++) {
             team.add(CharacterFactory.create(1210, LEVEL));   // Guinaifen (桂乃芬): no rule file of its own
         }
-        Battle battle = new Battle(team, List.of(monster()), BattleFixture.seeded());
-        battle.startBattle();
+        Battle battle = BattleFixture.started(team, List.of(monster()), BattleFixture.seeded());
         return battle;
     }
 

@@ -321,8 +321,7 @@ public class ArcherTest {
         private EidolonScene(int eidolon) {
             archer = CharacterFactory.create(ARCHER, 80, true, null, null, eidolon);
             Character ally = CharacterFactory.create(ALLY, 80);
-            battle = new Battle(List.of(archer, ally), List.of(enemy), BattleFixture.alwaysRoll(0.9999));
-            battle.startBattle();
+            battle = BattleFixture.started(List.of(archer, ally), List.of(enemy), BattleFixture.alwaysRoll(0.9999));
             battle.processRequests();
         }
 
@@ -516,11 +515,10 @@ public class ArcherTest {
             // not 1.0 (measured: with the dummy it reads 1.0 -> 1.0 and proves nothing).
             foes.add(BattleFixture.enemy(BattleFixture.MONSTER_ID, BattleFixture.MONSTER_LEVEL));
         }
-        Battle battle = new Battle(
+        Battle battle = BattleFixture.started(
                 List.of(CharacterFactory.create(ARCHER, 80, false, null, null, eidolonRank),
                         CharacterFactory.create(ALLY, 80)),
                 foes, BattleFixture.alwaysRoll(0.9999));
-        battle.startBattle();
         battle.processRequests();
         battle.characters().getFirst().getResources().get(CHARGE).setValue(4);
         return battle;
@@ -732,8 +730,7 @@ public class ArcherTest {
         private TurnRun(int eidolon) {
             archer = CharacterFactory.create(ARCHER, LEVEL, false, null, null, eidolon);
             enemy = BattleFixture.monster();
-            battle = new Battle(List.of(archer), List.of(enemy), BattleFixture.alwaysRoll(0.0));
-            battle.startBattle();
+            battle = BattleFixture.started(List.of(archer), List.of(enemy), BattleFixture.alwaysRoll(0.0));
             battle.processRequests();
         }
 

@@ -106,8 +106,7 @@ public class CastSkillTest {
             owner.setTriggerTable(TriggerTable.EMPTY);
         }
         Enemy enemy = BattleFixture.monster();
-        Battle battle = new Battle(List.of(owner, caster), List.of(enemy), BattleFixture.seeded());
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(owner, caster), List.of(enemy), BattleFixture.seeded());
         double before = enemy.getCurrentHp();
         if (commanded) {
             battle.fire(com.laosun.aluminium.trigger.TriggerPayload.Simple.of(TriggerEvent.ULT_CAST, owner, caster, 0, 0));
@@ -138,8 +137,7 @@ public class CastSkillTest {
         Enemy left = BattleFixture.monster();
         Enemy centre = BattleFixture.monster();
         Enemy right = BattleFixture.monster();
-        Battle battle = new Battle(List.of(owner, caster), List.of(left, centre, right), BattleFixture.seeded());
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(owner, caster), List.of(left, centre, right), BattleFixture.seeded());
         double[] before = {left.getCurrentHp(), centre.getCurrentHp(), right.getCurrentHp()};
 
         // Note: A commanded cast is aimed at the FIRST living opponent (the op's `target` names who CASTS, not who is
@@ -205,8 +203,7 @@ public class CastSkillTest {
 
         Character caster = CharacterFactory.create(ELATION_CASTER, LEVEL);
         Enemy enemy = BattleFixture.monster();
-        Battle battle = new Battle(List.of(owner, caster), List.of(enemy), BattleFixture.seeded());
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(owner, caster), List.of(enemy), BattleFixture.seeded());
         double before = enemy.getCurrentHp();
         battle.fire(com.laosun.aluminium.trigger.TriggerPayload.Simple.of(TriggerEvent.ULT_CAST, owner, caster, 0, 0));
         return before - enemy.getCurrentHp();
@@ -223,8 +220,7 @@ public class CastSkillTest {
     public void hisTurnStartAutoCastDealsDamage() {
         Character him = CharacterFactory.create(BLAST_CASTER, LEVEL);
         Enemy enemy = BattleFixture.monster();
-        Battle battle = new Battle(List.of(him), List.of(enemy), BattleFixture.seeded());
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(him), List.of(enemy), BattleFixture.seeded());
         // Note: "[char:1404/blood_feud]状态期间…自身回合开始时自动施放[弑王成王]": the gate is part of the sentence, so the scene
         // enters the state. The rule used to fire unconditionally, which is the defect that gate corrects.
         him.getBuffManager().addBuff(
@@ -245,8 +241,7 @@ public class CastSkillTest {
     public void hisUltimateCommandsHisTalentRightNow() {
         Character him = CharacterFactory.create(1504, LEVEL);
         Enemy enemy = BattleFixture.monster();
-        Battle battle = new Battle(List.of(him), List.of(enemy), BattleFixture.seeded());
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(him), List.of(enemy), BattleFixture.seeded());
 
         double before = enemy.getCurrentHp();
         battle.fire(com.laosun.aluminium.trigger.TriggerPayload.Simple.of(TriggerEvent.ULT_CAST, him, him, 0, 0));
@@ -340,9 +335,8 @@ public class CastSkillTest {
         Character owner = CharacterFactory.create(OWNER, LEVEL);
         owner.setTriggerTable(new TriggerTable(OWNER, List.of(command("SKILL"))));
         Character caster = CharacterFactory.create(UNDELIVERABLE, LEVEL);
-        Battle battle = new Battle(List.of(owner, caster), List.of(BattleFixture.monster()),
+        Battle battle = BattleFixture.started(List.of(owner, caster), List.of(BattleFixture.monster()),
                 BattleFixture.seeded());
-        battle.startBattle();
 
         IllegalStateException refused = Assertions.assertThrows(IllegalStateException.class,
                 () -> battle.fire(com.laosun.aluminium.trigger.TriggerPayload.Simple.of(TriggerEvent.ULT_CAST, owner, caster, 0, 0)));

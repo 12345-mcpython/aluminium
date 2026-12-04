@@ -52,8 +52,7 @@ public class TingyunEidolonTest {
         ally.getBuffManager().addBuff(new StateBuff(BLESSING, 3));
         Enemy first = BattleFixture.monster();
         Enemy second = BattleFixture.monster();
-        Battle battle = new Battle(List.of(tingyun, ally), List.of(first, second), BattleFixture.alwaysRoll(0.0));
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(tingyun, ally), List.of(first, second), BattleFixture.alwaysRoll(0.0));
         double before = ally.getCurrentEnergy();
 
         fireKill(battle, ally, first);
@@ -112,8 +111,7 @@ public class TingyunEidolonTest {
             ally.getBuffManager().addBuff(new StateBuff(BLESSING, 3));
         }
         Enemy enemy = BattleFixture.monster();
-        Battle battle = new Battle(List.of(tingyun, ally), List.of(enemy), BattleFixture.alwaysRoll(0.0));
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(tingyun, ally), List.of(enemy), BattleFixture.alwaysRoll(0.0));
         int[] additional = {0};
         double[] removed = {0};
         battle.addDamageObserver((damage, applied, hpLoss, shieldAbsorbed, died) -> {
@@ -169,8 +167,7 @@ public class TingyunEidolonTest {
         Character ally = CharacterFactory.create(1001, LEVEL);
         ally.getBuffManager().addBuff(new StateBuff(BLESSING, 3));
         Enemy enemy = BattleFixture.monster();
-        Battle battle = new Battle(List.of(tingyun, ally), List.of(enemy), BattleFixture.alwaysRoll(0.0));
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(tingyun, ally), List.of(enemy), BattleFixture.alwaysRoll(0.0));
         double[] removed = {0};
         battle.addDamageObserver((damage, applied, hpLoss, shieldAbsorbed, died) -> {
             if (damage.getType() == com.laosun.aluminium.enums.DamageType.ADDITIONAL) {
@@ -185,15 +182,13 @@ public class TingyunEidolonTest {
     /** A Tingyun whose battle has started - the Eidolon's level rows are {@code BATTLE_START} rules. */
     private static Character startedBattleAt(int eidolon) {
         Character tingyun = CharacterFactory.create(TINGYUN, LEVEL, false, null, null, eidolon);
-        Battle battle = new Battle(List.of(tingyun), List.of(BattleFixture.monster()), BattleFixture.alwaysRoll(0.0));
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(tingyun), List.of(BattleFixture.monster()), BattleFixture.alwaysRoll(0.0));
         return tingyun;
     }
 
     private static double energyAfterOpening(Character tingyun) {
         Enemy enemy = BattleFixture.monster();
-        Battle battle = new Battle(List.of(tingyun), List.of(enemy), BattleFixture.alwaysRoll(0.0));
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(tingyun), List.of(enemy), BattleFixture.alwaysRoll(0.0));
         return tingyun.getCurrentEnergy();
     }
 
@@ -205,8 +200,7 @@ public class TingyunEidolonTest {
             ally.getBuffManager().addBuff(new StateBuff(BLESSING, 3));
         }
         Enemy enemy = BattleFixture.monster();
-        Battle battle = new Battle(List.of(tingyun, ally), List.of(enemy), BattleFixture.alwaysRoll(0.0));
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(tingyun, ally), List.of(enemy), BattleFixture.alwaysRoll(0.0));
         double before = ally.getAttribute(AttributeType.SPEED).get();
         battle.fire(com.laosun.aluminium.trigger.TriggerPayload.Simple.of(
                 TriggerEvent.ULT_CAST, ally, enemy, 1, 0));
@@ -218,8 +212,7 @@ public class TingyunEidolonTest {
     private static double unblessedUltSpeedDeltaAt(int eidolon) {        Character tingyun = CharacterFactory.create(TINGYUN, LEVEL, false, null, null, eidolon);
         Character ally = CharacterFactory.create(1001, LEVEL);
         Enemy enemy = BattleFixture.monster();
-        Battle battle = new Battle(List.of(tingyun, ally), List.of(enemy), BattleFixture.alwaysRoll(0.0));
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(tingyun, ally), List.of(enemy), BattleFixture.alwaysRoll(0.0));
         double before = ally.getAttribute(AttributeType.SPEED).get();
         battle.fire(com.laosun.aluminium.trigger.TriggerPayload.Simple.of(
                 TriggerEvent.ULT_CAST, ally, enemy, 1, 0));
@@ -232,8 +225,7 @@ public class TingyunEidolonTest {
         Character tingyun = CharacterFactory.create(TINGYUN, LEVEL, false, null, null, eidolon);
         Character ally = CharacterFactory.create(1001, LEVEL);
         Enemy enemy = BattleFixture.monster();
-        Battle battle = new Battle(List.of(tingyun, ally), List.of(enemy), BattleFixture.alwaysRoll(0.0));
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(tingyun, ally), List.of(enemy), BattleFixture.alwaysRoll(0.0));
         double before = ally.getCurrentEnergy();
         battle.fire(com.laosun.aluminium.trigger.TriggerPayload.Simple.of(
                 TriggerEvent.ULT_CAST, tingyun, ally, 1, 0));

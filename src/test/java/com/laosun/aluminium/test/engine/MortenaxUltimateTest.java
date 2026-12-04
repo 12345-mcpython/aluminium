@@ -29,8 +29,7 @@ public class MortenaxUltimateTest {
     public void theUltimateBindsTheFieldAndPaysTwentyPercentHp() {
         Character mortenax = CharacterFactory.create(MORTENAX, LEVEL);
         List<Enemy> foes = List.of(BattleFixture.monster(), BattleFixture.monster());
-        Battle battle = new Battle(List.of(mortenax), foes, BattleFixture.alwaysRoll(0.0));
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(mortenax), foes, BattleFixture.alwaysRoll(0.0));
         battle.processRequests();
         double[] defenceBefore = foes.stream()
                 .mapToDouble(foe -> foe.getAttribute(AttributeType.DEFENCE).get()).toArray();
@@ -59,8 +58,7 @@ public class MortenaxUltimateTest {
     public void theBindTakesItsModifiersWithIt() {
         Character mortenax = CharacterFactory.create(MORTENAX, LEVEL);
         Enemy foe = BattleFixture.monster();
-        Battle battle = new Battle(List.of(mortenax), List.of(foe), BattleFixture.alwaysRoll(0.0));
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(mortenax), List.of(foe), BattleFixture.alwaysRoll(0.0));
         battle.processRequests();
         battle.castImmediate(mortenax.getSkills().get(SkillType.ULTRA), mortenax, List.of(foe));
         battle.processRequests();

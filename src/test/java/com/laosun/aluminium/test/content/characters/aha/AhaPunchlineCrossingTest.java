@@ -91,9 +91,8 @@ public class AhaPunchlineCrossingTest {
         private Run() {
             aha = CharacterFactory.create(AHA, LEVEL);
             ally = CharacterFactory.create(1001, LEVEL);
-            battle = new Battle(new ArrayList<>(List.of(aha, ally)),
+            battle = BattleFixture.started(new ArrayList<>(List.of(aha, ally)),
                     new ArrayList<>(List.of(BattleFixture.monster())), BattleFixture.seeded());
-            battle.startBattle();
             battle.processRequests();
         }
 

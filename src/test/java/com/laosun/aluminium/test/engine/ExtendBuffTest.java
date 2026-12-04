@@ -231,8 +231,7 @@ public class ExtendBuffTest {
             this.target = CharacterFactory.create(ALLY, LEVEL);
             this.owner.setTriggerTable(new TriggerTable(OWNER, List.of(rules)));
             this.target.setTriggerTable(new TriggerTable(ALLY, List.of()));
-            this.battle = new Battle(List.of(owner, target), List.of(dummy()), BattleFixture.seeded());
-            battle.startBattle();
+            this.battle = BattleFixture.started(List.of(owner, target), List.of(dummy()), BattleFixture.seeded());
         }
 
         /**

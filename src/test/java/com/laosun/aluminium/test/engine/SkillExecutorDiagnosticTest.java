@@ -121,8 +121,7 @@ public class SkillExecutorDiagnosticTest {
     public void damagingSkillsDoNotTriggerTheDiagnostic() {
         Character jingYuan = CharacterFactory.create(1204, 80);
         Enemy enemy = EnemyFactory.create(1002011, 90, 1);
-        Battle battle = new Battle(List.of(jingYuan), List.of(enemy), BattleFixture.seeded());
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(jingYuan), List.of(enemy), BattleFixture.seeded());
 
         String out = capture(() -> {
             SkillExecutor.setLogNotDispatched(true);

@@ -42,8 +42,7 @@ public class FermataTest {
     private static double settled(int which) {
         Character unit = CharacterFactory.create(WEARER, LEVEL, true, Weapon.build(21022, LEVEL, false, 5));
         Enemy enemy = BattleFixture.monster();
-        Battle battle = new Battle(List.of(unit), List.of(enemy), BattleFixture.seeded());
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(unit), List.of(enemy), BattleFixture.seeded());
         if (which == 1 || which == 3) {
             enemy.getBuffManager().addBuff(new DotBuff(unit, DamageElement.THUNDER, 100, 3));
         }

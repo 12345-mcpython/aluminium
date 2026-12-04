@@ -112,8 +112,7 @@ public class TrailblazerHarmonyTest {
 
         private Fixture(int eidolon) {
             harmony = CharacterFactory.create(HARMONY, LEVEL, true, null, null, eidolon);
-            battle = new Battle(List.of(harmony, ally), List.of(enemy), fixed());
-            battle.startBattle();
+            battle = BattleFixture.started(List.of(harmony, ally), List.of(enemy), fixed());
         }
 
         private void castUltimate() {

@@ -157,8 +157,7 @@ public class ShieldOriginConditionTest {
         Character ally = CharacterFactory.create(ALLY, LEVEL);
         hero.setTriggerTable(new TriggerTable(MARCH_7TH, List.of(
                 healOnTurnStart(asked), shieldRule("skill_shield"), shieldRule("eidolon_shield"))));
-        Battle battle = new Battle(List.of(hero, ally), List.of(monster()), fixed());
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(hero, ally), List.of(monster()), fixed());
 
         hurt(ally);
         installShield(ally, fromTheSkill ? "skill_shield" : "eidolon_shield");
@@ -186,8 +185,7 @@ public class ShieldOriginConditionTest {
             rules.add(shieldRule("skill_shield"));
         }
         hero.setTriggerTable(new TriggerTable(MARCH_7TH, rules));
-        Battle battle = new Battle(List.of(hero, ally), List.of(monster()), fixed());
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(hero, ally), List.of(monster()), fixed());
 
         hurt(ally);
         ally.setShield(700);

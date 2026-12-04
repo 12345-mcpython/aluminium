@@ -41,8 +41,7 @@ public class MushyShroomySAdventuresTest {
         // the 1.5 crit multiplier), and a judge that compares two hits must compare the same arithmetic.
         wearer.getAttribute(com.laosun.aluminium.enums.AttributeType.CRIT_CHANCE)
                 .addModifier(DoubleValue.Modifier.pure(-1.0, DoubleValue.Modifier.ModifierSource.BUFF, 210640));
-        Battle battle = new Battle(List.of(wearer), List.of(enemy), BattleFixture.seeded());
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(wearer), List.of(enemy), BattleFixture.seeded());
         return battle;
     }
 
@@ -95,8 +94,7 @@ public class MushyShroomySAdventuresTest {
         caster.getAttribute(com.laosun.aluminium.enums.AttributeType.CRIT_CHANCE)
                 .addModifier(DoubleValue.Modifier.pure(-1.0, DoubleValue.Modifier.ModifierSource.BUFF, 210641));
         Enemy target = BattleFixture.monster();
-        Battle arena = new Battle(List.of(caster), List.of(target), BattleFixture.seeded());
-        arena.startBattle();
+        Battle arena = BattleFixture.started(List.of(caster), List.of(target), BattleFixture.seeded());
         var elation = new com.laosun.aluminium.skill.DefaultSkill(1513, 20, LEVEL);
         Assertions.assertNotNull(elation.getData(), "1513 has a skill at slot 20");
         Assertions.assertEquals(SkillCategory.ELATION_DAMAGE, elation.getData().getCategory(),
