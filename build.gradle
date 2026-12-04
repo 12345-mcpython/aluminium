@@ -131,6 +131,18 @@ test {
     outputs.upToDateWhen { !gradle.startParameter.taskNames.any { it == 'gate' || it.endsWith(':gate') } }
 }
 
+// The condition golden files (CharacterConditionLiteralsTest, ConeConditionCoverageTest) live in
+// `src/test/resources/golden`, so an edit to them re-runs `processTestResources` and therefore `:test` -
+// no `inputs` line is needed, unlike the files above that sit outside the classpath.
+// This task is the other half: it recomputes those files from the compiled trigger tables, so changing a
+// rule's `when` is "run this once and read the diff", not "rewrite hundreds of literals by hand".
+tasks.register('regenerateConditions', JavaExec) {
+    group = 'verification'
+    description = 'Recompute the condition golden files from the compiled trigger tables'
+    classpath = sourceSets.tools.runtimeClasspath
+    mainClass = 'com.laosun.compare.ConditionLiteralsGenerator'
+}
+
 
 // ======================================================================
 // `gate` - the four gates of AGENT.md §3.3, in one command.
