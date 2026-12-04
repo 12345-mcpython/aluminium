@@ -2864,6 +2864,16 @@
       "key": "char:8007/ode_to_creation"
     },
     {
+      "name": "char:8008/ode_to_creation",
+      "owner": "8008",
+      "kind": "char",
+      "used_by": [
+        "8008"
+      ],
+      "zh": "献予「创世」之诗",
+      "key": "char:8008/ode_to_creation"
+    },
+    {
       "name": "char:8007/party_energy",
       "owner": "8007",
       "kind": "char",

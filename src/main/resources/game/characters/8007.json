@@ -13,7 +13,7 @@
     "⭐ **星魂 1 前半已落地（2026-12-04）**：`eidolon1_the_supported_ally_crits_more`（`SKILL_CAST` + `min_eidolon: 1` → `MODIFY_ATTR CRIT_CHANCE 0.1` + `while_state: char:8007/mimi_support`），判据 `MemoryTrailblazerSupportTest.theSupportedAllyCritsMoreAtTheFirstEidolon`。⛔ **后半「该效果对该目标的忆灵/忆师也生效、不可叠加」未写**（要镜像到召唤物/主人，引擎没有这条通道）。",
     "⛔ **星魂 6「终结技的暴击率固定为 100%」未写（2026-12-04 试过并撤回）**：在 `ult_summon_mem` 的 `DAMAGE` **之前**插 `MODIFY_ATTR CRIT_CHANCE +1.0`（效果级 `min_eidolon: 6`；分别试过 `target: summon` 与 `target: self`、`until: cast_end` 与 `permanent`，掷点钉在 0.99）—— **读数逐位不变**（E5 与 E6 的同一发终结技伤害相同）⇒ 被交接的那一发在**这条规则之前**就已结算（`DELEGATE_DAMAGE` 挂在 `CAST_SETUP`），主人侧的 `ULT_CAST` 事件改不到它。要落地需要一条「给被交接的实例钉暴击」的通道（例如 `DELEGATE_DAMAGE` 上接受 `crit_rate: 1`）。",
     "✅ **星魂 2 已落地（2026-12-04）**：`eidolon2_another_memosprite_pays_energy`（`TURN_START` + `actor is_summon` + **`!actor is_my_summon`** → `GAIN_ENERGY 8` 给自己，规则级 `per_turn: 1` —— 引擎的 `per_turn` 正好在**她的回合开始**重置）。⭐ 为「除迷迷以外」新增引擎布尔 `is_my_summon`（照 `is_summon` 的写法；可否定），文档见 `TRIGGER.md` 的条件表。判据 `MemoryTrailblazerEidolonTwoTest`（两臂各一场战斗：衣匠 +8 且同回合第二次 0；自家迷迷 0）。⭐ 顺带修了天赋那条的**真 bug**：`GAIN_RESOURCE { target: summon }` 在迷迷不在场时**会抛异常**（旧注记写“空集、不报错”是错的）⇒ 两条规则现在都带 `self_summon_count >= 1` 门。",
-    "⛔ **星魂 4 后半未写**：「该目标通过【迷迷的声援】造成的真实伤害倍率额外提高 6%」—— 要按「哪个目标持有声援」去改 `cheer_true_damage_rider` 的百分比，引擎目前没有「按目标读持有者」的通道（前半的 `+3%` 充能已落地，见规则 `eidolon4_a_zero_energy_caster_charges_mem`）。"
+    "✅ **星魂 4 已全落地（2026-12-04）**：前半 `eidolon4_a_zero_energy_caster_charges_mem`（`actor_max_energy == 0` + `self_summon_count >= 1` → 迷迷 +3 充能）；后半 `eidolon4_the_zero_energy_holder_rides_harder`（同一发里的第二笔真伤 `0.06`，与 `cheer_true_damage_rider` 的 `0.28` 合计 34%）。⚠ **近似**：句子说的是「一个 34% 的实例」，这里拆成两笔（各取整，可能差 1）。判据 `MemoryTrailblazerEidolonFourTest` 两臂。"
   ],
   "resources": [
     {
@@ -334,6 +334,22 @@
       "do": [{"op": "GAIN_RESOURCE", "resource": "char:8007/charge", "amount": 3, "target": "summon"}],
       "source": "8007／8008 开拓者•记忆 星魂 4 缪斯的新舞伴: 「使能量上限为0的我方目标主动施放技能时，迷迷也能够获得3%充能，并且该目标通过【迷迷的声援】造成的真实伤害倍率额外提高6%。」 参数 = [0.03, 0.06]",
       "_note": "「**能量上限为 0 的我方目标**主动施放技能时，迷迷也能够获得 **3%** 充能」= `SKILL_CAST` + **`actor_max_energy == 0`**（引擎 2026-12-04 新变量：读**事件发起者**的能量上限，忆灵这类没有能量条的单位答 0 ✓）→ 给 `summon` `GAIN_RESOURCE 3` ✓。门 `self_summon_count >= 1` 防迷迷不在场时抛异常 ✓。⛔ 同句后半「该目标通过【迷迷的声援】造成的**真实伤害倍率额外提高 6%**」仍未写（要按目标改 `cheer_true_damage_rider` 的百分比，需要「哪个目标持有声援」的读法）。判据 `MemoryTrailblazerEidolonFourTest.aZeroEnergyCasterChargesMem`。"
+    },
+    {
+      "on": "DAMAGE_SETTLED",
+      "id": "eidolon4_the_zero_energy_holder_rides_harder",
+      "min_eidolon": 4,
+      "when": ["actor has_state char:8007/mimi_support", "actor is_ally", "damage_is_attack", "actor_max_energy == 0"],
+      "do": [{
+        "op": "DAMAGE",
+        "scale": "original_damage",
+        "percent": 0.06,
+        "element": "Ice",
+        "damage_type": "TRUE",
+        "target": "target"
+      }],
+      "source": "8007／8008 开拓者•记忆 星魂 4 缪斯的新舞伴: 「…并且该目标通过【迷迷的声援】造成的真实伤害倍率额外提高6%。」 参数 = [0.03, 0.06]",
+      "_note": "「该目标通过【迷迷的声援】造成的**真实伤害倍率额外提高 6%**」= 与 `cheer_true_damage_rider` **同一条链**的第二次真伤，百分比 **0.06** ✓（星魂 param 第 2 项 ✓），门槛 = 持有声援 **且** `actor_max_energy == 0`（这句的主语就是「能量上限为 0 的我方目标」✓）。⚠ **近似**：句子说的是「倍率 +6%」（一个 34% 的实例），这里拆成 28% + 6% 两个实例 —— 合计相同，但每笔各自取整（可能差 1 点）、各自过真伤通道。已登记。判据 `MemoryTrailblazerEidolonFourTest.theZeroEnergyHolderRidesHarder`。"
     },
     {
       "on": "BATTLE_START",
