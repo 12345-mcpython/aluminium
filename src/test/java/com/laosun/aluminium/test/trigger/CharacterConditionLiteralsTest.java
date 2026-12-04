@@ -429,8 +429,18 @@ public class CharacterConditionLiteralsTest {
         assertRule(8006, "ULT_CAST", "ult_dance", List.of("actor == self"));
         assertRule(8007, "SKILL_CAST", "skill_summon_mem", List.of("actor == self"));
         assertRule(8007, "ULT_CAST", "ult_summon_mem", List.of("actor == self"));
+        assertRule(8007, "SKILL_CAST", "eidolon1_the_supported_ally_crits_more", List.of("actor == self"));
+        assertRule(8007, "SKILL_CAST", "eidolon1_the_support_also_reaches_the_allys_memosprite",
+                List.of("actor == self", "target_summon_count >= 1.0"));
+        assertRule(8007, "SKILL_CAST", "eidolon1_the_support_also_reaches_the_allys_master",
+                List.of("actor == self", "target is_summon"));
         assertRule(8008, "SKILL_CAST", "skill_summon_mem", List.of("actor == self"));
         assertRule(8008, "ULT_CAST", "ult_summon_mem", List.of("actor == self"));
+        assertRule(8008, "SKILL_CAST", "eidolon1_the_supported_ally_crits_more", List.of("actor == self"));
+        assertRule(8008, "SKILL_CAST", "eidolon1_the_support_also_reaches_the_allys_memosprite",
+                List.of("actor == self", "target_summon_count >= 1.0"));
+        assertRule(8008, "SKILL_CAST", "eidolon1_the_support_also_reaches_the_allys_master",
+                List.of("actor == self", "target is_summon"));
         assertRule(8009, "ULT_CAST", "ult_crit_damage_for_the_chosen_ally", List.of("actor == self"));
         assertRule(8009, "ULT_CAST", "ult_advance_without_elation_skill",
                 List.of("actor == self", "!target has_skill ELATION_SKILL"));
