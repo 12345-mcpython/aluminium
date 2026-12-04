@@ -1,17 +1,13 @@
 package com.laosun.aluminium.test.content.lightcones;
 
 import com.google.gson.JsonObject;
-import com.google.gson.JsonParser;
-import com.laosun.aluminium.engine.Battle;
 import com.laosun.aluminium.enums.AttributeType;
-import com.laosun.aluminium.entity.Character;
 import com.laosun.aluminium.equipment.Weapon;
-import com.laosun.aluminium.test.support.BattleFixture;
-import com.laosun.aluminium.utils.CharacterFactory;
+import com.laosun.aluminium.test.support.LightConeFixture;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 
-import java.util.List;
+import static com.laosun.aluminium.test.support.LightConeJson.all;
 
 /**
  * The twenty-first audit batch of light cones (23021-23025).
@@ -147,33 +143,13 @@ public class LightConeAuditBatchTwentyOneTest {
         throw new AssertionError("no rule " + id);
     }
 
-    private static com.google.gson.JsonArray all(int cone) {
-        try (java.io.InputStream stream = LightConeAuditBatchTwentyOneTest.class
-                .getResourceAsStream("/game/light_cones/" + cone + ".json")) {
-            Assertions.assertNotNull(stream, "missing cone " + cone);
-            return JsonParser.parseReader(new java.io.InputStreamReader(stream, java.nio.charset.StandardCharsets.UTF_8))
-                    .getAsJsonObject().getAsJsonArray("1");
-        } catch (java.io.IOException e) {
-            throw new IllegalStateException(e);
-        }
-    }
-
     private static int rules(int cone) {
         return all(cone).size();
     }
 
-    private static final class Fixture {
-        private final Character wearer;
-        private final Character ally;
-        private final Battle battle;
-
+    private static final class Fixture extends LightConeFixture {
         private Fixture(Integer cone) {
-            Weapon weapon = cone == null ? null : Weapon.build(cone, LEVEL, false, 1);
-            this.wearer = CharacterFactory.create(WEARER, LEVEL, false, weapon);
-            this.ally = CharacterFactory.create(ALLY, LEVEL);
-            this.battle = new Battle(List.of(wearer, ally), List.of(BattleFixture.dummy()), BattleFixture.alwaysRoll(0.9999));
-            battle.startBattle();
-            battle.processRequests();
+            super(cone, true, WEARER, ALLY, 1);
         }
     }
 }

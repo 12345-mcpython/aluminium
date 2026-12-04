@@ -1,15 +1,12 @@
 package com.laosun.aluminium.test.content.lightcones;
 
-import com.laosun.aluminium.engine.Battle;
 import com.laosun.aluminium.enums.AttributeType;
 import com.laosun.aluminium.enums.SkillType;
-import com.laosun.aluminium.entity.Character;
 import com.laosun.aluminium.damage.Damage;
 import com.laosun.aluminium.entity.Summon;
-import com.laosun.aluminium.equipment.Weapon;
 import com.laosun.aluminium.entity.Enemy;
-import com.laosun.aluminium.test.support.BattleFixture;
-import com.laosun.aluminium.utils.CharacterFactory;
+import com.laosun.aluminium.test.support.LightConeFixture;
+import com.laosun.aluminium.test.support.LightConeJson;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 
@@ -23,7 +20,6 @@ import java.util.List;
  * vulnerability the wrong share for four of the five ranks, with no base chance.
  */
 public class LightConeAuditBatchFourteenTest {
-    private static final int LEVEL = 80;
     private static final int WEARER = 1002;
     private static final int ALLY = 1204;
     private static final int HYACINE = 1409;
@@ -126,44 +122,22 @@ public class LightConeAuditBatchFourteenTest {
     }
 
     private static Rule rule(int cone) {
-        try (java.io.InputStream stream = LightConeAuditBatchFourteenTest.class
-                .getResourceAsStream("/game/light_cones/" + cone + ".json")) {
-            Assertions.assertNotNull(stream, "missing cone " + cone);
-            com.google.gson.JsonObject root = com.google.gson.JsonParser.parseReader(
-                    new java.io.InputStreamReader(stream, java.nio.charset.StandardCharsets.UTF_8)).getAsJsonObject();
-            com.google.gson.JsonObject rule = root.getAsJsonArray("1").get(0).getAsJsonObject();
-            com.google.gson.JsonObject effect = rule.getAsJsonArray("do").get(0).getAsJsonObject();
-            String actor = null;
-            for (com.google.gson.JsonElement condition : rule.getAsJsonArray("when")) {
-                String text = condition.getAsString();
-                if (text.startsWith("actor == ")) {
-                    actor = text.substring("actor == ".length());
-                }
+        com.google.gson.JsonObject rule = LightConeJson.all(cone).get(0).getAsJsonObject();
+        com.google.gson.JsonObject effect = rule.getAsJsonArray("do").get(0).getAsJsonObject();
+        String actor = null;
+        for (com.google.gson.JsonElement condition : rule.getAsJsonArray("when")) {
+            String text = condition.getAsString();
+            if (text.startsWith("actor == ")) {
+                actor = text.substring("actor == ".length());
             }
-            return new Rule(actor, effect.has("instance") && effect.get("instance").getAsBoolean(),
-                    effect.get("percent").getAsDouble());
-        } catch (java.io.IOException failure) {
-            throw new IllegalStateException(failure);
         }
+        return new Rule(actor, effect.has("instance") && effect.get("instance").getAsBoolean(),
+                effect.get("percent").getAsDouble());
     }
 
-    private static final class Fixture {
-        private final Character wearer;
-        private final Character ally;
-        private final Battle battle;
-
+    private static final class Fixture extends LightConeFixture {
         private Fixture(Integer cone, boolean withAlly, int wearerId) {
-            Weapon weapon = cone == null ? null : Weapon.build(cone, LEVEL, false, 1);
-            this.wearer = CharacterFactory.create(wearerId, LEVEL, false, weapon);
-            this.ally = CharacterFactory.create(ALLY, LEVEL);
-            List<Character> party = withAlly ? List.of(wearer, ally) : List.of(wearer);
-            this.battle = new Battle(party, List.of(BattleFixture.dummy()), BattleFixture.alwaysRoll(0.9999));
-            battle.startBattle();
-            battle.processRequests();
-        }
-
-        private double attribute(AttributeType type) {
-            return wearer.getAttribute(type).get();
+            super(cone, withAlly, wearerId, ALLY, 1);
         }
     }
 }

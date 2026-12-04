@@ -2,23 +2,20 @@ package com.laosun.aluminium.test.content.lightcones;
 
 import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
-import com.google.gson.JsonParser;
-import com.laosun.aluminium.engine.Battle;
 import com.laosun.aluminium.enums.AttributeType;
 import com.laosun.aluminium.enums.SkillType;
 import com.laosun.aluminium.entity.Character;
 import com.laosun.aluminium.equipment.Weapon;
 import com.laosun.aluminium.skill.SkillExecutor;
-import com.laosun.aluminium.test.support.BattleFixture;
 import com.laosun.aluminium.test.support.TestTurns;
 import com.laosun.aluminium.utils.CharacterFactory;
+import com.laosun.aluminium.test.support.LightConeFixture;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 
-import java.io.InputStream;
-import java.io.InputStreamReader;
-import java.nio.charset.StandardCharsets;
 import java.util.List;
+
+import static com.laosun.aluminium.test.support.LightConeJson.read;
 
 /**
  * The first audit batch of light cones (20000-20005): every clause read as a BATTLE, with its numbers taken from
@@ -45,6 +42,7 @@ import java.util.List;
  */
 public class LightConeAuditBatchOneTest {
     private static final int LEVEL = 80;
+    private static final int ALLY = 1204;
 
     /**
      * 20000 锋镝: 「战斗开始时，暴击率 +12%，持续 3 回合」.
@@ -202,36 +200,13 @@ public class LightConeAuditBatchOneTest {
         throw new AssertionError("no rule " + id + " in light cone " + cone + " level " + level);
     }
 
-    private static JsonObject read(String path) {
-        try (InputStream stream = LightConeAuditBatchOneTest.class.getResourceAsStream(path)) {
-            Assertions.assertNotNull(stream, "missing resource " + path);
-            return JsonParser.parseReader(new InputStreamReader(stream, StandardCharsets.UTF_8)).getAsJsonObject();
-        } catch (java.io.IOException failure) {
-            throw new IllegalStateException(failure);
-        }
-    }
-
-    private static final class Fixture {
-        private final Character wearer;
-        private final Battle battle;
-
+            private static final class Fixture extends LightConeFixture {
         private Fixture(Integer cone, int wearerId, boolean withAlly) {
-            Weapon weapon = cone == null ? null : Weapon.build(cone, LEVEL, false, 1);
-            this.wearer = CharacterFactory.create(wearerId, LEVEL, false, weapon);
-            List<Character> party = withAlly
-                    ? List.of(this.wearer, CharacterFactory.create(1204, LEVEL))
-                    : List.of(this.wearer);
-            this.battle = new Battle(party, List.of(BattleFixture.dummy()), BattleFixture.alwaysRoll(0.9999));
-            battle.startBattle();
-            battle.processRequests();
+            super(cone, withAlly, wearerId, ALLY, 1);
         }
 
         private double critChance() {
             return attribute(AttributeType.CRIT_CHANCE);
-        }
-
-        private double attribute(AttributeType type) {
-            return wearer.getAttribute(type).get();
         }
 
         /**

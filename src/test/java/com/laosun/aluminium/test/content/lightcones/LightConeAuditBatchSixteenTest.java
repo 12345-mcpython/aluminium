@@ -2,21 +2,20 @@ package com.laosun.aluminium.test.content.lightcones;
 
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
-import com.laosun.aluminium.engine.Battle;
 import com.laosun.aluminium.enums.AttributeType;
 import com.laosun.aluminium.enums.DamageElement;
 import com.laosun.aluminium.enums.DamageType;
 import com.laosun.aluminium.enums.SkillType;
-import com.laosun.aluminium.entity.Character;
 import com.laosun.aluminium.damage.Damage;
 import com.laosun.aluminium.equipment.Weapon;
 import com.laosun.aluminium.entity.Enemy;
-import com.laosun.aluminium.test.support.BattleFixture;
-import com.laosun.aluminium.utils.CharacterFactory;
+import com.laosun.aluminium.test.support.LightConeFixture;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
+
+import static com.laosun.aluminium.test.support.LightConeJson.effect;
 
 /**
  * The sixteenth audit batch of light cones (22000-22006), each clause read as a BATTLE.
@@ -154,33 +153,9 @@ public class LightConeAuditBatchSixteenTest {
 
     // ==================================================================
 
-    private static JsonObject effect(int cone) {
-        try (java.io.InputStream stream = LightConeAuditBatchSixteenTest.class
-                .getResourceAsStream("/game/light_cones/" + cone + ".json")) {
-            Assertions.assertNotNull(stream, "missing cone " + cone);
-            JsonObject root = JsonParser.parseReader(
-                    new java.io.InputStreamReader(stream, java.nio.charset.StandardCharsets.UTF_8)).getAsJsonObject();
-            return root.getAsJsonArray("1").get(0).getAsJsonObject().getAsJsonArray("do").get(0).getAsJsonObject();
-        } catch (java.io.IOException e) {
-            throw new IllegalStateException(e);
-        }
-    }
-
-    private static final class Fixture {
-        private final Character wearer;
-        private final Battle battle;
-
+            private static final class Fixture extends LightConeFixture {
         private Fixture(Integer cone, boolean withAlly) {
-            Weapon weapon = cone == null ? null : Weapon.build(cone, LEVEL, false, 1);
-            this.wearer = CharacterFactory.create(WEARER, LEVEL, false, weapon);
-            List<Character> party = withAlly ? List.of(wearer, CharacterFactory.create(ALLY, LEVEL)) : List.of(wearer);
-            this.battle = new Battle(party, List.of(BattleFixture.dummy()), BattleFixture.alwaysRoll(0.9999));
-            battle.startBattle();
-            battle.processRequests();
-        }
-
-        private double attribute(AttributeType type) {
-            return wearer.getAttribute(type).get();
+            super(cone, withAlly, WEARER, ALLY, 1);
         }
     }
 }

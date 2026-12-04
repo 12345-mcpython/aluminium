@@ -1,20 +1,20 @@
 package com.laosun.aluminium.test.content.lightcones;
 
-import com.laosun.aluminium.engine.Battle;
 import com.laosun.aluminium.enums.AttributeType;
 import com.laosun.aluminium.enums.DamageElement;
 import com.laosun.aluminium.enums.DamageType;
 import com.laosun.aluminium.enums.TriggerEvent;
-import com.laosun.aluminium.entity.Character;
 import com.laosun.aluminium.damage.Damage;
-import com.laosun.aluminium.equipment.Weapon;
 import com.laosun.aluminium.entity.Enemy;
 import com.laosun.aluminium.test.support.BattleFixture;
-import com.laosun.aluminium.utils.CharacterFactory;
+import com.laosun.aluminium.test.support.LightConeFixture;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
+
+import static com.laosun.aluminium.test.support.LightConeJson.ruleCount;
+import static com.laosun.aluminium.test.support.LightConeJson.rule;
 
 /**
  * The seventeenth audit batch of light cones (23000, 23002) - the first two 5* cones of this pass.
@@ -23,8 +23,8 @@ import java.util.List;
  * per-turn cap.
  */
 public class LightConeAuditBatchSeventeenTest {
-    private static final int LEVEL = 80;
     private static final int WEARER = 1002;
+    private static final int ALLY = 1204;
 
     /**
      * 23000 银河铁道之夜: a broken weakness gives +30% for a turn, and each enemy on the field adds 9% attack (five at most).
@@ -76,7 +76,6 @@ public class LightConeAuditBatchSeventeenTest {
         System.out.println("[23002] 同回合第二次触发后的增伤 " + (f.attribute(AttributeType.ALL_DAMAGE_TYPE_BOOST) - damageBefore));
         Assertions.assertTrue(f.attribute(AttributeType.ALL_DAMAGE_TYPE_BOOST) - damageBefore >= 0, "受击也要能触发（限流由 cooldown 管）");
     }
-
 
     /**
      * 23001 于夜色中: the crit share is the property, and both stair halves landed on 2026-10-31 - the basic/Skill damage
@@ -165,55 +164,9 @@ public class LightConeAuditBatchSeventeenTest {
 
     // ==================================================================
 
-    private static int ruleCount(int cone) {
-        try (java.io.InputStream stream = LightConeAuditBatchSeventeenTest.class
-                .getResourceAsStream("/game/light_cones/" + cone + ".json")) {
-            Assertions.assertNotNull(stream, "missing cone " + cone);
-            return com.google.gson.JsonParser.parseReader(
-                    new java.io.InputStreamReader(stream, java.nio.charset.StandardCharsets.UTF_8))
-                    .getAsJsonObject().getAsJsonArray("1").size();
-        } catch (java.io.IOException e) {
-            throw new IllegalStateException(e);
-        }
-    }
-
-    private static com.google.gson.JsonObject rule(int cone, String id) {
-        try (java.io.InputStream stream = LightConeAuditBatchSeventeenTest.class
-                .getResourceAsStream("/game/light_cones/" + cone + ".json")) {
-            Assertions.assertNotNull(stream, "missing cone " + cone);
-            com.google.gson.JsonObject root = com.google.gson.JsonParser.parseReader(
-                    new java.io.InputStreamReader(stream, java.nio.charset.StandardCharsets.UTF_8)).getAsJsonObject();
-            for (com.google.gson.JsonElement each : root.getAsJsonArray("1")) {
-                com.google.gson.JsonObject candidate = each.getAsJsonObject();
-                if (id.equals(candidate.get("id").getAsString())) {
-                    return candidate;
-                }
-            }
-            throw new AssertionError("no rule " + id);
-        } catch (java.io.IOException e) {
-            throw new IllegalStateException(e);
-        }
-    }
-
-    private static final class Fixture {
-        private final Character wearer;
-        private final Character ally;
-        private final Battle battle;
-
+                private static final class Fixture extends LightConeFixture {
         private Fixture(Integer cone, int enemies) {
-            Weapon weapon = cone == null ? null : Weapon.build(cone, LEVEL, false, 1);
-            this.wearer = CharacterFactory.create(WEARER, LEVEL, false, weapon);
-            this.ally = CharacterFactory.create(1204, LEVEL);
-            List<com.laosun.aluminium.entity.Enemy> foes = enemies == 1
-                    ? List.of(BattleFixture.dummy())
-                    : List.of(BattleFixture.dummy(), BattleFixture.dummy());
-            this.battle = new Battle(List.of(wearer, ally), foes, BattleFixture.alwaysRoll(0.9999));
-            battle.startBattle();
-            battle.processRequests();
-        }
-
-        private double attribute(AttributeType type) {
-            return wearer.getAttribute(type).get();
+            super(cone, true, WEARER, ALLY, enemies);
         }
     }
 }

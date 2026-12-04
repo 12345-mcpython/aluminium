@@ -1,13 +1,9 @@
 package com.laosun.aluminium.test.content.lightcones;
 
-import com.laosun.aluminium.engine.Battle;
 import com.laosun.aluminium.enums.AttributeType;
 import com.laosun.aluminium.enums.TriggerEvent;
-import com.laosun.aluminium.entity.Character;
 import com.laosun.aluminium.entity.Summon;
-import com.laosun.aluminium.equipment.Weapon;
-import com.laosun.aluminium.test.support.BattleFixture;
-import com.laosun.aluminium.utils.CharacterFactory;
+import com.laosun.aluminium.test.support.LightConeFixture;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 
@@ -20,7 +16,6 @@ import java.util.List;
  * ally gets it - the condition was on the actor and the effect was not.
  */
 public class LightConeAuditBatchThirteenTest {
-    private static final int LEVEL = 80;
     private static final int HYACINE = 1409;   // has a memosprite
     private static final int DAN_HENG = 1002;
 
@@ -122,18 +117,9 @@ public class LightConeAuditBatchThirteenTest {
 
     // ==================================================================
 
-    private static final class Fixture {
-        private final Character wearer;
-        private final Character ally;
-        private final Battle battle;
-
+    private static final class Fixture extends LightConeFixture {
         private Fixture(Integer cone) {
-            Weapon weapon = cone == null ? null : Weapon.build(cone, LEVEL, false, 1);
-            this.wearer = CharacterFactory.create(HYACINE, LEVEL, false, weapon);
-            this.ally = CharacterFactory.create(DAN_HENG, LEVEL);
-            this.battle = new Battle(List.of(wearer, ally), List.of(BattleFixture.dummy()), BattleFixture.alwaysRoll(0.9999));
-            battle.startBattle();
-            battle.processRequests();
+            super(cone, true, HYACINE, DAN_HENG, 1);
         }
     }
 }
