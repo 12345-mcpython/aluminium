@@ -4,6 +4,7 @@ import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.Assumptions;
 import org.junit.jupiter.api.Test;
 
 import java.io.IOException;
@@ -21,6 +22,9 @@ import java.nio.file.Path;
  * "enhanced", and the Eidolon gate. The behaviour test lands with 【暗杠】.
  */
 public class QingqueClauseCoverageTest {
+
+    private static final Path CORPUS = Path.of(
+            System.getenv().getOrDefault("ALUMINIUM_TEXTS", "E:/aluminium_texts"));
 
     /**
      * Eidolons 6 and 4 live in the same 1201.json rule array and are read through the same lookup, so their declared shape —
@@ -44,11 +48,18 @@ public class QingqueClauseCoverageTest {
 
     /**
      * The document's own sentence explains why this Eidolon exists at all: the enhanced Basic ATK normally refunds nothing.
+     *
+     * <p><b>Why it skips.</b> The corpus lives outside this repository, so on a machine without it (no
+     * {@code ALUMINIUM_TEXTS}) there is no sentence to read and the case reports itself as skipped instead of failing on a
+     * machine that never had the docs.
      */
     @Test
     public void theEnhancedBasicIsTheOneThatNormallyRefundsNothing() throws IOException {
-        Path doc = Path.of("E:\\aluminium_texts\\1201_青雀.md");
-        Assertions.assertTrue(Files.exists(doc), "the external corpus is where the sentence lives");
+        Path doc = CORPUS.resolve("1201_青雀.md");
+        Assumptions.assumeTrue(Files.isDirectory(CORPUS),
+                "the character corpus is not on this machine (" + CORPUS + "); the precondition sentence lives there");
+        Assumptions.assumeTrue(Files.exists(doc),
+                "the corpus has no 1201 document (" + doc + "); nothing to read the precondition from");
         String text = Files.readString(doc, StandardCharsets.UTF_8);
         Assertions.assertTrue(text.contains("【杠上开花！】无法恢复战技点"),
                 "precondition: the enhanced basic states the very rule Eidolon 6 exempts");
