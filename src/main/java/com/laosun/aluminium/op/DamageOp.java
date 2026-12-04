@@ -129,7 +129,7 @@ public final class DamageOp implements OpHandler<DamageArgs> {
                 TriggerValidator.requireElement(effect, op, rule, true);
                 // The announced total has already been through every zone: a rider that settles through them again
                 // multiplies them a second time, and a sum has no single factor to divide by.
-                TriggerValidator.requireTrueDamage(effect, op, rule);
+                requireTrueDamage(effect, op, rule);
             } else if (TriggerInterpreter.SETTLED_DAMAGE_THIS_EVENT.equals(literalScale)) {
                 // "equal to X% of the TOTAL damage value of this one": the share is taken of the SETTLED total, which
                 // has already been through every zone. A rider settled through the zones again would multiply them a
@@ -137,7 +137,7 @@ public final class DamageOp implements OpHandler<DamageArgs> {
                 // reader of this scale is true damage.
                 TriggerValidator.requirePercent(effect, op, rule);
                 TriggerValidator.requireElement(effect, op, rule, true);
-                TriggerValidator.requireTrueDamage(effect, op, rule);
+                requireTrueDamage(effect, op, rule);
             } else if ("original_damage".equals(literalScale)) {
                 TriggerValidator.requireEvent(rule, op, TriggerEvent.DAMAGE_SETTLED);
                 TriggerValidator.requirePercent(effect, op, rule);
@@ -159,7 +159,7 @@ public final class DamageOp implements OpHandler<DamageArgs> {
             TriggerValidator.requireDamageParam(effect, op, rule);
         }
         TriggerValidator.requireNoStackArguments(effect, op, rule);
-        TriggerValidator.requireFixedCrit(effect, op, rule);
+        requireFixedCrit(effect, op, rule);
         // 「该次欢愉伤害使用【美学底本】的属性值计算」: there is no Elation formula to redirect unless this IS Elation
         // damage, and the base it borrows is the table's row for the HOLDER's level - so the pair is required.
         if (effect.getElationFrom() != null) {
@@ -223,6 +223,69 @@ public final class DamageOp implements OpHandler<DamageArgs> {
         // Lord's attack segments stayed at 7 after its own turn instead of resetting to 3.
         if (!hit.isEmpty() && attacker instanceof com.laosun.aluminium.entity.Summon summon) {
             ctx.battle().fireSummonAttack(summon, hit.iterator().next(), java.util.List.copyOf(hit));
+        }
+    }
+
+    /**
+     * Validates that the effect states <b>true damage</b>.
+     *
+     * <p>Required by the one scale that reads an <b>already settled</b> total
+     * ({@link TriggerInterpreter#SETTLED_DAMAGE_THIS_EVENT}): that number has been through every zone once. A rider settled through the
+     * zones again would land at an unknown multiple of the share its text states, and - unlike {@code original_damage},
+     * which divides by the ONE triggering instance's own factor - a sum over several instances has no single factor to
+     * divide out. True damage settles at exactly 1, which is what makes a stated "20%" mean 20%.
+     */
+    private static void requireTrueDamage(EffectSpec effect, String op, TriggerSpec spec) {
+        String stated = effect.getDamageType() == null ? "" : effect.getDamageType().trim();
+        if (!"TRUE".equalsIgnoreCase(stated)) {
+            throw new IllegalArgumentException(
+                    "Op " + op + " scales by the SETTLED total damage of the firing, so it must state \"damage_type\": "
+                            + "\"TRUE\": the total has already been through every damage zone, and a rider that went "
+                            + "through them again would settle at an unknown multiple of the share it states (it says '"
+                            + (stated.isEmpty() ? "(none)" : stated) + "') (source: " + spec.getSource() + ")");
+        }
+    }
+
+    /**
+     * Validates a <b>stated crit</b> on a damage instance: {@code crit_rate: 1} (or {@code 0}), optionally together
+     * with {@code crit_damage: X}.
+     *
+     * <p>Note: <b>Two legal rates, and they are the two ways of taking the roll away</b>:
+     * {@code 1.0} = "always crits, no roll" (1505's riders) and {@code 0.0} = "<b>never</b> crits, no roll" - the
+     * second one exists because a rule that copies a settled damage needs a <b>controlled</b> comparison: two battles
+     * consume {@code Random} differently, so without it one instance crits and the other does not, and the ratio reads
+     * exactly like a zone discrepancy (measured: 260.23584 -> 520.45168, a clean 2.0 that cost four rounds).
+     * Note: Any other number is still refused: a probabilistic rate is the {@code CRIT_CHANCE} attribute, and these two
+     * are not probabilities at all - they mean "the roll does not happen".
+     *
+     * <p>Note: <b>{@code crit_damage} is optional, and that is the sentence which fixes the RATE only</b> (8007/8008
+     * Eidolon 6: the ultimate's crit rate is fixed at 100%). Stated alone, the rate takes the roll away and the crit
+     * damage stays the attacker's own sheet - read exactly as a rolled crit reads it, after {@code DEALING_DAMAGE}, so
+     * an instance-level crit-damage rider still applies. Stated together, the number wins over the sheet (that pair is
+     * what a rider copying a settled damage uses). A {@code crit_damage} WITHOUT a rate is still refused: it says which
+     * number a roll nobody described would use.
+     */
+    private static void requireFixedCrit(EffectSpec effect, String op, TriggerSpec spec) {
+        if (effect.getCritRate() == null && effect.getCritDamage() == null) {
+            return;
+        }
+        if (effect.getCritRate() == null) {
+            throw new IllegalArgumentException(
+                    "Op " + op + " states \"crit_damage\" without \"crit_rate\": a crit damage says which number a "
+                            + "crit would use, and without the rate nothing says the roll does not happen "
+                            + "(source: " + spec.getSource() + ")");
+        }
+        if (effect.getCritRate() != 1.0 && effect.getCritRate() != 0.0) {
+            throw new IllegalArgumentException(
+                    "Op " + op + " has \"crit_rate\": " + effect.getCritRate() + ", but the spellings this engine has "
+                            + "are 1.0 (\"always crits, no roll\") and 0.0 (\"never crits, no roll\"): a probabilistic "
+                            + "crit rate is the CRIT_CHANCE attribute, and \"fixed\" means the roll does not happen at "
+                            + "all (source: " + spec.getSource() + ")");
+        }
+        if (effect.getCritDamage() != null && effect.getCritRate() == 1.0 && effect.getCritDamage() <= 0) {
+            throw new IllegalArgumentException(
+                    "Op " + op + " has \"crit_damage\": " + effect.getCritDamage() + ", which is not a crit damage "
+                            + "(1.5 = 150%) (source: " + spec.getSource() + ")");
         }
     }
 }
