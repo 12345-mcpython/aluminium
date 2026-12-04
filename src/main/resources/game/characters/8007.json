@@ -11,7 +11,7 @@
     "✅ **终结技的伤害归属已修好（2026-11-09）**：`CAST_SETUP` + `actor == self` + `from_skill_id == 3` → `DELEGATE_DAMAGE { skill: ULTRA }` ⇒ 技能行（Ultra/AoEAttack）**不再自己结算**，只留规则那一发；规则另补 `stance: 60`（数据 `stance_list.all`；被交接的施放不削韧性）。⚠ 实测：修之前这个终结技**一放就抛异常** —— 规则里的 `scale: summon_attr:ATTACK` 当时不被 DAMAGE 接受（引擎这一轮补上了 `summon_attr:` / `actor_attr:` 作为 DAMAGE 基数的读法）；而且交接前还会**多打一发按开拓者攻击力算的伤害**（full=1464.2 vs 规则 509.7）。判据 `RemembranceTrailblazerTest#theUltimateSettlesOneInstanceOfMemsOwnDamage`（真实施放 vs 只发事件必须相等）与 `#theUltimateStillTakesSixtyToughness`。",
     "✅ **星魂 3/5 的「忆灵天赋 / 忆灵技 等级+1」已落地（2026-12-04）**：数据集的 `18007xx` 是**忆灵**的行（`1800703` 的技能说明就是迷迷的忆灵技「使我方全体暴击伤害提高…」，`1800701`/`1800705`/`1800706` 同为忆灵行），旧规则把它们映射成 `ULTRA+1` / 第二个 `COMMON+1` ⇒ **白送一级终结技、普攻被抬两级**。已改成只抬属于她自己的槽（`SKILL`+2、`TALENT`+2 / `COMMON`+1、`ULTRA`+2），判据 `MemoryTrailblazerLevelsTest.theLevelEidolonsRaiseOnlyHerOwnSlots`；忆灵那 +1 **已落地（2026-12-04）**：`RAISE_SKILL_LEVEL { memosprite: true, skill_id: N }`（与 1402 同一写法，数据行 `1800701/1800703/1800705/1800706` ⇒ skill_id 1/3/5/6/7），判据 `LevelRaisesMatchTheDataTest`。",
     "⭐ **星魂 1 前半已落地（2026-12-04）**：`eidolon1_the_supported_ally_crits_more`（`SKILL_CAST` + `min_eidolon: 1` → `MODIFY_ATTR CRIT_CHANCE 0.1` + `while_state: char:8007/mimi_support`），判据 `MemoryTrailblazerSupportTest.theSupportedAllyCritsMoreAtTheFirstEidolon`。⭐ **后半「该效果对该目标的忆灵/忆师也生效、不可叠加」已落地（2026-12-04）**：`eidolon1_the_support_also_reaches_the_allys_memosprite`（`SKILL_CAST` + `target_summon_count >= 1` → 同层声援挂到 `target_summon`，忆灵的攻击因此也吃 28% 真伤）。⛔ **「忆师」那一半**仍开：战技正常指向角色，忆灵持有声援只在忆灵被直接指定时出现，引擎没有「忆灵的忆师」可读通道。",
-    "⛔ **星魂 6「终结技的暴击率固定为 100%」未写（2026-12-04 试过并撤回）**：在 `ult_summon_mem` 的 `DAMAGE` **之前**插 `MODIFY_ATTR CRIT_CHANCE +1.0`（效果级 `min_eidolon: 6`；分别试过 `target: summon` 与 `target: self`、`until: cast_end` 与 `permanent`，掷点钉在 0.99）—— **读数逐位不变**（E5 与 E6 的同一发终结技伤害相同）⇒ 被交接的那一发在**这条规则之前**就已结算（`DELEGATE_DAMAGE` 挂在 `CAST_SETUP`），主人侧的 `ULT_CAST` 事件改不到它。要落地需要一条「给被交接的实例钉暴击」的通道（例如 `DELEGATE_DAMAGE` 上接受 `crit_rate: 1`）。",
+    "✅ **星魂 6「终结技的暴击率固定为 100%」已落地（2026-12-04）**：终结技那一发拆成 `ult_summon_mem_damage`（`max_eidolon: 5`）与 `ult_summon_mem_damage_eidolon6`（`min_eidolon: 6`）互斥两条，唯一差别是 `DAMAGE` 上的 `crit_rate: 1`（引擎本轮允许 `crit_rate` 单独出现：不掷骰、必暴、暴伤仍取攻击者自身面板）；召唤与充能留在不带星魂门的 `ult_summon_mem`。⭐ 旧登记的两个结论都**错了**，撤回：① 「被交接的那一发在这条规则之前就已结算」—— 被交接的只是**技能行**，真正结算的那一发就是规则的 `DAMAGE`（`DELEGATE_DAMAGE` 只是让技能行不结算）；② 「需要 `DELEGATE_DAMAGE` 上接受 `crit_rate`」—— `crit_rate` 本来就在 `DAMAGE` 上，缺的只是「不写 `crit_damage`」这一半。⚠ 实测前提：迷迷面板只声明速度/生命/攻击 ⇒ 暴击率与暴伤都是 0，所以这一发的**数值**与 E5 相同，差别在「算一次暴击」。",
     "✅ **星魂 2 已落地（2026-12-04）**：`eidolon2_another_memosprite_pays_energy`（`TURN_START` + `actor is_summon` + **`!actor is_my_summon`** → `GAIN_ENERGY 8` 给自己，规则级 `per_turn: 1` —— 引擎的 `per_turn` 正好在**她的回合开始**重置）。⭐ 为「除迷迷以外」新增引擎布尔 `is_my_summon`（照 `is_summon` 的写法；可否定），文档见 `TRIGGER.md` 的条件表。判据 `MemoryTrailblazerEidolonTwoTest`（两臂各一场战斗：衣匠 +8 且同回合第二次 0；自家迷迷 0）。⭐ 顺带修了天赋那条的**真 bug**：`GAIN_RESOURCE { target: summon }` 在迷迷不在场时**会抛异常**（旧注记写“空集、不报错”是错的）⇒ 两条规则现在都带 `self_summon_count >= 1` 门。",
     "✅ **星魂 4 已全落地（2026-12-04）**：前半 `eidolon4_a_zero_energy_caster_charges_mem`（`actor_max_energy == 0` + `self_summon_count >= 1` → 迷迷 +3 充能）；后半 `eidolon4_the_zero_energy_holder_rides_harder`（同一发里的第二笔真伤 `0.06`，与 `cheer_true_damage_rider` 的 `0.28` 合计 34%）。⚠ **近似**：句子说的是「一个 34% 的实例」，这里拆成两笔（各取整，可能差 1）。判据 `MemoryTrailblazerEidolonFourTest` 两臂。"
   ],
@@ -98,7 +98,19 @@
           "resource": "char:8007/charge",
           "amount": 40,
           "target": "summon"
-        },
+        }
+      ],
+      "source": "8007 开拓者•记忆 终结技 一起上吧，迷迷！ (800703, Ultra/AoEAttack): 「召唤忆灵迷迷。使迷迷获得40%充能，…」",
+      "_note": "「**召唤忆灵迷迷**」—— 用 `SUMMON` ✓（忆灵已在场则解除其控制，是引擎 `SUMMON` 的既有语义 ✓）；「使迷迷获得 **40% 充能**」用 `GAIN_RESOURCE` + `target: summon`。⚠ 伤害那一发拆到 `ult_summon_mem_damage`（E6 起换成 `ult_summon_mem_damage_eidolon6`）：星魂档位只能整条规则开关，而 `crit_rate` 是 `DAMAGE` 的效果字段，所以伤害必须自己成一条带档位的规则。本条不带任何星魂门 ⇒ `amount: 40`（数据里是 0.4 × 充能上限 100）不会被「星魂数字必须来自该角色参数列」的守卫当成星魂数。"
+    },
+    {
+      "on": "ULT_CAST",
+      "id": "ult_summon_mem_damage",
+      "max_eidolon": 5,
+      "when": [
+        "actor == self"
+      ],
+      "do": [
         {
           "op": "DAMAGE",
           "scale": "summon_attr:ATTACK",
@@ -109,8 +121,30 @@
           "percent_from_skill_param": "ULTRA:0"
         }
       ],
-      "source": "8007 开拓者•记忆 终结技 一起上吧，迷迷！ (800703, Ultra/AoEAttack): 「召唤忆灵迷迷。使迷迷获得40%充能，随后使迷迷对敌方全体造成等同于迷迷240%攻击力的冰属性伤害。」",
-      "_note": "「**召唤忆灵迷迷**」—— 用 `SUMMON` ✓（\"忆灵已在场则解除其控制\"是引擎 `SUMMON` 的既有语义 ✓）；「使迷迷获得 **40% 充能**」用 `GAIN_RESOURCE` + `target: summon`；「使迷迷对敌方全体造成等同于迷迷 **240% 攻击力**的冰伤」用 `DAMAGE` + `attacker: summon` + `scale: summon_attr:ATTACK` + `percent: 2.4`。忆灵的 ATTACK 面板在 `memosprites/8007.json` 里按召唤者攻击力的 100% 派生。 ⚠ **按等级读**（AGENT §0.1.3）。"
+      "source": "8007 开拓者•记忆 终结技 一起上吧，迷迷！ (800703, Ultra/AoEAttack): 「…随后使迷迷对敌方全体造成等同于迷迷240%攻击力的冰属性伤害。」",
+      "_note": "「使迷迷对敌方全体造成等同于迷迷 **240% 攻击力**的冰伤」用 `DAMAGE` + `attacker: summon` + `scale: summon_attr:ATTACK` + `percent_from_skill_param: ULTRA:0`（**按等级读**，AGENT §0.1.3）；忆灵的 ATTACK 面板在 `memosprites/8007.json` 里按召唤者攻击力的 100% 派生。`stance: 60` 是被交接的那一发的韧性（数据 `stance_list.all`）。⚠ 本条必须排在 `ult_summon_mem` **之后**：同一事件按文件顺序逐条求值，召唤与充能先落，`scale: summon_attr:ATTACK` 才有得读。"
+    },
+    {
+      "on": "ULT_CAST",
+      "id": "ult_summon_mem_damage_eidolon6",
+      "min_eidolon": 6,
+      "when": [
+        "actor == self"
+      ],
+      "do": [
+        {
+          "op": "DAMAGE",
+          "scale": "summon_attr:ATTACK",
+          "attacker": "summon",
+          "element": "Ice",
+          "target": "all_enemies",
+          "stance": 60,
+          "percent_from_skill_param": "ULTRA:0",
+          "crit_rate": 1
+        }
+      ],
+      "source": "8007 开拓者•记忆 星魂 6 神启的转呈者: 「终结技的暴击率固定为100%。」（终结技本体那句见 `ult_summon_mem_damage`）",
+      "_note": "星魂 6「终结技的暴击率固定为100%」= `ult_summon_mem_damage` 的 **E6 变体**（`max_eidolon: 5` 与 `min_eidolon: 6` 互斥，同一时刻只有一条生效 ✓），唯一差别是 `DAMAGE` 上的 **`crit_rate: 1`** —— 引擎 2026-12-04 起允许 `crit_rate` 单独出现：**不掷骰、必暴，而暴击伤害仍取攻击者自身面板**（在 `DEALING_DAMAGE` 之后读，所以实例级暴伤 rider 仍生效；写死 `crit_damage` 才是错的，因为句子只固定了率）。⚠ 实测前提：迷迷的面板（`memosprites/8007.json`）只声明速度/生命/攻击 ⇒ **暴击率与暴伤都是 0**，所以这一发的**数值**与 E5 相同，差别是「这一发算一次暴击」（`CRIT_DEALT` 会发、实例级暴伤 rider 生效）。⚠ 本条的 `do` **只有伤害那一发**：召唤与充能留在不带星魂门的 `ult_summon_mem` 里 —— 守卫 `EidolonNumbersComeFromTheDataTest` 要求星魂规则的每个数字都来自该角色自己的参数列，而充能那 40 是「数据里的 0.4 × 充能上限 100」，不是星魂数。"
     },
     {
       "on": "DAMAGE_SETTLED",
