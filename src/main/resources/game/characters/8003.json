@@ -6,7 +6,7 @@
   "_note": "（原 `level_convention` 规则的 `_note`，2026-12-02 随 `skill_levels` 迁移并入 `_gaps`：其中「本文件说明自己的数字来自哪一行」那部分已由 `skill_levels` 取代，其余是登记。）\n本文件说明自己的数字来自哪一行（M-32）。⚠ **本文件与 8004 是同一套技能** ✓（男/女两版存护开拓者 ✓）：天赋（焔热意志、最多 8 层、六项护盾）与秘技（30% 防御力+384）的**英文原句逐字相同** ✓ ⇒ 按同一份文档出货 ✓。 ⚠ **登记**：① 终结技的伤害是「100% **攻击力** + 150% **防御力**」的**混合基数** ✗ —— 第 174 轮的 `damageBaseAttribute()` 只能选一个属性 ✗（读者：本条的 150%% 防御力一项）；② 天赋的「层数不低于 4 时普攻获得强化（扩散）」✗ 与终结技的「下一次普攻自动强化且不消耗【灼热意志】」✗（按状态改变技能形态 ✗）；③ 战技的「叠加 1 层【灼热意志】」未写 ✗（见战技那条的注释 ✓）；④ 星魂未读 ✗。 ⚠ **普攻钉第 6 行，其余三槽第 10 行**：文档里每个角色的普攻都写「100% 攻击力」，而普攻表的**第 6 行**才是 1.0（第 10 行是 1.4）—— 逐角色比对，文档数值全部等于第 6 行（AGENT §0.2 第 29 条）。",
   "_gaps": [
     "⭐ **2026-11-06 逐节核（本文件第一次真正逐节）**：旧五条里三条是「未写」而没有写清缺什么。这次按 `8003_开拓者.md` 逐节核对（8004 与它共用同一份文档、同一套技能，改动同步）。",
-    "⭐ **普攻 / 战技 / 星魂 1 的叠层已落地（2026-11-06）**：`talent_basic_stacks_one_will`（普攻「并叠加 1 层【灼热意志】」）、`talent_skill_stacks_one_will`（战技同句）、`eidolon4_four_stacks_at_battle_start`（**星魂 4**「战斗开始时立即获得 4 层」—— 本条原文写作「星魂 1」，**订正**：规则 id 与 `min_eidolon` 都是 4，数据也是星魂 4）；与天赋那条「每受到 1 次攻击」共用同一个计数器（上限 8）。判据 `PreservationTrailblazerTest.hisFileCarriesTheClauses` 的事件计数 + 既有护盾判据。",
+    "⭐ **普攻 / 战技 / 星魂 1 的叠层已落地（2026-11-06）**：`talent_basic_stacks_one_will`（普攻「并叠加 1 层【灼热意志】」）、`talent_skill_stacks_one_will`（战技同句）、`eidolon4_four_stacks_at_battle_start`（**星魂 4**「战斗开始时立即获得 4 层」—— 本条原文写作「星魂 1」，**订正**：规则 id 与 `min_eidolon` 都是 4，数据也是星魂 4）；与天赋那条「每受到 1 次攻击」共用同一个计数器（上限 8）。判据 `PreservationTrailblazerTest.everyCastShieldsThePartyForBothIds` 的事件计数 + 既有护盾判据。",
     "⭐ **天赋的「≥4 层 ⇒ 普攻强化」已落地（2026-11-06）**：三条同形规则（`TAKING_HIT` / `BASIC_ATTACK` / `SKILL_CAST` + `self_stacks:灼热意志 >= 4` → `REPLACE_SKILL { skill: COMMON, skill_id: 8 }`）＋ 两条反向（`< 4` → `remove: true`）＋ 一条「强化普攻消耗 4 层」（`BASIC_ATTACK` + `from_skill_id == 8` → `REMOVE_STACK 4`）。判据 `TrailblazerMagmaWillSwapTest`（挨 4 下 ⇒ 普攻槽 = 8；打一次强化普攻 ⇒ 层数 0、槽回 1）。⚠ 顺序是判据的一部分：涨层/扣层的规则必须排在判门槛的规则**之前**（同一事件按文件顺序执行）。",
     "✅ **终结技的混合基数已完整落地（2026-11-09）**：`CAST_SETUP` + `actor == self` + `from_skill_id == 3` → `DELEGATE_DAMAGE { skill: ULTRA }`（技能行只读 `param_list[damage_param]` 的**一格**，ATK 那格，所以它不许自己结算），加一条 `ULT_CAST` 的 `ult_mixed_base`：`DAMAGE { parts: [{self_attr:ATTACK, ULTRA:0}, {self_attr:DEFENCE, ULTRA:1}], stance: 60 }` —— 两项在**结算之前**相加 ⇒ **一个实例、一次暴击**。⚠ 判据 `PreservationTrailblazerTest#theUltimateSettlesOneMixedBase`：真实施放的总伤害**等于** `applyAdditionalDamage(ATK×1.0 + DEF×1.5)`（实测 830.446 两边逐位相同）—— 相等同时证明「只结算一次」与「基数是两项之和」；`#theUltimateStillTakesSixtyToughness` 钉韧性 60（数据 `stance_list.all`，被交接的施放不削韧性）。",
     "⭐ **终结技「下一次普攻自动获得强化且不消耗层数」已落地（2026-11-06）**：`ult_free_enhanced_basic`（`ULT_CAST` → 记号 `免费强化` + `REPLACE_SKILL { COMMON, skill_id: 8, until: next_attack }`）与 `free_enhanced_basic_does_not_spend`（`BASIC_ATTACK` + `from_skill_id == 8` + 记号 → 只摘记号不扣层）；消耗那条加了 `!self has_state 免费强化`。判据 `TrailblazerFreeEnhancedBasicTest`（开大打一次普攻：层数 4 → 4，记号被摘）. ⚠ 顺序：摘记号那条必须排在消耗那条**之前**。",
@@ -148,7 +148,7 @@
         }
       ],
       "source": "8003 开拓者•存护 星魂 2 古老寒铁的坚守: 「触发天赋时，为我方全体提供的护盾能够额外抵消等同于开拓者防御力2%+27的伤害。」 param = [0.02, 27] ＋ 天赋的 6% 防御力+80（同一面护盾，所以两个份额相加）",
-      "_note": "「触发天赋时，为我方全体提供的**护盾**能够**额外抵消**等同于开拓者防御力 **2%+27** 的伤害」—— ⚠ 护盾在引擎里是**覆盖**不是叠加（`ShieldState` 的注释：「A shield overwrites rather than stacks」），所以「额外抵消」不能写成第二条 `SHIELD` +2%+27（那会把护盾**改小**成 2% 防御+27），只能写**整面护盾**、把两个份额**相加**：`DEFENCE × (TALENT:0 + 0.02) + (TALENT:3 + 27)`。这正是 `value` 数值提供器的用处（`add`/`mul`/`attr`/`skill_param`/`const`，见 TRIGGER.md）。⚠ 因此**天赋那三条加了 `max_eidolon: 1`**：同一事件只能有一次 `SHIELD`，否则两条各自覆盖、谁在后面谁说了算（没有症状的错误）。⚠ 三个事件（普攻/战技/终结技）各一条，与天赋同形 —— 「触发天赋时」就是天赋那三种触发的同一句话。⚠ 判据 `PreservationTrailblazerTest#eidolonTwoRaisesTheTalentShield`：E1 与 E2 的护盾差 = `DEF×0.02 + 27`。",
+      "_note": "「触发天赋时，为我方全体提供的**护盾**能够**额外抵消**等同于开拓者防御力 **2%+27** 的伤害」—— ⚠ 护盾在引擎里是**覆盖**不是叠加（`ShieldState` 的注释：「A shield overwrites rather than stacks」），所以「额外抵消」不能写成第二条 `SHIELD` +2%+27（那会把护盾**改小**成 2% 防御+27），只能写**整面护盾**、把两个份额**相加**：`DEFENCE × (TALENT:0 + 0.02) + (TALENT:3 + 27)`。这正是 `value` 数值提供器的用处（`add`/`mul`/`attr`/`skill_param`/`const`，见 TRIGGER.md）。⚠ 因此**天赋那三条加了 `max_eidolon: 1`**：同一事件只能有一次 `SHIELD`，否则两条各自覆盖、谁在后面谁说了算（没有症状的错误）。⚠ 三个事件（普攻/战技/终结技）各一条，与天赋同形 —— 「触发天赋时」就是天赋那三种触发的同一句话。⚠ 判据 `PreservationTrailblazerTest#eidolonTwoRaisesTheTalentShieldByTwoPercentAndTwentySeven`：E1 与 E2 的护盾差 = `DEF×0.02 + 27`。",
       "_status": "implemented"
     },
     {
@@ -407,7 +407,7 @@
         }
       ],
       "source": "8003 开拓者•存护 星魂 2 古老寒铁的坚守: 「触发天赋时，为我方全体提供的护盾能够额外抵消等同于开拓者防御力2%+27的伤害。」 param = [0.02, 27] ＋ 天赋的 6% 防御力+80（同一面护盾，所以两个份额相加）",
-      "_note": "「触发天赋时，为我方全体提供的**护盾**能够**额外抵消**等同于开拓者防御力 **2%+27** 的伤害」—— ⚠ 护盾在引擎里是**覆盖**不是叠加（`ShieldState` 的注释：「A shield overwrites rather than stacks」），所以「额外抵消」不能写成第二条 `SHIELD` +2%+27（那会把护盾**改小**成 2% 防御+27），只能写**整面护盾**、把两个份额**相加**：`DEFENCE × (TALENT:0 + 0.02) + (TALENT:3 + 27)`。这正是 `value` 数值提供器的用处（`add`/`mul`/`attr`/`skill_param`/`const`，见 TRIGGER.md）。⚠ 因此**天赋那三条加了 `max_eidolon: 1`**：同一事件只能有一次 `SHIELD`，否则两条各自覆盖、谁在后面谁说了算（没有症状的错误）。⚠ 三个事件（普攻/战技/终结技）各一条，与天赋同形 —— 「触发天赋时」就是天赋那三种触发的同一句话。⚠ 判据 `PreservationTrailblazerTest#eidolonTwoRaisesTheTalentShield`：E1 与 E2 的护盾差 = `DEF×0.02 + 27`。",
+      "_note": "「触发天赋时，为我方全体提供的**护盾**能够**额外抵消**等同于开拓者防御力 **2%+27** 的伤害」—— ⚠ 护盾在引擎里是**覆盖**不是叠加（`ShieldState` 的注释：「A shield overwrites rather than stacks」），所以「额外抵消」不能写成第二条 `SHIELD` +2%+27（那会把护盾**改小**成 2% 防御+27），只能写**整面护盾**、把两个份额**相加**：`DEFENCE × (TALENT:0 + 0.02) + (TALENT:3 + 27)`。这正是 `value` 数值提供器的用处（`add`/`mul`/`attr`/`skill_param`/`const`，见 TRIGGER.md）。⚠ 因此**天赋那三条加了 `max_eidolon: 1`**：同一事件只能有一次 `SHIELD`，否则两条各自覆盖、谁在后面谁说了算（没有症状的错误）。⚠ 三个事件（普攻/战技/终结技）各一条，与天赋同形 —— 「触发天赋时」就是天赋那三种触发的同一句话。⚠ 判据 `PreservationTrailblazerTest#eidolonTwoRaisesTheTalentShieldByTwoPercentAndTwentySeven`：E1 与 E2 的护盾差 = `DEF×0.02 + 27`。",
       "_status": "implemented"
     },
     {
@@ -496,7 +496,7 @@
         }
       ],
       "source": "8003 开拓者•存护 星魂 2 古老寒铁的坚守: 「触发天赋时，为我方全体提供的护盾能够额外抵消等同于开拓者防御力2%+27的伤害。」 param = [0.02, 27] ＋ 天赋的 6% 防御力+80（同一面护盾，所以两个份额相加）",
-      "_note": "「触发天赋时，为我方全体提供的**护盾**能够**额外抵消**等同于开拓者防御力 **2%+27** 的伤害」—— ⚠ 护盾在引擎里是**覆盖**不是叠加（`ShieldState` 的注释：「A shield overwrites rather than stacks」），所以「额外抵消」不能写成第二条 `SHIELD` +2%+27（那会把护盾**改小**成 2% 防御+27），只能写**整面护盾**、把两个份额**相加**：`DEFENCE × (TALENT:0 + 0.02) + (TALENT:3 + 27)`。这正是 `value` 数值提供器的用处（`add`/`mul`/`attr`/`skill_param`/`const`，见 TRIGGER.md）。⚠ 因此**天赋那三条加了 `max_eidolon: 1`**：同一事件只能有一次 `SHIELD`，否则两条各自覆盖、谁在后面谁说了算（没有症状的错误）。⚠ 三个事件（普攻/战技/终结技）各一条，与天赋同形 —— 「触发天赋时」就是天赋那三种触发的同一句话。⚠ 判据 `PreservationTrailblazerTest#eidolonTwoRaisesTheTalentShield`：E1 与 E2 的护盾差 = `DEF×0.02 + 27`。",
+      "_note": "「触发天赋时，为我方全体提供的**护盾**能够**额外抵消**等同于开拓者防御力 **2%+27** 的伤害」—— ⚠ 护盾在引擎里是**覆盖**不是叠加（`ShieldState` 的注释：「A shield overwrites rather than stacks」），所以「额外抵消」不能写成第二条 `SHIELD` +2%+27（那会把护盾**改小**成 2% 防御+27），只能写**整面护盾**、把两个份额**相加**：`DEFENCE × (TALENT:0 + 0.02) + (TALENT:3 + 27)`。这正是 `value` 数值提供器的用处（`add`/`mul`/`attr`/`skill_param`/`const`，见 TRIGGER.md）。⚠ 因此**天赋那三条加了 `max_eidolon: 1`**：同一事件只能有一次 `SHIELD`，否则两条各自覆盖、谁在后面谁说了算（没有症状的错误）。⚠ 三个事件（普攻/战技/终结技）各一条，与天赋同形 —— 「触发天赋时」就是天赋那三种触发的同一句话。⚠ 判据 `PreservationTrailblazerTest#eidolonTwoRaisesTheTalentShieldByTwoPercentAndTwentySeven`：E1 与 E2 的护盾差 = `DEF×0.02 + 27`。",
       "_status": "implemented"
     },
     {

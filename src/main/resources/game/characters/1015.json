@@ -4,7 +4,7 @@
   "skill_levels": {"COMMON": 6, "SKILL": 10, "TALENT": 10, "ULTRA": 10},
   "_status": "implemented",
   "_gaps": [
-    "✅ **战技「本回合不会结束」已落地（2026-11-12）**：`the_turn_does_not_end_inside_the_loop` = `ALLY_ATTACK`（这一发打完之后）+ `from_skill SKILL` + `self has_state 回路连接` + `self_resource:回路次数 < 5` → **`EXTRA_TURN { target: self }`**（免费回合：`beforeMove` 不扣任何时长 ⇒ 就是「不消耗回合数」）。⚠ 门里的次数条件让**第 5 发之后不再给**回合（那时该退出，而退出与它同事件、顺序不可靠）。判据 `ArcherLoopTurnTest`（三例：再动一次且 `hasPendingExtraTurn` 为真 / 免费回合不扣时长 / 星魂 6 不会一圈回五点）。⚠ **两处登记的近似**（要消掉得改引擎的「回合不结束」，不是改这一条）：① 插入的是一个**新回合** ⇒ 会再发 `TURN_START`（所以本文件的另两条 `TURN_START` 规则加了 `!self has_state 回路连接` 这个门）；② 持续伤害仍在该插入回合的 `beforeMove` 结算。",
+    "✅ **战技「本回合不会结束」已落地（2026-11-12）**：`the_turn_does_not_end_inside_the_loop` = `ALLY_ATTACK`（这一发打完之后）+ `from_skill SKILL` + `self has_state 回路连接` + `self_resource:回路次数 < 5` → **`EXTRA_TURN { target: self }`**（免费回合：`beforeMove` 不扣任何时长 ⇒ 就是「不消耗回合数」）。⚠ 门里的次数条件让**第 5 发之后不再给**回合（那时该退出，而退出与它同事件、顺序不可靠）。判据 `ArcherTest.aLoopCastDoesNotEndTheTurnAndItsFreeTurnSpendsNoDuration`（三例：再动一次且 `hasPendingExtraTurn` 为真 / 免费回合不扣时长 / 星魂 6 不会一圈回五点）。⚠ **两处登记的近似**（要消掉得改引擎的「回合不结束」，不是改这一条）：① 插入的是一个**新回合** ⇒ 会再发 `TURN_START`（所以本文件的另两条 `TURN_START` 规则加了 `!self has_state 回路连接` 这个门）；② 持续伤害仍在该插入回合的 `beforeMove` 结算。",
     "⭐ **星魂 1 已落地**（2026-11-03）：「单个回合内施放 3 次战技后恢复 2 个战技点」= 计数标记 `本回合战技次数`（结算规则**排在累加规则之前**）+ `TURN_START` 清零；实测第 3 次施放多给 2 点、新回合重新计数。⚠ 「per_turn 只是限流」这个说法**作废**：计数器+门槛就能表达「第 N 次」。",
     "⭐ **星魂 2 已落地（2026-11-04）**：`ADD_ELEMENTAL_WEAKNESS { element: Quantum, turns: 2 }` + `MODIFY_DAMAGE_TAKEN { percent: 0.2, element: Quantum }`。⚠ **近似已登记**：`RESISTANCE_REDUCTION` 是全属性、元素作用域只在 `MODIFY_DAMAGE_TAKEN` 上 ⇒ 「量子抗性 −20%」写成「对量子伤害易伤 +20%」，两者在伤害公式里位置不同，**不是同一个数**，但这是引擎今天唯一能按元素表达的地方。"
   ],
@@ -219,7 +219,7 @@
         }
       ],
       "source": "1015 Archer 战技 伪•螺旋剑 (101502): 「【回路连接】状态下施放战技后，**本回合不会结束**，并使Archer战技造成的伤害提高100%…」",
-      "_note": "「**本回合不会结束**」= 这一发打完之后**她马上再动一次**，中间不花回合 ⇒ 引擎的 **`EXTRA_TURN { target: self }`**（免费回合：`Battle.beforeMove` 对「本回合是额外回合」的单位**不扣任何时长** ✓，判据 `FreeTurnDoesNotSpendDurationsTest` 就是钉这件事的）。⚠ 事件用 `ALLY_ATTACK`（**这一发打完**）✓，与层数/计数同一条边界 ✓ —— 挂在 `CAST_SETUP` 会让她在**自己那一发还没结算**时就再动一次 ✗。⚠ 门里的 `self_resource:回路次数 < 5` 是**顺序无关的保险** ✓：第 5 发之后本来就要退出（`loop_ends_after_five_casts` 摘状态），若本条先跑而状态还在，就会白送一个回合 ✗（`ALL_LOW` 级顺序依赖在别的文件里坑过两次 ⇒ 这里用**条件**而不是靠文件顺序 ✓）。⚠⚠ **登记（近似，不是缺口）**：`EXTRA_TURN` 是**一个新回合**而不是「同一个回合接着打」⇒ 两处可观测差异：① 它会给**自己**再发一次 `TURN_START`（所以本文件的另外两条 `TURN_START` 规则都加了 `!self has_state 回路连接` 这个门 —— 否则星魂 6 的「回合开始回 1 点」会一圈回 5 次、星魂 1 的计数会被清零）；② 持续伤害仍会在每个插入回合的 `beforeMove` 结算（`tickDots` 在「免费回合」判断**之前**）。要消掉这两处，需要的是引擎级的「回合不结束」，而不是这条规则。判据 `ArcherLoopTurnTest`。",
+      "_note": "「**本回合不会结束**」= 这一发打完之后**她马上再动一次**，中间不花回合 ⇒ 引擎的 **`EXTRA_TURN { target: self }`**（免费回合：`Battle.beforeMove` 对「本回合是额外回合」的单位**不扣任何时长** ✓，判据 `FreeTurnDoesNotSpendDurationsTest` 就是钉这件事的）。⚠ 事件用 `ALLY_ATTACK`（**这一发打完**）✓，与层数/计数同一条边界 ✓ —— 挂在 `CAST_SETUP` 会让她在**自己那一发还没结算**时就再动一次 ✗。⚠ 门里的 `self_resource:回路次数 < 5` 是**顺序无关的保险** ✓：第 5 发之后本来就要退出（`loop_ends_after_five_casts` 摘状态），若本条先跑而状态还在，就会白送一个回合 ✗（`ALL_LOW` 级顺序依赖在别的文件里坑过两次 ⇒ 这里用**条件**而不是靠文件顺序 ✓）。⚠⚠ **登记（近似，不是缺口）**：`EXTRA_TURN` 是**一个新回合**而不是「同一个回合接着打」⇒ 两处可观测差异：① 它会给**自己**再发一次 `TURN_START`（所以本文件的另外两条 `TURN_START` 规则都加了 `!self has_state 回路连接` 这个门 —— 否则星魂 6 的「回合开始回 1 点」会一圈回 5 次、星魂 1 的计数会被清零）；② 持续伤害仍会在每个插入回合的 `beforeMove` 结算（`tickDots` 在「免费回合」判断**之前**）。要消掉这两处，需要的是引擎级的「回合不结束」，而不是这条规则。判据 `ArcherTest.aLoopCastDoesNotEndTheTurnAndItsFreeTurnSpendsNoDuration`。",
       "_status": "implemented"
     },
     {
@@ -384,7 +384,7 @@
         }
       ],
       "source": "1015 Archer 星魂 4 难称英雄的一生: 「**造成的终结技伤害提高 50%**。」（`eidolons.json` 1015 E4 的 param = `[1.5]` ⇒ #1 = 0.5 是**增量** ✓）",
-      "_note": "⭐⭐ **挂 `DEALING_DAMAGE` ＋ `from_skill ULTRA`** ✓（**实测改正** ✓）：原先写成 `BATTLE_START` 上的 `damage_type: ULTRA` ＋ `instance: true` ✗ —— 那个组合**不是实例级作用域** ✓：在战斗开始时挂上去的修饰是**普通修饰** ✓，于是这 +50% 落到了**所有**伤害上 ✓（实测：队友的追加攻击（ADDITIONAL）增伤区从 1.224 变成 **1.724** ✗）。引擎里实例级修饰的现有写法是**挂在伤害事件上** ✓（读者：1220／1309／1406 的追加攻击暴击加成 ✓）。⚠ 另外 `damage_type: ULTRA` 本身就是**错的作用域** ✗：技能自己那一发被引擎记成 **NORMAL** ✓（只有欢愉例外 ✓）⇒ 那个类型**永远不会命中终结技** ✓。正确的说法是事件条件 `from_skill ULTRA` ✓（与 1215 天赋三条同一手法 ✓）。⚠ 判据 `ArcherEidolonLevelsTest.theEidolonFourRaisesOnlyTheUltimatesBoostZone` ✓（终结技那一发 +0.5、而**队友的追加攻击不受影响** ✓）。"
+      "_note": "⭐⭐ **挂 `DEALING_DAMAGE` ＋ `from_skill ULTRA`** ✓（**实测改正** ✓）：原先写成 `BATTLE_START` 上的 `damage_type: ULTRA` ＋ `instance: true` ✗ —— 那个组合**不是实例级作用域** ✓：在战斗开始时挂上去的修饰是**普通修饰** ✓，于是这 +50% 落到了**所有**伤害上 ✓（实测：队友的追加攻击（ADDITIONAL）增伤区从 1.224 变成 **1.724** ✗）。引擎里实例级修饰的现有写法是**挂在伤害事件上** ✓（读者：1220／1309／1406 的追加攻击暴击加成 ✓）。⚠ 另外 `damage_type: ULTRA` 本身就是**错的作用域** ✗：技能自己那一发被引擎记成 **NORMAL** ✓（只有欢愉例外 ✓）⇒ 那个类型**永远不会命中终结技** ✓。正确的说法是事件条件 `from_skill ULTRA` ✓（与 1215 天赋三条同一手法 ✓）。⚠ 判据 `ArcherTest.theEidolonFourRaisesOnlyTheUltimatesBoostZone` ✓（终结技那一发 +0.5、而**队友的追加攻击不受影响** ✓）。"
     },
     {
       "on": "BATTLE_START",
@@ -403,7 +403,7 @@
         }
       ],
       "source": "1015 Archer 星魂 5 无铭孤影的守望: 「终结技等级+2，最多不超过15级；天赋等级+2，最多不超过15级。」（`eidolons.json` 1015 E5 的 `skill_add_level` = `{'101503': 2, '101504': 2}` ✓）",
-      "_note": "`101503` → `ULTRA` ✓、`101504` → `TALENT` ✓。⚠ **连带效应**：天赋升到 12 行之后 `talent_follow_up_on_a_teammates_attack` 读的 `TALENT:0` = **2.2** ✓（它读行 ✓ 所以自动跟随 ✓，判据 `ArcherEidolonLevelsTest` 钉两端 ✓）。"
+      "_note": "`101503` → `ULTRA` ✓、`101504` → `TALENT` ✓。⚠ **连带效应**：天赋升到 12 行之后 `talent_follow_up_on_a_teammates_attack` 读的 `TALENT:0` = **2.2** ✓（它读行 ✓ 所以自动跟随 ✓，判据 `ArcherTest.theEidolonsRaiseTheSlotsTheyName` 钉两端 ✓）。"
     },
     {
       "on": "TURN_START",
@@ -455,7 +455,7 @@
         }
       ],
       "source": "1015 Archer 星魂 6 无尽徘徊的巡礼: 「造成的**战技伤害无视 20%** 的防御力。」（`eidolons.json` 1015 E6 的 param = `[1, 0.2]` ⇒ #2 = 0.2 ✓）",
-      "_note": "⭐⭐ 与星魂 4 同一条教训 ✓（**实测改正** ✓）：原先写在 `BATTLE_START` ＋ `damage_type: SKILL` ＋ `instance: true` ✗ ⇒ 既**不是**实例级 ✓、那个类型又**永远不会命中**技能自己那一发（它是 NORMAL ✓）⇒ 实测防御区一动不动 ✓（`1.0 -> 1.0` ✓）。现在挂 **`DEALING_DAMAGE` ＋ `from_skill SKILL`** ✓ ＋ `instance: true` ✓：**只**给这一发穿防 ✓（§3.7c 修好的那个实例级分支正是它的读者 ✓）。⚠ 判据 `ArcherEidolonLevelsTest.theEidolonSixHasAllThreeHalves` 的第三段 ✓ —— 量的是**防御区因子** ✓，而那个因子要**有防御力**才动 ✓（`BattleFixture.dummy()` 的 DEF 是 **0** ⇒ 换真怪 ✓）。"
+      "_note": "⭐⭐ 与星魂 4 同一条教训 ✓（**实测改正** ✓）：原先写在 `BATTLE_START` ＋ `damage_type: SKILL` ＋ `instance: true` ✗ ⇒ 既**不是**实例级 ✓、那个类型又**永远不会命中**技能自己那一发（它是 NORMAL ✓）⇒ 实测防御区一动不动 ✓（`1.0 -> 1.0` ✓）。现在挂 **`DEALING_DAMAGE` ＋ `from_skill SKILL`** ✓ ＋ `instance: true` ✓：**只**给这一发穿防 ✓（§3.7c 修好的那个实例级分支正是它的读者 ✓）。⚠ 判据 `ArcherTest.theEidolonSixHasAllThreeHalves` 的第三段 ✓ —— 量的是**防御区因子** ✓，而那个因子要**有防御力**才动 ✓（`BattleFixture.dummy()` 的 DEF 是 **0** ⇒ 换真怪 ✓）。"
     }
     ,
     {

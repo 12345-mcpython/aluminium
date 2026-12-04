@@ -30,7 +30,7 @@ import java.util.stream.Stream;
 public class CitedJudgesExistTest {
 
     /** How many citations are stale today (the content keeps the historical names); may only go down. */
-    private static final int BASELINE = 57;
+    private static final int BASELINE = 0;
 
     private static final Pattern CITED =
             Pattern.compile("\\b([A-Z][A-Za-z0-9]*Test)(?:[.#]([a-zA-Z_][A-Za-z0-9_]*))?");
