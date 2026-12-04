@@ -62,8 +62,7 @@ public class DrRatioTest {
         Character ratio = CharacterFactory.create(RATIO, LEVEL);
         Character ally = CharacterFactory.create(ALLY, LEVEL);
         Enemy enemy = BattleFixture.monster();
-        Battle battle = new Battle(List.of(ratio, ally), List.of(enemy), fixed());
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(ratio, ally), List.of(enemy), fixed());
         if (mark) {
             battle.fire(com.laosun.aluminium.trigger.TriggerPayload.Simple.of(TriggerEvent.ULT_CAST, ratio, enemy, 0, 0));
         }

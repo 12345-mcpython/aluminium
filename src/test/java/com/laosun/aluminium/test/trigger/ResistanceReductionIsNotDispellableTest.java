@@ -44,8 +44,7 @@ public class ResistanceReductionIsNotDispellableTest {
         // ⚠ 星魂 6: the reduction is an eidolon clause (`min_eidolon: 6`), not an E0 one.
         luocha.setEidolonRank(6);
         Enemy enemy = BattleFixture.monster();
-        Battle battle = new Battle(List.of(luocha), List.of(enemy), BattleFixture.seeded());
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(luocha), List.of(enemy), BattleFixture.seeded());
 
         battle.castImmediate(luocha.getSkills().get(SkillType.ULTRA), luocha, List.of(enemy));
 
@@ -79,8 +78,7 @@ public class ResistanceReductionIsNotDispellableTest {
     private static double damageTaken(boolean reduceResistance) {
         Character attacker = CharacterFactory.create(LUOCHA, LEVEL);
         Enemy enemy = BattleFixture.monster();
-        Battle battle = new Battle(List.of(attacker), List.of(enemy), BattleFixture.seeded());
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(attacker), List.of(enemy), BattleFixture.seeded());
 
         if (reduceResistance) {
             enemy.getAttribute(AttributeType.RESISTANCE_REDUCTION)

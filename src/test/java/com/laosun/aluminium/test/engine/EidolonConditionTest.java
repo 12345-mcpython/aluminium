@@ -80,9 +80,8 @@ public class EidolonConditionTest {
      */
     private static int markerAt(int rank, String condition) {
         Character pearl = CharacterFactory.create(PEARL, 80, false, null, null, rank);
-        Battle battle = new Battle(List.of(pearl, CharacterFactory.create(ALLY, 80)),
+        Battle battle = BattleFixture.started(List.of(pearl, CharacterFactory.create(ALLY, 80)),
                 List.of(BattleFixture.monster()), BattleFixture.seeded());
-        battle.startBattle();
         battle.processRequests();
         Character her = battle.characters().getFirst();
 

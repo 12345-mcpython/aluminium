@@ -49,8 +49,7 @@ public class CerydraTest {
         Character cerydra = CharacterFactory.create(CERYDRA, LEVEL);
         Character ally = CharacterFactory.create(ALLY, LEVEL);
         Enemy enemy = BattleFixture.monster();
-        Battle battle = new Battle(List.of(cerydra, ally), List.of(enemy), fixed());
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(cerydra, ally), List.of(enemy), fixed());
         double allyAttackBefore = ally.getAttribute(AttributeType.ATTACK).get();
         int chargeBefore = cerydra.getResources().get("char:1412/charge").getValue();
         double expected = cerydra.getAttribute(AttributeType.ATTACK).get() * 0.24;
@@ -115,9 +114,8 @@ public class CerydraTest {
     public void theUltimateGivesTheMeritOnlyWhenNobodyHasIt() {
         Character her = CharacterFactory.create(1412, 80);
         Character ally = CharacterFactory.create(1101, 80);
-        Battle battle = new Battle(new ArrayList<>(List.of(her, ally)),
+        Battle battle = BattleFixture.started(new ArrayList<>(List.of(her, ally)),
                 new ArrayList<>(List.of(BattleFixture.dummy())), BattleFixture.alwaysRoll(0.0));
-        battle.startBattle();
         her.setCurrentEnergy(her.getMaxEnergy());
         battle.castImmediate(her.getSkills().get(SkillType.ULTRA), her, List.of(battle.enemyUnits().getFirst()));
         battle.processRequests();
@@ -129,9 +127,8 @@ public class CerydraTest {
         Character marked = CharacterFactory.create(1101, 80);
         Character other = CharacterFactory.create(1102, 80);
         marked.getBuffManager().addBuff(new StateBuff("char:1412/merit", 1));
-        Battle withHolder = new Battle(new ArrayList<>(List.of(holder, marked, other)),
+        Battle withHolder = BattleFixture.started(new ArrayList<>(List.of(holder, marked, other)),
                 new ArrayList<>(List.of(BattleFixture.dummy())), BattleFixture.alwaysRoll(0.0));
-        withHolder.startBattle();
         holder.setCurrentEnergy(holder.getMaxEnergy());
         withHolder.castImmediate(holder.getSkills().get(SkillType.ULTRA), holder,
                 List.of(withHolder.enemyUnits().getFirst()));
@@ -176,9 +173,8 @@ public class CerydraTest {
         Character her = CharacterFactory.create(1412, 80, true, null, null, 2);
         Character first = CharacterFactory.create(1101, 80);
         Character second = CharacterFactory.create(1102, 80);
-        Battle battle = new Battle(new ArrayList<>(List.of(her, first, second)),
+        Battle battle = BattleFixture.started(new ArrayList<>(List.of(her, first, second)),
                 new ArrayList<>(List.of(BattleFixture.dummy())), BattleFixture.alwaysRoll(0.0));
-        battle.startBattle();
         battle.castImmediate(her.getSkills().get(com.laosun.aluminium.enums.SkillType.SKILL), her, List.of(first));
         battle.processRequests();
         double firstAfterFirstCast = first.getAttribute(AttributeType.ALL_DAMAGE_TYPE_BOOST).get();
@@ -209,9 +205,8 @@ public class CerydraTest {
         Character her = CharacterFactory.create(1412, 80, true, null, null, 6);
         Character first = CharacterFactory.create(1101, 80);
         Character second = CharacterFactory.create(1102, 80);
-        Battle battle = new Battle(new ArrayList<>(List.of(her, first, second)),
+        Battle battle = BattleFixture.started(new ArrayList<>(List.of(her, first, second)),
                 new ArrayList<>(List.of(BattleFixture.dummy())), BattleFixture.alwaysRoll(0.0));
-        battle.startBattle();
         battle.castImmediate(her.getSkills().get(SkillType.SKILL), her, List.of(first));
         battle.processRequests();
         double firstAfterFirstCast = pen(first);
@@ -234,9 +229,8 @@ public class CerydraTest {
     public void shePiercesMoreWhileAnAllyHoldsMerit() {
         Character her = CharacterFactory.create(1412, 80, true, null, null, 6);
         Character ally = CharacterFactory.create(1101, 80);
-        Battle battle = new Battle(new ArrayList<>(List.of(her, ally)),
+        Battle battle = BattleFixture.started(new ArrayList<>(List.of(her, ally)),
                 new ArrayList<>(List.of(BattleFixture.dummy())), BattleFixture.alwaysRoll(0.0));
-        battle.startBattle();
         battle.castImmediate(her.getSkills().get(SkillType.SKILL), her, List.of(ally));
         battle.processRequests();
         double before = pen(her);
@@ -257,8 +251,7 @@ public class CerydraTest {
         Character cerydra = CharacterFactory.create(CERYDRA, LEVEL);
         Character ally = CharacterFactory.create(ALLY, LEVEL);
         Enemy enemy = BattleFixture.monster();
-        Battle battle = new Battle(List.of(cerydra, ally), List.of(enemy), fixed());
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(cerydra, ally), List.of(enemy), fixed());
         if (mark) {
             battle.castImmediate(cerydra.getSkills().get(com.laosun.aluminium.enums.SkillType.SKILL), cerydra, List.of(ally));
         }
@@ -279,9 +272,8 @@ public class CerydraTest {
         if (technique) {
             her.getBuffManager().addBuff(new StateBuff("sys:technique", 1));
         }
-        Battle battle = new Battle(new ArrayList<>(List.of(her)),
+        Battle battle = BattleFixture.started(new ArrayList<>(List.of(her)),
                 new ArrayList<>(List.of(BattleFixture.dummy())), BattleFixture.alwaysRoll(0.0));
-        battle.startBattle();
         System.out.println("[1412] technique=" + technique + " merit=" + her.getBuffManager().hasState("char:1412/merit"));
         return her.getBuffManager().hasState("char:1412/merit");
     }
@@ -303,9 +295,8 @@ public class CerydraTest {
         if (allyHasMerit) {
             ally.getBuffManager().addBuff(new StateBuff("char:1412/merit", 1));
         }
-        Battle battle = new Battle(new ArrayList<>(List.of(her, ally)),
+        Battle battle = BattleFixture.started(new ArrayList<>(List.of(her, ally)),
                 new ArrayList<>(List.of(BattleFixture.dummy())), BattleFixture.alwaysRoll(0.0));
-        battle.startBattle();
         battle.fire(com.laosun.aluminium.trigger.TriggerPayload.Simple.of(
                 com.laosun.aluminium.enums.TriggerEvent.TURN_START, her, her, 0, 0));
         return her.getAttribute(AttributeType.ALL_DAMAGE_TYPE_BOOST).get();

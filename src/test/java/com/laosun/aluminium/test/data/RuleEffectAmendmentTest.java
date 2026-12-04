@@ -94,8 +94,7 @@ public class RuleEffectAmendmentTest {
                 : new TriggerTable(CID, List.of(stateRule()));
         hero.setTriggerTable(table);
         Enemy enemy = BattleFixture.monster();
-        Battle battle = new Battle(List.of(hero), List.of(enemy), fixed());
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(hero), List.of(enemy), fixed());
         Assertions.assertTrue(hero.getBuffManager().hasState("测试状态"), "precondition: the state landed");
         for (int i = 0; i < turns; i++) {
             battle.setCurrentMove(battle.queue().snapshot().stream()
@@ -229,8 +228,7 @@ public class RuleEffectAmendmentTest {
         Character hero = CharacterFactory.create(CID, LEVEL);
         hero.setTriggerTable(table);
         Enemy enemy = BattleFixture.monster();
-        Battle battle = new Battle(List.of(hero), List.of(enemy), fixed());
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(hero), List.of(enemy), fixed());
         return hero;
     }
 

@@ -39,8 +39,7 @@ public class TrickeryOdeDefenceTest {
         Character cipher = CharacterFactory.create(CIPHER, LEVEL);
         Enemy marked = BattleFixture.monster();
         Enemy plain = BattleFixture.monster();
-        Battle battle = new Battle(List.of(cyrene, cipher), List.of(marked, plain), BattleFixture.seeded());
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(cyrene, cipher), List.of(marked, plain), BattleFixture.seeded());
         battle.processRequests();
         // The mark is applied by Cipher (赛飞儿)'s OWN ultimate rule (`talent_patron_on_ult`, ULT_CAST -> APPLY_BUFF 老主顾), so the judge does not have to construct a buff by hand.
         cipher = battle.characters().get(1);

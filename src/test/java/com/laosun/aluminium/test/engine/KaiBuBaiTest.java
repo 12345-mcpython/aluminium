@@ -32,8 +32,7 @@ public class KaiBuBaiTest {
         Character evanescia = CharacterFactory.create(EVANESCIA, LEVEL, false, null, null, 0);
         Character teammate = CharacterFactory.create(TEAMMATE, LEVEL, false, null, null, 0);
         Enemy victim = BattleFixture.monster();
-        Battle battle = new Battle(List.of(evanescia, teammate), List.of(victim), BattleFixture.seeded());
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(evanescia, teammate), List.of(victim), BattleFixture.seeded());
         battle.processRequests();
 
         int before = evanescia.getResources().value(GIFT);

@@ -29,9 +29,8 @@ public class TrueKnowledgeLifetimeTest {
     public void theKnowledgeOutlivesTheCastThatGrantedIt() {
         Character cyrene = CharacterFactory.create(CYRENE, LEVEL);
         Character him = CharacterFactory.create(ANAXA, LEVEL);
-        Battle battle = new Battle(List.of(cyrene, him),
+        Battle battle = BattleFixture.started(List.of(cyrene, him),
                 List.of(EnemyFactory.create(MONSTER, 100, 1)), BattleFixture.seeded());
-        battle.startBattle();
         battle.processRequests();
         var sprite = battle.summonServant(battle.characters().get(0));
         battle.processRequests();

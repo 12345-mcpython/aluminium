@@ -36,9 +36,8 @@ public class SkillParamTest {
     public void theOwnersUltimateParameterIsReadAtItsOwnLevel() {
         Character tribbie = CharacterFactory.create(TRIBBIE, LEVEL);
         Character ally = CharacterFactory.create(ALLY, LEVEL);
-        Battle battle = new Battle(List.of(tribbie, ally),
+        Battle battle = BattleFixture.started(List.of(tribbie, ally),
                 List.of(BattleFixture.monster()), BattleFixture.seeded());
-        battle.startBattle();
         battle.processRequests();
         tribbie = battle.characters().getFirst();
 

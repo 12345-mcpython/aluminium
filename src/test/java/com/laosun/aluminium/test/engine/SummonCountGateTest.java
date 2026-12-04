@@ -34,8 +34,7 @@ public class SummonCountGateTest {
     public void aModifierGatedOnTheOwnersSummonIsDroppedWithIt() {
         Character master = CharacterFactory.create(1222, 80);
         Enemy enemy = BattleFixture.monster();
-        Battle battle = new Battle(List.of(master), List.of(enemy), BattleFixture.alwaysRoll(0.0));
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(master), List.of(enemy), BattleFixture.alwaysRoll(0.0));
         battle.processRequests();
 
         enemy.getBuffManager().addBuff(gatedOnTheOwnersSummons(battle, master));

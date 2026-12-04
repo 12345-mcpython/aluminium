@@ -40,9 +40,8 @@ public class SaberEidolonTest {
     @Test
     public void eachResonancePointIgnoresOnePercentOfDefenceUpToFifteen() {
         Character saber = CharacterFactory.create(SABER, LEVEL, true, null, null, 2);
-        Battle battle = new Battle(new ArrayList<>(List.of(saber)),
+        Battle battle = BattleFixture.started(new ArrayList<>(List.of(saber)),
                 new ArrayList<>(List.of(BattleFixture.dummy())), BattleFixture.alwaysRoll(0.0));
-        battle.startBattle();
         int start = saber.getBuffManager().stacksOf(RESONANCE);
         double atStart = value(saber);
         for (int i = 0; i < 5; i++) {
@@ -55,9 +54,8 @@ public class SaberEidolonTest {
         double capped = value(saber);
 
         Character below = CharacterFactory.create(SABER, LEVEL, true, null, null, 1);
-        Battle belowBattle = new Battle(new ArrayList<>(List.of(below)),
+        Battle belowBattle = BattleFixture.started(new ArrayList<>(List.of(below)),
                 new ArrayList<>(List.of(BattleFixture.dummy())), BattleFixture.alwaysRoll(0.0));
-        belowBattle.startBattle();
         for (int i = 0; i < 5; i++) {
             below.getBuffManager().addBuff(new StackBuff(RESONANCE, 1, true, 60));
         }
@@ -94,9 +92,8 @@ public class SaberEidolonTest {
     /** The Skill's damage on a fresh target, with the resonance branch open at the given Eidolon rank. */
     private static double skillDamage(int eidolon) {
         Character saber = CharacterFactory.create(SABER, LEVEL, true, null, null, eidolon);
-        Battle battle = new Battle(new ArrayList<>(List.of(saber)),
+        Battle battle = BattleFixture.started(new ArrayList<>(List.of(saber)),
                 new ArrayList<>(List.of(BattleFixture.dummy())), BattleFixture.alwaysRoll(0.0));
-        battle.startBattle();
         saber.setCurrentEnergy(0);
         for (int i = 0; i < 45; i++) {
             saber.getBuffManager().addBuff(new StackBuff(RESONANCE, 1, true, 60));
@@ -122,9 +119,8 @@ public class SaberEidolonTest {
     @Test
     public void theFirstUltimateRefundsThreeHundredOncePerBattleAndEveryThreeMorePayAgain() {
         Character saber = CharacterFactory.create(SABER, LEVEL, true, null, null, 6);
-        Battle battle = new Battle(new ArrayList<>(List.of(saber)),
+        Battle battle = BattleFixture.started(new ArrayList<>(List.of(saber)),
                 new ArrayList<>(List.of(BattleFixture.dummy())), BattleFixture.alwaysRoll(0.0));
-        battle.startBattle();
         saber.setCurrentEnergy(0);
         battle.fire(TriggerPayload.Simple.of(TriggerEvent.ULT_CAST, saber, saber, 0, 0));
         double afterFirst = saber.getCurrentEnergy();
@@ -132,9 +128,8 @@ public class SaberEidolonTest {
         double afterSecond = saber.getCurrentEnergy();
 
         Character counter = CharacterFactory.create(SABER, LEVEL, true, null, null, 6);
-        Battle counterBattle = new Battle(new ArrayList<>(List.of(counter)),
+        Battle counterBattle = BattleFixture.started(new ArrayList<>(List.of(counter)),
                 new ArrayList<>(List.of(BattleFixture.dummy())), BattleFixture.alwaysRoll(0.0));
-        counterBattle.startBattle();
         List<Double> energies = new ArrayList<>();
         for (int cast = 1; cast <= 4; cast++) {
             counter.setCurrentEnergy(0);
@@ -143,9 +138,8 @@ public class SaberEidolonTest {
         }
 
         Character below = CharacterFactory.create(SABER, LEVEL, true, null, null, 5);
-        Battle belowBattle = new Battle(new ArrayList<>(List.of(below)),
+        Battle belowBattle = BattleFixture.started(new ArrayList<>(List.of(below)),
                 new ArrayList<>(List.of(BattleFixture.dummy())), BattleFixture.alwaysRoll(0.0));
-        belowBattle.startBattle();
         below.setCurrentEnergy(0);
         belowBattle.fire(TriggerPayload.Simple.of(TriggerEvent.ULT_CAST, below, below, 0, 0));
         double belowEnergy = below.getCurrentEnergy();

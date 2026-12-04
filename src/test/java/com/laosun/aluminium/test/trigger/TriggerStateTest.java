@@ -693,8 +693,7 @@ public class TriggerStateTest {
     }
 
     private static Battle battleWith(TriggerSpec... specs) {
-        Battle battle = new Battle(List.of(ownerWith(specs)), List.of(dummy()), BattleFixture.seeded());
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(ownerWith(specs)), List.of(dummy()), BattleFixture.seeded());
         return battle;
     }
 
@@ -702,9 +701,8 @@ public class TriggerStateTest {
      * The same, but with a chosen ally - the Path comparison needs control over who is beside the owner.
      */
     private static Battle withAllyOf(int allyCid, TriggerSpec... specs) {
-        Battle battle = new Battle(List.of(ownerWith(specs), CharacterFactory.create(allyCid, LEVEL)),
+        Battle battle = BattleFixture.started(List.of(ownerWith(specs), CharacterFactory.create(allyCid, LEVEL)),
                 List.of(dummy()), BattleFixture.seeded());
-        battle.startBattle();
         return battle;
     }
 
@@ -716,9 +714,8 @@ public class TriggerStateTest {
     }
 
     private static Battle withAlly(TriggerSpec... specs) {
-        Battle battle = new Battle(List.of(ownerWith(specs), CharacterFactory.create(ALLY, LEVEL)),
+        Battle battle = BattleFixture.started(List.of(ownerWith(specs), CharacterFactory.create(ALLY, LEVEL)),
                 List.of(dummy()), BattleFixture.seeded());
-        battle.startBattle();
         return battle;
     }
 

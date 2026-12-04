@@ -39,8 +39,7 @@ public class RolledAttributeModifierTest {
     public void herSkillStatesTenPercentOnItsTarget() {
         Character wolf = CharacterFactory.create(SILVER_WOLF, LEVEL);
         Enemy enemy = BattleFixture.monster();
-        Battle battle = new Battle(List.of(wolf, CharacterFactory.create(ALLY, LEVEL)), List.of(enemy), new Random(0));
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(wolf, CharacterFactory.create(ALLY, LEVEL)), List.of(enemy), new Random(0));
 
         battle.castImmediate(wolf.getSkills().get(SkillType.SKILL), wolf, List.of(enemy));
 
@@ -67,13 +66,12 @@ public class RolledAttributeModifierTest {
         applier.setTriggerTable(new TriggerTable(9995, List.of(TriggerSpecs.rule(
                 TriggerEvent.TURN_START.name(), List.of(), reduction()))));
         Enemy enemy = BattleFixture.monster();
-        Battle battle = new Battle(List.of(applier), List.of(enemy), new Random() {
+        Battle battle = BattleFixture.started(List.of(applier), List.of(enemy), new Random() {
             @Override
             public double nextDouble() {
                 return roll;
             }
         });
-        battle.startBattle();
 
         battle.fire(com.laosun.aluminium.trigger.TriggerPayload.Simple.of(TriggerEvent.TURN_START, applier, enemy, 0, 0));
 

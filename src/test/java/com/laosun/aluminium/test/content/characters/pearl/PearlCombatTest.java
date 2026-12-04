@@ -551,9 +551,8 @@ public class PearlCombatTest {
      * A fresh battle with Pearl holding {@code points} of 好活当赏.
      */
     private static Battle counterBattle(int points) {
-        Battle battle = new Battle(List.of(CharacterFactory.create(PEARL, 80), CharacterFactory.create(ALLY, 80)),
+        Battle battle = BattleFixture.started(List.of(CharacterFactory.create(PEARL, 80), CharacterFactory.create(ALLY, 80)),
                 List.of(BattleFixture.monster()), BattleFixture.seeded());
-        battle.startBattle();
         battle.processRequests();
         if (points > 0) {
             battle.characters().getFirst().getResources().gain(COUNTER, points);
@@ -562,11 +561,10 @@ public class PearlCombatTest {
     }
 
     private static Battle combatBattle() {
-        Battle battle = new Battle(
+        Battle battle = BattleFixture.started(
                 List.of(CharacterFactory.create(PEARL, 80), CharacterFactory.create(ALLY, 80),
                         CharacterFactory.create(ELATION, 80)),
                 List.of(EnemyFactory.create(1002011, 100, 1)), BattleFixture.seeded());
-        battle.startBattle();
         battle.processRequests();
         return battle;
     }
@@ -593,8 +591,7 @@ public class PearlCombatTest {
             team.add(CharacterFactory.create(ELATION, 80));
         }
         team.add(CharacterFactory.create(HUNTER, 80));
-        Battle battle = new Battle(team, List.of(BattleFixture.monster()), BattleFixture.seeded());
-        battle.startBattle();
+        Battle battle = BattleFixture.started(team, List.of(BattleFixture.monster()), BattleFixture.seeded());
         battle.processRequests();
         Character pearl = battle.characters().get(0);
         Character attacker = battle.characters().get(battle.characters().size() - 1);
@@ -615,8 +612,7 @@ public class PearlCombatTest {
         team.add(CharacterFactory.create(PEARL, 80));
         team.add(CharacterFactory.create(ELATION, 80));
         team.add(CharacterFactory.create(HUNTER, 80));
-        Battle battle = new Battle(team, List.of(EnemyFactory.create(1002011, 100, 1)), BattleFixture.seeded());
-        battle.startBattle();
+        Battle battle = BattleFixture.started(team, List.of(EnemyFactory.create(1002011, 100, 1)), BattleFixture.seeded());
         battle.processRequests();
         Character pearl = battle.characters().get(0);
 
@@ -670,12 +666,11 @@ public class PearlCombatTest {
     }
 
     private static Battle enhancedBattle(int eidolon) {
-        Battle battle = new Battle(
+        Battle battle = BattleFixture.started(
                 List.of(CharacterFactory.create(PEARL, 80, false, null, null, eidolon),
                         CharacterFactory.create(ELATION, 80), CharacterFactory.create(HUNTER, 80),
                         CharacterFactory.create(OTHER, 80)),
                 List.of(BattleFixture.monster()), BattleFixture.seeded());
-        battle.startBattle();
         battle.processRequests();
         return battle;
     }
@@ -687,11 +682,10 @@ public class PearlCombatTest {
      * one - asserted, because a fixture that failed to install would measure the ordinary row instead.
      */
     private static double[] gains(int slot) {
-        Battle battle = new Battle(
+        Battle battle = BattleFixture.started(
                 List.of(CharacterFactory.create(PEARL, 80), CharacterFactory.create(ALLY, 80),
                         CharacterFactory.create(ELATION, 80)),
                 List.of(EnemyFactory.create(1002011, 100, 1)), BattleFixture.seeded());
-        battle.startBattle();
         battle.processRequests();
         Character pearl = battle.characters().get(0);
         Character other = battle.characters().get(1);
@@ -722,9 +716,8 @@ public class PearlCombatTest {
     }
 
     private static Battle barrierBattle() {
-        Battle battle = new Battle(List.of(CharacterFactory.create(PEARL, 80), CharacterFactory.create(ELATION, 80),
+        Battle battle = BattleFixture.started(List.of(CharacterFactory.create(PEARL, 80), CharacterFactory.create(ELATION, 80),
                 CharacterFactory.create(HUNTER, 80)), List.of(EnemyFactory.create(1002011, 100, 1)), BattleFixture.seeded());
-        battle.startBattle();
         battle.processRequests();
         return battle;
     }
@@ -733,8 +726,7 @@ public class PearlCombatTest {
         pearl = CharacterFactory.create(PEARL, 80);
         ally = CharacterFactory.create(allyCid, 80);
         enemy = BattleFixture.monster();
-        battle = new Battle(List.of(pearl, ally), List.of(enemy), BattleFixture.seeded());
-        battle.startBattle();
+        battle = BattleFixture.started(List.of(pearl, ally), List.of(enemy), BattleFixture.seeded());
         battle.processRequests();
     }
 
@@ -766,10 +758,9 @@ public class PearlCombatTest {
      * Fires her Ultimate at the given ally and returns the skill slot it swapped COMMON for.
      */
     private static int swappedSlot(int archetype) {
-        Battle battle = new Battle(List.of(CharacterFactory.create(PEARL, 80),
+        Battle battle = BattleFixture.started(List.of(CharacterFactory.create(PEARL, 80),
                 CharacterFactory.create(ELATION, 80), CharacterFactory.create(HUNTER, 80)),
                 List.of(EnemyFactory.create(1002011, 100, 1)), BattleFixture.seeded());
-        battle.startBattle();
         battle.processRequests();
         Character pearl = battle.characters().get(0);
         Character target = battle.characters().stream().filter(c -> c.getCid() == archetype).findFirst()
@@ -789,9 +780,8 @@ public class PearlCombatTest {
     private static double damageOnTheEnhancedBasic(boolean holding) {
         Character pearl = CharacterFactory.create(PEARL, 80);
         Character archetype = CharacterFactory.create(ELATION_ALLY, 80);
-        Battle battle = new Battle(List.of(pearl, archetype, CharacterFactory.create(HUNTER, 80)),
+        Battle battle = BattleFixture.started(List.of(pearl, archetype, CharacterFactory.create(HUNTER, 80)),
                 List.of(BattleFixture.monster()), BattleFixture.seeded());
-        battle.startBattle();
         battle.processRequests();
         Character her = battle.characters().getFirst();
 
@@ -822,11 +812,10 @@ public class PearlCombatTest {
     }
 
     private static Battle formsBattle() {
-        Battle battle = new Battle(
+        Battle battle = BattleFixture.started(
                 List.of(CharacterFactory.create(PEARL, 80), CharacterFactory.create(ELATION, 80),
                         CharacterFactory.create(HUNTER, 80), CharacterFactory.create(OTHER, 80)),
                 List.of(BattleFixture.monster()), BattleFixture.seeded());
-        battle.startBattle();
         battle.processRequests();
         return battle;
     }

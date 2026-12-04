@@ -33,9 +33,8 @@ public class NewBudOnHpLossTest {
     public void losingHpGivesOneBudPerPoint() {
         Character owner = CharacterFactory.create(OWNER, 80);
         Character ally = CharacterFactory.create(ALLY, 80);
-        Battle battle = new Battle(List.of(owner, ally),
+        Battle battle = BattleFixture.started(List.of(owner, ally),
                 List.of(BattleFixture.monster()), BattleFixture.seeded());
-        battle.startBattle();
         battle.processRequests();
 
         Assertions.assertNotNull(battle.partyResource(RES),

@@ -413,8 +413,7 @@ public class TriggerEventWiringTest {
         Enemy enemy = EnemyFactory.create(1002011, 90, 1);
         enemy.setAttribute(AttributeType.HEALTH, new DoubleValue(ENEMY_HP));
         enemy.heal(ENEMY_HP);
-        Battle battle = new Battle(List.of(team), List.of(enemy), BattleFixture.seeded());
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(team), List.of(enemy), BattleFixture.seeded());
         return battle;
     }
 

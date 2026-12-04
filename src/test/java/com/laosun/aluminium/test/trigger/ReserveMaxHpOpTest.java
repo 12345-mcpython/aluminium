@@ -121,9 +121,8 @@ public class ReserveMaxHpOpTest {
             amount.apply(effect);
             TriggerSpec rule = TriggerSpecs.rule("ATTACK_FINISHED", null, effect);
             owner.setTriggerTable(new TriggerTable(OWNER, List.of(rule)));
-            battle = new Battle(new ArrayList<>(List.of(owner)),
+            battle = BattleFixture.started(new ArrayList<>(List.of(owner)),
                     new ArrayList<>(List.of(enemy)), BattleFixture.seeded());
-            battle.startBattle();
             battle.processRequests();
             maxHpBefore = enemy.getMaxHp();
         }

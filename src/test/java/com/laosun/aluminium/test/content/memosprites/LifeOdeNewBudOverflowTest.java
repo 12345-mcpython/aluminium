@@ -40,9 +40,8 @@ public class LifeOdeNewBudOverflowTest {
     private static int filled(boolean castTheOde) {
         Character cyrene = CharacterFactory.create(CYRENE, LEVEL);
         Character her = CharacterFactory.create(CASTORICE, LEVEL);
-        Battle battle = new Battle(List.of(cyrene, her),
+        Battle battle = BattleFixture.started(List.of(cyrene, her),
                 List.of(BattleFixture.monster()), BattleFixture.seeded());
-        battle.startBattle();
         battle.processRequests();
         cyrene = battle.characters().get(0);
         her = battle.characters().get(1);

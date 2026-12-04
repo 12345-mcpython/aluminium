@@ -19,8 +19,7 @@ public class RippleReinforcedBasicTest {
     @Test
     public void herUltimateReplacesHerBasic() {
         Character cyrene = CharacterFactory.create(1415, 80);
-        Battle battle = new Battle(List.of(cyrene), List.of(EnemyFactory.create(1002011, 100, 1)), BattleFixture.seeded());
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(cyrene), List.of(EnemyFactory.create(1002011, 100, 1)), BattleFixture.seeded());
         battle.processRequests();
         cyrene = battle.characters().getFirst();
         int before = cyrene.getSkills().get(SkillType.COMMON).getSkillSlot();
@@ -48,8 +47,7 @@ public class RippleReinforcedBasicTest {
      */
     private static int skillPoints(boolean insideTheRipple) {
         Character her = CharacterFactory.create(1415, 80);
-        Battle battle = new Battle(List.of(her), List.of(EnemyFactory.create(1002011, 100, 1)), BattleFixture.seeded());
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(her), List.of(EnemyFactory.create(1002011, 100, 1)), BattleFixture.seeded());
         battle.processRequests();
         her = battle.characters().getFirst();
         battle.setCurrentMove(new Signal(her));

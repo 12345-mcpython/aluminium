@@ -145,9 +145,8 @@ public class CastCountedLaughsTest {
         // firing delivers is the fixture's commanded cast.
         commander.setTriggerTable(new TriggerTable(1, List.of(
                 TriggerSpecs.rule(TriggerEvent.TURN_START.name(), List.of(), cast))));
-        Battle battle = new Battle(List.of(caster, commander), List.of(BattleFixture.monster()),
+        Battle battle = BattleFixture.started(List.of(caster, commander), List.of(BattleFixture.monster()),
                 BattleFixture.alwaysRoll(1.0));
-        battle.startBattle();
         battle.processRequests();
         return battle;
     }

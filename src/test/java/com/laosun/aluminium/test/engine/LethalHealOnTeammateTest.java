@@ -49,9 +49,8 @@ public class LethalHealOnTeammateTest {
     private static double[] afterBlow(boolean lethal) {
         Character healer = CharacterFactory.create(BAILU, 80, false, null, null, 0);
         Character teammate = CharacterFactory.create(TEAMMATE, 80, false, null, null, 0);
-        Battle battle = new Battle(List.of(healer, teammate),
+        Battle battle = BattleFixture.started(List.of(healer, teammate),
                 List.of(BattleFixture.monster()), BattleFixture.seeded());
-        battle.startBattle();
         battle.processRequests();
 
         double before = teammate.getCurrentHp();

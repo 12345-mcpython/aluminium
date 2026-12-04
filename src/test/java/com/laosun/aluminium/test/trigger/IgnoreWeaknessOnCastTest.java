@@ -78,9 +78,8 @@ public class IgnoreWeaknessOnCastTest {
     }
 
     private static Battle battle(Character owner, Enemy enemy) {
-        Battle battle = new Battle(new ArrayList<>(List.of(owner, CharacterFactory.create(1002, LEVEL))),
+        Battle battle = BattleFixture.started(new ArrayList<>(List.of(owner, CharacterFactory.create(1002, LEVEL))),
                 new ArrayList<>(List.of(enemy)), BattleFixture.alwaysRoll(0.0));
-        battle.startBattle();
         return battle;
     }
 }

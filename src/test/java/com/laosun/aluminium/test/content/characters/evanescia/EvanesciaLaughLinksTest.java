@@ -52,8 +52,7 @@ public class EvanesciaLaughLinksTest {
     private void build(int ally) {
         source = CharacterFactory.create(EVANESCIA, LEVEL);
         other = CharacterFactory.create(ally, LEVEL);
-        battle = new Battle(List.of(source, other), List.of(BattleFixture.monster()), BattleFixture.seeded());
-        battle.startBattle();
+        battle = BattleFixture.started(List.of(source, other), List.of(BattleFixture.monster()), BattleFixture.seeded());
     }
 
     // ==================================================================
@@ -210,9 +209,8 @@ public class EvanesciaLaughLinksTest {
         ally.setAttribute(AttributeType.CRIT_CHANCE, new DoubleValue(0));
         ally.setTriggerTable(new TriggerTable(ally.getCid(), List.of(
                 TriggerSpecs.rule(TriggerEvent.KILL.name(), List.of(), TriggerSpecs.gainEnergy(1)))));
-        Battle battle = new Battle(List.of(harmony, ally), List.of(BattleFixture.monster()),
+        Battle battle = BattleFixture.started(List.of(harmony, ally), List.of(BattleFixture.monster()),
                 BattleFixture.seeded());
-        battle.startBattle();
         battle.processRequests();
         return battle;
     }

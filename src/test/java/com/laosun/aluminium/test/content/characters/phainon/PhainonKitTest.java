@@ -52,8 +52,7 @@ public class PhainonKitTest {
         Character phainon = CharacterFactory.create(PHAINON, LEVEL);
         Character ally = CharacterFactory.create(ALLY, LEVEL);
         Enemy enemy = BattleFixture.monster();
-        Battle battle = new Battle(List.of(phainon, ally), List.of(enemy), fixed());
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(phainon, ally), List.of(enemy), fixed());
 
         // Note: Updated: the document DOES state one -- her trace 1408101 "战斗开始时，获得 1 点[char:1408/ember]", which is
         // now written, so the pool opens at one. The reading is unchanged in kind: it starts where the sentences say.
@@ -143,9 +142,8 @@ public class PhainonKitTest {
 
     private static double afterCasts(int casts) {
         Character owner = CharacterFactory.create(PHAINON, 80, false, null, null, 0);
-        Battle battle = new Battle(List.of(owner),
+        Battle battle = BattleFixture.started(List.of(owner),
                 List.of(BattleFixture.monster()), BattleFixture.seeded());
-        battle.startBattle();
         battle.processRequests();
 
         Skill skill = owner.getSkills().get(SkillType.SKILL);
@@ -300,11 +298,10 @@ public class PhainonKitTest {
      * this constant `ALLY`, which now names the teammate of the kit group, so it is renamed rather than unified.
      */
     private static Battle newBattle() {
-        Battle battle = new Battle(
+        Battle battle = BattleFixture.started(
                 List.of(CharacterFactory.create(PHAINON, 80),
                         CharacterFactory.create(HEALER, 80)),
                 List.of(BattleFixture.monster()), BattleFixture.alwaysRoll(0.9999));
-        battle.startBattle();
         battle.processRequests();
         return battle;
     }
@@ -343,9 +340,8 @@ public class PhainonKitTest {
     private static double[] scene(boolean aimAtHer) {
         Character owner = CharacterFactory.create(PHAINON, 80, false, null, null, 0);
         Character support = CharacterFactory.create(SUPPORT, 80, false, null, null, 0);
-        Battle battle = new Battle(List.of(owner, support),
+        Battle battle = BattleFixture.started(List.of(owner, support),
                 List.of(BattleFixture.monster()), BattleFixture.seeded());
-        battle.startBattle();
         battle.processRequests();
 
         double coreBefore = owner.getResources().value(COREFLAME);

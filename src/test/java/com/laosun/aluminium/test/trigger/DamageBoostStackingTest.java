@@ -49,9 +49,8 @@ public class DamageBoostStackingTest {
 
         private Fixture() {
             owner = Character.fromAttributes("Probe", 100000, 500, 1000, 100);
-            battle = new Battle(new ArrayList<>(List.of(owner)), new ArrayList<>(List.of(enemy)),
+            battle = BattleFixture.started(new ArrayList<>(List.of(owner)), new ArrayList<>(List.of(enemy)),
                     BattleFixture.alwaysRoll(0.99));
-            battle.startBattle();
         }
 
         private void apply(String rule, double rate) {

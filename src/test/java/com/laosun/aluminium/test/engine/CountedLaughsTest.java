@@ -102,8 +102,7 @@ public class CountedLaughsTest {
     private static double damage(Double counted, int poolLaughs) {
         Character mine = CharacterFactory.create(MINE, 80);
         Enemy enemy = Enemy.fromAttributes("dummy", 1_000_000, 0, 100, 100);
-        Battle battle = new Battle(List.of(mine, CharacterFactory.create(ALLY, 80)), List.of(enemy), BattleFixture.seeded());
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(mine, CharacterFactory.create(ALLY, 80)), List.of(enemy), BattleFixture.seeded());
         battle.processRequests();
         battle.partyResource(LAUGH).gain(poolLaughs);
         battle.noteElationGift(mine, 2);        // freeze the pool into the snapshot, the way the state does

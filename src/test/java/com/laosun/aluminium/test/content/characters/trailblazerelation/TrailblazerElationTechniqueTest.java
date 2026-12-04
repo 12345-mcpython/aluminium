@@ -46,9 +46,8 @@ public class TrailblazerElationTechniqueTest {
     @Test
     public void withoutTheTechniqueThereIsNoBoost() {
         Character him = CharacterFactory.create(8009, 80);
-        Battle battle = new Battle(new ArrayList<>(List.of(him)),
+        Battle battle = BattleFixture.started(new ArrayList<>(List.of(him)),
                 new ArrayList<>(List.of(BattleFixture.dummy())), BattleFixture.seeded());
-        battle.startBattle();
         Assertions.assertEquals(0.0, him.getAttribute(AttributeType.ELATION_DAMAGE_BOOST).get(), 1e-9,
                 "the control: no technique, no elation boost");
     }
@@ -58,9 +57,8 @@ public class TrailblazerElationTechniqueTest {
     private static double boost(int cid, int run) {
         Character him = CharacterFactory.create(cid, 80);
         him.getBuffManager().addBuff(new StateBuff("sys:technique", 1));
-        Battle battle = new Battle(new ArrayList<>(List.of(him)),
+        Battle battle = BattleFixture.started(new ArrayList<>(List.of(him)),
                 new ArrayList<>(List.of(BattleFixture.dummy())), new java.util.Random(run));
-        battle.startBattle();
         return him.getAttribute(AttributeType.ELATION_DAMAGE_BOOST).get();
     }
 }

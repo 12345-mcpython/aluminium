@@ -91,9 +91,8 @@ public class AThanklessCoronationTest {
                 : CharacterFactory.create(WEARER, LEVEL);
         wearer.setMaxEnergy(maxEnergy);
         Enemy enemy = BattleFixture.monster();
-        Battle battle = new Battle(new ArrayList<>(List.of(wearer, CharacterFactory.create(1001, LEVEL))),
+        Battle battle = BattleFixture.started(new ArrayList<>(List.of(wearer, CharacterFactory.create(1001, LEVEL))),
                 new ArrayList<>(List.of(enemy)), BattleFixture.seeded());
-        battle.startBattle();
         double attackBefore = wearer.getAttribute(AttributeType.ATTACK).get();
         double energyBefore = wearer.getCurrentEnergy();
         battle.castImmediate(wearer.getSkills().get(SkillType.ULTRA), wearer, List.of(enemy));

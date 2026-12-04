@@ -81,8 +81,7 @@ public class TurnLoopTest {
         Character hero = CharacterFactory.create(1001, 80);
         hero.setAttribute(AttributeType.SPEED, new DoubleValue(200));
         Enemy foe = BattleFixture.monster();
-        Battle battle = new Battle(List.of(hero), List.of(foe), new Random(0));
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(hero), List.of(foe), new Random(0));
 
         List<String> events = new ArrayList<>();
         BattleListener listener = new BattleListener() {

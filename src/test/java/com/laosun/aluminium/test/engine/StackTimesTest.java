@@ -57,9 +57,8 @@ public class StackTimesTest {
     private static Character owner(boolean stackable) {
         Character owner = CharacterFactory.create(OWNER, LEVEL, false, null, null, 0);
         owner.setTriggerTable(scene(stackable));
-        Battle battle = new Battle(List.of(owner),
+        Battle battle = BattleFixture.started(List.of(owner),
                 List.of(BattleFixture.monster()), BattleFixture.seeded());
-        battle.startBattle();
         battle.processRequests();
         return owner;
     }

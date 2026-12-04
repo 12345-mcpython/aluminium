@@ -65,8 +65,7 @@ public class EvanesciaUltimateTest {
         for (int i = 0; i < enemies; i++) {
             foes.add(BattleFixture.monster());
         }
-        Battle battle = new Battle(List.of(evanescia), foes, BattleFixture.alwaysRoll(1.0));
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(evanescia), foes, BattleFixture.alwaysRoll(1.0));
         battle.processRequests();
         List<double[]> settled = new ArrayList<>();
         battle.addDamageObserver((damage, applied, hp, shield, died) -> settled.add(new double[]{

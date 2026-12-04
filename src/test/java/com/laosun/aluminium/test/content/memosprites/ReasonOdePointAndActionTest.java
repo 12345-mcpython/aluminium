@@ -26,9 +26,8 @@ public class ReasonOdePointAndActionTest {
     public void itGivesAPointAndMovesHimUp() {
         Character cyrene = CharacterFactory.create(CYRENE, LEVEL);
         Character anaxa = CharacterFactory.create(ANAXA, LEVEL);
-        Battle battle = new Battle(List.of(cyrene, anaxa),
+        Battle battle = BattleFixture.started(List.of(cyrene, anaxa),
                 List.of(BattleFixture.monster()), BattleFixture.seeded());
-        battle.startBattle();
         battle.processRequests();
         cyrene = battle.characters().get(0);
         anaxa = battle.characters().get(1);

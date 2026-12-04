@@ -115,8 +115,7 @@ public class AglaeaEidolonsTest {
         Character aglaea = CharacterFactory.create(AGLAEA, LEVEL, false, null, null, 1);
         Enemy left = BattleFixture.monster();
         Enemy right = BattleFixture.monster();
-        Battle battle = new Battle(List.of(aglaea), List.of(left, right), BattleFixture.alwaysRoll(0.0));
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(aglaea), List.of(left, right), BattleFixture.alwaysRoll(0.0));
         battle.summonMemosprite(aglaea);
 
         battle.castImmediate(aglaea.getSkills().get(SkillType.COMMON), aglaea, List.of(left));
@@ -159,8 +158,7 @@ public class AglaeaEidolonsTest {
     public void theMemospriteStacksItsOwnCopy() {
         Character aglaea = CharacterFactory.create(AGLAEA, LEVEL, false, null, null, 2);
         Enemy enemy = BattleFixture.monster();
-        Battle battle = new Battle(List.of(aglaea), List.of(enemy), BattleFixture.alwaysRoll(0.0));
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(aglaea), List.of(enemy), BattleFixture.alwaysRoll(0.0));
         Summon garmentmaker = battle.summonMemosprite(aglaea);
         battle.processRequests();
         double hersBefore = aglaea.getAttribute(AttributeType.DEFENCE_IGNORE).get();
@@ -181,8 +179,7 @@ public class AglaeaEidolonsTest {
         Character aglaea = CharacterFactory.create(AGLAEA, LEVEL, false, null, null, 2);
         Character ally = CharacterFactory.create(1001, LEVEL);
         Enemy enemy = BattleFixture.monster();
-        Battle battle = new Battle(List.of(aglaea, ally), List.of(enemy), BattleFixture.alwaysRoll(0.0));
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(aglaea, ally), List.of(enemy), BattleFixture.alwaysRoll(0.0));
         Summon garmentmaker = battle.summonMemosprite(aglaea);
         battle.processRequests();
         for (int i = 0; i < 2; i++) {
@@ -215,8 +212,7 @@ public class AglaeaEidolonsTest {
     public void theStanceGrantsThunderPenetrationToBothOfThem() {
         Character aglaea = CharacterFactory.create(AGLAEA, LEVEL, false, null, null, 6);
         Enemy enemy = BattleFixture.monster();
-        Battle battle = new Battle(List.of(aglaea), List.of(enemy), BattleFixture.alwaysRoll(0.0));
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(aglaea), List.of(enemy), BattleFixture.alwaysRoll(0.0));
         Assertions.assertEquals(0.0, aglaea.getAttribute(AttributeType.DAMAGE_PENETRATION_THUNDER).get(), EPS,
                 "precondition: no penetration before the stance");
 
@@ -264,8 +260,7 @@ public class AglaeaEidolonsTest {
         Character aglaea = CharacterFactory.create(AGLAEA, LEVEL);
         double beforeBattle = aglaea.getCurrentEnergy();
         Enemy enemy = BattleFixture.monster();
-        Battle battle = new Battle(List.of(aglaea), List.of(enemy), BattleFixture.alwaysRoll(0.0));
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(aglaea), List.of(enemy), BattleFixture.alwaysRoll(0.0));
 
         double half = aglaea.getMaxEnergy() * 0.5;
         Assertions.assertTrue(half > 0, "precondition: she has an energy bar");
@@ -285,8 +280,7 @@ public class AglaeaEidolonsTest {
     public void theTraceRaisesBothAttackValues() {
         Character aglaea = CharacterFactory.create(AGLAEA, LEVEL);
         Enemy enemy = BattleFixture.monster();
-        Battle battle = new Battle(List.of(aglaea), List.of(enemy), BattleFixture.alwaysRoll(0.0));
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(aglaea), List.of(enemy), BattleFixture.alwaysRoll(0.0));
         double herAttackBefore = aglaea.getAttribute(com.laosun.aluminium.enums.AttributeType.ATTACK).get();
 
         battle.castImmediate(aglaea.getSkills().get(com.laosun.aluminium.enums.SkillType.ULTRA),
@@ -312,8 +306,7 @@ public class AglaeaEidolonsTest {
     private static int level(SkillType slot, int eidolon) {
         Character aglaea = CharacterFactory.create(AGLAEA, LEVEL, false, null, null, eidolon);
         Enemy enemy = BattleFixture.monster();
-        Battle battle = new Battle(List.of(aglaea), List.of(enemy), BattleFixture.alwaysRoll(0.0));
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(aglaea), List.of(enemy), BattleFixture.alwaysRoll(0.0));
         return aglaea.skillLevel(aglaea.getSkills().get(slot));
     }
 
@@ -321,8 +314,7 @@ public class AglaeaEidolonsTest {
     private static int memospriteLevel(int dataSlot, int eidolon) {
         Character aglaea = CharacterFactory.create(AGLAEA, LEVEL, false, null, null, eidolon);
         Enemy enemy = BattleFixture.monster();
-        Battle battle = new Battle(List.of(aglaea), List.of(enemy), BattleFixture.alwaysRoll(0.0));
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(aglaea), List.of(enemy), BattleFixture.alwaysRoll(0.0));
         com.laosun.aluminium.entity.Summon garmentmaker = battle.summonMemosprite(aglaea);
         battle.processRequests();
         return garmentmaker.skillLevel(garmentmaker.skillAt(dataSlot));
@@ -345,8 +337,7 @@ public class AglaeaEidolonsTest {
         TriggerSpecs.set(thread, "target", "target");
         ally.setTriggerTable(new TriggerTable(9702, List.of(TriggerSpecs.rule(
                 TriggerEvent.ALLY_ATTACK.name(), List.of(), thread))));
-        Battle battle = new Battle(List.of(aglaea, ally), List.of(enemy), BattleFixture.alwaysRoll(0.0));
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(aglaea, ally), List.of(enemy), BattleFixture.alwaysRoll(0.0));
         battle.summonMemosprite(aglaea);
         battle.fire(com.laosun.aluminium.trigger.TriggerPayload.Simple.of(TriggerEvent.ALLY_ATTACK, ally, enemy, 1, 0));
         Assertions.assertTrue(enemy.getBuffManager().hasState(THREAD), "precondition: the victim is threaded");
@@ -371,8 +362,7 @@ public class AglaeaEidolonsTest {
         Enemy enemy = BattleFixture.monster();
         // A fixed roll keeps crit out of the ratio.
         Random noCrit = BattleFixture.alwaysRoll(0.99);
-        Battle battle = new Battle(List.of(aglaea, ally), List.of(enemy), noCrit);
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(aglaea, ally), List.of(enemy), noCrit);
         battle.summonMemosprite(aglaea);
         battle.fire(com.laosun.aluminium.trigger.TriggerPayload.Simple.of(TriggerEvent.ALLY_ATTACK, ally, enemy, 1, 0));
         double before = enemy.getCurrentHp();
@@ -386,8 +376,7 @@ public class AglaeaEidolonsTest {
     private static double defenceIgnoreAfter(int eidolon, int turnStarts) {
         Character aglaea = CharacterFactory.create(AGLAEA, LEVEL, false, null, null, eidolon);
         Enemy enemy = BattleFixture.monster();
-        Battle battle = new Battle(List.of(aglaea), List.of(enemy), BattleFixture.alwaysRoll(0.0));
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(aglaea), List.of(enemy), BattleFixture.alwaysRoll(0.0));
         for (int i = 0; i < turnStarts; i++) {
             battle.fire(com.laosun.aluminium.trigger.TriggerPayload.Simple.of(
                     TriggerEvent.TURN_START, aglaea, aglaea, 0, 0));
@@ -404,8 +393,7 @@ public class AglaeaEidolonsTest {
     private static double settled(String element, double thunderPen) {
         Character aglaea = CharacterFactory.create(AGLAEA, LEVEL);
         Enemy enemy = BattleFixture.monster();
-        Battle battle = new Battle(List.of(aglaea), List.of(enemy), BattleFixture.alwaysRoll(0.0));
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(aglaea), List.of(enemy), BattleFixture.alwaysRoll(0.0));
         enemy.setDamageResist(java.util.Map.of(DamageElement.fromString(element), 0.4));
         if (thunderPen != 0) {
             // "pure" = the value in the attribute's own units: penetration is a number (0.2), not a share of a base that

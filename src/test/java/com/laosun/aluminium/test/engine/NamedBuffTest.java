@@ -81,8 +81,7 @@ public class NamedBuffTest {
         private Fixture() {
             hero = CharacterFactory.create(MARCH, LEVEL);
             hero.setTriggerTable(new TriggerTable(MARCH, List.of()));
-            battle = new Battle(List.of(hero), List.of(BattleFixture.monster()), fixed());
-            battle.startBattle();
+            battle = BattleFixture.started(List.of(hero), List.of(BattleFixture.monster()), fixed());
             baseAttack = attack();
         }
 

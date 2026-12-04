@@ -29,9 +29,8 @@ public class ResourceShareTest {
     public void theBoostIsTheResourcesBasisPoints() {
         Character cyrene = CharacterFactory.create(1415, LEVEL);
         Character cerydra = CharacterFactory.create(1412, LEVEL);
-        Battle battle = new Battle(List.of(cyrene, cerydra),
+        Battle battle = BattleFixture.started(List.of(cyrene, cerydra),
                 List.of(EnemyFactory.create(1002011, 90, 1)), BattleFixture.seeded());
-        battle.startBattle();
         battle.processRequests();
         cyrene = battle.characters().get(0);
         cerydra = battle.characters().get(1);

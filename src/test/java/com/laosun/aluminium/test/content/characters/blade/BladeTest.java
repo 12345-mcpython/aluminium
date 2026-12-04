@@ -182,9 +182,8 @@ public class BladeTest {
             enemy.setMaxStance(100_000);
             enemy.setStance(100_000);
         }
-        Battle battle = new Battle(new ArrayList<>(List.of(blade)), new ArrayList<>(List.of(left, centre, right)),
+        Battle battle = BattleFixture.started(new ArrayList<>(List.of(blade)), new ArrayList<>(List.of(left, centre, right)),
                 BattleFixture.alwaysRoll(0.0));
-        battle.startBattle();
         battle.processRequests();
 
         // Cast the enhanced Basic directly: its data row is what this criterion is about, and the talent swap that normally
@@ -219,8 +218,7 @@ public class BladeTest {
     public void theSkillEntersHellscape() {
         Character blade = CharacterFactory.create(BLADE, LEVEL);
         Enemy enemy = BattleFixture.monster();
-        Battle battle = new Battle(List.of(blade), List.of(enemy), fixed());
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(blade), List.of(enemy), fixed());
 
         battle.castImmediate(blade.getSkills().get(com.laosun.aluminium.enums.SkillType.SKILL), blade, List.of(enemy));
 
@@ -254,8 +252,7 @@ public class BladeTest {
     public void theChargeNeverExceedsFive() {
         Character blade = CharacterFactory.create(BLADE, LEVEL);
         Enemy enemy = BattleFixture.dummy();
-        Battle battle = new Battle(List.of(blade), List.of(enemy), fixed());
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(blade), List.of(enemy), fixed());
 
         for (int i = 0; i < 12; i++) {
             battle.fire(com.laosun.aluminium.trigger.TriggerPayload.Simple.of(TriggerEvent.TAKING_HIT, enemy, blade, 0, 0));
@@ -265,8 +262,7 @@ public class BladeTest {
         }
         // And the layers are still being gained: four hits must read four (the follow-up empties them at five).
         Character fresh = CharacterFactory.create(BLADE, LEVEL);
-        Battle second = new Battle(List.of(fresh), List.of(BattleFixture.dummy()), fixed());
-        second.startBattle();
+        Battle second = BattleFixture.started(List.of(fresh), List.of(BattleFixture.dummy()), fixed());
         for (int i = 0; i < 4; i++) {
             second.fire(com.laosun.aluminium.trigger.TriggerPayload.Simple.of(TriggerEvent.TAKING_HIT,
                     second.enemies().getFirst(), fresh, 0, 0));
@@ -313,8 +309,7 @@ public class BladeTest {
     private static int chargeAfterSpending(int eidolon, int payments) {
         Character blade = CharacterFactory.create(BLADE, LEVEL);
         blade.setEidolonRank(eidolon);
-        Battle battle = new Battle(List.of(blade), List.of(BattleFixture.dummy()), fixed());
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(blade), List.of(BattleFixture.dummy()), fixed());
         battle.processRequests();
         for (int i = 0; i < payments; i++) {
             battle.fire(TriggerPayload.Simple.of(TriggerEvent.HP_CONSUMED, blade, blade, 0, 100));
@@ -530,8 +525,7 @@ public class BladeTest {
         Character unit = CharacterFactory.create(BLADE, LEVEL);
         unit.setEidolonRank(2);   // 星魂 gated: the rule carries min_eidolon
         Enemy enemy = BattleFixture.monster();
-        Battle battle = new Battle(List.of(unit), List.of(enemy), BattleFixture.seeded());
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(unit), List.of(enemy), BattleFixture.seeded());
         if (state) {
             unit.getBuffManager().addBuff(new StateBuff(STATE, 3));
         }
@@ -573,8 +567,7 @@ public class BladeTest {
     }
 
     private static Battle fixture(Character blade, Enemy enemy) {
-        Battle battle = new Battle(List.of(blade), List.of(enemy), fixed());
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(blade), List.of(enemy), fixed());
         return battle;
     }
 
@@ -590,9 +583,8 @@ public class BladeTest {
         Enemy left = BattleFixture.dummy();
         Enemy centre = BattleFixture.dummy();
         Enemy right = BattleFixture.dummy();
-        Battle battle = new Battle(new ArrayList<>(List.of(blade)),
+        Battle battle = BattleFixture.started(new ArrayList<>(List.of(blade)),
                 new ArrayList<>(List.of(left, centre, right)), BattleFixture.alwaysRoll(0.0));
-        battle.startBattle();
         if (tally > 0) {
             blade.getResources().gain(TALLY, tally);
         }
@@ -649,9 +641,8 @@ public class BladeTest {
             Enemy second = BattleFixture.dummy();
             Enemy third = BattleFixture.dummy();
             enemies = List.of(first, second, third);
-            battle = new Battle(new ArrayList<>(List.of(blade)), new ArrayList<>(enemies),
+            battle = BattleFixture.started(new ArrayList<>(List.of(blade)), new ArrayList<>(enemies),
                     BattleFixture.alwaysRoll(0.0));
-            battle.startBattle();
             battle.processRequests();
             enemyHpBefore = enemyHp();
         }

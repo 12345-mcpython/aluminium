@@ -43,9 +43,8 @@ public class ExtraTurnLoudnessTest {
     public void aMemospriteOutsideTheActionOrderIsRefusedLoudly() {
         Character cyrene = CharacterFactory.create(CYRENE, LEVEL);
         Character ally = CharacterFactory.create(ALLY, LEVEL);
-        Battle battle = new Battle(List.of(cyrene, ally),
+        Battle battle = BattleFixture.started(List.of(cyrene, ally),
                 List.of(BattleFixture.monster()), BattleFixture.seeded());
-        battle.startBattle();
         battle.processRequests();
         battle.summonServant(cyrene);
         battle.processRequests();
@@ -69,9 +68,8 @@ public class ExtraTurnLoudnessTest {
     public void anOrdinaryCharacterStillGetsOne() {
         Character cyrene = CharacterFactory.create(CYRENE, LEVEL);
         Character ally = CharacterFactory.create(ALLY, LEVEL);
-        Battle battle = new Battle(List.of(cyrene, ally),
+        Battle battle = BattleFixture.started(List.of(cyrene, ally),
                 List.of(BattleFixture.monster()), BattleFixture.seeded());
-        battle.startBattle();
         battle.processRequests();
 
         ally.setTriggerTable(new TriggerTable(ALLY, List.of(

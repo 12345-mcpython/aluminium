@@ -91,8 +91,7 @@ public class OriginalDamageRiderTest {
         her.setAttribute(com.laosun.aluminium.enums.AttributeType.CRIT_CHANCE,
                 new com.laosun.aluminium.model.DoubleValue(0));
         Enemy enemy = BattleFixture.monster();
-        Battle battle = new Battle(List.of(her), List.of(enemy), BattleFixture.seeded());
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(her), List.of(enemy), BattleFixture.seeded());
         double before = enemy.getCurrentHp();
         her.getSkills().get(SkillType.ULTRA).execute(battle, her, List.of(enemy));
         battle.processRequests();
@@ -107,8 +106,7 @@ public class OriginalDamageRiderTest {
         Character owner = CharacterFactory.create(HIMEKO, LEVEL, false, null, null, 0);
         owner.setTriggerTable(new TriggerTable(HIMEKO, share > 0 ? List.of(rider(share)) : List.of()));
         Enemy enemy = BattleFixture.monster();
-        Battle battle = new Battle(List.of(owner), List.of(enemy), BattleFixture.seeded());
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(owner), List.of(enemy), BattleFixture.seeded());
         double before = enemy.getCurrentHp();
         owner.getSkills().get(SkillType.COMMON).execute(battle, owner, List.of(enemy));
         battle.processRequests();

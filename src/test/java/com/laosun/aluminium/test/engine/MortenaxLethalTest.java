@@ -31,8 +31,7 @@ public class MortenaxLethalTest {
     public void aLethalBlowCostsTheFormAndLeavesHalfABar() {
         Character mortenax = CharacterFactory.create(MORTENAX, LEVEL);
         Enemy enemy = BattleFixture.monster();
-        Battle battle = new Battle(List.of(mortenax), List.of(enemy), BattleFixture.alwaysRoll(0.0));
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(mortenax), List.of(enemy), BattleFixture.alwaysRoll(0.0));
         battle.processRequests();
         battle.castImmediate(mortenax.getSkills().get(SkillType.ULTRA), mortenax, List.of(enemy));
         battle.processRequests();
@@ -59,8 +58,7 @@ public class MortenaxLethalTest {
     public void withoutTheFormTheBlowKills() {
         Character mortenax = CharacterFactory.create(MORTENAX, LEVEL);
         Enemy enemy = BattleFixture.monster();
-        Battle battle = new Battle(List.of(mortenax), List.of(enemy), BattleFixture.alwaysRoll(0.0));
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(mortenax), List.of(enemy), BattleFixture.alwaysRoll(0.0));
         battle.processRequests();
 
         battle.applyDamage(mortenax, new Damage(enemy, mortenax, DamageElement.PHYSICAL, DamageType.NORMAL,

@@ -28,9 +28,8 @@ public class SkyOdeStackTest {
         Character cyrene = CharacterFactory.create(CYRENE, LEVEL);
         Character hyacine = CharacterFactory.create(HYACINE, LEVEL);
         Character other = CharacterFactory.create(OTHER, LEVEL);
-        Battle battle = new Battle(List.of(cyrene, hyacine, other),
+        Battle battle = BattleFixture.started(List.of(cyrene, hyacine, other),
                 List.of(BattleFixture.monster()), BattleFixture.seeded());
-        battle.startBattle();
         battle.processRequests();
         cyrene = battle.characters().get(0);
         hyacine = battle.characters().get(1);
@@ -62,9 +61,8 @@ public class SkyOdeStackTest {
     public void theClauseDoesNothingWhenSheIsNotThere() {
         Character cyrene = CharacterFactory.create(CYRENE, LEVEL);
         Character other = CharacterFactory.create(OTHER, LEVEL);
-        Battle battle = new Battle(List.of(cyrene, other),
+        Battle battle = BattleFixture.started(List.of(cyrene, other),
                 List.of(BattleFixture.monster()), BattleFixture.seeded());
-        battle.startBattle();
         battle.processRequests();
         cyrene = battle.characters().get(0);
         other = battle.characters().get(1);

@@ -87,8 +87,7 @@ public class SkillParamMagnitudeTest {
                 .skillLevel(SkillType.SKILL, 1)
                 .triggerTable(new TriggerTable(MARCH, List.of(TriggerSpecs.rule("BATTLE_START", null, effect))))
                 .build();
-        Battle battle = new Battle(List.of(march), List.of(BattleFixture.dummy()), BattleFixture.seeded());
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(march), List.of(BattleFixture.dummy()), BattleFixture.seeded());
 
         double rowValue = march.getSkills().get(SkillType.SKILL).getData().getSkills().get(0).get(3);
         Assertions.assertEquals(rowValue, march.getShield(), EPS,
@@ -248,8 +247,7 @@ public class SkillParamMagnitudeTest {
         builder = builder.skillLevel(SkillType.SKILL, skillLevel);
         Character march = builder.build();
         Enemy enemy = BattleFixture.monster();
-        Battle battle = new Battle(List.of(march), List.of(enemy), BattleFixture.seeded());
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(march), List.of(enemy), BattleFixture.seeded());
         battle.castImmediate(march.getSkills().get(SkillType.ULTRA), march, List.of(enemy));
 
         var burn = enemy.getBuffManager().findBuff(com.laosun.aluminium.buff.DotBuff.class);
@@ -274,8 +272,7 @@ public class SkillParamMagnitudeTest {
                         List.of(TriggerSpecs.rule("SKILL_CAST", null, effect))));
         builder = builder.skillLevel(SkillType.SKILL, skillLevel);
         Character march = builder.build();
-        Battle battle = new Battle(List.of(march), List.of(BattleFixture.dummy()), BattleFixture.seeded());
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(march), List.of(BattleFixture.dummy()), BattleFixture.seeded());
         battle.castImmediate(new com.laosun.aluminium.skill.DefaultSkill(MARCH, 2, skillLevel), march,
                 List.of(march));
         return march.getShield();
@@ -285,8 +282,7 @@ public class SkillParamMagnitudeTest {
      * Starts a battle (so {@code BATTLE_START} fires) and reads the shield she put on herself.
      */
     private static double shieldOf(Character march) {
-        Battle battle = new Battle(List.of(march), List.of(BattleFixture.dummy()), BattleFixture.seeded());
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(march), List.of(BattleFixture.dummy()), BattleFixture.seeded());
         return march.getShield();
     }
 

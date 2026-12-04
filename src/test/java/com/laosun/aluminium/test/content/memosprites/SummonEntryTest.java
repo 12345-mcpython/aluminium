@@ -184,9 +184,7 @@ public class SummonEntryTest {
     @Test
     public void theAuthoredRuleMakesTheMemospriteActFirst() {
         Character owner = CharacterFactory.create(OWNER, LEVEL);
-        Battle battle = new Battle(List.of(owner), List.of(dummy()), BattleFixture.seeded());
-
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(owner), List.of(dummy()), BattleFixture.seeded());
 
         Summon evey = battle.memospriteOf(owner);
         Assertions.assertNotNull(evey, "precondition: her talent summoned it at battle start");

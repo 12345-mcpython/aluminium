@@ -92,8 +92,7 @@ public class AshveilTest {
         Character ashveil = CharacterFactory.create(ASHVEIL, LEVEL);
         Character ally = CharacterFactory.create(ALLY, LEVEL);
         Enemy enemy = BattleFixture.monster();
-        Battle battle = new Battle(List.of(ashveil, ally), List.of(enemy), fixed());
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(ashveil, ally), List.of(enemy), fixed());
         // Make the enemy the Bait first: without it neither guard passes.
         battle.castImmediate(ashveil.getSkills().get(com.laosun.aluminium.enums.SkillType.SKILL), ashveil, List.of(enemy));
 
@@ -184,8 +183,7 @@ public class AshveilTest {
         Character owner = CharacterFactory.create(ASHVEIL, LEVEL);
         Character ally = CharacterFactory.create(ALLY, LEVEL);
         Enemy enemy = BattleFixture.monster();
-        Battle battle = new Battle(List.of(owner, ally), List.of(enemy), BattleFixture.seeded());
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(owner, ally), List.of(enemy), BattleFixture.seeded());
         // The follow-up half is two mutually exclusive rules; both are asked in-battle, one per actor.
         int seen = 0;
         for (var actor : List.of(owner, ally)) {
@@ -282,8 +280,7 @@ public class AshveilTest {
         Character ashveil = CharacterFactory.create(ASHVEIL, LEVEL);
         Character ally = CharacterFactory.create(ALLY, LEVEL);
         Enemy enemy = BattleFixture.monster();
-        Battle battle = new Battle(List.of(ashveil, ally), List.of(enemy), fixed());
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(ashveil, ally), List.of(enemy), fixed());
         battle.castImmediate(ashveil.getSkills().get(com.laosun.aluminium.enums.SkillType.SKILL), ashveil, List.of(enemy));
         double before = ashveil.getCurrentEnergy();
         battle.fire(com.laosun.aluminium.trigger.TriggerPayload.Simple.of(TriggerEvent.ALLY_ATTACK, teammate ? ally : ashveil, enemy, 0, 0));
@@ -303,8 +300,7 @@ public class AshveilTest {
         List<Character> party = withOwner
                 ? List.of(CharacterFactory.create(ASHVEIL, LEVEL), ally)
                 : List.of(ally);
-        Battle battle = new Battle(party, List.of(enemy), BattleFixture.seeded());
-        battle.startBattle();
+        Battle battle = BattleFixture.started(party, List.of(enemy), BattleFixture.seeded());
         ally.getAttribute(AttributeType.CRIT_CHANCE)
                 .addModifier(DoubleValue.Modifier.pure(2.0, DoubleValue.Modifier.ModifierSource.BUFF, 150401));
         Assertions.assertTrue(ally.getAttribute(AttributeType.CRIT_CHANCE).get() >= 1.0,
@@ -322,9 +318,8 @@ public class AshveilTest {
      */
     private static Battle soloBoard(int eidolon) {
         Character owner = CharacterFactory.create(ASHVEIL, LEVEL, true, null, null, eidolon);
-        Battle battle = new Battle(new ArrayList<>(List.of(owner)),
+        Battle battle = BattleFixture.started(new ArrayList<>(List.of(owner)),
                 new ArrayList<>(List.of(BattleFixture.monster())), BattleFixture.alwaysRoll(0.0));
-        battle.startBattle();
         return battle;
     }
 
@@ -343,9 +338,8 @@ public class AshveilTest {
     private static double taken(int eidolon) {
         Character owner = CharacterFactory.create(ASHVEIL, LEVEL, true, null, null, eidolon);
         Enemy enemy = BattleFixture.monster();
-        Battle battle = new Battle(new ArrayList<>(List.of(owner)), new ArrayList<>(List.of(enemy)),
+        Battle battle = BattleFixture.started(new ArrayList<>(List.of(owner)), new ArrayList<>(List.of(enemy)),
                 BattleFixture.alwaysRoll(0.0));
-        battle.startBattle();
         double before = enemy.getCurrentHp();
         battle.applyDamage(enemy, new com.laosun.aluminium.damage.Damage(owner, enemy,
                 com.laosun.aluminium.enums.DamageElement.THUNDER,
@@ -370,9 +364,8 @@ public class AshveilTest {
     private static double hitAt(double fraction) {
         Character owner = CharacterFactory.create(ASHVEIL, LEVEL, true, null, null, 1);
         Enemy enemy = BattleFixture.dummy();
-        Battle battle = new Battle(new ArrayList<>(List.of(owner)), new ArrayList<>(List.of(enemy)),
+        Battle battle = BattleFixture.started(new ArrayList<>(List.of(owner)), new ArrayList<>(List.of(enemy)),
                 BattleFixture.alwaysRoll(0.0));
-        battle.startBattle();
         // Small steps: a single hit sized to the gap is multiplied by the zones and kills the target.
         for (int step = 0; step < 200 && enemy.getCurrentHp() > enemy.getMaxHp() * fraction; step++) {
             battle.applyDamage(enemy, new com.laosun.aluminium.damage.Damage(owner, enemy,
@@ -400,8 +393,7 @@ public class AshveilTest {
 
         private Fixture(int eidolon) {
             ashveil = CharacterFactory.create(ASHVEIL, 80, false, null, null, eidolon);
-            battle = new Battle(List.of(ashveil, ally), List.of(enemy), BattleFixture.seeded());
-            battle.startBattle();
+            battle = BattleFixture.started(List.of(ashveil, ally), List.of(enemy), BattleFixture.seeded());
             battle.processRequests();
             // the bait is what the talent reacts to
             ashveil.getBuffManager();

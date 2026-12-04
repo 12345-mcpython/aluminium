@@ -34,8 +34,7 @@ public class DrRatioFallbackTest {
         Character ratio = CharacterFactory.create(RATIO, LEVEL);
         Enemy a = EnemyFactory.create(1002011, 90, 1);
         Enemy b = EnemyFactory.create(1002011, 90, 2);
-        Battle battle = new Battle(List.of(ratio), List.of(a, b), BattleFixture.seeded());
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(ratio), List.of(a, b), BattleFixture.seeded());
         a.perish();
         Assertions.assertTrue(a.isDeath(), "the fixture must leave A defeated");
         Assertions.assertTrue(battle.enemies().contains(a),

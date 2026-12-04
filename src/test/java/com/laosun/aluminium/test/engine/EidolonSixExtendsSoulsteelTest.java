@@ -43,9 +43,8 @@ public class EidolonSixExtendsSoulsteelTest {
 
     private static boolean survivesTheTick(int eidolon) {
         Character her = CharacterFactory.create(YANQING, 80, false, null, null, eidolon);
-        Battle battle = new Battle(List.of(her),
+        Battle battle = BattleFixture.started(List.of(her),
                 List.of(BattleFixture.monster()), BattleFixture.seeded());
-        battle.startBattle();
         battle.processRequests();
 
         // Her skill applies [智剑连心] for one turn.

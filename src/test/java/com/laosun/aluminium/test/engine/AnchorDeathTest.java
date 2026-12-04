@@ -56,13 +56,12 @@ public class AnchorDeathTest {
                 TriggerSpecs.rule(TriggerEvent.ULT_CAST.name(), List.of("actor == self"), cut))));
         Character probe = CharacterFactory.create(PROBE, LEVEL);
         Enemy victim = BattleFixture.monster();
-        Battle battle = new Battle(List.of(caster, probe), List.of(victim), new Random() {
+        Battle battle = BattleFixture.started(List.of(caster, probe), List.of(victim), new Random() {
             @Override
             public double nextDouble() {
                 return 1.0;                       // Note: never crits: the subject is the anchor, not the roll
             }
         });
-        battle.startBattle();
 
         double baseline = hit(battle, probe, victim);                       // Note: no ultimate yet: no cut anywhere
         battle.fire(com.laosun.aluminium.trigger.TriggerPayload.Simple.of(TriggerEvent.ULT_CAST, caster, victim, 0, 0));

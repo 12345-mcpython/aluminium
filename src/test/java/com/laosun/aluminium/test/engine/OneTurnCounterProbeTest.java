@@ -43,8 +43,7 @@ public class OneTurnCounterProbeTest {
                 TriggerSpecs.rule("SKILL_POINT_SPENT", List.of("self_stacks:" + COUNT + " < 9"),
                         oneTurnCounter()))));
         Enemy enemy = BattleFixture.monster();
-        Battle battle = new Battle(List.of(unit), List.of(enemy), BattleFixture.seeded());
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(unit), List.of(enemy), BattleFixture.seeded());
         var skill = unit.getSkills().values().stream()
                 .filter(candidate -> candidate.getData() != null
                         && candidate.getData().getCategory() == SkillCategory.BPSKILL)
@@ -81,8 +80,7 @@ public class OneTurnCounterProbeTest {
         watcher.setTriggerTable(new TriggerTable(UNIT, List.of(
                 TriggerSpecs.rule("SKILL_POINT_SPENT", List.of("actor == self"), oneTurnCounter()))));
         Enemy target = BattleFixture.monster();
-        Battle second = new Battle(List.of(watcher), List.of(target), BattleFixture.seeded());
-        second.startBattle();
+        Battle second = BattleFixture.started(List.of(watcher), List.of(target), BattleFixture.seeded());
         var secondSkill = watcher.getSkills().values().stream()
                 .filter(candidate -> candidate.getData() != null
                         && candidate.getData().getCategory() == SkillCategory.BPSKILL)

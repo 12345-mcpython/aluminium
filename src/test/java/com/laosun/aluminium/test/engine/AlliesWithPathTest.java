@@ -44,8 +44,7 @@ public class AlliesWithPathTest {
             team.add(CharacterFactory.create(YAO_GUANG, 80));
         }
         team.add(CharacterFactory.create(HUNTER, 80));
-        Battle battle = new Battle(team, List.of(EnemyFactory.create(1002011, 100, 1)), BattleFixture.seeded());
-        battle.startBattle();
+        Battle battle = BattleFixture.started(team, List.of(EnemyFactory.create(1002011, 100, 1)), BattleFixture.seeded());
         battle.processRequests();
         Character pearl = battle.characters().stream().filter(c -> c.getCid() == PEARL).findFirst().orElseThrow();
         pearl.setTriggerTable(new TriggerTable(PEARL, List.of(

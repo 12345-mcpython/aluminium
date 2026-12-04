@@ -42,8 +42,7 @@ public class TargetWeaknessCountTest {
         TriggerSpecs.set(pay, "target", "self");
         unit.setTriggerTable(new TriggerTable(UNIT, List.of(TriggerSpecs.rule("DEALING_DAMAGE",
                 List.of("actor == self", "target_weakness_count >= 1"), pay))));
-        Battle battle = new Battle(List.of(unit, CharacterFactory.create(ALLY, LEVEL)), List.of(enemy), BattleFixture.seeded());
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(unit, CharacterFactory.create(ALLY, LEVEL)), List.of(enemy), BattleFixture.seeded());
         double before = unit.getCurrentEnergy();
         battle.applyDamage(enemy, new Damage(unit, enemy, DamageElement.FIRE, DamageType.NORMAL, 10));
         boolean fired = unit.getCurrentEnergy() > before;

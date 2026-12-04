@@ -64,8 +64,7 @@ public class EnemyCountConditionTest {
         for (int i = 0; i < enemies; i++) {
             foes.add(BattleFixture.monster());
         }
-        Battle battle = new Battle(List.of(wearer), foes, BattleFixture.seeded());
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(wearer), foes, BattleFixture.seeded());
         battle.setCurrentMove(new Signal(wearer));
         battle.beforeMove();
         battle.afterMove();

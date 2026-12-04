@@ -114,9 +114,8 @@ public class LukaEidolonTest {
 
     private static Battle battle(int eidolon) {
         Character luka = CharacterFactory.create(LUKA, LEVEL, true, null, null, eidolon);
-        Battle battle = new Battle(new ArrayList<>(List.of(luka, CharacterFactory.create(1001, LEVEL))),
+        Battle battle = BattleFixture.started(new ArrayList<>(List.of(luka, CharacterFactory.create(1001, LEVEL))),
                 new ArrayList<>(List.of(BattleFixture.monster())), BattleFixture.seeded());
-        battle.startBattle();
         return battle;
     }
 
@@ -135,9 +134,8 @@ public class LukaEidolonTest {
         Character luka = CharacterFactory.create(LUKA, LEVEL, true, null, null, eidolon);
         Character holder = CharacterFactory.create(1001, LEVEL);
         Enemy enemy = BattleFixture.monster();
-        Battle battle = new Battle(new ArrayList<>(List.of(luka, holder)),
+        Battle battle = BattleFixture.started(new ArrayList<>(List.of(luka, holder)),
                 new ArrayList<>(List.of(enemy)), BattleFixture.seeded());
-        battle.startBattle();
         if (bleeding) {
             enemy.getBuffManager().addBuff(new DotBuff(holder, DamageElement.PHYSICAL, 10, 3, 0, "dot:bleed"));
         }
@@ -151,9 +149,8 @@ public class LukaEidolonTest {
         if (physicalWeakness) {
             enemy.addWeakness(DamageElement.PHYSICAL);
         }
-        Battle battle = new Battle(new ArrayList<>(List.of(luka, CharacterFactory.create(1001, LEVEL))),
+        Battle battle = BattleFixture.started(new ArrayList<>(List.of(luka, CharacterFactory.create(1001, LEVEL))),
                 new ArrayList<>(List.of(enemy)), BattleFixture.alwaysRoll(0.0));
-        battle.startBattle();
         int before = luka.getBuffManager().stacksOf(FIGHTING_SPIRIT);
         battle.castImmediate(luka.getSkills().get(SkillType.SKILL), luka, List.of(enemy));
         return luka.getBuffManager().stacksOf(FIGHTING_SPIRIT) - before;
@@ -163,9 +160,8 @@ public class LukaEidolonTest {
     private static double basicDamage(int eidolon, boolean bleeding) {
         Character luka = CharacterFactory.create(LUKA, LEVEL, true, null, null, eidolon);
         Enemy enemy = BattleFixture.dummy();
-        Battle battle = new Battle(new ArrayList<>(List.of(luka)), new ArrayList<>(List.of(enemy)),
+        Battle battle = BattleFixture.started(new ArrayList<>(List.of(luka)), new ArrayList<>(List.of(enemy)),
                 BattleFixture.alwaysRoll(0.0));
-        battle.startBattle();
         if (bleeding) {
             enemy.getBuffManager().addBuff(new DotBuff(luka, DamageElement.PHYSICAL, 10_000, 3, 0, LACERATION));
         }

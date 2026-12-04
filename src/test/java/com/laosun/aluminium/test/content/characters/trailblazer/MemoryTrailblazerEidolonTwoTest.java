@@ -61,9 +61,8 @@ public class MemoryTrailblazerEidolonTwoTest {
     private static Scene sceneWithAglaea(int cid) {
         Character trailblazer = CharacterFactory.create(cid, LEVEL, false, null, null, 2);
         Character aglaea = CharacterFactory.create(AGLAEA, LEVEL);
-        Battle battle = new Battle(List.of(trailblazer, aglaea),
+        Battle battle = BattleFixture.started(List.of(trailblazer, aglaea),
                 List.of(BattleFixture.monster()), BattleFixture.seeded());
-        battle.startBattle();
         battle.processRequests();
         return new Scene(battle, trailblazer, aglaea);
     }

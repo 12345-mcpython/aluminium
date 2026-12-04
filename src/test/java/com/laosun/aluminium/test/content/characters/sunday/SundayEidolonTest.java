@@ -50,8 +50,7 @@ public class SundayEidolonTest {
     public void theSkillGivesThePairDifferentDefenceIgnore() {
         Character sunday = CharacterFactory.create(SUNDAY, LEVEL, false, null, null, 1);
         Character ally = CharacterFactory.create(MEMOSPRITE_ALLY, LEVEL);
-        Battle battle = new Battle(List.of(sunday, ally), List.of(BattleFixture.dummy()), BattleFixture.seeded());
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(sunday, ally), List.of(BattleFixture.dummy()), BattleFixture.seeded());
         // 阿格莱雅 brings 衣匠 out with her Ultimate, so the ally really has a summon to aim at.
         battle.castImmediate(ally.getSkills().get(SkillType.ULTRA), ally, List.of(BattleFixture.dummy()));
         battle.processRequests();
@@ -71,8 +70,7 @@ public class SundayEidolonTest {
     public void nothingHappensWithoutTheEidolon() {
         Character sunday = CharacterFactory.create(SUNDAY, LEVEL);
         Character ally = CharacterFactory.create(MEMOSPRITE_ALLY, LEVEL);
-        Battle battle = new Battle(List.of(sunday, ally), List.of(BattleFixture.dummy()), BattleFixture.seeded());
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(sunday, ally), List.of(BattleFixture.dummy()), BattleFixture.seeded());
         battle.castImmediate(sunday.getSkills().get(SkillType.SKILL), sunday, List.of(ally));
         battle.processRequests();
         Assertions.assertEquals(0.0, ally.getAttribute(AttributeType.DEFENCE_IGNORE).get(), EPS,
@@ -96,8 +94,7 @@ public class SundayEidolonTest {
     public void theFirstUltimatePaysTwoPointsAndTheBeatifiedSharesThirtyPercent() {
         Character sunday = CharacterFactory.create(SUNDAY, LEVEL, false, null, null, 2);
         Character ally = CharacterFactory.create(ALLY, LEVEL);
-        Battle battle = new Battle(List.of(sunday, ally), List.of(BattleFixture.dummy()), BattleFixture.seeded());
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(sunday, ally), List.of(BattleFixture.dummy()), BattleFixture.seeded());
         int pool = battle.getSkillPoints();
 
         battle.castImmediate(sunday.getSkills().get(SkillType.ULTRA), sunday, List.of(ally));
@@ -189,8 +186,7 @@ public class SundayEidolonTest {
     private static double shareAt(int eidolon) {
         Character sunday = CharacterFactory.create(SUNDAY, LEVEL, false, null, null, eidolon);
         Character ally = CharacterFactory.create(ALLY, LEVEL);
-        Battle battle = new Battle(List.of(sunday, ally), List.of(BattleFixture.dummy()), BattleFixture.seeded());
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(sunday, ally), List.of(BattleFixture.dummy()), BattleFixture.seeded());
         battle.castImmediate(sunday.getSkills().get(SkillType.ULTRA), sunday, List.of(ally));
         battle.processRequests();
         return ally.getBuffManager().allBuffsOf(com.laosun.aluminium.buff.StatModifierBuff.class).stream()
@@ -200,8 +196,7 @@ public class SundayEidolonTest {
 
     private static double energyAfterOneTurn(int eidolon) {
         Character sunday = CharacterFactory.create(SUNDAY, LEVEL, false, null, null, eidolon);
-        Battle battle = new Battle(List.of(sunday), List.of(BattleFixture.dummy()), BattleFixture.seeded());
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(sunday), List.of(BattleFixture.dummy()), BattleFixture.seeded());
         // The trace pays 25 at start; the reading is the DIFFERENCE a turn makes. Announced directly: the action order
         // reaching his turn is its own job, and driving a whole round here would mix its outcome into the measurement.
         double before = sunday.getCurrentEnergy();
@@ -241,8 +236,7 @@ public class SundayEidolonTest {
     private static Battle scene(int eidolon) {
         Character sunday = CharacterFactory.create(SUNDAY, LEVEL, false, null, null, eidolon);
         Character ally = CharacterFactory.create(ALLY, LEVEL);
-        Battle battle = new Battle(List.of(sunday, ally), List.of(BattleFixture.dummy()), BattleFixture.seeded());
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(sunday, ally), List.of(BattleFixture.dummy()), BattleFixture.seeded());
         return battle;
     }
 

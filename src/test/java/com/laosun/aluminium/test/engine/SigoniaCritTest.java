@@ -42,8 +42,7 @@ public class SigoniaCritTest {
     public void critDamageStacksOnlyUpToTheDocumentedCap() {
         Character unit = CharacterFactory.create(WEARER, LEVEL, true, null, RelicFactory.suit(313, 2, RELIC_LEVEL));
         Enemy enemy = BattleFixture.monster();
-        Battle battle = new Battle(List.of(unit), List.of(enemy), BattleFixture.seeded());
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(unit), List.of(enemy), BattleFixture.seeded());
         battle.setCurrentMove(new Signal(unit));
         battle.beforeMove();
         double before = unit.getAttribute(AttributeType.CRIT_ATTACK).get();

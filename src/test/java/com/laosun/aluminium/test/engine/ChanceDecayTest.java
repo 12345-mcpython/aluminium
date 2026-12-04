@@ -117,10 +117,9 @@ public class ChanceDecayTest {
     }
 
     private static Battle battle(ScriptedRng rng, List<TriggerSpec> specs) {
-        Battle battle = new Battle(
+        Battle battle = BattleFixture.started(
                 List.of(CharacterFactory.create(WOLF, 80), CharacterFactory.create(ALLY, 80)),
                 List.of(BattleFixture.monster()), rng);
-        battle.startBattle();
         battle.processRequests();
         battle.characters().getFirst().setTriggerTable(new TriggerTable(WOLF, specs));
         return battle;

@@ -63,8 +63,7 @@ public class HyacineEidolonsTest {
     public void rankOneHealsTheAttackerForEightPercentOfHerMaxHp() {
         Character hyacine = CharacterFactory.create(HYACINE, 80, true, null, null, 6);
         Character ally = CharacterFactory.create(ALLY, 80);
-        Battle battle = new Battle(List.of(hyacine, ally), List.of(BattleFixture.dummy()), BattleFixture.seeded());
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(hyacine, ally), List.of(BattleFixture.dummy()), BattleFixture.seeded());
         battle.processRequests();
         SkillExecutor.execute(battle, hyacine.getSkills().get(SkillType.ULTRA), hyacine,
                 List.of(battle.enemies().getFirst()));
@@ -92,8 +91,7 @@ public class HyacineEidolonsTest {
     public void rankTwoRaisesSpeedWhenAnAllyLosesHp() {
         Character hyacine = CharacterFactory.create(HYACINE, 80, true, null, null, 6);
         Character ally = CharacterFactory.create(ALLY, 80);
-        Battle battle = new Battle(List.of(hyacine, ally), List.of(BattleFixture.dummy()), BattleFixture.seeded());
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(hyacine, ally), List.of(BattleFixture.dummy()), BattleFixture.seeded());
         battle.processRequests();
         double base = ally.getAttribute(com.laosun.aluminium.enums.AttributeType.SPEED).baseValue();
         double speedBefore = ally.getAttribute(com.laosun.aluminium.enums.AttributeType.SPEED).get();
@@ -175,9 +173,8 @@ public class HyacineEidolonsTest {
     public void aMemospriteSummonedAfterIkaStillGetsTheAura() {
         Character hyacine = CharacterFactory.create(HYACINE, 80, true, null, null, 6);
         Character cyrene = CharacterFactory.create(CYRENE, 80);
-        Battle battle = new Battle(List.of(hyacine, cyrene), List.of(BattleFixture.dummy()),
+        Battle battle = BattleFixture.started(List.of(hyacine, cyrene), List.of(BattleFixture.dummy()),
                 BattleFixture.seeded());
-        battle.startBattle();
         battle.processRequests();
 
         battle.summonMemosprite(hyacine);
@@ -204,9 +201,8 @@ public class HyacineEidolonsTest {
     public void withoutRankSixNothingIsGranted() {
         Character hyacine = CharacterFactory.create(HYACINE, 80);
         Character cyrene = CharacterFactory.create(CYRENE, 80);
-        Battle battle = new Battle(List.of(hyacine, cyrene), List.of(BattleFixture.dummy()),
+        Battle battle = BattleFixture.started(List.of(hyacine, cyrene), List.of(BattleFixture.dummy()),
                 BattleFixture.seeded());
-        battle.startBattle();
         battle.processRequests();
         battle.summonMemosprite(hyacine);
         battle.processRequests();
@@ -250,8 +246,7 @@ public class HyacineEidolonsTest {
     @Test
     public void rankThreeRaisesIkachisSkillByOne() {
         Character hyacine = CharacterFactory.create(HYACINE, 80, true, null, null, 6);
-        Battle battle = new Battle(List.of(hyacine), List.of(BattleFixture.monster()), BattleFixture.seeded());
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(hyacine), List.of(BattleFixture.monster()), BattleFixture.seeded());
         battle.processRequests();
         com.laosun.aluminium.entity.Summon ikachi = battle.summonServant(hyacine);
         Assertions.assertNotNull(ikachi, "precondition: her talent summons 小伊卡");
@@ -450,9 +445,8 @@ public class HyacineEidolonsTest {
     }
 
     private static Battle started(Character hyacine) {
-        Battle battle = new Battle(List.of(hyacine, CharacterFactory.create(ALLY, 80)),
+        Battle battle = BattleFixture.started(List.of(hyacine, CharacterFactory.create(ALLY, 80)),
                 List.of(BattleFixture.dummy()), BattleFixture.seeded());
-        battle.startBattle();
         battle.processRequests();
         return battle;
     }
@@ -479,8 +473,7 @@ public class HyacineEidolonsTest {
     private static double climb(int rank) {
         Character hyacine = CharacterFactory.create(HYACINE, 80, true, null, null, rank);
         Character ally = CharacterFactory.create(ALLY, 80);
-        Battle battle = new Battle(List.of(hyacine, ally), List.of(BattleFixture.monster()), BattleFixture.seeded());
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(hyacine, ally), List.of(BattleFixture.monster()), BattleFixture.seeded());
         battle.processRequests();
         int expectedLevel = rank >= 3 ? 12 : 10;
         Assertions.assertEquals(expectedLevel, hyacine.skillLevel(hyacine.getSkills().get(SkillType.ULTRA)),
@@ -505,9 +498,8 @@ public class HyacineEidolonsTest {
         EidolonSixFixture(int eidolon) {
             this.hyacine = CharacterFactory.create(HYACINE, 80, true, null, null, eidolon);
             this.ally = CharacterFactory.create(ALLY, 80);
-            this.battle = new Battle(List.of(hyacine, ally), List.of(BattleFixture.dummy()),
+            this.battle = BattleFixture.started(List.of(hyacine, ally), List.of(BattleFixture.dummy()),
                     BattleFixture.seeded());
-            battle.startBattle();
             battle.processRequests();
         }
 
@@ -531,9 +523,8 @@ public class HyacineEidolonsTest {
         RowLevelFixture(int eidolon) {
             this.hyacine = CharacterFactory.create(HYACINE, 80, true, null, null, eidolon);
             this.ally = CharacterFactory.create(ALLY, 80);
-            this.battle = new Battle(List.of(hyacine, ally), List.of(BattleFixture.dummy()),
+            this.battle = BattleFixture.started(List.of(hyacine, ally), List.of(BattleFixture.dummy()),
                     BattleFixture.seeded());
-            battle.startBattle();
             battle.processRequests();
             battle.summonMemosprite(hyacine);
             battle.processRequests();

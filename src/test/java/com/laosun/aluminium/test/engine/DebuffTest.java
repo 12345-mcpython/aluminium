@@ -266,9 +266,8 @@ public class DebuffTest {
     }
 
     private static Battle withAlly(TriggerSpec... specs) {
-        Battle battle = new Battle(List.of(ownerWith(specs), CharacterFactory.create(ALLY, LEVEL)),
+        Battle battle = BattleFixture.started(List.of(ownerWith(specs), CharacterFactory.create(ALLY, LEVEL)),
                 List.of(dummy()), BattleFixture.seeded());
-        battle.startBattle();
         return battle;
     }
 

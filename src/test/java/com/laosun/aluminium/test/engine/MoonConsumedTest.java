@@ -26,8 +26,7 @@ public class MoonConsumedTest {
     private static final int LEVEL = 80;
 
     private Battle ready(Character observer, Character payer, Enemy enemy) {
-        Battle battle = new Battle(List.of(observer, payer), List.of(enemy), BattleFixture.seeded());
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(observer, payer), List.of(enemy), BattleFixture.seeded());
         // Chain: 1 layer on SKILL_CAST, 1 on ULT_CAST -> 2 layers -> the entry rule grants [转魄].
         battle.fire(com.laosun.aluminium.trigger.TriggerPayload.Simple.of(TriggerEvent.SKILL_CAST, observer, enemy, 0, 0));
         battle.fire(com.laosun.aluminium.trigger.TriggerPayload.Simple.of(TriggerEvent.ULT_CAST, observer, enemy, 0, 0));

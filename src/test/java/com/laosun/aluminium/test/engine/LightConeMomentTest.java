@@ -70,8 +70,7 @@ public class LightConeMomentTest {
         Character wearer = CharacterFactory.create(WEARER, LEVEL, true, weapon);
         Character ally = CharacterFactory.create(ALLY, LEVEL);
         Enemy enemy = BattleFixture.monster();
-        Battle battle = new Battle(List.of(wearer, ally), List.of(enemy), BattleFixture.seeded());
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(wearer, ally), List.of(enemy), BattleFixture.seeded());
         return new Fixture(wearer, battle);
     }
 

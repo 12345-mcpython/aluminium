@@ -40,9 +40,8 @@ public class SilverWolfEidolonTwoDefectTest {
         Character wolf = CharacterFactory.create(WOLF, LEVEL, true, null, null, eidolon);
         Character ally = CharacterFactory.create(ALLY, LEVEL);
         Enemy enemy = BattleFixture.monster();
-        Battle battle = new Battle(new ArrayList<>(List.of(wolf, ally)),
+        Battle battle = BattleFixture.started(new ArrayList<>(List.of(wolf, ally)),
                 new ArrayList<>(List.of(enemy)), BattleFixture.seeded());
-        battle.startBattle();
         com.laosun.aluminium.skill.SkillExecutor.execute(battle, ally.getSkills().get(SkillType.COMMON), ally,
                 List.of(enemy));
         battle.processRequests();

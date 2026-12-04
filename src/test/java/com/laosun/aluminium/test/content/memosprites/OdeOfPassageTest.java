@@ -33,9 +33,8 @@ public class OdeOfPassageTest {
         Character cyrene = CharacterFactory.create(CYRENE, LEVEL);
         Character tribbie = CharacterFactory.create(TRIBBIE, LEVEL);
         Character bystander = CharacterFactory.create(BYSTANDER, LEVEL);
-        Battle battle = new Battle(List.of(cyrene, tribbie, bystander),
+        Battle battle = BattleFixture.started(List.of(cyrene, tribbie, bystander),
                 List.of(BattleFixture.monster()), BattleFixture.seeded());
-        battle.startBattle();
         battle.processRequests();
         Summon demiurge = battle.summonServant(cyrene);
         battle.processRequests();

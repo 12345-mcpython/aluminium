@@ -43,9 +43,8 @@ public class RemoveBySourceTest {
     public void aKindOwnSweepLeavesAnotherAppliersModifier() {
         Character owner = CharacterFactory.create(OWNER, LEVEL);
         Character other = CharacterFactory.create(OTHER, LEVEL);
-        Battle battle = new Battle(List.of(owner, other),
+        Battle battle = BattleFixture.started(List.of(owner, other),
                 List.of(BattleFixture.monster()), BattleFixture.seeded());
-        battle.startBattle();
         battle.processRequests();
 
         EffectSpec theirs = new EffectSpec();

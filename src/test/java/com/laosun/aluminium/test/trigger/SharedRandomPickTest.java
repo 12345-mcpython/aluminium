@@ -40,9 +40,8 @@ public class SharedRandomPickTest {
             owner.setTriggerTable(new TriggerTable(OWNER, List.of(rule)));
             Enemy a = BattleFixture.monster();
             Enemy b = BattleFixture.monster();
-            Battle battle = new Battle(new ArrayList<>(List.of(owner)),
+            Battle battle = BattleFixture.started(new ArrayList<>(List.of(owner)),
                     new ArrayList<>(List.of(a, b)), new java.util.Random(seed));
-            battle.startBattle();
 
             boolean aHit = a.getCurrentHp() < a.getMaxHp();
             boolean bHit = b.getCurrentHp() < b.getMaxHp();

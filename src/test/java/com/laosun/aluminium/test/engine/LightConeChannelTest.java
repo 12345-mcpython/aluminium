@@ -50,8 +50,7 @@ public class LightConeChannelTest {
         Weapon weapon = equipped ? Weapon.build(WEAPON_ID, LEVEL) : null;
         Character character = CharacterFactory.create(WEARER, LEVEL, true, weapon);
         Enemy enemy = BattleFixture.monster();
-        Battle battle = new Battle(List.of(character), List.of(enemy), BattleFixture.seeded());
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(character), List.of(enemy), BattleFixture.seeded());
         return new Fixture(character, enemy, battle);
     }
 
@@ -78,8 +77,7 @@ public class LightConeChannelTest {
     private static double attackDelta(int rank) {
         Character character = CharacterFactory.create(WEARER, LEVEL, true, Weapon.build(WEAPON_ID, LEVEL, false, rank));
         Enemy enemy = BattleFixture.monster();
-        Battle battle = new Battle(List.of(character), List.of(enemy), BattleFixture.seeded());
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(character), List.of(enemy), BattleFixture.seeded());
         battle.fire(com.laosun.aluminium.trigger.TriggerPayload.Simple.of(TriggerEvent.BASIC_ATTACK, character, enemy, 1, 0));
         Assertions.assertEquals(1, character.getBuffManager().stacksOf(COUNTER), "precondition: one layer");
         double base = character.getAttribute(com.laosun.aluminium.enums.AttributeType.ATTACK).baseValue();

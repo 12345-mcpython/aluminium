@@ -187,9 +187,8 @@ public class Jade1314Test {
     @Test
     public void aNewEnemyPutsOneLayerOnHer() {
         Character jade = CharacterFactory.create(JADE, LEVEL);
-        Battle battle = new Battle(new ArrayList<>(List.of(jade, CharacterFactory.create(1001, LEVEL))),
+        Battle battle = BattleFixture.started(new ArrayList<>(List.of(jade, CharacterFactory.create(1001, LEVEL))),
                 new ArrayList<>(List.of(BattleFixture.monster())), BattleFixture.seeded());
-        battle.startBattle();
         int atStart = jade.getBuffManager().stacksOf(GOODS);
 
         battle.addEnemy(BattleFixture.monster());
@@ -250,9 +249,8 @@ public class Jade1314Test {
     @Test
     public void theAurasFollowTheLayers() {
         Character jade = CharacterFactory.create(JADE, LEVEL, false, null, null, 0);
-        Battle battle = new Battle(List.of(jade),
+        Battle battle = BattleFixture.started(List.of(jade),
                 List.of(BattleFixture.monster()), BattleFixture.seeded());
-        battle.startBattle();
         battle.processRequests();
 
         int start = jade.getBuffManager().stacksOf(GOODS);
@@ -485,9 +483,8 @@ public class Jade1314Test {
     public void theContractKeepsHerFromCastingTheSkillAgain() {
         Character jade = CharacterFactory.create(JADE, LEVEL);
         Character ally = CharacterFactory.create(ALLY, LEVEL);
-        Battle battle = new Battle(List.of(jade, ally), List.of(BattleFixture.monster()),
+        Battle battle = BattleFixture.started(List.of(jade, ally), List.of(BattleFixture.monster()),
                 BattleFixture.seeded());
-        battle.startBattle();
         battle.processRequests();
         var skill = jade.getSkills().get(SkillType.SKILL);
         Assertions.assertTrue(SkillCastability.allows(skill, jade, battle), "before the contract she can cast it");
@@ -526,9 +523,8 @@ public class Jade1314Test {
 
     private static Battle battle() {
         Character jade = CharacterFactory.create(JADE, LEVEL);
-        Battle battle = new Battle(new ArrayList<>(List.of(jade, CharacterFactory.create(1001, LEVEL))),
+        Battle battle = BattleFixture.started(new ArrayList<>(List.of(jade, CharacterFactory.create(1001, LEVEL))),
                 new ArrayList<>(List.of(BattleFixture.monster())), BattleFixture.seeded());
-        battle.startBattle();
         return battle;
     }
 
@@ -575,9 +571,8 @@ public class Jade1314Test {
         private DebtFixture() {
             jade = CharacterFactory.create(JADE, LEVEL);
             ally = CharacterFactory.create(ALLY, LEVEL);
-            battle = new Battle(new ArrayList<>(List.of(jade, ally)),
+            battle = BattleFixture.started(new ArrayList<>(List.of(jade, ally)),
                     new ArrayList<>(List.of(BattleFixture.monster())), BattleFixture.seeded());
-            battle.startBattle();
         }
 
         private void skill(Character target) {
@@ -594,9 +589,8 @@ public class Jade1314Test {
         private CollectorFixture() {
             jade = CharacterFactory.create(JADE, LEVEL);
             ally = CharacterFactory.create(ALLY, LEVEL);
-            battle = new Battle(new ArrayList<>(List.of(jade, ally)), new ArrayList<>(List.of(enemy)),
+            battle = BattleFixture.started(new ArrayList<>(List.of(jade, ally)), new ArrayList<>(List.of(enemy)),
                     BattleFixture.alwaysRoll(0.99));
-            battle.startBattle();
         }
 
         private void makeCollector(Character who) {
@@ -636,8 +630,7 @@ public class Jade1314Test {
             if (technique) {
                 jade.getBuffManager().addBuff(new com.laosun.aluminium.buff.StateBuff("sys:technique", 1));
             }
-            battle = new Battle(List.of(jade, ally), List.of(enemy), BattleFixture.seeded());
-            battle.startBattle();
+            battle = BattleFixture.started(List.of(jade, ally), List.of(enemy), BattleFixture.seeded());
             battle.processRequests();
         }
 

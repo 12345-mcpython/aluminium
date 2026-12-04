@@ -480,8 +480,7 @@ public class ControlTest {
             enemy.setAttribute(AttributeType.EFFECT_RESISTANCE, new DoubleValue(0));
             this.hero.setTriggerTable(new TriggerTable(0,
                     java.util.List.of(rules)));
-            this.battle = new Battle(java.util.List.of(hero), java.util.List.of(enemy), BattleFixture.seeded());
-            battle.startBattle();
+            this.battle = BattleFixture.started(java.util.List.of(hero), java.util.List.of(enemy), BattleFixture.seeded());
         }
 
         /**

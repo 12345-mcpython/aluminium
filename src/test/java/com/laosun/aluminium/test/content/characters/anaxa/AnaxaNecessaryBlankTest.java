@@ -60,8 +60,7 @@ public class AnaxaNecessaryBlankTest {
         Character anaxa = CharacterFactory.create(ANAXA, LEVEL, false, null, null, 6);
         Enemy enemy = BattleFixture.monster();
         enemy.setMaxStance(10_000);
-        Battle battle = new Battle(List.of(anaxa), List.of(enemy), BattleFixture.alwaysRoll(0.0));
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(anaxa), List.of(enemy), BattleFixture.alwaysRoll(0.0));
         double before = enemy.getCurrentHp();
         battle.applyDamage(enemy, new Damage(anaxa, enemy, DamageElement.WIND, DamageType.NORMAL, 1000));
         battle.processRequests();
@@ -70,8 +69,7 @@ public class AnaxaNecessaryBlankTest {
         Character plain = CharacterFactory.create(ANAXA, LEVEL);
         Enemy plainEnemy = BattleFixture.monster();
         plainEnemy.setMaxStance(10_000);
-        Battle plainBattle = new Battle(List.of(plain), List.of(plainEnemy), BattleFixture.alwaysRoll(0.0));
-        plainBattle.startBattle();
+        Battle plainBattle = BattleFixture.started(List.of(plain), List.of(plainEnemy), BattleFixture.alwaysRoll(0.0));
         double plainBefore = plainEnemy.getCurrentHp();
         plainBattle.applyDamage(plainEnemy, new Damage(plain, plainEnemy, DamageElement.WIND, DamageType.NORMAL, 1000));
         plainBattle.processRequests();
@@ -90,8 +88,7 @@ public class AnaxaNecessaryBlankTest {
         Character anaxa = CharacterFactory.create(ANAXA, LEVEL);
         Enemy enemy = BattleFixture.monster();
         enemy.setMaxStance(10_000);
-        Battle battle = new Battle(List.of(anaxa), List.of(enemy), BattleFixture.alwaysRoll(0.0));
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(anaxa), List.of(enemy), BattleFixture.alwaysRoll(0.0));
         anaxa.setCurrentEnergy(anaxa.getMaxEnergy());
 
         battle.castImmediate(anaxa.getSkills().get(com.laosun.aluminium.enums.SkillType.ULTRA), anaxa, List.of(enemy));
@@ -112,8 +109,7 @@ public class AnaxaNecessaryBlankTest {
     public void theSublimationStopsAnUnresistingTarget() {
         Character anaxa = CharacterFactory.create(ANAXA, LEVEL);
         Enemy bare = com.laosun.aluminium.entity.Enemy.fromAttributes("Test Dummy", 20000, 100, 100, 90);
-        Battle battle = new Battle(List.of(anaxa), List.of(bare), BattleFixture.alwaysRoll(0.0));
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(anaxa), List.of(bare), BattleFixture.alwaysRoll(0.0));
         anaxa.setCurrentEnergy(anaxa.getMaxEnergy());
         battle.castImmediate(anaxa.getSkills().get(com.laosun.aluminium.enums.SkillType.ULTRA), anaxa, List.of(bare));
         battle.processRequests();
@@ -123,8 +119,7 @@ public class AnaxaNecessaryBlankTest {
 
         Enemy resistant = BattleFixture.monster();
         Character second = CharacterFactory.create(ANAXA, LEVEL);
-        Battle other = new Battle(List.of(second), List.of(resistant), BattleFixture.alwaysRoll(0.0));
-        other.startBattle();
+        Battle other = BattleFixture.started(List.of(second), List.of(resistant), BattleFixture.alwaysRoll(0.0));
         second.setCurrentEnergy(second.getMaxEnergy());
         other.castImmediate(second.getSkills().get(com.laosun.aluminium.enums.SkillType.ULTRA), second,
                 List.of(resistant));
@@ -138,8 +133,7 @@ public class AnaxaNecessaryBlankTest {
     public void theSixthEidolonFiresBothBlanks() {
         Character anaxa = CharacterFactory.create(ANAXA, LEVEL, false, null, null, 6);
         Enemy enemy = BattleFixture.monster();
-        Battle battle = new Battle(List.of(anaxa), List.of(enemy), BattleFixture.alwaysRoll(0.0));
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(anaxa), List.of(enemy), BattleFixture.alwaysRoll(0.0));
         Assertions.assertEquals(0.5 + 1.4, anaxa.getAttribute(AttributeType.CRIT_ATTACK).get(), EPS,
                 "the crit-damage blank fires");
         Assertions.assertEquals(0.5, anaxa.getAttribute(AttributeType.ALL_DAMAGE_TYPE_BOOST).get(), EPS,
@@ -152,8 +146,7 @@ public class AnaxaNecessaryBlankTest {
         java.util.List<Character> party = new java.util.ArrayList<>();
         party.add(anaxa);
         party.addAll(allies);
-        Battle battle = new Battle(party, List.of(enemy), BattleFixture.alwaysRoll(0.0));
-        battle.startBattle();
+        Battle battle = BattleFixture.started(party, List.of(enemy), BattleFixture.alwaysRoll(0.0));
         return battle;
     }
 }

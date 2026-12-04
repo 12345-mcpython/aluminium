@@ -73,9 +73,8 @@ public class PastAndFutureNextAllyTest {
                     Character a = CharacterFactory.create(w, LEVEL, true, Weapon.build(21025, LEVEL, false, 1));
                     Character b = CharacterFactory.create(allies[i], LEVEL);
                     Character c = CharacterFactory.create(allies[j], LEVEL);
-                    Battle cand = new Battle(List.of(a, b, c),
+                    Battle cand = BattleFixture.started(List.of(a, b, c),
                             List.of(EnemyFactory.create(1002011, 90, 1)), BattleFixture.seeded());
-                    cand.startBattle();
                     List<CanHit> ord = orderOf(cand);
                     if (ord.size() != 4 || !ord.contains(a)) {
                         continue;

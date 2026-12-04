@@ -22,9 +22,8 @@ public class TrueSelfOdeDistinctAlliesTest {
         Character cyrene = CharacterFactory.create(1415, 80);
         Character one = CharacterFactory.create(1405, 80);
         Character two = CharacterFactory.create(1403, 80);
-        Battle battle = new Battle(List.of(cyrene, one, two),
+        Battle battle = BattleFixture.started(List.of(cyrene, one, two),
                 List.of(EnemyFactory.create(1002011, 100, 1)), BattleFixture.seeded());
-        battle.startBattle();
         battle.processRequests();
         var dragon = battle.summonMemosprite(battle.characters().get(0));
         battle.processRequests();

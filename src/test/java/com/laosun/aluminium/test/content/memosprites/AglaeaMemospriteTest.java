@@ -104,8 +104,7 @@ public class AglaeaMemospriteTest {
     @Test
     public void onlyOneHalfOfTheSkillAppliesAtATime() {
         Character aglaea = CharacterFactory.create(AGLAEA, LEVEL);
-        Battle battle = new Battle(List.of(aglaea), List.of(dummy()), BattleFixture.seeded());
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(aglaea), List.of(dummy()), BattleFixture.seeded());
         Summon tailor = battle.summonMemosprite(aglaea);
         battle.processRequests();
         double out = timeRemaining(battle, aglaea);
@@ -174,8 +173,7 @@ public class AglaeaMemospriteTest {
     @Test
     public void theAuthoredRulesStateTheirShape() {
         Character aglaea = CharacterFactory.create(AGLAEA, LEVEL);
-        Battle battle = new Battle(List.of(aglaea), List.of(dummy()), BattleFixture.seeded());
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(aglaea), List.of(dummy()), BattleFixture.seeded());
         Summon tailor = battle.summonMemosprite(aglaea);
         Assertions.assertNotNull(tailor);
 
@@ -247,8 +245,7 @@ public class AglaeaMemospriteTest {
     @Test
     public void herStanceEndsWhenTheGarmentmakerDoes() {
         Character aglaea = CharacterFactory.create(AGLAEA, LEVEL);
-        Battle battle = new Battle(List.of(aglaea), List.of(dummy()), BattleFixture.seeded());
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(aglaea), List.of(dummy()), BattleFixture.seeded());
         Summon tailor = battle.summonMemosprite(aglaea);
         battle.processRequests();
         Assertions.assertNotNull(tailor, "precondition: the memosprite is out");

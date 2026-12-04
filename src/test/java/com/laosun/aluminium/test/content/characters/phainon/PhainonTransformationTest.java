@@ -56,9 +56,8 @@ public class PhainonTransformationTest {
     @Test
     public void theUltimateStartsTheTransformation() {
         Character owner = CharacterFactory.create(OWNER, 80, false, null, null, 0);
-        Battle battle = new Battle(List.of(owner),
+        Battle battle = BattleFixture.started(List.of(owner),
                 List.of(BattleFixture.monster()), BattleFixture.seeded());
-        battle.startBattle();
         battle.processRequests();
 
         Assertions.assertFalse(owner.getBuffManager().hasState(STATE), "precondition: not transformed yet");
@@ -87,9 +86,8 @@ public class PhainonTransformationTest {
     @Test
     public void theUltimateStartsTheCountdown() {
         Character owner = CharacterFactory.create(OWNER, 80, false, null, null, 0);
-        Battle battle = new Battle(List.of(owner),
+        Battle battle = BattleFixture.started(List.of(owner),
                 List.of(BattleFixture.monster()), BattleFixture.seeded());
-        battle.startBattle();
         battle.processRequests();
 
         Assertions.assertFalse(owner.getBuffManager().hasState(COUNTDOWN), "precondition: no countdown yet");
@@ -133,9 +131,8 @@ public class PhainonTransformationTest {
 
     private static boolean transformedAfterCountdownTurns(int turns) {
         Character owner = CharacterFactory.create(OWNER, 80, false, null, null, 0);
-        Battle battle = new Battle(List.of(owner),
+        Battle battle = BattleFixture.started(List.of(owner),
                 List.of(BattleFixture.monster()), BattleFixture.seeded());
-        battle.startBattle();
         battle.processRequests();
 
         Skill ult = owner.getSkills().get(SkillType.ULTRA);
@@ -178,9 +175,8 @@ public class PhainonTransformationTest {
     public void theTransformationRaisesAtkAndMaxHp() {
         // Scene A: the same board without the ultimate first, which is the control, then the block.
         Character owner = CharacterFactory.create(OWNER, 80, false, null, null, 0);
-        Battle battle = new Battle(List.of(owner),
+        Battle battle = BattleFixture.started(List.of(owner),
                 List.of(BattleFixture.monster()), BattleFixture.seeded());
-        battle.startBattle();
         battle.processRequests();
 
         boolean transformedBefore = owner.getBuffManager().hasState(STATE);
@@ -201,9 +197,8 @@ public class PhainonTransformationTest {
 
         // Scene B: the same block with the 0-Eidolon RES PEN read beside it.
         Character second = CharacterFactory.create(OWNER, 80, false, null, null, 0);
-        Battle secondBattle = new Battle(List.of(second),
+        Battle secondBattle = BattleFixture.started(List.of(second),
                 List.of(BattleFixture.monster()), BattleFixture.seeded());
-        secondBattle.startBattle();
         secondBattle.processRequests();
         double secondAtk0 = second.getAttribute(AttributeType.ATTACK).get();
         double secondHp0 = second.getAttribute(AttributeType.HEALTH).get();
@@ -256,9 +251,8 @@ public class PhainonTransformationTest {
     @Test
     public void theBlockDiesWithTheState() {
         Character owner = CharacterFactory.create(OWNER, 80, false, null, null, 0);
-        Battle battle = new Battle(List.of(owner),
+        Battle battle = BattleFixture.started(List.of(owner),
                 List.of(BattleFixture.monster()), BattleFixture.seeded());
-        battle.startBattle();
         battle.processRequests();
 
         double atk0 = owner.getAttribute(AttributeType.ATTACK).get();
@@ -298,9 +292,8 @@ public class PhainonTransformationTest {
     public void theEndSpeedsTheWholeParty() {
         Character owner = CharacterFactory.create(OWNER, 80, false, null, null, 0);
         Character ally = CharacterFactory.create(ALLY, 80, false, null, null, 0);
-        Battle battle = new Battle(List.of(owner, ally),
+        Battle battle = BattleFixture.started(List.of(owner, ally),
                 List.of(BattleFixture.monster()), BattleFixture.seeded());
-        battle.startBattle();
         battle.processRequests();
 
         Skill ult = owner.getSkills().get(SkillType.ULTRA);
@@ -333,9 +326,8 @@ public class PhainonTransformationTest {
     @Test
     public void theEndGrantsThreeSeeds() {
         Character owner = CharacterFactory.create(OWNER, 80, false, null, null, 0);
-        Battle battle = new Battle(List.of(owner),
+        Battle battle = BattleFixture.started(List.of(owner),
                 List.of(BattleFixture.monster()), BattleFixture.seeded());
-        battle.startBattle();
         battle.processRequests();
 
         int before = owner.getResources().value(SEEDS);
@@ -366,9 +358,8 @@ public class PhainonTransformationTest {
     @Test
     public void theEndClauseCapsAtTwoLayers() {
         Character owner = CharacterFactory.create(OWNER, 80, false, null, null, 0);
-        Battle battle = new Battle(List.of(owner),
+        Battle battle = BattleFixture.started(List.of(owner),
                 List.of(BattleFixture.monster()), BattleFixture.seeded());
-        battle.startBattle();
         battle.processRequests();
 
         owner.getBuffManager().addBuff(new com.laosun.aluminium.buff.StateBuff(STATE, 9, true));
@@ -423,9 +414,8 @@ public class PhainonTransformationTest {
      */
     private static double healFromOneAttack(boolean transform) {
         Character owner = CharacterFactory.create(OWNER, 80, false, null, null, 0);
-        Battle battle = new Battle(List.of(owner),
+        Battle battle = BattleFixture.started(List.of(owner),
                 List.of(BattleFixture.monster()), BattleFixture.seeded());
-        battle.startBattle();
         battle.processRequests();
 
         if (transform) {
@@ -488,9 +478,8 @@ public class PhainonTransformationTest {
         applier.setTriggerTable(new TriggerTable(APPLIER, List.of(
                 TriggerSpecs.rule(TriggerEvent.SKILL_CAST.name(), List.of("actor == self"), dot()))));
 
-        Battle battle = new Battle(List.of(owner, applier),
+        Battle battle = BattleFixture.started(List.of(owner, applier),
                 List.of(BattleFixture.monster()), BattleFixture.seeded());
-        battle.startBattle();
         battle.processRequests();
 
         if (transform) {

@@ -67,9 +67,8 @@ public class AhaSkillLevelsTest {
         private Levels(int eidolonRank) {
             aha = CharacterFactory.create(AHA, LEVEL);
             aha.setEidolonRank(eidolonRank);
-            Battle battle = new Battle(new ArrayList<>(List.of(aha)),
+            Battle battle = BattleFixture.started(new ArrayList<>(List.of(aha)),
                     new ArrayList<>(List.of(BattleFixture.monster())), BattleFixture.seeded());
-            battle.startBattle();
             battle.processRequests();
         }
 

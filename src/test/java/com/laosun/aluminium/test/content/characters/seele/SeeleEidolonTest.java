@@ -44,9 +44,8 @@ public class SeeleEidolonTest {
 
     private static Battle battle(int eidolon) {
         Character seele = CharacterFactory.create(SEELE, LEVEL, true, null, null, eidolon);
-        Battle battle = new Battle(new ArrayList<>(List.of(seele, CharacterFactory.create(1001, LEVEL))),
+        Battle battle = BattleFixture.started(new ArrayList<>(List.of(seele, CharacterFactory.create(1001, LEVEL))),
                 new ArrayList<>(List.of(BattleFixture.monster())), BattleFixture.alwaysRoll(0.0));
-        battle.startBattle();
         return battle;
     }
 

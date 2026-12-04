@@ -34,8 +34,7 @@ public class InsertedCastTargetTest {
         Character owner = CharacterFactory.create(OWNER, LEVEL, false, null, null, 0);
         owner.setTriggerTable(scene());
         Enemy victim = BattleFixture.monster();
-        Battle battle = new Battle(List.of(owner), List.of(victim), BattleFixture.seeded());
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(owner), List.of(victim), BattleFixture.seeded());
         battle.processRequests();
 
         battle.castImmediate(owner.getSkills().get(SkillType.SKILL), owner, List.of(victim));

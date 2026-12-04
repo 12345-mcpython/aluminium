@@ -39,9 +39,8 @@ public class DispelByClassTest {
     public void onlyTheNamedClassIsDispelled() {
         Character cyrene = CharacterFactory.create(CYRENE, LEVEL);
         Character mydei = CharacterFactory.create(MYDEI, LEVEL);
-        Battle battle = new Battle(List.of(cyrene, mydei),
+        Battle battle = BattleFixture.started(List.of(cyrene, mydei),
                 List.of(BattleFixture.monster()), BattleFixture.seeded());
-        battle.startBattle();
         battle.processRequests();
         Summon demiurge = battle.summonServant(cyrene);
         battle.processRequests();

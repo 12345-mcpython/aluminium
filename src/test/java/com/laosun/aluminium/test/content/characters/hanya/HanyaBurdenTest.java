@@ -104,9 +104,8 @@ public class HanyaBurdenTest {
         private final Battle battle;
 
         private Fixture() {
-            battle = new Battle(List.of(hanya, ally),
+            battle = BattleFixture.started(List.of(hanya, ally),
                     List.of(first, second), fixed());
-            battle.startBattle();
         }
 
         private void castSkillOn(Enemy target) {

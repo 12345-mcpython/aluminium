@@ -163,9 +163,8 @@ public class AventurineWagerTest {
             Character aventurine = CharacterFactory.create(AVENTURINE, LEVEL);
             aventurine.getBuffManager().addBuff(new com.laosun.aluminium.buff.StateBuff("sys:technique", 1));
             Enemy enemy = BattleFixture.monster();
-            Battle battle = new Battle(List.of(aventurine), List.of(enemy),
+            Battle battle = BattleFixture.started(List.of(aventurine), List.of(enemy),
                     BattleFixture.alwaysRoll(seed / 10.0));
-            battle.startBattle();
             battle.processRequests();
             double bonus = aventurine.getAttribute(AttributeType.DEFENCE).get()
                     - CharacterFactory.create(AVENTURINE, LEVEL).getAttribute(AttributeType.DEFENCE).get();
@@ -185,8 +184,7 @@ public class AventurineWagerTest {
         Character aventurine = CharacterFactory.create(AVENTURINE, LEVEL, false, null, null, eidolon);
         Character ally = CharacterFactory.create(ALLY, LEVEL);
         Enemy enemy = BattleFixture.monster();
-        Battle battle = new Battle(List.of(aventurine, ally), List.of(enemy), BattleFixture.alwaysRoll(0.0));
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(aventurine, ally), List.of(enemy), BattleFixture.alwaysRoll(0.0));
         return battle;
     }
 }

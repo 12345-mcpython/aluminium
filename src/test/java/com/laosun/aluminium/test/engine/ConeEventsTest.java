@@ -38,8 +38,7 @@ public class ConeEventsTest {
         Character unit = wearer(21016);
         Character ally = CharacterFactory.create(ALLY, LEVEL);
         Enemy enemy = BattleFixture.monster();
-        Battle battle = new Battle(List.of(unit, ally), List.of(enemy), BattleFixture.seeded());
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(unit, ally), List.of(enemy), BattleFixture.seeded());
         // Note: The wearer's OWN file already has TAKING_HIT rules, so counting rules would be wrong (measured: 2).
         // Count the op instead: only our cone applies a burn.
         int burns = 0;
@@ -76,8 +75,7 @@ public class ConeEventsTest {
         Assertions.assertEquals(1, afterHit, "the burn landed");
         // ... and the FALSE case: hitting the ALLY must not burn anything.
         Enemy second = BattleFixture.monster();
-        Battle other = new Battle(List.of(unit, ally), List.of(second), BattleFixture.seeded());
-        other.startBattle();
+        Battle other = BattleFixture.started(List.of(unit, ally), List.of(second), BattleFixture.seeded());
         ally.getAttribute(AttributeType.EFFECT_HIT_RATE)
                 .addModifier(DoubleValue.Modifier.pure(2.0, DoubleValue.Modifier.ModifierSource.BUFF, 210161));
         other.applyDamage(ally, new Damage(second, ally, DamageElement.PHYSICAL, DamageType.NORMAL, 20));
@@ -90,8 +88,7 @@ public class ConeEventsTest {
     public void aDebuffFedStackRaisesDamageUpToItsCap() {
         Character unit = wearer(21041);
         Enemy enemy = BattleFixture.monster();
-        Battle battle = new Battle(List.of(unit), List.of(enemy), BattleFixture.seeded());
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(unit), List.of(enemy), BattleFixture.seeded());
         double before = unit.getAttribute(AttributeType.ALL_DAMAGE_TYPE_BOOST).get();
         for (int i = 0; i < 4; i++) {
             battle.fire(com.laosun.aluminium.trigger.TriggerPayload.Simple.of(TriggerEvent.DEBUFF_APPLIED, unit, enemy, 0, 0));

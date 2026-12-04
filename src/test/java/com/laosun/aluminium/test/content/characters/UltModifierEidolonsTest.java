@@ -38,9 +38,8 @@ public class UltModifierEidolonsTest {
         Character unit = CharacterFactory.create(cid, LEVEL, true, null, null, eidolon);
         Character ally = CharacterFactory.create(1001, LEVEL);
         Enemy enemy = BattleFixture.monster();
-        Battle battle = new Battle(new ArrayList<>(List.of(unit, ally)),
+        Battle battle = BattleFixture.started(new ArrayList<>(List.of(unit, ally)),
                 new ArrayList<>(List.of(enemy)), BattleFixture.alwaysRoll(0.0));
-        battle.startBattle();
         Character measured = onAlly ? ally : unit;
         double before = measured.getAttribute(attribute).get();
         battle.castImmediate(unit.getSkills().get(SkillType.ULTRA), unit, List.of(enemy));

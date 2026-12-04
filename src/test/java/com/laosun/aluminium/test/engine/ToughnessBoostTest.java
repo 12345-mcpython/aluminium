@@ -79,8 +79,7 @@ public class ToughnessBoostTest {
         }
         hero.setTriggerTable(new TriggerTable(CID, specs));
 
-        Battle battle = new Battle(List.of(hero), List.of(enemy), fixed());
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(hero), List.of(enemy), fixed());
         double before = enemy.getStance();
         battle.castImmediate(hero.getSkills().get(SkillType.COMMON), hero, List.of(enemy));
         return before - enemy.getStance();

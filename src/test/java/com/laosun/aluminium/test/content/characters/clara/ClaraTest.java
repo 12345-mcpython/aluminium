@@ -100,9 +100,8 @@ public class ClaraTest {
         Character clara = CharacterFactory.create(CLARA, LEVEL);
         Enemy marked = BattleFixture.monster();
         Enemy plain = BattleFixture.monster();
-        Battle battle = new Battle(new ArrayList<>(List.of(clara, CharacterFactory.create(1001, LEVEL))),
+        Battle battle = BattleFixture.started(new ArrayList<>(List.of(clara, CharacterFactory.create(1001, LEVEL))),
                 new ArrayList<>(List.of(marked, plain)), BattleFixture.alwaysRoll(0.0));
-        battle.startBattle();
         marked.getBuffManager().addBuff(new StackBuff(MARK, 1, true, 5));
 
         double markedBefore = marked.getCurrentHp();
@@ -196,9 +195,8 @@ public class ClaraTest {
     public void theUltimateArmsTwoCounters() {
         Character clara = CharacterFactory.create(CLARA, LEVEL);
         Enemy enemy = BattleFixture.monster();
-        Battle battle = new Battle(new ArrayList<>(List.of(clara, CharacterFactory.create(1001, LEVEL))),
+        Battle battle = BattleFixture.started(new ArrayList<>(List.of(clara, CharacterFactory.create(1001, LEVEL))),
                 new ArrayList<>(List.of(enemy)), BattleFixture.alwaysRoll(0.0));
-        battle.startBattle();
         battle.castImmediate(clara.getSkills().get(SkillType.ULTRA), clara, List.of(enemy));
         Assertions.assertEquals(2, clara.getBuffManager().stacksOf(CHARGES), "「强化效果可生效 2 次」");
 
@@ -249,9 +247,8 @@ public class ClaraTest {
 
         Character ownClara = CharacterFactory.create(CLARA, LEVEL, true, null, null, 6);
         Enemy ownEnemy = BattleFixture.monster();
-        Battle ownBattle = new Battle(new ArrayList<>(List.of(ownClara, CharacterFactory.create(1001, LEVEL))),
+        Battle ownBattle = BattleFixture.started(new ArrayList<>(List.of(ownClara, CharacterFactory.create(1001, LEVEL))),
                 new ArrayList<>(List.of(ownEnemy)), BattleFixture.alwaysRoll(0.0));
-        ownBattle.startBattle();
         double ownHp = ownEnemy.getCurrentHp();
         ownBattle.fire(new TriggerPayload.Cast(TriggerEvent.ATTACK_FINISHED, ownEnemy, ownClara, 1, 0.0,
                 SkillCategory.NORMAL, 0, 0, List.of(ownClara)));
@@ -271,9 +268,8 @@ public class ClaraTest {
      */
     private static int level(int eidolon, SkillType slot) {
         Character clara = CharacterFactory.create(CLARA, LEVEL, true, null, null, eidolon);
-        Battle battle = new Battle(new ArrayList<>(List.of(clara)), new ArrayList<>(List.of(BattleFixture.monster())),
+        Battle battle = BattleFixture.started(new ArrayList<>(List.of(clara)), new ArrayList<>(List.of(BattleFixture.monster())),
                 BattleFixture.seeded());
-        battle.startBattle();
         return 1 + clara.skillLevelBonus(slot);
     }
 
@@ -283,9 +279,8 @@ public class ClaraTest {
     private static double taken(boolean afterUlt) {
         Character clara = CharacterFactory.create(CLARA, LEVEL);
         Enemy enemy = BattleFixture.monster();
-        Battle battle = new Battle(new ArrayList<>(List.of(clara, CharacterFactory.create(1001, LEVEL))),
+        Battle battle = BattleFixture.started(new ArrayList<>(List.of(clara, CharacterFactory.create(1001, LEVEL))),
                 new ArrayList<>(List.of(enemy)), BattleFixture.alwaysRoll(0.0));
-        battle.startBattle();
         if (afterUlt) {
             battle.castImmediate(clara.getSkills().get(SkillType.ULTRA), clara, List.of(enemy));
         }
@@ -298,9 +293,8 @@ public class ClaraTest {
     private static int charges(int eidolon) {
         Character clara = CharacterFactory.create(CLARA, LEVEL, true, null, null, eidolon);
         Enemy enemy = BattleFixture.monster();
-        Battle battle = new Battle(new ArrayList<>(List.of(clara, CharacterFactory.create(1001, LEVEL))),
+        Battle battle = BattleFixture.started(new ArrayList<>(List.of(clara, CharacterFactory.create(1001, LEVEL))),
                 new ArrayList<>(List.of(enemy)), BattleFixture.alwaysRoll(0.0));
-        battle.startBattle();
         battle.castImmediate(clara.getSkills().get(SkillType.ULTRA), clara, List.of(enemy));
         return clara.getBuffManager().stacksOf(CHARGES);
     }
@@ -334,16 +328,14 @@ public class ClaraTest {
 
         private Fixture(int eidolon) {
             clara = CharacterFactory.create(CLARA, LEVEL, true, null, null, eidolon);
-            battle = new Battle(new ArrayList<>(List.of(clara, CharacterFactory.create(1001, LEVEL))),
+            battle = BattleFixture.started(new ArrayList<>(List.of(clara, CharacterFactory.create(1001, LEVEL))),
                     new ArrayList<>(List.of(enemy)), BattleFixture.alwaysRoll(0.99));
-            battle.startBattle();
 
             double defence = clara.getAttribute(AttributeType.DEFENCE).get();
             double health = clara.getMaxHp();
             dummy = Character.fromAttributes("Bare Dummy", health, defence, 100, 100);
-            dummyBattle = new Battle(new ArrayList<>(List.of(dummy)),
+            dummyBattle = BattleFixture.started(new ArrayList<>(List.of(dummy)),
                     new ArrayList<>(List.of(BattleFixture.monster())), BattleFixture.alwaysRoll(0.99));
-            dummyBattle.startBattle();
         }
 
         private double probeClara() {

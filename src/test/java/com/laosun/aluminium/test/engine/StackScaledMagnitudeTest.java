@@ -92,8 +92,7 @@ public class StackScaledMagnitudeTest {
                 return 0.99;
             }
         };
-        Battle battle = new Battle(List.of(jiaoqiu, attacker), List.of(enemy), noCrit);
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(jiaoqiu, attacker), List.of(enemy), noCrit);
         return new Fixture(jiaoqiu, attacker, enemy, battle);
     }
 

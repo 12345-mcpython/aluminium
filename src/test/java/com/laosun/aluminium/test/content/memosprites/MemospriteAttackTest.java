@@ -32,6 +32,7 @@ import com.laosun.aluminium.entity.CanHit;
 import com.laosun.aluminium.entity.Summon;
 import com.laosun.aluminium.engine.Signal;
 import com.laosun.aluminium.model.DoubleValue;
+import com.laosun.aluminium.test.support.BattleFixture;
 
 /**
  * A memosprite's <b>attack</b>: its damage is a share of an attribute of its own, not of its summoner.
@@ -133,8 +134,7 @@ public class MemospriteAttackTest {
     @Test
     public void theAttackLandsOnTheOpposingCampAndNotOnOurs() {
         Character summoner = CharacterFactory.create(CASTORICE_LIKE, LEVEL);
-        Battle battle = new Battle(List.of(summoner), List.of(monster()), new Random(11));
-        battle.startBattle();                        // her own rule summons Evey (长夜): the real path, not a fixture
+        Battle battle = BattleFixture.started(List.of(summoner), List.of(monster()), new Random(11));                        // her own rule summons Evey (长夜): the real path, not a fixture
         Summon evey = battle.memospriteOf(summoner);
         Assertions.assertNotNull(evey, "precondition: Evernight (长夜月)'s BATTLE_START rule put it on the field");
 
@@ -341,8 +341,7 @@ public class MemospriteAttackTest {
         Character summoner = CharacterFactory.create(CASTORICE_LIKE, LEVEL);
         Enemy target = monster();
         target.setStanceWeak(Set.of(DamageElement.ICE));
-        Battle battle = new Battle(List.of(summoner), List.of(target), new Random(11));
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(summoner), List.of(target), new Random(11));
         Summon evey = battle.memospriteOf(summoner);
         double before = target.getStance();
 
@@ -514,8 +513,7 @@ public class MemospriteAttackTest {
     }
 
     private static Battle battleWith(Character summoner, List<Enemy> enemies, long seed) {
-        Battle battle = new Battle(List.of(summoner), List.copyOf(enemies), new Random(seed));
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(summoner), List.copyOf(enemies), new Random(seed));
         return battle;
     }
 

@@ -103,10 +103,9 @@ public class ServalTest {
     public void theTechniqueShocksEveryoneAndDamagesOne() {
         Character her = CharacterFactory.create(SERVAL, LEVEL);
         her.getBuffManager().addBuff(new StateBuff("sys:technique", 1));
-        Battle battle = new Battle(new ArrayList<>(List.of(her)),
+        Battle battle = BattleFixture.started(new ArrayList<>(List.of(her)),
                 new ArrayList<>(List.of(BattleFixture.dummy(), BattleFixture.dummy())),
                 BattleFixture.alwaysRoll(0.0));
-        battle.startBattle();
         int shocked = 0;
         double lost = 0;
         for (var enemy : battle.enemyUnits()) {
@@ -126,9 +125,8 @@ public class ServalTest {
     @Test
     public void withoutTheTechniqueNothingHappens() {
         Character her = CharacterFactory.create(SERVAL, LEVEL);
-        Battle battle = new Battle(new ArrayList<>(List.of(her)),
+        Battle battle = BattleFixture.started(new ArrayList<>(List.of(her)),
                 new ArrayList<>(List.of(BattleFixture.dummy())), BattleFixture.alwaysRoll(0.0));
-        battle.startBattle();
         Assertions.assertFalse(battle.enemyUnits().getFirst().getBuffManager().hasState("dot:shock"),
                 "the control: no technique, no shock");
     }
@@ -185,8 +183,7 @@ public class ServalTest {
         serval.setTriggerTable(new TriggerTable(SERVAL, specs));
 
         Enemy enemy = BattleFixture.monster();
-        Battle battle = new Battle(List.of(serval, CharacterFactory.create(ALLY, LEVEL)), List.of(enemy), roll(roll));
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(serval, CharacterFactory.create(ALLY, LEVEL)), List.of(enemy), roll(roll));
         battle.fire(com.laosun.aluminium.trigger.TriggerPayload.Simple.of(TriggerEvent.KILL, serval, enemy, 0, 0));
         return enemy.getBuffManager().hasState("dot:shock");
     }
@@ -197,8 +194,7 @@ public class ServalTest {
         private final Battle battle;
 
         private Fixture(double roll) {
-            battle = new Battle(List.of(serval, CharacterFactory.create(ALLY, LEVEL)), List.of(enemy), roll(roll));
-            battle.startBattle();
+            battle = BattleFixture.started(List.of(serval, CharacterFactory.create(ALLY, LEVEL)), List.of(enemy), roll(roll));
         }
 
         private void castUltimate() {

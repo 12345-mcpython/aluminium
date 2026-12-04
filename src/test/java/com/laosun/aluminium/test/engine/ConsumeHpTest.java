@@ -24,8 +24,7 @@ public class ConsumeHpTest {
     public void theSkillSpendsThirtyPercentOfMaxHp() {
         Character unit = CharacterFactory.create(WEARER, LEVEL);
         Enemy enemy = BattleFixture.monster();
-        Battle battle = new Battle(List.of(unit), List.of(enemy), BattleFixture.seeded());
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(unit), List.of(enemy), BattleFixture.seeded());
         double maxHp = unit.getMaxHp();
         double before = unit.getCurrentHp();
         Assertions.assertEquals(maxHp, before, 1e-6, "precondition: she starts whole");
@@ -39,8 +38,7 @@ public class ConsumeHpTest {
     public void theSpendStopsAtOneHp() {
         Character unit = CharacterFactory.create(WEARER, LEVEL);
         Enemy enemy = BattleFixture.monster();
-        Battle battle = new Battle(List.of(unit), List.of(enemy), BattleFixture.seeded());
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(unit), List.of(enemy), BattleFixture.seeded());
         // Note: `takeDamage` lowers HP WITHOUT announcing a hit. The old loop used `applyDamage` in small steps, which
         // stopped working once the talent's follow-up landed: every fifth hit reaches the charge cap and heals 25% of
         // Max HP, so damaging him down that way reaches an equilibrium instead of the floor. The op under test is

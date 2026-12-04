@@ -115,8 +115,7 @@ public class UltraInsertTest {
     private static Battle battle() {
         Character hero = CharacterFactory.create(1001, 80);       // 三月七: has an ULTRA slot
         Character ally = CharacterFactory.create(1002, 80);       // 丹恒: a second, differently named unit
-        Battle battle = new Battle(List.of(hero, ally), List.of(BattleFixture.monster()), BattleFixture.seeded());
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(hero, ally), List.of(BattleFixture.monster()), BattleFixture.seeded());
         battle.processRequests();
         hero.setCurrentEnergy(hero.getMaxEnergy());
         Assertions.assertNotNull(hero.getSkills().get(SkillType.ULTRA), "precondition: the hero has an ultimate");

@@ -50,8 +50,7 @@ public class WeaknessElementSourceTest {
         // and the `party_first` mutation would be invisible (the shape of the case decides whether a mutation can be necessarily red).
         Character other = CharacterFactory.create(1002, LEVEL);
         Enemy enemy = BattleFixture.monster();
-        Battle battle = new Battle(List.of(wearer, other), List.of(enemy), BattleFixture.seeded());
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(wearer, other), List.of(enemy), BattleFixture.seeded());
         return new Object[]{battle, wearer, enemy};
     }
 

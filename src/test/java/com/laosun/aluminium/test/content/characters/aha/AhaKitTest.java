@@ -109,9 +109,8 @@ public class AhaKitTest {
         if (!keepKit) {
             aha.setTriggerTable(new com.laosun.aluminium.trigger.TriggerTable(AHA, List.of()));
         }
-        Battle battle = new Battle(new ArrayList<>(List.of(aha)),
+        Battle battle = BattleFixture.started(new ArrayList<>(List.of(aha)),
                 new ArrayList<>(List.of(BattleFixture.monster())), BattleFixture.seeded());
-        battle.startBattle();
         battle.processRequests();
         return battle.queue().snapshot().stream()
                 .filter(signal -> signal.getCanHit() == aha)
@@ -131,9 +130,8 @@ public class AhaKitTest {
             aha = CharacterFactory.create(AHA, LEVEL);
             aha.setEidolonRank(eidolonRank);
             ally = CharacterFactory.create(1001, LEVEL);
-            battle = new Battle(new ArrayList<>(List.of(aha, ally)),
+            battle = BattleFixture.started(new ArrayList<>(List.of(aha, ally)),
                     new ArrayList<>(List.of(BattleFixture.monster())), BattleFixture.seeded());
-            battle.startBattle();
             battle.processRequests();
         }
 

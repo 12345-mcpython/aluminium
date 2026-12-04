@@ -61,9 +61,8 @@ public class SaberTest {
     public void theTalentPaysResonanceOnEntryAndOnAnAllysUltimate() {
         Character saber = CharacterFactory.create(SABER, LEVEL);
         Character ally = CharacterFactory.create(ALLY, LEVEL);
-        Battle battle = new Battle(new ArrayList<>(List.of(saber, ally)),
+        Battle battle = BattleFixture.started(new ArrayList<>(List.of(saber, ally)),
                 new ArrayList<>(List.of(BattleFixture.monster())), BattleFixture.alwaysRoll(0.0));
-        battle.startBattle();
         boolean resonanceAtStart = saber.getBuffManager().hasState("char:1014/core_resonance");
         int atStart = saber.getBuffManager().stacksOf("char:1014/core_resonance");
         int before = atStart;
@@ -98,9 +97,8 @@ public class SaberTest {
     }
 
     private static Battle battleWithAlly(Character saber) {
-        Battle battle = new Battle(new ArrayList<>(List.of(saber, CharacterFactory.create(ALLY, LEVEL))),
+        Battle battle = BattleFixture.started(new ArrayList<>(List.of(saber, CharacterFactory.create(ALLY, LEVEL))),
                 new ArrayList<>(List.of(BattleFixture.dummy())), BattleFixture.alwaysRoll(0.0));
-        battle.startBattle();
         return battle;
     }
 
@@ -135,9 +133,8 @@ public class SaberTest {
         if (technique) {
             saber.getBuffManager().addBuff(new com.laosun.aluminium.buff.StateBuff("sys:technique", 1));
         }
-        Battle battle = new Battle(new ArrayList<>(List.of(saber)),
+        Battle battle = BattleFixture.started(new ArrayList<>(List.of(saber)),
                 new ArrayList<>(List.of(BattleFixture.monster())), BattleFixture.alwaysRoll(0.0));
-        battle.startBattle();
         return saber;
     }
 
@@ -212,9 +209,8 @@ public class SaberTest {
     }
 
     private static Battle battle(Character saber) {
-        Battle battle = new Battle(new ArrayList<>(List.of(saber)),
+        Battle battle = BattleFixture.started(new ArrayList<>(List.of(saber)),
                 new ArrayList<>(List.of(BattleFixture.dummy())), BattleFixture.alwaysRoll(0.0));
-        battle.startBattle();
         return battle;
     }
 
@@ -310,9 +306,8 @@ public class SaberTest {
 
     private static Battle battleAt(int cid, int eidolon) {
         Character main = CharacterFactory.create(cid, LEVEL, false, null, null, eidolon);
-        Battle battle = new Battle(List.of(main),
+        Battle battle = BattleFixture.started(List.of(main),
                 List.of(BattleFixture.monster()), BattleFixture.seeded());
-        battle.startBattle();
         battle.processRequests();
         return battle;
     }
@@ -345,8 +340,7 @@ public class SaberTest {
         for (int i = 0; i < enemies; i++) {
             foes.add(BattleFixture.dummy());
         }
-        Battle battle = new Battle(new ArrayList<>(List.of(saber)), foes, BattleFixture.alwaysRoll(0.0));
-        battle.startBattle();
+        Battle battle = BattleFixture.started(new ArrayList<>(List.of(saber)), foes, BattleFixture.alwaysRoll(0.0));
         battle.castImmediate(saber.getSkills().get(SkillType.ULTRA), saber, List.of(battle.enemyUnits().getFirst()));
         battle.processRequests();
         Enemy target = battle.enemyUnits().getFirst();
@@ -367,9 +361,8 @@ public class SaberTest {
     @Test
     public void aCastThatCannotFillTheBarPaysThreePoints() {
         Character saber = CharacterFactory.create(SABER, LEVEL);
-        Battle battle = new Battle(new ArrayList<>(List.of(saber)),
+        Battle battle = BattleFixture.started(new ArrayList<>(List.of(saber)),
                 new ArrayList<>(List.of(BattleFixture.dummy())), BattleFixture.alwaysRoll(0.0));
-        battle.startBattle();
         int before = saber.getBuffManager().stacksOf(RESONANCE);
         Assertions.assertTrue(8.0 * before < saber.getMaxEnergy(), "precondition: this cast cannot fill the bar");
         battle.castImmediate(saber.getSkills().get(SkillType.SKILL), saber, List.of(battle.enemyUnits().getFirst()));
@@ -399,9 +392,8 @@ public class SaberTest {
     @Test
     public void theConsumingBranchPaysEnergyAndTheDragonKnightSpendsManaForATurn() {
         Character saber = CharacterFactory.create(SABER, LEVEL);
-        Battle battle = new Battle(new ArrayList<>(List.of(saber)),
+        Battle battle = BattleFixture.started(new ArrayList<>(List.of(saber)),
                 new ArrayList<>(List.of(BattleFixture.dummy())), BattleFixture.alwaysRoll(0.0));
-        battle.startBattle();
         saber.setCurrentEnergy(0);
         for (int i = 0; i < 45; i++) {
             saber.getBuffManager().addBuff(new StackBuff(RESONANCE, 1, true, 60));
@@ -445,9 +437,8 @@ public class SaberTest {
     @Test
     public void theUltimateSwapsTheBasicAndTheEnhancedOneRestoresIt() {
         Character saber = CharacterFactory.create(SABER, LEVEL);
-        Battle battle = new Battle(new ArrayList<>(List.of(saber)),
+        Battle battle = BattleFixture.started(new ArrayList<>(List.of(saber)),
                 new ArrayList<>(List.of(BattleFixture.dummy())), BattleFixture.alwaysRoll(0.0));
-        battle.startBattle();
         var enemy = battle.enemyUnits().getFirst();
         // The slot's own row is the identity: plain basic Lv10 #1 = 1.4, the enhanced one = 2.1 (data slot 8).
         double plainRow = rowOf(saber);
@@ -472,9 +463,8 @@ public class SaberTest {
     @Test
     public void probe() {
         Character saber = CharacterFactory.create(1014, 80);
-        Battle battle = new Battle(new ArrayList<>(List.of(saber)),
+        Battle battle = BattleFixture.started(new ArrayList<>(List.of(saber)),
                 new ArrayList<>(List.of(BattleFixture.dummy())), BattleFixture.alwaysRoll(0.0));
-        battle.startBattle();
         saber.setCurrentEnergy(0);
         for (int i = 0; i < 45; i++) {
             saber.getBuffManager().addBuff(new StackBuff("char:1014/core_resonance", 1, true, 60));

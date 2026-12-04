@@ -187,8 +187,7 @@ public class AglaeaBaseKitTest {
     public void theStanceSwapsHerBasicAndItsEndPutsItBack() {
         Character aglaea = CharacterFactory.create(AGLAEA, LEVEL);
         Enemy enemy = BattleFixture.monster();
-        Battle battle = new Battle(List.of(aglaea), List.of(enemy), BattleFixture.alwaysRoll(0.0));
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(aglaea), List.of(enemy), BattleFixture.alwaysRoll(0.0));
         Assertions.assertEquals(1, aglaea.getSkills().get(SkillType.COMMON).getSkillSlot(),
                 "precondition: the ordinary basic attack is in the slot");
 
@@ -218,8 +217,7 @@ public class AglaeaBaseKitTest {
     public void theStanceBansHerSkillAndGivesItBack() {
         Character aglaea = CharacterFactory.create(AGLAEA, LEVEL);
         Enemy enemy = BattleFixture.monster();
-        Battle battle = new Battle(List.of(aglaea), List.of(enemy), BattleFixture.alwaysRoll(0.0));
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(aglaea), List.of(enemy), BattleFixture.alwaysRoll(0.0));
         var skill = aglaea.getSkills().get(SkillType.SKILL);
         Assertions.assertTrue(com.laosun.aluminium.trigger.SkillCastability.allows(skill, aglaea, battle),
                 "precondition: the Skill is castable before the stance");
@@ -257,8 +255,7 @@ public class AglaeaBaseKitTest {
         Enemy left = BattleFixture.monster();
         Enemy aimed = BattleFixture.monster();
         Enemy right = BattleFixture.monster();
-        Battle battle = new Battle(List.of(aglaea), List.of(left, aimed, right), BattleFixture.alwaysRoll(0.0));
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(aglaea), List.of(left, aimed, right), BattleFixture.alwaysRoll(0.0));
         battle.castImmediate(aglaea.getSkills().get(SkillType.ULTRA), aglaea, List.of(aimed));
         battle.processRequests();
         Summon garmentmaker = battle.summonOf(aglaea);
@@ -357,8 +354,7 @@ public class AglaeaBaseKitTest {
                 return 0.99;
             }
         };
-        Battle battle = new Battle(List.of(aglaea, ally), List.of(enemy), noCrit);
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(aglaea, ally), List.of(enemy), noCrit);
         if (withMemoSprite) {
             battle.summonMemosprite(aglaea);
         }
@@ -396,8 +392,7 @@ public class AglaeaBaseKitTest {
                 return 0.99;
             }
         };
-        Battle battle = new Battle(List.of(aglaea, ally), List.of(enemy), noCrit);
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(aglaea, ally), List.of(enemy), noCrit);
         // "while the Garmentmaker (衣匠) is on the field" -- held fixed, and it is also the condition the rule needs.
         battle.summonMemosprite(aglaea);
         if (threaded) {
@@ -426,9 +421,8 @@ public class AglaeaBaseKitTest {
         }
         Enemy first = BattleFixture.dummy();
         Enemy second = BattleFixture.dummy();
-        Battle battle = new Battle(new ArrayList<>(List.of(aglaea)),
+        Battle battle = BattleFixture.started(new ArrayList<>(List.of(aglaea)),
                 new ArrayList<>(List.of(first, second)), BattleFixture.alwaysRoll(0.0));
-        battle.startBattle();
         double lost = 0;
         int threaded = 0;
         for (var unit : battle.enemyUnits()) {

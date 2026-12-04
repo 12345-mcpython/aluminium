@@ -44,8 +44,7 @@ public class ImprisonedTargetCritTest {
     private static Damage settle(boolean imprisoned, boolean debuffed) {
         Character unit = CharacterFactory.create(WEARER, LEVEL, true, null, RelicFactory.suit(112, 4, RELIC_LEVEL));
         Enemy enemy = BattleFixture.monster();
-        Battle battle = new Battle(List.of(unit), List.of(enemy), BattleFixture.seeded());
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(unit), List.of(enemy), BattleFixture.seeded());
         if (imprisoned) {
             enemy.getBuffManager().addBuff(new StateBuff(IMPRISONED, 3));
         }

@@ -33,8 +33,7 @@ public class OdeToLawChargeTest {
         Character cerydra = CharacterFactory.create(CERYDRA, LEVEL, false, null, null, 0);
         Character cyrene = CharacterFactory.create(CYRENE, LEVEL, false, null, null, 0);
         Enemy victim = BattleFixture.monster();
-        Battle battle = new Battle(List.of(cerydra, cyrene), List.of(victim), BattleFixture.seeded());
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(cerydra, cyrene), List.of(victim), BattleFixture.seeded());
         battle.processRequests();
 
         // three ultimates: +2 charge each, which is the six her own rule upgrades on

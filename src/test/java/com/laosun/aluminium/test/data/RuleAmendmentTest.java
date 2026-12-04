@@ -218,8 +218,7 @@ public class RuleAmendmentTest {
             specs.add(amendPerTurn("counter"));
         }
         hero.setTriggerTable(new TriggerTable(MARCH_7TH, specs));
-        Battle battle = new Battle(List.of(hero), List.of(monster()), fixed(0.0));
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(hero), List.of(monster()), fixed(0.0));
         hero.getBuffManager().addBuff(new com.laosun.aluminium.buff.ShieldBuff(hero, 100, 3));
 
         int fired = 0;
@@ -234,8 +233,7 @@ public class RuleAmendmentTest {
      */
     private static int counterFiringsWithHerFile(int rank) {
         Character hero = CharacterFactory.create(MARCH_7TH, LEVEL, true, null, null, rank);
-        Battle battle = new Battle(List.of(hero), List.of(monster()), fixed(0.0));
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(hero), List.of(monster()), fixed(0.0));
         hero.getBuffManager().addBuff(new com.laosun.aluminium.buff.ShieldBuff(hero, 100, 3));
 
         int fired = 0;
@@ -252,8 +250,7 @@ public class RuleAmendmentTest {
      */
     private static boolean freezeLandsWithHerFile(double roll) {
         Character hero = CharacterFactory.create(MARCH_7TH, LEVEL);
-        Battle battle = new Battle(List.of(hero), List.of(monster()), fixed(roll));
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(hero), List.of(monster()), fixed(roll));
 
         battle.fire(com.laosun.aluminium.trigger.TriggerPayload.Simple.of(TriggerEvent.ULT_CAST, hero, null, 0, 0));
 
@@ -272,8 +269,7 @@ public class RuleAmendmentTest {
             specs.add(amendChance("freeze", raise));
         }
         hero.setTriggerTable(new TriggerTable(MARCH_7TH, specs));
-        Battle battle = new Battle(List.of(hero), List.of(monster()), fixed(roll));
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(hero), List.of(monster()), fixed(roll));
 
         battle.fire(com.laosun.aluminium.trigger.TriggerPayload.Simple.of(TriggerEvent.ULT_CAST, hero, null, 0, 0));
 

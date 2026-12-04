@@ -23,8 +23,7 @@ public class FreeTurnDoesNotSpendDurationsTest {
     @Test
     public void anOrdinaryTurnSpendsOneTurn() {
         Character unit = fastest();
-        Battle battle = new Battle(List.of(unit), List.of(BattleFixture.dummy()), BattleFixture.seeded());
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(unit), List.of(BattleFixture.dummy()), BattleFixture.seeded());
         battle.processRequests();
         unit.getBuffManager().addBuff(new StateBuff("测试", 3));
 
@@ -39,8 +38,7 @@ public class FreeTurnDoesNotSpendDurationsTest {
     @Test
     public void anInsertedTurnSpendsNone() {
         Character unit = CharacterFactory.create(1001, 80);
-        Battle battle = new Battle(List.of(unit), List.of(BattleFixture.dummy()), BattleFixture.seeded());
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(unit), List.of(BattleFixture.dummy()), BattleFixture.seeded());
         battle.processRequests();
         unit.getBuffManager().addBuff(new StateBuff("测试", 3));
 

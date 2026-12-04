@@ -35,8 +35,7 @@ public class ValueAmountResourceTest {
     @Test
     public void theGainAmountMayBeAnExpression() {
         Character owner = CharacterFactory.create(OWNER, LEVEL);
-        Battle battle = new Battle(List.of(owner), List.of(BattleFixture.dummy()), BattleFixture.seeded());
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(owner), List.of(BattleFixture.dummy()), BattleFixture.seeded());
         battle.processRequests();
         owner.setTriggerTable(new TriggerTable(OWNER, List.of(
                 rule(TriggerEvent.BATTLE_START, stack(3)),

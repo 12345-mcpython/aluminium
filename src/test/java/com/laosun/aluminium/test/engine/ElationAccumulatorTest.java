@@ -27,9 +27,8 @@ public class ElationAccumulatorTest {
 
     private void build() {
         elation = CharacterFactory.create(WEARER, LEVEL);
-        battle = new Battle(List.of(elation, CharacterFactory.create(ALLY, LEVEL)),
+        battle = BattleFixture.started(List.of(elation, CharacterFactory.create(ALLY, LEVEL)),
                 List.of(BattleFixture.monster()), BattleFixture.seeded());
-        battle.startBattle();
     }
 
     private int gain(double energy) {

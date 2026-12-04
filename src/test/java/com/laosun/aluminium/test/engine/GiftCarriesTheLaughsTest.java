@@ -36,8 +36,7 @@ public class GiftCarriesTheLaughsTest {
         Character sparkle = CharacterFactory.create(SPARKLE, LEVEL, false, null, null, 0);
         Character evanescia = CharacterFactory.create(EVANESCIA, LEVEL, false, null, null, 0);
         Enemy victim = BattleFixture.monster();
-        Battle battle = new Battle(List.of(sparkle, evanescia), List.of(victim), BattleFixture.seeded());
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(sparkle, evanescia), List.of(victim), BattleFixture.seeded());
         battle.processRequests();
 
         battle.castImmediate(sparkle.getSkills().get(SkillType.SKILL), sparkle, List.of(victim));

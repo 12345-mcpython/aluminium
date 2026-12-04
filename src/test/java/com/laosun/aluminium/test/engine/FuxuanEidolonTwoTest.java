@@ -32,9 +32,8 @@ public class FuxuanEidolonTwoTest {
     public void theFirstBlowIsAnsweredAndTheSecondIsNot() {
         Character her = CharacterFactory.create(FUXUAN, 80, false, null, null, 2);
         Character ally = CharacterFactory.create(ALLY, 80, false, null, null, 0);
-        Battle battle = new Battle(List.of(her, ally),
+        Battle battle = BattleFixture.started(List.of(her, ally),
                 List.of(BattleFixture.monster()), BattleFixture.seeded());
-        battle.startBattle();
         battle.processRequests();
 
         Skill skill = her.getSkills().get(SkillType.SKILL);

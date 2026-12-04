@@ -56,8 +56,7 @@ public class HiddenShadowTest {
                 ? CharacterFactory.create(WEARER, LEVEL, true, Weapon.build(CONE, LEVEL, false, 1))
                 : CharacterFactory.create(WEARER, LEVEL);
         enemy = BattleFixture.monster();
-        Battle battle = new Battle(List.of(wearer), List.of(enemy), BattleFixture.seeded());
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(wearer), List.of(enemy), BattleFixture.seeded());
         wearer.getAttribute(AttributeType.CRIT_CHANCE)
                 .addModifier(DoubleValue.Modifier.pure(-1.0, DoubleValue.Modifier.ModifierSource.BUFF, 200181));
         return battle;
@@ -66,8 +65,7 @@ public class HiddenShadowTest {
     private double extraDamageAtRank(int rank) {
         Character unit = CharacterFactory.create(WEARER, LEVEL, true, Weapon.build(CONE, LEVEL, false, rank));
         Enemy target = BattleFixture.monster();
-        Battle battle = new Battle(List.of(unit), List.of(target), BattleFixture.seeded());
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(unit), List.of(target), BattleFixture.seeded());
         unit.getAttribute(AttributeType.CRIT_CHANCE)
                 .addModifier(DoubleValue.Modifier.pure(-1.0, DoubleValue.Modifier.ModifierSource.BUFF, 200183));
         double before = hitWith(battle, unit, target);
@@ -183,9 +181,8 @@ public class HiddenShadowTest {
         Run() {
             wearer = CharacterFactory.create(CONE_WEARER, LEVEL, true, Weapon.build(20018, LEVEL, false, 1));
             enemy = BattleFixture.monster();
-            battle = new Battle(new ArrayList<>(List.of(wearer)), new ArrayList<>(List.of(enemy)),
+            battle = BattleFixture.started(new ArrayList<>(List.of(wearer)), new ArrayList<>(List.of(enemy)),
                     BattleFixture.seeded());
-            battle.startBattle();
             battle.addDamageObserver((Damage damage, double applied, double hpLoss, double shield, boolean died) ->
                     settled.add(damage));
         }

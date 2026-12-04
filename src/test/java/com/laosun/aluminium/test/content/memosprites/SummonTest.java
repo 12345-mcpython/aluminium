@@ -339,8 +339,7 @@ public class SummonTest {
     @Test
     public void aSummonLeavingWithItsMasterIsNotAKill() {
         Character hero = heroWithKillReward();
-        Battle battle = new Battle(List.of(hero), List.of(master()), BattleFixture.seeded());
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(hero), List.of(master()), BattleFixture.seeded());
         Summon summon = battle.summon(battle.enemyUnits().getFirst(), MINION, GROUP);
         battle.processRequests();
 
@@ -362,8 +361,7 @@ public class SummonTest {
     @Test
     public void aSummonThatIsActuallyKilledDoesPayTheReward() {
         Character hero = heroWithKillReward();
-        Battle battle = new Battle(List.of(hero), List.of(master()), BattleFixture.seeded());
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(hero), List.of(master()), BattleFixture.seeded());
         Summon summon = battle.summon(battle.enemyUnits().getFirst(), MINION, GROUP);
         battle.processRequests();
 
@@ -452,8 +450,7 @@ public class SummonTest {
      * One hero that out-damages everything, and one real master.
      */
     private static Battle startedBattle() {
-        Battle battle = new Battle(List.of(hero()), List.of(master()), BattleFixture.seeded());
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(hero()), List.of(master()), BattleFixture.seeded());
         return battle;
     }
 

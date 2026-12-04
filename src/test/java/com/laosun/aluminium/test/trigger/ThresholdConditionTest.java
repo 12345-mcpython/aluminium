@@ -72,8 +72,7 @@ public class ThresholdConditionTest {
         Enemy enemy = BattleFixture.monster();
         owner.setTriggerTable(new TriggerTable(OWNER, List.of(TriggerSpecs.rule(
                 TriggerEvent.ALLY_ATTACK.name(), List.of(condition), energy()))));
-        Battle battle = new Battle(List.of(owner), List.of(enemy), fixed());
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(owner), List.of(enemy), fixed());
         return battle.fire(com.laosun.aluminium.trigger.TriggerPayload.Simple.of(TriggerEvent.ALLY_ATTACK, owner, enemy, 0, 0));
     }
 
@@ -85,8 +84,7 @@ public class ThresholdConditionTest {
         Enemy enemy = BattleFixture.monster();
         owner.setTriggerTable(new TriggerTable(OWNER, List.of(TriggerSpecs.rule(
                 TriggerEvent.ALLY_ATTACK.name(), List.of(condition), energy()))));
-        Battle battle = new Battle(List.of(owner), List.of(enemy), fixed());
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(owner), List.of(enemy), fixed());
         return battle.fire(com.laosun.aluminium.trigger.TriggerPayload.Simple.of(TriggerEvent.ALLY_ATTACK, owner, enemy, hitCount, 0));
     }
 
@@ -98,8 +96,7 @@ public class ThresholdConditionTest {
         Enemy enemy = BattleFixture.monster();
         owner.setTriggerTable(new TriggerTable(OWNER, List.of(TriggerSpecs.rule(
                 TriggerEvent.ALLY_ATTACK.name(), List.of(condition), energy()))));
-        Battle battle = new Battle(List.of(owner), List.of(enemy), fixed());
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(owner), List.of(enemy), fixed());
         if (damageFirst) {
             battle.applyDamage(owner, new Damage(enemy, owner, com.laosun.aluminium.enums.DamageElement.PHYSICAL,
                     com.laosun.aluminium.enums.DamageType.NORMAL, owner.getMaxHp() * 0.9));

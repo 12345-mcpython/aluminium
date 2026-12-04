@@ -35,8 +35,7 @@ public class ConeAggroAndStateTest {
     public void theAggroRatioComesFromTheUpstreamRow() {
         Character unit = wearer(23030);
         Enemy enemy = BattleFixture.monster();
-        Battle battle = new Battle(List.of(unit), List.of(enemy), BattleFixture.seeded());
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(unit), List.of(enemy), BattleFixture.seeded());
         double aggro = unit.getAttribute(AttributeType.AGGRO_ADDED_RATIO).get();
         System.out.println("[23030] aggro added ratio=" + aggro);
         Assertions.assertEquals(5.0, aggro, 1e-9,
@@ -49,8 +48,7 @@ public class ConeAggroAndStateTest {
     public void theFireDanceStacksRaiseFollowUpDamage() {
         Character unit = wearer(23030);
         Enemy enemy = BattleFixture.monster();
-        Battle battle = new Battle(List.of(unit), List.of(enemy), BattleFixture.seeded());
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(unit), List.of(enemy), BattleFixture.seeded());
         // Deterministic instances: never crit, so the only variable is FOLLOW_UP_DAMAGE_BOOST.
         double noStack = battle.applyAdditionalDamage(unit, enemy, DamageElement.FIRE, 1000, 0.0, 1.5);
         for (int i = 0; i < 4; i++) {
@@ -82,8 +80,7 @@ public class ConeAggroAndStateTest {
     private double hitWith(int cone, boolean applyState, double breakingEffectBonus) {
         Character unit = wearer(cone);
         Enemy enemy = BattleFixture.monster();
-        Battle battle = new Battle(List.of(unit), List.of(enemy), BattleFixture.seeded());
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(unit), List.of(enemy), BattleFixture.seeded());
         if (breakingEffectBonus > 0) {
             unit.getAttribute(AttributeType.BREAKING_EFFECT)
                     .addModifier(DoubleValue.Modifier.pure(breakingEffectBonus, DoubleValue.Modifier.ModifierSource.BUFF, 230321));

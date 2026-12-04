@@ -83,8 +83,7 @@ public class MortenaxEidolonSixChargeTest {
         // A DUMMY, not the standard monster: the 350%-of-Max-HP hit overkills the monster, and a capped reading would make
         // both ranks read the same number (measured: identical to the digit).
         Enemy enemy = BattleFixture.dummy();
-        Battle battle = new Battle(List.of(mortenax), List.of(enemy), BattleFixture.alwaysRoll(1.0));
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(mortenax), List.of(enemy), BattleFixture.alwaysRoll(1.0));
         battle.processRequests();
         battle.castImmediate(mortenax.getSkills().get(SkillType.ULTRA), mortenax, List.of(enemy));
         battle.processRequests();
@@ -100,8 +99,7 @@ public class MortenaxEidolonSixChargeTest {
     private static Battle scene(int eidolon, boolean withZone) {
         Character mortenax = CharacterFactory.create(MORTENAX, LEVEL, false, null, null, eidolon);
         Enemy enemy = BattleFixture.monster();
-        Battle battle = new Battle(List.of(mortenax), List.of(enemy), BattleFixture.alwaysRoll(1.0));
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(mortenax), List.of(enemy), BattleFixture.alwaysRoll(1.0));
         battle.processRequests();
         if (withZone) {
             battle.castImmediate(mortenax.getSkills().get(SkillType.ULTRA), mortenax, List.of(enemy));

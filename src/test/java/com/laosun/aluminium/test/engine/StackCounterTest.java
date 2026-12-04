@@ -42,8 +42,7 @@ public class StackCounterTest {
         Character hero = CharacterFactory.create(HANYA, LEVEL);
         hero.setTriggerTable(new TriggerTable(HANYA, List.of(countMark(), atThreshold())));
         Enemy enemy = enemy();
-        Battle battle = new Battle(List.of(hero), List.of(enemy), fixed());
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(hero), List.of(enemy), fixed());
 
         battle.fire(com.laosun.aluminium.trigger.TriggerPayload.Simple.of(TriggerEvent.ALLY_ATTACK, hero, enemy, 0, 0));
         Assertions.assertEquals(1, enemy.getBuffManager().stacksOf("char:1215/burden"),
@@ -66,8 +65,7 @@ public class StackCounterTest {
         Character hero = CharacterFactory.create(HANYA, LEVEL);
         hero.setTriggerTable(new TriggerTable(HANYA, List.of(countMark())));
         Enemy enemy = enemy();
-        Battle battle = new Battle(List.of(hero), List.of(enemy), fixed());
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(hero), List.of(enemy), fixed());
 
         battle.fire(com.laosun.aluminium.trigger.TriggerPayload.Simple.of(TriggerEvent.ALLY_ATTACK, hero, enemy, 0, 0));
         battle.fire(com.laosun.aluminium.trigger.TriggerPayload.Simple.of(TriggerEvent.ALLY_ATTACK, hero, enemy, 0, 0));

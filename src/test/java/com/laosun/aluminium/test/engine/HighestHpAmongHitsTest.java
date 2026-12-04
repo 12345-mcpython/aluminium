@@ -48,9 +48,8 @@ public class HighestHpAmongHitsTest {
     public void oneOfTheUnitsTheAttackHitIsPicked() {
         Character owner = CharacterFactory.create(OWNER, LEVEL);
         Character ally = CharacterFactory.create(ALLY, LEVEL);
-        Battle battle = new Battle(List.of(owner, ally),
+        Battle battle = BattleFixture.started(List.of(owner, ally),
                 List.of(BattleFixture.monster()), BattleFixture.seeded());
-        battle.startBattle();
         battle.processRequests();
         owner = battle.characters().getFirst();
         owner.setTriggerTable(new TriggerTable(OWNER, List.of(
@@ -82,9 +81,8 @@ public class HighestHpAmongHitsTest {
     @Test
     public void anEmptyHitSetIsRefusedLoudly() {
         Character owner = CharacterFactory.create(OWNER, LEVEL);
-        Battle battle = new Battle(List.of(owner, CharacterFactory.create(ALLY, LEVEL)),
+        Battle battle = BattleFixture.started(List.of(owner, CharacterFactory.create(ALLY, LEVEL)),
                 List.of(BattleFixture.monster()), BattleFixture.seeded());
-        battle.startBattle();
         battle.processRequests();
         owner = battle.characters().getFirst();
         owner.setTriggerTable(new TriggerTable(OWNER, List.of(

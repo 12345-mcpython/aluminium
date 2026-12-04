@@ -60,8 +60,7 @@ public class LifeOdeRaisesTheDragonTalentTest {
         for (int i = 0; i < enemies; i++) {
             pack.add(BattleFixture.monster());
         }
-        Battle battle = new Battle(List.of(her, cyrene), pack, BattleFixture.seeded());
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(her, cyrene), pack, BattleFixture.seeded());
         battle.processRequests();
         her = battle.characters().getFirst();
         if (castTheOde) {

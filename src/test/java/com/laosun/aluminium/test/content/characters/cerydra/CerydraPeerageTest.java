@@ -67,8 +67,7 @@ public class CerydraPeerageTest {
         Character ally = CharacterFactory.create(ALLY, LEVEL, false, null, null, 0);
         ally.setTriggerTable(new TriggerTable(ALLY, List.of()));
         Enemy enemy = BattleFixture.monster();
-        Battle battle = new Battle(List.of(cerydra, ally), List.of(enemy), BattleFixture.seeded());
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(cerydra, ally), List.of(enemy), BattleFixture.seeded());
 
         for (int cast = 1; cast <= 5; cast++) {
             cerydra.getSkills().get(SkillType.SKILL).execute(battle, cerydra, List.of(ally));
@@ -206,9 +205,8 @@ public class CerydraPeerageTest {
     private static double resPenAfter(int casts) {
         Character owner = CharacterFactory.create(CERYDRA, 80);
         Character ally = CharacterFactory.create(ALLY, 80);
-        Battle battle = new Battle(List.of(owner, ally),
+        Battle battle = BattleFixture.started(List.of(owner, ally),
                 List.of(BattleFixture.monster()), BattleFixture.seeded());
-        battle.startBattle();
         battle.processRequests();
 
         Skill skill = owner.getSkills().get(SkillType.SKILL);
@@ -237,14 +235,13 @@ public class CerydraPeerageTest {
     private static double damage(boolean keepPeerage, boolean forceCrit) {
         Character owner = CharacterFactory.create(CERYDRA, 80);
         Character ally = CharacterFactory.create(ALLY, 80);
-        Battle battle = new Battle(List.of(owner, ally),
+        Battle battle = BattleFixture.started(List.of(owner, ally),
                 List.of(BattleFixture.monster()), new Random() {
             @Override
             public double nextDouble() {
                 return forceCrit ? 0.0 : 1.0;
             }
         });
-        battle.startBattle();
         battle.processRequests();
 
         Skill hers = owner.getSkills().get(SkillType.SKILL);
@@ -267,9 +264,8 @@ public class CerydraPeerageTest {
     private static double damageDealt(boolean keepPeerage) {
         Character owner = CharacterFactory.create(CERYDRA, 80);
         Character ally = CharacterFactory.create(ALLY, 80);
-        Battle battle = new Battle(List.of(owner, ally),
+        Battle battle = BattleFixture.started(List.of(owner, ally),
                 List.of(BattleFixture.monster()), BattleFixture.seeded());
-        battle.startBattle();
         battle.processRequests();
 
         Skill hers = owner.getSkills().get(SkillType.SKILL);

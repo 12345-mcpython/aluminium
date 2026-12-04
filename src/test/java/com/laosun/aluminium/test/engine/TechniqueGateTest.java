@@ -57,8 +57,7 @@ public class TechniqueGateTest {
         Character tb = CharacterFactory.create(TB, LEVEL);
         Character ally = CharacterFactory.create(ALLY, LEVEL);
         Enemy enemy = BattleFixture.monster();
-        Battle battle = new Battle(List.of(tb, ally), List.of(enemy), fixed());
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(tb, ally), List.of(enemy), fixed());
 
         Assertions.assertFalse(tb.getBuffManager().hasState("sys:technique"),
                 "without the marker the state must not exist");

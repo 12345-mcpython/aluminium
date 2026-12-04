@@ -127,9 +127,8 @@ public class StepsScaleTest {
     private static double read(Character unit, EffectSpec effect) {
         unit.setTriggerTable(new TriggerTable(1, List.of(
                 TriggerSpecs.rule("TURN_START", List.of(), effect))));
-        Battle battle = new Battle(List.of(unit, CharacterFactory.create(ALLY, 80)),
+        Battle battle = BattleFixture.started(List.of(unit, CharacterFactory.create(ALLY, 80)),
                 List.of(BattleFixture.monster()), BattleFixture.seeded());
-        battle.startBattle();
         battle.processRequests();
         double before = unit.getAttribute(AttributeType.ATTACK).get();
         battle.fire(com.laosun.aluminium.trigger.TriggerPayload.Simple.of(TriggerEvent.TURN_START, unit, unit, 0, 0));

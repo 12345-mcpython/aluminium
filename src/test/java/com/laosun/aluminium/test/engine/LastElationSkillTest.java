@@ -44,9 +44,8 @@ public class LastElationSkillTest {
         wearer.setTriggerTable(wearer.getTriggerTable().plus(new TriggerTable(WEARER, List.of(rule))));
 
         Enemy enemy = BattleFixture.monster();
-        Battle battle = new Battle(new ArrayList<>(List.of(wearer, CharacterFactory.create(1001, LEVEL))),
+        Battle battle = BattleFixture.started(new ArrayList<>(List.of(wearer, CharacterFactory.create(1001, LEVEL))),
                 new ArrayList<>(List.of(enemy)), BattleFixture.seeded());
-        battle.startBattle();
 
         battle.castImmediate(wearer.getSkills().get(SkillType.ELATION_SKILL), wearer, List.of(enemy));
         Assertions.assertEquals(1, wearer.getBuffManager().stacksOf("标记"),

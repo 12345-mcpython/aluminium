@@ -89,8 +89,7 @@ public class UltElationBranchTest {
         Character caster = CharacterFactory.create(CASTER, LEVEL, false, null, null, 0);
         Character target = CharacterFactory.create(TARGET, LEVEL, false, null, null, 0);
         Enemy enemy = BattleFixture.monster();
-        Battle battle = new Battle(List.of(caster, target), List.of(enemy), BattleFixture.seeded());
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(caster, target), List.of(enemy), BattleFixture.seeded());
         battle.processRequests();
         return new Scene(battle, caster, target, enemy);
     }

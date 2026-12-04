@@ -32,8 +32,7 @@ public class BoundlessChoreoTest {
     private void build() {
         wearer = CharacterFactory.create(WEARER, LEVEL, true, Weapon.build(CONE, LEVEL, false, 1));
         enemy = BattleFixture.monster();
-        battle = new Battle(List.of(wearer), List.of(enemy), BattleFixture.seeded());
-        battle.startBattle();
+        battle = BattleFixture.started(List.of(wearer), List.of(enemy), BattleFixture.seeded());
     }
 
     private int critRules() {

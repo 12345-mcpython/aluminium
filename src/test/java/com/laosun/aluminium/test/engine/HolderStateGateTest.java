@@ -25,8 +25,7 @@ public class HolderStateGateTest {
     public void aModifierGatedOnItsHoldersStateIsDroppedWithIt() {
         Character ally = CharacterFactory.create(1002, 80);
         Enemy enemy = BattleFixture.enemy(BattleFixture.MONSTER_ID, BattleFixture.MONSTER_LEVEL);
-        Battle battle = new Battle(List.of(ally), List.of(enemy), BattleFixture.alwaysRoll(0.0));
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(ally), List.of(enemy), BattleFixture.alwaysRoll(0.0));
 
         VulnerabilityBuff bonus = new VulnerabilityBuff(2, 0.25, true, null, null, null);
         bonus.gateHolder("char:1307/epiphany");

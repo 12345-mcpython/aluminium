@@ -38,8 +38,7 @@ public class ArlanTest {
         Enemy left = Enemy.fromAttributes("Left Dummy", 40000, 500, 100, 90);
         Enemy centre = Enemy.fromAttributes("Centre Dummy", 40000, 500, 100, 90);
         Enemy right = Enemy.fromAttributes("Right Dummy", 40000, 500, 100, 90);
-        Battle battle = new Battle(List.of(arlan), List.of(left, centre, right), fixed());
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(arlan), List.of(left, centre, right), fixed());
         double centreBefore = centre.getCurrentHp();
         double leftBefore = left.getCurrentHp();
         double rightBefore = right.getCurrentHp();
@@ -83,8 +82,7 @@ public class ArlanTest {
         Character arlan = CharacterFactory.create(ARLAN, LEVEL);
         arlan.setEidolonRank(eidolon);
         Enemy enemy = BattleFixture.monster();
-        Battle battle = new Battle(List.of(arlan), List.of(enemy), fixed());
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(arlan), List.of(enemy), fixed());
         arlan.getBuffManager().addBuff(new DotBuff(arlan, DamageElement.FIRE, 100, 3));
         arlan.getBuffManager().addBuff(new DotBuff(arlan, DamageElement.FIRE, 100, 3));
         battle.fire(TriggerPayload.Simple.of(TriggerEvent.SKILL_CAST, arlan, enemy, 0, 0));
@@ -103,8 +101,7 @@ public class ArlanTest {
         Character arlan = CharacterFactory.create(ARLAN, LEVEL);
         arlan.setEidolonRank(eidolon);
         Enemy enemy = BattleFixture.dummy();
-        Battle battle = new Battle(List.of(arlan), List.of(enemy), fixed());
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(arlan), List.of(enemy), fixed());
         battle.processRequests();
         arlan.setAttribute(AttributeType.CRIT_CHANCE, new DoubleValue(0));
         arlan.setAttribute(AttributeType.THUNDER_DAMAGE_BOOST, new DoubleValue(0));
@@ -127,8 +124,7 @@ public class ArlanTest {
     public void hisSurvivalTraceHealsOnAKillBelowThirtyPercent() {
         Character arlan = CharacterFactory.create(ARLAN, LEVEL);
         Enemy enemy = BattleFixture.monster();
-        Battle battle = new Battle(List.of(arlan), List.of(enemy), fixed());
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(arlan), List.of(enemy), fixed());
         // The zones eat part of each instance, so damage him until the fraction is where the document says (bounded loop).
         for (int i = 0; i < 20 && arlan.getCurrentHp() / arlan.getMaxHp() > 0.3 && !arlan.isDeath(); i++) {
             battle.applyDamage(arlan, new com.laosun.aluminium.damage.Damage(enemy, arlan,
@@ -153,8 +149,7 @@ public class ArlanTest {
     public void hisEnduranceTraceResistsDotOnly() {
         Character arlan = CharacterFactory.create(ARLAN, LEVEL);
         Enemy enemy = BattleFixture.monster();
-        Battle battle = new Battle(List.of(arlan), List.of(enemy), fixed());
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(arlan), List.of(enemy), fixed());
 
         Assertions.assertTrue(arlan.getBuffManager().debuffResistOf(DebuffClass.DOT) > 0,
                 "「抵抗持续伤害类负面状态的概率提高50%」 (raises RES to DoT Debuffs by 50%)");

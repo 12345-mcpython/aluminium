@@ -36,8 +36,7 @@ public class ImbibitorLunaeTest {
     public void hisTalentStacksPerHitUpToTheCap() {
         Character dhil = CharacterFactory.create(DHIL, LEVEL);
         Enemy enemy = BattleFixture.monster();
-        Battle battle = new Battle(List.of(dhil), List.of(enemy), fixed());
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(dhil), List.of(enemy), fixed());
         double boostBefore = dhil.getAttribute(AttributeType.ALL_DAMAGE_TYPE_BOOST).get();
 
         for (int i = 0; i < 6; i++) {
@@ -116,8 +115,7 @@ public class ImbibitorLunaeTest {
     private static int exultationAfterCasts(int eidolon, int casts) {
         Character dhil = CharacterFactory.create(DHIL, LEVEL, false, null, null, eidolon);
         Enemy enemy = BattleFixture.dummy();
-        Battle battle = new Battle(List.of(dhil), List.of(enemy), fixed());
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(dhil), List.of(enemy), fixed());
         battle.processRequests();
         for (int i = 0; i < casts; i++) {
             battle.castImmediate(dhil.getSkills().get(SkillType.COMMON), dhil, List.of(enemy));
@@ -129,8 +127,7 @@ public class ImbibitorLunaeTest {
     private static int exultationStacksAfterTwelveHits(int eidolon) {
         Character dhil = CharacterFactory.create(DHIL, LEVEL, false, null, null, eidolon);
         Enemy enemy = BattleFixture.dummy();
-        Battle battle = new Battle(List.of(dhil), List.of(enemy), fixed());
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(dhil), List.of(enemy), fixed());
         battle.processRequests();
         for (int i = 0; i < 12; i++) {
             battle.castImmediate(dhil.getSkills().get(SkillType.COMMON), dhil, List.of(enemy));
@@ -152,8 +149,7 @@ public class ImbibitorLunaeTest {
             dhil = CharacterFactory.create(DHIL, LEVEL, false, null, null, eidolon);
             mate = CharacterFactory.create(1002, LEVEL);
             enemy = BattleFixture.dummy();
-            battle = new Battle(List.of(dhil, mate), List.of(enemy), fixed());
-            battle.startBattle();
+            battle = BattleFixture.started(List.of(dhil, mate), List.of(enemy), fixed());
             battle.processRequests();
         }
 

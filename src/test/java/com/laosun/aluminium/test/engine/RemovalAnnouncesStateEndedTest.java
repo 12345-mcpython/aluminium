@@ -52,9 +52,8 @@ public class RemovalAnnouncesStateEndedTest {
      */
     private static Battle elation() {
         Character owner = CharacterFactory.create(OWNER, 80, false, null, null, 0);
-        Battle battle = new Battle(List.of(owner),
+        Battle battle = BattleFixture.started(List.of(owner),
                 List.of(BattleFixture.monster()), BattleFixture.seeded());
-        battle.startBattle();
         battle.processRequests();
         Skill skill = owner.getSkills().get(SkillType.ELATION_SKILL);
         Assertions.assertNotNull(skill, "precondition: she has an elation skill");

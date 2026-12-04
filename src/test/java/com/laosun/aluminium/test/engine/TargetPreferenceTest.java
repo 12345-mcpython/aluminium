@@ -96,8 +96,7 @@ public class TargetPreferenceTest {
         for (int i = 0; i < 3; i++) {
             enemies.add(BattleFixture.dummy());
         }
-        Battle battle = new Battle(List.of(owner), enemies, BattleFixture.alwaysRoll(0.0));
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(owner), enemies, BattleFixture.alwaysRoll(0.0));
         battle.processRequests();
         return battle;
     }

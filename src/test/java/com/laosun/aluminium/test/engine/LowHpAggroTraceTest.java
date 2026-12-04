@@ -36,8 +36,7 @@ public class LowHpAggroTraceTest {
             Character owner = CharacterFactory.create(cid, LEVEL);
             Character ally = CharacterFactory.create(ALLY, LEVEL);
             Enemy enemy = BattleFixture.monster();
-            Battle battle = new Battle(List.of(owner, ally), List.of(enemy), BattleFixture.seeded());
-            battle.startBattle();
+            Battle battle = BattleFixture.started(List.of(owner, ally), List.of(enemy), BattleFixture.seeded());
             double full = battle.aggroOf(owner);
 
             Assertions.assertEquals(full, battle.aggroOf(owner), EPS,

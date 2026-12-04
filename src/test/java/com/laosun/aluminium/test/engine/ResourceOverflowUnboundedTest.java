@@ -79,8 +79,7 @@ public class ResourceOverflowUnboundedTest {
         }
         owner.setTriggerTable(new TriggerTable(OWNER, List.of(TriggerSpecs.rule("BATTLE_START", List.of(), raise)),
                 List.of(new ResourceSpec(COUNTER, MAX, 0, OVERFLOW, null, null, null))));
-        Battle battle = new Battle(List.of(owner), List.of(BattleFixture.dummy()), BattleFixture.seeded());
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(owner), List.of(BattleFixture.dummy()), BattleFixture.seeded());
         battle.processRequests();
         return battle.characters().getFirst().getResources().gain(COUNTER, amount);
     }

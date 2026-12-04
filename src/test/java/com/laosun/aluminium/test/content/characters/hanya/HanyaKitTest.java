@@ -141,8 +141,7 @@ public class HanyaKitTest {
             hanya = CharacterFactory.create(HANYA, LEVEL, true, null, null, eidolon);
             ally = CharacterFactory.create(ALLY, LEVEL);
             enemy = BattleFixture.monster();
-            battle = new Battle(List.of(hanya, ally), List.of(enemy), fixed());
-            battle.startBattle();
+            battle = BattleFixture.started(List.of(hanya, ally), List.of(enemy), fixed());
         }
 
         private void castUltimateOn(Character target) {

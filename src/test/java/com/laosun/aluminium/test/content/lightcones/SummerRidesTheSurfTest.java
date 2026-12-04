@@ -44,8 +44,7 @@ public class SummerRidesTheSurfTest {
                 ? CharacterFactory.create(WEARER, LEVEL, true, Weapon.build(CONE, LEVEL, false, 1))
                 : CharacterFactory.create(WEARER, LEVEL);
         enemy = BattleFixture.monster();
-        Battle battle = new Battle(List.of(wearer), List.of(enemy), BattleFixture.seeded());
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(wearer), List.of(enemy), BattleFixture.seeded());
         return battle;
     }
 
@@ -146,9 +145,8 @@ public class SummerRidesTheSurfTest {
     private static double bareElation() {
         Character wearer = CharacterFactory.create(ELATION_WEARER, LEVEL);
         Enemy enemy = BattleFixture.monster();
-        Battle battle = new Battle(new ArrayList<>(List.of(wearer, CharacterFactory.create(1001, LEVEL))),
+        Battle battle = BattleFixture.started(new ArrayList<>(List.of(wearer, CharacterFactory.create(1001, LEVEL))),
                 new ArrayList<>(List.of(enemy)), BattleFixture.seeded());
-        battle.startBattle();
         battle.castImmediate(wearer.getSkills().get(SkillType.ELATION_SKILL), wearer, List.of(enemy));
         return wearer.getAttribute(AttributeType.ELATION_DAMAGE_BOOST).get();
     }
@@ -162,9 +160,8 @@ public class SummerRidesTheSurfTest {
 
         private Fixture(int rank) {
             wearer = CharacterFactory.create(ELATION_WEARER, LEVEL, true, Weapon.build(CONE, LEVEL, false, rank));
-            battle = new Battle(new ArrayList<>(List.of(wearer, CharacterFactory.create(1001, LEVEL))),
+            battle = BattleFixture.started(new ArrayList<>(List.of(wearer, CharacterFactory.create(1001, LEVEL))),
                     new ArrayList<>(List.of(enemy)), BattleFixture.seeded());
-            battle.startBattle();
         }
 
         private void cast(SkillType slot) {

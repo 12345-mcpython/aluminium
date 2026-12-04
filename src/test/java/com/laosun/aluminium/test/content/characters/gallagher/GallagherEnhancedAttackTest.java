@@ -96,8 +96,7 @@ public class GallagherEnhancedAttackTest {
         Character gallagher = CharacterFactory.create(GALLAGHER, LEVEL);
         Character bystander = CharacterFactory.create(1001, LEVEL);
         Enemy enemy = BattleFixture.monster();
-        Battle battle = new Battle(List.of(gallagher, bystander), List.of(enemy), BattleFixture.alwaysRoll(0.0));
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(gallagher, bystander), List.of(enemy), BattleFixture.alwaysRoll(0.0));
         enemy.getBuffManager().addBuff(new com.laosun.aluminium.buff.StateBuff("char:1301/intoxication", 3));
         if (enhanced) {
             // The enhanced basic lives in the COMMON slot only while the Ultimate's swap is on.

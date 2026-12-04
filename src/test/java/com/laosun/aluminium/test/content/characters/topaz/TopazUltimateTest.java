@@ -192,8 +192,7 @@ public class TopazUltimateTest {
         for (Enemy each : List.of(first, second)) {
             each.setMaxStance(10_000);
         }
-        Battle battle = new Battle(List.of(topaz), List.of(first, second), BattleFixture.alwaysRoll(0.0));
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(topaz), List.of(first, second), BattleFixture.alwaysRoll(0.0));
         battle.processRequests();
         Assertions.assertFalse(holdsMark(first) || holdsMark(second),
                 "control: nothing is marked before the first ally turn");
@@ -225,8 +224,7 @@ public class TopazUltimateTest {
             topaz = CharacterFactory.create(TOPAZ, LEVEL, false, null, null, eidolon);
             enemy = BattleFixture.monster();
             enemy.setMaxStance(10_000);
-            battle = new Battle(List.of(topaz), List.of(enemy), BattleFixture.alwaysRoll(0.0));
-            battle.startBattle();
+            battle = BattleFixture.started(List.of(topaz), List.of(enemy), BattleFixture.alwaysRoll(0.0));
             battle.processRequests();
             if (mark) {
                 // Her Skill is the only way to put 【负债证明】 on a target (and it is what the sentence reads).

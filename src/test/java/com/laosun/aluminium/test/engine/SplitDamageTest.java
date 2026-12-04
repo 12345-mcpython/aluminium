@@ -141,9 +141,8 @@ public class SplitDamageTest {
         for (int i = 0; i < enemies; i++) {
             roster.add(BattleFixture.monster());
         }
-        Battle battle = new Battle(
+        Battle battle = BattleFixture.started(
                 List.of(CharacterFactory.create(WOLF, 80), CharacterFactory.create(ALLY, 80)), roster, new NoCrit());
-        battle.startBattle();
         battle.processRequests();
         battle.characters().getFirst().setTriggerTable(new TriggerTable(WOLF, List.of(
                 TriggerSpecs.rule("TURN_START", List.of(), box(split)))));

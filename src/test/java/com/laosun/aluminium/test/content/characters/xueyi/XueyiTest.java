@@ -109,9 +109,8 @@ public class XueyiTest {
     /** What 预兆机杼 adds to the boost zone at this level: 100% of her break effect. */
     private static double traceShare() {
         Character xueyi = CharacterFactory.create(XUEYI, LEVEL, true, null, null, 0);
-        Battle battle = new Battle(new ArrayList<>(List.of(xueyi)),
+        Battle battle = BattleFixture.started(new ArrayList<>(List.of(xueyi)),
                 new ArrayList<>(List.of(BattleFixture.monster())), BattleFixture.alwaysRoll(0.0));
-        battle.startBattle();
         return xueyi.getAttribute(com.laosun.aluminium.enums.AttributeType.BREAKING_EFFECT).get();
     }
 
@@ -184,9 +183,8 @@ public class XueyiTest {
         Character xueyi = CharacterFactory.create(XUEYI, LEVEL, true, null, null, eidolon);
         Character ally = CharacterFactory.create(ALLY, LEVEL);
         Enemy enemy = BattleFixture.enemy(803201006, LEVEL);
-        Battle battle = new Battle(new ArrayList<>(List.of(xueyi, ally)),
+        Battle battle = BattleFixture.started(new ArrayList<>(List.of(xueyi, ally)),
                 new ArrayList<>(List.of(enemy)), BattleFixture.alwaysRoll(0.0));
-        battle.startBattle();
         // A wound, so a heal has room to show: 40% of her bar.
         battle.applyDamage(xueyi, new Damage(enemy, xueyi, DamageElement.THUNDER, DamageType.NORMAL,
                 xueyi.getMaxHp() * 0.4));
@@ -226,9 +224,8 @@ public class XueyiTest {
     private static double stanceAfterFollowUp(int eidolon) {
         Character xueyi = CharacterFactory.create(XUEYI, LEVEL, true, null, null, eidolon);
         Enemy enemy = BattleFixture.enemy(803201006, LEVEL);   // Thunder/Wind: Quantum is NOT a weakness
-        Battle battle = new Battle(new ArrayList<>(List.of(xueyi, CharacterFactory.create(ALLY, LEVEL))),
+        Battle battle = BattleFixture.started(new ArrayList<>(List.of(xueyi, CharacterFactory.create(ALLY, LEVEL))),
                 new ArrayList<>(List.of(enemy)), BattleFixture.alwaysRoll(0.0));
-        battle.startBattle();
         double cap = 8;
         for (int i = 0; i < cap - 1; i++) {
             battle.reduceToughness(battle.characters().get(1), enemy, DamageElement.THUNDER, 1, null);
@@ -251,9 +248,8 @@ public class XueyiTest {
     public void theFollowUpDoesNotFeedItsOwnCounter() {
         Character xueyi = CharacterFactory.create(XUEYI, LEVEL, true, null, null, 2);
         Enemy enemy = BattleFixture.enemy(803201006, LEVEL);
-        Battle battle = new Battle(new ArrayList<>(List.of(xueyi, CharacterFactory.create(ALLY, LEVEL))),
+        Battle battle = BattleFixture.started(new ArrayList<>(List.of(xueyi, CharacterFactory.create(ALLY, LEVEL))),
                 new ArrayList<>(List.of(enemy)), BattleFixture.alwaysRoll(0.0));
-        battle.startBattle();
         // Up to 7 stacks from the ally, then the 8th (which fires the follow-up).
         for (int i = 0; i < 8; i++) {
             battle.reduceToughness(battle.characters().get(1), enemy, DamageElement.THUNDER, 1, null);
@@ -305,9 +301,8 @@ public class XueyiTest {
     private static Battle battle() {
         Character xueyi = CharacterFactory.create(XUEYI, LEVEL);
         Character ally = CharacterFactory.create(ALLY, LEVEL);
-        Battle battle = new Battle(new ArrayList<>(List.of(xueyi, ally)),
+        Battle battle = BattleFixture.started(new ArrayList<>(List.of(xueyi, ally)),
                 new ArrayList<>(List.of(BattleFixture.monster())), BattleFixture.alwaysRoll(0.0));
-        battle.startBattle();
         return battle;
     }
 
@@ -330,9 +325,8 @@ public class XueyiTest {
     private static double ultimateDamage(double fraction) {
         Character xueyi = CharacterFactory.create(XUEYI, LEVEL);
         Enemy enemy = BattleFixture.monster();
-        Battle battle = new Battle(new ArrayList<>(List.of(xueyi)), new ArrayList<>(List.of(enemy)),
+        Battle battle = BattleFixture.started(new ArrayList<>(List.of(xueyi)), new ArrayList<>(List.of(enemy)),
                 BattleFixture.alwaysRoll(0.0));
-        battle.startBattle();
         // A bar big enough that the ultimate cannot break it: a break would add its own damage and swamp the 10%.
         enemy.setMaxStance(10_000);
         enemy.setStance(10_000 * fraction);
@@ -347,9 +341,8 @@ public class XueyiTest {
     private static Battle battle(int eidolon) {
         Character xueyi = CharacterFactory.create(XUEYI, LEVEL, true, null, null, eidolon);
         Character ally = CharacterFactory.create(ALLY, LEVEL);
-        Battle battle = new Battle(new ArrayList<>(List.of(xueyi, ally)),
+        Battle battle = BattleFixture.started(new ArrayList<>(List.of(xueyi, ally)),
                 new ArrayList<>(List.of(BattleFixture.monster())), BattleFixture.alwaysRoll(0.0));
-        battle.startBattle();
         return battle;
     }
 }

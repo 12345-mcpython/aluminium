@@ -70,9 +70,8 @@ public class Cone22009WorldsEndTest {
         for (int i = 0; i < count; i++) {
             team.add(CharacterFactory.create(ELATION[i], LEVEL));
         }
-        Battle battle = new Battle(team, new ArrayList<>(List.of(BattleFixture.monster())),
+        Battle battle = BattleFixture.started(team, new ArrayList<>(List.of(BattleFixture.monster())),
                 BattleFixture.seeded());
-        battle.startBattle();
         battle.processRequests();
         return wearer.getAttribute(AttributeType.CRIT_ATTACK).get() - BASE_CRIT_DAMAGE;
     }

@@ -325,8 +325,7 @@ public class CastAppliedCountTest {
             }
             monsters.add(monster);
         }
-        Battle battle = new Battle(List.of(hero), monsters, fixed(0.0));
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(hero), monsters, fixed(0.0));
         return battle;
     }
 

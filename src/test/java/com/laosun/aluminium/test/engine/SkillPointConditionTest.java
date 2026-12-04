@@ -89,8 +89,7 @@ public class SkillPointConditionTest {
                 TriggerSpecs.rule("SKILL_POINT_GAINED", List.of("skill_point >= 4"), gain)),
                 List.of(new ResourceSpec(COUNTER, 99, 0, null, null, null, null))));
 
-        Battle battle = new Battle(List.of(owner), List.of(BattleFixture.dummy()), BattleFixture.seeded());
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(owner), List.of(BattleFixture.dummy()), BattleFixture.seeded());
         battle.processRequests();
 
         while (battle.getSkillPoints() > skillPoints) {

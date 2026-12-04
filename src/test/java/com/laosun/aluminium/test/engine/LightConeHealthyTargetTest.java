@@ -7,6 +7,7 @@ import com.laosun.aluminium.equipment.Weapon;
 import com.laosun.aluminium.entity.Enemy;
 import com.laosun.aluminium.entity.EnemyFactory;
 import com.laosun.aluminium.utils.CharacterFactory;
+import com.laosun.aluminium.test.support.BattleFixture;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 
@@ -55,8 +56,7 @@ public class LightConeHealthyTargetTest {
                 return 0.99;
             }
         };
-        Battle battle = new Battle(List.of(wearer, ally), List.of(enemy), noCrit);
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(wearer, ally), List.of(enemy), noCrit);
         Assertions.assertEquals(1.0, enemy.getCurrentHp() / enemy.getMaxHp(), 1e-9,
                 "precondition: the target is at full HP, which the clause requires for the boost to apply");
         double before = enemy.getCurrentHp();
@@ -104,8 +104,7 @@ public class LightConeHealthyTargetTest {
         };
         int monster = woundableMonster(ally, wearer, noCrit);
         Enemy enemy = EnemyFactory.create(monster, 90, 1);
-        Battle battle = new Battle(List.of(wearer, ally), List.of(enemy), noCrit);
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(wearer, ally), List.of(enemy), noCrit);
         while (enemy.getCurrentHp() / enemy.getMaxHp() >= 0.5) {
             battle.castImmediate(ally.getSkills().get(SkillType.SKILL), ally, List.of(enemy));
             Assertions.assertFalse(enemy.isDeath(), "the wounding must not kill the target (monster " + monster + ")");
@@ -128,8 +127,7 @@ public class LightConeHealthyTargetTest {
         for (int id = 1002010; id < 1002200; id++) {
             try {
                 Enemy probe = EnemyFactory.create(id, 90, 1);
-                Battle battle = new Battle(List.of(ally, wearer), List.of(probe), noCrit);
-                battle.startBattle();
+                Battle battle = BattleFixture.started(List.of(ally, wearer), List.of(probe), noCrit);
                 for (int hit = 0; hit < 60 && !probe.isDeath() && probe.getCurrentHp() / probe.getMaxHp() >= 0.5; hit++) {
                     battle.castImmediate(ally.getSkills().get(SkillType.SKILL), ally, List.of(probe));
                 }

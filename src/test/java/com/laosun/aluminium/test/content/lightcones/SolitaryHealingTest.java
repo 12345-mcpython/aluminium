@@ -89,9 +89,8 @@ public class SolitaryHealingTest {
         for (int rank = 1; rank <= 5; rank++) {
             Character wearer = CharacterFactory.create(FIXTURE_WEARER, LEVEL, true, Weapon.build(CONE, LEVEL, false, rank));
             Enemy enemy = BattleFixture.monster();
-            Battle battle = new Battle(new ArrayList<>(List.of(wearer, CharacterFactory.create(ALLY, LEVEL))),
+            Battle battle = BattleFixture.started(new ArrayList<>(List.of(wearer, CharacterFactory.create(ALLY, LEVEL))),
                     new ArrayList<>(List.of(enemy)), BattleFixture.seeded());
-            battle.startBattle();
             battle.castImmediate(wearer.getSkills().get(SkillType.ULTRA), wearer, List.of(enemy));
             battle.processRequests();
             Assertions.assertEquals(expected[rank - 1],
@@ -110,9 +109,8 @@ public class SolitaryHealingTest {
         Character wearer = CharacterFactory.create(FIXTURE_WEARER, LEVEL, true, Weapon.build(CONE, LEVEL, false, rank));
         Character ally = CharacterFactory.create(ALLY, LEVEL);
         Enemy enemy = BattleFixture.monster();
-        Battle battle = new Battle(new ArrayList<>(List.of(wearer, ally)), new ArrayList<>(List.of(enemy)),
+        Battle battle = BattleFixture.started(new ArrayList<>(List.of(wearer, ally)), new ArrayList<>(List.of(enemy)),
                 BattleFixture.seeded());
-        battle.startBattle();
 
         CanHit source = ownDot ? wearer : ally;
         enemy.getBuffManager().addBuff(new DotBuff(source, DamageElement.FIRE, 100, 2));

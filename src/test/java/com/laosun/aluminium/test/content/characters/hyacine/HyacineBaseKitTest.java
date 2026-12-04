@@ -52,8 +52,7 @@ public class HyacineBaseKitTest {
         Character hyacine = CharacterFactory.create(HYACINE, LEVEL);
         Character ally = CharacterFactory.create(SECOND_ALLY, LEVEL);
         Enemy enemy = BattleFixture.monster();
-        Battle battle = new Battle(List.of(hyacine, ally), List.of(enemy), fixed());
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(hyacine, ally), List.of(enemy), fixed());
         double allyMaxBefore = ally.getMaxHp();
         double herMaxBefore = hyacine.getMaxHp();
 
@@ -84,8 +83,7 @@ public class HyacineBaseKitTest {
     public void theUltimateRaisesThePartysMaxHpAndHealsForItsShare() {
         Character hyacine = CharacterFactory.create(HYACINE, 80);
         Character ally = CharacterFactory.create(ALLY, 80);
-        Battle battle = new Battle(List.of(hyacine, ally), List.of(BattleFixture.monster()), BattleFixture.seeded());
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(hyacine, ally), List.of(BattleFixture.monster()), BattleFixture.seeded());
         battle.processRequests();
         double allyBase = ally.getAttribute(AttributeType.HEALTH).baseValue();
         double before = ally.getAttribute(AttributeType.HEALTH).get();
@@ -120,9 +118,8 @@ public class HyacineBaseKitTest {
         Character hyacine = CharacterFactory.create(HYACINE, 80);
         Character first = CharacterFactory.create(1001, 80);
         Character second = CharacterFactory.create(1003, 80);
-        Battle battle = new Battle(List.of(hyacine, first, second), List.of(BattleFixture.dummy()),
+        Battle battle = BattleFixture.started(List.of(hyacine, first, second), List.of(BattleFixture.dummy()),
                 BattleFixture.seeded());
-        battle.startBattle();
         battle.processRequests();
         battle.summonMemosprite(hyacine);
         battle.processRequests();
@@ -157,9 +154,8 @@ public class HyacineBaseKitTest {
     @Test
     public void ikachiInheritsHalfHerMaxHpAndIsImmuneToBothDebuffClasses() {
         Character hyacine = CharacterFactory.create(HYACINE, 80);
-        Battle battle = new Battle(List.of(hyacine, CharacterFactory.create(ALLY, 80)),
+        Battle battle = BattleFixture.started(List.of(hyacine, CharacterFactory.create(ALLY, 80)),
                 List.of(BattleFixture.monster()), BattleFixture.seeded());
-        battle.startBattle();
         battle.processRequests();
         battle.summonMemosprite(hyacine);
         battle.processRequests();
@@ -188,8 +184,7 @@ public class HyacineBaseKitTest {
     public void theSkillHealsEightPercentOfHerMaxHpPlus160() {
         Character hyacine = CharacterFactory.create(HYACINE, 80);
         Character ally = CharacterFactory.create(ALLY, 80);
-        Battle battle = new Battle(List.of(hyacine, ally), List.of(BattleFixture.monster()), BattleFixture.seeded());
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(hyacine, ally), List.of(BattleFixture.monster()), BattleFixture.seeded());
         battle.processRequests();
         ally.consumeHp(ally.getAttribute(AttributeType.HEALTH).get() * 0.5);
         double before = ally.getCurrentHp();
@@ -330,8 +325,7 @@ public class HyacineBaseKitTest {
 
     private static Battle battle(Character hyacine, Character ally) {
         ally.consumeHp(ally.getAttribute(AttributeType.HEALTH).get() * 0.5);
-        Battle battle = new Battle(List.of(hyacine, ally), List.of(BattleFixture.dummy()), BattleFixture.seeded());
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(hyacine, ally), List.of(BattleFixture.dummy()), BattleFixture.seeded());
         battle.processRequests();
         return battle;
     }
@@ -339,8 +333,7 @@ public class HyacineBaseKitTest {
     private static double ikachiBoost(int heals) {
         Character hyacine = CharacterFactory.create(HYACINE, 80);
         Character ally = CharacterFactory.create(ALLY, 80);
-        Battle battle = new Battle(List.of(hyacine, ally), List.of(BattleFixture.monster()), BattleFixture.seeded());
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(hyacine, ally), List.of(BattleFixture.monster()), BattleFixture.seeded());
         battle.processRequests();
         battle.summonMemosprite(hyacine);
         battle.processRequests();

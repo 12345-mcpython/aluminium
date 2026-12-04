@@ -74,8 +74,7 @@ public class RuanMeiTest {
         Character ruanmei = CharacterFactory.create(RUAN_MEI, LEVEL);
         Character ally = CharacterFactory.create(ALLY_1002, LEVEL);
         Enemy enemy = BattleFixture.monster();
-        Battle battle = new Battle(List.of(ruanmei, ally), List.of(enemy), fixed());
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(ruanmei, ally), List.of(enemy), fixed());
 
         battle.castImmediate(ruanmei.getSkills().get(SkillType.SKILL), ruanmei, List.of(ally));
 
@@ -115,8 +114,7 @@ public class RuanMeiTest {
         Character ruanMei = CharacterFactory.create(RUAN_MEI, 80);
         Character ally = CharacterFactory.create(1002, 80);
         Enemy enemy = BattleFixture.enemy(BattleFixture.MONSTER_ID, BattleFixture.MONSTER_LEVEL);
-        Battle battle = new Battle(List.of(ruanMei, ally), List.of(enemy), BattleFixture.seeded());
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(ruanMei, ally), List.of(enemy), BattleFixture.seeded());
         battle.processRequests();
 
         double before = ally.getAttribute(AttributeType.ALL_DAMAGE_TYPE_BOOST).get();
@@ -194,9 +192,8 @@ public class RuanMeiTest {
     public void eidolonFourRaisesHerBreakEffectOnABreak() {
         Character ruanmei = CharacterFactory.create(RUAN_MEI, LEVEL, true, null, null, 4);
         Enemy enemy = BattleFixture.monster();
-        Battle battle = new Battle(new ArrayList<>(List.of(ruanmei, CharacterFactory.create(1001, LEVEL))),
+        Battle battle = BattleFixture.started(new ArrayList<>(List.of(ruanmei, CharacterFactory.create(1001, LEVEL))),
                 new ArrayList<>(List.of(enemy)), BattleFixture.alwaysRoll(0.0));
-        battle.startBattle();
         double before = ruanmei.getAttribute(AttributeType.BREAKING_EFFECT).get();
         battle.fire(TriggerPayload.Simple.of(TriggerEvent.BREAK, ruanmei, enemy, 0, 0));
         double after = ruanmei.getAttribute(AttributeType.BREAKING_EFFECT).get();
@@ -248,9 +245,8 @@ public class RuanMeiTest {
 
     private static Battle battle(int eidolon) {
         Character ruanmei = CharacterFactory.create(RUAN_MEI, LEVEL, true, null, null, eidolon);
-        Battle battle = new Battle(new ArrayList<>(List.of(ruanmei, CharacterFactory.create(1001, LEVEL))),
+        Battle battle = BattleFixture.started(new ArrayList<>(List.of(ruanmei, CharacterFactory.create(1001, LEVEL))),
                 new ArrayList<>(List.of(BattleFixture.monster())), BattleFixture.alwaysRoll(0.0));
-        battle.startBattle();
         return battle;
     }
 
@@ -262,9 +258,8 @@ public class RuanMeiTest {
         Character ruanmei = CharacterFactory.create(RUAN_MEI, LEVEL, true, null, null, 2);
         Character ally = CharacterFactory.create(ALLY_1001, LEVEL);
         Enemy enemy = BattleFixture.monster();
-        Battle battle = new Battle(new ArrayList<>(List.of(ruanmei, ally)),
+        Battle battle = BattleFixture.started(new ArrayList<>(List.of(ruanmei, ally)),
                 new ArrayList<>(List.of(enemy)), BattleFixture.alwaysRoll(0.0));
-        battle.startBattle();
         if (broken) {
             enemy.getBuffManager().addBuff(new StateBuff(BuffManager.BROKEN_STATE, 3, false));
         }
@@ -325,8 +320,7 @@ public class RuanMeiTest {
         Character ruanMei = CharacterFactory.create(RUAN_MEI, LEVEL, true, null, null, rank);
         Character ally = CharacterFactory.create(ALLY_1210, LEVEL);
         Enemy enemy = BattleFixture.monster();
-        Battle battle = new Battle(List.of(ruanMei, ally), List.of(enemy), BattleFixture.seeded());
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(ruanMei, ally), List.of(enemy), BattleFixture.seeded());
         return new Fixture(ruanMei, ally, enemy, battle);
     }
 
@@ -334,8 +328,7 @@ public class RuanMeiTest {
         Character ruanMei = CharacterFactory.create(RUAN_MEI, LEVEL, true, null, null, rank);
         Character ally = CharacterFactory.create(ALLY_1210, LEVEL);
         Enemy enemy = BattleFixture.monster();
-        Battle battle = new Battle(List.of(ruanMei, ally), List.of(enemy), BattleFixture.seeded());
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(ruanMei, ally), List.of(enemy), BattleFixture.seeded());
         battle.castImmediate(ruanMei.getSkills().get(SkillType.ULTRA), ruanMei, List.of(enemy));
         Assertions.assertEquals(0.25, penetrationOf(ally), EPS, "precondition: the zone is up after the cast");
         for (int i = 0; i < turns; i++) {

@@ -91,8 +91,7 @@ public class TopazSkillDamageTest {
             // (measured: the break settled 9688 and swamped the measurement).
             enemy.setMaxStance(100_000);
             enemy.setStance(100_000);
-            battle = new Battle(List.of(topaz), List.of(enemy), BattleFixture.alwaysRoll(0.0));
-            battle.startBattle();
+            battle = BattleFixture.started(List.of(topaz), List.of(enemy), BattleFixture.alwaysRoll(0.0));
             battle.processRequests();
         }
 

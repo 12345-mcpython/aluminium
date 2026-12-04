@@ -113,9 +113,8 @@ public class EternalCalculusTest {
 
         private Fixture(int rank) {
             wearer = CharacterFactory.create(CONE_WEARER, LEVEL, true, Weapon.build(CONE, LEVEL, false, rank));
-            battle = new Battle(new ArrayList<>(List.of(wearer, CharacterFactory.create(1001, LEVEL))),
+            battle = BattleFixture.started(new ArrayList<>(List.of(wearer, CharacterFactory.create(1001, LEVEL))),
                     new ArrayList<>(List.of(BattleFixture.monster())), BattleFixture.seeded());
-            battle.startBattle();
             base = wearer.getAttribute(AttributeType.ATTACK).baseValue();
             start = wearer.getAttribute(AttributeType.ATTACK).get();
         }

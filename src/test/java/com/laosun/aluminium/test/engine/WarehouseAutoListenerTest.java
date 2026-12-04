@@ -28,9 +28,8 @@ public class WarehouseAutoListenerTest {
     public void aPartyMemberIsHeardWithoutGivingUpHerOwnTable() {
         Character fighter = CharacterFactory.create(FIGHTER, 80, false, null, null, 0);
         Character wolf = CharacterFactory.create(WOLF, 80, false, null, null, 0);
-        Battle battle = new Battle(List.of(fighter, wolf),
+        Battle battle = BattleFixture.started(List.of(fighter, wolf),
                 List.of(BattleFixture.monster()), BattleFixture.seeded());
-        battle.startBattle();
         battle.processRequests();
         battle.beginWave();
 

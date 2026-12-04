@@ -32,9 +32,8 @@ public class YunliEidolonFourTest {
     private static double gain(int eidolon) {
         Character yunli = CharacterFactory.create(YUNLI, LEVEL, true, null, null, eidolon);
         Enemy enemy = BattleFixture.monster();
-        Battle battle = new Battle(new ArrayList<>(List.of(yunli, CharacterFactory.create(1001, LEVEL))),
+        Battle battle = BattleFixture.started(new ArrayList<>(List.of(yunli, CharacterFactory.create(1001, LEVEL))),
                 new ArrayList<>(List.of(enemy)), BattleFixture.alwaysRoll(0.0));
-        battle.startBattle();
         double before = yunli.getAttribute(AttributeType.EFFECT_RESISTANCE).get();
         battle.applyDamage(yunli, new Damage(enemy, yunli, DamageElement.PHYSICAL, DamageType.NORMAL, 100));
         battle.processRequests();

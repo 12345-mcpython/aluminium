@@ -245,9 +245,8 @@ public class MemospriteSkillLevelTest {
 
         private Scene() {
             this.cyrene = CharacterFactory.create(CYRENE, LEVEL);
-            Battle standing = new Battle(List.of(cyrene, CharacterFactory.create(ALLY, LEVEL)),
+            Battle standing = BattleFixture.started(List.of(cyrene, CharacterFactory.create(ALLY, LEVEL)),
                     List.of(BattleFixture.monster()), BattleFixture.seeded());
-            standing.startBattle();
             standing.processRequests();
             this.demiurge = standing.summonServant(cyrene);
             standing.processRequests();

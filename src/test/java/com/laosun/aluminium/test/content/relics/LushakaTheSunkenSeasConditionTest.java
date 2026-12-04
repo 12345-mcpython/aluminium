@@ -34,9 +34,8 @@ public class LushakaTheSunkenSeasConditionTest {
         // an ally FIRST, the wearer second -- "not the first character" holds, so the rule matches
         Character ally = CharacterFactory.create(1001, LEVEL);
         Character wearer = CharacterFactory.create(1210, LEVEL);
-        Battle battle = new Battle(List.of(ally, wearer), List.of(EnemyFactory.create(1002011, 90, 1)),
+        Battle battle = BattleFixture.started(List.of(ally, wearer), List.of(EnemyFactory.create(1002011, 90, 1)),
                 BattleFixture.seeded());
-        battle.startBattle();
         Assertions.assertSame(ally, battle.characters().getFirst(), "the party list order is what matters");
         Assertions.assertEquals(1,
                 RelicTriggerTables.of(317).at(2).matching(TriggerEvent.BATTLE_START, ctx(wearer, battle)).size(),
@@ -45,9 +44,8 @@ public class LushakaTheSunkenSeasConditionTest {
         // the wearer FIRST -- the condition is false, so nothing may match
         Character first = CharacterFactory.create(1210, LEVEL);
         Character second = CharacterFactory.create(1001, LEVEL);
-        Battle other = new Battle(List.of(first, second), List.of(EnemyFactory.create(1002011, 90, 1)),
+        Battle other = BattleFixture.started(List.of(first, second), List.of(EnemyFactory.create(1002011, 90, 1)),
                 BattleFixture.seeded());
-        other.startBattle();
         Assertions.assertSame(first, other.characters().getFirst(), "the wearer leads the party here");
         Assertions.assertEquals(0,
                 RelicTriggerTables.of(317).at(2).matching(TriggerEvent.BATTLE_START, ctx(first, other)).size(),

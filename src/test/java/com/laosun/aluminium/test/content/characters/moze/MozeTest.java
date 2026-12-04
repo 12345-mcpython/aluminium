@@ -182,9 +182,8 @@ public class MozeTest {
             ally = CharacterFactory.create(ALLY, LEVEL);
             enemy.setMaxStance(100_000);
             enemy.setStance(100_000);
-            battle = new Battle(new ArrayList<>(List.of(moze, ally)), new ArrayList<>(List.of(enemy)),
+            battle = BattleFixture.started(new ArrayList<>(List.of(moze, ally)), new ArrayList<>(List.of(enemy)),
                     BattleFixture.alwaysRoll(0.0));
-            battle.startBattle();
             battle.processRequests();
             battle.castImmediate(moze.getSkills().get(SkillType.SKILL), moze, List.of(enemy));
             battle.processRequests();
@@ -267,8 +266,7 @@ public class MozeTest {
                     TriggerEvent.ALLY_ATTACK.name(), List.of("target has_state char:1223/prey"), effect))));
         }
         Enemy enemy = BattleFixture.monster();
-        Battle battle = new Battle(List.of(moze, ally), List.of(enemy), fixed());
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(moze, ally), List.of(enemy), fixed());
         if (mark) {
             // Applied directly in BOTH paths, so the only difference between them is the percentage (round 20's lesson).
             enemy.getBuffManager().addBuff(new com.laosun.aluminium.buff.StateBuff("char:1223/prey", 1, true));
@@ -285,8 +283,7 @@ public class MozeTest {
         Character moze = CharacterFactory.create(MOZE, LEVEL);
         Character ally = CharacterFactory.create(ALLY, LEVEL);
         Enemy enemy = BattleFixture.monster();
-        Battle battle = new Battle(List.of(moze, ally), List.of(enemy), fixed());
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(moze, ally), List.of(enemy), fixed());
         double before = enemy.getCurrentHp();
         battle.fire(com.laosun.aluminium.trigger.TriggerPayload.Simple.of(TriggerEvent.ULT_CAST, moze, enemy, 0, 0));
         return before - enemy.getCurrentHp();
@@ -305,8 +302,7 @@ public class MozeTest {
         Character moze = CharacterFactory.create(MOZE, LEVEL);
         Enemy a = EnemyFactory.create(1002011, 90, 1);
         Enemy b = EnemyFactory.create(1002011, 90, 2);
-        Battle battle = new Battle(List.of(moze), List.of(a, b), BattleFixture.seeded());
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(moze), List.of(a, b), BattleFixture.seeded());
         a.perish();
         Assertions.assertTrue(a.isDeath(), "the fixture must leave A defeated");
         Assertions.assertTrue(battle.enemies().contains(a), "the defeated unit stays on the roster");
@@ -355,8 +351,7 @@ public class MozeTest {
     public void followUpDamageRisesByAQuarter() {
         Character unit = CharacterFactory.create(MOZE, LEVEL);
         Enemy enemy = BattleFixture.monster();
-        Battle battle = new Battle(List.of(unit), List.of(enemy), BattleFixture.seeded());
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(unit), List.of(enemy), BattleFixture.seeded());
         battle.fire(com.laosun.aluminium.trigger.TriggerPayload.Simple.of(TriggerEvent.SKILL_CAST, unit, enemy, 0, 0));
         double plain = battle.applyDamage(enemy, new Damage(unit, enemy, DamageElement.THUNDER, DamageType.NORMAL, 1000));
         double followUp = battle.applyAdditionalDamage(unit, enemy, DamageElement.THUNDER, 1000, null, null);
@@ -384,8 +379,7 @@ public class MozeTest {
     private static int additionalInstancesDuringUltimate(boolean marker) {
         Character unit = CharacterFactory.create(MOZE, LEVEL);
         Enemy enemy = BattleFixture.dummy();
-        Battle battle = new Battle(List.of(unit), List.of(enemy), BattleFixture.seeded());
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(unit), List.of(enemy), BattleFixture.seeded());
         battle.processRequests();
         if (!marker) {
             unit.getBuffManager().removeState(Battle.ULTIMATE_COUNTS_AS_FOLLOW_UP_STATE);
@@ -409,8 +403,7 @@ public class MozeTest {
     public void aFollowUpRestoresOneSkillPointOncePerTurn() {
         Character unit = CharacterFactory.create(MOZE, LEVEL);
         Enemy enemy = BattleFixture.monster();
-        Battle battle = new Battle(List.of(unit), List.of(enemy), BattleFixture.seeded());
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(unit), List.of(enemy), BattleFixture.seeded());
         int before = battle.getSkillPoints();
         battle.fire(com.laosun.aluminium.trigger.TriggerPayload.Simple.of(TriggerEvent.FOLLOW_UP, unit, enemy, 500, 0));
         int after = battle.getSkillPoints();
@@ -459,8 +452,7 @@ public class MozeTest {
 
         private EidolonFixture(int eidolon) {
             moze = CharacterFactory.create(MOZE, LEVEL, false, null, null, eidolon);
-            battle = new Battle(List.of(moze, ally), List.of(enemy), BattleFixture.seeded());
-            battle.startBattle();
+            battle = BattleFixture.started(List.of(moze, ally), List.of(enemy), BattleFixture.seeded());
             battle.processRequests();
         }
 

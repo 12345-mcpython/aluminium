@@ -57,8 +57,7 @@ public class BattleEventRoutingTest {
         Recorder onBystander = attach(b);
         Recorder onVictim = attach(victim);
 
-        Battle battle = new Battle(List.of(a, b), List.of(victim), BattleFixture.alwaysRoll(1.0));
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(a, b), List.of(victim), BattleFixture.alwaysRoll(1.0));
         battle.applyDamage(victim, new Damage(a, victim, DamageElement.FIRE, DamageType.NORMAL,
                 victim.getMaxHp() * 10));
 
@@ -84,8 +83,7 @@ public class BattleEventRoutingTest {
 
         Recorder onKiller = attach(a);
 
-        Battle battle = new Battle(List.of(a, b), List.of(victim), BattleFixture.alwaysRoll(1.0));
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(a, b), List.of(victim), BattleFixture.alwaysRoll(1.0));
         battle.applyDamage(victim, new Damage(a, victim, DamageElement.FIRE, DamageType.NORMAL,
                 victim.getMaxHp() * 10));
 
@@ -113,8 +111,7 @@ public class BattleEventRoutingTest {
         Recorder onEnemyBystander = attach(bystanderEnemy);
         Recorder onVictim = attach(b);
 
-        Battle battle = new Battle(List.of(a, b), List.of(attacker, bystanderEnemy), BattleFixture.alwaysRoll(1.0));
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(a, b), List.of(attacker, bystanderEnemy), BattleFixture.alwaysRoll(1.0));
         battle.applyDamage(b, new Damage(attacker, b, DamageElement.PHYSICAL, DamageType.NORMAL,
                 b.getMaxHp() * 10));
 

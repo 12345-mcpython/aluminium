@@ -52,8 +52,7 @@ public class AventurineEidolonSixTest {
             party.add(CharacterFactory.create(1001 + i, LEVEL));
         }
         Enemy enemy = BattleFixture.monster();
-        Battle battle = new Battle(new ArrayList<>(party), new ArrayList<>(List.of(enemy)), BattleFixture.alwaysRoll(0.0));
-        battle.startBattle();
+        Battle battle = BattleFixture.started(new ArrayList<>(party), new ArrayList<>(List.of(enemy)), BattleFixture.alwaysRoll(0.0));
         for (int i = 0; i < extraShields; i++) {
             party.get(i).getBuffManager().addBuff(new ShieldBuff(aventurine, 500, 3));
         }

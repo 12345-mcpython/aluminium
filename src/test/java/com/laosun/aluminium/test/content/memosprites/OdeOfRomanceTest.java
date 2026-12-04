@@ -38,9 +38,8 @@ public class OdeOfRomanceTest {
     public void theOdeIsDeliverableAndMarksAglaea() {
         Character cyrene = CharacterFactory.create(CYRENE, LEVEL);
         Character aglaea = CharacterFactory.create(AGLAEA, LEVEL);
-        Battle battle = new Battle(List.of(cyrene, aglaea),
+        Battle battle = BattleFixture.started(List.of(cyrene, aglaea),
                 List.of(BattleFixture.monster()), BattleFixture.seeded());
-        battle.startBattle();
         battle.processRequests();
         Summon demiurge = battle.summonServant(cyrene);
         battle.processRequests();
@@ -67,9 +66,8 @@ public class OdeOfRomanceTest {
         Character cyrene = CharacterFactory.create(CYRENE, LEVEL);
         Character aglaea = CharacterFactory.create(AGLAEA, LEVEL);
         Character bystander = CharacterFactory.create(1002, LEVEL);
-        Battle battle = new Battle(List.of(cyrene, aglaea, bystander),
+        Battle battle = BattleFixture.started(List.of(cyrene, aglaea, bystander),
                 List.of(BattleFixture.monster()), BattleFixture.seeded());
-        battle.startBattle();
         battle.processRequests();
         Summon demiurge = battle.summonServant(cyrene);
         battle.processRequests();

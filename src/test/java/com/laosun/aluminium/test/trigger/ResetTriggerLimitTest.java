@@ -31,8 +31,7 @@ public class ResetTriggerLimitTest {
     private static int probeStacksAfterTwoFiresThenReset() {
         Character owner = CharacterFactory.create(OWNER, LEVEL);
         Enemy enemy = EnemyFactory.create(1002011, 90, 1);
-        Battle battle = new Battle(List.of(owner), List.of(enemy), BattleFixture.seeded());
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(owner), List.of(enemy), BattleFixture.seeded());
 
         EffectSpec stack = new EffectSpec();
         TriggerSpecs.set(stack, "op", "ADD_STACK");
@@ -82,9 +81,8 @@ public class ResetTriggerLimitTest {
     @Test
     public void resetTriggerLimitsClearsEveryAmendmentKind() {
         Character owner = CharacterFactory.create(OWNER, LEVEL);
-        Battle battle = new Battle(List.of(owner), List.of(EnemyFactory.create(1002011, 90, 1)),
+        Battle battle = BattleFixture.started(List.of(owner), List.of(EnemyFactory.create(1002011, 90, 1)),
                 BattleFixture.seeded());
-        battle.startBattle();
         owner.amendRuleEffectPercent("probe", 0.1);
         owner.amendRuleEffectPercentScale("probe", 1.25);
         owner.amendRuleEffectAmount("probe", 2);

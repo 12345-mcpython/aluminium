@@ -237,9 +237,8 @@ public class HuohuoTest {
         private EidolonFixture(int eidolon) {
             huohuo = CharacterFactory.create(HUOHUO, LEVEL, true, null, null, eidolon);
             ally = CharacterFactory.create(EIDOLON_ALLY, LEVEL);
-            battle = new Battle(new ArrayList<>(List.of(huohuo, ally)), new ArrayList<>(List.of(enemy)),
+            battle = BattleFixture.started(new ArrayList<>(List.of(huohuo, ally)), new ArrayList<>(List.of(enemy)),
                     BattleFixture.seeded());
-            battle.startBattle();
             // A full-HP ally cannot be healed for anything, and a zero heal has no amount to broadcast.
             battle.applyDamage(ally, new com.laosun.aluminium.damage.Damage(battle.enemies().getFirst(), ally,
                     com.laosun.aluminium.enums.DamageElement.PHYSICAL, com.laosun.aluminium.enums.DamageType.NORMAL, 200.0));
@@ -269,9 +268,8 @@ public class HuohuoTest {
         Character huohuo = CharacterFactory.create(HUOHUO, LEVEL, true, null, null, eidolon);
         Character ally = Character.fromAttributes("Poor Soul", 100000, 500, 100, 100);
         Enemy enemy = BattleFixture.monster();
-        Battle battle = new Battle(new ArrayList<>(List.of(huohuo, ally)), new ArrayList<>(List.of(enemy)),
+        Battle battle = BattleFixture.started(new ArrayList<>(List.of(huohuo, ally)), new ArrayList<>(List.of(enemy)),
                 BattleFixture.seeded());
-        battle.startBattle();
 
         double missing = ally.getMaxHp() * (1 - hpShare);
         if (missing > 0) {
@@ -321,9 +319,8 @@ public class HuohuoTest {
             huohuo = CharacterFactory.create(HUOHUO, LEVEL, true, null, null, eidolon);
             ally = CharacterFactory.create(EIDOLON_ALLY, LEVEL);
             Enemy enemy = BattleFixture.monster();
-            battle = new Battle(new ArrayList<>(List.of(huohuo, ally)), new ArrayList<>(List.of(enemy)),
+            battle = BattleFixture.started(new ArrayList<>(List.of(huohuo, ally)), new ArrayList<>(List.of(enemy)),
                     BattleFixture.seeded());
-            battle.startBattle();
         }
 
         private double speed(Character unit) {
@@ -348,9 +345,8 @@ public class HuohuoTest {
     public void theTalismanRunsOnHerOwnClock() {
         Character her = CharacterFactory.create(HUOHUO, 80, false, null, null, 0);
         Character ally = CharacterFactory.create(ALLY, 80, false, null, null, 0);
-        Battle battle = new Battle(List.of(her, ally),
+        Battle battle = BattleFixture.started(List.of(her, ally),
                 List.of(BattleFixture.monster()), BattleFixture.seeded());
-        battle.startBattle();
         battle.processRequests();
 
         SkillExecutor.execute(battle, her.getSkills().get(SkillType.SKILL), her, List.of(her));
@@ -396,9 +392,8 @@ public class HuohuoTest {
     public void theSaveSpendsOneTurnOfTheTalisman() {
         Character her = CharacterFactory.create(HUOHUO, 80, false, null, null, 2);
         Character ally = CharacterFactory.create(ALLY, 80, false, null, null, 0);
-        Battle battle = new Battle(List.of(her, ally),
+        Battle battle = BattleFixture.started(List.of(her, ally),
                 List.of(BattleFixture.monster()), BattleFixture.seeded());
-        battle.startBattle();
         battle.processRequests();
 
         // Her skill is what puts [禳命] on her -- and it is aimed at the ENEMY, exactly as the shipped judge drives it.
@@ -474,9 +469,8 @@ public class HuohuoTest {
         private TraceFixture() {
             huohuo = CharacterFactory.create(HUOHUO, LEVEL);
             Enemy enemy = BattleFixture.monster();
-            battle = new Battle(new ArrayList<>(List.of(huohuo, CharacterFactory.create(EIDOLON_ALLY, LEVEL))),
+            battle = BattleFixture.started(new ArrayList<>(List.of(huohuo, CharacterFactory.create(EIDOLON_ALLY, LEVEL))),
                     new ArrayList<>(List.of(enemy)), BattleFixture.seeded());
-            battle.startBattle();
         }
 
         private void fireTurnStart() {

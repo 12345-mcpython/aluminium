@@ -35,9 +35,8 @@ public class YetHopeIsPricelessDefIgnoreTest {
         Run() {
             wearer = CharacterFactory.create(WEARER, LEVEL, true, Weapon.build(23028, LEVEL, false, 1));
             enemy = BattleFixture.monster();
-            battle = new Battle(new ArrayList<>(List.of(wearer)), new ArrayList<>(List.of(enemy)),
+            battle = BattleFixture.started(new ArrayList<>(List.of(wearer)), new ArrayList<>(List.of(enemy)),
                     BattleFixture.seeded());
-            battle.startBattle();
             battle.addDamageObserver((Damage damage, double applied, double hpLost, double shield, boolean died) ->
                     settled.add(damage));
         }

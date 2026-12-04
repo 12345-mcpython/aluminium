@@ -37,9 +37,8 @@ public class PercentFromSkillParamTest {
     @Test
     public void theShareComesFromHisOwnUltimateAtItsOwnLevel() {
         Character tribbie = CharacterFactory.create(TRIBBIE, LEVEL);
-        Battle battle = new Battle(List.of(tribbie, CharacterFactory.create(ALLY, LEVEL)),
+        Battle battle = BattleFixture.started(List.of(tribbie, CharacterFactory.create(ALLY, LEVEL)),
                 List.of(BattleFixture.monster()), BattleFixture.seeded());
-        battle.startBattle();
         battle.processRequests();
         tribbie = battle.characters().getFirst();
 
@@ -101,8 +100,7 @@ public class PercentFromSkillParamTest {
      */
     private static double damageFromTheRow(Double fraction) {
         Character tribbie = CharacterFactory.create(TRIBBIE, LEVEL);
-        Battle battle = new Battle(List.of(tribbie), List.of(BattleFixture.dummy()), BattleFixture.seeded());
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(tribbie), List.of(BattleFixture.dummy()), BattleFixture.seeded());
         battle.processRequests();
         tribbie = battle.characters().getFirst();
 

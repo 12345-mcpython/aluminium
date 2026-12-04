@@ -55,8 +55,7 @@ public class ConeStackingTest {
         Character unit = wearer(21027);
         Character control = wearer(0);
         Enemy enemy = EnemyFactory.create(MONSTER, 90, 1);
-        Battle battle = new Battle(List.of(unit, control), List.of(enemy), BattleFixture.seeded());
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(unit, control), List.of(enemy), BattleFixture.seeded());
         double before = unit.getAttribute(AttributeType.ATTACK).get();
         // A non-kill event must not move it.
         battle.fire(com.laosun.aluminium.trigger.TriggerPayload.Simple.of(TriggerEvent.SKILL_CAST, unit, enemy, 0, 0));

@@ -27,9 +27,8 @@ public class EnemyAttackEventTest {
     @Test
     public void theEnemyAttackIsAnnouncedToTheUnitItHit() {
         Enemy enemy = EnemyFactory.create(1002011, 100, 1);
-        Battle battle = new Battle(List.of(CharacterFactory.create(HIT, 80), CharacterFactory.create(SPARED, 80)),
+        Battle battle = BattleFixture.started(List.of(CharacterFactory.create(HIT, 80), CharacterFactory.create(SPARED, 80)),
                 List.of(enemy), BattleFixture.seeded());
-        battle.startBattle();
         battle.processRequests();
         Character hit = battle.characters().get(0);
         Character spared = battle.characters().get(1);

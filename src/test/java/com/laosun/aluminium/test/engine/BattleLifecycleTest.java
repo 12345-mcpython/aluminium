@@ -38,8 +38,7 @@ public class BattleLifecycleTest {
      */
     @Test
     public void startBattleTwiceIsRefused() {
-        Battle battle = new Battle(List.of(hero()), List.of(BattleFixture.monster()), new Random(0));
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(hero()), List.of(BattleFixture.monster()), new Random(0));
 
         Assertions.assertThrows(IllegalStateException.class, battle::startBattle,
                 "a second start would re-run BATTLE_START, party resources and technique states");
@@ -66,8 +65,7 @@ public class BattleLifecycleTest {
      */
     @Test
     public void aCombatantJoinsItsCampAndTheActionBar() {
-        Battle battle = new Battle(List.of(hero()), List.of(BattleFixture.monster()), new Random(0));
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(hero()), List.of(BattleFixture.monster()), new Random(0));
         Enemy late = EnemyFactory.create(8002040, 90, 1);
 
         battle.addCombatant(late);
@@ -105,8 +103,7 @@ public class BattleLifecycleTest {
     public void anObserverCanBeRemoved() {
         Character hero = hero();
         Enemy foe = BattleFixture.monster();
-        Battle battle = new Battle(List.of(hero), List.of(foe), new Random(0));
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(hero), List.of(foe), new Random(0));
 
         AtomicInteger removedCalls = new AtomicInteger();
         AtomicInteger keptCalls = new AtomicInteger();

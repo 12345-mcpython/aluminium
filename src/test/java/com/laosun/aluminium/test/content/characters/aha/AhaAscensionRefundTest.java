@@ -93,8 +93,7 @@ public class AhaAscensionRefundTest {
             sparkle = CharacterFactory.create(SPARKLE, LEVEL);
             List<Enemy> foes = new ArrayList<>();
             foes.add(BattleFixture.monster());
-            battle = new Battle(new ArrayList<>(List.of(aha, sparkle)), foes, BattleFixture.seeded());
-            battle.startBattle();
+            battle = BattleFixture.started(new ArrayList<>(List.of(aha, sparkle)), foes, BattleFixture.seeded());
             battle.processRequests();
         }
 

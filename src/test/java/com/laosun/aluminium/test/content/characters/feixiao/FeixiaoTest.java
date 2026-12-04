@@ -92,8 +92,7 @@ public class FeixiaoTest {
         Character feixiao = CharacterFactory.create(FEIXIAO, LEVEL);
         Character ally = CharacterFactory.create(ALLY, LEVEL);
         Enemy enemy = BattleFixture.monster();
-        Battle battle = new Battle(List.of(feixiao, ally), List.of(enemy), fixed());
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(feixiao, ally), List.of(enemy), fixed());
         double before = feixiao.getAttribute(AttributeType.ALL_DAMAGE_TYPE_BOOST).get();
 
         battle.fire(TriggerPayload.Simple.of(TriggerEvent.ALLY_ATTACK, ally, enemy, 0, 0));
@@ -117,8 +116,7 @@ public class FeixiaoTest {
         Character feixiao = CharacterFactory.create(FEIXIAO, LEVEL);
         Character ally = CharacterFactory.create(ALLY, LEVEL);
         Enemy enemy = BattleFixture.monster();
-        Battle battle = new Battle(List.of(feixiao, ally), List.of(enemy), fixed());
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(feixiao, ally), List.of(enemy), fixed());
         double before = enemy.getCurrentHp();
         for (int i = 0; i < times; i++) {
             battle.fire(com.laosun.aluminium.trigger.TriggerPayload.Simple.of(TriggerEvent.ALLY_ATTACK, byTeammate ? ally : feixiao, enemy, 0, 0));
@@ -139,8 +137,7 @@ public class FeixiaoTest {
         Character ally = CharacterFactory.create(ALLY, LEVEL);
         Enemy a = EnemyFactory.create(1002011, 90, 1);
         Enemy b = EnemyFactory.create(1002011, 90, 2);
-        Battle battle = new Battle(List.of(feixiao, ally), List.of(a, b), BattleFixture.seeded());
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(feixiao, ally), List.of(a, b), BattleFixture.seeded());
         a.perish();
         Assertions.assertTrue(a.isDeath() && battle.enemies().contains(a),
                 "the fixture must leave A defeated but still in the roster");
@@ -214,8 +211,7 @@ public class FeixiaoTest {
                 return 0.99;
             }
         };
-        Battle battle = new Battle(List.of(feixiao), List.of(victim), noCrit);
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(feixiao), List.of(victim), noCrit);
         if (broken) {
             battle.reduceToughness(feixiao, victim, victim.getStanceWeak().iterator().next(), 999);
             Assertions.assertTrue(victim.getBuffManager().hasState("break:weakness"), "precondition: the target is broken");
@@ -252,8 +248,7 @@ public class FeixiaoTest {
             }
         }
 
-        Battle battle = new Battle(List.of(unit), List.of(enemy), BattleFixture.seeded());
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(unit), List.of(enemy), BattleFixture.seeded());
         // NOT fixedCrit: that path bypasses the crit zone, so an instance's extra crit damage stays invisible
         // (measured: the ratio stayed exactly 1.0). A guaranteed crit instead -- the zone runs and the roll cannot fail.
         unit.getAttribute(com.laosun.aluminium.enums.AttributeType.CRIT_CHANCE)
@@ -309,8 +304,7 @@ public class FeixiaoTest {
     private static double damageAfterCast(boolean marker, SkillType slot) {
         Character unit = CharacterFactory.create(FEIXIAO, LEVEL);
         Enemy enemy = BattleFixture.dummy();
-        Battle battle = new Battle(List.of(unit), List.of(enemy), BattleFixture.alwaysRoll(0.0));
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(unit), List.of(enemy), BattleFixture.alwaysRoll(0.0));
         battle.processRequests();
         // Zeroed so the trace's own +36 points are the whole difference between the two runs (the panel's 50% base
         // would turn it into 1.86/1.50).
@@ -340,8 +334,7 @@ public class FeixiaoTest {
         Enemy enemy = BattleFixture.monster();
         enemy.setMaxStance(10_000);
         enemy.setStance(10_000);
-        Battle battle = new Battle(List.of(unit), List.of(enemy), BattleFixture.seeded());
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(unit), List.of(enemy), BattleFixture.seeded());
         battle.processRequests();
         var ult = unit.getSkills().get(SkillType.ULTRA);
         double nominal = ult.getData().stanceFor(true);
@@ -377,8 +370,7 @@ public class FeixiaoTest {
         Character unit = CharacterFactory.create(FEIXIAO, LEVEL, false, null, null, eidolon);
         Character ally = CharacterFactory.create(ALLY, LEVEL);
         Enemy enemy = BattleFixture.monster();
-        Battle battle = new Battle(List.of(unit, ally), List.of(enemy), BattleFixture.seeded());
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(unit, ally), List.of(enemy), BattleFixture.seeded());
         battle.processRequests();
         int start = unit.getResources().value(AUREUS);
         for (int i = 0; i < count; i++) {
@@ -444,9 +436,8 @@ public class FeixiaoTest {
             ally = CharacterFactory.create(ALLY, LEVEL);
             enemy.setMaxStance(100_000);
             enemy.setStance(100_000);
-            battle = new Battle(new ArrayList<>(List.of(feixiao, ally)), new ArrayList<>(List.of(enemy)),
+            battle = BattleFixture.started(new ArrayList<>(List.of(feixiao, ally)), new ArrayList<>(List.of(enemy)),
                     BattleFixture.alwaysRoll(0.0));
-            battle.startBattle();
             battle.processRequests();
         }
 

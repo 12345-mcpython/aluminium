@@ -31,8 +31,7 @@ public class FugueTest {
         Character fugue = CharacterFactory.create(FUGUE, LEVEL);
         Character ally = CharacterFactory.create(ALLY, LEVEL);
         Enemy enemy = BattleFixture.monster();
-        Battle battle = new Battle(List.of(fugue, ally), List.of(enemy), fixed());
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(fugue, ally), List.of(enemy), fixed());
         double before = ally.getAttribute(AttributeType.BREAKING_EFFECT).get();
 
         battle.castImmediate(fugue.getSkills().get(SkillType.SKILL), fugue, List.of(ally));
@@ -75,8 +74,7 @@ public class FugueTest {
 
         Character plain = CharacterFactory.create(FUGUE, LEVEL);
         Enemy plainEnemy = BattleFixture.monster();
-        Battle plainBattle = new Battle(List.of(plain), List.of(plainEnemy), fixed());
-        plainBattle.startBattle();
+        Battle plainBattle = BattleFixture.started(List.of(plain), List.of(plainEnemy), fixed());
         double untouched = remaining(plainBattle, plain);
 
         Assertions.assertEquals(0.6, after / untouched, 0.02,
@@ -90,8 +88,7 @@ public class FugueTest {
         Character fugue = CharacterFactory.create(FUGUE, LEVEL);
         Character ally = CharacterFactory.create(ALLY, LEVEL);
         Enemy enemy = BattleFixture.monster();
-        Battle battle = new Battle(List.of(fugue, ally), List.of(enemy), fixed());
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(fugue, ally), List.of(enemy), fixed());
         double before = enemy.getAttribute(AttributeType.DEFENCE).get();
         if (mark) {
             battle.castImmediate(fugue.getSkills().get(SkillType.SKILL), fugue, List.of(ally));

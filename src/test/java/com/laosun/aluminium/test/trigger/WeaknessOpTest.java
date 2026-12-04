@@ -32,8 +32,7 @@ public class WeaknessOpTest {
     private static boolean weakAfter(DamageElement element) {
         Character caster = CharacterFactory.create(CASTER, LEVEL);
         Enemy enemy = EnemyFactory.create(1002011, 90, 1);
-        Battle battle = new Battle(List.of(caster), List.of(enemy), BattleFixture.seeded());
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(caster), List.of(enemy), BattleFixture.seeded());
         EffectSpec effect = new EffectSpec();
         TriggerSpecs.set(effect, "op", "ADD_ELEMENTAL_WEAKNESS");
         TriggerSpecs.set(effect, "element", element.name());

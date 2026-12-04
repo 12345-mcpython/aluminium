@@ -168,16 +168,14 @@ public class OtherAlliesTargetTest {
         Character robin = CharacterFactory.create(ROBIN, LEVEL);
         Character first = CharacterFactory.create(OWNER, LEVEL);
         Character second = CharacterFactory.create(1210, LEVEL);
-        Battle battle = new Battle(List.of(robin, first, second), List.of(dummy()), BattleFixture.seeded());
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(robin, first, second), List.of(dummy()), BattleFixture.seeded());
         double robinBefore = timeRemaining(battle, robin);
 
         battle.fire(com.laosun.aluminium.trigger.TriggerPayload.Simple.of(TriggerEvent.ULT_CAST, robin, null, 0, 0));
 
         // As filed: her own table is the only one in play here, so this side has nothing but Robin in it.
         Character onlyRobin = CharacterFactory.create(ROBIN, LEVEL);
-        Battle filed = new Battle(List.of(onlyRobin), List.of(dummy()), BattleFixture.seeded());
-        filed.startBattle();
+        Battle filed = BattleFixture.started(List.of(onlyRobin), List.of(dummy()), BattleFixture.seeded());
 
         List<TriggerTable.CompiledRule> rules = TriggerTables.of(ROBIN).matching(TriggerEvent.ULT_CAST,
                 new TriggerTable.TriggerContext(onlyRobin, onlyRobin, null, 0, 0, null, filed));
@@ -281,9 +279,8 @@ public class OtherAlliesTargetTest {
         TriggerSpecs.set(effect, "target", TARGET_AND_SUMMON);
         Character owner = CharacterFactory.create(OWNER, LEVEL);
         owner.setTriggerTable(new TriggerTable(OWNER, List.of(TriggerSpecs.rule("ULT_CAST", null, effect))));
-        Battle battle = new Battle(List.of(owner, CharacterFactory.create(1210, LEVEL)), List.of(dummy()),
+        Battle battle = BattleFixture.started(List.of(owner, CharacterFactory.create(1210, LEVEL)), List.of(dummy()),
                 BattleFixture.seeded());
-        battle.startBattle();
 
         IllegalStateException refused = Assertions.assertThrows(IllegalStateException.class,
                 () -> battle.fire(com.laosun.aluminium.trigger.TriggerPayload.Simple.of(TriggerEvent.ULT_CAST, owner, owner, 0, 0)));

@@ -96,9 +96,8 @@ public class ArgentiTest {
     private static double ultimateDamage(boolean fillEnergy) {
         Character argenti = CharacterFactory.create(ARGENTI, LEVEL);
         Enemy enemy = BattleFixture.monster();
-        Battle battle = new Battle(new ArrayList<>(List.of(argenti, CharacterFactory.create(1001, LEVEL))),
+        Battle battle = BattleFixture.started(new ArrayList<>(List.of(argenti, CharacterFactory.create(1001, LEVEL))),
                 new ArrayList<>(List.of(enemy)), BattleFixture.alwaysRoll(0.0));
-        battle.startBattle();
         if (fillEnergy) {
             argenti.setCurrentEnergy(argenti.getMaxEnergy());
             battle.fire(TriggerPayload.Simple.of(TriggerEvent.ENERGY_GAINED, argenti, argenti, 0, 0));
@@ -412,8 +411,7 @@ public class ArgentiTest {
             for (int i = 0; i < enemyCount; i++) {
                 enemies.add(BattleFixture.monster());
             }
-            battle = new Battle(List.of(argenti, CharacterFactory.create(STACKS_ALLY, LEVEL)), enemies, fixed());
-            battle.startBattle();
+            battle = BattleFixture.started(List.of(argenti, CharacterFactory.create(STACKS_ALLY, LEVEL)), enemies, fixed());
         }
 
         private void fireCast(TriggerEvent event, int hits) {
@@ -470,10 +468,9 @@ public class ArgentiTest {
         if (technique) {
             him.getBuffManager().addBuff(new StateBuff("sys:technique", 1));
         }
-        Battle battle = new Battle(new ArrayList<>(List.of(him)),
+        Battle battle = BattleFixture.started(new ArrayList<>(List.of(him)),
                 new ArrayList<>(List.of(BattleFixture.dummy(), BattleFixture.dummy())),
                 BattleFixture.alwaysRoll(0.0));
-        battle.startBattle();
         double lost = 0;
         for (var enemy : battle.enemyUnits()) {
             lost += enemy.getMaxHp() - enemy.getCurrentHp();

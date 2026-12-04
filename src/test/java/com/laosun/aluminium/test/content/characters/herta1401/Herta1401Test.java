@@ -93,9 +93,8 @@ public class Herta1401Test {
     public void anEnemyThatWalksInGetsOneLayer() {
         Character herta = CharacterFactory.create(HERTA, LEVEL);
         Enemy first = BattleFixture.monster();
-        Battle battle = new Battle(new ArrayList<>(List.of(herta, CharacterFactory.create(1001, LEVEL))),
+        Battle battle = BattleFixture.started(new ArrayList<>(List.of(herta, CharacterFactory.create(1001, LEVEL))),
                 new ArrayList<>(List.of(first)), BattleFixture.seeded());
-        battle.startBattle();
         Assertions.assertEquals(0, first.getBuffManager().stacksOf(INSIGHT),
                 "the roster at battle start is not 「进入战斗」 by this event's definition");
 
@@ -119,9 +118,8 @@ public class Herta1401Test {
             herta = CharacterFactory.create(HERTA, LEVEL);
             enemy.setMaxStance(100_000);
             enemy.setStance(100_000);
-            battle = new Battle(new ArrayList<>(List.of(herta)), new ArrayList<>(List.of(enemy)),
+            battle = BattleFixture.started(new ArrayList<>(List.of(herta)), new ArrayList<>(List.of(enemy)),
                     BattleFixture.alwaysRoll(0.0));
-            battle.startBattle();
             battle.processRequests();
         }
 
@@ -230,8 +228,7 @@ public class Herta1401Test {
             erudition = CharacterFactory.create(ERUDITION_ALLY, LEVEL);
             other = CharacterFactory.create(OTHER_ALLY, LEVEL);
             enemy = BattleFixture.monster();
-            battle = new Battle(List.of(herta, erudition, other), List.of(enemy), BattleFixture.seeded());
-            battle.startBattle();
+            battle = BattleFixture.started(List.of(herta, erudition, other), List.of(enemy), BattleFixture.seeded());
             battle.processRequests();
         }
 
@@ -284,8 +281,7 @@ public class Herta1401Test {
     public void theTechniqueRaisesHerAttackAndNothingWithoutIt() {
         Character plain = CharacterFactory.create(HERTA, LEVEL);
         Enemy enemy1 = BattleFixture.monster();
-        Battle plainBattle = new Battle(List.of(plain), List.of(enemy1), fixed());
-        plainBattle.startBattle();
+        Battle plainBattle = BattleFixture.started(List.of(plain), List.of(enemy1), fixed());
         double untouched = plain.getAttribute(AttributeType.ATTACK).get();
 
         Character herta = CharacterFactory.create(HERTA, LEVEL);
@@ -307,8 +303,7 @@ public class Herta1401Test {
     public void herUltimateRaisesAttackAdvancesAndGrantsInspiration() {
         Character herta = CharacterFactory.create(HERTA, LEVEL);
         Enemy enemy = BattleFixture.monster();
-        Battle battle = new Battle(List.of(herta), List.of(enemy), fixed());
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(herta), List.of(enemy), fixed());
         double before = herta.getAttribute(AttributeType.ATTACK).get();
 
         battle.castImmediate(herta.getSkills().get(com.laosun.aluminium.enums.SkillType.ULTRA), herta, List.of(enemy));

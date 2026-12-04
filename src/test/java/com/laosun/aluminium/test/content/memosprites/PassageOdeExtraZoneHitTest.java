@@ -42,9 +42,8 @@ public class PassageOdeExtraZoneHitTest {
     private static double hit(boolean keepGate) {
         Character cyrene = CharacterFactory.create(CYRENE, LEVEL);
         Character tribbie = CharacterFactory.create(TRIBBIE, LEVEL);
-        Battle battle = new Battle(List.of(cyrene, tribbie),
+        Battle battle = BattleFixture.started(List.of(cyrene, tribbie),
                 List.of(EnemyFactory.create(MONSTER, 100, 1)), BattleFixture.seeded());
-        battle.startBattle();
         battle.processRequests();
         tribbie = battle.characters().get(1);
         var ult = tribbie.getSkills().get(SkillType.ULTRA);

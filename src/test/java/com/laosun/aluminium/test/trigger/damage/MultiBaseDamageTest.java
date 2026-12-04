@@ -57,8 +57,7 @@ public class MultiBaseDamageTest {
         Character probe = CharacterFactory.create(CARRIER, LEVEL);
         probe.setTriggerTable(table);
         Enemy enemy = BattleFixture.monster();
-        Battle battle = new Battle(List.of(probe), List.of(enemy), BattleFixture.alwaysRoll(0.0));
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(probe), List.of(enemy), BattleFixture.alwaysRoll(0.0));
         double before = enemy.getCurrentHp();
         battle.fire(TriggerPayload.Simple.of(TriggerEvent.ATTACK_FINISHED, probe, enemy, 1, 0));
         battle.processRequests();

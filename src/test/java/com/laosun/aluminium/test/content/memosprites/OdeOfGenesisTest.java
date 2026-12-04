@@ -37,9 +37,8 @@ public class OdeOfGenesisTest {
     public void theRecipientGainsBothBoosts() {
         Character cyrene = CharacterFactory.create(CYRENE, LEVEL);
         Character recipient = CharacterFactory.create(TRAILBLAZER, LEVEL);
-        Battle battle = new Battle(List.of(cyrene, recipient),
+        Battle battle = BattleFixture.started(List.of(cyrene, recipient),
                 List.of(BattleFixture.monster()), BattleFixture.seeded());
-        battle.startBattle();
         battle.processRequests();
         Summon demiurge = battle.summonServant(cyrene);
         battle.processRequests();
@@ -76,9 +75,8 @@ public class OdeOfGenesisTest {
     public void theRecipientsOwnMemospriteIsAlsoBoosted() {
         Character cyrene = CharacterFactory.create(CYRENE, LEVEL);
         Character recipient = CharacterFactory.create(TRAILBLAZER, LEVEL);
-        Battle battle = new Battle(List.of(cyrene, recipient),
+        Battle battle = BattleFixture.started(List.of(cyrene, recipient),
                 List.of(BattleFixture.monster()), BattleFixture.seeded());
-        battle.startBattle();
         battle.processRequests();
         Summon demiurge = battle.summonServant(cyrene);
         Summon mimi = battle.summonServant(recipient);

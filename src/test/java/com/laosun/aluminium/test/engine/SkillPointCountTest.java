@@ -16,9 +16,8 @@ public class SkillPointCountTest {
 
     @Test
     public void theCountQuestionIsAnsweredAtTheRightBoundary() {
-        Battle battle = new Battle(List.of(CharacterFactory.create(1204, 80)),
+        Battle battle = BattleFixture.started(List.of(CharacterFactory.create(1204, 80)),
                 List.of(EnemyFactory.create(1002011, 100, 1)), BattleFixture.seeded());
-        battle.startBattle();
         battle.processRequests();
         int start = battle.getSkillPoints();
         System.out.println("[f7] pool = " + start

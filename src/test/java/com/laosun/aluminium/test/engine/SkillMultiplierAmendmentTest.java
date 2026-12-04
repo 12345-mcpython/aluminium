@@ -105,8 +105,7 @@ public class SkillMultiplierAmendmentTest {
             // Fixed crit: the ratio assertions must not depend on a roll.
             herta.setAttribute(AttributeType.CRIT_CHANCE, new DoubleValue(0));
             Enemy enemy = BattleFixture.monster();
-            battle = new Battle(List.of(herta), List.of(enemy), BattleFixture.seeded());
-            battle.startBattle();
+            battle = BattleFixture.started(List.of(herta), List.of(enemy), BattleFixture.seeded());
             battle.processRequests();
         }
 

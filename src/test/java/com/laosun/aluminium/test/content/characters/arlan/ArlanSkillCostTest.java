@@ -17,9 +17,8 @@ public class ArlanSkillCostTest {
     @Test
     public void theSkillPaysFifteenPercentOfMaxHp() {
         Character him = CharacterFactory.create(1008, 80);
-        Battle battle = new Battle(new ArrayList<>(List.of(him)),
+        Battle battle = BattleFixture.started(new ArrayList<>(List.of(him)),
                 new ArrayList<>(List.of(BattleFixture.dummy())), BattleFixture.alwaysRoll(0.0));
-        battle.startBattle();
         double before = him.getCurrentHp();
         double expected = him.getMaxHp() * 0.15;
         battle.castImmediate(him.getSkills().get(SkillType.SKILL), him, List.of(battle.enemyUnits().getFirst()));

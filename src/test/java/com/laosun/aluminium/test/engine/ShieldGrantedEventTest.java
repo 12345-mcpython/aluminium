@@ -202,8 +202,7 @@ public class ShieldGrantedEventTest {
             dahlia.setTriggerTable(new TriggerTable(DAHLIA, List.of(
                     trigger(TriggerEvent.HEALED), trigger(TriggerEvent.SHIELD_GRANTED))));
             ally.setTriggerTable(new TriggerTable(ALLY, List.of()));
-            battle = new Battle(List.of(dahlia, ally), List.of(enemy()), fixed());
-            battle.startBattle();
+            battle = BattleFixture.started(List.of(dahlia, ally), List.of(enemy()), fixed());
         }
 
         /**

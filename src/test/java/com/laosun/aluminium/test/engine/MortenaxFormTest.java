@@ -34,8 +34,7 @@ public class MortenaxFormTest {
     public void theSkillIsLockedOutsideTheForm() {
         Character mortenax = CharacterFactory.create(MORTENAX, LEVEL);
         Enemy enemy = BattleFixture.monster();
-        Battle battle = new Battle(List.of(mortenax), List.of(enemy), BattleFixture.alwaysRoll(0.0));
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(mortenax), List.of(enemy), BattleFixture.alwaysRoll(0.0));
         battle.processRequests();
         Assertions.assertFalse(com.laosun.aluminium.trigger.SkillCastability.allows(
                         mortenax.getSkills().get(SkillType.SKILL), mortenax, battle),
@@ -53,8 +52,7 @@ public class MortenaxFormTest {
     public void theUltimateEntersTheFormAndSwapsThreeSlots() {
         Character mortenax = CharacterFactory.create(MORTENAX, LEVEL);
         Enemy enemy = BattleFixture.monster();
-        Battle battle = new Battle(List.of(mortenax), List.of(enemy), BattleFixture.alwaysRoll(0.0));
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(mortenax), List.of(enemy), BattleFixture.alwaysRoll(0.0));
         battle.processRequests();
         double critBefore = mortenax.getAttribute(AttributeType.CRIT_CHANCE).get();
         double critDamageBefore = mortenax.getAttribute(AttributeType.CRIT_ATTACK).get();
@@ -81,8 +79,7 @@ public class MortenaxFormTest {
     public void theCountdownEndsTheFormAndItsSwaps() {
         Character mortenax = CharacterFactory.create(MORTENAX, LEVEL);
         Enemy enemy = BattleFixture.monster();
-        Battle battle = new Battle(List.of(mortenax), List.of(enemy), BattleFixture.alwaysRoll(0.0));
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(mortenax), List.of(enemy), BattleFixture.alwaysRoll(0.0));
         battle.processRequests();
         double crit = mortenax.getAttribute(AttributeType.CRIT_CHANCE).get();
         battle.castImmediate(mortenax.getSkills().get(SkillType.ULTRA), mortenax, List.of(enemy));

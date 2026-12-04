@@ -117,8 +117,7 @@ public class EffectTimesTest {
             TriggerSpecs.set(attack, "id", "times_on_hits");
             owner = CharacterFactory.create(OWNER, LEVEL, false, null, null, 0);
             owner.setTriggerTable(new TriggerTable(OWNER, List.of(start, attack)));
-            battle = new Battle(List.of(owner), List.of(BattleFixture.monster()), BattleFixture.seeded());
-            battle.startBattle();
+            battle = BattleFixture.started(List.of(owner), List.of(BattleFixture.monster()), BattleFixture.seeded());
             battle.processRequests();
         }
 

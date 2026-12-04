@@ -60,13 +60,12 @@ public class Herta1013Test {
         Character herta = CharacterFactory.create(HERTA, LEVEL);
         Enemy healthy = Enemy.fromAttributes("Healthy Dummy", 40000, 500, 100, 90);
         Enemy hurt = Enemy.fromAttributes("Hurt Dummy", 40000, 500, 100, 90);
-        Battle battle = new Battle(java.util.List.of(herta), java.util.List.of(healthy, hurt), new java.util.Random() {
+        Battle battle = BattleFixture.started(java.util.List.of(herta), java.util.List.of(healthy, hurt), new java.util.Random() {
             @Override
             public double nextDouble() {
                 return 0.0;
             }
         });
-        battle.startBattle();
         // Below the threshold, settled through the engine (its category is UNSPECIFIED, so her rule cannot apply to it).
         battle.applyDamage(hurt, new com.laosun.aluminium.damage.Damage(herta, hurt,
                 com.laosun.aluminium.enums.DamageElement.ICE,
@@ -93,13 +92,12 @@ public class Herta1013Test {
         private final Battle battle;
 
         private ThresholdFixture() {
-            battle = new Battle(List.of(herta), List.of(healthy, hurt), new Random() {
+            battle = BattleFixture.started(List.of(herta), List.of(healthy, hurt), new Random() {
                 @Override
                 public double nextDouble() {
                     return 0.0;
                 }
             });
-            battle.startBattle();
             // Put the second dummy below the threshold without touching the first. `setCurrentHp` does not exist, so the
             // engine settles a plain instance instead; its cast category is UNSPECIFIED, so her skill rule cannot apply to it.
             battle.applyDamage(hurt, new com.laosun.aluminium.damage.Damage(herta, hurt,
@@ -192,9 +190,8 @@ public class Herta1013Test {
     private static double damageAt(double fraction) {
         Character her = CharacterFactory.create(HERTA, LEVEL);
         Enemy enemy = BattleFixture.dummy();
-        Battle battle = new Battle(new ArrayList<>(List.of(her)), new ArrayList<>(List.of(enemy)),
+        Battle battle = BattleFixture.started(new ArrayList<>(List.of(her)), new ArrayList<>(List.of(enemy)),
                 BattleFixture.alwaysRoll(0.0));
-        battle.startBattle();
         for (int step = 0; step < 200 && enemy.getCurrentHp() > enemy.getMaxHp() * fraction; step++) {
             battle.applyDamage(enemy, new Damage(her, enemy, DamageElement.ICE,
                     DamageType.NORMAL, enemy.getMaxHp() * 0.01));
@@ -222,8 +219,7 @@ public class Herta1013Test {
             herta.setEidolonRank(eidolon);
             victim = BattleFixture.dummy();
             bystander = BattleFixture.dummy();
-            battle = new Battle(List.of(herta), List.of(victim, bystander), fixed());
-            battle.startBattle();
+            battle = BattleFixture.started(List.of(herta), List.of(victim, bystander), fixed());
             // Raw HP, no events: lowering the fixture must not run the Talent before the measurement starts.
             victim.takeDamage(victim.getMaxHp() * (1 - victimFraction));
         }
@@ -274,8 +270,7 @@ public class Herta1013Test {
     private static double skillDamageOnHealthyDummy(boolean withTrace) {
         Character herta = CharacterFactory.create(1013, LEVEL);
         Enemy dummy = BattleFixture.dummy();
-        Battle battle = new Battle(List.of(herta), List.of(dummy), BattleFixture.seeded());
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(herta), List.of(dummy), BattleFixture.seeded());
         battle.processRequests();
         herta.setAttribute(AttributeType.CRIT_CHANCE, new DoubleValue(0));
         herta.setAttribute(AttributeType.ICE_DAMAGE_BOOST, new DoubleValue(0));
@@ -304,8 +299,7 @@ public class Herta1013Test {
         Character herta = CharacterFactory.create(HERTA, LEVEL);
         Enemy frozen = BattleFixture.dummy();
         Enemy plain = BattleFixture.dummy();
-        Battle battle = new Battle(List.of(herta), List.of(frozen, plain), BattleFixture.alwaysRoll(1.0));
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(herta), List.of(frozen, plain), BattleFixture.alwaysRoll(1.0));
         battle.processRequests();
         frozen.getBuffManager().addBuff(new com.laosun.aluminium.buff.StateBuff("ctrl:frozen", 2, true));
         double frozenBefore = frozen.getCurrentHp();

@@ -35,8 +35,7 @@ public class AttributeShareResourceTest {
     private void build(EffectSpec... effects) {
         wearer = CharacterFactory.create(WEARER, LEVEL);
         enemy = BattleFixture.monster();
-        battle = new Battle(List.of(wearer, CharacterFactory.create(ALLY, LEVEL)), List.of(enemy), BattleFixture.seeded());
-        battle.startBattle();
+        battle = BattleFixture.started(List.of(wearer, CharacterFactory.create(ALLY, LEVEL)), List.of(enemy), BattleFixture.seeded());
         if (effects.length > 0) {
             wearer.setTriggerTable(new TriggerTable(WEARER, List.of(
                     TriggerSpecs.rule("BATTLE_START", List.of(), effects))));

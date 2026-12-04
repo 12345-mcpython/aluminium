@@ -35,8 +35,7 @@ public class ConeScopedBoostTest {
     public void theUltimateRaisesBothScopedBoosts() {
         Character unit = wearer(23037);
         Enemy enemy = enemy();
-        Battle battle = new Battle(List.of(unit), List.of(enemy), BattleFixture.seeded());
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(unit), List.of(enemy), BattleFixture.seeded());
         double skillBefore = unit.getAttribute(AttributeType.SKILL_DAMAGE_BOOST).get();
         double ultBefore = unit.getAttribute(AttributeType.ULTIMATE_DAMAGE_BOOST).get();
         battle.fire(com.laosun.aluminium.trigger.TriggerPayload.Simple.of(TriggerEvent.ULT_CAST, unit, enemy, 0, 0));
@@ -68,8 +67,7 @@ public class ConeScopedBoostTest {
         Character unit = wearer(23034);
         Character ally = CharacterFactory.create(ALLY, LEVEL);
         Enemy enemy = enemy();
-        Battle battle = new Battle(List.of(unit, ally), List.of(enemy), BattleFixture.seeded());
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(unit, ally), List.of(enemy), BattleFixture.seeded());
         double allyBefore = ally.getAttribute(AttributeType.ALL_DAMAGE_TYPE_BOOST).get();
         double enemyBefore = enemy.getAttribute(AttributeType.ALL_DAMAGE_TYPE_BOOST).get();
         for (int i = 0; i < 5; i++) {

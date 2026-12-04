@@ -42,9 +42,8 @@ public class SwordplayTest {
                 : CharacterFactory.create(WEARER, LEVEL);
         first = EnemyFactory.create(FIRST, 90, 1);
         second = EnemyFactory.create(FIRST, 90, 2);
-        battle = new Battle(List.of(wearer, CharacterFactory.create(ALLY, LEVEL)), List.of(first, second),
+        battle = BattleFixture.started(List.of(wearer, CharacterFactory.create(ALLY, LEVEL)), List.of(first, second),
                 BattleFixture.seeded());
-        battle.startBattle();
     }
 
     private double hit(Enemy target) {

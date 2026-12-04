@@ -45,8 +45,7 @@ public class IAmAsYouBeholdSpendTest {
         Character wearer = CharacterFactory.create(WEARER, LEVEL, true,
                 Weapon.build(23062, LEVEL, false, RANK));
         Enemy enemy = BattleFixture.monster();
-        Battle battle = new Battle(List.of(wearer), List.of(enemy), BattleFixture.seeded());
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(wearer), List.of(enemy), BattleFixture.seeded());
         Damage hit = new Damage(enemy, wearer, DamageElement.FIRE, DamageType.NORMAL, 1000,
                 SkillCategory.ULTRA);
         hit.withCastEnergySpent(spend);

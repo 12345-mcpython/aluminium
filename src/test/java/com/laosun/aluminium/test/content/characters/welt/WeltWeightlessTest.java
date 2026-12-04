@@ -53,13 +53,12 @@ public class WeltWeightlessTest {
         Character welt = CharacterFactory.create(WELT, LEVEL, false, null, null, eidolon);
         Enemy foe = BattleFixture.monster();
         final double[] roll = {0.2};
-        Battle battle = new Battle(List.of(welt), List.of(foe), new java.util.Random() {
+        Battle battle = BattleFixture.started(List.of(welt), List.of(foe), new java.util.Random() {
             @Override
             public double nextDouble() {
                 return roll[0];
             }
         });
-        battle.startBattle();
         battle.processRequests();
         // `is_slowed` is the engine's own arithmetic fact (a negative SPEED modifier), so the fixture puts one there
         // rather than relying on the Skill's own 75% roll - the ordering being judged is the crit roll, not the slow.
@@ -78,8 +77,7 @@ public class WeltWeightlessTest {
     public void everyHitDelaysAWeightlessTargetButOnlyEightTimes() {
         Character welt = CharacterFactory.create(WELT, LEVEL);
         Enemy foe = BattleFixture.monster();
-        Battle battle = new Battle(List.of(welt), List.of(foe), BattleFixture.alwaysRoll(0.0));
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(welt), List.of(foe), BattleFixture.alwaysRoll(0.0));
         battle.processRequests();
         foe.getBuffManager().addBuff(new com.laosun.aluminium.buff.StateBuff("char:1004/weightless", 2, false));
         double period = 10000.0 / foe.getAttribute(com.laosun.aluminium.enums.AttributeType.SPEED).get();
@@ -102,8 +100,7 @@ public class WeltWeightlessTest {
     public void theImprisonmentPushesTheActionBarByItsOwnTwelvePercent() {
         Character welt = CharacterFactory.create(WELT, LEVEL);
         Enemy foe = BattleFixture.monster();
-        Battle battle = new Battle(List.of(welt), List.of(foe), BattleFixture.alwaysRoll(0.0));
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(welt), List.of(foe), BattleFixture.alwaysRoll(0.0));
         battle.processRequests();
         double period = 10000.0 / foe.getAttribute(com.laosun.aluminium.enums.AttributeType.SPEED).get();
         double before = battle.queue().nextActionTimeOf(foe);
@@ -122,8 +119,7 @@ public class WeltWeightlessTest {
     private static double resistanceOf(int eidolon) {
         Character welt = CharacterFactory.create(WELT, LEVEL, false, null, null, eidolon);
         Enemy foe = BattleFixture.monster();
-        Battle battle = new Battle(List.of(welt), List.of(foe), BattleFixture.alwaysRoll(0.0));
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(welt), List.of(foe), BattleFixture.alwaysRoll(0.0));
         battle.processRequests();
         battle.castImmediate(welt.getSkills().get(SkillType.ULTRA), welt, List.of(foe));
         battle.processRequests();
@@ -134,8 +130,7 @@ public class WeltWeightlessTest {
         Character welt = CharacterFactory.create(WELT, LEVEL);
         Enemy first = BattleFixture.monster();
         Enemy second = BattleFixture.monster();
-        Battle battle = new Battle(List.of(welt), List.of(first, second), BattleFixture.alwaysRoll(0.0));
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(welt), List.of(first, second), BattleFixture.alwaysRoll(0.0));
         battle.processRequests();
         Assertions.assertFalse(first.getBuffManager().hasState(WEIGHTLESS), "precondition: not before the Ultimate");
 

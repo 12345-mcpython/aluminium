@@ -47,9 +47,8 @@ public class StackTimesVariantsTest {
         owner.setTriggerTable(new TriggerTable(OWNER,
                 List.of(TriggerSpecs.rule("BATTLE_START", List.of(), grant, apply)),
                 List.of(new ResourceSpec(COUNTER, 2147483647, 0, null, "PARTY", "hand-built probe", null))));
-        Battle battle = new Battle(List.of(owner),
+        Battle battle = BattleFixture.started(List.of(owner),
                 List.of(BattleFixture.monster()), BattleFixture.seeded());
-        battle.startBattle();
         battle.processRequests();
         return owner.getBuffManager().stacksOf(STATE);
     }

@@ -88,9 +88,8 @@ public class HandBuiltStackProbeTest {
         } else {
             owner.setTriggerTable(new TriggerTable(OWNER, specs));
         }
-        Battle battle = new Battle(List.of(owner),
+        Battle battle = BattleFixture.started(List.of(owner),
                 List.of(BattleFixture.monster()), BattleFixture.seeded());
-        battle.startBattle();
         battle.processRequests();
         return owner.getBuffManager().stacksOf(STACK);
     }

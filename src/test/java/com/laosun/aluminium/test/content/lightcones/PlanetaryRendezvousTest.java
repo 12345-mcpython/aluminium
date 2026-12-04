@@ -36,8 +36,7 @@ public class PlanetaryRendezvousTest {
                 : CharacterFactory.create(WEARER, LEVEL);
         ally = CharacterFactory.create(ALLY, LEVEL);
         enemy = BattleFixture.monster();
-        battle = new Battle(List.of(wearer, ally), List.of(enemy), BattleFixture.seeded());
-        battle.startBattle();
+        battle = BattleFixture.started(List.of(wearer, ally), List.of(enemy), BattleFixture.seeded());
     }
 
     private double dealtBy(com.laosun.aluminium.entity.CanHit attacker, DamageElement element) {

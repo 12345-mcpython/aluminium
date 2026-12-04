@@ -162,9 +162,8 @@ public class DanHengCombatMechanicsTest {
         Character danHeng = CharacterFactory.create(DANHENG, LEVEL);
         Character ally = CharacterFactory.create(ALLY, LEVEL);
         Enemy enemy = BattleFixture.monster();
-        Battle battle = new Battle(new ArrayList<>(List.of(danHeng, ally)),
+        Battle battle = BattleFixture.started(new ArrayList<>(List.of(danHeng, ally)),
                 new ArrayList<>(List.of(enemy)), BattleFixture.seeded());
-        battle.startBattle();
 
         double before = battle.aggroOf(danHeng);
         double untouched = danHeng.getAttribute(AttributeType.AGGRO_ADDED_RATIO).get();
@@ -182,9 +181,8 @@ public class DanHengCombatMechanicsTest {
 
         Character control = CharacterFactory.create(DANHENG, LEVEL);
         Enemy controlEnemy = BattleFixture.monster();
-        Battle controlBattle = new Battle(new ArrayList<>(List.of(control)),
+        Battle controlBattle = BattleFixture.started(new ArrayList<>(List.of(control)),
                 new ArrayList<>(List.of(controlEnemy)), BattleFixture.seeded());
-        controlBattle.startBattle();
 
         controlBattle.applyDamage(control, new Damage(controlEnemy, control, DamageElement.PHYSICAL,
                 DamageType.NORMAL, control.getAttribute(AttributeType.HEALTH).get() * 0.2,
@@ -224,8 +222,7 @@ public class DanHengCombatMechanicsTest {
         for (int cid : new int[]{8007, 8008}) {
             Character tb = CharacterFactory.create(cid, LEVEL);
             Enemy enemy = BattleFixture.monster();
-            Battle battle = new Battle(List.of(tb), List.of(enemy), fixed());
-            battle.startBattle();
+            Battle battle = BattleFixture.started(List.of(tb), List.of(enemy), fixed());
 
             battle.castImmediate(tb.getSkills().get(SkillType.SKILL), tb, List.of(enemy));
 
@@ -241,8 +238,7 @@ public class DanHengCombatMechanicsTest {
 
         Character tb = CharacterFactory.create(8007, LEVEL);
         Enemy enemy = BattleFixture.monster();
-        Battle battle = new Battle(List.of(tb), List.of(enemy), fixed());
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(tb), List.of(enemy), fixed());
 
         battle.castImmediate(tb.getSkills().get(SkillType.SKILL), tb, List.of(enemy));
         var first = battle.memospriteOf(tb);
@@ -266,8 +262,7 @@ public class DanHengCombatMechanicsTest {
         for (int cid : new int[]{8007, 8008}) {
             Character tb = CharacterFactory.create(cid, LEVEL);
             Character ally = CharacterFactory.create(1001, LEVEL);
-            Battle battle = new Battle(List.of(tb, ally), List.of(BattleFixture.dummy()), fixed());
-            battle.startBattle();
+            Battle battle = BattleFixture.started(List.of(tb, ally), List.of(BattleFixture.dummy()), fixed());
             battle.processRequests();
             Assertions.assertTrue(battle.castImmediate(tb.getSkills().get(SkillType.SKILL), tb, List.of(ally)),
                     "precondition: the Skill summons Mem");
@@ -440,8 +435,7 @@ public class DanHengCombatMechanicsTest {
             enemy = BattleFixture.monster();
             enemy.setMaxStance(100_000);
             enemy.setStance(100_000);
-            battle = new Battle(List.of(unit), List.of(enemy), fixed());
-            battle.startBattle();
+            battle = BattleFixture.started(List.of(unit), List.of(enemy), fixed());
         }
     }
 

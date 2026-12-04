@@ -50,9 +50,8 @@ public class SilverWolfEidolonFourTest {
         Character wolf = CharacterFactory.create(WOLF, LEVEL, true, null, null, eidolon);
         Character holder = CharacterFactory.create(1001, LEVEL);
         Enemy enemy = BattleFixture.monster();
-        Battle battle = new Battle(new ArrayList<>(List.of(wolf, holder)),
+        Battle battle = BattleFixture.started(new ArrayList<>(List.of(wolf, holder)),
                 new ArrayList<>(List.of(enemy)), BattleFixture.alwaysRoll(0.0));
-        battle.startBattle();
         DamageElement[] elements = {DamageElement.FIRE, DamageElement.ICE, DamageElement.THUNDER, DamageElement.WIND,
                 DamageElement.QUANTUM, DamageElement.PHYSICAL, DamageElement.IMAGINARY};
         for (int i = 0; i < debuffs; i++) {

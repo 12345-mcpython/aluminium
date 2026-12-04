@@ -5,6 +5,7 @@ import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import com.laosun.aluminium.engine.Battle;
+import com.laosun.aluminium.test.support.BattleFixture;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 
@@ -85,13 +86,12 @@ public class LiteralDamageCensusTest {
     public void herFileStillLoads() {
         var hero = com.laosun.aluminium.utils.CharacterFactory.create(1206, 80);
         var enemy = com.laosun.aluminium.entity.Enemy.fromAttributes("Dummy", 60000, 500, 100, 90);
-        Battle battle = new Battle(List.of(hero), List.of(enemy), new Random() {
+        Battle battle = BattleFixture.started(List.of(hero), List.of(enemy), new Random() {
             @Override
             public double nextDouble() {
                 return 1.0;
             }
         });
-        battle.startBattle();
         Assertions.assertTrue(hero.getCurrentHp() > 0);
     }
 }

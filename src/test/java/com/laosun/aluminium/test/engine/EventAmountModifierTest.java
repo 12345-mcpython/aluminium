@@ -51,9 +51,8 @@ public class EventAmountModifierTest {
         owner.setTriggerTable(new TriggerTable(OWNER, List.of(TriggerSpecs.rule("SKILL_POINT_SPENT",
                 List.of("actor == self"), effect))));
 
-        Battle battle = new Battle(List.of(owner),
+        Battle battle = BattleFixture.started(List.of(owner),
                 List.of(BattleFixture.monster()), BattleFixture.seeded());
-        battle.startBattle();
         double before = owner.getAttribute(AttributeType.ALL_DAMAGE_TYPE_BOOST).get();
         battle.fire(com.laosun.aluminium.trigger.TriggerPayload.Simple.of(TriggerEvent.SKILL_POINT_SPENT, owner, owner, 0, spent));
         battle.processRequests();

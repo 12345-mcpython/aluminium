@@ -44,9 +44,8 @@ public class TrickeryOdeDamageTest {
     private static Boost damageBoost(boolean castTheOde) {
         Character cyrene = CharacterFactory.create(CYRENE, LEVEL);
         Character cipher = CharacterFactory.create(CIPHER, LEVEL);
-        Battle battle = new Battle(List.of(cyrene, cipher),
+        Battle battle = BattleFixture.started(List.of(cyrene, cipher),
                 List.of(BattleFixture.monster()), BattleFixture.seeded());
-        battle.startBattle();
         battle.processRequests();
         cyrene = battle.characters().get(0);
         cipher = battle.characters().get(1);

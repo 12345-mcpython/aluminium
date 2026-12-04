@@ -48,8 +48,7 @@ public class TextureOfMemoriesTest {
                 ? CharacterFactory.create(WEARER, LEVEL, true, Weapon.build(CONE, LEVEL, false, 1))
                 : CharacterFactory.create(WEARER, LEVEL);
         enemy = BattleFixture.monster();
-        Battle battle = new Battle(List.of(wearer), List.of(enemy), BattleFixture.seeded());
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(wearer), List.of(enemy), BattleFixture.seeded());
         return battle;
     }
 
@@ -184,9 +183,8 @@ public class TextureOfMemoriesTest {
     private static double reduction(int rank, boolean shieldFirst) {
         Character wearer = CharacterFactory.create(REDUCTION_WEARER, LEVEL, true, Weapon.build(CONE, LEVEL, false, rank));
         Enemy enemy = BattleFixture.monster();
-        Battle battle = new Battle(new ArrayList<>(List.of(wearer, CharacterFactory.create(1001, LEVEL))),
+        Battle battle = BattleFixture.started(new ArrayList<>(List.of(wearer, CharacterFactory.create(1001, LEVEL))),
                 new ArrayList<>(List.of(enemy)), BattleFixture.seeded());
-        battle.startBattle();
 
         if (shieldFirst) {
             // A shield is all the gate asks for; granting one directly keeps the damage measurement about THIS clause.

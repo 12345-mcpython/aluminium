@@ -54,8 +54,7 @@ public class LightConeAggroTest {
         Character wearer = CharacterFactory.create(WEARER, LEVEL, true, weapon);
         Character ally = CharacterFactory.create(ALLY, LEVEL);
         Enemy enemy = BattleFixture.monster();
-        Battle battle = new Battle(List.of(wearer, ally), List.of(enemy), new Random(0));
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(wearer, ally), List.of(enemy), new Random(0));
         return new Fixture(wearer, battle);
     }
 
@@ -94,8 +93,7 @@ public class LightConeAggroTest {
                 return 0.99;
             }
         };
-        Battle battle = new Battle(List.of(wearer, ally), List.of(enemy), noCrit);
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(wearer, ally), List.of(enemy), noCrit);
         double before = wearer.getCurrentHp();
         // Note: The attacker is the ALLY, not the enemy: Enemy.activeSkill() is null unless a phase skill was set, while
         // castImmediate settles damage through the ordinary pipeline whoever the caster is -- and the reduction under

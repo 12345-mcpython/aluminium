@@ -76,8 +76,7 @@ public class GainResourceToMaxTest {
      */
     private static int grant(int from, int amount, boolean toMax, int overflow) {
         Character pearl = CharacterFactory.create(PEARL, 80);
-        Battle battle = new Battle(List.of(pearl), List.of(BattleFixture.monster()), BattleFixture.seeded());
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(pearl), List.of(BattleFixture.monster()), BattleFixture.seeded());
         battle.processRequests();
         Character unit = battle.characters().getFirst();
 

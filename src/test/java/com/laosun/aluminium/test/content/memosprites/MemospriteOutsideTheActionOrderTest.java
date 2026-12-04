@@ -46,9 +46,8 @@ public class MemospriteOutsideTheActionOrderTest {
     private static void assertOutsideTheOrder(int summonerCid, int allyCid) {
         Character summoner = CharacterFactory.create(summonerCid, LEVEL);
         Character ally = CharacterFactory.create(allyCid, LEVEL);
-        Battle battle = new Battle(List.of(summoner, ally),
+        Battle battle = BattleFixture.started(List.of(summoner, ally),
                 List.of(BattleFixture.monster()), BattleFixture.seeded());
-        battle.startBattle();
         battle.processRequests();
 
         Summon servant = battle.summonServant(summoner);

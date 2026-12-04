@@ -96,9 +96,8 @@ public class Relic132ComburentTest {
             wearer = CharacterFactory.create(WEARER, LEVEL, true, null, RelicFactory.suit(SET, 4, RELIC_LEVEL));
             reduced = BattleFixture.monster();
             plain = BattleFixture.monster();
-            battle = new Battle(new ArrayList<>(List.of(wearer, ally)),
+            battle = BattleFixture.started(new ArrayList<>(List.of(wearer, ally)),
                     new ArrayList<>(List.of(reduced, plain)), BattleFixture.alwaysRoll(0.0));
-            battle.startBattle();
             battle.processRequests();
         }
 

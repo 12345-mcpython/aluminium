@@ -60,9 +60,8 @@ public class ExtendAllBuffsTest {
         second.setTriggerTable(new TriggerTable(SECOND, List.of(
                 TriggerSpecs.rule(TriggerEvent.SKILL_CAST.name(), List.of("actor == self"), extend(kind)))));
 
-        Battle battle = new Battle(List.of(first, second),
+        Battle battle = BattleFixture.started(List.of(first, second),
                 List.of(BattleFixture.monster()), BattleFixture.seeded());
-        battle.startBattle();
         battle.processRequests();
 
         Skill theirs = first.getSkills().get(SkillType.SKILL);

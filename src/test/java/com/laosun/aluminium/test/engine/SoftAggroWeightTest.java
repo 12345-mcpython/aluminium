@@ -48,9 +48,7 @@ public class SoftAggroWeightTest {
         Character plain = withAggro(100);
         marked.setTriggerTable(new TriggerTable(MARCH, List.of(TriggerSpecs.rule(
                 TriggerEvent.BATTLE_START.name(), List.of(), aggroRatio(5.0)))));
-        Battle battle = new Battle(List.of(marked, plain), List.of(dummy()), BattleFixture.seeded());
-
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(marked, plain), List.of(dummy()), BattleFixture.seeded());
 
         Assertions.assertEquals(600, battle.aggroOf(marked), EPS, "100 x (1 + 5): AggroAddedRatio is a RATIO");
         Assertions.assertEquals(100, battle.aggroOf(plain), EPS, "the unit without it keeps its stated weight");
@@ -68,9 +66,7 @@ public class SoftAggroWeightTest {
         Character doomed = withAggro(100);
         doomed.setTriggerTable(new TriggerTable(MARCH, List.of(TriggerSpecs.rule(
                 TriggerEvent.BATTLE_START.name(), List.of(), aggroRatio(-2.0)))));
-        Battle battle = new Battle(List.of(doomed), List.of(dummy()), BattleFixture.seeded());
-
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(doomed), List.of(dummy()), BattleFixture.seeded());
 
         Assertions.assertEquals(100, battle.aggroOf(doomed), EPS,
                 "1 + (-2) <= 0 would take a LIVING unit out of the aggro table -- the stated weight is kept instead");
@@ -96,8 +92,7 @@ public class SoftAggroWeightTest {
         Character march = CharacterFactory.create(MARCH, LEVEL);
         Character aimed = CharacterFactory.create(ALLY, LEVEL);
         Character bystander = CharacterFactory.create(BYSTANDER, LEVEL);
-        Battle battle = new Battle(List.of(march, aimed, bystander), List.of(dummy()), BattleFixture.seeded());
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(march, aimed, bystander), List.of(dummy()), BattleFixture.seeded());
         double bystanderBefore = battle.aggroOf(bystander);
 
         battle.castImmediate(march.getSkills().get(SkillType.SKILL), march, List.of(aimed));
@@ -135,8 +130,7 @@ public class SoftAggroWeightTest {
         Character march = CharacterFactory.create(MARCH, LEVEL);
         Character ally = CharacterFactory.create(ALLY, LEVEL);
         Enemy enemy = dummy();
-        Battle battle = new Battle(List.of(march, ally), List.of(enemy), BattleFixture.seeded());
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(march, ally), List.of(enemy), BattleFixture.seeded());
         if (belowGate) {
             int guard = 0;
             while (ally.getCurrentHp() / ally.getMaxHp() >= 0.3 && guard++ < 40) {

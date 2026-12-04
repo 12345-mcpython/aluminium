@@ -38,8 +38,7 @@ public class FlickeringStarsSkillDamageTest {
         Character wearer = CharacterFactory.create(1205, LEVEL, true, Weapon.build(CONE, LEVEL, false, 1));
         Enemy enemy = BattleFixture.monster();
         Character ally = CharacterFactory.create(1001, LEVEL);
-        Battle battle = new Battle(List.of(wearer, ally), List.of(enemy), BattleFixture.seeded());
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(wearer, ally), List.of(enemy), BattleFixture.seeded());
         // Crown FIRST: `matching` evaluates the conditions, so without the state this rule is filtered out (discipline 182).
         var skill = wearer.getSkills().values().stream()
                 .filter(candidate -> candidate.getData() != null
@@ -95,8 +94,7 @@ public class FlickeringStarsSkillDamageTest {
             }
             candidate.setTriggerTable(TriggerTable.EMPTY);
             Enemy probeEnemy = BattleFixture.monster();
-            Battle probe = new Battle(List.of(candidate), List.of(probeEnemy), BattleFixture.seeded());
-            probe.startBattle();
+            Battle probe = BattleFixture.started(List.of(candidate), List.of(probeEnemy), BattleFixture.seeded());
             candidate.getAttribute(AttributeType.CRIT_CHANCE)
                     .addModifier(DoubleValue.Modifier.pure(-1.0, DoubleValue.Modifier.ModifierSource.BUFF, 230614));
             double skill = cast(probe, candidate, probeEnemy, SkillCategory.BPSKILL);
@@ -116,8 +114,7 @@ public class FlickeringStarsSkillDamageTest {
         // two sides differed by far more than the one rule under test (measured: basic x0.35, i.e. nothing to do with 2%).
         plain.setTriggerTable(TriggerTable.EMPTY);
         Enemy plainEnemy = BattleFixture.monster();
-        Battle before = new Battle(List.of(plain), List.of(plainEnemy), BattleFixture.seeded());
-        before.startBattle();
+        Battle before = BattleFixture.started(List.of(plain), List.of(plainEnemy), BattleFixture.seeded());
         plain.getAttribute(AttributeType.CRIT_CHANCE)
                 .addModifier(DoubleValue.Modifier.pure(-1.0, DoubleValue.Modifier.ModifierSource.BUFF, 230613));
         double plainSkill = cast(before, plain, plainEnemy, SkillCategory.BPSKILL);
@@ -137,8 +134,7 @@ public class FlickeringStarsSkillDamageTest {
                 TriggerSpecs.rule("DEALING_DAMAGE",
                         List.of("actor == self", "from_category BPSKILL", "self has_state " + CROWN), boost))));
         Enemy boostedEnemy = BattleFixture.monster();
-        Battle after = new Battle(List.of(boosted), List.of(boostedEnemy), BattleFixture.seeded());
-        after.startBattle();
+        Battle after = BattleFixture.started(List.of(boosted), List.of(boostedEnemy), BattleFixture.seeded());
         boosted.getAttribute(AttributeType.CRIT_CHANCE)
                 .addModifier(DoubleValue.Modifier.pure(-1.0, DoubleValue.Modifier.ModifierSource.BUFF, 230613));
         double skill = cast(after, boosted, boostedEnemy, SkillCategory.BPSKILL);
@@ -168,8 +164,7 @@ public class FlickeringStarsSkillDamageTest {
         Character plain = CharacterFactory.create(cid, LEVEL);
         plain.setTriggerTable(TriggerTable.EMPTY);
         Enemy plainEnemy = BattleFixture.monster();
-        Battle before = new Battle(List.of(plain), List.of(plainEnemy), BattleFixture.seeded());
-        before.startBattle();
+        Battle before = BattleFixture.started(List.of(plain), List.of(plainEnemy), BattleFixture.seeded());
         plain.getAttribute(AttributeType.CRIT_CHANCE)
                 .addModifier(DoubleValue.Modifier.pure(-1.0, DoubleValue.Modifier.ModifierSource.BUFF, 230615));
         double base = cast(before, plain, plainEnemy, SkillCategory.BPSKILL);
@@ -188,8 +183,7 @@ public class FlickeringStarsSkillDamageTest {
                 TriggerSpecs.rule("DEALING_DAMAGE",
                         List.of("actor == self", "from_category BPSKILL", "self has_state " + CROWN), small))));
         Enemy boostedEnemy = BattleFixture.monster();
-        Battle after = new Battle(List.of(boosted), List.of(boostedEnemy), BattleFixture.seeded());
-        after.startBattle();
+        Battle after = BattleFixture.started(List.of(boosted), List.of(boostedEnemy), BattleFixture.seeded());
         boosted.getAttribute(AttributeType.CRIT_CHANCE)
                 .addModifier(DoubleValue.Modifier.pure(-1.0, DoubleValue.Modifier.ModifierSource.BUFF, 230615));
         return cast(after, boosted, boostedEnemy, SkillCategory.BPSKILL) / base;

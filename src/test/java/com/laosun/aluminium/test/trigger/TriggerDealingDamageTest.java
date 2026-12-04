@@ -254,8 +254,7 @@ public class TriggerDealingDamageTest {
             // No defence: the settled number is the base value times the zones, so a ratio is exact.
             enemies.add(Enemy.fromAttributes("dummy" + i, 1_000_000, 0, 100, 100));
         }
-        Battle battle = new Battle(team, enemies, BattleFixture.seeded());
-        battle.startBattle();
+        Battle battle = BattleFixture.started(team, enemies, BattleFixture.seeded());
         return battle;
     }
 

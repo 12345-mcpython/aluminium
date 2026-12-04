@@ -146,9 +146,8 @@ public class ColorsForTomorrowTest {
 
         /** The same wearer and party, with no light cone. */
         private static Character withoutCone() {
-            Battle battle = new Battle(List.of(CharacterFactory.create(WEARER, 80), CharacterFactory.create(ALLY, 80)),
+            Battle battle = BattleFixture.started(List.of(CharacterFactory.create(WEARER, 80), CharacterFactory.create(ALLY, 80)),
                     List.of(BattleFixture.dummy()), BattleFixture.alwaysRoll(0.9999));
-            battle.startBattle();
             battle.processRequests();
             return battle.characters().getFirst();
         }

@@ -144,8 +144,7 @@ public class CooldownAmendmentTest {
     private static Battle battle(TriggerSpec... specs) {
         Character owner = CharacterFactory.create(OWNER, LEVEL);
         owner.setTriggerTable(new TriggerTable(OWNER, List.of(specs)));
-        Battle battle = new Battle(List.of(owner), List.of(dummy()), BattleFixture.seeded());
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(owner), List.of(dummy()), BattleFixture.seeded());
         return battle;
     }
 

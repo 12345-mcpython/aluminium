@@ -26,8 +26,7 @@ public class EvanesciaEidolonOneFoxCastTest {
     public void theFoxAttackTriggersOneMoreElationSkillAndTenGifts() {
         Character evanescia = CharacterFactory.create(EVANESCIA, LEVEL, false, null, null, 1);
         Enemy enemy = BattleFixture.monster();
-        Battle battle = new Battle(List.of(evanescia), List.of(enemy), BattleFixture.alwaysRoll(1.0));
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(evanescia), List.of(enemy), BattleFixture.alwaysRoll(1.0));
         battle.processRequests();
         Summon fox = battle.summonsOf(evanescia).getFirst();
         double before = enemy.getCurrentHp();
@@ -46,8 +45,7 @@ public class EvanesciaEidolonOneFoxCastTest {
     public void withoutTheFirstEidolonTheFoxGrantsNoCast() {
         Character evanescia = CharacterFactory.create(EVANESCIA, LEVEL);
         Enemy enemy = BattleFixture.monster();
-        Battle battle = new Battle(List.of(evanescia), List.of(enemy), BattleFixture.alwaysRoll(1.0));
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(evanescia), List.of(enemy), BattleFixture.alwaysRoll(1.0));
         battle.processRequests();
         Summon fox = battle.summonsOf(evanescia).getFirst();
         double before = enemy.getCurrentHp();

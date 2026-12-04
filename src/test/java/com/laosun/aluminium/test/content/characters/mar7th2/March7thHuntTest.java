@@ -50,8 +50,7 @@ public class March7thHuntTest {
         Character march = CharacterFactory.create(MARCH, LEVEL);
         Character ally = CharacterFactory.create(ALLY, LEVEL);
         Enemy enemy = BattleFixture.monster();
-        Battle battle = new Battle(List.of(march, ally), List.of(enemy), fixed());
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(march, ally), List.of(enemy), fixed());
 
         int start = chargeOf(march);
         // 1) an ordinary ally attack: nobody is the Shifu yet, so nothing is granted
@@ -87,8 +86,7 @@ public class March7thHuntTest {
         Character march = CharacterFactory.create(MARCH, LEVEL);
         Character ally = CharacterFactory.create(ALLY, LEVEL);
         Enemy enemy = BattleFixture.monster();
-        Battle battle = new Battle(List.of(march, ally), List.of(enemy), fixed());
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(march, ally), List.of(enemy), fixed());
 
         double base = march.getAttribute(AttributeType.ALL_DAMAGE_TYPE_BOOST).get();
 
@@ -135,8 +133,7 @@ public class March7thHuntTest {
                     TriggerEvent.SKILL_CAST.name(), List.of("actor == self"), effect))));
         }
         Enemy enemy = BattleFixture.monster();
-        Battle battle = new Battle(List.of(march, ally), List.of(enemy), fixed());
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(march, ally), List.of(enemy), fixed());
         double before = ally.getAttribute(AttributeType.SPEED).get();
         battle.castImmediate(march.getSkills().get(SkillType.SKILL), march, List.of(ally));
         return ally.getAttribute(AttributeType.SPEED).get() - before;
@@ -157,8 +154,7 @@ public class March7thHuntTest {
         Character march = CharacterFactory.create(MARCH, LEVEL);
         march.setEidolonRank(6);
         Enemy enemy = BattleFixture.monster();
-        Battle battle = new Battle(List.of(march, CharacterFactory.create(ALLY, LEVEL)), List.of(enemy), fixed());
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(march, CharacterFactory.create(ALLY, LEVEL)), List.of(enemy), fixed());
         double base = march.getAttribute(AttributeType.CRIT_ATTACK).get();
 
         battle.castImmediate(march.getSkills().get(SkillType.ULTRA), march, List.of(enemy));

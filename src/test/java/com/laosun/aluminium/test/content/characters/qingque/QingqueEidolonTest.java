@@ -48,9 +48,8 @@ public class QingqueEidolonTest {
     private static double energyAfterHerOwnDraw() {
         Character qingque = CharacterFactory.create(QINGQUE, LEVEL, true, null, null, 2);
         Enemy enemy = BattleFixture.monster();
-        Battle battle = new Battle(new ArrayList<>(List.of(qingque, CharacterFactory.create(1001, LEVEL))),
+        Battle battle = BattleFixture.started(new ArrayList<>(List.of(qingque, CharacterFactory.create(1001, LEVEL))),
                 new ArrayList<>(List.of(enemy)), BattleFixture.alwaysRoll(0.0));
-        battle.startBattle();
         qingque.setCurrentEnergy(0);
         battle.fire(TriggerPayload.Simple.of(TriggerEvent.TURN_START, qingque, qingque, 0, 0));
         return qingque.getCurrentEnergy();
@@ -62,9 +61,8 @@ public class QingqueEidolonTest {
     private static double ultBoostZone(int eidolon) {
         Character qingque = CharacterFactory.create(QINGQUE, LEVEL, true, null, null, eidolon);
         Enemy enemy = BattleFixture.monster();
-        Battle battle = new Battle(new ArrayList<>(List.of(qingque, CharacterFactory.create(1001, LEVEL))),
+        Battle battle = BattleFixture.started(new ArrayList<>(List.of(qingque, CharacterFactory.create(1001, LEVEL))),
                 new ArrayList<>(List.of(enemy)), BattleFixture.alwaysRoll(0.0));
-        battle.startBattle();
         double[] zone = new double[]{-1};
         battle.addDamageObserver((damage, applied, hp, shield, died) ->
                 zone[0] = damage.breakdown().getOrDefault("BoostArea", 0.0));

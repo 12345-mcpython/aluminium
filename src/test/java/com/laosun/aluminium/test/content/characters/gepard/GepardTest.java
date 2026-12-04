@@ -245,9 +245,8 @@ public class GepardTest {
     public void theEnemyIsSlowerOnceTheFreezeEnds() {
         Character gepard = CharacterFactory.create(GEPARD, LEVEL, true, null, null, 2);
         Enemy enemy = BattleFixture.monster();
-        Battle battle = new Battle(new ArrayList<>(List.of(gepard, CharacterFactory.create(1001, LEVEL))),
+        Battle battle = BattleFixture.started(new ArrayList<>(List.of(gepard, CharacterFactory.create(1001, LEVEL))),
                 new ArrayList<>(List.of(enemy)), BattleFixture.alwaysRoll(0.0));
-        battle.startBattle();
         double before = enemy.getAttribute(AttributeType.SPEED).get();
 
         enemy.getBuffManager().addBuff(new StateBuff(FREEZE, 1, false));
@@ -276,9 +275,8 @@ public class GepardTest {
         Character gepard = CharacterFactory.create(GEPARD, LEVEL, true, null, null, 4);
         Character ally = CharacterFactory.create(EIDOLON_FOUR_ALLY, LEVEL);
         Enemy enemy = BattleFixture.monster();
-        Battle battle = new Battle(new ArrayList<>(List.of(gepard, ally)),
+        Battle battle = BattleFixture.started(new ArrayList<>(List.of(gepard, ally)),
                 new ArrayList<>(List.of(enemy)), BattleFixture.alwaysRoll(0.0));
-        battle.startBattle();
         // His Talent survives the FIRST lethal blow once per battle, so the judge spends it and then lands the fatal one.
         battle.applyTrueDamage(enemy, gepard, DamageElement.PHYSICAL, gepard.getCurrentHp() * 10);
         battle.processRequests();
@@ -303,9 +301,8 @@ public class GepardTest {
     public void theTalentTriggerHealsAnotherHalf() {
         Character gepard = CharacterFactory.create(GEPARD, LEVEL, true, null, null, 6);
         Enemy enemy = BattleFixture.monster();
-        Battle battle = new Battle(new ArrayList<>(List.of(gepard, CharacterFactory.create(1001, LEVEL))),
+        Battle battle = BattleFixture.started(new ArrayList<>(List.of(gepard, CharacterFactory.create(1001, LEVEL))),
                 new ArrayList<>(List.of(enemy)), BattleFixture.alwaysRoll(0.0));
-        battle.startBattle();
         double max = gepard.getMaxHp();
         gepard.consumeHp(max * 0.9);
         double before = gepard.getCurrentHp();
@@ -323,22 +320,20 @@ public class GepardTest {
     private static Character gepardAt(int eidolon) {
         Character gepard = CharacterFactory.create(GEPARD, LEVEL, true, null, null, eidolon);
         Enemy enemy = BattleFixture.monster();
-        Battle battle = new Battle(List.of(gepard), List.of(enemy), new Random() {
+        Battle battle = BattleFixture.started(List.of(gepard), List.of(enemy), new Random() {
             @Override
             public double nextDouble() {
                 return 0.0;
             }
         });
-        battle.startBattle();
         return gepard;
     }
 
     private static double allyResistance(int eidolon) {
         Character gepard = CharacterFactory.create(GEPARD, LEVEL, true, null, null, eidolon);
         Character ally = CharacterFactory.create(EIDOLON_FOUR_ALLY, LEVEL);
-        Battle battle = new Battle(new ArrayList<>(List.of(gepard, ally)),
+        Battle battle = BattleFixture.started(new ArrayList<>(List.of(gepard, ally)),
                 new ArrayList<>(List.of(BattleFixture.monster())), BattleFixture.alwaysRoll(0.0));
-        battle.startBattle();
         return ally.getAttribute(AttributeType.EFFECT_RESISTANCE).get();
     }
 
@@ -353,13 +348,12 @@ public class GepardTest {
 
         private KitFixture(int eidolon) {
             gepard = CharacterFactory.create(GEPARD, LEVEL, true, null, null, eidolon);
-            battle = new Battle(List.of(gepard, ally), List.of(enemy), new Random() {
+            battle = BattleFixture.started(List.of(gepard, ally), List.of(enemy), new Random() {
                 @Override
                 public double nextDouble() {
                     return 0.0;
                 }
             });
-            battle.startBattle();
         }
     }
 
@@ -373,13 +367,12 @@ public class GepardTest {
 
         private FreezeFixture(int eidolon) {
             gepard = CharacterFactory.create(GEPARD, LEVEL, true, null, null, eidolon);
-            battle = new Battle(List.of(gepard), List.of(enemy), new Random() {
+            battle = BattleFixture.started(List.of(gepard), List.of(enemy), new Random() {
                 @Override
                 public double nextDouble() {
                     return 0.0;
                 }
             });
-            battle.startBattle();
         }
     }
 }

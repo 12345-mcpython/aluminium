@@ -40,9 +40,8 @@ public class InTheNameOfTheWorldCastScopeTest {
     @Test
     public void theBoostDoesNotOutliveTheCast() {
         Character unit = CharacterFactory.create(WEARER, LEVEL, true, Weapon.build(CONE, LEVEL, false, RANK));
-        Battle battle = new Battle(List.of(unit),
+        Battle battle = BattleFixture.started(List.of(unit),
                 List.of(BattleFixture.monster()), BattleFixture.seeded());
-        battle.startBattle();
         battle.processRequests();
 
         double hitBefore = unit.getAttribute(AttributeType.EFFECT_HIT_RATE).get();

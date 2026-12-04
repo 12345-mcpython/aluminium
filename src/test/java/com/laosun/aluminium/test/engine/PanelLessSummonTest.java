@@ -28,8 +28,7 @@ public class PanelLessSummonTest {
     public void aPanelLessSummonSharesItsSummonersAttributes() {
         Character carrier = CharacterFactory.create(CARRIER, LEVEL);
         Enemy enemy = BattleFixture.monster();
-        Battle battle = new Battle(List.of(carrier), List.of(enemy), BattleFixture.alwaysRoll(0.0));
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(carrier), List.of(enemy), BattleFixture.alwaysRoll(0.0));
 
         Summon lord = SummonFactory.panelLess(carrier, "神君");
 
@@ -52,8 +51,7 @@ public class PanelLessSummonTest {
     public void thePanelIsASnapshotWithItsOwnSheet() {
         Character carrier = CharacterFactory.create(CARRIER, LEVEL);
         Enemy enemy = BattleFixture.monster();
-        Battle battle = new Battle(List.of(carrier), List.of(enemy), BattleFixture.alwaysRoll(0.0));
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(carrier), List.of(enemy), BattleFixture.alwaysRoll(0.0));
         Summon lord = SummonFactory.panelLess(carrier, "神君");
 
         Assertions.assertNotSame(carrier.getAttribute(AttributeType.ATTACK), lord.getAttribute(AttributeType.ATTACK),

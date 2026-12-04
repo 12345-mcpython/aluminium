@@ -40,8 +40,7 @@ public class TimesRepeatTest {
     private static double lossWith(String ruleId, int applications) {
         Character c = CharacterFactory.create(WEARER, LEVEL, true, null, RelicFactory.suit(99004, 5, 15));
         Enemy e = EnemyFactory.create(1002011, 90, 1);
-        Battle b = new Battle(List.of(c), List.of(e), BattleFixture.seeded());
-        b.startBattle();
+        Battle b = BattleFixture.started(List.of(c), List.of(e), BattleFixture.seeded());
         TriggerTable.TriggerContext ctx = new TriggerTable.TriggerContext(c, c, e, 1, 0, null, b,
                 SkillCategory.UNSPECIFIED);
         var rules = RelicTriggerTables.of(99004).at(2)

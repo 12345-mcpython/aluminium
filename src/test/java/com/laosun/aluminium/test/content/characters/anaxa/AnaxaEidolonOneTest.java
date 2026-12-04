@@ -45,8 +45,7 @@ public class AnaxaEidolonOneTest {
 
         private Scene() {
             anaxa = CharacterFactory.create(ANAXA, 80, false, null, null, 1);
-            battle = new Battle(List.of(anaxa), List.of(enemy), BattleFixture.seeded());
-            battle.startBattle();
+            battle = BattleFixture.started(List.of(anaxa), List.of(enemy), BattleFixture.seeded());
             battle.processRequests();
         }
 

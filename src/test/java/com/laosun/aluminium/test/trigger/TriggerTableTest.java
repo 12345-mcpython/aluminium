@@ -597,8 +597,7 @@ public class TriggerTableTest {
             enemy.heal(1_000_000);
             enemies.add(enemy);
         }
-        Battle battle = new Battle(team, enemies, BattleFixture.seeded());
-        battle.startBattle();
+        Battle battle = BattleFixture.started(team, enemies, BattleFixture.seeded());
         return battle;
     }
 

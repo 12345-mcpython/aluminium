@@ -320,8 +320,7 @@ public class SummonConditionTest {
         Character owner = characterWith(rule("SUMMON_ATTACK", List.of("actor == summon", "hit_count >= 2")));
         Enemy first = dummy();
         Enemy second = otherDummy();
-        Battle battle = new Battle(List.of(owner), List.of(first, second), BattleFixture.seeded());
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(owner), List.of(first, second), BattleFixture.seeded());
         Summon evey = place(battle, owner, aoeSpec());
         double before = critDamageOf(owner);
 
@@ -358,8 +357,7 @@ public class SummonConditionTest {
     @Test
     public void theAuthoredRulesStateTheirOwnNumbers() {
         Character wearer = wearer();
-        Battle battle = new Battle(List.of(wearer), List.of(dummy()), BattleFixture.seeded());
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(wearer), List.of(dummy()), BattleFixture.seeded());
         Summon evey = battle.memospriteOf(wearer);
         Assertions.assertNotNull(evey, "precondition: Evernight (长夜月)'s own rule brought Evey (「长夜」) out");
 
@@ -394,8 +392,7 @@ public class SummonConditionTest {
     @Test
     public void theAuthoredSetBuffsBothUnitsWhenTheMemospriteAttacks() {
         Character wearer = wearer();
-        Battle battle = new Battle(List.of(wearer), List.of(dummy()), BattleFixture.seeded());
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(wearer), List.of(dummy()), BattleFixture.seeded());
         Summon evey = battle.memospriteOf(wearer);
         Assertions.assertNotNull(evey, "precondition: 「长夜」 (Evey) is out");
 
@@ -417,8 +414,7 @@ public class SummonConditionTest {
     public void theAuthoredSetIgnoresATeammatesMemosprite() {
         Character wearer = wearer();
         Character teammate = CharacterFactory.create(TEAMMATE, LEVEL);
-        Battle battle = new Battle(List.of(wearer, teammate), List.of(dummy()), BattleFixture.seeded());
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(wearer, teammate), List.of(dummy()), BattleFixture.seeded());
         // A fixture summon for the teammate: Aglaea's own spec states a panel but no attack yet (her document
         // has not been read for one), and this case needs one that swings.
         Summon theirs = place(battle, teammate, aoeSpec());
@@ -440,8 +436,7 @@ public class SummonConditionTest {
         Character wearer = CharacterFactory.create(TEAMMATE, LEVEL, true, null,
                 RelicFactory.suit(HERO_OF_TRIUMPHANT_SONG, 5, 15));
         wearer.setAttribute(AttributeType.SPEED, new DoubleValue(100));   // a clean base: +6% is +6
-        Battle battle = new Battle(List.of(wearer), List.of(dummy()), BattleFixture.seeded());
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(wearer), List.of(dummy()), BattleFixture.seeded());
         Assertions.assertEquals(0, battle.summonCountOf(wearer), "precondition: nothing summoned yet");
 
         startItsTurn(battle, wearer);

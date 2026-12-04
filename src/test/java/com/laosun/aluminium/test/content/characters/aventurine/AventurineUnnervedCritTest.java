@@ -73,9 +73,8 @@ public class AventurineUnnervedCritTest {
         private Fixture(boolean unnerved) {
             wearer = CharacterFactory.create(AVENTURINE, LEVEL);
             ally = CharacterFactory.create(ALLY, LEVEL);
-            battle = new Battle(new ArrayList<>(List.of(wearer, ally)),
+            battle = BattleFixture.started(new ArrayList<>(List.of(wearer, ally)),
                     new ArrayList<>(List.of(enemy)), BattleFixture.seeded());
-            battle.startBattle();
             if (unnerved) {
                 enemy.getBuffManager().addBuff(new StateBuff(UNNERVED, 3));
             }

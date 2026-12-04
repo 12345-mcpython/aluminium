@@ -7,6 +7,7 @@ import com.laosun.aluminium.enums.AttributeType;
 import com.laosun.aluminium.enums.SkillType;
 import com.laosun.aluminium.model.DoubleValue;
 import com.laosun.aluminium.utils.CharacterFactory;
+import com.laosun.aluminium.test.support.BattleFixture;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 
@@ -50,8 +51,7 @@ public class EnemyArrivalTest {
      */
     @Test
     public void anEnemyThatArrivesLaterJoinsTheCamp() {
-        Battle battle = new Battle(List.of(attacker()), new ArrayList<>(List.of(enemy("first", 5000))), noCrit());
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(attacker()), new ArrayList<>(List.of(enemy("first", 5000))), noCrit());
         Assertions.assertEquals(1, battle.enemyUnits().size(), "the fight starts with one enemy");
 
         Enemy latecomer = enemy("second", 4000);
@@ -68,8 +68,7 @@ public class EnemyArrivalTest {
     @Test
     public void theNewcomerCanBeHit() {
         Character character = attacker();
-        Battle battle = new Battle(List.of(character), new ArrayList<>(List.of(enemy("first", 5000))), noCrit());
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(character), new ArrayList<>(List.of(enemy("first", 5000))), noCrit());
         Enemy latecomer = enemy("second", 4000);
         battle.addEnemy(latecomer);
 
@@ -85,8 +84,7 @@ public class EnemyArrivalTest {
      */
     @Test
     public void addingNullChangesNothing() {
-        Battle battle = new Battle(List.of(attacker()), new ArrayList<>(List.of(enemy("first", 5000))), noCrit());
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(attacker()), new ArrayList<>(List.of(enemy("first", 5000))), noCrit());
         battle.addEnemy(null);
         Assertions.assertEquals(1, battle.enemyUnits().size());
     }

@@ -72,9 +72,8 @@ public class ElationAmpTest {
      */
     private static double baselineElation() {
         Character pearl = CharacterFactory.create(PEARL, 80);
-        Battle battle = new Battle(List.of(pearl, CharacterFactory.create(1204, 80)),
+        Battle battle = BattleFixture.started(List.of(pearl, CharacterFactory.create(1204, 80)),
                 List.of(BattleFixture.monster()), BattleFixture.seeded());
-        battle.startBattle();
         battle.processRequests();
         return battle.characters().getFirst()
                 .getAttribute(com.laosun.aluminium.enums.AttributeType.ELATION_DAMAGE_BOOST).get();
@@ -86,8 +85,7 @@ public class ElationAmpTest {
     private static double damage(boolean normal, double boost, double amp) {
         Character pearl = CharacterFactory.create(PEARL, 80);
         var enemy = BattleFixture.monster();
-        Battle battle = new Battle(List.of(pearl, CharacterFactory.create(1204, 80)), List.of(enemy), BattleFixture.seeded());
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(pearl, CharacterFactory.create(1204, 80)), List.of(enemy), BattleFixture.seeded());
         battle.processRequests();
         Character mine = battle.characters().getFirst();
 

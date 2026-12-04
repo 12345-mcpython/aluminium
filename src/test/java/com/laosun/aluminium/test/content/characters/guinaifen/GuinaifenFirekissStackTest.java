@@ -112,8 +112,7 @@ public class GuinaifenFirekissStackTest {
         Character guinaifen = CharacterFactory.create(GUINAIFEN, LEVEL, false, null, null, eidolon);
         Enemy enemy = BattleFixture.monster();
         enemy.setMaxStance(10_000);
-        Battle battle = new Battle(List.of(guinaifen), List.of(enemy), BattleFixture.alwaysRoll(0.0));
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(guinaifen), List.of(enemy), BattleFixture.alwaysRoll(0.0));
         battle.processRequests();
         return battle;
     }

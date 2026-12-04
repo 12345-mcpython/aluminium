@@ -113,9 +113,8 @@ public class LiesDanceOnTheBreezeTest {
             if (resistance != null && resistance.get() != 0) {
                 resistance.addModifier(DoubleValue.Modifier.pure(-resistance.get()));
             }
-            battle = new Battle(new ArrayList<>(List.of(wearer, CharacterFactory.create(1001, LEVEL))),
+            battle = BattleFixture.started(new ArrayList<>(List.of(wearer, CharacterFactory.create(1001, LEVEL))),
                     new ArrayList<>(List.of(enemy)), BattleFixture.seeded());
-            battle.startBattle();
             defenceBase = enemy.getAttribute(AttributeType.DEFENCE).baseValue();
             defenceBefore = enemy.getAttribute(AttributeType.DEFENCE).get();
         }

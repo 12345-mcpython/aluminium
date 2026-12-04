@@ -70,9 +70,8 @@ public class TalismanSavesAnAllyTest {
     private static double[] afterLethalBlows(int eidolon, int blows) {
         Character her = CharacterFactory.create(HUOHUO, 80, false, null, null, eidolon);
         Character ally = CharacterFactory.create(ALLY, 80, false, null, null, 0);
-        Battle battle = new Battle(List.of(her, ally),
+        Battle battle = BattleFixture.started(List.of(her, ally),
                 List.of(BattleFixture.monster()), BattleFixture.seeded());
-        battle.startBattle();
         battle.processRequests();
 
         // Her skill is what puts [禳命] ("Divine Provision") on her (2 turns, ticking on her own turns).

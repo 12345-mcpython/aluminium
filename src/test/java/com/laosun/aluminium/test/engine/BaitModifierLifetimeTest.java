@@ -64,13 +64,12 @@ public class BaitModifierLifetimeTest {
         Character ally = CharacterFactory.create(PROBE, LEVEL);
         Enemy first = BattleFixture.monster();
         Enemy second = BattleFixture.monster();
-        Battle battle = new Battle(List.of(bait, ally), List.of(first, second), new Random() {
+        Battle battle = BattleFixture.started(List.of(bait, ally), List.of(first, second), new Random() {
             @Override
             public double nextDouble() {
                 return 1.0;                       // Note: never crits: the subject is the cut, not the roll
             }
         });
-        battle.startBattle();
         if (baits >= 1) {
             battle.fire(com.laosun.aluminium.trigger.TriggerPayload.Simple.of(TriggerEvent.SKILL_CAST, bait, first, 0, 0));
         }

@@ -34,9 +34,8 @@ public class AllyCidSelectorTest {
         Character owner = CharacterFactory.create(OWNER, LEVEL);
         Character named = CharacterFactory.create(NAMED, LEVEL);
         Character other = CharacterFactory.create(OTHER, LEVEL);
-        Battle battle = new Battle(List.of(owner, named, other),
+        Battle battle = BattleFixture.started(List.of(owner, named, other),
                 List.of(BattleFixture.monster()), BattleFixture.seeded());
-        battle.startBattle();
         battle.processRequests();
         owner = battle.characters().get(0);
         named = battle.characters().get(1);

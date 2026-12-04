@@ -34,9 +34,8 @@ public class PartyResourceScaleTest {
     public void theMagnitudeComesFromThePartyCounter() {
         Character owner = CharacterFactory.create(OWNER, LEVEL, false, null, null, 0);
         owner.setTriggerTable(scene());
-        Battle battle = new Battle(List.of(owner),
+        Battle battle = BattleFixture.started(List.of(owner),
                 List.of(BattleFixture.monster()), BattleFixture.seeded());
-        battle.startBattle();
         battle.processRequests();
 
         Assertions.assertEquals(7, battle.partyResourceValue(COUNTER), "precondition: seven on the counter");

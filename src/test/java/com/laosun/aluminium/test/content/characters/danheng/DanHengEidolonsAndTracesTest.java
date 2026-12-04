@@ -167,9 +167,8 @@ public class DanHengEidolonsAndTracesTest {
         Character danHeng = CharacterFactory.create(DANHENG, LEVEL, true, null, null, 4);
         com.laosun.aluminium.entity.Enemy enemy =
                 BattleFixture.enemy(100201602, 90);              // weak to Wind: his ultimate can break it
-        Battle battle = new Battle(new ArrayList<>(List.of(danHeng)), new ArrayList<>(List.of(enemy)),
+        Battle battle = BattleFixture.started(new ArrayList<>(List.of(danHeng)), new ArrayList<>(List.of(enemy)),
                 BattleFixture.seeded());
-        battle.startBattle();
 
         // The ultimate's own settled damage, measured on a spare copy of the same fight.
         double ultDamage = ultimateDamageAgainst(100201602);
@@ -191,9 +190,8 @@ public class DanHengEidolonsAndTracesTest {
     private static double ultimateDamageAgainst(int monsterId) {
         Character danHeng = CharacterFactory.create(DANHENG, LEVEL, true, null, null, 4);
         com.laosun.aluminium.entity.Enemy enemy = BattleFixture.enemy(monsterId, 90);
-        Battle battle = new Battle(new ArrayList<>(List.of(danHeng)), new ArrayList<>(List.of(enemy)),
+        Battle battle = BattleFixture.started(new ArrayList<>(List.of(danHeng)), new ArrayList<>(List.of(enemy)),
                 BattleFixture.seeded());
-        battle.startBattle();
         enemy.setAttribute(AttributeType.HEALTH, new DoubleValue(1_000_000));
         enemy.heal(1_000_000);
         double[] settled = new double[1];
@@ -214,9 +212,8 @@ public class DanHengEidolonsAndTracesTest {
     private static Object dotAfterTheUltimate() {
         Character danHeng = CharacterFactory.create(DANHENG, LEVEL, true, null, null, 4);
         var enemy = BattleFixture.monster();
-        Battle battle = new Battle(new ArrayList<>(List.of(danHeng)), new ArrayList<>(List.of(enemy)),
+        Battle battle = BattleFixture.started(new ArrayList<>(List.of(danHeng)), new ArrayList<>(List.of(enemy)),
                 BattleFixture.seeded());
-        battle.startBattle();
         enemy.setAttribute(AttributeType.HEALTH, new DoubleValue(1_000_000));
         enemy.heal(1_000_000);
         com.laosun.aluminium.skill.SkillExecutor.execute(battle, danHeng.getSkills().get(SkillType.ULTRA),
@@ -570,9 +567,8 @@ public class DanHengEidolonsAndTracesTest {
     private static double penetrationAfterTheAllyAims(int eidolon) {
         Character danHeng = CharacterFactory.create(DANHENG, LEVEL, true, null, null, eidolon);
         Character ally = CharacterFactory.create(ALLY, LEVEL);
-        Battle battle = new Battle(new ArrayList<>(List.of(danHeng, ally)),
+        Battle battle = BattleFixture.started(new ArrayList<>(List.of(danHeng, ally)),
                 new ArrayList<>(List.of(BattleFixture.monster())), BattleFixture.seeded());
-        battle.startBattle();
         battle.castImmediate(ally.getSkills().get(SkillType.SKILL), ally, List.of(danHeng));
         return danHeng.getAttribute(AttributeType.DAMAGE_PENETRATION).get();
     }

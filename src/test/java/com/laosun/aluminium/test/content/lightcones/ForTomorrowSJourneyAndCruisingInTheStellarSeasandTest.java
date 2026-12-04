@@ -30,8 +30,7 @@ public class ForTomorrowSJourneyAndCruisingInTheStellarSeasandTest {
     public void cone22002RaisesAttackAndThenDamageAfterTheUlt() {
         Character unit = CharacterFactory.create(WEARER, LEVEL, true, Weapon.build(22002, LEVEL, false, 5));
         Enemy enemy = BattleFixture.monster();
-        Battle battle = new Battle(List.of(unit), List.of(enemy), BattleFixture.seeded());
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(unit), List.of(enemy), BattleFixture.seeded());
         double boostBefore = unit.getAttribute(AttributeType.ALL_DAMAGE_TYPE_BOOST).get();
         battle.fire(com.laosun.aluminium.trigger.TriggerPayload.Simple.of(TriggerEvent.ULT_CAST, unit, enemy, 0, 0));
         double boost = unit.getAttribute(AttributeType.ALL_DAMAGE_TYPE_BOOST).get() - boostBefore;
@@ -54,8 +53,7 @@ public class ForTomorrowSJourneyAndCruisingInTheStellarSeasandTest {
     private static double instanceCrit(double fraction) {
         Character unit = CharacterFactory.create(WEARER, LEVEL, true, Weapon.build(24001, LEVEL, false, 5));
         Enemy enemy = BattleFixture.monster();
-        Battle battle = new Battle(List.of(unit), List.of(enemy), BattleFixture.seeded());
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(unit), List.of(enemy), BattleFixture.seeded());
         if (fraction > 0) {
             int guard = 0;
             while (enemy.getCurrentHp() / enemy.getMaxHp() > fraction && guard++ < 80) {

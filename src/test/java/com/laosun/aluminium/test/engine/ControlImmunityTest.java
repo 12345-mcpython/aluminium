@@ -54,9 +54,8 @@ public class ControlImmunityTest {
         applier.setTriggerTable(new TriggerTable(APPLIER, List.of(
                 TriggerSpecs.rule(TriggerEvent.SKILL_CAST.name(), List.of("actor == self"), control()))));
 
-        Battle battle = new Battle(List.of(owner, applier),
+        Battle battle = BattleFixture.started(List.of(owner, applier),
                 List.of(BattleFixture.monster()), BattleFixture.seeded());
-        battle.startBattle();
         battle.processRequests();
 
         if (transform) {

@@ -37,8 +37,7 @@ public class MemospriteSpeedTierTest {
         Character unit = CharacterFactory.create(WEARER, LEVEL, true, null, RelicFactory.suit(323, 2, RELIC_LEVEL));
         Character ally = CharacterFactory.create(ALLY, LEVEL);
         Enemy enemy = BattleFixture.monster();
-        Battle battle = new Battle(List.of(unit, ally), List.of(enemy), BattleFixture.seeded());
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(unit, ally), List.of(enemy), BattleFixture.seeded());
         double before = ally.getAttribute(AttributeType.SPEED).get();
         if (summon) {
             battle.summonMemosprite(unit);

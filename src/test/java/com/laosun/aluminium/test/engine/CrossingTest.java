@@ -33,8 +33,7 @@ public class CrossingTest {
         Character luocha = CharacterFactory.create(LUOCHA, LEVEL);
         Character ally = CharacterFactory.create(ALLY, LEVEL);
         Enemy enemy = BattleFixture.monster();
-        Battle battle = new Battle(List.of(luocha, ally), List.of(enemy), fixed());
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(luocha, ally), List.of(enemy), fixed());
         // Take him to just above half, then push him over the line.
         battle.applyDamage(ally, new Damage(enemy, ally, DamageElement.PHYSICAL, DamageType.NORMAL, ally.getMaxHp() * 0.45));
         double justAbove = ally.getCurrentHp();
@@ -54,8 +53,7 @@ public class CrossingTest {
         Character luocha = CharacterFactory.create(LUOCHA, LEVEL);
         Character ally = CharacterFactory.create(ALLY, LEVEL);
         Enemy enemy = BattleFixture.monster();
-        Battle battle = new Battle(List.of(luocha, ally), List.of(enemy), fixed());
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(luocha, ally), List.of(enemy), fixed());
         // Bounded loop: the zones eat part of each instance, so one big hit is not guaranteed to cross the line.
         for (int i = 0; i < 20 && ally.getCurrentHp() / ally.getMaxHp() >= 0.5 && !ally.isDeath(); i++) {
             battle.applyDamage(ally, new Damage(enemy, ally, DamageElement.PHYSICAL, DamageType.NORMAL, ally.getMaxHp() * 0.2));

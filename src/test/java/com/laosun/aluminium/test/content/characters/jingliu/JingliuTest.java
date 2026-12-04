@@ -33,8 +33,7 @@ public class JingliuTest {
     public void theSkillAddsOneStackUpToThree() {
         Character jingliu = CharacterFactory.create(JINGLIU, LEVEL);
         Enemy enemy = BattleFixture.monster();
-        Battle battle = new Battle(List.of(jingliu), List.of(enemy), fixed());
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(jingliu), List.of(enemy), fixed());
 
         battle.fire(com.laosun.aluminium.trigger.TriggerPayload.Simple.of(TriggerEvent.SKILL_CAST, jingliu, enemy, 0, 0));
         Assertions.assertEquals(1, jingliu.getBuffManager().stacksOf("char:1212/syzygy"),
@@ -81,9 +80,8 @@ public class JingliuTest {
             enemy.setMaxStance(100_000);
             enemy.setStance(100_000);
         }
-        Battle battle = new Battle(new ArrayList<>(List.of(jingliu)), new ArrayList<>(List.of(left, centre, right)),
+        Battle battle = BattleFixture.started(new ArrayList<>(List.of(jingliu)), new ArrayList<>(List.of(left, centre, right)),
                 BattleFixture.alwaysRoll(0.0));
-        battle.startBattle();
         battle.processRequests();
 
         double leftBefore = left.getCurrentHp();
@@ -125,8 +123,7 @@ public class JingliuTest {
     private static double waitAfterCasts(int casts) {
         Character jingliu = CharacterFactory.create(JINGLIU, LEVEL);
         Enemy enemy = BattleFixture.monster();
-        Battle battle = new Battle(List.of(jingliu), List.of(enemy), fixed());
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(jingliu), List.of(enemy), fixed());
         for (int i = 0; i < casts; i++) {
             battle.fire(com.laosun.aluminium.trigger.TriggerPayload.Simple.of(TriggerEvent.SKILL_CAST, jingliu, enemy, 0, 0));
         }

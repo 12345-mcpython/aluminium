@@ -151,9 +151,8 @@ public class ReforgedInHellfireTest {
         private Fixture(int rank, boolean purgatory) {
             wearer = CharacterFactory.create(CONE_WEARER, LEVEL, true, Weapon.build(CONE, LEVEL, false, rank));
             ally = CharacterFactory.create(ALLY, LEVEL);
-            battle = new Battle(new ArrayList<>(List.of(wearer, ally)),
+            battle = BattleFixture.started(new ArrayList<>(List.of(wearer, ally)),
                     new ArrayList<>(List.of(enemy)), BattleFixture.seeded());
-            battle.startBattle();
             if (purgatory) {
                 enemy.getBuffManager().addBuff(new StateBuff("char:23059/purgatory", 2));
             }

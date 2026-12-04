@@ -30,8 +30,7 @@ public class YunliTest {
     public void theSkillHealsHerByASharePlusAFlatAmount() {
         Character yunli = CharacterFactory.create(YUNLI, LEVEL);
         Enemy enemy = BattleFixture.monster();
-        Battle battle = new Battle(List.of(yunli), List.of(enemy), fixed());
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(yunli), List.of(enemy), fixed());
         // Spend some HP first, so the heal has room to show.
         battle.applyDamage(yunli, new com.laosun.aluminium.damage.Damage(enemy, yunli,
                 com.laosun.aluminium.enums.DamageElement.PHYSICAL, com.laosun.aluminium.enums.DamageType.NORMAL, yunli.getMaxHp() * 0.5));
@@ -55,8 +54,7 @@ public class YunliTest {
         Character yunli = CharacterFactory.create(YUNLI, LEVEL);
         Enemy attacker = BattleFixture.monster();
         Enemy bystander = BattleFixture.monster();
-        Battle battle = new Battle(List.of(yunli), List.of(attacker, bystander), fixed());
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(yunli), List.of(attacker, bystander), fixed());
         double attackerBefore = attacker.getCurrentHp();
         double bystanderBefore = bystander.getCurrentHp();
         double energyBefore = yunli.getCurrentEnergy();
@@ -88,8 +86,7 @@ public class YunliTest {
         }
         Enemy attacker = BattleFixture.monster();
         Enemy bystander = BattleFixture.monster();
-        Battle battle = new Battle(List.of(yunli), List.of(attacker, bystander), fixed());
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(yunli), List.of(attacker, bystander), fixed());
         double before = attacker.getCurrentHp();
         battle.fire(com.laosun.aluminium.trigger.TriggerPayload.Simple.of(TriggerEvent.TAKING_HIT, attacker, yunli, 0, 100));
         return before - attacker.getCurrentHp();

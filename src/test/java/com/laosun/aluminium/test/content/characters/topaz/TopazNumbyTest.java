@@ -80,8 +80,7 @@ public class TopazNumbyTest {
         for (Enemy each : List.of(marked, plain)) {
             each.setMaxStance(10_000);
         }
-        Battle battle = new Battle(List.of(topaz), List.of(marked, plain), BattleFixture.alwaysRoll(0.0));
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(topaz), List.of(marked, plain), BattleFixture.alwaysRoll(0.0));
         battle.processRequests();
         Summon numby = battle.summonsOf(topaz).getFirst();
         battle.castImmediate(topaz.getSkills().get(com.laosun.aluminium.enums.SkillType.SKILL), topaz, List.of(marked));
@@ -168,8 +167,7 @@ public class TopazNumbyTest {
         Character topaz = CharacterFactory.create(TOPAZ, LEVEL, false, null, null, eidolon);
         Enemy enemy = BattleFixture.monster();
         enemy.setMaxStance(10_000);
-        Battle battle = new Battle(List.of(topaz), List.of(enemy), BattleFixture.alwaysRoll(0.0));
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(topaz), List.of(enemy), BattleFixture.alwaysRoll(0.0));
         battle.processRequests();
         Summon numby = battle.summonsOf(topaz).getFirst();
         if (markTheTarget) {
@@ -187,8 +185,7 @@ public class TopazNumbyTest {
         Character topaz = CharacterFactory.create(TOPAZ, LEVEL, false, null, null, eidolon);
         Enemy enemy = BattleFixture.monster();
         enemy.setMaxStance(10_000);
-        Battle battle = new Battle(List.of(topaz), List.of(enemy), BattleFixture.alwaysRoll(0.0));
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(topaz), List.of(enemy), BattleFixture.alwaysRoll(0.0));
         battle.processRequests();
         Summon numby = battle.summonsOf(topaz).getFirst();
         double before = remaining(battle, topaz);
@@ -211,8 +208,7 @@ public class TopazNumbyTest {
             }
             Enemy enemy = BattleFixture.monster();
             enemy.setMaxStance(10_000);
-            battle = new Battle(List.of(topaz), List.of(enemy), BattleFixture.alwaysRoll(0.0));
-            battle.startBattle();
+            battle = BattleFixture.started(List.of(topaz), List.of(enemy), BattleFixture.alwaysRoll(0.0));
             battle.processRequests();
             numby = battle.summonsOf(topaz).getFirst();
             if (markTheTarget) {
@@ -246,8 +242,7 @@ public class TopazNumbyTest {
         Character topaz = CharacterFactory.create(TOPAZ, LEVEL);
         Enemy enemy = BattleFixture.monster();
         enemy.setMaxStance(10_000);
-        Battle battle = new Battle(List.of(topaz), List.of(enemy), BattleFixture.alwaysRoll(0.0));
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(topaz), List.of(enemy), BattleFixture.alwaysRoll(0.0));
         battle.processRequests();
         return battle;
     }

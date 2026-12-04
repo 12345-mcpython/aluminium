@@ -58,9 +58,8 @@ public class ArlanEidolonFourTest {
      */
     private static double[] afterLethalBlows(int eidolon, int blows, int turns) {
         Character him = CharacterFactory.create(ARLAN, 80, false, null, null, eidolon);
-        Battle battle = new Battle(List.of(him),
+        Battle battle = BattleFixture.started(List.of(him),
                 List.of(BattleFixture.monster()), BattleFixture.seeded());
-        battle.startBattle();
         battle.processRequests();
         if (eidolon >= 4) {
             Assertions.assertTrue(him.getBuffManager().hasState(STATE), "precondition: the trace is on him");

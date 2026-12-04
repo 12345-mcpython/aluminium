@@ -51,8 +51,7 @@ public class ReminiscenceTest {
                 : CharacterFactory.create(WEARER, LEVEL);
         Character ally = CharacterFactory.create(ALLY, LEVEL);
         enemy = BattleFixture.monster();
-        Battle battle = new Battle(List.of(wearer, ally), List.of(enemy), BattleFixture.seeded());
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(wearer, ally), List.of(enemy), BattleFixture.seeded());
         return battle;
     }
 
@@ -210,9 +209,8 @@ public class ReminiscenceTest {
 
         private Fixture() {
             wearer = CharacterFactory.create(FIXTURE_WEARER, LEVEL, true, Weapon.build(CONE, LEVEL, false, 1));
-            battle = new Battle(new ArrayList<>(List.of(wearer, CharacterFactory.create(1001, LEVEL))),
+            battle = BattleFixture.started(new ArrayList<>(List.of(wearer, CharacterFactory.create(1001, LEVEL))),
                     new ArrayList<>(List.of(BattleFixture.monster())), BattleFixture.seeded());
-            battle.startBattle();
             Summon found = battle.memospriteOf(wearer);
             if (found == null) {
                 found = battle.summonMemosprite(wearer);

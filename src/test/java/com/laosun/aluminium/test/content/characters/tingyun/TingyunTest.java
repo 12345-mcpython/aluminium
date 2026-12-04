@@ -149,13 +149,12 @@ public class TingyunTest {
 
         private Fixture(int eidolon) {
             tingyun = CharacterFactory.create(TINGYUN, LEVEL, false, null, null, eidolon);
-            battle = new Battle(List.of(tingyun, ally, otherAlly), List.of(enemy), new Random() {
+            battle = BattleFixture.started(List.of(tingyun, ally, otherAlly), List.of(enemy), new Random() {
                 @Override
                 public double nextDouble() {
                     return 0.0;
                 }
             });
-            battle.startBattle();
             battle.addDamageObserver((damage, applied, hpLoss, shieldAbsorbed, died) -> instances.add(damage));
         }
 

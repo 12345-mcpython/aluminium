@@ -35,8 +35,7 @@ public class RelicOpenClausesTest {
 
     private static Battle battleWith(List<Character> party) {
         Enemy enemy = BattleFixture.monster();
-        Battle battle = new Battle(new ArrayList<>(party), new ArrayList<>(List.of(enemy)), BattleFixture.seeded());
-        battle.startBattle();
+        Battle battle = BattleFixture.started(new ArrayList<>(party), new ArrayList<>(List.of(enemy)), BattleFixture.seeded());
         return battle;
     }
 

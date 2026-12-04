@@ -144,9 +144,8 @@ public class CountdownTest {
         private Fixture(TriggerSpec rule) {
             hero = CharacterFactory.create(MARCH, LEVEL);
             hero.setTriggerTable(new TriggerTable(MARCH, rule == null ? List.of() : List.of(rule)));
-            battle = new Battle(List.of(hero, CharacterFactory.create(ALLY, LEVEL)),
+            battle = BattleFixture.started(List.of(hero, CharacterFactory.create(ALLY, LEVEL)),
                     List.of(BattleFixture.monster()), fixed());
-            battle.startBattle();
         }
     }
 

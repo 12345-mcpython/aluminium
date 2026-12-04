@@ -26,8 +26,7 @@ public class MortenaxBasicAttackTest {
     public void herBasicAttackTauntsItsTarget() {
         Character mortenax = CharacterFactory.create(MORTENAX, LEVEL);
         Enemy enemy = BattleFixture.monster();
-        Battle battle = new Battle(List.of(mortenax), List.of(enemy), BattleFixture.alwaysRoll(0.0));
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(mortenax), List.of(enemy), BattleFixture.alwaysRoll(0.0));
         battle.processRequests();
 
         battle.fire(TriggerPayload.Simple.of(TriggerEvent.BASIC_ATTACK, mortenax, enemy, 1, 0.0));
@@ -42,8 +41,7 @@ public class MortenaxBasicAttackTest {
         Character mortenax = CharacterFactory.create(MORTENAX, LEVEL);
         Character ally = CharacterFactory.create(ALLY, LEVEL);
         Enemy enemy = BattleFixture.monster();
-        Battle battle = new Battle(List.of(mortenax, ally), List.of(enemy), BattleFixture.alwaysRoll(0.0));
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(mortenax, ally), List.of(enemy), BattleFixture.alwaysRoll(0.0));
         battle.processRequests();
 
         battle.fire(TriggerPayload.Simple.of(TriggerEvent.BASIC_ATTACK, ally, enemy, 1, 0.0));

@@ -61,9 +61,8 @@ public class ZoneAdditionalDamageTest {
     private static double damageFromAllyAttack(boolean withRider) {
         Character tribbie = CharacterFactory.create(TRIBBIE, LEVEL);
         Character attacker = CharacterFactory.create(ATTACKER, LEVEL);
-        Battle battle = new Battle(List.of(tribbie, attacker),
+        Battle battle = BattleFixture.started(List.of(tribbie, attacker),
                 List.of(BattleFixture.monster()), BattleFixture.seeded());
-        battle.startBattle();
         battle.processRequests();
         tribbie = battle.characters().getFirst();
         attacker = battle.characters().get(1);

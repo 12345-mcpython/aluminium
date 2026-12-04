@@ -186,8 +186,7 @@ public class MemospriteTest {
     @Test
     public void summoningTwiceKeepsOneAndADeadOneCanBeReplaced() {
         Character aglaea = CharacterFactory.create(AGLAEA, LEVEL);
-        Battle battle = new Battle(List.of(aglaea), List.of(monster()), new Random(0));
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(aglaea), List.of(monster()), new Random(0));
 
         Summon first = battle.summonMemosprite(aglaea);
         Assertions.assertSame(first, battle.summonMemosprite(aglaea), "still just the one");
@@ -209,8 +208,7 @@ public class MemospriteTest {
     @Test
     public void theSummonersDeathTakesTheMemospriteAlong() {
         Character aglaea = CharacterFactory.create(AGLAEA, LEVEL);
-        Battle battle = new Battle(List.of(aglaea), List.of(monster()), new Random(0));
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(aglaea), List.of(monster()), new Random(0));
         Summon tailor = battle.summonMemosprite(aglaea);
         battle.processRequests();
 
@@ -291,8 +289,7 @@ public class MemospriteTest {
     @Test
     public void theMemospriteIsImmuneToControlsAndItsSummonerIsNot() {
         Character evernight = CharacterFactory.create(CASTORICE_LIKE, LEVEL);
-        Battle battle = new Battle(List.of(evernight), List.of(monster()), fixed(0.0));
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(evernight), List.of(monster()), fixed(0.0));
         Summon evey = battle.memospriteOf(evernight);
         Assertions.assertNotNull(evey, "precondition: her Talent (天赋) summons Evey (「长夜」) at BATTLE_START");
         // The immunity is what is being measured, so the ordinary resistance is zeroed out on both sides.
@@ -317,8 +314,7 @@ public class MemospriteTest {
     @Test
     public void theMemospriteIsStillBurnable() {
         Character evernight = CharacterFactory.create(CASTORICE_LIKE, LEVEL);
-        Battle battle = new Battle(List.of(evernight), List.of(monster()), fixed(0.0));
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(evernight), List.of(monster()), fixed(0.0));
         Summon evey = battle.memospriteOf(evernight);
         evey.setAttribute(AttributeType.EFFECT_RESISTANCE, new DoubleValue(0));
 
@@ -358,8 +354,7 @@ public class MemospriteTest {
     @Test
     public void aDeadSummonerIsRefused() {
         Character aglaea = CharacterFactory.create(AGLAEA, LEVEL);
-        Battle battle = new Battle(List.of(aglaea), List.of(monster()), new Random(0));
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(aglaea), List.of(monster()), new Random(0));
         aglaea.takeDamage(9_999_999);
 
         Assertions.assertThrows(IllegalArgumentException.class, () -> battle.summonMemosprite(aglaea));

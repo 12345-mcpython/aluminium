@@ -100,13 +100,12 @@ public class KafkaTest {
         Character kafka = CharacterFactory.create(KAFKA, LEVEL);
         Character ally = CharacterFactory.create(1002, LEVEL);
         Enemy enemy = Enemy.fromAttributes("Test Dummy", 200000, 100, 100, 90);
-        Battle battle = new Battle(List.of(kafka, ally), List.of(enemy), new Random() {
+        Battle battle = BattleFixture.started(List.of(kafka, ally), List.of(enemy), new Random() {
             @Override
             public double nextDouble() {
                 return 0.0;
             }
         });
-        battle.startBattle();
         double before = enemy.getCurrentHp();
         battle.castImmediate(ally.getSkills().get(SkillType.COMMON), ally, List.of(enemy));
         double afterAlly = enemy.getCurrentHp();
@@ -193,8 +192,7 @@ public class KafkaTest {
             }
         }
 
-        Battle battle = new Battle(List.of(unit), List.of(enemy), BattleFixture.seeded());
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(unit), List.of(enemy), BattleFixture.seeded());
         double normal = battle.applyDamage(enemy, new Damage(unit, enemy, DamageElement.THUNDER, DamageType.NORMAL, 1000));
         battle.fire(com.laosun.aluminium.trigger.TriggerPayload.Simple.of(TriggerEvent.FOLLOW_UP, unit, enemy, 0, 0));
         double dot = battle.applyDamage(enemy, new Damage(unit, enemy, DamageElement.THUNDER, DamageType.DOT, 1000));
@@ -225,9 +223,8 @@ public class KafkaTest {
         Character kafka = CharacterFactory.create(KAFKA, LEVEL);
         Character ally = CharacterFactory.create(ALLY, LEVEL);
         Enemy enemy = BattleFixture.dummy();
-        Battle battle = new Battle(new ArrayList<>(List.of(kafka, ally)),
+        Battle battle = BattleFixture.started(new ArrayList<>(List.of(kafka, ally)),
                 new ArrayList<>(List.of(enemy)), BattleFixture.alwaysRoll(0.0));
-        battle.startBattle();
         DamageElement[] elements = {DamageElement.FIRE, DamageElement.ICE};
         for (int i = 0; i < dots; i++) {
             enemy.getBuffManager().addBuff(new DotBuff(ally, elements[i], 20_000, 3, 0, i == 0 ? "dot:burn" : "冻结伤"));
@@ -249,9 +246,8 @@ public class KafkaTest {
         Character ally = CharacterFactory.create(ALLY, LEVEL);
         Enemy main = BattleFixture.dummy();
         Enemy neighbour = BattleFixture.dummy();
-        Battle battle = new Battle(new ArrayList<>(List.of(kafka, ally)),
+        Battle battle = BattleFixture.started(new ArrayList<>(List.of(kafka, ally)),
                 new ArrayList<>(List.of(neighbour, main)), BattleFixture.alwaysRoll(0.0));
-        battle.startBattle();
         neighbour.getBuffManager().addBuff(new DotBuff(ally, DamageElement.FIRE, 20_000, 3, 0, "dot:burn"));
         main.getBuffManager().addBuff(new DotBuff(ally, DamageElement.ICE, 20_000, 3, 0, "冻结伤"));
         double mainBefore = main.getCurrentHp();
@@ -284,8 +280,7 @@ public class KafkaTest {
         Character kafka = CharacterFactory.create(KAFKA, LEVEL);
         Character ally = CharacterFactory.create(ALLY_TRACE, LEVEL);
         Enemy enemy = EnemyFactory.create(MONSTER, 90, 1);
-        Battle battle = new Battle(List.of(kafka, ally), List.of(enemy), BattleFixture.seeded());
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(kafka, ally), List.of(enemy), BattleFixture.seeded());
         battle.castImmediate(kafka.getSkills().get(SkillType.ULTRA), kafka, List.of(enemy));
         return burningTurns(battle, enemy);
     }
@@ -306,8 +301,7 @@ public class KafkaTest {
         applier.setTriggerTable(new TriggerTable(9105, List.of(TriggerSpecs.rule(
                 TriggerEvent.ALLY_ATTACK.name(), List.of(), effects.toArray(new EffectSpec[0])))));
         Enemy enemy = EnemyFactory.create(MONSTER, 90, 1);
-        Battle battle = new Battle(List.of(applier), List.of(enemy), BattleFixture.seeded());
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(applier), List.of(enemy), BattleFixture.seeded());
         // ALLY_ATTACK, not BATTLE_START: a battle start has no aimed party, so `target: target` is refused there.
         battle.fire(com.laosun.aluminium.trigger.TriggerPayload.Simple.of(TriggerEvent.ALLY_ATTACK, applier, enemy, 1, 0));
         return burningTurns(battle, enemy);
@@ -372,9 +366,8 @@ public class KafkaTest {
             TriggerSpecs.set(marker, "id", "witness_kafka_followup_counter");
             kafka.setTriggerTable(kafka.getTriggerTable().plus(new TriggerTable(KAFKA, List.of(marker))));
 
-            battle = new Battle(new ArrayList<>(List.of(kafka, ally)),
+            battle = BattleFixture.started(new ArrayList<>(List.of(kafka, ally)),
                     new ArrayList<>(List.of(enemy)), BattleFixture.seeded());
-            battle.startBattle();
         }
 
         private void allyBasic() {

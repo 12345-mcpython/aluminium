@@ -41,8 +41,7 @@ public class TauntOpTest {
     public void tauntAttachesTheMarkerForTheStatedTurns() {
         Character owner = characterWith(tauntRule(2));
         Enemy enemy = dummy();
-        Battle battle = new Battle(List.of(owner), List.of(enemy), BattleFixture.seeded());
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(owner), List.of(enemy), BattleFixture.seeded());
 
         battle.fire(com.laosun.aluminium.trigger.TriggerPayload.Simple.of(TriggerEvent.ALLY_ATTACK, owner, enemy, 1, 0));
 
@@ -58,8 +57,7 @@ public class TauntOpTest {
     public void tauntGoesOnTheResolvedTargetAndNowhereElse() {
         Character owner = characterWith(tauntRule(1));
         Enemy enemy = dummy();
-        Battle battle = new Battle(List.of(owner), List.of(enemy), BattleFixture.seeded());
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(owner), List.of(enemy), BattleFixture.seeded());
 
         battle.fire(com.laosun.aluminium.trigger.TriggerPayload.Simple.of(TriggerEvent.ALLY_ATTACK, owner, enemy, 1, 0));
 

@@ -77,8 +77,7 @@ public class BailuOverhealTraceTest {
         Character bailu = CharacterFactory.create(BAILU, LEVEL);
         Character ally = CharacterFactory.create(ALLY, LEVEL);
         Enemy enemy = BattleFixture.monster();
-        Battle battle = new Battle(List.of(bailu, ally), List.of(enemy), BattleFixture.alwaysRoll(0.0));
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(bailu, ally), List.of(enemy), BattleFixture.alwaysRoll(0.0));
         battle.processRequests();
         return battle;
     }

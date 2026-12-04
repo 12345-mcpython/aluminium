@@ -60,8 +60,7 @@ public class MishaTest {
         Character misha = CharacterFactory.create(MISHA, LEVEL);
         Character ally = CharacterFactory.create(ALLY, LEVEL);
         Enemy enemy = BattleFixture.monster();
-        Battle battle = new Battle(List.of(misha, ally), List.of(enemy), fixed());
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(misha, ally), List.of(enemy), fixed());
         double before = misha.getCurrentEnergy();
 
         // A control: an event that is not "a Skill Point was spent" must do nothing.
@@ -100,9 +99,8 @@ public class MishaTest {
     public void spendingASkillPointAddsASegment() {
         Character misha = CharacterFactory.create(MISHA, LEVEL);
         Enemy enemy = BattleFixture.monster();
-        Battle battle = new Battle(new ArrayList<>(List.of(misha, CharacterFactory.create(1001, LEVEL))),
+        Battle battle = BattleFixture.started(new ArrayList<>(List.of(misha, CharacterFactory.create(1001, LEVEL))),
                 new ArrayList<>(List.of(enemy)), BattleFixture.alwaysRoll(0.0));
-        battle.startBattle();
         int before = misha.skillHitBonus(SkillType.ULTRA.ordinal() + 1, battle.enemies().size());   // data slot 3 = the Ultimate
         battle.fire(TriggerPayload.Simple.of(TriggerEvent.SKILL_POINT_SPENT, misha, misha, 1, 0));
         int after = misha.skillHitBonus(SkillType.ULTRA.ordinal() + 1, battle.enemies().size());
@@ -265,8 +263,7 @@ public class MishaTest {
     private static double energyAfter(int pts) {
         Character c = CharacterFactory.create(1312, 80, true, null, null);
         Enemy e = EnemyFactory.create(1002011, 90, 1);
-        Battle b = new Battle(List.of(c), List.of(e), BattleFixture.seeded());
-        b.startBattle();
+        Battle b = BattleFixture.started(List.of(c), List.of(e), BattleFixture.seeded());
         c.setCurrentEnergy(0);
         TriggerTable.TriggerContext ctx = new TriggerTable.TriggerContext(c, c, e, 1, pts, null, b, SkillCategory.UNSPECIFIED);
         var rules = TriggerTables.of(1312).rulesFor(TriggerEvent.SKILL_POINT_SPENT).stream()
@@ -288,9 +285,8 @@ public class MishaTest {
         for (int i = 0; i < enemies; i++) {
             foes.add(BattleFixture.monster());
         }
-        Battle battle = new Battle(new ArrayList<>(List.of(misha, CharacterFactory.create(1001, LEVEL))),
+        Battle battle = BattleFixture.started(new ArrayList<>(List.of(misha, CharacterFactory.create(1001, LEVEL))),
                 new ArrayList<>(foes), BattleFixture.alwaysRoll(0.0));
-        battle.startBattle();
         int[] hits = new int[1];
         battle.addDamageObserver((damage, applied, hp, shield, died) -> {
             if (damage.getAttacker() == misha) {
@@ -312,8 +308,7 @@ public class MishaTest {
         Character misha = CharacterFactory.create(MISHA, LEVEL);
         Character ally = CharacterFactory.create(ALLY, LEVEL);
         Enemy enemy = BattleFixture.dummy();
-        Battle battle = new Battle(List.of(misha, ally), List.of(enemy), BattleFixture.alwaysRoll(roll));
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(misha, ally), List.of(enemy), BattleFixture.alwaysRoll(roll));
         battle.castImmediate(misha.getSkills().get(SkillType.ULTRA), misha, List.of(enemy));
         battle.processRequests();
         boolean frozen = enemy.getBuffManager().hasState("ctrl:frozen");
@@ -357,8 +352,7 @@ public class MishaTest {
 
         private Fixture(int eidolon) {
             misha = CharacterFactory.create(MISHA, 80, false, null, null, eidolon);
-            battle = new Battle(List.of(misha), List.of(enemy), BattleFixture.seeded());
-            battle.startBattle();
+            battle = BattleFixture.started(List.of(misha), List.of(enemy), BattleFixture.seeded());
             battle.processRequests();
             baseEffectHit = misha.getAttribute(AttributeType.EFFECT_HIT_RATE).get();
         }

@@ -35,9 +35,8 @@ public class TrueSelfOdeSpendsThreeStoryTest {
      */
     private static double storyAfterUltimate(int seeded) {
         Character cyrene = CharacterFactory.create(CYRENE, LEVEL);
-        Battle battle = new Battle(List.of(cyrene),
+        Battle battle = BattleFixture.started(List.of(cyrene),
                 List.of(EnemyFactory.create(MONSTER, 100, 1)), BattleFixture.seeded());
-        battle.startBattle();
         battle.processRequests();
         cyrene = battle.characters().getFirst();
         var sprite = battle.summonServant(cyrene);

@@ -43,8 +43,7 @@ public class TheHellWhereIdealsBurnCapGateTest {
         List<Character> team = withRaiser
                 ? List.of(wearer, CharacterFactory.create(RAISER, 80))
                 : List.of(wearer);
-        Battle battle = new Battle(team, List.of(EnemyFactory.create(1002011, 100, 1)), BattleFixture.seeded());
-        battle.startBattle();
+        Battle battle = BattleFixture.started(team, List.of(EnemyFactory.create(1002011, 100, 1)), BattleFixture.seeded());
         battle.processRequests();
         Character mine = battle.characters().stream()
                 .filter(c -> c.getCid() == WEARER)

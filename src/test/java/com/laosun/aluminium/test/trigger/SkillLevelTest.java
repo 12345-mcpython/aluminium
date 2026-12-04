@@ -163,8 +163,7 @@ public class SkillLevelTest {
         Character healer = CharacterFactory.create(1105, LEVEL);
         Character ally = CharacterFactory.create(1002, LEVEL);
         healer.setTriggerTable(new TriggerTable(1105, raiseBy > 0 ? List.of(raise(SkillType.SKILL, raiseBy)) : List.of()));
-        Battle battle = new Battle(List.of(healer, ally), List.of(enemy()), fixed());
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(healer, ally), List.of(enemy()), fixed());
         ally.takeDamage(ally.getMaxHp() * 0.5);
         double before = ally.getCurrentHp();
         battle.castImmediate(healer.getSkills().get(SkillType.SKILL), healer, List.of(ally));
@@ -263,8 +262,7 @@ public class SkillLevelTest {
                 rules.add(raise(slot, raiseBy));
             }
             original.setTriggerTable(new TriggerTable(HIMEKO, rules));
-            battle = new Battle(List.of(original), List.of(enemy), fixed());
-            battle.startBattle();
+            battle = BattleFixture.started(List.of(original), List.of(enemy), fixed());
             hero = (Character) battle.allies().stream()
                     .filter(unit -> unit instanceof Character)
                     .findFirst()

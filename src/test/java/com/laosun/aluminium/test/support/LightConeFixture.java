@@ -62,8 +62,7 @@ public class LightConeFixture {
         for (int i = 0; i < enemies; i++) {
             foes.add(BattleFixture.dummy());
         }
-        this.battle = new Battle(party, foes, BattleFixture.alwaysRoll(0.9999));
-        battle.startBattle();
+        this.battle = BattleFixture.started(party, foes, BattleFixture.alwaysRoll(0.9999));
         battle.processRequests();
     }
 

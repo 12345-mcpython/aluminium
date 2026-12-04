@@ -62,9 +62,8 @@ public class MemospriteSkillTest {
             MemospriteSpec spec = Memosprites.of(cid);
             Assertions.assertNotNull(spec, "precondition: " + cid + " has a memosprite file");
             Character master = CharacterFactory.create(cid, 80, false, null, null, 0);
-            Battle battle = new Battle(List.of(master),
+            Battle battle = BattleFixture.started(List.of(master),
                     List.of(BattleFixture.monster()), BattleFixture.seeded());
-            battle.startBattle();
             battle.processRequests();
             // Note: `Battle.summonServant` is the seam that hands the panel its resource reader (140's derives from New Bud (新蕊))
             Summon servant = battle.summonServant(master);
@@ -93,9 +92,8 @@ public class MemospriteSkillTest {
         for (int cid : new int[]{1402, 1407, 1409, 1413, 1415, 1512, 8007}) {
             MemospriteSpec spec = Memosprites.of(cid);
             Character master = CharacterFactory.create(cid, 80, false, null, null, 0);
-            Battle battle = new Battle(List.of(master),
+            Battle battle = BattleFixture.started(List.of(master),
                     List.of(BattleFixture.monster()), BattleFixture.seeded());
-            battle.startBattle();
             battle.processRequests();
             Summon servant = battle.summonServant(master);
             int damaging = 0;
@@ -140,9 +138,8 @@ public class MemospriteSkillTest {
             int cid = Integer.parseInt(w[0]);
             int slot = Integer.parseInt(w[1]);
             Character master = CharacterFactory.create(cid, 80, false, null, null, 0);
-            Battle battle = new Battle(List.of(master),
+            Battle battle = BattleFixture.started(List.of(master),
                     List.of(BattleFixture.monster()), BattleFixture.seeded());
-            battle.startBattle();
             Summon servant = battle.summonServant(master);
             Skill skill = servant.skillAt(slot);
             Assertions.assertNotNull(skill, cid + " carries skill " + slot);
@@ -159,9 +156,8 @@ public class MemospriteSkillTest {
      */
     private static Summon servantOf(int cid) {
         Character master = CharacterFactory.create(cid, 80, false, null, null, 0);
-        Battle battle = new Battle(List.of(master),
+        Battle battle = BattleFixture.started(List.of(master),
                 List.of(BattleFixture.monster()), BattleFixture.seeded());
-        battle.startBattle();
         battle.processRequests();
         MemospriteSpec spec = Memosprites.of(cid);
         Assertions.assertNotNull(spec, "precondition: " + cid + " has a memosprite file");

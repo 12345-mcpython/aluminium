@@ -34,8 +34,7 @@ public class PerSubjectLimitTest {
         Character a = CharacterFactory.create(ALLY_A, LEVEL);
         Character b = CharacterFactory.create(ALLY_B, LEVEL);
         Enemy enemy = EnemyFactory.create(1002011, 90, 1);
-        Battle battle = new Battle(List.of(owner, a, b), List.of(enemy), BattleFixture.seeded());
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(owner, a, b), List.of(enemy), BattleFixture.seeded());
 
         EffectSpec stack = new EffectSpec();
         TriggerSpecs.set(stack, "op", "ADD_STACK");

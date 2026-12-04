@@ -15,6 +15,7 @@ import com.laosun.aluminium.energy.StandardEnergyProvider;
 import com.laosun.aluminium.skill.DefaultSkill;
 import com.laosun.aluminium.skill.Skill;
 import com.laosun.aluminium.utils.CharacterFactory;
+import com.laosun.aluminium.test.support.BattleFixture;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.function.Executable;
@@ -198,8 +199,7 @@ public class SpecialEnergyProviderTest {
     private static Character runBattle(int cid, long seed) {
         Character character = CharacterFactory.create(cid, 80);
         Enemy enemy = EnemyFactory.create(1002011, 90, 1);
-        Battle battle = new Battle(List.of(character), List.of(enemy), new Random(seed));
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(character), List.of(enemy), new Random(seed));
 
         // The enemy has 132 speed and acts first
         for (int i = 0; i < 6 && !battle.isOver(); i++) {

@@ -70,8 +70,7 @@ public class SparkleTest {
         Character sparkle = CharacterFactory.create(SPARKLE, LEVEL);
         Character ally = CharacterFactory.create(ALLY, LEVEL);
         Enemy enemy = BattleFixture.monster();
-        Battle battle = new Battle(List.of(sparkle, ally), List.of(enemy), fixed());
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(sparkle, ally), List.of(enemy), fixed());
         double before = ally.getAttribute(AttributeType.CRIT_ATTACK).get();
         double expected = sparkle.getAttribute(AttributeType.CRIT_ATTACK).get() * 0.24 + 0.45;
 
@@ -89,8 +88,7 @@ public class SparkleTest {
         Character sparkle = CharacterFactory.create(SPARKLE, LEVEL);
         Character ally = CharacterFactory.create(ALLY, LEVEL);
         Enemy enemy = BattleFixture.monster();
-        Battle battle = new Battle(List.of(sparkle, ally), List.of(enemy), fixed());
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(sparkle, ally), List.of(enemy), fixed());
         double before = ally.getAttribute(AttributeType.ALL_DAMAGE_TYPE_BOOST).get();
 
         battle.fire(com.laosun.aluminium.trigger.TriggerPayload.Simple.of(TriggerEvent.SKILL_POINT_SPENT, ally, enemy, 0, 0));
@@ -114,8 +112,7 @@ public class SparkleTest {
         Character sparkle = CharacterFactory.create(SPARKLE, LEVEL);
         Character ally = CharacterFactory.create(ALLY, LEVEL);
         Enemy enemy = BattleFixture.monster();
-        Battle battle = new Battle(List.of(sparkle, ally), List.of(enemy), fixed());
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(sparkle, ally), List.of(enemy), fixed());
         Assertions.assertTrue(battle.spendSkillPoint(), "the fixture must have a point to spend");
         int before = battle.getSkillPoints();
 
@@ -158,8 +155,7 @@ public class SparkleTest {
     public void theCounterIsStackedAndTheZoneScalesOffIt() {
         Character unit = CharacterFactory.create(SPARKLE, LEVEL);
         Enemy enemy = BattleFixture.monster();
-        Battle battle = new Battle(List.of(unit), List.of(enemy), BattleFixture.seeded());
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(unit), List.of(enemy), BattleFixture.seeded());
         battle.fire(com.laosun.aluminium.trigger.TriggerPayload.Simple.of(TriggerEvent.SKILL_POINT_SPENT, unit, enemy, 1, 0));
         int layers = unit.getBuffManager().stacksOf("char:1306/illusion");
         System.out.println("[1306] layersAfterOneSpend=" + layers);
@@ -189,8 +185,7 @@ public class SparkleTest {
     public void moreLayersMeanMoreDamageTaken() {
         Character unit = CharacterFactory.create(SPARKLE, LEVEL);
         Enemy enemy = BattleFixture.monster();
-        Battle battle = new Battle(List.of(unit), List.of(enemy), BattleFixture.seeded());
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(unit), List.of(enemy), BattleFixture.seeded());
         double none = battle.applyDamage(enemy, new Damage(unit, enemy, DamageElement.QUANTUM, DamageType.NORMAL, 1000));
         battle.fire(com.laosun.aluminium.trigger.TriggerPayload.Simple.of(TriggerEvent.SKILL_POINT_SPENT, unit, enemy, 1, 0));
         double one = battle.applyDamage(enemy, new Damage(unit, enemy, DamageElement.QUANTUM, DamageType.NORMAL, 1000));
@@ -324,8 +319,7 @@ public class SparkleTest {
     private static int phantasmAfter(int pointsSpent) {
         Character c = CharacterFactory.create(SPARKLE, LEVEL, true, null, null);
         Enemy e = EnemyFactory.create(1002011, 90, 1);
-        Battle b = new Battle(List.of(c), List.of(e), BattleFixture.seeded());
-        b.startBattle();
+        Battle b = BattleFixture.started(List.of(c), List.of(e), BattleFixture.seeded());
         TriggerTable.TriggerContext ctx = new TriggerTable.TriggerContext(c, c, e, 1, pointsSpent, null, b,
                 SkillCategory.UNSPECIFIED);
         var rules = TriggerTables.of(SPARKLE).rulesFor(TriggerEvent.SKILL_POINT_SPENT).stream()
@@ -339,8 +333,7 @@ public class SparkleTest {
         Character sparkle = CharacterFactory.create(SPARKLE, LEVEL, true, null, null, rank);
         Character ally = CharacterFactory.create(ALLY_WITHOUT_RULES, LEVEL);
         Enemy enemy = BattleFixture.monster();
-        Battle battle = new Battle(List.of(sparkle, ally), List.of(enemy), BattleFixture.seeded());
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(sparkle, ally), List.of(enemy), BattleFixture.seeded());
         for (int i = 0; i < layers; i++) {
             battle.fire(com.laosun.aluminium.trigger.TriggerPayload.Simple.of(TriggerEvent.SKILL_POINT_SPENT, sparkle, enemy, 1, 1));
         }
@@ -354,8 +347,7 @@ public class SparkleTest {
     }
 
     private static int capWith(List<Character> team) {
-        Battle battle = new Battle(team, List.of(BattleFixture.monster()), fixed());
-        battle.startBattle();
+        Battle battle = BattleFixture.started(team, List.of(BattleFixture.monster()), fixed());
         return battle.getSkillPointMax();
     }
 
@@ -374,8 +366,7 @@ public class SparkleTest {
             ally = CharacterFactory.create(ALLY_WITHOUT_RULES, LEVEL);
             allyBaseAttack = ally.getAttribute(AttributeType.ATTACK).baseValue();
             Enemy enemy = BattleFixture.monster();
-            battle = new Battle(List.of(sparkle, ally), List.of(enemy), BattleFixture.seeded());
-            battle.startBattle();
+            battle = BattleFixture.started(List.of(sparkle, ally), List.of(enemy), BattleFixture.seeded());
             allyAttackBefore = ally.getAttribute(AttributeType.ATTACK).get();
             battle.castImmediate(sparkle.getSkills().get(SkillType.ULTRA), sparkle, List.of(enemy));
             battle.processRequests();
@@ -407,8 +398,7 @@ public class SparkleTest {
         private Fixture(int eidolon) {
             sparkle = CharacterFactory.create(SPARKLE, 80, false, null, null, eidolon);
             ally = CharacterFactory.create(1001, 80);
-            battle = new Battle(List.of(sparkle, ally), List.of(enemy), BattleFixture.seeded());
-            battle.startBattle();
+            battle = BattleFixture.started(List.of(sparkle, ally), List.of(enemy), BattleFixture.seeded());
             battle.processRequests();
         }
 

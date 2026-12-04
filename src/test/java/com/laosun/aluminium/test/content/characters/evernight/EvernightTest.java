@@ -133,8 +133,7 @@ public class EvernightTest {
     @Test
     public void aDismissedMemospriteCanBeSummonedAgain() {
         Character evernight = CharacterFactory.create(EVERNIGHT, LEVEL);
-        Battle battle = new Battle(List.of(evernight), new ArrayList<>(List.of(dummy())), noCrit());
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(evernight), new ArrayList<>(List.of(dummy())), noCrit());
 
         Summon first = battle.summonMemosprite(evernight);
         Assertions.assertNotNull(first, "the first summon is on the field");
@@ -182,8 +181,7 @@ public class EvernightTest {
     @Test
     public void theUltimatesDamageIsDealtByTheMemosprite() {
         Character evernight = CharacterFactory.create(EVERNIGHT, LEVEL);
-        Battle battle = new Battle(List.of(evernight), new ArrayList<>(List.of(dummy())), noCrit());
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(evernight), new ArrayList<>(List.of(dummy())), noCrit());
         Summon evey = battle.summonMemosprite(evernight);
         Assertions.assertNotNull(evey, "precondition: 「长夜」 is on the field");
 
@@ -212,8 +210,7 @@ public class EvernightTest {
     public void theUltimateRaisesTheDamageTheEnemyTakesByThirtyPercent() {
         Character evernight = CharacterFactory.create(EVERNIGHT, LEVEL);
         Character ally = CharacterFactory.create(ALLY, LEVEL);
-        Battle battle = new Battle(List.of(evernight, ally), List.of(BattleFixture.monster()), BattleFixture.seeded());
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(evernight, ally), List.of(BattleFixture.monster()), BattleFixture.seeded());
         battle.processRequests();
         ((com.laosun.aluminium.entity.Enemy) battle.enemies().get(0)).breakEnemy(DamageElement.ICE);
 
@@ -233,8 +230,7 @@ public class EvernightTest {
      */
     private static Scene sceneWith(int points) {
         Character owner = CharacterFactory.create(EVERNIGHT, LEVEL);
-        Battle battle = new Battle(List.of(owner), List.of(BattleFixture.monster()), BattleFixture.seeded());
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(owner), List.of(BattleFixture.monster()), BattleFixture.seeded());
         battle.summonMemosprite(owner);
         Summon servant = battle.memospriteOf(owner);
         Assertions.assertNotNull(servant, "长夜 must be on the field for its slot 7 to exist");
@@ -258,9 +254,8 @@ public class EvernightTest {
         Fixture() {
             this.evernight = CharacterFactory.create(EVERNIGHT, LEVEL);
             this.hyacine = CharacterFactory.create(HYACINE, LEVEL);
-            this.battle = new Battle(List.of(evernight, hyacine), List.of(BattleFixture.dummy()),
+            this.battle = BattleFixture.started(List.of(evernight, hyacine), List.of(BattleFixture.dummy()),
                     BattleFixture.seeded());
-            battle.startBattle();
             battle.processRequests();
             battle.summonMemosprite(evernight);
             battle.summonMemosprite(hyacine);
@@ -298,8 +293,7 @@ public class EvernightTest {
                 victim = foe;
             }
         }
-        Battle battle = new Battle(List.of(master), foes, noCrit());
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(master), foes, noCrit());
         Summon memosprite = battle.summonMemosprite(master);
         Assertions.assertNotNull(memosprite, "precondition: the memosprite (忆灵) is out");
         double before = victim.getCurrentHp();

@@ -57,8 +57,7 @@ public class PenaconyLandOfTheDreamsTest {
         Assertions.assertFalse(same.isEmpty(), "the search found an ally of the wearer’s own element");
         Assertions.assertFalse(different.isEmpty(), "and one of another element");
         Enemy enemy = BattleFixture.monster();
-        battle = new Battle(party, List.of(enemy), BattleFixture.seeded());
-        battle.startBattle();
+        battle = BattleFixture.started(party, List.of(enemy), BattleFixture.seeded());
         double mineBoost = wearer.getAttribute(AttributeType.ALL_DAMAGE_TYPE_BOOST).get();
         System.out.println("[312] the wearer’s element=" + mine + " ; same-element allies=" + same.size()
                 + " different=" + different.size());
@@ -92,8 +91,7 @@ public class PenaconyLandOfTheDreamsTest {
         }
         Assertions.assertNotNull(ally, "the search found an ally of the wearer’s element");
         Enemy enemy = BattleFixture.monster();
-        battle = new Battle(List.of(wearer, ally), List.of(enemy), BattleFixture.seeded());
-        battle.startBattle();
+        battle = BattleFixture.started(List.of(wearer, ally), List.of(enemy), BattleFixture.seeded());
         System.out.println("[312] without the set: " + ally.getName() + " boost="
                 + ally.getAttribute(AttributeType.ALL_DAMAGE_TYPE_BOOST).get());
         Assertions.assertEquals(0.0, ally.getAttribute(AttributeType.ALL_DAMAGE_TYPE_BOOST).get(), 1e-9,

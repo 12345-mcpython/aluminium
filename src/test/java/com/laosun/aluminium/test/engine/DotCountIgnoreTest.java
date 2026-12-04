@@ -40,8 +40,7 @@ public class DotCountIgnoreTest {
     private static double[] state(int dots) {
         Character unit = CharacterFactory.create(WEARER, LEVEL, true, null, RelicFactory.suit(116, 4, RELIC_LEVEL));
         Enemy enemy = BattleFixture.monster();
-        Battle battle = new Battle(List.of(unit), List.of(enemy), BattleFixture.seeded());
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(unit), List.of(enemy), BattleFixture.seeded());
         DamageElement[] elements = {DamageElement.FIRE, DamageElement.THUNDER, DamageElement.ICE, DamageElement.WIND};
         for (int index = 0; index < dots; index++) {
             enemy.getBuffManager().addBuff(new DotBuff(unit, elements[index], 100, 3));

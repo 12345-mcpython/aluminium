@@ -39,9 +39,8 @@ public class WorldOdeExtraTurnCostsHpTest {
      */
     private static double[] run(boolean everBurning) {
         Character him = CharacterFactory.create(PHAINON, LEVEL);
-        Battle battle = new Battle(List.of(him),
+        Battle battle = BattleFixture.started(List.of(him),
                 List.of(BattleFixture.monster()), BattleFixture.seeded());
-        battle.startBattle();
         battle.processRequests();
         him = battle.characters().getFirst();
 

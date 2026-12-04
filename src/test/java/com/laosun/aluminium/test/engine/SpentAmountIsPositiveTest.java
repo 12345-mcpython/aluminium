@@ -57,9 +57,8 @@ public class SpentAmountIsPositiveTest {
 
     private static int run(boolean spendFirst) {
         Character spare = CharacterFactory.create(SPARE, LEVEL);
-        Battle battle = new Battle(List.of(spare),
+        Battle battle = BattleFixture.started(List.of(spare),
                 List.of(BattleFixture.monster()), BattleFixture.seeded());
-        battle.startBattle();
         battle.processRequests();
         spare = battle.characters().getFirst();
         // Room to grow AND something to spend: at the cap a gain credits nothing, and at zero a spend has nothing to take.

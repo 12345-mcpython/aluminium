@@ -58,9 +58,8 @@ public class KafkaEidolonTest {
         System.out.println("[1005] energy before tick " + measured[0] + " ; after " + measured[1]);
 
         Character her = CharacterFactory.create(1005, 80, true, null, null, 4);
-        Battle battle = new Battle(new ArrayList<>(List.of(her)),
+        Battle battle = BattleFixture.started(new ArrayList<>(List.of(her)),
                 new ArrayList<>(List.of(BattleFixture.dummy())), BattleFixture.alwaysRoll(0.0));
-        battle.startBattle();
         var enemy = battle.enemyUnits().getFirst();
         double before = her.getCurrentEnergy();
         battle.castImmediate(her.getSkills().get(SkillType.COMMON), her, List.of(enemy));
@@ -77,17 +76,15 @@ public class KafkaEidolonTest {
     private static double allyDotBoost(int eidolon) {
         Character kafka = CharacterFactory.create(KAFKA, LEVEL, true, null, null, eidolon);
         Character ally = CharacterFactory.create(ALLY, LEVEL);
-        Battle battle = new Battle(new ArrayList<>(List.of(kafka, ally)),
+        Battle battle = BattleFixture.started(new ArrayList<>(List.of(kafka, ally)),
                 new ArrayList<>(List.of(BattleFixture.monster())), BattleFixture.alwaysRoll(0.0));
-        battle.startBattle();
         return ally.getAttribute(AttributeType.DOT_DAMAGE_BOOST).get();
     }
 
     private static Battle battle(int eidolon) {
         Character kafka = CharacterFactory.create(KAFKA, LEVEL, true, null, null, eidolon);
-        Battle battle = new Battle(new ArrayList<>(List.of(kafka, CharacterFactory.create(ALLY, LEVEL))),
+        Battle battle = BattleFixture.started(new ArrayList<>(List.of(kafka, CharacterFactory.create(ALLY, LEVEL))),
                 new ArrayList<>(List.of(BattleFixture.monster())), BattleFixture.alwaysRoll(0.0));
-        battle.startBattle();
         return battle;
     }
 
@@ -98,9 +95,8 @@ public class KafkaEidolonTest {
     /** {energy before the tick, energy after it}. */
     private static double[] run() {
         Character her = CharacterFactory.create(1005, 80, true, null, null, 4);
-        Battle battle = new Battle(new ArrayList<>(List.of(her)),
+        Battle battle = BattleFixture.started(new ArrayList<>(List.of(her)),
                 new ArrayList<>(List.of(BattleFixture.dummy())), BattleFixture.alwaysRoll(0.0));
-        battle.startBattle();
         var enemy = battle.enemyUnits().getFirst();
         // Her SKILL only ticks existing DoTs (「立即产生 75%」); the SHOCK comes from the ULTIMATE.
         battle.castImmediate(her.getSkills().get(SkillType.ULTRA), her, List.of(enemy));

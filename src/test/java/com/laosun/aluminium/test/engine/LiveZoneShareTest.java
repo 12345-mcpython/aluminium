@@ -31,9 +31,8 @@ public class LiveZoneShareTest {
         target.setTriggerTable(new TriggerTable(1001,
                 List.of(TriggerSpecs.rule("BATTLE_START", List.of(), perLayerZone(0.05)))));
         Enemy enemy = BattleFixture.monster();
-        Battle battle = new Battle(new ArrayList<>(List.of(target, CharacterFactory.create(1002, 80))),
+        Battle battle = BattleFixture.started(new ArrayList<>(List.of(target, CharacterFactory.create(1002, 80))),
                 new ArrayList<>(List.of(enemy)), BattleFixture.alwaysRoll(0.99));
-        battle.startBattle();
 
         double bare = hit(battle, enemy, target);
         target.getBuffManager().addBuff(new StackBuff(COUNTER, 1, true, 99));

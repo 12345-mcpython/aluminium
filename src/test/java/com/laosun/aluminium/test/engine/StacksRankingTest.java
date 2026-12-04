@@ -75,8 +75,7 @@ public class StacksRankingTest {
                 }
                 enemies.add(enemy);
             }
-            battle = new Battle(List.of(owner), List.copyOf(enemies), BattleFixture.seeded());
-            battle.startBattle();
+            battle = BattleFixture.started(List.of(owner), List.copyOf(enemies), BattleFixture.seeded());
             battle.processRequests();
             speedBefore = new double[enemies.size()];
             for (int i = 0; i < enemies.size(); i++) {

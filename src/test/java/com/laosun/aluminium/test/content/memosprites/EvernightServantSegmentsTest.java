@@ -49,9 +49,8 @@ public class EvernightServantSegmentsTest {
     @Test
     public void theServantsSkillSettlesTheAbilitysSixSplitsInOrder() {
         Character evernight = CharacterFactory.create(EVERNIGHT, 80);
-        Battle battle = new Battle(List.of(evernight),
+        Battle battle = BattleFixture.started(List.of(evernight),
                 List.of(BattleFixture.dummy(), BattleFixture.dummy()), BattleFixture.seeded());
-        battle.startBattle();
         battle.processRequests();
         Summon evey = battle.memospriteOf(evernight);
         Assertions.assertNotNull(evey, "precondition: her BATTLE_START talent summons 长夜");

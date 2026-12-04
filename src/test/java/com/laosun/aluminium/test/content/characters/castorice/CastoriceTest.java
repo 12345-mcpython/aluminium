@@ -37,8 +37,7 @@ public class CastoriceTest {
         Character castorice = CharacterFactory.create(CASTORICE, LEVEL);
         Character ally = CharacterFactory.create(ALLY, LEVEL);
         Enemy enemy = BattleFixture.monster();
-        Battle battle = new Battle(List.of(castorice, ally), List.of(enemy), fixed());
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(castorice, ally), List.of(enemy), fixed());
         double before = castorice.getAttribute(AttributeType.ALL_DAMAGE_TYPE_BOOST).get();
 
         // Only HP_LOST moves it: an unrelated event must not.
@@ -124,9 +123,8 @@ public class CastoriceTest {
     private static double[] run() {
         Character her = CharacterFactory.create(CASTORICE, LEVEL);
         Character other = CharacterFactory.create(ALLY, LEVEL);
-        Battle battle = new Battle(List.of(her, other),
+        Battle battle = BattleFixture.started(List.of(her, other),
                 List.of(BattleFixture.monster()), BattleFixture.seeded());
-        battle.startBattle();
         battle.processRequests();
         her = battle.characters().getFirst();
         double enemyBefore = battle.enemies().getFirst().getCurrentHp();

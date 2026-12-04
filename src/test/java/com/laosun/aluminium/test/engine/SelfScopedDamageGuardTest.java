@@ -29,9 +29,8 @@ public class SelfScopedDamageGuardTest {
     private double allyDamage(int owner, boolean withOwner) {
         Character ally = CharacterFactory.create(ALLY, LEVEL);
         Enemy enemy = BattleFixture.monster();
-        Battle battle = new Battle(withOwner ? List.of(CharacterFactory.create(owner, LEVEL), ally) : List.of(ally),
+        Battle battle = BattleFixture.started(withOwner ? List.of(CharacterFactory.create(owner, LEVEL), ally) : List.of(ally),
                 List.of(enemy), BattleFixture.seeded());
-        battle.startBattle();
         // Drain the enemy below half HP first, so the "low HP" condition is satisfied for anybody's damage.
         while (enemy.getCurrentHp() / enemy.getMaxHp() > 0.4) {
             battle.applyDamage(enemy, new Damage(ally, enemy, DamageElement.QUANTUM, DamageType.NORMAL,
@@ -63,8 +62,7 @@ public class SelfScopedDamageGuardTest {
     public void onlyAnUltimateCategoryInstanceGetsTheMultiplier() {
         Character owner = CharacterFactory.create(1220, LEVEL);
         Enemy enemy = BattleFixture.monster();
-        Battle battle = new Battle(List.of(owner), List.of(enemy), BattleFixture.seeded());
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(owner), List.of(enemy), BattleFixture.seeded());
         double ordinary = battle.applyDamage(enemy, new Damage(owner, enemy, DamageElement.WIND, DamageType.NORMAL, 1000));
         double ultimate = battle.applyDamage(enemy, new Damage(owner, enemy, DamageElement.WIND, DamageType.NORMAL, 1000,
                 com.laosun.aluminium.enums.SkillCategory.ULTRA));
@@ -81,9 +79,8 @@ public class SelfScopedDamageGuardTest {
     private double allyUltimate(int owner, boolean withOwner) {
         Character ally = CharacterFactory.create(ALLY, LEVEL);
         Enemy enemy = BattleFixture.monster();
-        Battle battle = new Battle(withOwner ? List.of(CharacterFactory.create(owner, LEVEL), ally) : List.of(ally),
+        Battle battle = BattleFixture.started(withOwner ? List.of(CharacterFactory.create(owner, LEVEL), ally) : List.of(ally),
                 List.of(enemy), BattleFixture.seeded());
-        battle.startBattle();
         return battle.applyDamage(enemy, new Damage(ally, enemy, DamageElement.WIND, DamageType.NORMAL, 1000,
                 com.laosun.aluminium.enums.SkillCategory.ULTRA));
     }

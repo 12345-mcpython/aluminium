@@ -29,9 +29,8 @@ public class OceanOdeEnergyTest {
     public void theMarkLandsAndOneAttackSpendsItForSixty() {
         Character cyrene = CharacterFactory.create(CYRENE, LEVEL);
         Character hysilens = CharacterFactory.create(HYSILENS, LEVEL);
-        Battle battle = new Battle(List.of(cyrene, hysilens),
+        Battle battle = BattleFixture.started(List.of(cyrene, hysilens),
                 List.of(BattleFixture.monster()), BattleFixture.seeded());
-        battle.startBattle();
         battle.processRequests();
         cyrene = battle.characters().get(0);
         hysilens = battle.characters().get(1);

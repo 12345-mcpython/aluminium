@@ -190,9 +190,7 @@ public class BattleResultTest {
     @Test
     public void anEmptySideCountsAsWipedOut() {
         Character hero = character("hero", 100);
-        Battle battle = new Battle(List.of(hero), List.of(), BattleFixture.seeded());
-
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(hero), List.of(), BattleFixture.seeded());
         Battle.Status status = battle.getStatus();
 
         Assertions.assertEquals(Battle.Status.WIN, status,

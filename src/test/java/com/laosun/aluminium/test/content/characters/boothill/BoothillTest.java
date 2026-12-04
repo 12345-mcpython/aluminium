@@ -39,8 +39,7 @@ public class BoothillTest {
     public void theStandoffLandsOnBothAndBothEndsFeedTheStack() {
         Character boothill = CharacterFactory.create(BOOTHILL, LEVEL);
         Enemy enemy = BattleFixture.monster();
-        Battle battle = new Battle(List.of(boothill), List.of(enemy), fixed());
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(boothill), List.of(enemy), fixed());
 
         battle.fire(TriggerPayload.Simple.of(TriggerEvent.SKILL_CAST, boothill, enemy, 0, 0));
         Assertions.assertTrue(enemy.getBuffManager().hasState(STANDOFF),
@@ -115,8 +114,7 @@ public class BoothillTest {
     private static double defenceIgnore(int rank) {
         Character boothill = CharacterFactory.create(BOOTHILL, LEVEL, true, null, null, rank);
         Enemy enemy = BattleFixture.monster();
-        Battle battle = new Battle(List.of(boothill), List.of(enemy), BattleFixture.seeded());
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(boothill), List.of(enemy), BattleFixture.seeded());
         return boothill.getAttribute(AttributeType.DEFENCE_IGNORE).get()
                 - boothill.getAttribute(AttributeType.DEFENCE_IGNORE).baseValue();
     }
@@ -126,8 +124,7 @@ public class BoothillTest {
      */
     private static int skillPointsAfter(boolean enhanced) {
         Character boothill = CharacterFactory.create(BOOTHILL, LEVEL);
-        Battle battle = new Battle(List.of(boothill), List.of(EnemyFactory.create(1002011, 100, 1)), BattleFixture.seeded());
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(boothill), List.of(EnemyFactory.create(1002011, 100, 1)), BattleFixture.seeded());
         battle.processRequests();
         boothill = battle.characters().getFirst();
         if (enhanced) {
@@ -152,9 +149,8 @@ public class BoothillTest {
         enemy.setStance(1_000_000);
         // A weakness the basic's own element can break, or the reduction is refused (the engine only chips at weaknesses).
         enemy.addWeakness(com.laosun.aluminium.enums.DamageElement.PHYSICAL);
-        Battle battle = new Battle(new ArrayList<>(List.of(boothill)), new ArrayList<>(List.of(enemy)),
+        Battle battle = BattleFixture.started(new ArrayList<>(List.of(boothill)), new ArrayList<>(List.of(enemy)),
                 BattleFixture.alwaysRoll(0.0));
-        battle.startBattle();
         battle.processRequests();
         for (int i = 0; i < stacks; i++) {
             battle.fire(new TriggerPayload.Cast(TriggerEvent.KILL, boothill, enemy, 1, 0.0,

@@ -69,8 +69,7 @@ public class LingshaTest {
         Character lingsha = CharacterFactory.create(LINGSHA, LEVEL);
         Character ally = CharacterFactory.create(ALLY, LEVEL);
         Enemy enemy = BattleFixture.monster();
-        Battle battle = new Battle(List.of(lingsha, ally), List.of(enemy), BattleFixture.seeded());
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(lingsha, ally), List.of(enemy), BattleFixture.seeded());
         // Wound the ally first: a heal on a full bar measures nothing.
         ally.takeDamage(ally.getCurrentHp() * 0.5);
         double before = ally.getCurrentHp();
@@ -101,8 +100,7 @@ public class LingshaTest {
         Character lingsha = CharacterFactory.create(LINGSHA, LEVEL);
         Character ally = CharacterFactory.create(ALLY, LEVEL);
         Enemy enemy = EnemyFactory.create(MONSTER, 90, 1);
-        Battle battle = new Battle(List.of(lingsha, ally), List.of(enemy), BattleFixture.seeded());
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(lingsha, ally), List.of(enemy), BattleFixture.seeded());
         ally.takeDamage(ally.getCurrentHp() * 0.5);
         double before = ally.getCurrentHp();
         battle.castImmediate(lingsha.getSkills().get(SkillType.ULTRA), lingsha, List.of(enemy));
@@ -118,8 +116,7 @@ public class LingshaTest {
         Character lingsha = CharacterFactory.create(LINGSHA, LEVEL);
         Enemy first = EnemyFactory.create(MONSTER, 90, 1);
         Enemy second = EnemyFactory.create(OTHER_MONSTER, 90, 1);
-        Battle battle = new Battle(List.of(lingsha), List.of(first, second), BattleFixture.seeded());
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(lingsha), List.of(first, second), BattleFixture.seeded());
         battle.castImmediate(lingsha.getSkills().get(SkillType.ULTRA), lingsha, List.of(first));
         for (Enemy enemy : List.of(first, second)) {
             Assertions.assertTrue(enemy.getBuffManager().countBuffs(VulnerabilityBuff.class) >= 1,
@@ -449,9 +446,8 @@ public class LingshaTest {
             each.setStance(10_000);
         }
         (leftIsWeak ? left : right).addWeakness(DamageElement.FIRE);
-        Battle battle = new Battle(new ArrayList<>(List.of(lingsha)), new ArrayList<>(List.of(left, right)),
+        Battle battle = BattleFixture.started(new ArrayList<>(List.of(lingsha)), new ArrayList<>(List.of(left, right)),
                 BattleFixture.alwaysRoll(0.0));
-        battle.startBattle();
         battle.processRequests();
         battle.castImmediate(lingsha.getSkills().get(SkillType.SKILL), lingsha, List.of(left));
         battle.processRequests();
@@ -475,9 +471,8 @@ public class LingshaTest {
     private static double healOnItsAction(int eidolon) {
         Character lingsha = CharacterFactory.create(LINGSHA, LEVEL, false, null, null, eidolon);
         Enemy enemy = BattleFixture.dummy();
-        Battle battle = new Battle(new ArrayList<>(List.of(lingsha)), new ArrayList<>(List.of(enemy)),
+        Battle battle = BattleFixture.started(new ArrayList<>(List.of(lingsha)), new ArrayList<>(List.of(enemy)),
                 BattleFixture.alwaysRoll(0.0));
-        battle.startBattle();
         battle.processRequests();
         battle.castImmediate(lingsha.getSkills().get(SkillType.SKILL), lingsha, List.of(enemy));
         battle.processRequests();
@@ -516,9 +511,8 @@ public class LingshaTest {
             for (int i = 0; i < enemyCount; i++) {
                 enemies.add(BattleFixture.dummy());
             }
-            battle = new Battle(new ArrayList<>(List.of(lingsha, ally)), new ArrayList<>(enemies),
+            battle = BattleFixture.started(new ArrayList<>(List.of(lingsha, ally)), new ArrayList<>(enemies),
                     BattleFixture.alwaysRoll(0.0));
-            battle.startBattle();
             battle.processRequests();
         }
 
@@ -615,8 +609,7 @@ public class LingshaTest {
             lingsha.setEidolonRank(eidolon);
             enemy = BattleFixture.monster();
             enemyBareDefence = enemy.getAttribute(AttributeType.DEFENCE).baseValue();
-            battle = new Battle(List.of(lingsha), List.of(enemy), BattleFixture.seeded());
-            battle.startBattle();
+            battle = BattleFixture.started(List.of(lingsha), List.of(enemy), BattleFixture.seeded());
             battle.processRequests();
         }
 
@@ -643,8 +636,7 @@ public class LingshaTest {
         lingsha.setEidolonRank(2);   // 星魂 gated: the rule carries min_eidolon
         Character ally = CharacterFactory.create(ALLY, LEVEL);
         Enemy enemy = BattleFixture.monster();
-        Battle battle = new Battle(List.of(lingsha, ally), List.of(enemy), BattleFixture.seeded());
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(lingsha, ally), List.of(enemy), BattleFixture.seeded());
         double before = ally.getAttribute(AttributeType.BREAKING_EFFECT).get();
         battle.castImmediate(lingsha.getSkills().get(SkillType.ULTRA), lingsha, List.of(enemy));
         double after = ally.getAttribute(AttributeType.BREAKING_EFFECT).get();

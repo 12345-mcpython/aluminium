@@ -35,9 +35,8 @@ public class DamageIsAdditionalTest {
     public void theGuardSeparatesAdditionalFromOrdinary() {
         Character owner = CharacterFactory.create(OWNER, LEVEL);
         Character ally = CharacterFactory.create(ALLY, LEVEL);
-        Battle battle = new Battle(List.of(owner, ally),
+        Battle battle = BattleFixture.started(List.of(owner, ally),
                 List.of(BattleFixture.monster()), BattleFixture.seeded());
-        battle.startBattle();
         battle.processRequests();
         owner = battle.characters().getFirst();
 

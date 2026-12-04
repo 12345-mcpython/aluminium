@@ -49,9 +49,8 @@ public class AStarThatLightsTheNightAssistSkillGapTest {
         }
 
         Character carrier = CharacterFactory.create(ASSIST_CARRIER, LEVEL);
-        Battle battle = new Battle(new ArrayList<>(List.of(carrier)),
+        Battle battle = BattleFixture.started(new ArrayList<>(List.of(carrier)),
                 new ArrayList<>(List.of(BattleFixture.monster())), BattleFixture.seeded());
-        battle.startBattle();
         for (var skill : carrier.getSkills().values()) {
             System.out.println("[23060] installed slot " + skill.getSkillSlot());
             Assertions.assertFalse(ASSIST_SLOTS.contains(skill.getSkillSlot()),

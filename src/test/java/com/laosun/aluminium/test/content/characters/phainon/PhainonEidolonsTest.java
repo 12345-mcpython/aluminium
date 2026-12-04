@@ -122,11 +122,10 @@ public class PhainonEidolonsTest {
      * beside 1204, one monster, `alwaysRoll(0.9999)`), so the two copies are one method here.
      */
     private static Battle newBattle(int eidolonRank) {
-        Battle battle = new Battle(
+        Battle battle = BattleFixture.started(
                 List.of(CharacterFactory.create(PHAINON, 80, false, null, null, eidolonRank),
                         CharacterFactory.create(ALLY, 80)),
                 List.of(BattleFixture.monster()), BattleFixture.alwaysRoll(0.9999));
-        battle.startBattle();
         battle.processRequests();
         return battle;
     }
@@ -242,11 +241,10 @@ public class PhainonEidolonsTest {
      * His RES PEN read <b>while transformed</b>, which is the clause's scope (卡厄斯兰那 is the transformed form).
      */
     private static double penetrationWhileTransformed(int eidolonRank) {
-        Battle battle = new Battle(
+        Battle battle = BattleFixture.started(
                 List.of(CharacterFactory.create(PHAINON, 80, false, null, null, eidolonRank),
                         CharacterFactory.create(ALLY, 80)),
                 List.of(BattleFixture.monster()), BattleFixture.alwaysRoll(0.9999));
-        battle.startBattle();
         battle.processRequests();
         Character phainon = battle.characters().getFirst();
         phainon.setCurrentEnergy(phainon.getMaxEnergy());
@@ -385,11 +383,10 @@ public class PhainonEidolonsTest {
             // engine's total are the same number by construction, so the case is also fully deterministic.
             foes.add(BattleFixture.dummy());
         }
-        Battle battle = new Battle(
+        Battle battle = BattleFixture.started(
                 List.of(CharacterFactory.create(PHAINON, 80, false, null, null, eidolonRank),
                         CharacterFactory.create(ALLY, 80)),
                 foes, BattleFixture.alwaysRoll(0.9999));
-        battle.startBattle();
         battle.processRequests();
         return battle;
     }
@@ -453,11 +450,10 @@ public class PhainonEidolonsTest {
      * The ATK and Max HP the transformation's block adds, in points, on an identical starting board.
      */
     private static double[] appliedBlock(int eidolonRank) {
-        Battle battle = new Battle(
+        Battle battle = BattleFixture.started(
                 List.of(CharacterFactory.create(PHAINON, 80, false, null, null, eidolonRank),
                         CharacterFactory.create(ALLY, 80)),
                 List.of(BattleFixture.monster()), BattleFixture.alwaysRoll(0.9999));
-        battle.startBattle();
         battle.processRequests();
         Character phainon = battle.characters().getFirst();
         double atkBefore = phainon.getAttribute(AttributeType.ATTACK).get();

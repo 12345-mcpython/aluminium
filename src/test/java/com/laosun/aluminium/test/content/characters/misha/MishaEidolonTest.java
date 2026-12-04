@@ -40,9 +40,8 @@ public class MishaEidolonTest {
     private static double enemyDefence(int eidolon) {
         Character misha = CharacterFactory.create(MISHA, LEVEL, true, null, null, eidolon);
         Enemy enemy = BattleFixture.monster();
-        Battle battle = new Battle(new ArrayList<>(List.of(misha)), new ArrayList<>(List.of(enemy)),
+        Battle battle = BattleFixture.started(new ArrayList<>(List.of(misha)), new ArrayList<>(List.of(enemy)),
                 BattleFixture.alwaysRoll(0.0));
-        battle.startBattle();
         battle.castImmediate(misha.getSkills().get(SkillType.ULTRA), misha, List.of(enemy));
         battle.processRequests();
         return enemy.getAttribute(AttributeType.DEFENCE).get();
@@ -64,9 +63,8 @@ public class MishaEidolonTest {
 
     private static double boost(int eidolon) {
         Character misha = CharacterFactory.create(MISHA, LEVEL, true, null, null, eidolon);
-        Battle battle = new Battle(new ArrayList<>(List.of(misha)),
+        Battle battle = BattleFixture.started(new ArrayList<>(List.of(misha)),
                 new ArrayList<>(List.of(BattleFixture.dummy())), BattleFixture.alwaysRoll(0.0));
-        battle.startBattle();
         battle.castImmediate(misha.getSkills().get(SkillType.ULTRA), misha, List.of(battle.enemyUnits().getFirst()));
         battle.processRequests();
         return misha.getAttribute(AttributeType.ALL_DAMAGE_TYPE_BOOST).get();
@@ -75,9 +73,8 @@ public class MishaEidolonTest {
     private static double ultDamage(int eidolon) {
         Character misha = CharacterFactory.create(MISHA, LEVEL, true, null, null, eidolon);
         Enemy enemy = BattleFixture.dummy();
-        Battle battle = new Battle(new ArrayList<>(List.of(misha)), new ArrayList<>(List.of(enemy)),
+        Battle battle = BattleFixture.started(new ArrayList<>(List.of(misha)), new ArrayList<>(List.of(enemy)),
                 BattleFixture.alwaysRoll(0.0));
-        battle.startBattle();
         double before = enemy.getCurrentHp();
         battle.castImmediate(misha.getSkills().get(SkillType.ULTRA), misha, List.of(enemy));
         battle.processRequests();

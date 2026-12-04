@@ -29,9 +29,8 @@ public class DivinerOfDistantReachElationTest {
     }
 
     private static Battle battleWith(Character owner) {
-        Battle battle = new Battle(List.of(owner, CharacterFactory.create(1001, LEVEL)),
+        Battle battle = BattleFixture.started(List.of(owner, CharacterFactory.create(1001, LEVEL)),
                 List.of(EnemyFactory.create(1002011, 90, 1)), BattleFixture.seeded());
-        battle.startBattle();
         return battle;
     }
 

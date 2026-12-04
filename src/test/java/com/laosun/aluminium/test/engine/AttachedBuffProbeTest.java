@@ -35,9 +35,8 @@ public class AttachedBuffProbeTest {
         Character owner = CharacterFactory.create(OWNER, LEVEL, false, null, null, 0);
         owner.setTriggerTable(new TriggerTable(OWNER,
                 List.of(TriggerSpecs.rule("BATTLE_START", List.of(), apply, apply, apply))));
-        Battle battle = new Battle(List.of(owner),
+        Battle battle = BattleFixture.started(List.of(owner),
                 List.of(BattleFixture.monster()), BattleFixture.seeded());
-        battle.startBattle();
         battle.processRequests();
 
         int plain = owner.getBuffManager().countBuffs(

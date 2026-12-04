@@ -69,9 +69,8 @@ public class ResourceChangeHolderTest {
                 TriggerSpecs.rule(TriggerEvent.RESOURCE_CHANGED.name(), List.of("resource_changed:" + COUNTER),
                         record()))));
 
-        Battle battle = new Battle(List.of(unit, Character.fromAttributes("other", 1000, 100, 100, 100)),
+        Battle battle = BattleFixture.started(List.of(unit, Character.fromAttributes("other", 1000, 100, 100, 100)),
                 List.of(BattleFixture.monster()), BattleFixture.seeded());
-        battle.startBattle();
         battle.processRequests();
         battle.fire(com.laosun.aluminium.trigger.TriggerPayload.Simple.of(TriggerEvent.TURN_START, unit, unit, 0, 0));
         battle.processRequests();
@@ -123,9 +122,8 @@ public class ResourceChangeHolderTest {
         giver.setTriggerTable(new TriggerTable(1, List.of(TriggerSpecs.rule(TriggerEvent.TURN_START.name(),
                 List.of(), gain(COUNTER, 7, "party_first")))));
 
-        Battle battle = new Battle(List.of(receiver, giver), List.of(BattleFixture.monster()),
+        Battle battle = BattleFixture.started(List.of(receiver, giver), List.of(BattleFixture.monster()),
                 BattleFixture.seeded());
-        battle.startBattle();
         battle.processRequests();
         battle.fire(com.laosun.aluminium.trigger.TriggerPayload.Simple.of(TriggerEvent.TURN_START, giver, giver, 0, 0));
         battle.processRequests();
@@ -156,9 +154,8 @@ public class ResourceChangeHolderTest {
         giver.setTriggerTable(new TriggerTable(1, List.of(
                 TriggerSpecs.rule(TriggerEvent.TURN_START.name(), List.of(), move))));
 
-        Battle battle = new Battle(List.of(receiver, giver), List.of(BattleFixture.monster()),
+        Battle battle = BattleFixture.started(List.of(receiver, giver), List.of(BattleFixture.monster()),
                 BattleFixture.seeded());
-        battle.startBattle();
         battle.processRequests();
         battle.fire(com.laosun.aluminium.trigger.TriggerPayload.Simple.of(TriggerEvent.TURN_START, giver, giver, 0, 0));
         battle.processRequests();

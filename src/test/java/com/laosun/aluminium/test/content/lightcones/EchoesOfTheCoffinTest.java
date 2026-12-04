@@ -42,8 +42,7 @@ public class EchoesOfTheCoffinTest {
                 : CharacterFactory.create(WEARER, LEVEL);
         first = EnemyFactory.create(MONSTER, 90, 1);
         second = EnemyFactory.create(MONSTER, 90, 2);
-        Battle battle = new Battle(List.of(wearer), List.of(first, second), BattleFixture.seeded());
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(wearer), List.of(first, second), BattleFixture.seeded());
         return battle;
     }
 
@@ -82,8 +81,7 @@ public class EchoesOfTheCoffinTest {
         Character unit = CharacterFactory.create(WEARER, LEVEL, true, Weapon.build(CONE, LEVEL, false, 1));
         Character ally = CharacterFactory.create(ALLY, LEVEL);
         Enemy enemy = EnemyFactory.create(MONSTER, 90, 1);
-        Battle battle = new Battle(List.of(unit, ally), List.of(enemy), BattleFixture.seeded());
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(unit, ally), List.of(enemy), BattleFixture.seeded());
         double wearerBefore = unit.getAttribute(AttributeType.SPEED).get();
         double allyBefore = ally.getAttribute(AttributeType.SPEED).get();
         battle.fire(com.laosun.aluminium.trigger.TriggerPayload.Simple.of(TriggerEvent.ULT_CAST, unit, enemy, 0, 0));

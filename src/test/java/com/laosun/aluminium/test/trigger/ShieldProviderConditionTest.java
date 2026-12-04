@@ -68,8 +68,7 @@ public class ShieldProviderConditionTest {
     private static boolean heal(Character owner, Character ally, Character provider) {
         owner.setTriggerTable(new TriggerTable(OWNER,
                 List.of(healRule("target has_shield from_provider self"))));
-        Battle battle = new Battle(List.of(owner, ally), List.of(monster()), BattleFixture.alwaysRoll(0.0));
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(owner, ally), List.of(monster()), BattleFixture.alwaysRoll(0.0));
 
         ally.takeDamage(ally.getMaxHp() * 0.5);
         ally.getBuffManager().addBuff(new ShieldBuff(provider, 700, 3));

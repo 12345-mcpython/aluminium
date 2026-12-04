@@ -344,8 +344,7 @@ public class SkillSlotMappingTest {
         enemy.setAttribute(AttributeType.HEALTH, new DoubleValue(1_000_000));
         enemy.heal(1_000_000);
 
-        Battle battle = new Battle(List.of(hero), List.of(enemy), BattleFixture.seeded());
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(hero), List.of(enemy), BattleFixture.seeded());
         battle.castImmediate(new DefaultSkill(1204, 1, level), hero, List.of(enemy));
         return 1_000_000 - enemy.getCurrentHp();
     }
@@ -355,8 +354,7 @@ public class SkillSlotMappingTest {
      */
     private static Battle newBattle(Character hero) {
         Enemy enemy = EnemyFactory.create(1002011, 90, 1);
-        Battle battle = new Battle(List.of(hero), List.of(enemy), BattleFixture.seeded());
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(hero), List.of(enemy), BattleFixture.seeded());
         return battle;
     }
 }

@@ -39,8 +39,7 @@ public class EverGloriousMagicalGirlTest {
                 ? CharacterFactory.create(WEARER, LEVEL, true, null, RelicFactory.suit(129, 4, RELIC_LEVEL))
                 : CharacterFactory.create(WEARER, LEVEL);
         enemy = BattleFixture.monster();
-        battle = new Battle(List.of(wearer, CharacterFactory.create(ALLY, LEVEL)), List.of(enemy), BattleFixture.seeded());
-        battle.startBattle();
+        battle = BattleFixture.started(List.of(wearer, CharacterFactory.create(ALLY, LEVEL)), List.of(enemy), BattleFixture.seeded());
     }
 
     private double settled(DamageType type) {

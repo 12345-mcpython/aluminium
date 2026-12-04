@@ -209,8 +209,7 @@ public class TickAnchorTest {
         // turn too - the first draft asked for the caster's turn first, got a window that also contained hers, and
         // read the two ticks as one ("the carrier spends it" - the opposite of what was happening).
         owner.setTriggerTable(new TriggerTable(OWNER, List.of(rule)));
-        Battle battle = new Battle(List.of(owner, CharacterFactory.create(ALLY, LEVEL)), List.of(dummy()), rng);
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(owner, CharacterFactory.create(ALLY, LEVEL)), List.of(dummy()), rng);
         // The rule fires on an event we drive, with the ally as the subject.
         battle.fire(com.laosun.aluminium.trigger.TriggerPayload.Simple.of(TriggerEvent.ALLY_ATTACK, owner, battle.characters().get(1), 1, 0));
         return battle;

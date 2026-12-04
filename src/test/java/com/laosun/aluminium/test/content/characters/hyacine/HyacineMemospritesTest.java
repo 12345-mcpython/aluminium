@@ -128,9 +128,8 @@ public class HyacineMemospritesTest {
     @Test
     public void theFreeTurnCastsItsSlotOneAndTicksItsOwnEffects() {
         Character hyacine = CharacterFactory.create(1409, 80);
-        Battle battle = new Battle(List.of(hyacine, CharacterFactory.create(1001, 80)),
+        Battle battle = BattleFixture.started(List.of(hyacine, CharacterFactory.create(1001, 80)),
                 List.of(BattleFixture.dummy()), BattleFixture.seeded());
-        battle.startBattle();
         battle.processRequests();
         SkillExecutor.execute(battle, hyacine.getSkills().get(SkillType.ULTRA), hyacine,
                 List.of(battle.enemies().getFirst()));
@@ -164,9 +163,8 @@ public class HyacineMemospritesTest {
     public void theSkillHealsIkachiByItsOwnShareOfHerMaxHpPlusFlat() {
         Character hyacine = CharacterFactory.create(HYACINE, 80);
         Character ally = CharacterFactory.create(ALLY, 80);
-        Battle battle = new Battle(List.of(hyacine, ally), List.of(BattleFixture.dummy()),
+        Battle battle = BattleFixture.started(List.of(hyacine, ally), List.of(BattleFixture.dummy()),
                 BattleFixture.seeded());
-        battle.startBattle();
         battle.processRequests();
         battle.summonMemosprite(hyacine);
         battle.processRequests();
@@ -409,9 +407,8 @@ public class HyacineMemospritesTest {
     }
 
     private static Battle battle(Character hyacine) {
-        Battle battle = new Battle(List.of(hyacine, CharacterFactory.create(ALLY, 80)),
+        Battle battle = BattleFixture.started(List.of(hyacine, CharacterFactory.create(ALLY, 80)),
                 List.of(BattleFixture.dummy()), BattleFixture.seeded());
-        battle.startBattle();
         battle.processRequests();
         return battle;
     }
@@ -428,9 +425,8 @@ public class HyacineMemospritesTest {
             this.hyacine = CharacterFactory.create(HYACINE, 80, true, null, null, eidolon);
             this.evernight = CharacterFactory.create(EVERNIGHT, 80);
             Character ally = CharacterFactory.create(ALLY, 80);
-            this.battle = new Battle(List.of(hyacine, evernight, ally), List.of(BattleFixture.dummy()),
+            this.battle = BattleFixture.started(List.of(hyacine, evernight, ally), List.of(BattleFixture.dummy()),
                     BattleFixture.seeded());
-            battle.startBattle();
             battle.processRequests();
             // Both memsprites are stated by the fixture, not left to a kit rule: hers is summoned by her own skill /
             // ultimate, and the point here is the CONTROL (her own memosprite standing beside someone else's).
@@ -498,8 +494,7 @@ public class HyacineMemospritesTest {
         RaincloudsFixture(int eidolon) {
             this.hyacine = CharacterFactory.create(HYACINE, 80, true, null, null, eidolon);
             Character ally = CharacterFactory.create(ALLY, 80);
-            this.battle = new Battle(List.of(hyacine, ally), List.of(BattleFixture.dummy()), BattleFixture.seeded());
-            battle.startBattle();
+            this.battle = BattleFixture.started(List.of(hyacine, ally), List.of(BattleFixture.dummy()), BattleFixture.seeded());
             battle.processRequests();
             battle.summonMemosprite(hyacine);
             battle.processRequests();
@@ -534,9 +529,8 @@ public class HyacineMemospritesTest {
         LeavesFixture(int eidolon) {
             this.hyacine = CharacterFactory.create(HYACINE, 80, true, null, null, eidolon);
             this.ally = CharacterFactory.create(ALLY, 80);
-            this.battle = new Battle(List.of(hyacine, ally), List.of(BattleFixture.dummy()),
+            this.battle = BattleFixture.started(List.of(hyacine, ally), List.of(BattleFixture.dummy()),
                     BattleFixture.seeded());
-            battle.startBattle();
             battle.processRequests();
             SkillExecutor.execute(battle, hyacine.getSkills().get(SkillType.SKILL), hyacine,
                     List.of(battle.enemies().getFirst()));
@@ -573,9 +567,8 @@ public class HyacineMemospritesTest {
             this.hyacine = CharacterFactory.create(HYACINE, 80);
             this.wounded = CharacterFactory.create(ALLY, 80);
             this.healthy = CharacterFactory.create(HEALTHY, 80);
-            this.battle = new Battle(List.of(hyacine, wounded, healthy), List.of(BattleFixture.dummy()),
+            this.battle = BattleFixture.started(List.of(hyacine, wounded, healthy), List.of(BattleFixture.dummy()),
                     BattleFixture.seeded());
-            battle.startBattle();
             battle.processRequests();
             if (summon) {
                 SkillExecutor.execute(battle, hyacine.getSkills().get(SkillType.SKILL), hyacine,

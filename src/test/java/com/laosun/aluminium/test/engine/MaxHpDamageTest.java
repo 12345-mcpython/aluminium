@@ -145,8 +145,7 @@ public class MaxHpDamageTest {
         TriggerSpecs.set(effect, "element", "Physical");
         TriggerSpecs.set(effect, "target", "target");
         Enemy enemy = Enemy.fromAttributes("Dummy", 60000, 500, 100, 90);
-        Battle battle = new Battle(List.of(hero), List.of(enemy), fixed());
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(hero), List.of(enemy), fixed());
         // ? The validator refuses at LOAD time, not at cast time: the table cannot even be installed. That is the louder failure of the two.
         Assertions.assertThrows(IllegalArgumentException.class,
                 () -> hero.setTriggerTable(new TriggerTable(NATASHA, List.of(TriggerSpecs.rule(
@@ -174,8 +173,7 @@ public class MaxHpDamageTest {
      */
     private static double basicAttackLoss(Character hero) {
         Enemy enemy = Enemy.fromAttributes("Dummy", 60000, 500, 100, 90);
-        Battle battle = new Battle(List.of(hero), List.of(enemy), fixed());
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(hero), List.of(enemy), fixed());
         double before = enemy.getCurrentHp();
         battle.castImmediate(hero.getSkills().get(com.laosun.aluminium.enums.SkillType.COMMON), hero, List.of(enemy));
         return before - enemy.getCurrentHp();

@@ -26,8 +26,7 @@ public class JingyuanTraceTest {
     public void theSkillRaisesHisCritChanceForTwoTurns() {
         Character jingyuan = CharacterFactory.create(JINGYUAN, LEVEL);
         Enemy enemy = BattleFixture.monster();
-        Battle battle = new Battle(List.of(jingyuan), List.of(enemy), BattleFixture.seeded());
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(jingyuan), List.of(enemy), BattleFixture.seeded());
         double base = jingyuan.getAttribute(AttributeType.CRIT_CHANCE).get();
         battle.castImmediate(jingyuan.getSkills().get(SkillType.SKILL), jingyuan, List.of(enemy));
         double raised = jingyuan.getAttribute(AttributeType.CRIT_CHANCE).get();

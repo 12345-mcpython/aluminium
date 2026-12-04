@@ -114,9 +114,8 @@ public class FlyIntoAPinkTomorrowTest {
 
         private Fixture(int cid, int rank) {
             wearer = CharacterFactory.create(cid, LEVEL, true, Weapon.build(CONE, LEVEL, false, rank));
-            battle = new Battle(new ArrayList<>(List.of(wearer, CharacterFactory.create(ALLY, LEVEL))),
+            battle = BattleFixture.started(new ArrayList<>(List.of(wearer, CharacterFactory.create(ALLY, LEVEL))),
                     new ArrayList<>(List.of(enemy)), BattleFixture.seeded());
-            battle.startBattle();
         }
 
         /** Settles one instance carrying {@code skillKey} and reports the boost it picked up. */

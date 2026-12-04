@@ -51,8 +51,7 @@ public class ElysiumZoneTest {
         Character ally = CharacterFactory.create(ALLY, LEVEL, false, null, null, 0);
         ally.setTriggerTable(new TriggerTable(ALLY, List.of()));   // the ally contributes nothing of its own
         Enemy enemy = BattleFixture.monster();
-        Battle battle = new Battle(List.of(cyrene, ally), List.of(enemy), BattleFixture.seeded());
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(cyrene, ally), List.of(enemy), BattleFixture.seeded());
         if (zone) {
             // Her skill is a support skill (no damage of its own), so announcing the cast is exactly what the marker rule needs.
             battle.fire(com.laosun.aluminium.trigger.TriggerPayload.Simple.of(TriggerEvent.SKILL_CAST, cyrene, enemy, 0, 0));

@@ -178,8 +178,7 @@ public class BronyaEidolonTest {
         Character bronya = CharacterFactory.create(BRONYA, LEVEL);
         Character ally = CharacterFactory.create(ULT_ALLY, LEVEL);
         Enemy enemy = BattleFixture.monster();
-        Battle battle = new Battle(List.of(bronya, ally), List.of(enemy), BattleFixture.seeded());
-        battle.startBattle();
+        Battle battle = BattleFixture.started(List.of(bronya, ally), List.of(enemy), BattleFixture.seeded());
         double attackBefore = ally.getAttribute(AttributeType.ATTACK).get();
         double critBefore = ally.getAttribute(AttributeType.CRIT_ATTACK).get();
         double herCritDamage = bronya.getAttribute(AttributeType.CRIT_ATTACK).get();
@@ -250,9 +249,8 @@ public class BronyaEidolonTest {
 
     private static Battle battleWith(int rank, double roll) {
         Character bronya = CharacterFactory.create(BRONYA, LEVEL, true, null, null, rank);
-        Battle battle = new Battle(List.of(bronya, CharacterFactory.create(ALLY, LEVEL)),
+        Battle battle = BattleFixture.started(List.of(bronya, CharacterFactory.create(ALLY, LEVEL)),
                 List.of(dummy()), fixed(roll));
-        battle.startBattle();
         return battle;
     }
 
