@@ -285,7 +285,7 @@ public class EffectSpec implements Magnitude {
      * <p>1415's time ode -- "长夜月施放战技/终结技后，额外获得 #2 点[亿质]". #2 lives in the memosprite's own row (unreachable later), so it is captured
      * into a resource while the ode is cast and handed over by name here.
      */
-    @com.google.gson.annotations.SerializedName("amount_from_resource")
+    @SerializedName("amount_from_resource")
     private String amountFromResource;
 
     /**
@@ -294,7 +294,7 @@ public class EffectSpec implements Magnitude {
      * <p>A resource has a normal cap and an overflow above it; "消耗所有溢出" is the part above the cap, which `spendAll` (everything) and a stated `amount` (a
      * flat number) both fail to say.
      */
-    @com.google.gson.annotations.SerializedName("overflow_only")
+    @SerializedName("overflow_only")
     private Boolean overflowOnly;
 
     /**
@@ -303,7 +303,7 @@ public class EffectSpec implements Magnitude {
      * <p>1415's sky ode -- "提高数值等同于本次治疗数值的 #1%". `amount_percent` is a literal, and #1 runs with level AND lives in a
      * memosprite row that cannot be read later, so it is captured (in basis points) and read back here.
      */
-    @com.google.gson.annotations.SerializedName("amount_percent_from_resource")
+    @SerializedName("amount_percent_from_resource")
     private String amountPercentFromResource;
 
     /**
@@ -313,7 +313,7 @@ public class EffectSpec implements Magnitude {
      * read back through this spelling. {@code percent_from_resource: "充能"} means the resource's value over 10000, which is why the capture stores {@code percent: 10000} times the
      * share.
      */
-    @com.google.gson.annotations.SerializedName("percent_from_resource")
+    @SerializedName("percent_from_resource")
     private String percentFromResource;
 
     /**
@@ -325,7 +325,7 @@ public class EffectSpec implements Magnitude {
      * <p>Note: It is a FIELD and not part of the spelling on purpose: measured, a cid inside the slot string is refused --
      * {@code Op MODIFY_ATTR scales off skill slot "1415|SKILL", which is not a SkillType}.
      */
-    @com.google.gson.annotations.SerializedName("skill_param_cid")
+    @SerializedName("skill_param_cid")
     private Integer skillParamCid;
     /**
      * Take the amount from the EVENT itself, as in 1505 Feixiao's talent "绯英获得能量时，
@@ -339,7 +339,7 @@ public class EffectSpec implements Magnitude {
      * 1415's second half, the tier-scaled penetration. The rule-level `min_eidolon`
      * can only turn off the whole rule, while here the point is to turn off just one of its effects.
      */
-    @com.google.gson.annotations.SerializedName("min_eidolon")
+    @SerializedName("min_eidolon")
     private Integer minEidolon;
 
     /**
@@ -357,7 +357,7 @@ public class EffectSpec implements Magnitude {
      * <p>Note: Stating it on a rule that does not state {@code one_of} says nothing and reads exactly like a forgotten
      * field, so the loader refuses that pair - the same reason "pick one of one" is refused.
      */
-    @com.google.gson.annotations.SerializedName("always")
+    @SerializedName("always")
     private Boolean always;
 
     /**
@@ -377,7 +377,7 @@ public class EffectSpec implements Magnitude {
      * its 【超超超大剑】 then reads {@code scale: "settled_damage_this_event"} - the settled total, which is what "本次总伤害值"
      * means and which the split is what makes equal to the stated 90%.
      */
-    @com.google.gson.annotations.SerializedName("split")
+    @SerializedName("split")
     private Boolean split;
 
     /**
@@ -392,7 +392,7 @@ public class EffectSpec implements Magnitude {
      * <p>Note: An effect that states no weight counts as {@code 1}, and a rule where NO effect states one keeps the
      * uniform pick it always had - so no shipped rule changes.
      */
-    @com.google.gson.annotations.SerializedName("weight")
+    @SerializedName("weight")
     private Double weight;
 
     /**
@@ -404,7 +404,7 @@ public class EffectSpec implements Magnitude {
      * 0.001 - and two steps reproduce a tier: {@code ["战技点:4:-0.9", "战技点:5:-0.099"]} is 1 at 0-3, 0.1 at 4, and
      * 0.001 from 5 up.
      */
-    @com.google.gson.annotations.SerializedName("weight_steps")
+    @SerializedName("weight_steps")
     private java.util.List<String> weightSteps;
 
     /**
@@ -423,7 +423,7 @@ public class EffectSpec implements Magnitude {
      * <p>Note: It requires {@code damage_type: "ELATION"} and {@code scale: "elation_base"} - there is no Elation formula to
      * redirect otherwise, and the base has to be the table's row for the holder's level.
      */
-    @com.google.gson.annotations.SerializedName("elation_from")
+    @SerializedName("elation_from")
     private String elationFrom;
 
     /**
@@ -436,7 +436,7 @@ public class EffectSpec implements Magnitude {
      * <p>Readers (12 hits across 10 files, scanned after stripping HTML — see GAPS): 1506's technique box (99), 1513's cast
      * (20), 8009/8010's triggered Elation skill (20). 1502's turn-level variant is a different surface and not this field.
      */
-    @com.google.gson.annotations.SerializedName("counted_laughs")
+    @SerializedName("counted_laughs")
     private Double countedLaughs;
 
     /**
@@ -451,14 +451,14 @@ public class EffectSpec implements Magnitude {
      * 1513's trace. Casts that settle anything but Elation damage REFUSE it at run time rather than fold a number
      * nobody reads.
      */
-    @com.google.gson.annotations.SerializedName("cast_counted_laughs")
+    @SerializedName("cast_counted_laughs")
     private Integer castCountedLaughs;
 
     /**
      * 「消耗爽点的 #1%」: the amount the last CLOSED 「阿哈时刻」 consumed, as a gain's amount. Only the moment's close knows
      * that number, so the clause cannot read a counter for it. Reader: 1511's ascended 爽点 refund.
      */
-    @com.google.gson.annotations.SerializedName("amount_from_moment_spent")
+    @SerializedName("amount_from_moment_spent")
     private Boolean amountFromMomentSpent;
 
     /**
@@ -476,7 +476,7 @@ public class EffectSpec implements Magnitude {
      * because her sentence pays two effects per milestone (the extra turn and the charge) while the counter may be consumed
      * once. Absent means once, so every shipped effect is unchanged.
      */
-    @com.google.gson.annotations.SerializedName("per_steps")
+    @SerializedName("per_steps")
     private String perSteps;
 
     /**
@@ -485,7 +485,7 @@ public class EffectSpec implements Magnitude {
      * <p>Reader: relic 129 (闪耀功勋的魔法少女)'s 4-piece - 「我方每累计获得 5 点笑点，造成的欢愉伤害额外无视 1% 防御，最多 10 层」.
      * Without the cap the stair count would keep paying past the sentence's ceiling.
      */
-    @com.google.gson.annotations.SerializedName("per_steps_cap")
+    @SerializedName("per_steps_cap")
     private Integer perStepsCap;
 
     /**
@@ -497,7 +497,7 @@ public class EffectSpec implements Magnitude {
      * spends, and the counter it spends from is the counter it names - so there is no spelling that could count one
      * counter and consume another.
      */
-    @com.google.gson.annotations.SerializedName("steps")
+    @SerializedName("steps")
     private String steps;
 
     /**
@@ -1801,7 +1801,7 @@ public class EffectSpec implements Magnitude {
      *
      * <p>Like {@code effect_percent}, but the number is not a literal: it is the value of one of the OWNER's resources, in basis points (the convention {@code percent_from_resource} uses).
      */
-    @com.google.gson.annotations.SerializedName("effect_percent_from_resource")
+    @SerializedName("effect_percent_from_resource")
     private String effectPercentFromResource;
     /**
      * {@code MODIFY_RULE}: raise every {@code turns} read of the named rule's effects by this many turns
