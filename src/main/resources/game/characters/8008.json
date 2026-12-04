@@ -147,117 +147,6 @@
       "_note": "星魂 6「终结技的暴击率固定为100%」= `ult_summon_mem_damage` 的 **E6 变体**（`max_eidolon: 5` 与 `min_eidolon: 6` 互斥，同一时刻只有一条生效 ✓），唯一差别是 `DAMAGE` 上的 **`crit_rate: 1`** —— 引擎 2026-12-04 起允许 `crit_rate` 单独出现：**不掷骰、必暴，而暴击伤害仍取攻击者自身面板**（在 `DEALING_DAMAGE` 之后读，所以实例级暴伤 rider 仍生效；写死 `crit_damage` 才是错的，因为句子只固定了率）。⚠ 实测前提：迷迷的面板（`memosprites/8008.json`）只声明速度/生命/攻击 ⇒ **暴击率与暴伤都是 0**，所以这一发的**数值**与 E5 相同，差别是「这一发算一次暴击」（`CRIT_DEALT` 会发、实例级暴伤 rider 生效）。⚠ 本条的 `do` **只有伤害那一发**：召唤与充能留在不带星魂门的 `ult_summon_mem` 里 —— 守卫 `EidolonNumbersComeFromTheDataTest` 要求星魂规则的每个数字都来自该角色自己的参数列，而充能那 40 是「数据里的 0.4 × 充能上限 100」，不是星魂数。"
     },
     {
-      "on": "BATTLE_START",
-      "id": "technique_delay_and_ice_damage",
-      "when": [
-        "self has_state sys:technique"
-      ],
-      "do": [
-        {
-          "op": "DELAY",
-          "percent": 0.5,
-          "target": "all_enemies"
-        },
-        {
-          "op": "DAMAGE",
-          "scale": "self_attr:ATTACK",
-          "percent": 1,
-          "element": "Ice",
-          "target": "all_enemies"
-        }
-      ],
-      "source": "8008 开拓者•记忆 秘技: 「…入场后使敌方全体行动延后50%并造成100%攻击力冰伤。」",
-      "_note": "秘技的战斗层：`DELAY 0.5` + `DAMAGE 100% 攻击力、冰、全体`。⚠ 仍登记：大地图的「特殊领域 / 时停」不在引擎层。"
-    },
-    {
-      "on": "ENERGY_GAINED",
-      "id": "talent_counts_the_party_energy_restored",
-      "do": [
-        {
-          "op": "GAIN_RESOURCE",
-          "resource": "char:8008/party_energy",
-          "amountFromEvent": true
-        }
-      ],
-      "source": "8008 开拓者•记忆 天赋 与我同行: 「我方全体每累计恢复10点能量…」",
-      "_note": "「**我方全体**每累计恢复 **10 点能量**」的第一半：`ENERGY_GAINED` **不带 `actor` 条件** ✓ —— 引擎把这个事件广播给**每个存活的我方角色**（`TriggerBus.fire` 遍历 `battle.characters()` ✓），所以站在迷迷主人表里的这一条**对全队的回能各收一次** ✓；`amountFromEvent` 取这一次实际入账的能量 ✓。⚠ 计数器只加不减，「每 10 点」由下一条消费 ✓。"
-    },
-    {
-      "on": "RESOURCE_CHANGED",
-      "id": "talent_every_ten_energy_charges_mem",
-      "when": [
-        "resource_changed:char:8008/party_energy",
-        "self_resource:char:8008/party_energy >= 10",
-        "self_summon_count >= 1"
-      ],
-      "do": [
-        {
-          "op": "SPEND_RESOURCE",
-          "resource": "char:8008/party_energy",
-          "amount": 10
-        },
-        {
-          "op": "GAIN_RESOURCE",
-          "resource": "char:8008/charge",
-          "amount": 1,
-          "target": "summon"
-        }
-      ],
-      "source": "8008 开拓者•记忆 天赋 与我同行: 「…迷迷都会获得1%充能」",
-      "_note": "「…迷迷都会获得 **1%充能**」= 每跨过一个 10 点就 `SPEND_RESOURCE 10` + 给**迷迷**（`target: summon`）`GAIN_RESOURCE 充能 1` ✓（充能池上限 100 = 100% ✓）。⚠ **一次入账多点时会链式消费**：`SPEND_RESOURCE` 自己也发 `RESOURCE_CHANGED` ⇒ 余额仍 ≥10 时本条会**再跑一次**，直到余数 <10 ⇒ 一次恢复 25 点会付 2 份、留 5 ✓。⚠ **目标 `summon` 不在场时 `GAIN_RESOURCE` 会抛异常** ⇒ **2026-12-04 已补门 `self_summon_count >= 1`**（旧注记说“空集、不报错”是错的）。判据 `DanHengCombatMechanicsTest.everyTenEnergyRestoredChargesMemByOnePercent`。"
-    },
-    {
-      "on": "SKILL_CAST",
-      "id": "eidolon1_the_supported_ally_crits_more",
-      "min_eidolon": 1,
-      "when": ["actor == self"],
-      "do": [{
-        "op": "MODIFY_ATTR",
-        "attribute": "CRIT_CHANCE",
-        "percent": 0.1,
-        "permanent": true,
-        "while_holder_state": "char:8008/mimi_support",
-        "target": "target"
-      }],
-      "source": "8007 开拓者•记忆 星魂 1 现在的记叙者: 「持有【迷迷的声援】的我方目标暴击率提高10%。」 参数 = [0.1]",
-      "_note": "「**持有【迷迷的声援】的我方目标暴击率提高 10%**」= `SKILL_CAST` + `min_eidolon: 1` → `MODIFY_ATTR CRIT_CHANCE 0.1` + **`while_holder_state: char:8008/mimi_support`** ✓ —— 活门问的是**载体自己**的状态，所以只有真的持有那层声援时才 +10% ✓（状态到点/被替换后由门自动摘掉 ✓）。⚠ 之所以挂在 `SKILL_CAST`（而不是只写 `BATTLE_START`）：声援是**战技每次给一个队友**的，修正必须跟着每次施放落到新的持有者身上 ✓。⚠ **2026-12-04 修了一个真 bug**：原来写的是 `while_state`，而它问的是**规则主人**（开拓者自己，她从不持有声援）⇒ 实测队友**仍持有**声援、+10% 却在她**下一个回合开始时**就被扫掉（`trailblazerHolds=false`、`afterAllyTurnBoundary aglaeaCritGain=0.0`）；`while_holder_state` 才是「持有声援的那个队友」的写法（1112 的注记：两者用错会**静默不生效**）。判据 `MemoryTrailblazerSupportTest.theSupportedAllyCritsMoreAtTheFirstEidolon`。"
-    },
-    {
-      "on": "TURN_START",
-      "id": "eidolon2_another_memosprite_pays_energy",
-      "min_eidolon": 2,
-      "per_turn": 1,
-      "when": ["actor is_summon", "!actor is_my_summon"],
-      "do": [{"op": "GAIN_ENERGY", "amount": 8, "target": "self"}],
-      "source": "8007／8008 开拓者•记忆 星魂 2 过往的拾遗者: 「除迷迷以外的我方忆灵行动时，开拓者恢复8点能量。该效果每回合最多触发1次，开拓者回合开始时重置可触发次数。」 参数 = [8, 1]",
-      "_note": "「**除迷迷以外**的我方忆灵**行动时**，开拓者恢复 **8** 点能量。该效果**每回合最多触发 1 次**，开拓者回合开始时重置」= `TURN_START` + `actor is_summon` + **`!actor is_my_summon`** → `GAIN_ENERGY 8`（自己）✓，规则级 `per_turn: 1` ✓（引擎的 `per_turn` 就在**她的回合开始**重置 ✓）。⭐ 「除迷迷以外」需要引擎的一个新布尔：`is_my_summon`（照 `is_summon` 的写法加），否则自家迷迷也会付 8 点（一个没有症状的多触发）。判据 `MemoryTrailblazerEidolonTwoTest.anotherMemospritePaysEightEnergyOncePerTurn`。"
-    },
-    {
-      "on": "SKILL_CAST",
-      "id": "eidolon4_a_zero_energy_caster_charges_mem",
-      "min_eidolon": 4,
-      "when": ["actor_max_energy == 0", "self_summon_count >= 1"],
-      "do": [{"op": "GAIN_RESOURCE", "resource": "char:8008/charge", "amount": 3, "target": "summon"}],
-      "source": "8007／8008 开拓者•记忆 星魂 4 缪斯的新舞伴: 「使能量上限为0的我方目标主动施放技能时，迷迷也能够获得3%充能，并且该目标通过【迷迷的声援】造成的真实伤害倍率额外提高6%。」 参数 = [0.03, 0.06]",
-      "_note": "「**能量上限为 0 的我方目标**主动施放技能时，迷迷也能够获得 **3%** 充能」= `SKILL_CAST` + **`actor_max_energy == 0`**（引擎 2026-12-04 新变量：读**事件发起者**的能量上限，忆灵这类没有能量条的单位答 0 ✓）→ 给 `summon` `GAIN_RESOURCE 3` ✓。门 `self_summon_count >= 1` 防迷迷不在场时抛异常 ✓。⛔ 同句后半「该目标通过【迷迷的声援】造成的**真实伤害倍率额外提高 6%**」仍未写（要按目标改 `cheer_true_damage_rider` 的百分比，需要「哪个目标持有声援」的读法）。判据 `MemoryTrailblazerEidolonFourTest.aZeroEnergyCasterChargesMem`。"
-    },
-    {
-      "on": "DAMAGE_SETTLED",
-      "id": "eidolon4_the_zero_energy_holder_rides_harder",
-      "min_eidolon": 4,
-      "when": ["actor has_state char:8008/mimi_support", "actor is_ally", "damage_is_attack", "actor_max_energy == 0"],
-      "do": [{
-        "op": "DAMAGE",
-        "scale": "original_damage",
-        "percent": 0.06,
-        "element": "Ice",
-        "damage_type": "TRUE",
-        "target": "target"
-      }],
-      "source": "8007／8008 开拓者•记忆 星魂 4 缪斯的新舞伴: 「…并且该目标通过【迷迷的声援】造成的真实伤害倍率额外提高6%。」 参数 = [0.03, 0.06]",
-      "_note": "「该目标通过【迷迷的声援】造成的**真实伤害倍率额外提高 6%**」= 与 `cheer_true_damage_rider` **同一条链**的第二次真伤，百分比 **0.06** ✓（星魂 param 第 2 项 ✓），门槛 = 持有声援 **且** `actor_max_energy == 0`（这句的主语就是「能量上限为 0 的我方目标」✓）。⚠ **近似**：句子说的是「倍率 +6%」（一个 34% 的实例），这里拆成 28% + 6% 两个实例 —— 合计相同，但每笔各自取整（可能差 1 点）、各自过真伤通道。已登记。判据 `MemoryTrailblazerEidolonFourTest.theZeroEnergyHolderRidesHarder`。"
-    },
-    {
 
       "on": "DAMAGE_SETTLED",
 
@@ -508,6 +397,117 @@
 
       "_note": "⭐ 三个效果各自对应原句的一部分：「立即获得 1 个额外回合」⇒ `INSERT_ACTION`（**不是** `EXTRA_TURN`：游戏用 `SpeedOverride = 0` 把忆灵的速度钉在 0，它在行动顺序里**没有位置**）；「自动施放【花与箭的舞曲】」⇒ `skill_id = 1`（忆灵自己的**数据槽位**）。 TWO subjects again, and the same trap as `summon_attr:`: the effects are aimed at `attacker` (德谬歌, the unit casting the memosprite skill), NOT at `summon` -- that one resolves the RULE OWNER's memosprite, which for 8007 is 迷迷. Measured: with `summon` the inserted action went to 迷迷."
 
+    },
+    {
+      "on": "BATTLE_START",
+      "id": "technique_delay_and_ice_damage",
+      "when": [
+        "self has_state sys:technique"
+      ],
+      "do": [
+        {
+          "op": "DELAY",
+          "percent": 0.5,
+          "target": "all_enemies"
+        },
+        {
+          "op": "DAMAGE",
+          "scale": "self_attr:ATTACK",
+          "percent": 1,
+          "element": "Ice",
+          "target": "all_enemies"
+        }
+      ],
+      "source": "8008 开拓者•记忆 秘技: 「…入场后使敌方全体行动延后50%并造成100%攻击力冰伤。」",
+      "_note": "秘技的战斗层：`DELAY 0.5` + `DAMAGE 100% 攻击力、冰、全体`。⚠ 仍登记：大地图的「特殊领域 / 时停」不在引擎层。"
+    },
+    {
+      "on": "ENERGY_GAINED",
+      "id": "talent_counts_the_party_energy_restored",
+      "do": [
+        {
+          "op": "GAIN_RESOURCE",
+          "resource": "char:8008/party_energy",
+          "amountFromEvent": true
+        }
+      ],
+      "source": "8008 开拓者•记忆 天赋 与我同行: 「我方全体每累计恢复10点能量…」",
+      "_note": "「**我方全体**每累计恢复 **10 点能量**」的第一半：`ENERGY_GAINED` **不带 `actor` 条件** ✓ —— 引擎把这个事件广播给**每个存活的我方角色**（`TriggerBus.fire` 遍历 `battle.characters()` ✓），所以站在迷迷主人表里的这一条**对全队的回能各收一次** ✓；`amountFromEvent` 取这一次实际入账的能量 ✓。⚠ 计数器只加不减，「每 10 点」由下一条消费 ✓。"
+    },
+    {
+      "on": "RESOURCE_CHANGED",
+      "id": "talent_every_ten_energy_charges_mem",
+      "when": [
+        "resource_changed:char:8008/party_energy",
+        "self_resource:char:8008/party_energy >= 10",
+        "self_summon_count >= 1"
+      ],
+      "do": [
+        {
+          "op": "SPEND_RESOURCE",
+          "resource": "char:8008/party_energy",
+          "amount": 10
+        },
+        {
+          "op": "GAIN_RESOURCE",
+          "resource": "char:8008/charge",
+          "amount": 1,
+          "target": "summon"
+        }
+      ],
+      "source": "8008 开拓者•记忆 天赋 与我同行: 「…迷迷都会获得1%充能」",
+      "_note": "「…迷迷都会获得 **1%充能**」= 每跨过一个 10 点就 `SPEND_RESOURCE 10` + 给**迷迷**（`target: summon`）`GAIN_RESOURCE 充能 1` ✓（充能池上限 100 = 100% ✓）。⚠ **一次入账多点时会链式消费**：`SPEND_RESOURCE` 自己也发 `RESOURCE_CHANGED` ⇒ 余额仍 ≥10 时本条会**再跑一次**，直到余数 <10 ⇒ 一次恢复 25 点会付 2 份、留 5 ✓。⚠ **目标 `summon` 不在场时 `GAIN_RESOURCE` 会抛异常** ⇒ **2026-12-04 已补门 `self_summon_count >= 1`**（旧注记说“空集、不报错”是错的）。判据 `DanHengCombatMechanicsTest.everyTenEnergyRestoredChargesMemByOnePercent`。"
+    },
+    {
+      "on": "SKILL_CAST",
+      "id": "eidolon1_the_supported_ally_crits_more",
+      "min_eidolon": 1,
+      "when": ["actor == self"],
+      "do": [{
+        "op": "MODIFY_ATTR",
+        "attribute": "CRIT_CHANCE",
+        "percent": 0.1,
+        "permanent": true,
+        "while_holder_state": "char:8008/mimi_support",
+        "target": "target"
+      }],
+      "source": "8007 开拓者•记忆 星魂 1 现在的记叙者: 「持有【迷迷的声援】的我方目标暴击率提高10%。」 参数 = [0.1]",
+      "_note": "「**持有【迷迷的声援】的我方目标暴击率提高 10%**」= `SKILL_CAST` + `min_eidolon: 1` → `MODIFY_ATTR CRIT_CHANCE 0.1` + **`while_holder_state: char:8008/mimi_support`** ✓ —— 活门问的是**载体自己**的状态，所以只有真的持有那层声援时才 +10% ✓（状态到点/被替换后由门自动摘掉 ✓）。⚠ 之所以挂在 `SKILL_CAST`（而不是只写 `BATTLE_START`）：声援是**战技每次给一个队友**的，修正必须跟着每次施放落到新的持有者身上 ✓。⚠ **2026-12-04 修了一个真 bug**：原来写的是 `while_state`，而它问的是**规则主人**（开拓者自己，她从不持有声援）⇒ 实测队友**仍持有**声援、+10% 却在她**下一个回合开始时**就被扫掉（`trailblazerHolds=false`、`afterAllyTurnBoundary aglaeaCritGain=0.0`）；`while_holder_state` 才是「持有声援的那个队友」的写法（1112 的注记：两者用错会**静默不生效**）。判据 `MemoryTrailblazerSupportTest.theSupportedAllyCritsMoreAtTheFirstEidolon`。"
+    },
+    {
+      "on": "TURN_START",
+      "id": "eidolon2_another_memosprite_pays_energy",
+      "min_eidolon": 2,
+      "per_turn": 1,
+      "when": ["actor is_summon", "!actor is_my_summon"],
+      "do": [{"op": "GAIN_ENERGY", "amount": 8, "target": "self"}],
+      "source": "8007／8008 开拓者•记忆 星魂 2 过往的拾遗者: 「除迷迷以外的我方忆灵行动时，开拓者恢复8点能量。该效果每回合最多触发1次，开拓者回合开始时重置可触发次数。」 参数 = [8, 1]",
+      "_note": "「**除迷迷以外**的我方忆灵**行动时**，开拓者恢复 **8** 点能量。该效果**每回合最多触发 1 次**，开拓者回合开始时重置」= `TURN_START` + `actor is_summon` + **`!actor is_my_summon`** → `GAIN_ENERGY 8`（自己）✓，规则级 `per_turn: 1` ✓（引擎的 `per_turn` 就在**她的回合开始**重置 ✓）。⭐ 「除迷迷以外」需要引擎的一个新布尔：`is_my_summon`（照 `is_summon` 的写法加），否则自家迷迷也会付 8 点（一个没有症状的多触发）。判据 `MemoryTrailblazerEidolonTwoTest.anotherMemospritePaysEightEnergyOncePerTurn`。"
+    },
+    {
+      "on": "SKILL_CAST",
+      "id": "eidolon4_a_zero_energy_caster_charges_mem",
+      "min_eidolon": 4,
+      "when": ["actor_max_energy == 0", "self_summon_count >= 1"],
+      "do": [{"op": "GAIN_RESOURCE", "resource": "char:8008/charge", "amount": 3, "target": "summon"}],
+      "source": "8007／8008 开拓者•记忆 星魂 4 缪斯的新舞伴: 「使能量上限为0的我方目标主动施放技能时，迷迷也能够获得3%充能，并且该目标通过【迷迷的声援】造成的真实伤害倍率额外提高6%。」 参数 = [0.03, 0.06]",
+      "_note": "「**能量上限为 0 的我方目标**主动施放技能时，迷迷也能够获得 **3%** 充能」= `SKILL_CAST` + **`actor_max_energy == 0`**（引擎 2026-12-04 新变量：读**事件发起者**的能量上限，忆灵这类没有能量条的单位答 0 ✓）→ 给 `summon` `GAIN_RESOURCE 3` ✓。门 `self_summon_count >= 1` 防迷迷不在场时抛异常 ✓。⛔ 同句后半「该目标通过【迷迷的声援】造成的**真实伤害倍率额外提高 6%**」仍未写（要按目标改 `cheer_true_damage_rider` 的百分比，需要「哪个目标持有声援」的读法）。判据 `MemoryTrailblazerEidolonFourTest.aZeroEnergyCasterChargesMem`。"
+    },
+    {
+      "on": "DAMAGE_SETTLED",
+      "id": "eidolon4_the_zero_energy_holder_rides_harder",
+      "min_eidolon": 4,
+      "when": ["actor has_state char:8008/mimi_support", "actor is_ally", "damage_is_attack", "actor_max_energy == 0"],
+      "do": [{
+        "op": "DAMAGE",
+        "scale": "original_damage",
+        "percent": 0.06,
+        "element": "Ice",
+        "damage_type": "TRUE",
+        "target": "target"
+      }],
+      "source": "8007／8008 开拓者•记忆 星魂 4 缪斯的新舞伴: 「…并且该目标通过【迷迷的声援】造成的真实伤害倍率额外提高6%。」 参数 = [0.03, 0.06]",
+      "_note": "「该目标通过【迷迷的声援】造成的**真实伤害倍率额外提高 6%**」= 与 `cheer_true_damage_rider` **同一条链**的第二次真伤，百分比 **0.06** ✓（星魂 param 第 2 项 ✓），门槛 = 持有声援 **且** `actor_max_energy == 0`（这句的主语就是「能量上限为 0 的我方目标」✓）。⚠ **近似**：句子说的是「倍率 +6%」（一个 34% 的实例），这里拆成 28% + 6% 两个实例 —— 合计相同，但每笔各自取整（可能差 1 点）、各自过真伤通道。已登记。判据 `MemoryTrailblazerEidolonFourTest.theZeroEnergyHolderRidesHarder`。"
     },
         {
       "on": "SKILL_CAST",
