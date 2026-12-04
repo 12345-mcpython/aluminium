@@ -10,8 +10,8 @@
     "⭐ 忆灵 ATK 面板文档未给，按召唤者 100% 攻击力建模（假设）",
     "✅ **终结技的伤害归属已修好（2026-11-09）**：`CAST_SETUP` + `actor == self` + `from_skill_id == 3` → `DELEGATE_DAMAGE { skill: ULTRA }` ⇒ 技能行（Ultra/AoEAttack）**不再自己结算**，只留规则那一发；规则另补 `stance: 60`（数据 `stance_list.all`；被交接的施放不削韧性）。⚠ 实测：修之前这个终结技**一放就抛异常** —— 规则里的 `scale: summon_attr:ATTACK` 当时不被 DAMAGE 接受（引擎这一轮补上了 `summon_attr:` / `actor_attr:` 作为 DAMAGE 基数的读法）；而且交接前还会**多打一发按开拓者攻击力算的伤害**（full=1464.2 vs 规则 509.7）。判据 `RemembranceTrailblazerTest#theUltimateSettlesOneInstanceOfMemsOwnDamage`（真实施放 vs 只发事件必须相等）与 `#theUltimateStillTakesSixtyToughness`。",
     "✅ **星魂 3/5 的「忆灵天赋 / 忆灵技 等级+1」已落地（2026-12-04）**：数据集的 `18007xx` 是**忆灵**的行（`1800703` 的技能说明就是迷迷的忆灵技「使我方全体暴击伤害提高…」，`1800701`/`1800705`/`1800706` 同为忆灵行），旧规则把它们映射成 `ULTRA+1` / 第二个 `COMMON+1` ⇒ **白送一级终结技、普攻被抬两级**。已改成只抬属于她自己的槽（`SKILL`+2、`TALENT`+2 / `COMMON`+1、`ULTRA`+2），判据 `MemoryTrailblazerLevelsTest.theLevelEidolonsRaiseOnlyHerOwnSlots`；忆灵那 +1 **已落地（2026-12-04）**：`RAISE_SKILL_LEVEL { memosprite: true, skill_id: N }`（与 1402 同一写法，数据行 `1800701/1800703/1800705/1800706` ⇒ skill_id 1/3/5/6/7），判据 `LevelRaisesMatchTheDataTest`。",
-    "⭐ **星魂 1 前半已落地（2026-12-04）**：`eidolon1_the_supported_ally_crits_more`（`SKILL_CAST` + `min_eidolon: 1` → `MODIFY_ATTR CRIT_CHANCE 0.1` + `while_state: char:8007/mimi_support`），判据 `MemoryTrailblazerSupportTest.theSupportedAllyCritsMoreAtTheFirstEidolon`。⭐ **后半「该效果对该目标的忆灵/忆师也生效、不可叠加」已落地（2026-12-04）**：`eidolon1_the_support_also_reaches_the_allys_memosprite`（`SKILL_CAST` + `target_summon_count >= 1` → 同层声援挂到 `target_summon`，忆灵的攻击因此也吃 28% 真伤）。⛔ **「忆师」那一半**仍开：战技正常指向角色，忆灵持有声援只在忆灵被直接指定时出现，引擎没有「忆灵的忆师」可读通道。",
-    "✅ **星魂 6「终结技的暴击率固定为 100%」已落地（2026-12-04）**：终结技那一发拆成 `ult_summon_mem_damage`（`max_eidolon: 5`）与 `ult_summon_mem_damage_eidolon6`（`min_eidolon: 6`）互斥两条，唯一差别是 `DAMAGE` 上的 `crit_rate: 1`（引擎本轮允许 `crit_rate` 单独出现：不掷骰、必暴、暴伤仍取攻击者自身面板）；召唤与充能留在不带星魂门的 `ult_summon_mem`。⭐ 旧登记的两个结论都**错了**，撤回：① 「被交接的那一发在这条规则之前就已结算」—— 被交接的只是**技能行**，真正结算的那一发就是规则的 `DAMAGE`（`DELEGATE_DAMAGE` 只是让技能行不结算）；② 「需要 `DELEGATE_DAMAGE` 上接受 `crit_rate`」—— `crit_rate` 本来就在 `DAMAGE` 上，缺的只是「不写 `crit_damage`」这一半。⚠ 实测前提：迷迷面板只声明速度/生命/攻击 ⇒ 暴击率与暴伤都是 0，所以这一发的**数值**与 E5 相同，差别在「算一次暴击」。判据 MemoryTrailblazerEidolonSixTest.theUltimateAlwaysCritsAtTheSixthEidolon（E6 必暴 / E5 不暴 / 一发只结算一个实例）。",
+    "⭐ **星魂 1 前半已落地（2026-12-04）**：`eidolon1_the_supported_ally_crits_more`（`SKILL_CAST` + `min_eidolon: 1` → `MODIFY_ATTR CRIT_CHANCE 0.1` + `while_holder_state: char:8007/mimi_support`），判据 `MemoryTrailblazerSupportTest.theSupportedAllyCritsMoreAtTheFirstEidolon`。✅ **后半「该效果对该目标的忆灵/忆师也生效、不可叠加」已全落地（2026-12-04）**：`eidolon1_the_support_also_reaches_the_allys_memosprite`（`target_summon_count >= 1` → 声援 + 10% 暴击挂到 `target_summon`）+ `eidolon1_the_support_also_reaches_the_allys_master`（`target is_summon` → 声援 + 10% 暴击挂到 `target_master`）。⚠ **2026-12-04 修了前半的一个真 bug**：原来写 `while_state`，它问的是**规则主人**（开拓者自己从不持有声援）⇒ 实测队友仍持有声援、+10% 却在她下个回合开始时被扫掉；已改成 `while_holder_state`（问载体自己）。⚠ 「不可叠加」不需要新机制：状态同名同长、`MODIFY_ATTR` 默认替换（实测重复施放增益 0.0）。",
+    "✅ **星魂 6「终结技的暴击率固定为 100%」已落地（2026-12-04）**：终结技那一发拆成 `ult_summon_mem_damage`（`max_eidolon: 5`）与 `ult_summon_mem_damage_eidolon6`（`min_eidolon: 6`）互斥两条，唯一差别是 `DAMAGE` 上的 `crit_rate: 1`（引擎本轮允许 `crit_rate` 单独出现：不掷骰、必暴、暴伤仍取攻击者自身面板）；召唤与充能留在不带星魂门的 `ult_summon_mem`。⭐ 旧登记的两个结论都**错了**，撤回：① 「被交接的那一发在这条规则之前就已结算」—— 被交接的只是**技能行**，真正结算的那一发就是规则的 `DAMAGE`（`DELEGATE_DAMAGE` 只是让技能行不结算）；② 「需要 `DELEGATE_DAMAGE` 上接受 `crit_rate`」—— `crit_rate` 本来就在 `DAMAGE` 上，缺的只是「不写 `crit_damage`」这一半。⚠ 实测前提：迷迷面板只声明速度/生命/攻击 ⇒ 暴击率与暴伤都是 0，所以这一发的**数值**与 E5 相同，差别在「算一次暴击」。判据 `MemoryTrailblazerEidolonSixTest.theUltimateAlwaysCritsAtTheSixthEidolon`（E6 必暴 / E5 不暴 / 一发只结算一个实例）。",
     "✅ **星魂 2 已落地（2026-12-04）**：`eidolon2_another_memosprite_pays_energy`（`TURN_START` + `actor is_summon` + **`!actor is_my_summon`** → `GAIN_ENERGY 8` 给自己，规则级 `per_turn: 1` —— 引擎的 `per_turn` 正好在**她的回合开始**重置）。⭐ 为「除迷迷以外」新增引擎布尔 `is_my_summon`（照 `is_summon` 的写法；可否定），文档见 `TRIGGER.md` 的条件表。判据 `MemoryTrailblazerEidolonTwoTest`（两臂各一场战斗：衣匠 +8 且同回合第二次 0；自家迷迷 0）。⭐ 顺带修了天赋那条的**真 bug**：`GAIN_RESOURCE { target: summon }` 在迷迷不在场时**会抛异常**（旧注记写“空集、不报错”是错的）⇒ 两条规则现在都带 `self_summon_count >= 1` 门。",
     "✅ **星魂 4 已全落地（2026-12-04）**：前半 `eidolon4_a_zero_energy_caster_charges_mem`（`actor_max_energy == 0` + `self_summon_count >= 1` → 迷迷 +3 充能）；后半 `eidolon4_the_zero_energy_holder_rides_harder`（同一发里的第二笔真伤 `0.06`，与 `cheer_true_damage_rider` 的 `0.28` 合计 34%）。⚠ **近似**：句子说的是「一个 34% 的实例」，这里拆成两笔（各取整，可能差 1）。判据 `MemoryTrailblazerEidolonFourTest` 两臂。"
   ],
@@ -344,11 +344,11 @@
         "attribute": "CRIT_CHANCE",
         "percent": 0.1,
         "permanent": true,
-        "while_state": "char:8007/mimi_support",
+        "while_holder_state": "char:8007/mimi_support",
         "target": "target"
       }],
       "source": "8007 开拓者•记忆 星魂 1 现在的记叙者: 「持有【迷迷的声援】的我方目标暴击率提高10%。」 参数 = [0.1]",
-      "_note": "「**持有【迷迷的声援】的我方目标暴击率提高 10%**」= `SKILL_CAST` + `min_eidolon: 1` → `MODIFY_ATTR CRIT_CHANCE 0.1` + **`while_state: char:8007/mimi_support`** ✓ —— 修正带状态门，所以只有**真的持有**那层声援时才 +10% ✓（状态到点/被替换后由门自动摘掉 ✓）。⚠ 之所以挂在 `SKILL_CAST`（而不是只写 `BATTLE_START`）：声援是**战技每次给一个队友**的，修正必须跟着每次施放落到新的持有者身上 ✓。⛔ 同句后半「该效果对该目标的**忆灵/忆师**也生效、不可叠加」仍开（要镜像到召唤物/主人，引擎没有这条通道）。判据 `MemoryTrailblazerSupportTest.theSupportedAllyCritsMoreAtTheFirstEidolon`。"
+      "_note": "「**持有【迷迷的声援】的我方目标暴击率提高 10%**」= `SKILL_CAST` + `min_eidolon: 1` → `MODIFY_ATTR CRIT_CHANCE 0.1` + **`while_holder_state: char:8007/mimi_support`** ✓ —— 活门问的是**载体自己**的状态，所以只有真的持有那层声援时才 +10% ✓（状态到点/被替换后由门自动摘掉 ✓）。⚠ 之所以挂在 `SKILL_CAST`（而不是只写 `BATTLE_START`）：声援是**战技每次给一个队友**的，修正必须跟着每次施放落到新的持有者身上 ✓。⚠ **2026-12-04 修了一个真 bug**：原来写的是 `while_state`，而它问的是**规则主人**（开拓者自己，她从不持有声援）⇒ 实测队友**仍持有**声援、+10% 却在她**下一个回合开始时**就被扫掉（`trailblazerHolds=false`、`afterAllyTurnBoundary aglaeaCritGain=0.0`）；`while_holder_state` 才是「持有声援的那个队友」的写法（1112 的注记：两者用错会**静默不生效**）。判据 `MemoryTrailblazerSupportTest.theSupportedAllyCritsMoreAtTheFirstEidolon`。"
     },
     {
       "on": "TURN_START",
@@ -390,9 +390,38 @@
       "id": "eidolon1_the_support_also_reaches_the_allys_memosprite",
       "min_eidolon": 1,
       "when": ["actor == self", "target_summon_count >= 1"],
-      "do": [{"op": "APPLY_BUFF", "buff": "char:8007/mimi_support", "turns": 3, "target": "target_summon"}],
+      "do": [
+        {"op": "APPLY_BUFF", "buff": "char:8007/mimi_support", "turns": 3, "target": "target_summon"},
+        {
+          "op": "MODIFY_ATTR",
+          "attribute": "CRIT_CHANCE",
+          "percent": 0.1,
+          "permanent": true,
+          "while_holder_state": "char:8007/mimi_support",
+          "target": "target_summon"
+        }
+      ],
       "source": "8007／8008 开拓者•记忆 星魂 1: 「当我方目标持有【迷迷的声援】时，【迷迷的声援】的效果对该目标的忆灵/忆师也生效，该效果不可叠加。」 参数 = [0.1]",
-      "_note": "「该效果对该目标的**忆灵/忆师也生效**，该效果**不可叠加**」= 战技每次给队友时，**同一层声援也挂到该队友的忆灵**上 ✓：`SKILL_CAST` + `min_eidolon: 1` + `target_summon_count >= 1` → `APPLY_BUFF { buff: 声援, turns: 3, target: target_summon }` ✓（`target_summon` 选择器：只有被指定者的召唤物、没有则空集 ✓）。这样忆灵的攻击也会吃到 `cheer_true_damage_rider` 的 28% ✓（它读的是「动作方持有声援」）。⚠ 「不可叠加」：状态是同一个 id、同一段时长 ⇒ 不会叠出第二层 ✓。⛔ 「忆师」那一半仍开：战技（正常玩法）指向的是**角色**，忆灵持有声援的情况只会在忆灵被直接指定时出现，引擎里没有「忆灵的忆师」可读通道。判据 `MemoryTrailblazerSupportTest.theSupportAlsoReachesTheAllysMemosprite`。"
+      "_note": "「该效果对该目标的**忆灵**也生效」= 战技每次给队友时，**同一层声援与那 +10% 暴击也挂到该队友的忆灵**上 ✓：`SKILL_CAST` + `min_eidolon: 1` + `target_summon_count >= 1` → `APPLY_BUFF { buff: 声援, turns: 3, target: target_summon }` + `MODIFY_ATTR CRIT_CHANCE 0.1 { while_holder_state: 声援, target: target_summon }` ✓（`target_summon` 选择器：只有被指定者的召唤物、没有则空集 ✓）。这样忆灵的攻击也会吃到 `cheer_true_damage_rider` 的 28% ✓（它读的是「动作方持有声援」）。⚠ **2026-12-04 补了缺的那一半**：原文说的是「【迷迷的声援】的**效果**」，而效果 = 状态 + 那 +10% 暴击；实测此前忆灵只拿到状态（`memCritGain=0.0`）。⚠ 「不可叠加」不需要新机制：状态是同一个 id、同一段时长 ⇒ 不会叠出第二层；`MODIFY_ATTR` 默认 `max_stacks: 1` ⇒ 重复施加是**替换**不是相加 ✓。判据 `MemoryTrailblazerSupportTest.theSupportAlsoReachesTheAllysMemosprite` 与 `theMemospriteCritsMoreToo`。"
+    },
+    {
+      "on": "SKILL_CAST",
+      "id": "eidolon1_the_support_also_reaches_the_allys_master",
+      "min_eidolon": 1,
+      "when": ["actor == self", "target is_summon"],
+      "do": [
+        {"op": "APPLY_BUFF", "buff": "char:8007/mimi_support", "turns": 3, "target": "target_master"},
+        {
+          "op": "MODIFY_ATTR",
+          "attribute": "CRIT_CHANCE",
+          "percent": 0.1,
+          "permanent": true,
+          "while_holder_state": "char:8007/mimi_support",
+          "target": "target_master"
+        }
+      ],
+      "source": "8007／8008 开拓者•记忆 星魂 1: 「当我方目标持有【迷迷的声援】时，【迷迷的声援】的效果对该目标的忆灵/忆师也生效，该效果不可叠加。」 参数 = [0.1]",
+      "_note": "「该效果对该目标的**忆师**也生效」= 战技**直接指向忆灵**时，同一层声援与那 +10% 暴击也挂到**召唤它的那个角色**身上 ✓：`SKILL_CAST` + `min_eidolon: 1` + `target is_summon` → `APPLY_BUFF { buff: 声援, turns: 3, target: target_master }` + `MODIFY_ATTR CRIT_CHANCE 0.1 { while_holder_state: 声援, target: target_master }` ✓。⭐ `target_master` 是本轮引擎新加的选择器（`target_summon` 的镜像：被指定者的**主人**；被指定者不是忆灵则空集）—— 此前 `summon` 只能指规则主人自己的忆灵、`target` 就是忆灵本身，没有通道可读「忆灵的忆师」。⚠ 与 `eidolon1_the_support_also_reaches_the_allys_memosprite` 互不干扰：忆灵自己没有召唤物，`target_summon_count >= 1` 那条不会触发 ✓。⚠ 「不可叠加」同前：状态同名同长、`MODIFY_ATTR` 默认替换 ⇒ 主人从两条路径拿到的是同一份，不会叠成 20% ✓。判据 `MemoryTrailblazerSupportTest` 的 `theSupportAlsoReachesTheAllysMaster`。"
     },
     {
       "on": "BATTLE_START",
