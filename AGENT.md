@@ -43,7 +43,7 @@
 
 1. 先判断是“通用能力”还是“某个角色的句子”；后者回内容侧。
 2. 新增词要同时做四件事：解析、执行、校验、引擎侧判据。
-3. 改完过四道闸门：全量测试、demo 与基线内容级对比、捕获 `compare`、`replay --strict`、`javadoc`。
+3. 改完过四道闸门：全量测试、demo 与基线内容级对比、捕获 `compare` 与 `replay --strict`、`javadoc`。
 4. 引擎与内容分开提交。
 5. 报告写清“跑了什么 / 没跑什么”。
 6. 引擎要以实际游戏为主。
@@ -67,7 +67,7 @@
 
 ### 0.6 量状态与项目地图
 
-- 状态现量脚本见 `HANDOVER.md` §3；三个不变量收尾时必须为 0：
+- 状态现量脚本随交接给出、不入库；三个不变量收尾时必须为 0：
   ① `implemented ⇔ 无 ⛔`；② `CONTENT-STATUS.md` 与 JSON 双向一致；③ 每条规则都有 `id`。
 - 权威语料在仓库外：`E:\aluminium_texts\<cid>_<角色名>.md`，读 `.md`。
 - 角色内容：`src/main/resources/game/characters/<cid>.json`。
@@ -251,7 +251,7 @@
 - 夹具前提不许被抽走。
 - 提交纪律。
 - “同形只准有一条”。
-- 四道闸门没有 Gradle 任务强制，全是手跑命令。
+- 四道闸门有 `gate` 任务一条命令跑齐（§九），但没有任何机器判据强制它跑过。
 
 ## 八、缺口登记格式
 
@@ -266,7 +266,7 @@
 ## 九、构建与环境
 
 - 唯一入口：`.\gradlew.bat gate --console=plain`。
-- 必须看到 `GATE: PASS tests=... failures=0 suites=... ; demos=5 ; scenarios=5 ; replay --strict ; javadoc`。
+- 必须看到 `GATE: PASS  tests=... failures=0 suites=... ; demos=... ; scenarios=... ; replay --strict ; javadoc`。
 - 已配阿里云 Maven/Gradle 插件镜像；慢主要来自“改主源后全量重编译测试类”，不是启动。
 - 改主源后第一次闸门读套件数，别只看 `PASS`；编译通过 ≠ 该类被编译过。
-- 提交历史已统一截成一句话；旧历史在标签 `backup-before-msg-rewrite`，确认后可删。
+- 提交历史已统一截成一句话；旧历史没有留在本地标签里。
