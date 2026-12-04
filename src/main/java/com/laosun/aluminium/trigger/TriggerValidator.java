@@ -1702,34 +1702,6 @@ public final class TriggerValidator {
     }
 
     /**
-     * Refuses every field a {@code RAISE_SKILL_LEVEL} effect does not read.
-     *
-     * <p>Note: It cannot reuse {@code rejectAmendmentExtras}: that one forbids {@code skill} outright (a
-     * {@code MODIFY_RULE} names a <b>rule</b>, never a slot), and this op's whole meaning is <b>which</b> slot is
-     * raised. Written out rather than parameterised because the two lists really are different statements - the
-     * shared-looking version made the op refuse the field it needs (measured: five cases went red with
-     * "raises exactly one number on the rule it names").
-     */
-    public static void rejectSkillLevelExtras(EffectSpec effect, String op, TriggerSpec spec) {
-        if (effect.getPercent() != null || effect.getScale() != null || effect.getTurns() != null
-                || effect.getPermanent() != null || effect.getUntil() != null
-                || effect.getAttribute() != null || effect.getBuff() != null
-                || effect.getTarget() != null || effect.getResource() != null
-                || effect.getDamageParam() != null || effect.getDamageLevel() != null
-                || effect.getElement() != null || effect.getControl() != null
-                || effect.getBaseChance() != null || effect.getKind() != null
-                || effect.getStacks() != null || effect.getTicksOn() != null
-                || effect.getAsAttack() != null || effect.getPerTarget() != null
-                || effect.getCritRate() != null || effect.getCritDamage() != null
-                || effect.getRule() != null) {
-            throw new IllegalArgumentException(
-                    "Op " + op + " raises skill slots' levels and states nothing else: \"skill\" (one slot) or "
-                            + "\"skills\" (several) and \"amount\" (how many levels), and it reads no other field "
-                            + "(source: " + spec.getSource() + ")");
-        }
-    }
-
-    /**
      * {@code while_stacks} and {@code while_stacks_min} are read as a pair: a threshold with no counter (or a counter with no
      * threshold) is half a sentence, and half a sentence silently behaves like "always on".
      */
@@ -1911,43 +1883,6 @@ public final class TriggerValidator {
             throw new IllegalArgumentException(
                     "Op " + op + " names an unknown skill slot '" + effect.getSkill()
                             + "' (source: " + spec.getSource() + ")");
-        }
-    }
-
-    /**
-     * Validates a {@code skills} list: at least one slot, every name a {@link SkillType}, and no slot twice.
-     *
-     * <p>A duplicate is refused because each entry raises the same slot again: {@code ["SKILL", "SKILL"]} with
-     * {@code amount: 9} would raise it by 18, which is not "the file's slots are nine levels up" but a counting
-     * accident that looks exactly like the intended line.
-     */
-    public static void requireSkillSlots(java.util.List<String> skills, String op, TriggerSpec spec) {
-        if (skills.isEmpty()) {
-            throw new IllegalArgumentException(
-                    "Op " + op + " states an empty \"skills\": list at least one slot, or omit the field to raise "
-                            + "one \"skill\" (source: " + spec.getSource() + ")");
-        }
-        java.util.Set<String> seen = new java.util.LinkedHashSet<>();
-        for (String raw : skills) {
-            if (raw == null || raw.isBlank()) {
-                throw new IllegalArgumentException(
-                        "Op " + op + " has a blank entry in \"skills\"; every entry must name a skill slot "
-                                + "(source: " + spec.getSource() + ")");
-            }
-            String slot = raw.trim().toUpperCase(Locale.ROOT);
-            try {
-                SkillType.valueOf(slot);
-            } catch (IllegalArgumentException e) {
-                throw new IllegalArgumentException(
-                        "Op " + op + " names an unknown skill slot '" + raw + "' in \"skills\" "
-                                + "(source: " + spec.getSource() + ")");
-            }
-            if (!seen.add(slot)) {
-                throw new IllegalArgumentException(
-                        "Op " + op + " names the skill slot '" + raw + "' twice in \"skills\"; each entry raises "
-                                + "that slot, so the duplicate would raise it twice "
-                                + "(source: " + spec.getSource() + ")");
-            }
         }
     }
 
