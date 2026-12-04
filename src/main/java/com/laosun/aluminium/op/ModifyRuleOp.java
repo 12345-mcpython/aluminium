@@ -42,7 +42,7 @@ public final class ModifyRuleOp implements OpHandler<ModifyRuleArgs> {
     public void validate(ModifyRuleArgs args, EffectSpec effect, TriggerSpec rule) {
         String op = op().name();
         TriggerValidator.requireRuleReference(effect, op, rule);
-        TriggerValidator.requireOneAmendment(effect, op, rule);
+        requireOneAmendment(effect, op, rule);
         if (args.amount() != null) {
             double amount = args.amount();
             if (amount < 1 || amount != Math.floor(amount)) {
@@ -52,7 +52,7 @@ public final class ModifyRuleOp implements OpHandler<ModifyRuleArgs> {
                                 + "which is a different number on a different rule) "
                                 + "(source: " + rule.getSource() + ")");
             }
-            TriggerValidator.rejectAmendmentExtras(effect, op, rule, "amount");
+            rejectAmendmentExtras(effect, op, rule, "amount");
         } else if (args.effectTurns() != null) {
             if (args.effectTurns() == 0) {
                 throw new IllegalArgumentException(
@@ -60,14 +60,14 @@ public final class ModifyRuleOp implements OpHandler<ModifyRuleArgs> {
                                 + "number of turns other than 0, got 0"
                                 + " (source: " + rule.getSource() + ")");
             }
-            TriggerValidator.rejectAmendmentExtras(effect, op, rule, "effect_turns");
+            rejectAmendmentExtras(effect, op, rule, "effect_turns");
         } else if (args.effectMaxStacks() != null) {
             if (args.effectMaxStacks() == 0) {
                 throw new IllegalArgumentException(
                         "Op " + op + " raises a rule's stack cap, so \"effect_max_stacks\" must not be 0 "
                                 + "(source: " + rule.getSource() + ")");
             }
-            TriggerValidator.rejectAmendmentExtras(effect, op, rule, "effect_max_stacks");
+            rejectAmendmentExtras(effect, op, rule, "effect_max_stacks");
         } else if (args.effectPercent() != null) {
             if (args.effectPercent() == 0) {
                 throw new IllegalArgumentException(
@@ -80,7 +80,7 @@ public final class ModifyRuleOp implements OpHandler<ModifyRuleArgs> {
                         "Op " + op + " raises the layers an application grants, so \"effect_amount\" must not be 0"
                                 + " (source: " + rule.getSource() + ")");
             }
-            TriggerValidator.rejectAmendmentExtras(effect, op, rule, "effect_amount");
+            rejectAmendmentExtras(effect, op, rule, "effect_amount");
         } else if (args.effectPercentScale() != null) {
             if (!(args.effectPercentScale() > 0)) {
                 throw new IllegalArgumentException(
@@ -88,12 +88,12 @@ public final class ModifyRuleOp implements OpHandler<ModifyRuleArgs> {
                                 + "(1.15 = \"increased by 15%\"); a non-positive factor would flip or erase them "
                                 + "(source: " + rule.getSource() + ")");
             }
-            TriggerValidator.rejectAmendmentExtras(effect, op, rule, "effect_percent_scale");
+            rejectAmendmentExtras(effect, op, rule, "effect_percent_scale");
         } else if (args.effectPercentFromResource() != null) {
             // A fifth amendment spelling: the SIZE is a resource, in basis points. Not `requireResource`: that checks
             // `resource`, and this spelling names its resource elsewhere.
-            TriggerValidator.rejectAmendmentExtras(effect, op, rule, "effect_percent_from_resource");
-            TriggerValidator.rejectAmendmentExtras(effect, op, rule, "effect_percent");
+            rejectAmendmentExtras(effect, op, rule, "effect_percent_from_resource");
+            rejectAmendmentExtras(effect, op, rule, "effect_percent");
         } else if (args.cooldownDelta() != null) {
             // "天赋的冷却时间减少 1 回合": a delta in whole turns, and zero is not a delta - the same reason
             // `effect_turns` refuses 0.
@@ -102,7 +102,7 @@ public final class ModifyRuleOp implements OpHandler<ModifyRuleArgs> {
                         "Op " + op + " amends a rule's cooldown, so \"cooldown_delta\" is a whole number of "
                                 + "turns other than 0 (negative lowers it) (source: " + rule.getSource() + ")");
             }
-            TriggerValidator.rejectAmendmentExtras(effect, op, rule, "cooldown_delta");
+            rejectAmendmentExtras(effect, op, rule, "cooldown_delta");
         } else {
             TriggerValidator.requirePercent(effect, op, rule);
             if (args.percent() <= 0 || args.percent() > 1) {
@@ -111,7 +111,7 @@ public final class ModifyRuleOp implements OpHandler<ModifyRuleArgs> {
                                 + "(0, 1]: 0.15 = \"raised by 15%\", got " + args.percent()
                                 + " (source: " + rule.getSource() + ")");
             }
-            TriggerValidator.rejectAmendmentExtras(effect, op, rule, "percent");
+            rejectAmendmentExtras(effect, op, rule, "percent");
         }
         TriggerEvent firesOn = TriggerEvent.fromString(rule.getOn());
         if (firesOn != TriggerEvent.BATTLE_START && firesOn != TriggerEvent.CAST_SETUP
@@ -162,6 +162,56 @@ public final class ModifyRuleOp implements OpHandler<ModifyRuleArgs> {
             owner.addRuleCooldownDelta(target, args.cooldownDelta());
         } else {
             owner.addRuleBaseChanceBonus(target, args.percent());
+        }
+    }
+
+    /**
+     * Exactly <b>one</b> amendment per {@code MODIFY_RULE}: a firing count, a probability, a value or a duration.
+     *
+     * <p>Note: Stated rather than inferred: two at once would make "which number did the author mean" a guess, and the
+     * guess would be a silent one (the extra field would simply be ignored).
+     */
+    private static void requireOneAmendment(EffectSpec effect, String op, TriggerSpec spec) {
+        int stated = 0;
+        for (Object candidate : new Object[]{effect.getAmount(), effect.getBaseChance(), effect.getPercent(),
+                effect.getEffectPercent(), effect.getEffectPercentScale(), effect.getEffectPercentFromResource(),
+                effect.getEffectAmount(), effect.getEffectTurns(), effect.getEffectMaxStacks(), effect.getCooldownDelta()}) {
+            if (candidate != null) {
+                stated++;
+            }
+        }
+        if (stated != 1) {
+            throw new IllegalArgumentException(
+                    "Op " + op + " must state exactly ONE amendment -- \"amount\" (firings per turn), \"base_chance\" "
+                            + "(probability), \"effect_percent\" (raise a value), \"effect_turns\" (raise a "
+                            + "duration), \"effect_amount\" (layers an application grants) or \"cooldown_delta\" (raise or lower a cooldown) -- but " + stated
+                            + " were stated (source: " + spec.getSource() + ")");
+        }
+    }
+
+    /**
+     * Refuses every field this op does not read, given the one amendment spelling {@code kept}.
+     *
+     * <p>Every field is refused outright except {@code cooldown_delta}, which names an amendment of its own and is
+     * therefore refused only when it is NOT the kept one.
+     */
+    private static void rejectAmendmentExtras(EffectSpec effect, String op, TriggerSpec spec, String kept) {
+        boolean bothOrNeither = "amount".equals(kept) ? effect.getPercent() != null : effect.getAmount() != null;
+        if (bothOrNeither || effect.getScale() != null || effect.getTurns() != null
+                || effect.getPermanent() != null || effect.getUntil() != null
+                || effect.getAttribute() != null || effect.getBuff() != null || effect.getSkill() != null
+                || effect.getTarget() != null || effect.getResource() != null
+                || effect.getDamageParam() != null || effect.getDamageLevel() != null
+                || effect.getElement() != null || effect.getControl() != null
+                || effect.getBaseChance() != null || effect.getKind() != null
+                || effect.getStacks() != null || effect.getTicksOn() != null
+                || effect.getAsAttack() != null || effect.getPerTarget() != null
+                || effect.getCritRate() != null || effect.getCritDamage() != null
+                || (!"cooldown_delta".equals(kept) && effect.getCooldownDelta() != null)) {
+            throw new IllegalArgumentException(
+                    "Op " + op + " raises exactly one number on the rule it names: either \"amount\" (how many more "
+                            + "times per turn) or \"percent\" (how much more likely), and it reads no other field "
+                            + "(source: " + spec.getSource() + ")");
         }
     }
 }
