@@ -275,6 +275,7 @@ _note  _source  _status  _gaps  _divergences  _changelog  _literal_reason  _comm
 | `self_hp` | 规则拥有者的**原始当前生命值**（不是百分比）；`hp_percent` 在「HP ≤ 1」这类句子上读不出来 |
 | `target_toughness_percent` | 目标**当前韧性 ÷ 韧性上限**（0..1 的分数）；没有韧性条的敌人答 NaN ⇒ 比较为假（1214 行迹 摧锋轴承） |
 | `self_energy_percent` / `self_max_energy` / `self_energy` | 自己的能量百分比 / 能量上限 / **当前能量** |
+| `actor_max_energy` | **事件发起者**的能量上限（忆灵这类没有能量条的单位答 0）—— 「能量上限为 0 的我方目标施放技能时」（8007/8008 星魂 4） |
 | `hit_count` / `weakness_hit_count` / `target_weakness_count` | 命中数 / 弱点命中数 / 目标弱点数 |
 | `target_debuff_count` / `target_dot_count` | 目标身上的负面数 / 持续伤害数 |
 | `target_buff_count` | 目标身上**可被解除的增益**数（不含永久加成与负面状态，与 `REMOVE_BUFF` 同一个谓词）；写「解除增益效果时…」用它 |

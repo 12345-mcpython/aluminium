@@ -2563,7 +2563,7 @@ final class TriggerConditionParser {
                     // target carries that a dispel would REALLY remove. `target_debuff_count` cannot answer it (it counts the
                     // other half), and a `has_state` cannot either (a skill may strip a modifier no state name covers).
                     "target_buff_count",
-                    "target_summon_count", "self_max_energy", "self_energy", "self_energy_percent", "self_hp", "from_skill_id", "damage_skill_key", "target_dot_count",
+                    "target_summon_count", "self_max_energy", "actor_max_energy", "self_energy", "self_energy_percent", "self_hp", "from_skill_id", "damage_skill_key", "target_dot_count",
                     // 「若目标处于**装备者施加的**持续伤害状态」 (light cone 23029): `target_dot_count` counts every DoT, this one
                     // counts only the ones whose source is the rule's owner - a DoT keeps its source, so the applier is a fact.
                     "target_dots_from_self",
