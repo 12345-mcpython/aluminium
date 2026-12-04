@@ -271,7 +271,7 @@ public class StateNameRegistryTest {
                     if (when.isJsonObject()) {
                         // A PREDICATE object names states too: {"type":"entity","json":{"state":"秘技"}}. The guard read
                         // only string conditions at first, so a rename of 「秘技」 left 27 of these behind while the
-                        // guard stayed green - green because it could not see them (HANDOVER §270).
+                        // guard stayed green - green because it could not see them.
                         predicateNames(when.getAsJsonObject(), users, name);
                         continue;
                     }
