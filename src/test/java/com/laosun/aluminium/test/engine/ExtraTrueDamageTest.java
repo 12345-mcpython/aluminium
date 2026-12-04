@@ -21,8 +21,8 @@ import java.util.Map;
 
 /**
  * acceptance: additional damage (附加伤害) and true damage (真实伤害), reproduced from the
- * real kits of 1309 Robin (知更鸟) and 1403 Tribbie (缇宝) (see {@code E:\code\blog\hsr\1309_知更鸟.md} /
- * {@code 1403_缇宝.md}).
+ * real kits of 1309 Robin (知更鸟) and 1403 Tribbie (缇宝) (see the 1309 / 1403 kit texts in the
+ * external corpus).
  *
  * <p><b>Additional damage (附加伤害)</b> official definition: "makes the hit target take 1 extra
  * instance of damage; this damage is not considered to have dealt 1 attack"
