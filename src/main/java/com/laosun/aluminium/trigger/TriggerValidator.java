@@ -1380,34 +1380,6 @@ public final class TriggerValidator {
         }
     }
 
-    /**
-     * Refuses the magnitude family ({@code amount} / {@code scale} / {@code percent} / {@code attribute} /
-     * {@code buff}) on an op that has no use for any of them.
-     * <p>Same reasoning as {@code requireNoTarget} and {@code requireNoStackArguments}: a field the interpreter
-     * never reads is a rule that says one thing and does another. The message names the field, because
-     * "which of my six fields was ignored" is otherwise a guessing game.
-     * Refuses the fields that would be a <b>second reading</b> of a skill's row, on the ops that cast a named skill
-     * through the engine's own {@code SkillExecutor} path ({@code CAST_SKILL}).
-     *
-     * <p>Why this is a refusal rather than "just ignore it": the op reads the multiplier from the row's first column,
-     * the neighbouring column for a blast, the element, the base attribute and the damage type from the skill's own
-     * data. An author who writes {@code damage_param} is asking for a different reading -- and the honest answer is
-     * no, because a second reading is how this op came to be broken in three ways at once (see {@code castSkill}).
-     * A field the engine silently ignores is the failure mode this project ranks worst.
-     */
-    public static void requireNoRowArguments(EffectSpec effect, String op, TriggerSpec spec) {
-        if (effect.getDamageParam() != null || effect.getDamageLevel() != null || effect.getAttribute() != null
-                || effect.getElement() != null || effect.getAmount() != null || effect.getScale() != null
-                || effect.getPercent() != null) {
-            throw new IllegalArgumentException(
-                    "Op " + op + " casts the named skill with that skill's OWN row, so it takes no "
-                            + "\"damage_param\" / \"damage_level\" / \"attribute\" / \"element\" / \"amount\" / "
-                            + "\"scale\" / \"percent\": those would be a second reading of numbers the engine "
-                            + "already reads once, and the engine's own cast path would ignore them without a word "
-                            + "(source: " + spec.getSource() + ")");
-        }
-    }
-
     /*
      * Validates the element of a per-turn damage: one of {@code DamageElement}'s spellings.
      * <p>An unknown name would otherwise become a DOT that applies to nothing - {@code DamageElement.fromString}
