@@ -446,6 +446,19 @@ public final class TriggerTargets {
                 CanHit chosen = require(ctx.target(), "target_summon", ctx);
                 return List.copyOf(battle.summonsOf(chosen));
             }
+            // The mirror of `target_summon`: the unit that SUMMONED the chosen one - "that target's 忆师" (8007/8008 Eidolon 1:
+            // 「…【迷迷的声援】的效果对该目标的忆灵/忆师也生效」). Nothing else can name it: `summon` is the rule owner's OWN
+            // memosprite and `target` is the memosprite itself. A chosen unit that is not a memosprite, or a hand-built one with
+            // no master, answers an EMPTY list - the clause simply does not apply, the convention `target_summon` follows.
+            // Note: needs no battle: the master link lives on the summon itself (Summon.master).
+            case "target_master" -> {
+                CanHit chosen = require(ctx.target(), "target_master", ctx);
+                if (!(chosen instanceof com.laosun.aluminium.entity.Summon memosprite)) {
+                    return List.of();
+                }
+                CanHit master = memosprite.getMaster();
+                return master == null ? List.of() : List.of(master);
+            }
             case TriggerVocabulary.TARGET_AND_SUMMON -> {
                 if (battle == null) {
                     throw new IllegalStateException(

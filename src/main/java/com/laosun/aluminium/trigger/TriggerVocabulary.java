@@ -80,6 +80,10 @@ public final class TriggerVocabulary {
                     // on the action order, addressable at last.
                     "countdown",
                     "target_and_summon", "target_summon", "all_enemies", "lowest_hp_ally",
+                    // the mirror of `target_summon`: the unit that SUMMONED the chosen one (8007/8008 Eidolon 1, "that target's
+                    // memosprite / memosprite-master"). Neither `summon` (the rule owner's OWN memosprite) nor `target` (the
+                    // memosprite itself) can name it. A chosen unit that is not a memosprite answers an EMPTY set.
+                    "target_master",
                     // Note: `actor` is `attacker` under the name the condition language and the events use. Reader:
                     // 1503's extra-turn reward - "该额外回合开始时，【美学底本】获得 30 点【好活当赏】" - where the unit to be
                     // paid is the event's actor (the archetype whose extra turn just began), not the rule's owner.
