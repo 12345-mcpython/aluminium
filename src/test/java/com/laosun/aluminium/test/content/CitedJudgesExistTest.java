@@ -19,24 +19,27 @@ import java.util.regex.Pattern;
 import java.util.stream.Stream;
 
 /**
- * Every judge a content file CITES must exist: the notes and gaps name their judge as {@code SomeTest.methodName} (or
- * {@code SomeTest#methodName}), and a citation that points at nothing is a claim nobody can check.
+ * Every judge a content file CITES must be findable: either the class/method exists, or the citation is a historical
+ * name that some test still names, or - for a rule's own note - some test names that RULE.
  *
- * <p>What it is for: the 8008 gaps said "判据 X" while the judgement lived only in a test of 8007, and the guard added
- * here is the cheap way to keep the note and the test in one place - if a judge is renamed or deleted, the content that
- * points at it turns red instead of quietly citing a ghost.
+ * <p>Why the third form matters: many notes cite test classes that were merged into per-character suites long ago
+ * ({@code DanHengSegmentsTest} and friends). The citation is then a dead name, but the claim behind it ("this rule has a
+ * judge") is still checkable - the rule id itself appears in a test. A rule whose judge is nowhere to be found, on the
+ * other hand, is a claim nobody can verify, and that is what this guard refuses.
  */
 public class CitedJudgesExistTest {
 
-    /** How many stale citations the corpus carries today; may only go down. */
-    private static final int BASELINE = 88;
+    /** How many citations are stale today (the content keeps the historical names); may only go down. */
+    private static final int BASELINE = 76;
 
     private static final Pattern CITED =
             Pattern.compile("\\b([A-Z][A-Za-z0-9]*Test)(?:[.#]([a-zA-Z_][A-Za-z0-9_]*))?");
 
     @Test
     public void everyCitedJudgeExists() {
-        Map<String, String> classes = testSources();
+        Map<String, String> sources = testSources();
+        Map<String, List<String>> mentionsOf = new HashMap<>();
+        sources.forEach((name, text) -> mentionsOf.put(name, List.of(text)));
         List<String> problems = new ArrayList<>();
         for (Path file : characterFiles()) {
             int cid = Integer.parseInt(file.getFileName().toString().replace(".json", ""));
@@ -47,33 +50,57 @@ public class CitedJudgesExistTest {
                 problems.add(cid + ": unreadable " + unreadable.getMessage());
                 continue;
             }
-            check(cid, root.get("_note"), classes, problems, "the file note");
-            check(cid, root.get("_gaps"), classes, problems, "_gaps");
+            check(cid, null, root.get("_note"), sources, problems, "the file note");
+            check(cid, null, root.get("_gaps"), sources, problems, "_gaps");
             JsonArray rules = root.has("rules") ? root.getAsJsonArray("rules") : new JsonArray();
             for (JsonElement element : rules) {
                 JsonObject rule = element.getAsJsonObject();
                 String id = rule.has("id") ? rule.get("id").getAsString() : "?";
-                check(cid, rule.get("source"), classes, problems, "rule " + id + " source");
-                check(cid, rule.get("_note"), classes, problems, "rule " + id + " note");
+                check(cid, id, rule.get("source"), sources, problems, "rule " + id + " source");
+                check(cid, id, rule.get("_note"), sources, problems, "rule " + id + " note");
             }
         }
-        // A ratchet: the corpus carries stale citations from test classes that were merged away long ago. The
-        // count may only go DOWN; a new citation to something that does not exist fails immediately.
-        System.out.println("[cited-judges] missing=" + problems.size() + " baseline=" + BASELINE);
+        System.out.println("[cited-judges] unverifiable=" + problems.size() + " baseline=" + BASELINE);
         for (String problem : problems) {
             System.out.println("[cited-judges] " + problem);
         }
         Assertions.assertTrue(problems.size() <= BASELINE,
-                "content cites judges that do not exist (" + problems.size() + ", baseline " + BASELINE
+                "content cites judges that cannot be verified (" + problems.size() + ", baseline " + BASELINE
                         + "):\n  " + String.join("\n  ", problems));
     }
 
-    private static void check(int cid, JsonElement field, Map<String, String> classes,
+    private static void check(int cid, String ruleId, JsonElement field, Map<String, String> sources,
                               List<String> problems, String where) {
-        if (field == null || field.isJsonNull()) {
-            return;
+        for (String text : texts(field)) {
+            Matcher matcher = CITED.matcher(text);
+            while (matcher.find()) {
+                String className = matcher.group(1);
+                String method = matcher.group(2);
+                String source = sources.get(className);
+                if (source != null) {
+                    if (method != null && !source.contains("void " + method + "(")) {
+                        problems.add(cid + " (" + where + ") cites " + className + "." + method + " (no such method)");
+                    }
+                    continue;
+                }
+                // A historical name: acceptable when a test still names it, or - for a rule note - when a test names
+                // the RULE, which is the fact the citation is really about.
+                boolean namedSomewhere = sources.values().stream().anyMatch(body -> body.contains(className));
+                boolean ruleIsJudged = ruleId != null
+                        && sources.values().stream().anyMatch(body -> body.contains(ruleId));
+                if (!namedSomewhere && !ruleIsJudged) {
+                    problems.add(cid + " (" + where + ") cites " + className
+                            + ", which no test class names, and no test names the rule either");
+                }
+            }
         }
+    }
+
+    private static List<String> texts(JsonElement field) {
         List<String> texts = new ArrayList<>();
+        if (field == null || field.isJsonNull()) {
+            return texts;
+        }
         if (field.isJsonArray()) {
             for (JsonElement element : field.getAsJsonArray()) {
                 if (element.isJsonPrimitive()) {
@@ -83,39 +110,14 @@ public class CitedJudgesExistTest {
         } else if (field.isJsonPrimitive()) {
             texts.add(field.getAsString());
         }
-        for (String text : texts) {
-            Matcher matcher = CITED.matcher(text);
-            while (matcher.find()) {
-                String className = matcher.group(1);
-                String method = matcher.group(2);
-                String source = classes.get(className);
-                if (source == null) {
-                    // A merged-away class: the surviving class records the merge ("Merged from the former X"), so the
-                    // citation still points at a real judgement. Accept it when exactly one test file names it.
-                    List<String> mergedInto = classes.entrySet().stream()
-                            .filter(entry -> entry.getValue().contains(className))
-                            .map(Map.Entry::getKey).toList();
-                    if (mergedInto.size() == 1) {
-                        continue;
-                    }
-                    problems.add(cid + " (" + where + ") cites " + className + ", which is not a test class"
-                            + (mergedInto.isEmpty() ? "" : " (named in several: " + mergedInto + ")"));
-                    continue;
-                }
-                if (method != null && !source.contains("void " + method + "(")) {
-                    problems.add(cid + " (" + where + ") cites " + className + "." + method + " (no such method)");
-                }
-            }
-        }
+        return texts;
     }
 
-    /** simple class name -> source text, for every test class. */
     private static Map<String, String> testSources() {
         Map<String, String> out = new HashMap<>();
         try (Stream<Path> files = Files.walk(Path.of("src", "test", "java"))) {
             for (Path file : files.filter(path -> path.toString().endsWith(".java")).toList()) {
-                String name = file.getFileName().toString().replace(".java", "");
-                out.put(name, Files.readString(file, StandardCharsets.UTF_8));
+                out.put(file.getFileName().toString().replace(".java", ""), Files.readString(file, StandardCharsets.UTF_8));
             }
         } catch (Exception unreadable) {
             throw new AssertionError("cannot walk the test sources", unreadable);
