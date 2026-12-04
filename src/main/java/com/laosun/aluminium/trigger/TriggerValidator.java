@@ -561,29 +561,6 @@ public final class TriggerValidator {
         }
     }
 
-    /**
-     * Exactly <b>one</b> amendment per {@code MODIFY_RULE}: a firing count, a probability, a value or a duration.
-     *
-     * <p>Note: Stated rather than inferred: two at once would make "which number did the author mean" a guess, and the
-     * guess would be a silent one (the extra field would simply be ignored).
-     */
-    public static void requireOneAmendment(EffectSpec effect, String op, TriggerSpec spec) {
-        int stated = 0;
-        for (Object candidate : new Object[]{effect.getAmount(), effect.getBaseChance(), effect.getPercent(),
-                effect.getEffectPercent(), effect.getEffectPercentScale(), effect.getEffectPercentFromResource(),
-                effect.getEffectAmount(), effect.getEffectTurns(), effect.getEffectMaxStacks(), effect.getCooldownDelta()}) {
-            if (candidate != null) {
-                stated++;
-            }
-        }
-        if (stated != 1) {
-            throw new IllegalArgumentException(
-                    "Op " + op + " must state exactly ONE amendment -- \"amount\" (firings per turn), \"base_chance\" "
-                            + "(probability), \"effect_percent\" (raise a value), \"effect_turns\" (raise a "
-                            + "duration), \"effect_amount\" (layers an application grants) or \"cooldown_delta\" (raise or lower a cooldown) -- but " + stated
-                            + " were stated (source: " + spec.getSource() + ")");
-        }
-    }
 
     /**
      * Validates the optional {@code scale} of a {@code MODIFY_ATTR}, and the flat {@code amount} that comes with it.
@@ -1727,7 +1704,7 @@ public final class TriggerValidator {
     /**
      * Refuses every field a {@code RAISE_SKILL_LEVEL} effect does not read.
      *
-     * <p>Note: It cannot reuse {@link #rejectAmendmentExtras}: that one forbids {@code skill} outright (a
+     * <p>Note: It cannot reuse {@code rejectAmendmentExtras}: that one forbids {@code skill} outright (a
      * {@code MODIFY_RULE} names a <b>rule</b>, never a slot), and this op's whole meaning is <b>which</b> slot is
      * raised. Written out rather than parameterised because the two lists really are different statements - the
      * shared-looking version made the op refuse the field it needs (measured: five cases went red with
@@ -1821,25 +1798,6 @@ public final class TriggerValidator {
         }
     }
 
-    public static void rejectAmendmentExtras(EffectSpec effect, String op, TriggerSpec spec, String kept) {
-        boolean bothOrNeither = "amount".equals(kept) ? effect.getPercent() != null : effect.getAmount() != null;
-        if (bothOrNeither || effect.getScale() != null || effect.getTurns() != null
-                || effect.getPermanent() != null || effect.getUntil() != null
-                || effect.getAttribute() != null || effect.getBuff() != null || effect.getSkill() != null
-                || effect.getTarget() != null || effect.getResource() != null
-                || effect.getDamageParam() != null || effect.getDamageLevel() != null
-                || effect.getElement() != null || effect.getControl() != null
-                || effect.getBaseChance() != null || effect.getKind() != null
-                || effect.getStacks() != null || effect.getTicksOn() != null
-                || effect.getAsAttack() != null || effect.getPerTarget() != null
-                || effect.getCritRate() != null || effect.getCritDamage() != null
-                || (!"cooldown_delta".equals(kept) && effect.getCooldownDelta() != null)) {
-            throw new IllegalArgumentException(
-                    "Op " + op + " raises exactly one number on the rule it names: either \"amount\" (how many more "
-                            + "times per turn) or \"percent\" (how much more likely), and it reads no other field "
-                            + "(source: " + spec.getSource() + ")");
-        }
-    }
 
     /**
      * Validates {@code RESIST_DEBUFF}'s {@code "kind"}: one of the classes the documents name
