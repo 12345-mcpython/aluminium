@@ -113,6 +113,17 @@ public class Damage {
      * will not roll again from the stat sheet.
      */
     private boolean critFixed;
+    /**
+     * Whether this segment's crit RATE was fixed by the effect that created it, leaving the crit DAMAGE to the
+     * attacker's own sheet: {@code Battle.assemble} will not roll, but it reads the crit damage exactly as a rolled
+     * crit reads it.
+     */
+    private boolean critRateFixed;
+    /**
+     * What the fixed rate decides: {@code true} = the segment always crits (rate 1.0), {@code false} = it never crits
+     * (rate 0.0). Only meaningful once {@link #critRateFixed} is set.
+     */
+    private boolean critRateCrits;
 
     /**
      * Is this entity the defender in this damage segment?
@@ -693,6 +704,42 @@ public class Damage {
         critArea().set(isCrit, criticalDamage);
         this.critFixed = true;
         return this;
+    }
+
+    /**
+     * Have the effect fix this segment's crit RATE only ("this damage's crit rate is fixed at 100%"), leaving the
+     * crit damage to the attacker's own sheet.
+     *
+     * <p>Difference from {@link #fixedCrit(boolean, double)}: that one states BOTH numbers, so it sets
+     * {@code critFixed} and the settlement never reads the sheet. This one must NOT resolve the crit damage here: it
+     * is read in {@code Battle.assemble} after {@code DEALING_DAMAGE}, so an instance-level crit-damage rider still
+     * applies - resolving it at construction would silently drop those riders.
+     *
+     * @param isCrit whether the fixed rate makes this segment crit ({@code true} = 100%, {@code false} = 0%)
+     * @return this segment
+     */
+    public Damage fixedCritRate(boolean isCrit) {
+        this.critRateFixed = true;
+        this.critRateCrits = isCrit;
+        return this;
+    }
+
+    /**
+     * Whether the effect fixed this segment's crit RATE and left the crit damage to the sheet.
+     *
+     * @return {@code true} when the roll must not happen at all
+     */
+    public boolean isCritRateFixed() {
+        return critRateFixed;
+    }
+
+    /**
+     * What the fixed crit rate decides for this segment.
+     *
+     * @return {@code true} = always crits, {@code false} = never crits
+     */
+    public boolean fixedRateCrits() {
+        return critRateCrits;
     }
 
     /*

@@ -1994,7 +1994,8 @@ public final class TriggerValidator {
     }
 
     /**
-     * Validates a <b>stated crit</b> on a damage instance: {@code crit_rate: 1} plus {@code crit_damage: X}.
+     * Validates a <b>stated crit</b> on a damage instance: {@code crit_rate: 1} (or {@code 0}), optionally together
+     * with {@code crit_damage: X}.
      *
      * <p>Note: <b>Two legal rates, and they are the two ways of taking the roll away</b>:
      * {@code 1.0} = "always crits, no roll" (1505's riders) and {@code 0.0} = "<b>never</b> crits, no roll" - the
@@ -2003,16 +2004,22 @@ public final class TriggerValidator {
      * exactly like a zone discrepancy (measured: 260.23584 -> 520.45168, a clean 2.0 that cost four rounds).
      * Note: Any other number is still refused: a probabilistic rate is the {@code CRIT_CHANCE} attribute, and these two
      * are not probabilities at all - they mean "the roll does not happen".
+     *
+     * <p>Note: <b>{@code crit_damage} is optional, and that is the sentence which fixes the RATE only</b> (8007/8008
+     * Eidolon 6: the ultimate's crit rate is fixed at 100%). Stated alone, the rate takes the roll away and the crit
+     * damage stays the attacker's own sheet - read exactly as a rolled crit reads it, after {@code DEALING_DAMAGE}, so
+     * an instance-level crit-damage rider still applies. Stated together, the number wins over the sheet (that pair is
+     * what a rider copying a settled damage uses). A {@code crit_damage} WITHOUT a rate is still refused: it says which
+     * number a roll nobody described would use.
      */
     public static void requireFixedCrit(EffectSpec effect, String op, TriggerSpec spec) {
         if (effect.getCritRate() == null && effect.getCritDamage() == null) {
             return;
         }
-        if (effect.getCritRate() == null || effect.getCritDamage() == null) {
+        if (effect.getCritRate() == null) {
             throw new IllegalArgumentException(
-                    "Op " + op + " states half a fixed crit: \"crit_rate\" (100% or 0%) and \"crit_damage\" (e.g. 1.5 "
-                            + "for 150%; with a 0% rate the damage is what the instance settles without a crit) go "
-                            + "together, because neither number is usable without the other "
+                    "Op " + op + " states \"crit_damage\" without \"crit_rate\": a crit damage says which number a "
+                            + "crit would use, and without the rate nothing says the roll does not happen "
                             + "(source: " + spec.getSource() + ")");
         }
         if (effect.getCritRate() != 1.0 && effect.getCritRate() != 0.0) {
@@ -2022,7 +2029,7 @@ public final class TriggerValidator {
                             + "crit rate is the CRIT_CHANCE attribute, and \"fixed\" means the roll does not happen at "
                             + "all (source: " + spec.getSource() + ")");
         }
-        if (effect.getCritRate() == 1.0 && effect.getCritDamage() <= 0) {
+        if (effect.getCritDamage() != null && effect.getCritRate() == 1.0 && effect.getCritDamage() <= 0) {
             throw new IllegalArgumentException(
                     "Op " + op + " has \"crit_damage\": " + effect.getCritDamage() + ", which is not a crit damage "
                             + "(1.5 = 150%) (source: " + spec.getSource() + ")");
