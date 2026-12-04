@@ -2309,6 +2309,9 @@ public class TriggerTable {
                 // "若装备者的能量上限大于等于…" -- not an attribute (`CanHit.getMaxEnergy()` is a field, and the
                 // attribute table has no slot for it), which is exactly why it needed a variable of its own.
                 case "self_max_energy" -> ctx.owner() == null ? Double.NaN : ctx.owner().getMaxEnergy();
+                // 「能量上限为 0 的我方目标施放技能时」 (8007/8008 Eidolon 4): the CASTER energy cap, not the owner own.
+                // A memosprite (the units with no energy bar) answers 0, which is exactly what the clause asks about.
+                case "actor_max_energy" -> ctx.actor() == null ? Double.NaN : ctx.actor().getMaxEnergy();
                 // "若消耗后**能回满能量**" (1014 Saber's Skill): the CURRENT energy, which neither the cap above nor
                 // `self_energy_percent` can stand in for - the clause adds stacks x 8 to it and compares with the cap, so a
                 // fraction would lose the units. Unreadable with no owner, like every other variable here.
