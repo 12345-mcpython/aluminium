@@ -1,4 +1,4 @@
-package com.laosun.aluminium.test.content.characters;
+package com.laosun.aluminium.test.engine;
 
 import com.laosun.aluminium.engine.Battle;
 import com.laosun.aluminium.model.EffectSpec;
