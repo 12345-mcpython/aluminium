@@ -116,6 +116,16 @@ test {
     // declared here - so editing the ledger alone left `:test` UP-TO-DATE and the ledger guards did not
     // run. The two files above are declared for exactly this reason; this one was the omission.
     inputs.file('CONTENT-STATUS.md')
+    // Same trap, fourth instance: HSR.md is the damage-zone spec the tests cite by section (DamageChainFactorsTest
+    // sections 2.2 and 10.3, ResistZoneTest 2.5, DamageTypeTest 6.4). Declared for the same reason - an edit to
+    // the spec must re-run `:test`, not leave the previous verdict in place.
+    inputs.file('HSR.md')
+    // Same trap, fifth and widest: DamageComparatorTest reads `scenarios/capture-*.json` (the 7.6 MB capture)
+    // and BattleReplayTest reads `scenarios/replay-*.json`, and `scenarios/` is NOT on the test runtime
+    // classpath (the two lines above add only the demo and tools outputs). Editing either scenario therefore
+    // leaves `:test` UP-TO-DATE, i.e. the comparison keeps a verdict about a file that has changed. `gate`
+    // forces the run, but plain `:test` is the loop a change is usually made in.
+    inputs.files(fileTree('scenarios') { include 'capture-*.json', 'replay-*.json' })
     // When the requested task is `gate`, the tests must REALLY run: `gate` is the thing a report cites, and an
     // UP-TO-DATE `:test` rewrites the previous XML - the exact trap §3.3 documents. Plain `:test` stays incremental.
     outputs.upToDateWhen { !gradle.startParameter.taskNames.any { it == 'gate' || it.endsWith(':gate') } }
