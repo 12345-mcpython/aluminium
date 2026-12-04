@@ -51,80 +51,8 @@ import java.util.Set;
  * prerequisite phase has not landed yet is <b>rejected at load time</b> with the phase named, so a
  * content author learns immediately instead of shipping a rule that silently never works. Those
  * load-time rules live in {@link TriggerValidator}; this class is the half that runs a rule which
- * passed them. The table below is kept only as a tombstone and is no longer a contract: the shared
- * vocabulary is {@link TriggerOperator}, whose constants {@link TriggerVocabulary} derives its sets from.
- *
- * <table border="1">
- *   <caption><b>⚠ Stale on purpose - do not extend.</b> Removed as a registration site: it documents
- *       19 of the 63 wired ops, and its {@code DAMAGE} row is contradicted by {@link TriggerValidator}
- *       (a literal {@code scale} + {@code percent} is accepted). The op set is {@link TriggerOperator};
- *       what an op accepts is declared by the code that reads it.</caption>
- *   <tr><th>op</th><th>arguments</th><th>status</th></tr>
- *   <tr><td>{@code GAIN_ENERGY}</td><td>{@code amount}</td><td>wired</td></tr>
- *   <tr><td>{@code RAISE_ENERGY_TO}</td><td>{@code percent} (a floor; no-op when already above)</td><td>wired</td></tr>
- *   <tr><td>{@code GAIN_SKILL_POINT}</td><td>{@code amount}</td><td>wired</td></tr>
- *   <tr><td>{@code RAISE_SKILL_POINT_CAP}</td><td>{@code amount} (negative takes the bonus away)</td><td>wired</td></tr>
- *   <tr><td>{@code HEAL}</td><td>{@code amount}, optional {@code target} - <b>or</b> {@code scale} +
- *       {@code percent} (a share of a Max HP); the share may also be read out of the owner's own skill row at its
- *       current level ({@code percent_from_skill_param}), and the flat part either literally or the same way
- *       ({@code amount_from_skill_param})</td><td>wired</td></tr>
- *   <tr><td>{@code SHIELD}</td><td>{@code amount}, optional {@code target} - <b>or</b> {@code scale} +
- *       {@code percent}; same two level-aware spellings as {@code HEAL}</td><td>wired</td></tr>
- *   <tr><td>{@code EXTRA_TURN}</td><td>optional {@code target}</td><td>wired</td></tr>
- *   <tr><td>{@code ADVANCE}</td><td>{@code percent}, optional {@code target}</td><td>wired (0.0-1.0 = the fraction of the target's <b>remaining</b> time to act that gets skipped)</td></tr>
- *   <tr><td>{@code MODIFY_ATTR}</td><td>{@code attribute}, {@code percent}, <b>exactly one of</b>
- *       {@code turns} / {@code permanent} / {@code until}, optional {@code target}, {@code max_stacks} (alias
- *       {@code stacks})</td>
- *       <td>wired - a negative {@code percent} becomes a {@code DEBUFF}, so a buff and a
- *           debuff on the same attribute coexist; for a ratio attribute ({@code CRIT_ATTACK} and
- *           friends) {@code percent} is the value itself (0.25 = +25 percentage points), because an
- *           additive percentage would multiply their zero base and change nothing.
- *           <b>{@code permanent: true}</b> means "until the battle ends": the modifier is never
- *           ticked, so its duration is unbounded rather than merely long. <b>{@code until}</b> is the
- *           third duration and the one the texts keep asking for - the "ends after the first attack is cast" one is not a
- *           number of turns; it ends the buff when its <b>owner</b> attacks / casts a Skill / casts an
- *           Ultimate ({@code AbstractBuff.Lifetime}), and such a buff is likewise never ticked.
- *           <b>{@code max_stacks}</b>
- *           (&gt; 1) makes re-applications <b>accumulate</b> up to that cap instead of replacing the
- *           previous one; each stack is an ordinary buff instance with its own id, so it can be
- *           removed on its own. Absent {@code max_stacks} keeps the historical replace behaviour.</td></tr>
- *   <tr><td>{@code BOOST_DAMAGE}</td><td>{@code percent}</td>
- *       <td>wired - changes <b>the instance being settled</b> when the rule fires on
- *           {@code DEALING_DAMAGE} ("the damage dealt to a target in state X is raised by Y%"). No duration, no target and no
- *           buff: the instance is the state, so nothing persists and nothing can leak into the next hit</td></tr>
- *   <tr><td>{@code DISPEL}</td><td>{@code amount}, optional {@code target}</td>
- *       <td>wired - removes up to {@code amount} <b>negative effects</b> ("remove N negative effects"), newest
- *           first. What counts as negative is {@code AbstractBuff.isDebuff()}, decided per buff class</td></tr>
- *   <tr><td>{@code MODIFY_DAMAGE_TAKEN}</td><td>{@code percent}, <b>exactly one of</b> {@code turns} /
- *       {@code permanent} / {@code until}, optional {@code target}</td>
- *       <td>wired - the sign decides the zone: {@code percent > 0} is "damage taken is raised" (vulnerability,
- *           a debuff on the defender), {@code percent < 0} is "damage taken is lowered" (reduction, a buff on the
- *           defender). Neither is an attribute, which is why {@code MODIFY_ATTR} cannot express them</td></tr>
- *   <tr><td>{@code REMOVE_STACK}</td><td>{@code attribute}, {@code amount}, optional {@code target}</td>
- *       <td>wired - takes up to {@code amount} stacks of that attribute's modifier off the target
- *           ("remove 1 stack per turn"); removing nothing is not an error, because the rule fires every turn
- *           anyway</td></tr>
- *   <tr><td>{@code SPEND_STEPS}</td><td>{@code steps} ({@code "<counter>:<step>"})</td>
- *       <td>wired - consumes {@code floor(value / step) * step} of that counter: the other half of
- *           {@code per_steps}, which counts the milestones an effect repeats without spending them. The two are
- *           separate because one rule may pay TWO effects per milestone while the counter is charged once</td></tr>
- *   <tr><td>{@code APPLY_BUFF}</td><td>{@code buff}, <b>exactly one of</b> {@code turns} /
- *       {@code permanent} / {@code until}, optional {@code target}</td>
- *       <td>wired - puts the target into a <b>named state</b> ({@code StateBuff}, e.g. [协奏]/[转魄]/
- *           [shock]). What the state <i>does</i> is separate effects conditioned on {@code has_state}, which
- *           keeps "what the state is" apart from "what it changes"; plain stat buffs stay {@code MODIFY_ATTR}</td></tr>
- *   <tr><td>{@code GAIN_RESOURCE} / {@code SPEND_RESOURCE}</td><td>{@code resource}, {@code amount}</td>
- *       <td>wired</td></tr>
- *   <tr><td>{@code REDUCE_TOUGHNESS}</td><td>{@code amount}</td><td>needs an element + enemy target</td></tr>
- *   <tr><td>{@code SUMMON}</td><td><b>no arguments</b></td>
- *       <td>wired - brings the <b>rule owner's own memosprite</b> onto the field
- *           ({@code Battle.summonMemosprite}). No {@code target}: a memosprite belongs to its summoner and
- *           fights for that camp, so there is nothing to point at. Idempotent - "if already on the field, its HP is
- *           restored to its maximum" is what the texts say and the refresh is <b>not</b> modelled, so a second firing
- *           keeps the one already out rather than making a second copy</td></tr>
- *   <tr><td>{@code DAMAGE}</td><td>{@code skill}, {@code damage_param}, optional {@code target}</td>
- *       <td>wired</td></tr>
- * </table>
+ * passed them. The shared vocabulary is {@link TriggerOperator}; {@link TriggerVocabulary} derives its
+ * sets from it, and what an op accepts is declared by the handler that reads it.
  *
  * <p>Effects run in the order written. Every effect credits the <b>owner</b> (the character whose
  * table fired) unless it names a {@code target}; see {@link TriggerTargets#resolveTarget}.
