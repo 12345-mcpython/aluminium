@@ -12,7 +12,9 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
+import java.util.stream.Stream;
 
 /**
  * A RATCHET on "the number in the rule is a row of the skill table, typed by hand".
@@ -21,108 +23,355 @@ import java.util.Set;
  * Lv10 through its {@code level_convention} rule. That is exact only while the slot stays at 10: an Eidolon that adds
  * levels (「战技等级+2」) moves the row and the literal does not follow. Measured 2026-10-31: 219 rules read this way.
  *
- * <p>Fixing all of them is a corpus-wide job, so this test does the one thing that stops the bleeding: it fails when the
- * count <b>grows</b>. A new rule should read the row ({@code percent_from_skill_param}, {@code skill} + {@code damage_param},
- * or a {@code value} provider) instead of restating its Lv10 cell.
+ * <p><b>What is left is the closure, not a count.</b> Every suspect must be on one of two lists: {@link #DECIDED}, where
+ * the reason the literal is not a frozen row is recorded and checkable, or {@link #UNRESOLVED}, where the literal really
+ * does freeze a row that moves with the level and is still to be read. A suspect on neither fails, a line whose suspect
+ * disappeared fails too, and a line cannot be on both - so the two lists are the whole ratchet. A new rule should read
+ * the row ({@code percent_from_skill_param}, {@code skill} + {@code damage_param}, or a {@code value} provider) instead
+ * of restating its Lv10 cell.
+ *
+ * <p><b>How the scan decides "picked Lv10".</b> Only the four slots a rule can NAME are inspected (8/9/10/12 are the
+ * enhanced rows and no SkillType reaches them, so a number matching one cannot be replaced by a row read at all), and
+ * only columns with at least three values (a constant column is not the fault). A literal counts when it equals the Lv10
+ * cell while differing from both the first and the last cell. Counters are not counted at all (see MAGNITUDE_OPS): "gain
+ * 1 point" style counts only coincided with a Lv10 cell. ⚠ A file whose {@code level_convention} pins only SOME slots
+ * still runs the others at Lv1, so a literal there is exact and a row read would silently drop it (measured on 1215: its
+ * convention raises the TALENT only, so the Ultimate numbers must stay literal).
  */
 public class HardcodedSkillRowRatchetTest {
 
     /**
-     * Every remaining entry is a DECIDED one - the reason is recorded in the rules' own `_note` fields, grouped by reason:
-     *   - a fixture that never calls `startBattle()`, so the file's level convention never fires (AGENT item 28);
-     *   - a rule whose share is scaled by an Eidolon through `MODIFY_RULE effect_percent_scale`, where a literal is
-     *     multiplied and a row share is ADDED (item 27);
-     *   - a coincidence: the source sentence names no such slot (item 26, bucket B).
-     * The number is therefore a CEILING of decided cases, not a backlog: converting one of them would change behaviour.
+     * Every suspect that is a DECIDED exception, each with the reason reading the row would be wrong or impossible.
+     * The reason is always a fact a reader can check: an Eidolon / technique / trace parameter has no level axis, or
+     * the column the scan matched belongs to a different clause of the skill, or the number is scaled by
+     * {@code MODIFY_RULE effect_percent_scale} (item 27), or the caster is a summon with no row of its own.
      *
-     * The measured count on 2026-10-31. Counters are not counted at all (see MAGNITUDE_OPS): 12 of the original
-     * entries were "gain 1 point" style counts that only coincided with a Lv10 cell. ⚠ A file whose `level_convention` pins only SOME slots still runs the others at
-     * Lv1, so a literal there is exact and a row read would silently drop it (measured on 1215: its convention raises the
-     * TALENT only, so the Ultimate numbers must stay literal). Counted over the four NAMED slots only (8/9/10/12 are the enhanced rows and
-     * no SkillType reaches them, so a number matching one cannot be replaced by a row read at all), after four
-     * corrections: 1009 reads its four rows instead of restating them, and
-     * numbers a character TRACE states are no longer reported (52 of the original 219 were trace constants, which are not
-     * leveled and therefore exact). Lowering it is progress; raising it is the fault this test exists to catch.
-     *
-     * <p>2026-11-01: 1412's Eidolon 4 「终结技的伤害倍率提高 240%」 is a STAR-SOUL parameter (2.4) that happens to equal a row
-     * cell, so the scan cannot tell it from a frozen row. It is a share of the SETTLED damage (x3.4), not of the row, and
-     * the rule's own `_note` records why.
+     * <p>Adding a line here means "this literal is not a frozen skill row, and here is why".
      */
-    // 37 since 2026-11-02: 1112 Topaz's Eidolon 1 writes 0.25 (「受到的追加攻击暴击伤害提高 25%」) - a STAR-SOUL parameter that
-    // happens to equal a row cell, like 1412's 2.4 above. No reader exists for an Eidolon row, so it stays literal.
-    // 38 since 2026-11-02: 1106 Pela's Eidolon 6 writes 0.4 (「造成等同于佩拉 40% 攻击力的冰属性附加伤害」) - again a
-    // STAR-SOUL parameter (its `param` is [0.4]) that happens to equal her Ultimate's Lv10 base-chance cell (30%→45%, Lv10 40%).
-    // Same verdict: no reader exists for an Eidolon row, so it stays literal.
-    // 39 since 2026-11-04: 1218 Jiaoqiu's Eidolon 6 needs a SECOND copy of the talent's stacking rule (its only difference is
-    // `max_stacks` 5 vs 9), so its `percent: 1.8` is a second literal of the same cell. The literal is deliberate: Eidolon 2
-    // raises that burn with `MODIFY_RULE effect_percent_scale: 4`, which MULTIPLIES a literal but ADDS to a row share
-    // (AGENT item 27) - reading the row would turn x4 into +3, which `JiaoqiuEidolonTwoTest` measured.
-    // 40 since 2026-11-04: 1512 Robin's Eidolon 6 writes 1.0 (「忆灵技的伤害倍率提高原倍率的 100%」) as a BOOST_DAMAGE share.
-    // It is an EIDOLON parameter, not a row cell: the clause doubles one instance's damage, and the only spelling for that is a
-    // boost share - reading a row would express a different number (the row's ratio, not twice it).
-    // 41 since 2026-11-04: 1303 Ruan Mei's Eidolon-2 half writes 0.32 for 「伤害提高 32.00%」 -- a STAR-SOUL/EIDOLON-independent
-    // number from the Skill's own text, not a row cell: the Skill has no parameter row to read (its effect lives in the rule table,
-    // see skill_effects.json's Rules entry), so there is nothing else the share could come from.
-    // 42 since 2026-11-04: 1307 Black Swan's ultimate writes 0.25 for 「受到的伤害提高 25%」 -- a STAR-SOUL/ULTIMATE text number,
-    // not a row cell: the epiphany bonus is not in her ultimate's parameter row (which carries the damage ratio and the duration).
-    // 43 since 2026-11-04: 1402 Aglaea's Eidolon 1 writes 0.15 for 「受到的伤害提高 15%」 -- a STAR-SOUL parameter ([0.15, 20])
-    // that happens to equal her Ultimate's Lv10 cell (0.15). Same verdict as 1307's above: the sentence's number is not in a
-    // skill row, and there is no reader for an Eidolon row, so it stays literal.
-    // Note: 44 since 2026-11-06 - 1313's 秘技 荣光之秘 states 50% for "the first ability used on an ally", and 0.5 is
-    // also the Lv1 cell of every character's basic-attack column, so the scan cannot tell the technique constant from a row.
-    // There is no reader for a technique row (the sentence has no skill slot), so it stays literal. Same verdict as the two
-    // entries above.
-    // Note: 45 since 2026-11-06 - 1313's 星魂 2 states 「【蒙福者】造成的伤害提高 30%」, and 0.3 is also a cell of his own
-    // Ultimate row (Lv10 = [0.2, 0.3, 3, 0.12]). The sentence's number is an EIDOLON param with no level axis, so it stays
-    // literal - same verdict as the entries above.
-    // Note: 46 since 2026-11-06 - 1209's 星魂 1 states 「额外造成等同于彦卿 60% 攻击力的冰属性附加伤害」, and 0.6 is also a
-    // cell of his own rows. An EIDOLON param has no level axis, so it stays literal - the same verdict as the entries above.
-    // Note: 47 since 2026-11-06 - 1405's 必要的留白 states 「暴击伤害提高 140%」, and 1.4 is also a cell of his Basic row at Lv10.
-    // The trace param has no level axis, so it stays literal - the same verdict as the entries above.
-    // Note: 48 since 2026-11-06 - 1304's 星魂 1 states 「持有【坚垣筹码】的我方目标暴击伤害提高 20%」, and 0.2 is also a cell of his
-    // own rows. The Eidolon param has no level axis, so it stays literal - the same verdict as the entries above.
-    // Note: 49 since 2026-11-06 - 1304's talent states 「每段攻击…等同于砂金 25% 防御力」, and 0.25 is also a cell of his own
-    // rows. The talent param has no level axis, so it stays literal - the same verdict as the entries above.
-    // Note: 50 since 2026-11-06 - 1304's 星魂 4 repeats the talent's 「25% 防御力」 for its three extra hits (the same literal, a
-    // second rule). The Eidolon param has no level axis, so it stays literal - the same verdict as the entries above.
-    // Note: 51 since 2026-11-06 - 1304's technique states 「防御力提高 24%」, and 0.24 is also a cell of his own rows. The
-    // technique param has no level axis, so it stays literal - the same verdict as the entries above.
-    // Note: 52 since 2026-11-08 - 1204 states 「造成等同于景元 66% 攻击力的雷属性伤害」 for the Lord's hits, and 0.66 is also a cell
-    // of his own rows. The talent param has no such column, so it stays literal - the same verdict as the entries above.
-    // Note: 53 since 2026-11-08 - 1112's 账账 has NO skill row in skills.json at all (that is the data gap the character file
-    // records), so its 150% can only be the sentence's own number. Reading a row is the rule; this is the case where no row exists.
-    // Note: 55 since 2026-11-09 - 8003/8004 星魂 1 states 「额外造成等同于开拓者 25% 防御力的火属性伤害；施放强化普攻时…50%」.
-    // Neither number comes from a skill row: they are the Eidolon's OWN two parameters ([0.25, 0.5]) in the document, with no
-    // level axis to follow (the Eidolon table has none). Reading "a row" is the rule where a row exists; here the sentence is
-    // the only source - the same verdict as 1112's 150% above. Two entries because both files carry the pair.
-    // Note: 56 since 2026-11-09 - 1204 星魂 1 restates the talent's 66% (`blast` 0.25 -> 0.5 is the only change), so the pair
-    // must state the SAME number twice. Reading the row is not available to it: the instance's caster is the SUMMON
-    // (`attacker: actor`, because 神君 has no panel), and a `skill` / `damage_param` read resolves against the caster --
-    // measured: "神君 has no TALENT skill to fire a DAMAGE effect from".
-    // 65 since 2026-11-11: 1309 Robin (知更鸟)'s Eidolon 4 writes 0.5 (「效果抵抗提高 50%」) - a STAR-SOUL parameter that
-    // happens to equal her Skill row's Lv10 cell (0.5). No reader exists for an Eidolon row, so it stays literal, exactly
-    // like 1412's 2.4 and 1106's 0.4 above.
-    // 66 since 2026-11-11: 1410 Hysilens Eidolon 4 writes 0.2 (「全属性抗性降低 20%」) - a STAR-SOUL parameter that happens
-    // to equal a cell of her Skill and Talent rows (0.2). The row cell belongs to a different clause (the Skill damage
-    // taken up), so reading the row would be wrong; the literal stays, as with 1309/1412/1106 above.
-    // 67 since 2026-11-11: 1404 Mydei Eidolon 6 re-states the 【血仇】 state's own +50% maximum HP (0.5), which happens to
-    // equal a cell of his Talent and enhanced-Basic rows. It is the SAME clause the talent already writes (the state has
-    // 70 since 2026-11-11: 1310 Firefly writes 0.5 / 0.2 / 0.2 - Eidolon 4 and 6 parameters plus the Ultimate clause
-    // 「击破伤害提高 20%」 - all of which happen to equal cells of her rows. Those cells are other clauses (the
-    // break-efficiency share, which the rule that needs it reads with `percent_from_skill_param: "ULTRA:1"`), so the
-    // literals stay.
-    // 74 since 2026-12-03: 1307's four Eidolon-1 reductions write 0.25, her Eidolon 1's own `param` ([0.25]). The four
-    // became visible only when the sign was fixed (they were written -0.25, which no positive row cell matches, and made
-    // the reduction RAISE the victim's resistance). Reading a row would be wrong for the same reason as entry 42 above:
-    // the sentence's number is the Eidolon parameter, not a skill cell.
-    // 76 since 2026-12-03: 1004's Eidolon 6 writes 0.3 / 0.6 - 「暴击率提高 30%，暴击伤害提高 60%」 has NO param row of its
-    // own (the doc's Eidolon 6 section states no 参数 line), and the two literals happen to equal cells of his skill rows,
-    // so there is no row the clause could read.
-    // 80 since 2026-12-04: 8009/8010's trace 快哉快哉 writes the six brackets 0.1..0.6. Its trace param row states [1000,
-    // 200, 0.1, 0.6], so 0.1/0.6 are excused as "a trace states this number"; 0.3/0.5 are MULTIPLES of that stated 0.1 (the
-    // sentence is "每超过 200 点提高 #3%") and happen to equal cells of the pair's leveled rows, so the helper cannot see
-    // them. Traces are not leveled, so restating the multiple is exact - the same reason entry 74 above exists.
-    private static final int BASELINE = 80;
+    private static final Map<String, String> DECIDED = Map.ofEntries(
+            Map.entry("1004 eidolon6_crit_against_a_slowed_target_with_the_skill MODIFY_ATTR percent=0.6",
+                    "the document states 施放战技或终结技击中减速状态下的敌方目标时，造成伤害的暴击率提高30%，暴击伤害提高60%。; the column it matched (talent(4) #1 "
+                            + "0.3/0.6/0.75) is a different clause: 击中处于减速状态的敌方目标时，额外造成1次等同于瓦尔特#1[i]%攻击力的虚数"),
+            Map.entry("1004 eidolon6_crit_against_a_slowed_target_with_the_ultimate MODIFY_ATTR percent=0.6",
+                    "the document states 施放战技或终结技击中减速状态下的敌方目标时，造成伤害的暴击率提高30%，暴击伤害提高60%。; the column it matched (talent(4) #1 "
+                            + "0.3/0.6/0.75) is a different clause: 击中处于减速状态的敌方目标时，额外造成1次等同于瓦尔特#1[i]%攻击力的虚数"),
+            Map.entry("1013 eidolon1_the_basic_punishes_a_hurt_target DAMAGE percent=0.4",
+                    "an Eidolon parameter with no level axis (eidolons.json rank 1 param [0.5, 0.4]); the column it matched "
+                            + "(talent(4) #2 0.25/0.4/0.475) is a different clause: 命值百分比小于等于#1[i]%时，黑塔发动追加攻击，对敌方全体造成等同于黑塔#2[i]%攻击力的冰属"),
+            Map.entry("1013 technique_raises_her_attack_next_battle MODIFY_ATTR percent=0.4",
+                    "a technique parameter with no level axis (使用秘技后，下一次战斗开始时黑塔攻击力提高40%，持续3回合。); the column it matched "
+                            + "(talent(4) #2 0.25/0.4/0.475) is a different clause: 命值百分比小于等于#1[i]%时，黑塔发动追加攻击，对敌方全体造成等同于黑塔#2[i]%攻击力的冰属"),
+            Map.entry("1101 eidolon2_speed_on_skill_target MODIFY_ATTR percent=0.3",
+                    "an Eidolon parameter with no level axis (eidolons.json rank 2 param [0.3]); the column it matched "
+                            + "(talent(4) #1 0.15/0.3/0.375) is a different clause: 施放普攻后，布洛妮娅的下一次行动提前#1[i]%。"),
+            Map.entry("1106 eidolon6_extra_damage_on_a_debuffed_target DAMAGE percent=0.4",
+                    "an Eidolon parameter with no level axis (eidolons.json rank 6 param [0.4]); the column it matched "
+                            + "(ultra(3) #2 0.3/0.4/0.45) is a different clause: 同于佩拉#4[i]%攻击力的冰属性伤害。 【通解】状态下，敌方目标防御力降低#2[i]%，持续#3["),
+            Map.entry("1108 talent_windtorn APPLY_DOT percent=0.52",
+                    "the number IS talent(4) #2 0.2/0.52/0.65 (the clause: 化状态，持续#3[i]回合。 "
+                            + "风化状态下，敌方目标每回合开始时受到等同于桑博#2[i]%攻击力的风属), but MODIFY_RULE effect_percent_scale multiplies a literal where a "
+                            + "row share is ADDED (AGENT item 27), so reading the row would change the result"),
+            Map.entry("1112 eidolon1_executed_on_debt_target MODIFY_ATTR percent=0.25",
+                    "an Eidolon parameter with no level axis (eidolons.json rank 1 param [0.25, 2]); the column it matched "
+                            + "(ultra(3) #2 0.125/0.25/0.3125) is a different clause: 使账账进入【涨幅惊人！】状态，伤害倍率提高#1[i]%，暴击伤害提高#2[i]%，且当陷入【"),
+            Map.entry("1204 eidolon1_the_splash_grows_by_a_quarter DAMAGE percent=0.66",
+                    "the number IS talent(4) #2 0.33/0.66/0.825 (the clause: "
+                            + "]段攻击段数，行动时发动追加攻击，每段攻击对随机敌方单体造成等同于景元攻击力#2[i]%的雷属性伤害), but the caster is the summon and a skill / "
+                            + "damage_param read resolves against the caster, which has no such row"),
+            Map.entry("1204 the_lord_strikes_on_its_turn DAMAGE percent=0.66",
+                    "the number IS talent(4) #2 0.33/0.66/0.825 (the clause: "
+                            + "]段攻击段数，行动时发动追加攻击，每段攻击对随机敌方单体造成等同于景元攻击力#2[i]%的雷属性伤害), but the caster is the summon and a skill / "
+                            + "damage_param read resolves against the caster, which has no such row"),
+            Map.entry("1205 technique_opening_aoe DAMAGE percent=0.4",
+                    "a technique parameter with no level axis (立即攻击敌人，进入战斗后消耗等同于刃生命上限20%的生命值，同时对敌方全体造成等同于刃生命上限40%的风属性伤害。…); "
+                            + "the column it matched (skill(2) #4 0.12/0.4/0.54) is a different clause: 【地狱变】状态。 "
+                            + "处于【地狱变】状态时无法施放战技，同时使自身造成的伤害提高#4[i]%，普攻【支离"),
+            Map.entry("1209 eidolon1_extra_hit_on_a_frozen_target DAMAGE percent=0.6",
+                    "an Eidolon parameter with no level axis (eidolons.json rank 1 param [0.6]); the column it matched "
+                            + "(talent(4) #3 0.5/0.6/0.65) is a different clause: 自身提高#1[f1]%暴击率和#2[i]%暴击伤害。对敌方目标施放攻击后，有#3[i]%的固定概率发"),
+            Map.entry("1215 eidolon2_skill MODIFY_ATTR percent=0.2",
+                    "an Eidolon parameter with no level axis (eidolons.json rank 2 param [0.2, 1]); the column it matched "
+                            + "(ultra(3) #3 0.15/0.2/0.225) is a different clause: 使指定我方单体速度提高，提高数值等同于寒鸦速度的#3[f1]%，并使该目"),
+            Map.entry("1218 talent_ashen_roast_and_burn APPLY_DOT percent=1.8",
+                    "the number IS talent(4) #6 0.9/1.8/2.25 (the clause: "
+                            + "处于【烬煨】状态时，也会被视为同时陷入了灼烧状态，每回合开始时受到等同于椒丘#6[i]%攻击力的火属), but MODIFY_RULE effect_percent_scale multiplies a "
+                            + "literal where a row share is ADDED (AGENT item 27), so reading the row would change the result"),
+            Map.entry("1218 talent_ashen_roast_and_burn_at_eidolon_six APPLY_DOT percent=1.8",
+                    "the number IS talent(4) #6 0.9/1.8/2.25 (the clause: "
+                            + "处于【烬煨】状态时，也会被视为同时陷入了灼烧状态，每回合开始时受到等同于椒丘#6[i]%攻击力的火属), but MODIFY_RULE effect_percent_scale multiplies a "
+                            + "literal where a row share is ADDED (AGENT item 27), so reading the row would change the result"),
+            Map.entry("1224 eidolon1_she_is_faster_while_a_master_stands MODIFY_ATTR percent=0.1",
+                    "an Eidolon parameter with no level axis (eidolons.json rank 1 param [0.1]); the column it matched "
+                            + "(skill(2) #1 0.06/0.1/0.12) is a different clause: 使除自身以外的我方指定单体成为【师父】，【师父】的速度提高#1[f1]%。仅战技最"),
+            Map.entry("1307 eidolon1_fire_resist_for_burn MODIFY_ATTR percent=0.25",
+                    "an Eidolon parameter with no level axis (eidolons.json rank 1 param [0.25]); the column it matched "
+                            + "(ultra(3) #3 0.15/0.25/0.3) is a different clause: 状态，持续#2[i]回合。 【揭露】状态下，敌方目标自身回合内受到的伤害提高#3[i]%，且当敌方目"),
+            Map.entry("1307 eidolon1_physical_resist_for_bleed MODIFY_ATTR percent=0.25",
+                    "an Eidolon parameter with no level axis (eidolons.json rank 1 param [0.25]); the column it matched "
+                            + "(ultra(3) #3 0.15/0.25/0.3) is a different clause: 状态，持续#2[i]回合。 【揭露】状态下，敌方目标自身回合内受到的伤害提高#3[i]%，且当敌方目"),
+            Map.entry("1307 eidolon1_thunder_resist_for_shock MODIFY_ATTR percent=0.25",
+                    "an Eidolon parameter with no level axis (eidolons.json rank 1 param [0.25]); the column it matched "
+                            + "(ultra(3) #3 0.15/0.25/0.3) is a different clause: 状态，持续#2[i]回合。 【揭露】状态下，敌方目标自身回合内受到的伤害提高#3[i]%，且当敌方目"),
+            Map.entry("1307 eidolon1_wind_resist_for_windshear MODIFY_ATTR percent=0.25",
+                    "an Eidolon parameter with no level axis (eidolons.json rank 1 param [0.25]); the column it matched "
+                            + "(ultra(3) #3 0.15/0.25/0.3) is a different clause: 状态，持续#2[i]回合。 【揭露】状态下，敌方目标自身回合内受到的伤害提高#3[i]%，且当敌方目"),
+            Map.entry("1308 eidolon6_ultimates_pierce_further MODIFY_ATTR percent=0.2",
+                    "an Eidolon parameter with no level axis (eidolons.json rank 6 param [0.2]); the column it matched "
+                            + "(talent(4) #2 0.1/0.2/0.25) is a different clause: 激活终结技。终结技期间可无视弱点属性削减敌方韧性，并使敌方全体全属性抗性降低#2[i]%，持续至终结"),
+            Map.entry("1309 eidolon4_party_effect_resistance_while_concerto MODIFY_ATTR percent=0.5",
+                    "an Eidolon parameter with no level axis (eidolons.json rank 4 param [0.5]); the column it matched "
+                            + "(skill(2) #1 0.25/0.5/0.625) is a different clause: 使我方全体造成的伤害提高#1[i]%，持续#2["),
+            Map.entry("1310 eidolon6_combustion_fire_penetration MODIFY_ATTR percent=0.2",
+                    "an Eidolon parameter with no level axis (eidolons.json rank 6 param [0.2, 0.5]); the column it matched "
+                            + "(ultra(3) #1 0.1/0.2/0.25) is a different clause: 身弱点击破效率提高#2[i]%、使敌方目标受到装甲「萨姆」造成的击破伤害提高#1[f1]%，持续至本"),
+            Map.entry("1313 eidolon2_the_beatified_deal_more MODIFY_ATTR percent=0.3",
+                    "an Eidolon parameter with no level axis (eidolons.json rank 2 param [0.3, 2]); the column it matched "
+                            + "(ultra(3) #2 0.12/0.3/0.39) is a different clause: 目标及其召唤物成为【蒙福者】，【蒙福者】的暴击伤害提高，提高数值等同于星期日#2[f1]%暴击伤害+"),
+            Map.entry("1313 technique_first_ally_ability_grants_the_share MODIFY_ATTR percent=0.5",
+                    "a technique parameter with no level axis (…星期日首次对我方目标施放技能时，使目标造成的伤害提高50%，持续2回合。); the column it matched "
+                            + "(skill(2) #4 0.25/0.5/0.625) is a different clause: 其造成的伤害提高#2[i]%，若目标拥有召唤物，则造成的伤害提高效果额外提高#4[i]%，持续#3["),
+            Map.entry("1317 talent_break_damage_taken MODIFY_DAMAGE_TAKEN percent=0.5",
+                    "the column it matched (talent(4) #5 0.25/0.5/0.625) is a different clause: "
+                            + "弱点属性削减#4[i]点韧性，并消耗所有充能，每点充能使本次击破伤害倍率提高#5[i]%，并使无视弱 — but the rule quotes the document as 使敌方目标受到的击破伤害提高 "
+                            + "0.5% while the effect is percent 0.5, so the unit is unverified"),
+            Map.entry("1402 eidolon1_threaded_target_takes_more MODIFY_DAMAGE_TAKEN percent=0.15",
+                    "an Eidolon parameter with no level axis (eidolons.json rank 1 param [0.15, 20]); the column it matched "
+                            + "(ultra(3) #1 0.1/0.15/0.175) is a different clause: 至高之姿】状态下，阿格莱雅获得衣匠忆灵天赋的速度提高层数，每层使自身速度提高#1[f1]%，普通攻击"),
+            Map.entry("1404 bloodfeud_survives_a_lethal_blow_and_ends HEAL percent=0.5",
+                    "the document states 【血仇】状态期间，万敌**受到致命攻击时不会陷入无法战斗状态，但会清空充能退出【血仇】状态**并回复等同于自身 **50%** 生命上限的生命值; the column "
+                            + "it matched (skill(2) #2 0.25/0.5/0.625) is a different clause: "
+                            + "等同于万敌#1[i]%生命上限的虚数属性伤害，同时对其相邻目标造成等同于万敌#2[i]%生命上限的虚"),
+            Map.entry("1404 eidolon6_enters_bloodfeud_at_once MODIFY_ATTR percent=0.5",
+                    "the document states 进入战斗时立刻进入【血仇】状态且【弑神登神】所需的充能值降低至100点。 — its _note records: f: 血仇`，与天赋进状态那一条**逐字同形** "
+                            + "✓：进入【血仇】就是「状态 + 它的 +50% 生命上限」两件事，只写状态会让 E6 的【血仇】比天赋的弱一半 ✗）。⚠ 天赋那条有; the column it matched (skill(2) #2 "
+                            + "0.25/0.5/0.625) is a different clause: 等同于万敌#1[i]%生命上限的虚数属性伤害，同时对其相邻目标造成等同于万敌#2[i]%生命上限的虚"),
+            Map.entry("1404 talent_enters_bloodfeud_at_a_hundred MODIFY_ATTR percent=0.5",
+                    "the document states **充能达到 100 时消耗 100 点充能进入【血仇】状态**并回复等同于万敌 **15%** 生命上限的生命值，同时**行动提前 100%** — its "
+                            + "_note records: 层拼法 ✗）。 ⭐ 2026-10-02：**状态内的生命上限** ✓（`HEALTH +50%` ✓ ⾋ `buff: \"血仇\"` 绑定 ✓）—— ⚠ **“防御力保持为 "
+                            + "0”仍登记; the column it matched (skill(2) #2 0.25/0.5/0.625) is a different clause: "
+                            + "等同于万敌#1[i]%生命上限的虚数属性伤害，同时对其相邻目标造成等同于万敌#2[i]%生命上限的虚"),
+            Map.entry("1405 eidolon4_attack MODIFY_ATTR percent=0.3",
+                    "an Eidolon parameter with no level axis (eidolons.json rank 4 param [0.3, 2, 2]); the column it matched "
+                            + "(talent(4) #1 0.18/0.3/0.36) is a different clause: 方目标陷入【质性揭露】状态。那刻夏对处于【质性揭露】状态的目标造成的伤害提高#1[i]%，此外对其施"),
+            Map.entry("1405 eidolon6_his_damage_is_one_point_three BOOST_DAMAGE percent=0.3",
+                    "a conversion of the sentence (130 percent written as +30 percent); the column it matched (talent(4) #1 "
+                            + "0.18/0.3/0.36) is a different clause: 方目标陷入【质性揭露】状态。那刻夏对处于【质性揭露】状态的目标造成的伤害提高#1[i]%，此外对其施"),
+            Map.entry("1409 technique_heals_and_raises_max_hp HEAL amount=600.0",
+                    "a technique parameter with no level axis (its _note records: `BATTLE_START` + 该条件 ✓。数值取 140907 "
+                            + "的唯一一行（0.3/600/0.2/2）✓；生命上限走 `MODIFY_ATTR HEALTH`（与雨过天晴同一条路); the column it matched (ultra(3) #4 "
+                            + "150/600/768.75) is a different clause: 回合数减1。处于【雨过天晴】状态时，我方全体目标生命上限提高#3[f1]%+#4[i]点。"),
+            Map.entry("1409 technique_heals_and_raises_max_hp HEAL percent=0.3",
+                    "a technique parameter with no level axis (its _note records: ，所以挂 `BATTLE_START` + 该条件 ✓。数值取 140907 "
+                            + "的唯一一行（0.3/600/0.2/2）✓；生命上限走 `MODIFY_ATTR HEALTH`（与雨过天晴); the column it matched (ultra(3) #3 "
+                            + "0.15/0.3/0.375) is a different clause: 每回合开始时持续回合数减1。处于【雨过天晴】状态时，我方全体目标生命上限提高#3[f1]%+#4[i"),
+            Map.entry("1410 eidolon4_zone_lowers_all_resistance MODIFY_ATTR percent=0.2",
+                    "an Eidolon parameter with no level axis (eidolons.json rank 4 param [0.2]); the column it matched "
+                            + "(skill(2) #3 0.1/0.2/0.25) is a different clause: 有#2[i]%的基础概率使敌方全体受到的伤害提高#3[i]%，持续#4["),
+            Map.entry("1413 talent_memosprite_damage_enemy_count_2 BOOST_DAMAGE percent=0.3",
+                    "a conversion of the sentence (130 percent written as +30 percent); the column it matched (ultra(3) #4 "
+                            + "0.15/0.3/0.375) is a different clause: 上限的冰属性伤害，并使长夜月进入【至暗之谜】状态，期间敌方全体受到的伤害提高#4[i]%，长夜月和忆"),
+            Map.entry("1501 technique_opening_aoe_and_skill_points DAMAGE percent=0.5",
+                    "a technique parameter with no level axis "
+                            + "(…若主动攻击陷入【拉黑】状态的敌人，进入战斗后，对敌方全体造成等同于火花50%攻击力的火属性伤害，并为我方恢复2个战技点。); the column it matched (ultra(3) #2 "
+                            + "0.3/0.5/0.6) is a different clause: 获得#1[i]个笑点。对敌方全体造成等同于火花（#3[f1]*欢愉度+#2[f1]%）攻击力的"),
+            Map.entry("1502 eidolon1_elation_damage_ignores_part_of_defence MODIFY_ATTR percent=0.2",
+                    "an Eidolon parameter with no level axis (eidolons.json rank 1 param [0.2, 40]); the column it matched "
+                            + "(talent(4) #1 0.1/0.2/0.25) is a different clause: 使我方目标施放攻击后触发【大吉大利】效果，对随机1个击中的目标额外造成1次#1[f1]%的对应属性"),
+            Map.entry("1503 eidolon1_raises_elation_at_4_elation_allies MODIFY_ATTR percent=0.6",
+                    "an Eidolon parameter with no level axis (eidolons.json rank 1 param [0.1, 0.2, 0.6, 0.5, 2]); the column "
+                            + "it matched (ultra(3) #2 0.3/0.6/0.75) is a different clause: "
+                            + "若【美学底本】为「欢愉」命途，则强化为【行笔，幻造星月】，且攻击后，额外造成#2[i]%的冰属性欢愉"),
+            Map.entry("1512 eidolon6_doubles_the_memosprites_skill_damage BOOST_DAMAGE percent=1.0",
+                    "an Eidolon parameter with no level axis (eidolons.json rank 1 param [0.11, 0.0009999999, 1, 0.5]); the "
+                            + "column it matched (skill(2) #1 0.5/1/1.25) is a different clause: "
+                            + "晴空乐手」贝茜。若任意「晴空乐手」已在场，为其回复等同于「晴空乐手」生命上限#1[i]%的生命值，并"),
+            Map.entry("8003 eidolon1_enhanced_basic_adds_defence_damage DAMAGE percent=0.5",
+                    "an Eidolon parameter with no level axis (eidolons.json rank 1 param [0.25, 0.5]); the column it matched "
+                            + "(skill(2) #1 0.4/0.5/0.55) is a different clause: 施放战技后，开拓者受到的伤害降低#1[i]%并叠加1层【"),
+            Map.entry("8004 eidolon1_enhanced_basic_adds_defence_damage DAMAGE percent=0.5",
+                    "an Eidolon parameter with no level axis (eidolons.json rank 1 param [0.25, 0.5]); the column it matched "
+                            + "(skill(2) #1 0.4/0.5/0.55) is a different clause: 施放战技后，开拓者受到的伤害降低#1[i]%并叠加1层【"),
+            Map.entry("8009 trace_quick_joy_step_1600 MODIFY_ATTR percent=0.3",
+                    "a trace bracket, and traces are not leveled (…每超过200点攻击力…提高10.00%… — its _note records: 第 3 档（1600–1799 "
+                            + "⇒ +30%）✓。); the column it matched (talent(4) #3 0.15/0.3/0.375) is a different clause: 量并获得#2[i]个笑点。 "
+                            + "开拓者持有【好活当赏】时，战技对敌方全体额外造成#3[i]%的雷属性欢愉"),
+            Map.entry("8009 trace_quick_joy_step_2000 MODIFY_ATTR percent=0.5",
+                    "a trace bracket, and traces are not leveled (…每超过200点攻击力…提高10.00%… — its _note records: 第 5 档（2000–2199 "
+                            + "⇒ +50%）✓。); the column it matched (ultra(3) #1 0.3/0.5/0.6) is a different clause: "
+                            + "获得#6[i]个笑点，使指定我方单体暴击伤害提高#1[i]%，持续#2["),
+            Map.entry("8010 trace_quick_joy_step_1600 MODIFY_ATTR percent=0.3",
+                    "a trace bracket, and traces are not leveled (…每超过200点攻击力…提高10.00%… — its _note records: 第 3 档（1600–1799 "
+                            + "⇒ +30%）✓。); the column it matched (talent(4) #3 0.15/0.3/0.375) is a different clause: 量并获得#2[i]个笑点。 "
+                            + "开拓者持有【好活当赏】时，战技对敌方全体额外造成#3[i]%的雷属性欢愉"),
+            Map.entry("8010 trace_quick_joy_step_2000 MODIFY_ATTR percent=0.5",
+                    "a trace bracket, and traces are not leveled (…每超过200点攻击力…提高10.00%… — its _note records: 第 5 档（2000–2199 "
+                            + "⇒ +50%）✓。); the column it matched (ultra(3) #1 0.3/0.5/0.6) is a different clause: "
+                            + "获得#6[i]个笑点，使指定我方单体暴击伤害提高#1[i]%，持续#2[")
+    );
+
+    /**
+     * Every suspect that is NOT decided: the document states the number and that number IS the skill's own parameter
+     * at Lv10, so the literal freezes a row that moves with the level. Each line names the clause it matches.
+     *
+     * <p>This is the backlog the old {@code BASELINE} number hid: it counted these among the rest and called them a
+     * ceiling. Reading the row is a CONTENT change, so they are listed here rather than silently excused - and the
+     * list cannot rot, because {@link #theListsDoNotRot()} fails when a line stops being a suspect.
+     */
+    private static final Map<String, String> UNRESOLVED = Map.ofEntries(
+            Map.entry("1101 skill_effect_2 MODIFY_ATTR percent=0.66",
+                    "the document states 解除指定我方单体的1个负面效果，并使该目标立即行动，造成的伤害提高#1[i]%，持续#3[i]回合。 — its _note records: th on the "
+                            + "aimed ally (`target: \"target\"`). ⚠ 0.66 is written here because MODIFY_ATTR takes a and that number IS "
+                            + "skill(2) #1 0.33/0.66/0.825, whose clause reads 解除指定我方单体的1个负面效果，并使该目标立即行动，造成的伤害提高#1[i]%，持续#3[ — the "
+                            + "literal freezes a row that moves with the level (max_level 15): read it, or record why not"),
+            Map.entry("1101 ult_party_attack MODIFY_ATTR percent=0.55",
+                    "the document states 使我方全体攻击力提高55%…持续2回合 and that number IS ultra(3) #1 0.33/0.55/0.66, whose clause "
+                            + "reads 使我方全体攻击力提高#1[i]%，同时提高等 — the literal freezes a row that moves with the level (max_level 15): read "
+                            + "it, or record why not"),
+            Map.entry("1101 ult_party_crit_damage MODIFY_ATTR percent=0.16",
+                    "the document states 同时提高等同于布洛妮娅16.00%暴击伤害+20.00%的暴击伤害，持续2回合 and that number IS ultra(3) #2 "
+                            + "0.12/0.16/0.18, whose clause reads 使我方全体攻击力提高#1[i]%，同时提高等同于布洛妮娅#2[f1]%暴击伤害+ — the literal freezes a row "
+                            + "that moves with the level (max_level 15): read it, or record why not"),
+            Map.entry("1109 talent_followup_against_burning DAMAGE percent=1.0",
+                    "the document states 攻击处于灼烧状态的敌方目标时，追加1次等同于虎克100%攻击力的火属性附加伤害，并额外恢复5点能量。 and that number IS talent(4) #1 "
+                            + "0.5/1/1.25, whose clause reads 攻击处于灼烧状态的敌方目标时，追加1次等同于虎克#1[i]%攻击力的火属 — the literal freezes a row that "
+                            + "moves with the level (max_level 15): read it, or record why not"),
+            Map.entry("1112 numby_strikes_a_debt_marked_target DAMAGE percent=1.5",
+                    "the document states …行动时发动追加攻击，对陷入【负债证明】状态下的敌方单体造成等同于托帕150%攻击力的火属性伤害。 and that number IS talent(4) #2 "
+                            + "0.75/1.5/1.875, whose clause reads 点速度，行动时发动追加攻击，对陷入【负债证明】状态下的敌方单体造成等同于托帕#2[i]%攻击力的火属 — the literal "
+                            + "freezes a row that moves with the level (max_level 15): read it, or record why not"),
+            Map.entry("1202 ult_energy_and_boost MODIFY_ATTR percent=0.5",
+                    "the document states 为指定我方单体恢复50点能量，同时使目标造成的伤害提高50%，持续2回合。 and that number IS ultra(3) #3 0.2/0.5/0.65, "
+                            + "whose clause reads 为指定我方单体恢复#1[i]点能量，同时使目标造成的伤害提高#3[i]%，持续#2[ — the literal freezes a row that moves "
+                            + "with the level (max_level 15): read it, or record why not"),
+            Map.entry("1210 eidolon6_the_firekiss_caps_at_four MODIFY_DAMAGE_TAKEN percent=0.07",
+                    "the document states 使【吞火】的可叠加层数增加1层。 and that number IS talent(4) #4 0.04/0.07/0.085, whose clause reads "
+                            + "#1[i]%的基础概率陷入【吞火】状态，【吞火】状态下敌方目标受到的伤害提高#4[f1]%，持续#5 — the literal freezes a row that moves with the level "
+                            + "(max_level 15): read it, or record why not"),
+            Map.entry("1210 talent_firekiss_on_burn_tick MODIFY_DAMAGE_TAKEN percent=0.07",
+                    "the document states 桂乃芬在场时，敌方受到的灼烧状态触发伤害后，有100%的基础概率陷入【吞火】状态，【吞火】状态下敌方目标受到的伤害提高7.00%，持续3回合，最多叠加3层。 and "
+                            + "that number IS talent(4) #4 0.04/0.07/0.085, whose clause reads "
+                            + "#1[i]%的基础概率陷入【吞火】状态，【吞火】状态下敌方目标受到的伤害提高#4[f1]%，持续#5 — the literal freezes a row that moves with the level "
+                            + "(max_level 15): read it, or record why not"),
+            Map.entry("1215 ult_blessing MODIFY_ATTR percent=0.2",
+                    "the document states 使指定我方单体速度提高，提高数值等同于寒鸦速度的20.00%，并使该目标攻击力提高60%，持续2回合。 and that number IS ultra(3) #3 "
+                            + "0.15/0.2/0.225, whose clause reads 使指定我方单体速度提高，提高数值等同于寒鸦速度的#3[f1]%，并使该目 — the literal freezes a row that "
+                            + "moves with the level (max_level 15): read it, or record why not"),
+            Map.entry("1215 ult_blessing MODIFY_ATTR percent=0.6",
+                    "the document states 使指定我方单体速度提高，提高数值等同于寒鸦速度的20.00%，并使该目标攻击力提高60%，持续2回合。 and that number IS ultra(3) #1 "
+                            + "0.36/0.6/0.72, whose clause reads 方单体速度提高，提高数值等同于寒鸦速度的#3[f1]%，并使该目标攻击力提高#1[i]%，持续#2[ — the literal "
+                            + "freezes a row that moves with the level (max_level 15): read it, or record why not"),
+            Map.entry("1221 talent_counter_on_being_hit DAMAGE percent=1.2",
+                    "the document states "
+                            + "当云璃受到敌方目标攻击后，额外恢复15点能量，并立即向攻击者发起反击，对其造成等同于云璃120%攻击力的物理属性伤害，对其相邻目标造成等同于云璃60%攻击力的物理属性伤害。若不存在可反击的目标，则反击敌方随机目标。 "
+                            + "and that number IS talent(4) #1 0.6/1.2/1.5, whose clause reads "
+                            + "攻击后，额外恢复#3[i]点能量，并立即向攻击者发起反击，对其造成等同于云璃#1[i]%攻击力的物理 — the literal freezes a row that moves with the level "
+                            + "(max_level 15): read it, or record why not"),
+            Map.entry("1224 talent_seven_charges_empower_her MODIFY_ATTR percent=0.8",
+                    "the document states 充能大于等于7点时，三月七立即行动，造成的伤害提高80%，普攻得到强化且无法施放战技。 and that number IS talent(4) #2 "
+                            + "0.4/0.8/1, whose clause reads 得最多1点充能。 充能大于等于#1[i]点时，三月七立即行动，造成的伤害提高#2[i]%，普攻得到强 — the literal freezes a "
+                            + "row that moves with the level (max_level 15): read it, or record why not"),
+            Map.entry("1301 battle_start MODIFY_DAMAGE_TAKEN percent=0.12",
+                    "the document states …与处于特殊领域内的敌人进入战斗后，使敌方全体陷入【酩酊】状态，持续2回合，并对敌方全体造成等同于加拉赫50%攻击力的火属性伤害。 — its _note "
+                            + "records: **2026-09-28 补齐**：同句前一半「【酩酊】使目标**受到的击破伤害**提高 12%」也已写出 —— 用 `MODIFY_DAMAGE_TAKEN` 的新可选字段 `dam "
+                            + "and that number IS talent(4) #1 0.06/0.12/0.15, whose clause reads 【酩酊】使目标受到的击破伤害提高#1[f1]%。陷入【酩 — the "
+                            + "literal freezes a row that moves with the level (max_level 15): read it, or record why not"),
+            Map.entry("1301 ult_tipsy MODIFY_DAMAGE_TAKEN percent=0.12",
+                    "the document states 使敌方全体陷入【酩酊】状态，持续2回合，同时对敌方全体造成等同于加拉赫150%攻击力的火属性伤害… — its _note records: **2026-09-28 "
+                            + "补齐**：同句前一半「【酩酊】使目标**受到的击破伤害**提高 12%」也已写出 —— 用 `MODIFY_DAMAGE_TAKEN` 的新可选字段 `dam and that number IS "
+                            + "talent(4) #1 0.06/0.12/0.15, whose clause reads 【酩酊】使目标受到的击破伤害提高#1[f1]%。陷入【酩 — the literal freezes a row "
+                            + "that moves with the level (max_level 15): read it, or record why not"),
+            Map.entry("1303 skill_overtone_boosts_the_party_damage MODIFY_ATTR percent=0.32",
+                    "the document states 当阮•梅拥有【弦外音】时，我方全体伤害提高32.00%… and that number IS skill(2) #1 0.16/0.32/0.4, whose "
+                            + "clause reads 阮•梅每回合开始时持续回合数减1。当阮•梅拥有【弦外音】时，我方全体伤害提高#1[f1]%，弱点击破 — the literal freezes a row that moves "
+                            + "with the level (max_level 15): read it, or record why not"),
+            Map.entry("1303 ult_zone_all_type_res_pen MODIFY_ATTR percent=0.25",
+                    "the document states 阮•梅展开结界，持续2回合，自身每回合开始时结界持续回合数减1。处于结界中时我方全体全属性抗性穿透提高25.00% and that number IS "
+                            + "ultra(3) #1 0.15/0.25/0.3, whose clause reads 自身每回合开始时结界持续回合数减1。 处于结界中时我方全体全属性抗性穿透提高#1[f1]%，且攻击后 — the "
+                            + "literal freezes a row that moves with the level (max_level 15): read it, or record why not"),
+            Map.entry("1304 eidolon4_raises_defence_and_adds_three_hits DAMAGE percent=0.25",
+                    "the document states 触发天赋的追加攻击时，会先使砂金防御力提高40%，持续2回合，并使天赋的追加攻击额外增加3段攻击段数。 and that number IS talent(4) #3 "
+                            + "0.125/0.25/0.3125, whose clause reads 金消耗7点充能发动#2[i]段追加攻击，每段攻击对随机敌方单体造成等同于砂金#3[i]%防御力的虚数 — the literal "
+                            + "freezes a row that moves with the level (max_level 15): read it, or record why not"),
+            Map.entry("1304 talent_seven_points_fire_the_follow_up DAMAGE percent=0.25",
+                    "the document states 【盲注】达到7点后，砂金消耗7点充能发动7段追加攻击，每段攻击对随机敌方单体造成等同于砂金25%防御力的虚数属性伤害，【盲注】上限10点。 and that "
+                            + "number IS talent(4) #3 0.125/0.25/0.3125, whose clause reads "
+                            + "金消耗7点充能发动#2[i]段追加攻击，每段攻击对随机敌方单体造成等同于砂金#3[i]%防御力的虚数 — the literal freezes a row that moves with the level "
+                            + "(max_level 15): read it, or record why not"),
+            Map.entry("1304 talent_wager_lifts_the_holders_effect_resistance MODIFY_ATTR percent=0.5",
+                    "the document states 持有【坚垣筹码】的我方单体效果抵抗提高50.00%… and that number IS talent(4) #4 0.25/0.5/0.625, whose "
+                            + "clause reads 持有【坚垣筹码】的我方单体效果抵抗提高#4[f1]%，并在受到 — the literal freezes a row that moves with the level "
+                            + "(max_level 15): read it, or record why not"),
+            Map.entry("1307 ult_epiphany_raises_damage_taken MODIFY_DAMAGE_TAKEN percent=0.25",
+                    "the document states 【揭露】状态下，敌方目标自身回合内受到的伤害提高25%… and that number IS ultra(3) #3 0.15/0.25/0.3, whose "
+                            + "clause reads 状态，持续#2[i]回合。 【揭露】状态下，敌方目标自身回合内受到的伤害提高#3[i]%，且当敌方目 — the literal freezes a row that moves "
+                            + "with the level (max_level 15): read it, or record why not"),
+            Map.entry("1308 ult_lowers_all_resistance_for_its_duration MODIFY_ATTR percent=0.2",
+                    "the document states …终结技期间可无视弱点属性削减敌方韧性，并使敌方全体全属性抗性降低20%，持续至终结技结束。 and that number IS talent(4) #2 "
+                            + "0.1/0.2/0.25, whose clause reads 激活终结技。终结技期间可无视弱点属性削减敌方韧性，并使敌方全体全属性抗性降低#2[i]%，持续至终结 — the literal "
+                            + "freezes a row that moves with the level (max_level 15): read it, or record why not"),
+            Map.entry("1310 combustion_breaks_faster MODIFY_DAMAGE_TAKEN percent=0.2",
+                    "the document states …且施放强化普攻、强化战技时自身弱点击破效率提高50%、使敌方目标受到装甲「萨姆 — its _note records: 提高 **20%**」= "
+                            + "`MODIFY_DAMAGE_TAKEN { percent: 0.2, damage_type: BREAK, target: all_enemies }` and that number IS "
+                            + "ultra(3) #1 0.1/0.2/0.25, whose clause reads 身弱点击破效率提高#2[i]%、使敌方目标受到装甲「萨姆」造成的击破伤害提高#1[f1]%，持续至本 — the "
+                            + "literal freezes a row that moves with the level (max_level 15): read it, or record why not"),
+            Map.entry("1310 ult_enters_complete_combustion MODIFY_ATTR amount=60.0",
+                    "the document states 1310 流萤 终结技 火萤Ⅳ型-完全燃烧: "
+                            + "「进入「完全燃烧」状态，自身行动提前100%并获得强化普攻和强化战技。「完全燃烧」状态下速度提高60点…行动序列上出现「完全燃烧」倒计时，倒计时回合开始时装甲「萨姆」解除「完全燃烧」状态，倒计时固定拥有70速度。「 "
+                            + "and that number IS ultra(3) #3 30/60/75, whose clause reads "
+                            + "态，自身行动提前100%并获得强化普攻和强化战技。「完全燃烧」状态下速度提高#3[i]点，且施放强化 — the literal freezes a row that moves with the level "
+                            + "(max_level 15): read it, or record why not"),
+            Map.entry("1314 collector_attack_deals_extra DAMAGE percent=0.25",
+                    "the document states 【收债人】施放攻击后，对每个击中的敌方目标造成1次等同于翡翠25%攻击力的量子属性附加伤害 and that number IS skill(2) #3 "
+                            + "0.15/0.25/0.3, whose clause reads 4[i]回合。 【收债人】施放攻击后，对每个击中的敌方目标造成1次等同于翡翠#3[i]%攻击力的量子 — the literal "
+                            + "freezes a row that moves with the level (max_level 15): read it, or record why not"),
+            Map.entry("1314 technique_fifteen_goods MODIFY_ATTR percent=0.024",
+                    "the document states 进入战斗后…立即获得15层【当品】 — its _note records: nent` 同名 ❌ 不具名 ✓ ⇒ **后者替换前者** ✓ ⇒ 结果是\"当前层数 × "
+                            + "2.4%\" ✓）。⚠ **登记（同文件）**：① 行迹「**绝当品**：天赋中**每层**【当品 and that number IS talent(4) #1 0.012/0.024/0.03, whose "
+                            + "clause reads 发动天赋的追加攻击时立即获得#4[i]层【当品】，每层【当品】使暴击伤害提高#1[f1]%，最多叠加 — the literal freezes a row that moves "
+                            + "with the level (max_level 15): read it, or record why not"),
+            Map.entry("1314 trace_reverse_repo_one_goods MODIFY_ATTR percent=0.024",
+                    "the document states 在敌方目标进入战斗时，翡翠获得1层【当品】 — its _note records: R CRIT_ATTACK scale: self_stacks:当品 "
+                            + "percent: 0.024` ✓ —— **放在加层之后** ✓ ⇒ 读到的层数**包含刚加的这些** ✓；⭐ 这里 and that number IS talent(4) #1 "
+                            + "0.012/0.024/0.03, whose clause reads 发动天赋的追加攻击时立即获得#4[i]层【当品】，每层【当品】使暴击伤害提高#1[f1]%，最多叠加 — the literal "
+                            + "freezes a row that moves with the level (max_level 15): read it, or record why not"),
+            Map.entry("1407 ult_opens_the_nether_realm MODIFY_ATTR percent=0.2",
+                    "the document states 召唤忆灵死龙使其行动提前100%，同时展开境界【遗世冥域】，使敌方全体全属性抗性降低20%…死龙3个回合后或生命值为0时消失，同时解除境界【遗世冥域】。 and "
+                            + "that number IS ultra(3) #4 0.1/0.2/0.25, whose clause reads "
+                            + "死龙使其行动提前100%，同时展开境界【遗世冥域】，使敌方全体全属性抗性降低#4[i]%，若遐蝶持有 — the literal freezes a row that moves with the level "
+                            + "(max_level 15): read it, or record why not"),
+            Map.entry("1415 zone_true_damage_rider DAMAGE percent=0.24",
+                    "the document states 结界持续期间，我方全体目标每造成1次伤害，都会再额外造成1次等同于原伤害24%的真实伤害。 and that number IS skill(2) #1 "
+                            + "0.12/0.24/0.3, whose clause reads 1。结界持续期间，我方全体目标每造成1次伤害，都会再额外造成1次等同于原伤害#1[i]%的真实伤害。 — the literal "
+                            + "freezes a row that moves with the level (max_level 15): read it, or record why not"),
+            Map.entry("1502 skill_opens_the_zone MODIFY_ATTR percent=0.2",
+                    "the document states 展开结界，持续3回合，自身每回合开始时结界持续回合数减1。 — its _note records: : "
+                            + "「self_attr:ELATION_DAMAGE_BOOST」, percent: 0.2, turns: 3, target: 「all_allies」 }` ✓（`self_a and that "
+                            + "number IS skill(2) #2 0.1/0.2/0.25, whose clause reads "
+                            + "回合数减1。结界持续期间，我方全体目标欢愉度提高，提高数值等同于爻光欢愉度的#2[f1]%，且爻光施 — the literal freezes a row that moves with the level "
+                            + "(max_level 15): read it, or record why not"),
+            Map.entry("1506 p1506_talent_hidden_becomes_crit MODIFY_ATTR percent=0.004",
+                    "the document states 每点【隐藏分】使暴击率提高 0.4%。暴击率达到 100% 后，其余每点【隐藏分】改为使暴击伤害提高 0.8%。 and that number IS "
+                            + "talent(4) #4 0.002/0.004/0.005, whose clause reads 得笑点时，「银狼LV.999」获得等量【隐藏分】。每点【隐藏分】使暴击率提高#4[f2]%。暴击率达 — "
+                            + "the literal freezes a row that moves with the level (max_level 15): read it, or record why not"),
+            Map.entry("8001 eidolon6_talent_also_fires_on_kill MODIFY_ATTR percent=0.2",
+                    "the document states 开拓者消灭敌方目标时，也会触发天赋。 — its _note records: 景的测试夹具**不启动战斗**（口径不生效 ⇒ 读行会读到第 1 行），见 AGENT "
+                            + "§0.2 第 28 条。 and that number IS talent(4) #1 0.1/0.2/0.25, whose clause reads "
+                            + "每次击破敌方目标的弱点后，攻击力提高#1[i]%，该效果最多 — the literal freezes a row that moves with the level (max_level 15): "
+                            + "read it, or record why not"),
+            Map.entry("8001 talent_atk_on_break MODIFY_ATTR percent=0.2",
+                    "the document states 每次击破敌方目标的弱点后，攻击力提高20%，该效果最多叠加2层。 and that number IS talent(4) #1 0.1/0.2/0.25, whose "
+                            + "clause reads 每次击破敌方目标的弱点后，攻击力提高#1[i]%，该效果最多 — the literal freezes a row that moves with the level "
+                            + "(max_level 15): read it, or record why not"),
+            Map.entry("8002 eidolon6_talent_also_fires_on_kill MODIFY_ATTR percent=0.2",
+                    "the document states 开拓者消灭敌方目标时，也会触发天赋。 — its _note records: 景的测试夹具**不启动战斗**（口径不生效 ⇒ 读行会读到第 1 行），见 AGENT "
+                            + "§0.2 第 28 条。 and that number IS talent(4) #1 0.1/0.2/0.25, whose clause reads "
+                            + "每次击破敌方目标的弱点后，攻击力提高#1[i]%，该效果最多 — the literal freezes a row that moves with the level (max_level 15): "
+                            + "read it, or record why not"),
+            Map.entry("8002 talent_atk_on_break MODIFY_ATTR percent=0.2",
+                    "the document states 每次击破敌方目标的弱点后，攻击力提高20%，该效果最多叠加2层。 and that number IS talent(4) #1 0.1/0.2/0.25, whose "
+                            + "clause reads 每次击破敌方目标的弱点后，攻击力提高#1[i]%，该效果最多 — the literal freezes a row that moves with the level "
+                            + "(max_level 15): read it, or record why not")
+    );
 
     /**
      * The ops whose magnitude is a <b>share of the skill row</b>. Counters are deliberately absent: "gain 1 point of
@@ -134,7 +383,50 @@ public class HardcodedSkillRowRatchetTest {
             "BOOST_DAMAGE", "TICK_DOT", "APPLY_CONTROL");
 
     @Test
-    public void noMoreRulesFreezeAlevelVaryingRow() throws Exception {
+    public void everySuspectIsAccountedFor() throws Exception {
+        List<String> unexplained = suspects().stream()
+                .filter(each -> !DECIDED.containsKey(each) && !UNRESOLVED.containsKey(each)).sorted().toList();
+        Assertions.assertTrue(unexplained.isEmpty(),
+                "a rule froze a level-varying skill row and neither list says why: " + unexplained
+                        + " - read the row (percent_from_skill_param / skill + damage_param / a value provider),"
+                        + " or register it in DECIDED with the reason it is not a frozen row, or in UNRESOLVED");
+    }
+
+    @Test
+    public void theListsDoNotRot() throws Exception {
+        Set<String> found = Set.copyOf(suspects());
+        List<String> stale = Stream.concat(DECIDED.keySet().stream(), UNRESOLVED.keySet().stream())
+                .filter(each -> !found.contains(each)).sorted().toList();
+        Assertions.assertTrue(stale.isEmpty(),
+                "these registered lines are no longer suspects (renamed, deleted, or already reading the row): " + stale
+                        + " - a list nobody prunes stops being a statement about the vocabulary");
+    }
+
+    @Test
+    public void theTwoListsDoNotOverlap() {
+        List<String> both = DECIDED.keySet().stream().filter(UNRESOLVED::containsKey).sorted().toList();
+        Assertions.assertTrue(both.isEmpty(),
+                "these lines claim to be both decided and unresolved: " + both
+                        + " - a literal is either excused with a reason, or listed as still to read");
+    }
+
+    @Test
+    public void theScanSeesTheCorpus() throws Exception {
+        List<String> found = suspects();
+        Assertions.assertFalse(found.isEmpty(),
+                "the scan found no suspect at all - the paths or the JSON index moved");
+        Assertions.assertTrue(found.size() >= 40,
+                "the scan found only " + found.size() + " suspects, below any reading this guard has taken");
+    }
+
+    /**
+     * Every literal in a rule's {@code do} that picks a Lv10 row of its character's skill table without saying where it
+     * came from.
+     *
+     * @return {@code cid + " " + ruleId + " " + op + " " + field + "=" + literal}, one entry per frozen row
+     * @throws Exception when skills.json, skill_traces.json or the character files cannot be read
+     */
+    private static List<String> suspects() throws Exception {
         JsonObject skills = JsonParser.parseString(Files.readString(
                 Path.of("src/main/resources/data/skills.json"), StandardCharsets.UTF_8)).getAsJsonObject();
         // A trace's numbers are NOT leveled, so a rule that restates one is exact - they must count as "from the data"
@@ -196,12 +488,8 @@ public class HardcodedSkillRowRatchetTest {
                 }
             }
         }
-        System.out.println("[skill-row-ratchet] suspects=" + suspects.size() + " baseline=" + BASELINE);
-        Assertions.assertTrue(suspects.size() <= BASELINE,
-                "a rule froze a level-varying skill row: read the row instead (percent_from_skill_param / skill + "
-                        + "damage_param / a value provider). Count grew from " + BASELINE + " to " + suspects.size()
-                        + "; the new ones are among: " + String.join(" | ", suspects.subList(Math.min(BASELINE, suspects.size()),
-                        Math.min(suspects.size(), BASELINE + 10))));
+        System.out.println("[skill-row-ratchet] suspects=" + suspects.size() + " decided=" + DECIDED.size() + " unresolved=" + UNRESOLVED.size());
+        return suspects;
     }
 
     /** Whether one of this character's TRACES states this number (traces are not leveled, so restating one is exact). */
