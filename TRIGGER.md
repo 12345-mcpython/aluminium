@@ -240,6 +240,7 @@ _note  _source  _status  _gaps  _divergences  _changelog  _literal_reason  _comm
 | `X has_weakness` | 是否有弱点击破 |
 | `X is_ally` / `X is_other_ally` | 是否我方 / 是否除我以外的我方 |
 | `X is_summon` | 是否是召唤物 |
+| `X is_my_summon` | 是否是「主人是本规则持有者」的忆灵（可否定：`!actor is_my_summon` = 别人家的忆灵；读者 8007/8008 星魂 2「除迷迷以外」） |
 | `state_ended` | 状态结束（`X state_ended <名字>`）|
 | `stack_added` | **某计数器刚增加一层**（`X stack_added <名字>`；每层发一次，读者 1111 行迹 循环制动）|
 
@@ -331,7 +332,7 @@ _note  _source  _status  _gaps  _divergences  _changelog  _literal_reason  _comm
 | 键 | 值 | 读什么 |
 |---|---|---|
 | `is_ally` / `is_enemy` | `true`/`false` | 阵营 |
-| `is_dead` / `is_summon` / `has_shield` | `true`/`false` | 死亡 / 是忆灵 / 有护盾 |
+| `is_dead` / `is_summon` / `is_my_summon` / `has_shield` | `true`/`false` | 死亡 / 是忆灵 / 是自家的忆灵 / 有护盾 |
 | `shield_from` | `self`/`actor`/`target` | 盾是谁给的 |
 | `hp` / `max_hp` / `energy` / `shield` / `level` / `cid` / `speed` | 数字（= ≥）或 `{"min"/"max"}` | 绝对量；两端都是闭区间 |
 | `eidolon` | 同上 | 星魂数 |
