@@ -525,21 +525,6 @@ public final class TriggerValidator {
     }
 
     /**
-     * "at most N stacks": the only stack-family field a DOT may state, and it must be a real ceiling.
-     */
-    public static void requireDotStackCap(EffectSpec effect, String op, TriggerSpec spec) {
-        if (effect.stackCap() == null) {
-            return;
-        }
-        if (effect.stackCap() <= 0) {
-            throw new IllegalArgumentException(
-                    "Op " + op + " states \"max_stacks\": " + effect.stackCap()
-                            + ", but a layer ceiling is a positive count (say nothing for an uncapped DOT) (source: "
-                            + spec.getSource() + ")");
-        }
-    }
-
-    /**
      * Refuses every field a {@code START_COUNTDOWN} effect does not read.
      */
     public static void rejectCountdownExtras(EffectSpec effect, String op, TriggerSpec spec) {
@@ -1547,24 +1532,6 @@ public final class TriggerValidator {
         }
         TriggerMagnitudes.scaleAttribute(effect, op, spec);
         requirePercent(effect, op, spec);
-    }
-
-    /**
-     * Refuses the arguments {@code APPLY_DOT} has no use for ({@code attribute} / {@code buff} / {@code skill} /
-     * {@code damage_param}).
-     *
-     * <p>Same reasoning as {@code requireNoTarget} / {@code requireNoStackArguments}: a field the interpreter never
-     * reads is a rule that says one thing and does another.
-     */
-    public static void requireNoMalformedArguments(EffectSpec effect, String op, TriggerSpec spec) {
-        // `buff` is allowed as the DOT's NAME: "make it enter the [游丝] state" names a state the element
-        // alone cannot express. It is a name only -- the DOT's identity for merging stays its element.
-        if (effect.getAttribute() != null || effect.getSkill() != null
-                || effect.getDamageParam() != null) {
-            throw new IllegalArgumentException(
-                    "Op " + op + " takes an element, a magnitude and a duration; it has no \"attribute\" / "
-                            + "\"buff\" / \"skill\" / \"damage_param\" (source: " + spec.getSource() + ")");
-        }
     }
 
     /**
