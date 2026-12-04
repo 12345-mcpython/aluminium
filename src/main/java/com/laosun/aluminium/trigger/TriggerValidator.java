@@ -1375,30 +1375,6 @@ public final class TriggerValidator {
      * {@code APPLY_CONTROL} pass {@code false} -- their instance is the rule's own, so "the attacker's element"
      * is a sentence with no subject.
      */
-    /**
-     * Validates the optional {@code scope_element} of a damage-taken zone: an optional argument, but a CLOSED-SET one.
-     *
-     * <p>⚠ Optional, so an absent one passes. But a misspelling must not: {@link DamageElement#fromString} answers {@code null}
-     * for "Unknown" and for typos alike, and {@code parseScopeElement} turns that null into "no scope", i.e. a zone that applies to
-     * EVERY element -- a wrong number with no symptom, which is the hole the closed-set checks in this class exist to close.
-     *
-     * @param effect the effect
-     * @param op     the op, for the message
-     * @param spec   the rule, for the message
-     */
-    public static void requireScopeElement(EffectSpec effect, String op, TriggerSpec spec) {
-        String raw = effect.getScopeElement();
-        if (raw == null || raw.isBlank()) {
-            return;
-        }
-        if (DamageElement.fromString(raw.trim()) == null) {
-            throw new IllegalArgumentException(
-                    "Op " + op + " names scope_element '" + raw + "', which is not a DamageElement spelling "
-                            + "(e.g. Fire / Ice / Wind / Thunder / Physical / Quantum / Imaginary); an unknown element would "
-                            + "widen the zone to every element instead of narrowing it (source: " + spec.getSource() + ")");
-        }
-    }
-
     public static void requireElement(EffectSpec effect, String op, TriggerSpec spec, boolean allowAttackerElement) {
         // `TICK_DOT` may name NO element: "其当前承受的**所有**持续伤害立即产生 75% 的伤害" (1005 Kafka's Skill)
         // settles one instance per DoT state, so the element is not the rule's to state. Every other op still must.
