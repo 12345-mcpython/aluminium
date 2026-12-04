@@ -16,6 +16,7 @@ import com.laosun.aluminium.utils.CharacterFactory;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
 
@@ -29,6 +30,10 @@ import java.util.Random;
  * <p>Note: The cases pin the two halves that a careless spelling would get wrong: the instance really is forced to crit
  * (with a fixed RNG that would never crit on its own), and the stated crit damage is used <b>instead of</b> the
  * attacker's own crit damage stat.
+ *
+ * <p>Note: <b>{@code crit_damage} may be left out</b>, and that is the sentence which fixes the RATE only (8007/8008
+ * Eidolon 6). The roll then does not happen and the crit damage stays the attacker's own sheet, read after
+ * {@code DEALING_DAMAGE} so an instance-level crit-damage rider still applies.
  */
 public class FixedCritTest {
     private static final double EPS = 1e-6;
@@ -76,16 +81,83 @@ public class FixedCritTest {
     }
 
     /**
-     * The shape is refused at load: half a pair, a rate that is not 1.0, a non-positive crit damage.
+     * The shape is refused at load: a crit damage with no rate, a rate that is not 1.0, a non-positive crit damage.
+     *
+     * <p>Note: {@code crit_rate} ALONE is legal since the rate-only sentence landed; the readings it must produce are
+     * pinned below.
      */
     @Test
     public void theShapeIsRefusedAtLoad() {
-        Assertions.assertThrows(IllegalArgumentException.class, () -> table(rule(1.0, null)),
+        Assertions.assertThrows(IllegalArgumentException.class, () -> table(rule(null, 1.5)),
                 "a crit damage without a rate says which number to use for a roll nobody described");
-        Assertions.assertThrows(IllegalArgumentException.class, () -> table(rule(null, 1.5)), "…and the other half");
         Assertions.assertThrows(IllegalArgumentException.class, () -> table(rule(0.5, 1.5)),
                 "a probabilistic rate is the CRIT_CHANCE attribute, not this");
         Assertions.assertThrows(IllegalArgumentException.class, () -> table(rule(1.0, 0.0)), "not a crit damage");
+    }
+
+    /**
+     * {@code crit_rate: 1} alone: the roll does not happen and the crit damage stays the attacker's own sheet.
+     *
+     * <p>Note: The precondition is the evidence, as in the stated-pair case: her panel crit damage is not 1.5, so the
+     * ratio cannot be a coincidence.
+     */
+    @Test
+    public void theRateAloneCritsWithTheAttackersOwnCritDamage() {
+        Character hero = CharacterFactory.create(MARCH, LEVEL);
+        double stat = hero.getAttribute(AttributeType.CRIT_ATTACK).get();
+
+        double normal = damage(null, null);
+        double rateOnly = damage(1.0, null);
+
+        Assertions.assertEquals(1 + stat, rateOnly / normal, 1e-3,
+                "the sentence fixes the RATE only, so the crit damage is the panel's own " + stat);
+    }
+
+    /**
+     * A fixed rate does not consult the dice at all: a roll that would fail and one that would succeed settle the same
+     * number, while the ROLLED instance moves with them (the control half).
+     */
+    @Test
+    public void theFixedRateDoesNotRoll() {
+        double rateOnlyFailingRoll = damage(1.0, null, BattleFixture.alwaysRoll(0.999));
+        double rateOnlySucceedingRoll = damage(1.0, null, BattleFixture.alwaysRoll(0.0));
+        double rolledFailingRoll = damage(null, null, BattleFixture.alwaysRoll(0.999));
+        double rolledSucceedingRoll = damage(null, null, BattleFixture.alwaysRoll(0.0));
+
+        Assertions.assertAll(
+                () -> Assertions.assertEquals(rateOnlyFailingRoll, rateOnlySucceedingRoll, EPS,
+                        "a fixed rate settles the same number whatever the dice say"),
+                () -> Assertions.assertTrue(rolledSucceedingRoll > rolledFailingRoll,
+                        "control: the rolled instance DOES move with the dice (" + rolledFailingRoll + " vs "
+                                + rolledSucceedingRoll + ")"));
+    }
+
+    /**
+     * {@code crit_rate: 0} alone: never crits, and the dice that would have critted do not get a say.
+     */
+    @Test
+    public void theRateAloneNeverCritsAtZero() {
+        double normal = damage(null, null);
+        double zeroRate = damage(0.0, null, BattleFixture.alwaysRoll(0.0));
+
+        Assertions.assertEquals(normal, zeroRate, EPS,
+                "a fixed 0% rate settles the non-crit number even when the dice would have critted");
+    }
+
+    /**
+     * An instance-level crit-damage rider still applies to a rate-only instance: the crit damage is read after
+     * {@code DEALING_DAMAGE}, which is what resolving it at construction would silently drop.
+     */
+    @Test
+    public void theRateAloneStillTakesAnInstanceCritDamageRider() {
+        Character hero = CharacterFactory.create(MARCH, LEVEL);
+        double stat = hero.getAttribute(AttributeType.CRIT_ATTACK).get();
+
+        double normal = damage(null, null);
+        double withRider = damage(1.0, null, fixed(), List.of(critDamageRider(0.6)));
+
+        Assertions.assertEquals(1 + stat + 0.6, withRider / normal, 1e-3,
+                "the rider fired on DEALING_DAMAGE, so the crit damage is read after it (panel " + stat + " + 0.6)");
     }
 
     // ==================================================================
@@ -96,16 +168,41 @@ public class FixedCritTest {
      * A rule-driven attack from her ultimate's row, settled, measured as the enemy's HP loss.
      */
     private static double damage(Double critRate, Double critDamage) {
+        return damage(critRate, critDamage, fixed());
+    }
+
+    private static double damage(Double critRate, Double critDamage, Random rng) {
+        return damage(critRate, critDamage, rng, List.of());
+    }
+
+    private static double damage(Double critRate, Double critDamage, Random rng, List<TriggerSpec> extraRules) {
         Character hero = CharacterFactory.create(MARCH, LEVEL);
-        hero.setTriggerTable(new TriggerTable(MARCH, List.of(rule(critRate, critDamage))));
+        List<TriggerSpec> rules = new ArrayList<>(extraRules);
+        rules.add(rule(critRate, critDamage));
+        hero.setTriggerTable(new TriggerTable(MARCH, rules));
         Enemy enemy = BattleFixture.monster();
         enemy.setAttribute(AttributeType.EFFECT_RESISTANCE, new DoubleValue(0));
-        Battle battle = new Battle(List.of(hero), List.of(enemy), fixed());
+        Battle battle = new Battle(List.of(hero), List.of(enemy), rng);
         battle.startBattle();
 
         double before = enemy.getCurrentHp();
         battle.fire(com.laosun.aluminium.trigger.TriggerPayload.Simple.of(TriggerEvent.ALLY_ATTACK, hero, enemy, 0, 0));
         return before - enemy.getCurrentHp();
+    }
+
+    /**
+     * An instance-scoped crit-damage rider: "this hit's crit damage is raised by {@code percent}", the shape 1220's
+     * trace uses.
+     */
+    private static TriggerSpec critDamageRider(double percent) {
+        EffectSpec effect = new EffectSpec();
+        TriggerSpecs.set(effect, "op", "MODIFY_ATTR");
+        TriggerSpecs.set(effect, "attribute", "CRIT_ATTACK");
+        TriggerSpecs.set(effect, "percent", percent);
+        TriggerSpecs.set(effect, "instance", true);
+        TriggerSpecs.set(effect, "permanent", true);
+        TriggerSpecs.set(effect, "target", "self");
+        return TriggerSpecs.rule(TriggerEvent.DEALING_DAMAGE.value(), List.of("actor == self"), effect);
     }
 
     private static TriggerSpec rule(Double critRate, Double critDamage) {

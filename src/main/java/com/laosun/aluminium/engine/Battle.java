@@ -3553,7 +3553,8 @@ public class Battle implements BattlePort {
      * that invariant exists to prevent.
      *
      * @param fixedCritRate   {@code 1.0} for "always crits, no roll" ({@code null} = roll normally)
-     * @param fixedCritDamage the crit damage to use ({@code 1.5} = 150%; {@code null} with a rate is refused at load)
+     * @param fixedCritDamage the crit damage to use ({@code 1.5} = 150%); {@code null} keeps the attacker's own
+     *                        crit damage stat, which is what a sentence fixing the RATE only leaves untouched
      */
     public double applyAdditionalDamage(CanHit attacker, CanHit target, DamageElement element, double base,
                                         Double fixedCritRate, Double fixedCritDamage) {
@@ -3601,7 +3602,13 @@ public class Battle implements BattlePort {
             // damage) while telling every listener that a crit happened -- a wrong fact with no symptom.
             // Note: Measured the same day: this flag does NOT move the number (a rider at `crit_rate: 0.0` settled the
             // same 520.45168 either way), so the choice here is about the REPORT, not about the damage.
-            extra.fixedCrit(fixedCritRate != 0.0, fixedCritDamage);
+            if (fixedCritDamage != null) {
+                extra.fixedCrit(fixedCritRate != 0.0, fixedCritDamage);
+            } else {
+                // The sentence fixed the RATE only: the roll does not happen and the crit damage stays the attacker's
+                // own sheet, read in `assemble` (after DEALING_DAMAGE) so an instance-level rider still applies.
+                extra.fixedCritRate(fixedCritRate != 0.0);
+            }
         }
         // KILL_ONLY: additional damage is extra damage derived from some attack, so the victim gains no energy; a kill is still credited to the attacker
         double settled = applyDamage(target, extra.notCountsAsAttack(), com.laosun.aluminium.battle.DamageService.EnergyGrant.KILL_ONLY);

@@ -178,10 +178,18 @@ public final class DamageService {
                 damage.getSkillBaseValue(), damage, damage.getCastCategory(), damage.getSkillKey(), List.of()));
 
         if (damage.getType().isCrittable() && !damage.isCritFixed()) {
-            double critRate = attacker.getAttribute(AttributeType.CRIT_CHANCE).get() + damage.getExtraCritChance();
-            boolean isCrit = critRate > 0 && battle.getRng().nextDouble() < critRate;
-            damage.crit(isCrit, attacker.getAttribute(AttributeType.CRIT_ATTACK).get() + damage.getExtraCritDamage()
-                    + defender.getAttribute(AttributeType.CRIT_DAMAGE_TAKEN).get());
+            double critDamage = attacker.getAttribute(AttributeType.CRIT_ATTACK).get() + damage.getExtraCritDamage()
+                    + defender.getAttribute(AttributeType.CRIT_DAMAGE_TAKEN).get();
+            if (damage.isCritRateFixed()) {
+                // "The crit rate is fixed at 100%": the roll does not happen at all, and the crit damage is the
+                // sheet's own number - the same expression a rolled crit uses, read HERE (after DEALING_DAMAGE) so
+                // that an instance-level crit-damage rider is included.
+                damage.crit(damage.fixedRateCrits(), critDamage);
+            } else {
+                double critRate = attacker.getAttribute(AttributeType.CRIT_CHANCE).get() + damage.getExtraCritChance();
+                boolean isCrit = critRate > 0 && battle.getRng().nextDouble() < critRate;
+                damage.crit(isCrit, critDamage);
+            }
         }
         if (damage.critArea().isCrit()) {
             bus.fire(TriggerPayload.Subject.of(TriggerEvent.CRIT_DEALT, attacker, defender, 0,

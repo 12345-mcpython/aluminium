@@ -630,7 +630,7 @@ TAUNT                  TICK_DOT
 
 `attribute`（`MODIFY_ATTR` 改哪个属性）、`buff`（状态名，`REMOVE_STATE` 靠它点名）、`resource`（资源名）、
 `control`（控制名，如 `冻结`）、`element`（这一发的属性）、`damage_type`（`DOT` / `BREAK` / `ADDITIONAL` / `ULTRA` …）、
-`skill`（技能槽）、`damage_param`（参数表第几项）、`crit_rate` / `crit_damage`（固定暴击）、`times`（这个效果执行几次）、
+`skill`（技能槽）、`damage_param`（参数表第几项）、`crit_rate` / `crit_damage`（固定暴击：`crit_rate: 1` 不掷骰、必暴；`crit_damage` 可省，省略时暴伤仍取攻击者自身面板；只写 `crit_damage` 会被拒）、`times`（这个效果执行几次）、
 `rule`（`MODIFY_RULE` 点名的规则 id）。
 
 `per_steps` 是「按步长分段」的修饰量：`"<计数器>-<阈值>:<步长>"`（如 `"SPEED-100:10"`、`"max_energy-120:10"`），`per_steps_cap` 封顶段数；计数器可以是属性名、`max_energy`、自身/队伍计数器或战技点。N 段会折成一条 `percent × N` 的修饰（同属性同身份会互相替换，所以**不能**写成两条无名修饰再加）。⚠ `times` / `times_from` 重复的是**整个效果**，不只是伤害：`DAMAGE` 在自己的循环里逐次重抽目标，
