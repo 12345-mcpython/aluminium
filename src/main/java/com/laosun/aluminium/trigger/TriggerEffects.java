@@ -280,7 +280,7 @@ public final class TriggerEffects {
                 // MEMOSPRITE, so the reader needs the battle - but it still has no event dependency, so it is as live as
                 // the two counter forms beside it.
                 boolean summonCounter = spec.getPerStack() != null
-                        && spec.getPerStack().trim().startsWith(TriggerInterpreter.SUMMON_STACKS_PREFIX);
+                        && spec.getPerStack().trim().startsWith(SelectorPrefix.SUMMON_STACKS_PREFIX);
                 if (!derivedCounter && !summonCounter && !TriggerInterpreter.ctxFreeCounter(spec)) {
                     throw new IllegalStateException(
                             "per_stack_live only exists for the counter forms (self_stacks:<NAME>, summon_stacks:<NAME> or "
@@ -302,7 +302,7 @@ public final class TriggerEffects {
                         // Same arithmetic as the derived form (a SHARE per layer: 0.15 x layers), but the counter lives on
                         // the rule owner's memosprite — 0 when it is not on the field, which is also when the aura is gone.
                         String own = spec.getPerStack().trim()
-                                .substring(TriggerInterpreter.SUMMON_STACKS_PREFIX.length()).trim();
+                                .substring(SelectorPrefix.SUMMON_STACKS_PREFIX.length()).trim();
                         double extra = spec.getAmount() == null ? 0 : spec.getAmount();
                         // `shareOf`, not the raw field: 「每层使自身速度提高 15%」 reads that 15% out of the ultimate row
                         // (ULTRA:0), and a share stated by SPELLING is invisible to `getPercent()`.
@@ -666,7 +666,7 @@ public final class TriggerEffects {
         if (args.stackable()) {
             Magnitude magnitude = args.magnitude();
             if (magnitude.getScale() != null
-                    && magnitude.getScale().trim().startsWith(TriggerInterpreter.PARTY_RESOURCE_PREFIX)) {
+                    && magnitude.getScale().trim().startsWith(SelectorPrefix.PARTY_RESOURCE_PREFIX)) {
                 times = Math.max(1, (int) Math.round(TriggerMagnitudes.resolveScale(magnitude.getScale(),
                         magnitude.getPercent() == null ? 1 : magnitude.getPercent(), ctx.firing())));
             } else if (magnitude.getAmount() != null) {

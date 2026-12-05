@@ -468,15 +468,15 @@ public final class TriggerValidator {
                             + "says what the share is OF, and #<index> is the flat addend to it "
                             + "(source: " + spec.getSource() + ")");
         }
-        if (!scales.contains(scale) && !scale.startsWith(TriggerTable.CAST_APPLIED_PREFIX)
-                && !scale.startsWith(TriggerInterpreter.PARTY_RESOURCE_PREFIX)
-                && !scale.startsWith(TriggerInterpreter.SELF_RESOURCE_PREFIX)) {
+        if (!scales.contains(scale) && !scale.startsWith(SelectorPrefix.CAST_APPLIED_PREFIX)
+                && !scale.startsWith(SelectorPrefix.PARTY_RESOURCE_PREFIX)
+                && !scale.startsWith(SelectorPrefix.SELF_RESOURCE_PREFIX)) {
             throw new IllegalArgumentException(
                     "Op " + op + " has unknown \"scale\": '" + effect.getScale() + "'; known scales for this op "
                             + "are " + String.join(", ", scales.stream().sorted().toList())
                             + " (source: " + spec.getSource() + ")");
         }
-        if (scale.startsWith(TriggerTable.CAST_APPLIED_PREFIX)) {
+        if (scale.startsWith(SelectorPrefix.CAST_APPLIED_PREFIX)) {
             requireCastAppliedScale(effect, op, spec, scale);
         }
       requirePercent(effect, op, spec);
@@ -503,7 +503,7 @@ public final class TriggerValidator {
      * </ul>
      */
     static void requireCastAppliedScale(EffectSpec effect, String op, TriggerSpec spec, String scale) {
-        String state = scale.substring(TriggerTable.CAST_APPLIED_PREFIX.length()).trim();
+        String state = scale.substring(SelectorPrefix.CAST_APPLIED_PREFIX.length()).trim();
         if (!BuffManager.isRolledStateName(state)) {
             throw new IllegalArgumentException(
                     "Op " + op + " counts applications of '" + state + "', which is not a state this engine rolls "
@@ -580,7 +580,7 @@ public final class TriggerValidator {
                 throw new IllegalArgumentException(
                         "Op " + op + " states \"amount\" without a \"scale\": a plain modifier's magnitude is "
                                 + "\"percent\", so the amount would be ignored. Either say what it is a share of "
-                                + "(\"scale\": \"" + TriggerConditionParser.SELF_ATTR_PREFIX + "BREAKING_EFFECT\" plus "
+                                + "(\"scale\": \"" + SelectorPrefix.SELF_ATTR_PREFIX + "BREAKING_EFFECT\" plus "
                                 + "\"percent\") or write the number into \"percent\" "
                                 + "(source: " + spec.getSource() + ")");
             }
@@ -594,8 +594,8 @@ public final class TriggerValidator {
         // A parameter of the skill that produced the event. "equal to #1% of Demiurge (德谬歌)'s Max HP": #1 is the skill own parameter
         // and it RUNS WITH ITS LEVEL, so a literal `percent` would freeze one level -- the damage path reads it the same way, through
         // `multiplierOf`. The index is checked here; whether the event has such a skill can only be known when it fires.
-        if (scale.startsWith(TriggerTable.CAST_SKILL_PARAM_PREFIX)) {
-            String raw2 = scale.substring(TriggerTable.CAST_SKILL_PARAM_PREFIX.length()).trim();
+        if (scale.startsWith(SelectorPrefix.CAST_SKILL_PARAM_PREFIX)) {
+            String raw2 = scale.substring(SelectorPrefix.CAST_SKILL_PARAM_PREFIX.length()).trim();
             if (raw2.isEmpty()) {
                 throw new IllegalArgumentException(
                         "Op " + op + " scales off a skill parameter but names no index: \"" + scale
@@ -616,8 +616,8 @@ public final class TriggerValidator {
         // The ACTOR's own attribute (1415 memosprite skill 10, whose share is of the CASTER's Max HP). Accepted here for
         // the same reason as the line below: `scaleAttribute` is shared with the DAMAGE path, where the subject is already the attacker
         // and a second spelling there would be a second meaning.
-        if (scale.startsWith(TriggerTable.ACTOR_ATTR_PREFIX)) {
-            String actorAttr = scale.substring(TriggerTable.ACTOR_ATTR_PREFIX.length()).trim();
+        if (scale.startsWith(SelectorPrefix.ACTOR_ATTR_PREFIX)) {
+            String actorAttr = scale.substring(SelectorPrefix.ACTOR_ATTR_PREFIX.length()).trim();
             if (actorAttr.isEmpty()) {
                 throw new IllegalArgumentException(
                         "Op " + op + " scales off the actor but names no attribute: \"" + scale
@@ -631,13 +631,13 @@ public final class TriggerValidator {
         // `scaleAttribute` is shared with the DAMAGE path, where the subject is already the attacker.
         // Note: The parsing lives in `requireSkillParamSpelling`, which `amount_from_skill_param` shares: one spelling,
         // one definition, so the two cannot drift.
-        if (scale.startsWith(TriggerTable.SKILL_PARAM_PREFIX)) {
-            requireSkillParamSpelling(scale.substring(TriggerTable.SKILL_PARAM_PREFIX.length()).trim(), "scale", op, spec);
+        if (scale.startsWith(SelectorPrefix.SKILL_PARAM_PREFIX)) {
+            requireSkillParamSpelling(scale.substring(SelectorPrefix.SKILL_PARAM_PREFIX.length()).trim(), "scale", op, spec);
             requirePercent(effect, op, spec, percentMayScaleRow);
             return;
         }
-        if (scale.startsWith(TriggerTable.SUMMON_ATTR_PREFIX)) {
-            String summonAttr = scale.substring(TriggerTable.SUMMON_ATTR_PREFIX.length()).trim();
+        if (scale.startsWith(SelectorPrefix.SUMMON_ATTR_PREFIX)) {
+            String summonAttr = scale.substring(SelectorPrefix.SUMMON_ATTR_PREFIX.length()).trim();
             if (summonAttr.isEmpty()) {
                 throw new IllegalArgumentException(
                         "Op " + op + " scales off the owner's memosprite but names no attribute: \"" + scale
@@ -652,8 +652,8 @@ public final class TriggerValidator {
         // whole answer), a scale must also say WHICH stat, because "use [美学底本]'s stats" (1503) does not say it and
         // defaulting to one would silently invent the game's choice. The split is on the LAST colon: state names
         // themselves contain colons in this project's content (1503's 渲染理性，解构欢愉 is checked below).
-        if (scale.startsWith(TriggerTable.HOLDER_ATTR_PREFIX)) {
-            String rest = scale.substring(TriggerTable.HOLDER_ATTR_PREFIX.length());
+        if (scale.startsWith(SelectorPrefix.HOLDER_ATTR_PREFIX)) {
+            String rest = scale.substring(SelectorPrefix.HOLDER_ATTR_PREFIX.length());
             int lastColon = rest.lastIndexOf(':');
             if (lastColon < 0 || rest.substring(0, lastColon).isBlank() || rest.substring(lastColon + 1).isBlank()) {
                 throw new IllegalArgumentException(
@@ -664,8 +664,8 @@ public final class TriggerValidator {
             requirePercent(effect, op, spec, percentMayScaleRow);
             return;
         }
-        if (scale.startsWith(TriggerConditionParser.SELF_STACKS_PREFIX)
-                || scale.startsWith(TriggerConditionParser.TARGET_STACKS_PREFIX)) {
+        if (scale.startsWith(SelectorPrefix.SELF_STACKS_PREFIX)
+                || scale.startsWith(SelectorPrefix.TARGET_STACKS_PREFIX)) {
             String name = scale.substring(scale.indexOf(':') + 1).trim();
             if (name.isEmpty()) {
                 throw new IllegalArgumentException(
@@ -701,24 +701,24 @@ public final class TriggerValidator {
         }
         // A selector FAMILY, admitted by prefix: `ally_cid:<cid>` names a character outright. The closed set below stays closed --
         // this is an explicit door, not a fallback, which is why it is checked BEFORE the membership test.
-        if (effect.getTarget().startsWith(TriggerTargets.ALLIES_OF_PATH_PREFIX)) {
+        if (effect.getTarget().startsWith(SelectorPrefix.ALLIES_OF_PATH_PREFIX)) {
             // Same door, for paths: the name must be one the engine knows, so a typo is refused at load rather than silently targeting nobody.
-            String rest = effect.getTarget().substring(TriggerTargets.ALLIES_OF_PATH_PREFIX.length()).trim();
+            String rest = effect.getTarget().substring(SelectorPrefix.ALLIES_OF_PATH_PREFIX.length()).trim();
             if (TriggerTargets.pathNamed(rest) == null) {
                 throw new IllegalArgumentException(
                         "Op " + op + " names \"" + effect.getTarget() + "\", whose part after \""
-                                + TriggerTargets.ALLIES_OF_PATH_PREFIX + "\" must be a path -- its Chinese name or the enum's (source: "
+                                + SelectorPrefix.ALLIES_OF_PATH_PREFIX + "\" must be a path -- its Chinese name or the enum's (source: "
                                 + spec.getSource() + ")");
             }
             return;
         }
-        if (effect.getTarget().startsWith(TriggerTargets.ALLY_CID_PREFIX)) {
-            String rest = effect.getTarget().substring(TriggerTargets.ALLY_CID_PREFIX.length()).trim();
+        if (effect.getTarget().startsWith(SelectorPrefix.ALLY_CID_PREFIX)) {
+            String rest = effect.getTarget().substring(SelectorPrefix.ALLY_CID_PREFIX.length()).trim();
             try {
                 Integer.parseInt(rest);
             } catch (NumberFormatException notANumber) {
                 throw new IllegalArgumentException(
-                        "Op " + op + " names \"" + effect.getTarget() + "\", whose part after \"" + TriggerTargets.ALLY_CID_PREFIX
+                        "Op " + op + " names \"" + effect.getTarget() + "\", whose part after \"" + SelectorPrefix.ALLY_CID_PREFIX
                                 + "\" must be a cid (source: " + spec.getSource() + ")");
             }
             return;
@@ -740,26 +740,26 @@ public final class TriggerValidator {
      */
     static void requireSelectorSpelling(String value, String field, String op, TriggerSpec spec) {
         String selector = value.trim().toLowerCase(Locale.ROOT);
-        if (!TriggerVocabulary.TARGET_SELECTORS.contains(selector) && !selector.startsWith(TriggerVocabulary.HOLDER_OF_PREFIX)
-                && !selector.startsWith(TriggerVocabulary.LOWEST_STACKS_ENEMY_PREFIX)
-                && !selector.startsWith(TriggerVocabulary.HIGHEST_STACKS_ENEMY_PREFIX)
-                && !selector.startsWith(TriggerTargets.ALLIES_OF_PATH_EXCEPT_PREFIX)
-                && !selector.startsWith(TriggerTargets.ENEMIES_WITH_STATE_PREFIX)) {
+        if (!TriggerVocabulary.TARGET_SELECTORS.contains(selector) && !selector.startsWith(SelectorPrefix.HOLDER_OF_PREFIX)
+                && !selector.startsWith(SelectorPrefix.LOWEST_STACKS_ENEMY_PREFIX)
+                && !selector.startsWith(SelectorPrefix.HIGHEST_STACKS_ENEMY_PREFIX)
+                && !selector.startsWith(SelectorPrefix.ALLIES_OF_PATH_EXCEPT_PREFIX)
+                && !selector.startsWith(SelectorPrefix.ENEMIES_WITH_STATE_PREFIX)) {
             throw new IllegalArgumentException(
                     "Op " + op + " names an unknown \"" + field + "\" selector '" + value
                             + "' (known: " + String.join(" / ", TriggerVocabulary.TARGET_SELECTORS.stream().sorted().toList())
-                            + ", the state-holder spelling " + TriggerVocabulary.HOLDER_OF_PREFIX + "<state>"
-                            + ", and the marked-enemy spelling " + TriggerTargets.ENEMIES_WITH_STATE_PREFIX + "<state>"
+                            + ", the state-holder spelling " + SelectorPrefix.HOLDER_OF_PREFIX + "<state>"
+                            + ", and the marked-enemy spelling " + SelectorPrefix.ENEMIES_WITH_STATE_PREFIX + "<state>"
                             + "); falling back to the owner would make a typo behave like self "
                             + "(source: " + spec.getSource() + ")");
         }
         // Note: The prefix must be spelled exactly (lower-case, with the colon): the state name behind it is DATA and is
         // read as written, so a selector that only matches case-insensitively would slice the name in the wrong place.
-        if (value.trim().startsWith(TriggerVocabulary.HOLDER_OF_PREFIX) && value.trim().length() == TriggerVocabulary.HOLDER_OF_PREFIX.length()) {
+        if (value.trim().startsWith(SelectorPrefix.HOLDER_OF_PREFIX) && value.trim().length() == SelectorPrefix.HOLDER_OF_PREFIX.length()) {
             throw new IllegalArgumentException(
                     "Op " + op + " writes \"" + value.trim() + "\" with no state after \""
-                            + TriggerVocabulary.HOLDER_OF_PREFIX + "\"; write the state whose holder the effect speaks about, e.g. \""
-                            + TriggerVocabulary.HOLDER_OF_PREFIX + "同袍\" (source: " + spec.getSource() + ")");
+                            + SelectorPrefix.HOLDER_OF_PREFIX + "\"; write the state whose holder the effect speaks about, e.g. \""
+                            + SelectorPrefix.HOLDER_OF_PREFIX + "同袍\" (source: " + spec.getSource() + ")");
         }
     }
 
@@ -1207,8 +1207,8 @@ public final class TriggerValidator {
                 String normalized = name.trim().toLowerCase(Locale.ROOT);
                 // `next_skill:<slot>`: the lifetime that names ONE row (「下一次强化普攻」), not a category. Its parameter
                 // is the data slot a cast reports; "8x" or "0" would load and then never end, so the number is checked here.
-                if (normalized.startsWith(TriggerLifetimes.NEXT_SKILL_SLOT_PREFIX)) {
-                    String slot = normalized.substring(TriggerLifetimes.NEXT_SKILL_SLOT_PREFIX.length()).trim();
+                if (normalized.startsWith(SelectorPrefix.NEXT_SKILL_SLOT_PREFIX)) {
+                    String slot = normalized.substring(SelectorPrefix.NEXT_SKILL_SLOT_PREFIX.length()).trim();
                     try {
                         if (Integer.parseInt(slot) <= 0) {
                             throw new NumberFormatException();
@@ -1552,7 +1552,7 @@ public final class TriggerValidator {
             // of a flat amount (`scale: self_resource:<id>` + `percent`). Gated on the prefix so every other spelling
             // keeps requiring an amount.
             String removeScale = effect.getScale() == null ? "" : effect.getScale().trim();
-            if ("REMOVE_RESOURCE".equals(op) && removeScale.startsWith(TriggerInterpreter.SELF_RESOURCE_PREFIX)) {
+            if ("REMOVE_RESOURCE".equals(op) && removeScale.startsWith(SelectorPrefix.SELF_RESOURCE_PREFIX)) {
                 requirePercent(effect, op, spec);
             } else if (TriggerInterpreter.isCastParamScale(effect)) {
                 requireNoStackArguments(effect, op, spec);

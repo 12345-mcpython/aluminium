@@ -23,6 +23,8 @@ import java.util.Set;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
+import static com.laosun.aluminium.trigger.SelectorPrefix.*;
+
 /**
  * Compiles a rule's {@code when} text into a {@link Condition}: the condition half of the trigger
  * language, and the only place that reads its spelling.
@@ -46,7 +48,8 @@ import java.util.regex.Pattern;
  *       {@code SUMMON_RESOURCE_PREFIX}, {@code STATE_SUBJECTS}), because they are the shared
  *       spelling of a numeric variable and {@link TriggerMagnitudes} reads the same ones to
  *       resolve a scale. A shared spelling belongs with the class that owns the vocabulary, so
- *       they are read here as {@code TriggerTable.X} rather than duplicated;</li>
+ *       the {@code *_PREFIX} ones now live in {@link SelectorPrefix} and are read here as
+ *       {@code SelectorPrefix.X} rather than duplicated;</li>
  *   <li>{@code PartyCondition} (an interface has no {@code static} keyword, and the classes here
  *       implement it), {@code HasShield} (a parameter type of
  *       {@code TriggerTable.requireShieldSource}) and {@code Numeric} (pattern-matched in
@@ -2620,61 +2623,6 @@ final class TriggerConditionParser {
                     "hit_index");
 
     /**
-     * The prefix of one parameterised numeric variable: {@code self_attr:SPEED}.
-     *
-     * <p>Why the subject is fixed at {@code self} and not a general {@code <subject>_attr:<TYPE>}: every
-     * attribute threshold in the shipped data is about the wearer ("the wearer's speed / crit rate / break effect / Max HP ..."),
-     * and an axis with one used value is an axis nobody has tested. Adding {@code target_attr:} later is a
-     * few lines in the same place once some content actually needs it.
-     *
-     * <p>Note: Package-private rather than private because {@code TriggerInterpreter} spells the <b>same</b> prefix for
-     * an effect's {@code "scale"} ("raises the value by X% of <my own attribute>"): the condition's "read my attribute"
-     * and the effect's "derive from my attribute" are one concept, and two literals would be able to drift.
-     */
-    static final String SELF_ATTR_PREFIX = "self_attr:";
-
-    /**
-     * The prefix of a parameterised numeric variable counting OUR side: {@code allies_with_path:<PATH>} -
-     * "how many characters of that Path are on my team".
-     *
-     * <p><b>Why it was needed.</b> The Elation characters scale their own kits by how many Elation characters
-     * stand with them: 1503 Pearl's Ultimate advances its target by 10%/15%/30% at 1/2/3 such allies and grants
-     * an extra turn at 4, her Eidolon 1 raises the team's Elation by 10%/20%/60% at 2/3/4, and her Elation skill
-     * adds 10%/15%/20%/40% damage at 1/2/3/4. The DSL could ask whether ONE unit has a Path ({@code has_path})
-     * but not how many do, so none of those tiers could be written.
-     *
-     * <p>The Path name is validated with the same {@code requirePath} the {@code has_path} keyword uses, so a
-     * typo is refused at load time rather than counting zero.
-     */
-    static final String ALLIES_WITH_PATH_PREFIX = "allies_with_path:";
-
-    /**
-     * The prefix of a whole-field count: {@code enemy_state_count:<STATE>} - "how many living enemies are in
-     * that state right now".
-     *
-     * <p><b>Why it had to exist.</b> The corpus states conditions about the battlefield rather than about one
-     * unit: 1206 Sushang's trace 破敌 reads "施放普攻或战技后，<b>若场上有敌方目标处于弱点击破状态</b>，则素裳的行动提前
-     * 15%", and 1503 Pearl's Eidolon 1 states its Elation bonus over "队伍中欢愉命途角色数量". The DSL could ask
-     * whether ONE named party is in a state ({@code <who> has_state <name>}), and could count the enemy camp as a
-     * whole ({@code enemy_count}), but nothing could count <b>how many enemies satisfy a state</b> - so the
-     * sentence had no spelling at all, and the honest options were to register it or to approximate it.
-     *
-     * <p>A COUNT rather than a boolean on purpose: "any enemy is broken" is {@code >= 1}, and the same variable
-     * also spells "two enemies are broken" or "each broken enemy", which the corpus will ask for. The gain over a
-     * boolean is free; the risk it adds is none, because the reader is one line.
-     *
-     * <p>The state name is resolved by the <b>same</b> {@code BuffManager.hasState} the {@code has_state}
-     * keyword calls, so {@code target has_state 弱点击破} and {@code enemy_state_count:弱点击破 >= 1} cannot
-     * disagree about what "in that state" means - including the engine's own aliases such as
-     * {@code BuffManager.BROKEN_STATE}.
-     *
-     * <p>Note: The ally-side mirror ({@code ally_state_count:}) is deliberately NOT added. Every whole-field
-     * count in the shipped data is about the enemy camp, and an axis with one used value is an axis nobody has
-     * tested (§3.1) - add the sibling spelling when a sentence needs it.
-     */
-    static final String ENEMY_STATE_COUNT_PREFIX = "enemy_state_count:";
-
-    /**
      * The prefix of the other parameterised numeric variable: {@code self_resource:<resource>} - "how many
      * stacks of [a resource] I have right now".
      *
@@ -2690,20 +2638,7 @@ final class TriggerConditionParser {
      * no symptom this project refuses. (In a shipped character that state is impossible: the assembly point
      * refuses a rule that reads a resource its character never declares.)
      */
-    static final String SELF_RESOURCE_PREFIX = com.laosun.aluminium.trigger.TriggerInterpreter.SELF_RESOURCE_PREFIX;
-
-    /**
-     * The same resource <b>before this event change</b>: 「【热意】达到 20 点时」 is a CROSSING ("was below 20, now is
-     * not"), not "is at or above 20" - the latter fires again on every later gain.
-     *
-     * <p>The value is {@code current - the event amount}, which is exact on {@code RESOURCE_CHANGED}: that event carries
-     * the delta, and the change has already happened when the rules read it. On any other event, or on a change of a
-     * <b>different</b> resource, it answers {@code NaN} (and a comparison against NaN is false) - the same "unreadable"
-     * convention {@code target_hp_percent_before} follows.
-     *
-     * <p>Reader: 1513 Aventurine · Waveflair Eidolon 1, whose 10/20/30 tiers are three crossings of one counter.
-     */
-    static final String SELF_RESOURCE_BEFORE_PREFIX = "self_resource_before:";
+    static final String SELF_RESOURCE_PREFIX = SelectorPrefix.SELF_RESOURCE_PREFIX;
 
     /**
      * The battle's <b>PARTY-scoped</b> counter (「我方笑点」), read as a condition variable.
@@ -2712,23 +2647,7 @@ final class TriggerConditionParser {
      * 高的【好活当赏】算」), and its counter lives on the battle, not on the rule owner - so `self_resource:` cannot reach it.
      * Reader: 1511 星神★阿哈's talent 「我方笑点首次达到 40 点后」.
      */
-    static final String PARTY_RESOURCE_PREFIX = com.laosun.aluminium.trigger.TriggerInterpreter.PARTY_RESOURCE_PREFIX;
-
-    /**
-     * The same party counter <b>before this event's change</b> - the CROSSING spelling, the party-side twin of
-     * {@link #SELF_RESOURCE_BEFORE_PREFIX}: 「笑点首次达到 40 点」 is "was below 40, is not now", while a bare
-     * `>= 40` fires on every later gain as well. Answers {@code NaN} on any other event, or on a change of a
-     * different resource.
-     */
-    static final String PARTY_RESOURCE_BEFORE_PREFIX = "party_resource_before:";
-
-    /**
-     * A resource read off the rule owner's <b>summon</b> (1141526's [故事], which the sentence puts on the memosprite: "使德谬歌获得 1 点[故事]").
-     *
-     * <p>Why the actor will not do: `RESOURCE_CHANGED` is raised with the RULE'S OWNER as both actor and target (measured in `fireResourceChanged`: `CanHit holder = ctx.owner()`), and its
-     * delta is measured on that owner's store. So a condition about the summon's own counter has to reach through the owner -- this prefix is that reach.
-     */
-    static final String SUMMON_RESOURCE_PREFIX = "summon_resource:";
+    static final String PARTY_RESOURCE_PREFIX = SelectorPrefix.PARTY_RESOURCE_PREFIX;
 
     /**
      * The keyword of the "the named state just left that unit" condition.
@@ -3132,25 +3051,6 @@ final class TriggerConditionParser {
      * @return the resource name, or {@code null} when the variable is not a resource read
      */
     /* The two spellings that read a named counter ({@code ADD_STACK}); the subject is the prefix. */
-    /**
-     * The two counter spellings, shared with the interpreter's {@code scale} family: a condition says
-     * "I have 3 layers", and a scale says "the number is a share of how many layers I have" -- one wording, and making
-     * them public is what keeps the two from drifting (the same reason {@link #SELF_ATTR_PREFIX} is not private).
-     */
-    public static final String SELF_STACKS_PREFIX = "self_stacks:";
-
-    /**
-     * The counter of the unit that CAUSED the event (cone 23061's "我方任意角色在自身同一回合内累计消耗 >= 4 点战技点").
-     *
-     * <p>The third subject, and it was missing: {@code self_stacks:} reads the rule's OWNER and {@code target_stacks:}
-     * the event's target, but "any of our characters spends" puts the counter on the SPENDER -- a unit that is neither.
-     * With {@code SKILL_POINT_SPENT} naming its spender as the actor ({@code onSpent(user, amount)}), a rule owned by
-     * the light cone's wearer can finally read it.
-     */
-    public static final String ACTOR_STACKS_PREFIX = "actor_stacks:";
-
-    public static final String TARGET_STACKS_PREFIX = "target_stacks:";
-
     /**
      * The two variables an identity comparison can ask about: who caused the event, and what it happened to.
      */

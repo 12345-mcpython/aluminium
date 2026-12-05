@@ -42,6 +42,8 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Set;
 
+import static com.laosun.aluminium.trigger.SelectorPrefix.*;
+
 /**
  * Runs the effects of a {@link TriggerTable}. The only place in the trigger system that
  * touches engine state.
@@ -723,7 +725,7 @@ public final class TriggerInterpreter {
      */
     public static boolean isCastParamScale(Magnitude effect) {
         return effect.getScale() != null
-                && effect.getScale().trim().startsWith(TriggerTable.CAST_SKILL_PARAM_PREFIX);
+                && effect.getScale().trim().startsWith(SelectorPrefix.CAST_SKILL_PARAM_PREFIX);
     }
 
     /**
@@ -796,14 +798,14 @@ public final class TriggerInterpreter {
         // `MODIFY_ATTR` uses for `cast_skill_param:`, so the two cannot drift.
         if (isCastParamScale(effect)) {
             battle.grantEnergy(target, Math.round(TriggerMagnitudes.castParamValue(effect, ctx,
-                    effect.getScale().trim().substring(TriggerTable.CAST_SKILL_PARAM_PREFIX.length()))));
+                    effect.getScale().trim().substring(SelectorPrefix.CAST_SKILL_PARAM_PREFIX.length()))));
             return;
         }
         String scale = effect.getScale().trim();
-        if (scale.startsWith(TriggerTable.CAST_APPLIED_PREFIX)) {
+        if (scale.startsWith(SelectorPrefix.CAST_APPLIED_PREFIX)) {
             // "for each 1 target frozen, restore 6 energy": percent is the amount PER landed application, so the count multiplies it.
             // The count is the cast's own outcome (Battle.recordCastApplied), never the number of targets aimed at.
-            String state = scale.substring(TriggerTable.CAST_APPLIED_PREFIX.length()).trim();
+            String state = scale.substring(SelectorPrefix.CAST_APPLIED_PREFIX.length()).trim();
             battle.grantEnergy(target, effect.getPercent() * battle.castAppliedCount(state));
             return;
         }
@@ -893,7 +895,7 @@ public final class TriggerInterpreter {
         } else if (isCastParamScale(magnitude)) {
             //  x percent: the share is usually BELOW 1 and a resource holds an integer, so content stores basis points.
             amount = (int) Math.round(TriggerMagnitudes.castParamValue(magnitude, ctx,
-                    magnitude.getScale().trim().substring(TriggerTable.CAST_SKILL_PARAM_PREFIX.length()))
+                    magnitude.getScale().trim().substring(SelectorPrefix.CAST_SKILL_PARAM_PREFIX.length()))
                     * (magnitude.getPercent() == null ? 1 : magnitude.getPercent()));
         } else if (magnitude.getValue() != null) {
             // The amount is an EXPRESSION, the same `value` readers ADD_STACK already takes: "gain 2 points per counter
@@ -1206,9 +1208,6 @@ public final class TriggerInterpreter {
         return stated.startsWith("self_stacks:") ? stated.substring("self_stacks:".length()).trim() : stated;
     }
 
-    /** The prefix that reads a counter on the rule owner's memosprite (see {@code perStackCount}). */
-    static final String SUMMON_STACKS_PREFIX = "summon_stacks:";
-
     /**
      * How many layers of {@code name} the rule owner's memosprite carries - {@code 0} when there is none on the field,
      * which is the honest answer for an aura that reads it (the aura is gone with the summon).
@@ -1490,50 +1489,6 @@ public final class TriggerInterpreter {
      * it. Reader: 1506's 【爆爆爆炸蛋】.
      */
     private static final String SKILL_POINT = "sys:skill_points";
-
-    /**
-     * "when SPD is greater than or equal to X ... for each 1 point of SPD above that ...": {@code self_attr_above:<ATTRIBUTE>:<threshold>}.
-     *
-     * <p>Like {@link #SELF_MAX_ENERGY} - the same shape, with the threshold stated instead of implied by the
-     * energy cap - and, like it, not an {@code AttributeType}.
-     */
-    static final String ABOVE_PREFIX = "self_attr_above:";
-
-    /**
-     * {@code self_resource:<id>} - a share of <b>one of the rule owner's own counters</b> (its {@code self_resource:} is:
-     * the counter belongs to the unit the sentence is about, not to the battle).
-     *
-     * <p><b>Why it had to exist.</b> A counter could already be GAINED, SPENT and read in a <b>condition</b>
-     * ({@code self_resource:X >= 1}), and a battle-PARTY counter could already be a magnitude
-     * ({@code party_resource:X}) - but there was no spelling for "the damage is X% of <b>this unit's</b> counter".
-     * The reader is 1409 Hyacine (风堇)'s 忆灵技1: 「造成等同于<b>本场战斗风堇与小伊卡累计治疗数值</b> #1% 的风属性伤害并清空
-     * 累计治疗数值的 <b>50%</b>」- the same spelling also buys the "clear half of it" half, because a share of a counter is
-     * exactly what {@code percent} means on a {@code scale} ({@code scale: self_resource:tally, percent: 0.5} on
-     * {@code REMOVE_RESOURCE}).
-     *
-     * <p>⚠ Not an {@link com.laosun.aluminium.enums.AttributeType}: the question "which attribute does this name" has no
-     * answer, which is why every reader returns before the attribute family (see
-     * {@link com.laosun.aluminium.trigger.TriggerMagnitudes}).
-     */
-    static final String SELF_RESOURCE_PREFIX = "self_resource:";
-
-    /**
-     * {@code party_resource:<id>} - a share of a counter that belongs to the SIDE, so it lives on the {@code Battle}.
-     * The sibling of {@link #SELF_RESOURCE_PREFIX}: same arithmetic, different owner.
-     */
-    static final String PARTY_RESOURCE_PREFIX = "party_resource:";
-    /**
-     * {@code steps:<COUNTER>:<N>} - "every N points of a counter", as the number of WHOLE steps: {@code floor(value / N)}.
-     *
-     * <p>Reader evidence gathered before building it (the house rule is to count readers first): 6 places across 5 files -
-     * both Trailblazer documents 「每累计恢复 10 点能量」, GLOSSARY_EXTRA 「每累计损失 30% 生命值」, RELICS 「每累计获得 5 点笑点，造成的
-     * 欢愉伤害…」 and two WEAPONS entries.
-     *
-     * <p>⚠ Being a FLOOR is the whole point: 1506's Eidolon 2 pays 「每使【隐藏分】提高 120 点…获得 1 个额外回合」, and a single gain
-     * of 400 is THREE milestones - which a per-event ">= 120, then spend 120" check silently reports as one.
-     */
-    static final String STEPS_PREFIX = "steps:";
-
 
     /**
      * The magnitude of a {@code HEAL} / {@code SHIELD} for one target: the flat {@code amount}, or a share of a

@@ -19,6 +19,8 @@ import lombok.Getter;
 
 import java.util.*;
 
+import static com.laosun.aluminium.trigger.SelectorPrefix.*;
+
 /**
  * A character's compiled trigger table: the data form of its mechanics.
  *
@@ -1065,8 +1067,8 @@ public class TriggerTable {
         }
         String selector = TriggerTargets.normalizeSelector(written);
         boolean known = TriggerVocabulary.TARGET_SELECTORS.contains(selector)
-                || selector.startsWith(TriggerTargets.ALLY_CID_PREFIX)
-                || selector.startsWith(TriggerVocabulary.HOLDER_OF_PREFIX);
+                || selector.startsWith(SelectorPrefix.ALLY_CID_PREFIX)
+                || selector.startsWith(SelectorPrefix.HOLDER_OF_PREFIX);
         if (!known) {
             throw new IllegalArgumentException(
                     "rule states \"pick\": \"" + written + "\", which is not a target selector; known: "
@@ -1256,66 +1258,6 @@ public class TriggerTable {
     // BREAKING_EFFECT >= 1.5, i.e. 150%). Writing the percentage as 0 would compile, load, and simply never
     // fire -- see SelfAttributeConditionTest, which pins both scales.
     // ==================================================================
-
-
-    /**
-     * {@code summon_attr:<ATTRIBUTE>} -- the rule owner MEMOSPRITE's own attribute (Demiurge (德谬歌)), as a magnitude: "等同于德谬歌生命上限的 #1%"
-     * (1415 memosprite skill 10, data slot 13). The sibling of {@link TriggerConditionParser#SELF_ATTR_PREFIX}, one subject further out.
-     */
-    static final String SUMMON_ATTR_PREFIX = "summon_attr:";
-
-    /**
-     * {@code actor_attr:<ATTRIBUTE>} -- the ACTOR's own attribute, as a magnitude: "提高数值等同于德谬歌生命上限的 #1%", where Demiurge (德谬歌) is the unit
-     * casting (1415 memosprite skill 10). The sibling of {@link TriggerConditionParser#SELF_ATTR_PREFIX} (the owner) and {@link #SUMMON_ATTR_PREFIX} (the owner's
-     * memosprite), one subject across: this one is whoever the event is about.
-     */
-    static final String ACTOR_ATTR_PREFIX = "actor_attr:";
-
-    /**
-     * {@code holder_attr:<STATE>:<ATTRIBUTE>} -- the own attribute of the unit <b>holding a state</b>, as a magnitude.
-     *
-     * <p>The fourth subject in this family, and the one the three above cannot name: "该次欢愉伤害使用【美学底本】的属性值计算"
-     * (1503 Pearl (真珠)'s enhanced basic and her Eidolon 6) states that the instance's magnitude is read off the ally her
-     * ultimate marked as the Aesthetic Archetype (美学底本) -- a unit chosen in combat, not a slot in the roster, so neither
-     * {@link TriggerConditionParser#SELF_ATTR_PREFIX} (the owner), {@link #SUMMON_ATTR_PREFIX} (the owner's memosprite) nor {@link #ACTOR_ATTR_PREFIX}
-     * (whoever the event is about) can reach it.
-     *
-     * <p>It is the magnitude-keeping counterpart of the {@code holder_of:<STATE>} <b>target</b> selector
-     * ({@link TriggerInterpreter}), resolved through the same lookup - so "who holds it" has one answer in the engine
-     * whether the sentence is about where an effect lands or about which number it reads.
-     *
-     * <p>The state name can contain a colon, so the split is on the LAST colon. Note: the attribute is mandatory here
-     * (unlike the target selector, where the holder itself is the whole answer): "use [美学底本]'s stats" does not say
-     * which stat, and defaulting to one would silently invent the game's own choice.
-     */
-    static final String HOLDER_ATTR_PREFIX = "holder_attr:";
-
-    /**
-     * {@code cast_skill_param:<index>} -- a parameter of the skill that produced the event, at its CURRENT level: "等同于德谬歌生命上限的 #1%"
-     * (1415 memosprite skill 10). The damage path reads the same row through {@code multiplierOf}.
-     */
-    static final String CAST_SKILL_PARAM_PREFIX = "cast_skill_param:";
-
-    /**
-     * {@code skill_param:<SKILLTYPE>:<index>} -- a parameter of one of the RULE OWNER's OWN skills, at its current level.
-     *
-     * <p>Its reader is 1403 Tribbie (缇宝)'s ultimate, whose zone rider deals "等同于缇宝 #3% 生命上限" damage on somebody else's attack. `cast_skill_param:` reads the skill
-     * that PRODUCED the event (the attack), which is the wrong one; this names the slot instead.
-     */
-    static final String SKILL_PARAM_PREFIX = "skill_param:";
-
-
-    /**
-     * The effect-side spelling for "how many targets <b>this cast really applied</b> that state to"
-     * ("终结技每冻结1个目标，为三月七恢复6点能量") - {@code "scale": "cast_applied:冻结"}.
-     *
-     * <p>It sits beside {@link TriggerConditionParser#SELF_ATTR_PREFIX} for the same reason that one exists: the content, the interpreter's
-     * resolver and the loader's validator all have to spell one prefix, and a second literal would be able to drift
-     * from this one. Note: Unlike {@code self_attr:} this is <b>not</b> a condition variable - a condition asks whether
-     * something is true about a unit, while this is a derived <i>magnitude</i> (a count) used by an amount, and only
-     * inside a cast's own events (the loader refuses it elsewhere).
-     */
-    static final String CAST_APPLIED_PREFIX = "cast_applied:";
 
 
     /**
@@ -2120,9 +2062,9 @@ public class TriggerTable {
             // because the name IS the parameter: there is nothing to resolve at parse time beyond its shape
             // (which `requireEnemyStateName` already refused), so a field would be a slot that only ever holds
             // a suffix of `variable`.
-            if (variable.startsWith(TriggerConditionParser.ENEMY_STATE_COUNT_PREFIX)) {
+            if (variable.startsWith(SelectorPrefix.ENEMY_STATE_COUNT_PREFIX)) {
                 return enemyStateCount(ctx,
-                        variable.substring(TriggerConditionParser.ENEMY_STATE_COUNT_PREFIX.length()).trim());
+                        variable.substring(SelectorPrefix.ENEMY_STATE_COUNT_PREFIX.length()).trim());
             }
             if (attribute != null) {
                 return ownerAttribute(ctx.owner(), attribute);
@@ -2131,13 +2073,13 @@ public class TriggerTable {
                 // `party_resource:` / `party_resource_before:` read a counter the BATTLE owns (笑点 is `scope: PARTY`),
                 // so they are answered before the owner's own store is consulted - the party-side twin of the
                 // `self_resource:` family, including its "NaN when this firing was about another resource" rule.
-                if (variable.startsWith(TriggerConditionParser.PARTY_RESOURCE_PREFIX)
-                        || variable.startsWith(TriggerConditionParser.PARTY_RESOURCE_BEFORE_PREFIX)) {
+                if (variable.startsWith(SelectorPrefix.PARTY_RESOURCE_PREFIX)
+                        || variable.startsWith(SelectorPrefix.PARTY_RESOURCE_BEFORE_PREFIX)) {
                     if (ctx.battle() == null || ctx.battle().partyResource(resource) == null) {
                         return Double.NaN;
                     }
                     double party = ctx.battle().partyResourceValue(resource);
-                    if (variable.startsWith(TriggerConditionParser.PARTY_RESOURCE_BEFORE_PREFIX)) {
+                    if (variable.startsWith(SelectorPrefix.PARTY_RESOURCE_BEFORE_PREFIX)) {
                         // 「我方笑点首次达到 40 点」 is the CROSSING: `current - this change`, and NaN when the firing is
                         // about a different resource - the same convention `self_resource_before:` documents.
                         if (!resource.equals(ctx.battle().lastChangedResource())) {
@@ -2149,11 +2091,11 @@ public class TriggerTable {
                 }
                 // `summon_resource:` reaches through the owner to its summon: the engine's `RESOURCE_CHANGED` names the RULE'S OWNER, so this is the only way to ask about
                 // the memosprite's own counter.
-                CanHit resourceHolder = variable.startsWith(TriggerConditionParser.SUMMON_RESOURCE_PREFIX) && ctx.battle() != null
+                CanHit resourceHolder = variable.startsWith(SelectorPrefix.SUMMON_RESOURCE_PREFIX) && ctx.battle() != null
                         ? ctx.battle().memospriteOf(ctx.owner())
                         : ctx.owner();
                 double current = resourceValue(resourceHolder == null ? ctx.owner() : resourceHolder, resource, ctx.battle());
-                if (variable.startsWith(TriggerConditionParser.SELF_RESOURCE_BEFORE_PREFIX)) {
+                if (variable.startsWith(SelectorPrefix.SELF_RESOURCE_BEFORE_PREFIX)) {
                     // 「【热意】达到 20 点时」 is the CROSSING, not "is at or above 20" (which fires on every later gain).
                     // The delta is this firing own amount, and `lastChangedResource` is scoped to the firing - so any
                     // other event, or another resource change, answers NaN and the comparison is false.
