@@ -2952,6 +2952,14 @@
       "key": "cone:23058/energy_recovery"
     },
     {
+      "name": "ctrl:entangled",
+      "owner": "battle",
+      "kind": "battle",
+      "key": "ctrl:entangled",
+      "en": "Entangled",
+      "zh": "纠缠"
+    },
+    {
       "name": "ctrl:frozen",
       "owner": "battle",
       "kind": "battle",
