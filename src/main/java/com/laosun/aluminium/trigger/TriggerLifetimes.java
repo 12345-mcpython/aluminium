@@ -8,6 +8,8 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Set;
 
+import static com.laosun.aluminium.trigger.SelectorPrefix.*;
+
 /**
  * The lifetime vocabulary of a buff an effect creates: the event that ENDS it, and the unit whose
  * turn boundary SPENDS it.
@@ -92,15 +94,6 @@ public final class TriggerLifetimes {
         return buff;
     }
 
-
-    /**
-     * The lifetime spelling that names a <b>slot</b>: {@code next_skill:<n>} - 「下一次强化普攻」 (1224 Eidolon 6), where
-     * {@code next_skill} would end on any Skill and {@code next_attack} on any attack.
-     *
-     * <p>The number is the data slot the cast reports ({@code Skill.getSkillSlot()}), the same one {@code from_skill_id}
-     * reads: 8 for the enhanced basic rows, 20/21 for the two Elation rows of 1513.
-     */
-    static final String NEXT_SKILL_SLOT_PREFIX = "next_skill:";
 
     /**
      * The slots whose cast ends the buff ({@code next_skill:<n>} entries); empty when none is stated.

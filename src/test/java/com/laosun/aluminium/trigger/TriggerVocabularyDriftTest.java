@@ -78,12 +78,25 @@ public class TriggerVocabularyDriftTest {
         return out;
     }
 
-    /** Every {@code *_PREFIX} constant in the parser, by reflection - so this guard holds no second list. */
+    /**
+     * The {@code *_PREFIX} constants the PARSER spells, by reflection - so this guard holds no second list.
+     *
+     * <p>Since the thirty prefixes were gathered into one table they are declared in {@link SelectorPrefix}, and
+     * the parser keeps only the two aliases it re-exports. Reading every constant of the table would compare
+     * §3.5 against all thirty, but §3.5 documents the parameterised CONDITION variables - eleven of them - so the
+     * parser's own source is what says which of the thirty it accepts. A name that starts appearing there without
+     * a §3.5 row turns this red, which is the point.
+     */
     private static Map<String, String> prefixConstants() throws Exception {
+        String parserSource = Files.readString(Path.of("src", "main", "java", "com", "laosun", "aluminium",
+                "trigger", "TriggerConditionParser.java"));
         Map<String, String> out = new LinkedHashMap<>();
-        for (Field field : TriggerConditionParser.class.getDeclaredFields()) {
+        for (Field field : SelectorPrefix.class.getDeclaredFields()) {
             if (!Modifier.isStatic(field.getModifiers()) || field.getType() != String.class
                     || !field.getName().endsWith("_PREFIX")) {
+                continue;
+            }
+            if (!Pattern.compile("\\b" + field.getName() + "\\b").matcher(parserSource).find()) {
                 continue;
             }
             field.setAccessible(true);

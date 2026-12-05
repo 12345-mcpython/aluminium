@@ -15,6 +15,8 @@ import com.laosun.aluminium.trigger.TriggerTable.TriggerContext;
 
 import java.util.Locale;
 
+import static com.laosun.aluminium.trigger.SelectorPrefix.*;
+
 /**
  * Works out the numbers a trigger effect uses: how much damage, how much healing, how much of
  * a resource.
@@ -143,9 +145,9 @@ public final class TriggerMagnitudes {
         // ⚠ Measured 2026-11-09: before this branch a DAMAGE stating `summon_attr:ATTACK` threw on every firing
         // ("not a spelling this op knows") - the Trailblazer's Ultimate could not be cast at all. The magnitude path
         // (`derivedMagnitude`) had handled these two spellings since 1415; only the DAMAGE base did not.
-        if (scale.startsWith(TriggerTable.SUMMON_ATTR_PREFIX) || scale.startsWith(TriggerTable.ACTOR_ATTR_PREFIX)) {
-            boolean memosprite = scale.startsWith(TriggerTable.SUMMON_ATTR_PREFIX);
-            String prefix = memosprite ? TriggerTable.SUMMON_ATTR_PREFIX : TriggerTable.ACTOR_ATTR_PREFIX;
+        if (scale.startsWith(SelectorPrefix.SUMMON_ATTR_PREFIX) || scale.startsWith(SelectorPrefix.ACTOR_ATTR_PREFIX)) {
+            boolean memosprite = scale.startsWith(SelectorPrefix.SUMMON_ATTR_PREFIX);
+            String prefix = memosprite ? SelectorPrefix.SUMMON_ATTR_PREFIX : SelectorPrefix.ACTOR_ATTR_PREFIX;
             CanHit subject;
             if (memosprite) {
                 subject = ctx == null || ctx.battle() == null || ctx.owner() == null
@@ -169,12 +171,12 @@ public final class TriggerMagnitudes {
         // Routed to `derivedMagnitude` rather than copied here: that reader is where the share/flat arithmetic for a
         // subject attribute already lives (`actor_attr:`/`summon_attr:` reach `literalBase` the same way), and a second
         // copy is where the two would drift. `DAMAGE` and `ADD_DAMAGE` therefore agree about this scale by construction.
-        if (scale.startsWith(TriggerTable.HOLDER_ATTR_PREFIX)) {
+        if (scale.startsWith(SelectorPrefix.HOLDER_ATTR_PREFIX)) {
             return derivedMagnitude(effect, ctx);
         }
         // ? One of the OWNER's own counters, as the base of a damage instance (`self_resource:<id>`). Reader: 1409
         // Hyacine (风堇)'s 忆灵技1 - 「造成等同于本场战斗风堇与小伊卡累计治疗数值 #1% 的风属性伤害」.
-        if (scale.startsWith(TriggerInterpreter.SELF_RESOURCE_PREFIX)) {
+        if (scale.startsWith(SelectorPrefix.SELF_RESOURCE_PREFIX)) {
             return selfResourceOf(scale, ctx) * share + flat;
         }
         // ? A Max HP share: "deal damage equal to X% of Max HP" -- 16 documents state it. `owner_max_hp` is the attacker's own, `target_max_hp` the
@@ -228,7 +230,7 @@ public final class TriggerMagnitudes {
         // 「基于本次阿哈时刻我方目标造成的非真实伤害总和的 20%」 (1511's Elation skill): a share of a PARTY counter as the
         // BASE of an instance. Same resolver as the `max_party_resource:` branch above - `resolveScale` is where "share x a
         // counter" lives, so a second copy here is where the two would drift.
-        if (scale != null && scale.trim().startsWith(TriggerInterpreter.PARTY_RESOURCE_PREFIX)) {
+        if (scale != null && scale.trim().startsWith(SelectorPrefix.PARTY_RESOURCE_PREFIX)) {
             double value = resolveScale(scale, share, ctx);
             return flat == 0 ? value : value + flat;
         }
@@ -470,8 +472,8 @@ public final class TriggerMagnitudes {
             }
             return percent * most;
         }
-        if (key.startsWith(TriggerInterpreter.PARTY_RESOURCE_PREFIX)) {
-            String counter = key.substring(TriggerInterpreter.PARTY_RESOURCE_PREFIX.length()).trim();
+        if (key.startsWith(SelectorPrefix.PARTY_RESOURCE_PREFIX)) {
+            String counter = key.substring(SelectorPrefix.PARTY_RESOURCE_PREFIX.length()).trim();
             if (ctx.battle() == null || ctx.battle().partyResource(counter) == null) {
                 throw new IllegalStateException(
                         "a magnitude scales off the party counter '" + counter + "', which no file declares or which"
@@ -481,7 +483,7 @@ public final class TriggerMagnitudes {
         }
         // A share of one of the OWNER's own counters (reader: 1409 Hyacine (风堇) 忆灵技1 - the damage is a share of
         // 「本场战斗风堇与小伊卡累计治疗数值」, and the same sentence clears a share of it).
-        if (key.startsWith(TriggerInterpreter.SELF_RESOURCE_PREFIX)) {
+        if (key.startsWith(SelectorPrefix.SELF_RESOURCE_PREFIX)) {
             return percent * selfResourceOf(key, ctx);
         }
         if ("target_max_hp".equals(key)) {
@@ -534,11 +536,11 @@ public final class TriggerMagnitudes {
      * @return the counter's current value
      */
     static double selfResourceOf(String scale, TriggerContext ctx) {
-        String counter = scale.trim().substring(TriggerInterpreter.SELF_RESOURCE_PREFIX.length()).trim();
+        String counter = scale.trim().substring(SelectorPrefix.SELF_RESOURCE_PREFIX.length()).trim();
         if (counter.isEmpty()) {
             throw new IllegalStateException(
                     "a scale reads '" + scale + "', which names no counter; write the id of one of the rule owner's"
-                            + " resources, e.g. \"" + TriggerInterpreter.SELF_RESOURCE_PREFIX + "小伊卡累计治疗\"");
+                            + " resources, e.g. \"" + SelectorPrefix.SELF_RESOURCE_PREFIX + "小伊卡累计治疗\"");
         }
         CanHit owner = ctx == null ? null : ctx.owner();
         if (owner == null) {
@@ -559,16 +561,6 @@ public final class TriggerMagnitudes {
                         + " does not own and no party counter declares; a counter that answers 0 would be a wrong"
                         + " number with no symptom");
     }
-
-    /**
-     * The scale spelling that reads the biggest stack count among the enemies: {@code max_enemy_stacks:<NAME>}.
-     */
-    static final String MAX_ENEMY_STACKS_PREFIX = "max_enemy_stacks:";
-
-    /**
-     * The spelling that reads the biggest value OUR side holds: {@code max_party_resource:<NAME>}.
-     */
-    static final String MAX_PARTY_RESOURCE_PREFIX = "max_party_resource:";
 
     /**
      * The magnitude of a derived {@code MODIFY_ATTR}: {@code percent  x  <the rule owner's attribute> + amount}.
@@ -616,12 +608,12 @@ public final class TriggerMagnitudes {
             }
             return percent * most;
         }
-        if (trimmed.startsWith(TriggerConditionParser.SELF_STACKS_PREFIX)) {
+        if (trimmed.startsWith(SelectorPrefix.SELF_STACKS_PREFIX)) {
             owner = true;
-            name = trimmed.substring(TriggerConditionParser.SELF_STACKS_PREFIX.length()).trim();
-        } else if (trimmed.startsWith(TriggerConditionParser.TARGET_STACKS_PREFIX)) {
+            name = trimmed.substring(SelectorPrefix.SELF_STACKS_PREFIX.length()).trim();
+        } else if (trimmed.startsWith(SelectorPrefix.TARGET_STACKS_PREFIX)) {
             owner = false;
-            name = trimmed.substring(TriggerConditionParser.TARGET_STACKS_PREFIX.length()).trim();
+            name = trimmed.substring(SelectorPrefix.TARGET_STACKS_PREFIX.length()).trim();
         } else {
             return null;
         }
@@ -874,7 +866,7 @@ public final class TriggerMagnitudes {
      */
     static double ownerSkillParamValue(Magnitude effect, TriggerContext ctx) {
         return ownerSkillParamValue(effect, ctx,
-                effect.getScale().trim().substring(TriggerTable.SKILL_PARAM_PREFIX.length()));
+                effect.getScale().trim().substring(SelectorPrefix.SKILL_PARAM_PREFIX.length()));
     }
 
     /**
@@ -993,15 +985,15 @@ public final class TriggerMagnitudes {
             return effect.getPercent() * Math.abs(ctx.amount())
                     + constantTerm(effect, ctx);
         }
-        if (effect.getScale().trim().startsWith(TriggerTable.CAST_SKILL_PARAM_PREFIX)) {
+        if (effect.getScale().trim().startsWith(SelectorPrefix.CAST_SKILL_PARAM_PREFIX)) {
             // The skill that produced THIS event, and its parameter at the CURRENT level (1415 memosprite skill 10).
             int index = Integer.parseInt(
-                    effect.getScale().trim().substring(TriggerTable.CAST_SKILL_PARAM_PREFIX.length()).trim());
+                    effect.getScale().trim().substring(SelectorPrefix.CAST_SKILL_PARAM_PREFIX.length()).trim());
             double share = effect.getPercent() == null ? 1.0 : effect.getPercent();
             return share * castParamValue(effect, ctx, String.valueOf(index))
                     + constantTerm(effect, ctx);
         }
-        if (effect.getScale().trim().startsWith(TriggerTable.ACTOR_ATTR_PREFIX)) {
+        if (effect.getScale().trim().startsWith(SelectorPrefix.ACTOR_ATTR_PREFIX)) {
             // The unit the event is ABOUT (1415 memosprite skill 10: "equal to #1% of Demiurge (德谬歌)'s Max HP", and Demiurge (德谬歌) is the actor of the
             // memosprite skill). Before the attribute branch below, which reads the rule OWNER.
             CanHit subject = ctx.actor();
@@ -1010,16 +1002,16 @@ public final class TriggerMagnitudes {
                         + "\" reads the actor's attribute, but this event has no actor");
             }
             AttributeType from = AttributeType.fromString(
-                    effect.getScale().trim().substring(TriggerTable.ACTOR_ATTR_PREFIX.length()).trim());
+                    effect.getScale().trim().substring(SelectorPrefix.ACTOR_ATTR_PREFIX.length()).trim());
             // Note: The share, not `percent` raw: this branch was written before `shareOf` existed, and left reading `percent`
             // directly -- so a rule whose share is `percent_from_cast_param` crashed on a null here. Same fix as its sibling below.
             return shareOf(effect, ctx) * subject.getAttribute(from).get()
                     + constantTerm(effect, ctx);
         }
-        if (effect.getScale().trim().startsWith(TriggerTable.SKILL_PARAM_PREFIX)) {
+        if (effect.getScale().trim().startsWith(SelectorPrefix.SKILL_PARAM_PREFIX)) {
             return shareOf(effect, ctx) * ownerSkillParamValue(effect, ctx) + constantTerm(effect, ctx);
         }
-        if (effect.getScale().trim().startsWith(TriggerTable.HOLDER_ATTR_PREFIX)) {
+        if (effect.getScale().trim().startsWith(SelectorPrefix.HOLDER_ATTR_PREFIX)) {
             // The state-holder's own attribute (1503: "该次欢愉伤害使用【美学底本】的属性值计算"). Resolved through
             // `holderOfOrNull`, the SAME lookup the `holder_of:<STATE>` target selector uses, so "who holds it" has
             // one answer whichever side of the sentence asks. Like the memosprite branch below, a subject that is not
@@ -1034,7 +1026,7 @@ public final class TriggerMagnitudes {
             return shareOf(effect, ctx) * holder.getAttribute(TriggerTargets.holderAttrAttribute(effect)).get()
                     + constantTerm(effect, ctx);
         }
-        if (effect.getScale().trim().startsWith(TriggerTable.SUMMON_ATTR_PREFIX)) {
+        if (effect.getScale().trim().startsWith(SelectorPrefix.SUMMON_ATTR_PREFIX)) {
             // The owner's MEMOSPRITE (1415 memosprite skill 10). Resolved through `Battle.summonOf`, the same accessor the `summon`
             // target selector reads, and before the attribute branch because the subject here is not the owner.
             CanHit fielded = ctx.battle() == null ? null : ctx.battle().summonOf(owner);
@@ -1044,17 +1036,17 @@ public final class TriggerMagnitudes {
                         + " has none on the field; a share of a unit that is not there is not a number");
             }
             AttributeType from = AttributeType.fromString(
-                    effect.getScale().trim().substring(TriggerTable.SUMMON_ATTR_PREFIX.length()).trim());
+                    effect.getScale().trim().substring(SelectorPrefix.SUMMON_ATTR_PREFIX.length()).trim());
             return shareOf(effect, ctx) * fielded.getAttribute(from).get()
                     + constantTerm(effect, ctx);
         }
-        if (effect.getScale().trim().startsWith(TriggerInterpreter.STEPS_PREFIX)) {
+        if (effect.getScale().trim().startsWith(SelectorPrefix.STEPS_PREFIX)) {
             // 「每累计 N 点…」 - how many WHOLE steps a counter has reached: floor(value / N), as a number.
             // The shape's readers were counted before it was built (the house rule): 6 places across 5 files - both
             // Trailblazer documents (每累计恢复 10 点能量), GLOSSARY_EXTRA (每累计损失 30% 生命值), RELICS (每累计获得 5 点笑点,
             // which is Elation damage again) and two WEAPONS entries. ⚠ The quantity is a FLOOR, not a "did it cross" flag:
             // a single +400 against N = 120 is THREE steps, which is exactly what a per-event `>= N` check would under-count.
-            String spelled = effect.getScale().trim().substring(TriggerInterpreter.STEPS_PREFIX.length());
+            String spelled = effect.getScale().trim().substring(SelectorPrefix.STEPS_PREFIX.length());
             // Split at the LAST colon: the counter may carry colons in its own name (`char:1506/hidden_score`), while the
             // step after it is a number. The same convention `holder_attr:` / `self_attr_above:` / `weight_steps` use.
             int lastColon = spelled.lastIndexOf(':');
@@ -1095,14 +1087,14 @@ public final class TriggerMagnitudes {
             return shareOf(effect, ctx) * Math.floor(value / step)
                     + constantTerm(effect, ctx);
         }
-        if (effect.getScale().trim().startsWith(TriggerInterpreter.ABOVE_PREFIX)) {
+        if (effect.getScale().trim().startsWith(SelectorPrefix.ABOVE_PREFIX)) {
             // "when SPD is greater than or equal to 120 ... for each 1 point of SPD above that ...": the EXCESS over a
             // stated threshold, as a magnitude. Note: `self_max_energy` below is the same shape with the threshold
             // hard-wired to MAX ENERGY; this is that, parameterised.
             // The split is on the LAST colon, for the same reason `holder_attr:` does it: the quantity may be a COUNTER
             // whose name carries colons (`char:1506/hidden_score`), while the threshold after it is always a number.
             // Splitting on the first colon would read the threshold out of the middle of the name.
-            String spelled = effect.getScale().trim().substring(TriggerInterpreter.ABOVE_PREFIX.length());
+            String spelled = effect.getScale().trim().substring(SelectorPrefix.ABOVE_PREFIX.length());
             int lastColon = spelled.lastIndexOf(':');
             String[] parts = lastColon < 0
                     ? new String[]{spelled}
@@ -1143,7 +1135,7 @@ public final class TriggerMagnitudes {
         }
         // A battle-level PARTY counter (reader: 1513's reward): the counter lives on the battle, so it is
         // resolved here rather than through `scaleAttribute`, which answers "which attribute" and has no answer for it.
-        if (effect.getScale().trim().startsWith(TriggerInterpreter.PARTY_RESOURCE_PREFIX)) {
+        if (effect.getScale().trim().startsWith(SelectorPrefix.PARTY_RESOURCE_PREFIX)) {
             return resolveScale(effect.getScale(),
                     effect.getPercent() == null ? 1 : effect.getPercent(), ctx)
                     + constantTerm(effect, ctx);
@@ -1151,7 +1143,7 @@ public final class TriggerMagnitudes {
         // A share of one of the OWNER's counters (reader: 1409 Hyacine (风堇) 忆灵技1's damage and its "clear half of
         // it"). Routed through `resolveScale` for the same reason the party counter above is: that reader is where
         // "share x a counter" lives, and a second copy here is where the two would drift.
-        if (effect.getScale().trim().startsWith(TriggerInterpreter.SELF_RESOURCE_PREFIX)) {
+        if (effect.getScale().trim().startsWith(SelectorPrefix.SELF_RESOURCE_PREFIX)) {
             return resolveScale(effect.getScale(),
                     effect.getPercent() == null ? 1 : effect.getPercent(), ctx)
                     + constantTerm(effect, ctx);
@@ -1222,7 +1214,7 @@ public final class TriggerMagnitudes {
      * The attribute a {@code "scale": "self_attr:<ATTRIBUTE>"} names.
      *
      * <p>Deliberately the same spelling as the condition DSL's variable ({@code self_attr:SPEED} -
-     * {@code TriggerTable.SELF_ATTR_PREFIX}, shared so the two cannot drift): one says "my Speed matters", the
+     * {@code SelectorPrefix.SELF_ATTR_PREFIX}, shared so the two cannot drift): one says "my Speed matters", the
      * other says "the number is a share of my Speed", and both read the <b>rule owner</b>.
      *
      * @param effect the effect
@@ -1241,11 +1233,11 @@ public final class TriggerMagnitudes {
         String origin = spec == null ? "" : " (source: " + spec.getSource() + ")";
         // `party_resource:<name>` joins this list: like EVENT_AMOUNT it is a magnitude the op can read
         // but not an AttributeType, so the question "which attribute does this scale name" has no answer for it.
-        if (TriggerInterpreter.SELF_MAX_ENERGY.equals(raw) || TriggerInterpreter.EVENT_AMOUNT.equals(raw) || raw.startsWith(TriggerInterpreter.ABOVE_PREFIX)
-                || raw.startsWith(TriggerInterpreter.STEPS_PREFIX)
-                || raw.startsWith(TriggerInterpreter.PARTY_RESOURCE_PREFIX) || raw.startsWith(MAX_PARTY_RESOURCE_PREFIX)
-                || raw.startsWith(TriggerTable.HOLDER_ATTR_PREFIX)
-                || raw.startsWith(TriggerInterpreter.SELF_RESOURCE_PREFIX)
+        if (TriggerInterpreter.SELF_MAX_ENERGY.equals(raw) || TriggerInterpreter.EVENT_AMOUNT.equals(raw) || raw.startsWith(SelectorPrefix.ABOVE_PREFIX)
+                || raw.startsWith(SelectorPrefix.STEPS_PREFIX)
+                || raw.startsWith(SelectorPrefix.PARTY_RESOURCE_PREFIX) || raw.startsWith(MAX_PARTY_RESOURCE_PREFIX)
+                || raw.startsWith(SelectorPrefix.HOLDER_ATTR_PREFIX)
+                || raw.startsWith(SelectorPrefix.SELF_RESOURCE_PREFIX)
                 || TriggerInterpreter.COUNTED_LAUGHS.equals(raw) || "elation_base".equals(raw)
                 // `target_hp_lost` names the HP the EVENT'S TARGET lost in the instance being settled (4.7's 阿哈正传:
                 // 「等同于损失的生命值#1[i]%的【欢愉负债】」). Like `event_amount` it is a magnitude some ops resolve but
@@ -1260,13 +1252,13 @@ public final class TriggerMagnitudes {
             // not one of the rule owner's attributes, so "which attribute does it name" has no answer.
             return null;                      // handled by derivedMagnitude; not an AttributeType
         }
-        if (!raw.startsWith(TriggerConditionParser.SELF_ATTR_PREFIX)) {
+        if (!raw.startsWith(SelectorPrefix.SELF_ATTR_PREFIX)) {
             throw new IllegalArgumentException(
                     "Op " + op + " has \"scale\": \"" + effect.getScale() + "\", which is not a spelling this op "
                             + "knows; a derived modifier names one of the RULE OWNER's attributes, e.g. "
-                            + "\"scale\": \"" + TriggerConditionParser.SELF_ATTR_PREFIX + "BREAKING_EFFECT\"" + origin);
+                            + "\"scale\": \"" + SelectorPrefix.SELF_ATTR_PREFIX + "BREAKING_EFFECT\"" + origin);
         }
-        String name = raw.substring(TriggerConditionParser.SELF_ATTR_PREFIX.length()).trim();
+        String name = raw.substring(SelectorPrefix.SELF_ATTR_PREFIX.length()).trim();
         AttributeType attribute;
         try {
             attribute = AttributeType.fromString(name);

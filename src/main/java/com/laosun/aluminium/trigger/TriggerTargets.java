@@ -13,6 +13,8 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 
+import static com.laosun.aluminium.trigger.SelectorPrefix.*;
+
 /**
  * Answers "which units does this effect reach?" -- the half of the trigger language that
  * turns an effect's {@code target} into combatants.
@@ -172,18 +174,18 @@ public final class TriggerTargets {
             // single-target op has to name ONE unit -- so "nobody holds it" surfaces through `require`'s message
             // rather than silently applying to nobody (the list path's empty answer is documented on the prefix).
             default -> {
-                if (selector.startsWith(TriggerVocabulary.HOLDER_OF_PREFIX)) {
+                if (selector.startsWith(SelectorPrefix.HOLDER_OF_PREFIX)) {
                     List<CanHit> holders = holderOf(ctx.battle(), selector, ctx);
                     yield require(holders.isEmpty() ? null : holders.getFirst(), selector, ctx);
                 }
                 // 「叠加给场上存活的【烬煨】层数最低的敌人」 (1218 Jiaoqiu's Eidolon 6): ONE enemy, picked by a counter rather than
                 // by health — the counterpart of `lowest_hp_ally`, which is our side and reads HP. Ties keep roster order.
-                if (selector.startsWith(TriggerVocabulary.LOWEST_STACKS_ENEMY_PREFIX)) {
-                if (selector.startsWith(TriggerVocabulary.HIGHEST_STACKS_ENEMY_PREFIX)) {
-                    String state = selector.substring(TriggerVocabulary.HIGHEST_STACKS_ENEMY_PREFIX.length()).trim();
+                if (selector.startsWith(SelectorPrefix.LOWEST_STACKS_ENEMY_PREFIX)) {
+                if (selector.startsWith(SelectorPrefix.HIGHEST_STACKS_ENEMY_PREFIX)) {
+                    String state = selector.substring(SelectorPrefix.HIGHEST_STACKS_ENEMY_PREFIX.length()).trim();
                     yield require(highestStackedEnemy(ctx, state), selector, ctx);
                 }
-                    String state = selector.substring(TriggerVocabulary.LOWEST_STACKS_ENEMY_PREFIX.length()).trim();
+                    String state = selector.substring(SelectorPrefix.LOWEST_STACKS_ENEMY_PREFIX.length()).trim();
                     yield require(lowestStackedEnemy(ctx, state), selector, ctx);
                 }
                 throw new IllegalStateException(
@@ -217,7 +219,7 @@ public final class TriggerTargets {
             }
             return List.copyOf(marked);
         }
-        if (selector.startsWith(TriggerVocabulary.HOLDER_OF_PREFIX)) {
+        if (selector.startsWith(SelectorPrefix.HOLDER_OF_PREFIX)) {
             return holderOf(battle, effect.getTarget(), ctx);
         }
         if (selector.startsWith(ALLIES_OF_PATH_EXCEPT_PREFIX)) {
@@ -592,7 +594,7 @@ public final class TriggerTargets {
 
     static List<CanHit> holderOf(BattlePort battle, String rawSelector, TriggerContext ctx) {
         String raw = rawSelector.trim();
-        String state = raw.substring(TriggerVocabulary.HOLDER_OF_PREFIX.length()).trim();
+        String state = raw.substring(SelectorPrefix.HOLDER_OF_PREFIX.length()).trim();
         if (battle == null || ctx.owner() == null) {
             throw new IllegalStateException(
                     "Effect targets \"" + raw + "\" but this rule was evaluated without a battlefield, so the "
@@ -640,7 +642,7 @@ public final class TriggerTargets {
      */
     static String holderAttrState(Magnitude effect) {
         String raw = effect.getScale() == null ? "" : effect.getScale().trim();
-        String rest = raw.substring(TriggerTable.HOLDER_ATTR_PREFIX.length());
+        String rest = raw.substring(SelectorPrefix.HOLDER_ATTR_PREFIX.length());
         int lastColon = rest.lastIndexOf(':');
         if (lastColon < 0) {
             throw new IllegalStateException(
@@ -655,7 +657,7 @@ public final class TriggerTargets {
      */
     static AttributeType holderAttrAttribute(Magnitude effect) {
         String raw = effect.getScale() == null ? "" : effect.getScale().trim();
-        String rest = raw.substring(TriggerTable.HOLDER_ATTR_PREFIX.length());
+        String rest = raw.substring(SelectorPrefix.HOLDER_ATTR_PREFIX.length());
         int lastColon = rest.lastIndexOf(':');
         String name = (lastColon < 0 ? rest : rest.substring(lastColon + 1)).trim();
         return AttributeType.fromString(name);
@@ -917,44 +919,6 @@ public final class TriggerTargets {
                 .toList();
         return hitEnemies.isEmpty() ? null : hitEnemies.get(ctx.battle().getRng().nextInt(hitEnemies.size()));
     }
-
-    /**
-     * The prefix of a selector that names an ally outright by cid:
-     * {@code "target": "ally_cid:1006"}.
-     *
-     * <p>Unlike the closed set of role selectors, this is a parameterised family: the part after the colon is the
-     * character's cid, read as written. A cid that is not in the party resolves to nobody — the plural path answers
-     * an empty list, while the single-target path reports it through {@code require}.
-     */
-    static final String ALLY_CID_PREFIX = "ally_cid:";
-
-    /**
-     * A second selector FAMILY, admitted by prefix (reader: 1141518 "raise the ATK of all 'Erudition' path characters"):
-     * every ALLY on the named path.
-     *
-     * <p>The name may be the path's Chinese name ("智识") or the enum's own ("ERUDITION"), because the selector is
-     * lowercased on the way in and neither spelling is the other's.
-     */
-    static final String ALLIES_OF_PATH_PREFIX = "allies_of_path:";
-
-    /**
-     * The same family with an <b>exclusion list</b>: {@code allies_of_path_except:<PATH>:<WHO>,<WHO>}.
-     *
-     * <p>Reader: 1503 Pearl (真珠)'s Eidolon 2 - 「使除真珠和【美学底本】外的其他我方「欢愉」命途角色也触发行动提前效果」 - "the
-     * allies of that Path OTHER THAN these two". The plain {@code allies_of_path:} cannot say it, and neither can a
-     * condition: the exclusion is about <b>which units the effect reaches</b>, which is what a target selector is for.
-     *
-     * <p>The names after the path are the same subjects the identity conditions use ({@code self} = the rule's owner,
-     * {@code target} = what the event happened to), so a clause that says "other than me and the one I aimed at" reads
-     * the same way as the conditions around it.
-     */
-    static final String ALLIES_OF_PATH_EXCEPT_PREFIX = "allies_of_path_except:";
-
-    /**
-     * The enemy side filtered by a STATE: "对所有被标上【X】的敌方目标". Reader: 1107 Clara and Svarog.
-     */
-    static final String ENEMIES_WITH_STATE_PREFIX = "all_enemies_with_state:";
-
 
     /**
      * The preferred half of a {@code random_enemy} draw, or {@code null} when the effect states no preference or nobody

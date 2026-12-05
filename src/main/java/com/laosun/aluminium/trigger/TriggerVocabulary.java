@@ -4,6 +4,8 @@ import com.laosun.aluminium.op.TriggerOperator;
 
 import java.util.Set;
 
+import static com.laosun.aluminium.trigger.SelectorPrefix.*;
+
 /**
  * The closed vocabularies of the trigger language.
  */
@@ -162,49 +164,6 @@ public final class TriggerVocabulary {
      * say it either - conditions filter <b>rules</b>, not the units an effect reaches.
      */
     static final String TARGET_OTHER_ALLIES = "other_allies";
-    /**
-     * The prefix of the <b>state-holder</b> selector: {@code "target": "holder_of:同袍"} - "the character holding [同袍]"
-     * (1414 丹恒-腾荒's trace 神秀, and the aim of his technique's auto-cast).
-     *
-     * <p><b>Why a parameterised selector had to exist.</b> The engine can already ask "I am in state X"
-     * ({@code has_state}, a condition) and it can name a fixed <i>role</i> ({@code target} = the unit this cast was
-     * aimed at, {@code attacker}, {@code summon}, {@code party_first}...), but it has no way to say <b>the unit that
-     * carries a state</b> - and 1414's kit is built on exactly that: the skill marks one ally as [同袍], and both
-     * the trace that buffs it and the technique that re-aims the skill speak about whoever holds it, not about a
-     * slot in the roster. A condition cannot do this job: conditions decide whether a <b>rule</b> runs, not which
-     * units an effect reaches.
-     *
-     * <p>Note: <b>How many may hold it.</b> The marker is read on the <b>owner's own camp</b> and the <b>first</b> living
-     * holder answers. Keeping it to one is the content's job, and it already has the spelling for it:
-     * {@code REMOVE_STATE} over {@code all_allies} followed by {@code APPLY_BUFF} on the new one ("order is meaning",
-     * the same two lines 1414's own skill rule uses).
-     *
-     * <p>Note: <b>Nobody holding it is not an error</b> - it is a legal state of the world for these clauses ("if there
-     * is a Bondmate (同袍), buff them"). So the selector answers <b>nobody</b>: a list op reaches nobody, and a single-target op
-     * reports it through {@code require} like every other missing party. This is deliberately <i>not</i> the
-     * {@code summon} treatment, which throws: a rule whose whole subject is the summon contradicts itself when there
-     * is none, whereas these clauses are conditional by nature.
-     *
-     * <p>The prefix is spelled lower-case (it is <b>not</b> the data): the state name after it is read exactly as
-     * written, because a state's name is data (`has_state` makes the same promise).
-     */
-    static final String HOLDER_OF_PREFIX = "holder_of:";
-    /**
-     * "The living enemy carrying the FEWEST layers of {@code <state>}" — 「场上存活的…层数最低的敌人」.
-     *
-     * <p>Reader: 1218 Jiaoqiu's Eidolon 6, 「敌方目标被消灭时，其持有的【烬煨】会叠加给场上存活的【烬煨】层数最低的敌人」. The ranking
-     * quantity is a COUNTER, not a panel — which is why {@code lowest_hp_ally} (our side, by health) cannot stand in, and
-     * why this is a prefix rather than a fixed name (the state is data, read exactly as written).
-     *
-     * <p>Note: Ties keep roster order, and "nobody on the other side" answers {@code null} (the single-target op reports it
-     * through {@code require}), the same convention {@code holder_of:} follows.
-     */
-    static final String LOWEST_STACKS_ENEMY_PREFIX = "lowest_stacks_enemy:";
-    /**
-     * The enemy carrying the MOST of a named state («为【集真赤】最多的敌方附上 1 层», 1308 Acheron (黄泉) Eidolon 2):
-     * the mirror of {@link #LOWEST_STACKS_ENEMY_PREFIX}, written as {@code highest_stacks_enemy:<state>}.
-     */
-    static final String HIGHEST_STACKS_ENEMY_PREFIX = "highest_stacks_enemy:";
     /**
      * "The unit this cast <b>aimed at</b>, and <b>its</b> summon" - "a designated single ally <b>and their summon</b>".
      *
