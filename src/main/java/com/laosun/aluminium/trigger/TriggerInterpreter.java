@@ -168,18 +168,18 @@ public final class TriggerInterpreter {
         // 「每消耗 4 层【婪酣】…」 (1504 later uses `steps:self_stacks:婪酣/4`): a COUNTER name, spelled the way the condition
         // language spells it. Without these two prefixes a step count could only be taken over a bare attribute or the skill
         // points, so "every N layers" was unwritable for the very thing most sentences count.
-        if (name.startsWith("self_stacks:")) {
-            return owner.getBuffManager().stacksOf(name.substring("self_stacks:".length()).trim());
+        if (name.startsWith(SelectorPrefix.SELF_STACKS_PREFIX)) {
+            return owner.getBuffManager().stacksOf(name.substring(SelectorPrefix.SELF_STACKS_PREFIX.length()).trim());
         }
-        if (name.startsWith("actor_stacks:")) {
+        if (name.startsWith(SelectorPrefix.ACTOR_STACKS_PREFIX)) {
             CanHit counted = ctx == null ? null : ctx.actor();
             return counted == null ? 0 : counted.getBuffManager().stacksOf(
-                    name.substring("actor_stacks:".length()).trim());
+                    name.substring(SelectorPrefix.ACTOR_STACKS_PREFIX.length()).trim());
         }
-        if (name.startsWith("target_stacks:")) {
+        if (name.startsWith(SelectorPrefix.TARGET_STACKS_PREFIX)) {
             CanHit counted = ctx == null ? null : ctx.target();
             return counted == null ? 0 : counted.getBuffManager().stacksOf(
-                    name.substring("target_stacks:".length()).trim());
+                    name.substring(SelectorPrefix.TARGET_STACKS_PREFIX.length()).trim());
         }
         if (owner.getResources() != null && owner.getResources().has(name)) {
             return owner.getResources().value(name);
@@ -1205,7 +1205,7 @@ public final class TriggerInterpreter {
      */
     static String counterName(Magnitude effect) {
         String stated = effect.getPerStack().trim();
-        return stated.startsWith("self_stacks:") ? stated.substring("self_stacks:".length()).trim() : stated;
+        return stated.startsWith(SelectorPrefix.SELF_STACKS_PREFIX) ? stated.substring(SelectorPrefix.SELF_STACKS_PREFIX.length()).trim() : stated;
     }
 
     /**
@@ -1241,8 +1241,8 @@ public final class TriggerInterpreter {
         // The bare name below is resolved on the TARGET, which is right for "each [当品] stack" (a counter on the victim) but
         // cannot say "MY counter" when the effect lands on somebody else -- so the condition vocabulary's own prefix is
         // accepted here too: `per_stack: self_stacks:<NAME>`. Same spelling, same meaning, one vocabulary.
-        if (effect.getPerStack() != null && effect.getPerStack().trim().startsWith("self_stacks:")) {
-            String own = effect.getPerStack().trim().substring("self_stacks:".length()).trim();
+        if (effect.getPerStack() != null && effect.getPerStack().trim().startsWith(SelectorPrefix.SELF_STACKS_PREFIX)) {
+            String own = effect.getPerStack().trim().substring(SelectorPrefix.SELF_STACKS_PREFIX.length()).trim();
             CanHit owner = ctx == null ? null : ctx.owner();
             return own.isEmpty() || owner == null ? 1 : owner.getBuffManager().stacksOf(own);
         }
@@ -2015,8 +2015,8 @@ public final class TriggerInterpreter {
         // 「拥有【婪酣】时，每**消耗 4 层**可额外造成 1 次…，直至不足 4 层」 (1504 Ashveil 不死途 Ultimate): the repeat count is how many
         // WHOLE groups of N the counter holds - floor(value / N) - which `resource:` cannot say (it returns the raw points).
         // Delegates to the parser `steps` / `per_steps` / `SPEND_STEPS` already share, so one string keeps one meaning.
-        if (from.startsWith("steps:")) {
-            String rest = from.substring("steps:".length()).trim();
+        if (from.startsWith(SelectorPrefix.STEPS_PREFIX)) {
+            String rest = from.substring(SelectorPrefix.STEPS_PREFIX.length()).trim();
             int slash = rest.lastIndexOf('/');
             if (slash <= 0 || slash == rest.length() - 1) {
                 throw new IllegalStateException(
@@ -2111,9 +2111,9 @@ public final class TriggerInterpreter {
             }
             return ctx.actor();
         }
-        if (named.startsWith("holder_of:")) {
+        if (named.startsWith(SelectorPrefix.HOLDER_OF_PREFIX)) {
             // The damage belongs to a THIRD party: neither the rule's owner (who caused the event) nor the event's actor.
-            String state = named.substring("holder_of:".length()).trim();
+            String state = named.substring(SelectorPrefix.HOLDER_OF_PREFIX.length()).trim();
             if (state.isEmpty()) {
                 throw new IllegalStateException(
                         "a DAMAGE states \"attacker\": \"holder_of:\", which names no state; write the state the dealing unit "
@@ -2121,7 +2121,7 @@ public final class TriggerInterpreter {
             }
             CanHit holder = com.laosun.aluminium.trigger.TriggerTargets.holderOfOrNull(ctx.battle(), state, ctx.owner());
             if (holder == null) {
-                throw new IllegalStateException("a DAMAGE states \"attacker\": \"holder_of:" + state + "\", but no living ally "
+                throw new IllegalStateException("a DAMAGE states \"attacker\": \"" + SelectorPrefix.HOLDER_OF_PREFIX + state + "\", but no living ally "
                         + "carries that state; gate the rule with `any_ally has_state " + state + "` so it only fires while "
                         + "somebody holds it");
             }

@@ -377,7 +377,7 @@ public final class NumberProviders {
         String whose = provider.getWhose() == null ? "owner" : provider.getWhose();
         double value;
         if ("owner".equals(whose)) {
-            value = TriggerMagnitudes.resolveScale("self_attr:" + provider.getAttribute().trim(), 1.0, ctx);
+            value = TriggerMagnitudes.resolveScale(SelectorPrefix.SELF_ATTR_PREFIX + provider.getAttribute().trim(), 1.0, ctx);
         } else if ("target".equals(whose)) {
             CanHit target = ctx.target();
             if (target == null) {
@@ -422,7 +422,7 @@ public final class NumberProviders {
             }
             return highest;
         }
-        String scale = ("target".equals(whose) ? "target_stacks:" : "self_stacks:") + provider.getBuff().trim();
+        String scale = ("target".equals(whose) ? SelectorPrefix.TARGET_STACKS_PREFIX : SelectorPrefix.SELF_STACKS_PREFIX) + provider.getBuff().trim();
         Double value = TriggerMagnitudes.stackScale(scale, 1.0, ctx);
         if (value == null) {
             throw new IllegalStateException("the \"stacks\" provider reads \"" + scale + "\", which is not a counter scale");

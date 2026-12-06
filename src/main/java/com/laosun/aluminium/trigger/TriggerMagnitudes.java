@@ -509,8 +509,8 @@ public final class TriggerMagnitudes {
         if ("self_max_energy".equals(key) || "owner_max_energy".equals(key)) {
             return percent * owner.getMaxEnergy();
         }
-        AttributeType attribute = key.startsWith("self_attr:")
-                ? AttributeType.fromString(key.substring("self_attr:".length()))
+        AttributeType attribute = key.startsWith(SelectorPrefix.SELF_ATTR_PREFIX)
+                ? AttributeType.fromString(key.substring(SelectorPrefix.SELF_ATTR_PREFIX.length()))
                 : AttributeType.fromString(key);
         DoubleValue value = owner.getAttribute(attribute);
         if (value == null) {

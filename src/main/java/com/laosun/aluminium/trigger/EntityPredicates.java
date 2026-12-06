@@ -210,7 +210,7 @@ public final class EntityPredicates {
                 }
                 case "resource" -> {
                     var named = value.getAsJsonObject();
-                    String prefix = "summon".equals(subject) ? "summon_resource:" : "self_resource:";
+                    String prefix = "summon".equals(subject) ? SelectorPrefix.SUMMON_RESOURCE_PREFIX : SelectorPrefix.SELF_RESOURCE_PREFIX;
                     String name = named.get("name").getAsString();
                     if (named.has("min")) {
                         yield prefix + name + " >= " + number(named.get("min"));
@@ -243,15 +243,15 @@ public final class EntityPredicates {
                     // renderer does too - otherwise a log line and the file disagree in case alone.
                     String name = named.get("name").getAsString().toLowerCase(java.util.Locale.ROOT);
                     if (named.has("gt")) {
-                        yield "self_attr:" + name + " > " + number(named.get("gt"));
+                        yield SelectorPrefix.SELF_ATTR_PREFIX + name + " > " + number(named.get("gt"));
                     }
                     if (named.has("lt")) {
-                        yield "self_attr:" + name + " < " + number(named.get("lt"));
+                        yield SelectorPrefix.SELF_ATTR_PREFIX + name + " < " + number(named.get("lt"));
                     }
                     if (named.has("min")) {
-                        yield "self_attr:" + name + " >= " + number(named.get("min"));
+                        yield SelectorPrefix.SELF_ATTR_PREFIX + name + " >= " + number(named.get("min"));
                     }
-                    yield "self_attr:" + name + " <= " + number(named.get("max"));
+                    yield SelectorPrefix.SELF_ATTR_PREFIX + name + " <= " + number(named.get("max"));
                 }
                 case "hp_pct" -> {
                     var range = value.getAsJsonObject();

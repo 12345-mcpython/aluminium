@@ -275,7 +275,7 @@ public final class TriggerEffects {
                 // asked for on every read, so the aura follows the count -- a snapshot would only be right at the instant it
                 // was taken, and re-attaching on every change would stack the buff itself.
                 boolean derivedCounter = spec.getScale() != null
-                        && spec.getScale().trim().startsWith("self_stacks:");
+                        && spec.getScale().trim().startsWith(SelectorPrefix.SELF_STACKS_PREFIX);
                 // 「获得衣匠忆灵天赋的速度提高层数，每层使自身速度提高 15%」 (1402's stance): the counted unit is the
                 // MEMOSPRITE, so the reader needs the battle - but it still has no event dependency, so it is as live as
                 // the two counter forms beside it.
@@ -293,7 +293,7 @@ public final class TriggerEffects {
                     if (derivedCounter) {
                         // The derived form is ABSOLUTE: percent x layers (+ amount), read on every computation. Building it from
                         // `magnitude` would square the count, because magnitude already contains it.
-                        String own = spec.getScale().trim().substring("self_stacks:".length()).trim();
+                        String own = spec.getScale().trim().substring(SelectorPrefix.SELF_STACKS_PREFIX.length()).trim();
                         double extra = spec.getAmount() == null ? 0 : spec.getAmount();
                         double pct = spec.getPercent() == null ? 0 : spec.getPercent();
                         liveBuff.makeLive(() -> pct
