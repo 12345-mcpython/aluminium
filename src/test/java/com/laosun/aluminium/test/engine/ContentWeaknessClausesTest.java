@@ -114,7 +114,8 @@ public class ContentWeaknessClausesTest {
         Battle battle = new Battle(List.of(firefly), List.of(a, b), BattleFixture.seeded());
         battle.markTechniqueUsed(firefly);
         battle.startBattle();
-        // Note: WAVE_START is fired by WaveManager.nextWave() (it is not inside startBattle()).
+        // Note: this battle has no wave manager, so startBattle() has already fired WAVE_START once for the opening
+        // field; WaveManager.nextWave() is what fires it in a stage battle.
         // Note: it carries no actor and no subject, and like BATTLE_START it is "a fact about the battle".
         // Note: it is fired directly here, because what this case must prove is "1310's clause is wired to the engine"; "WAVE_START does get fired" already has 10 precedents.
         battle.fire(com.laosun.aluminium.trigger.TriggerPayload.Simple.of(TriggerEvent.WAVE_START, null, null, 0, 0));
