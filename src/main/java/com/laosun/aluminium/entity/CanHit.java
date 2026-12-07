@@ -397,12 +397,13 @@ public abstract class CanHit implements BattleEvent, MoveEvent, DamageEvent, Att
      */
     private final SkillBonuses skillBonuses = new SkillBonuses();
 
-    // test event behavior
+    // test event behavior: the two turn-boundary seams a judge may replace to observe the engine's own event
+    // order. There is deliberately no battle-start seam next to them: nothing anywhere ever assigned one, so
+    // the field only ever ran the empty lambda (measured: its only three references were this declaration, the
+    // copy constructor's reset and the `run()` below).
     public Runnable beforeMove = () -> {
     };
     public Runnable afterMove = () -> {
-    };
-    public Runnable onBattleStart = () -> {
     };
 
     /**
@@ -447,8 +448,6 @@ public abstract class CanHit implements BattleEvent, MoveEvent, DamageEvent, Att
         this.beforeMove = () -> {
         };
         this.afterMove = () -> {
-        };
-        this.onBattleStart = () -> {
         };
     }
 
@@ -817,7 +816,6 @@ public abstract class CanHit implements BattleEvent, MoveEvent, DamageEvent, Att
         // one's cooldowns. Without this, a `once_per_battle` rule would stay dead for the rest of the
         // JVM's life the moment one battle ended -- a mechanic that silently disappears.
         resetTriggerLimits();
-        onBattleStart.run();
     }
 
     /*
