@@ -2027,6 +2027,16 @@ public class Battle implements BattlePort {
             return;
         }
         CanHit actor = currentMove.getCanHit();
+        // The per-action marks close at EVERY turn boundary, whichever branch below the turn takes. A turn that
+        // passes without an action (suspended, or killed by its own turn-start settlement) still ends the previous
+        // action's window, and `TurnLoop` still runs `afterMove()` for it -- so without this the previous action's
+        // marks stayed readable through that turn's TURN_END and its processRequests(), and a shipped selector
+        // (`all_allies_lost_hp_this_action`, `all_allies_lethally_hit_this_action`) answered for an action already
+        // over. Measured: one enemy's loss from the previous action was still reported as this turn's.
+        //
+        // The second clear further down is NOT redundant: that one is where the action window OPENS, and the
+        // turn-start settlement above it has to stay outside that window.
+        damageMarks.clear();
         // "before the [协奏] state ends it will not enter its own turn and cannot act" (one link of a suspended turn): a suspended unit's turn passes *without it* -- no DOT
         // tick, no TURN_START, no own hooks. Note: Deliberately not a control: a control still lets the turn arrive (and
         // the DOTs tick), which is a different sentence; see AbstractBuff#suspendsTurns.
