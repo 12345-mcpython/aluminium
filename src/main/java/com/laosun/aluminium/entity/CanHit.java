@@ -899,7 +899,7 @@ public abstract class CanHit implements BattleEvent, MoveEvent, DamageEvent, Att
         ruleLimits.clear();
         ruleAmendments.clearForNewBattle();
         ruleChances.clear();
-        skillBonuses.clearLevels();
+        skillBonuses.clearForNewBattle();
     }
 
     /**

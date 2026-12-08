@@ -103,11 +103,19 @@ public final class SkillBonuses {
     }
 
     /**
-     * Clears the level raises a new battle must not inherit.
+     * Clears EVERY per-battle raise a new battle must not inherit: both level maps, the extra hit segments and
+     * the row multipliers.
+     *
+     * <p>It used to clear only the two level maps, so a combatant put into a second battle carried the first
+     * one's extra hit segments and its raised row share with it - even though this class's own javadoc and
+     * {@link MultiplierAmendment}'s both call those per-battle bookkeeping "exactly like the level raises".
+     * Measured: 2 extra segments and a x1.5 row share survived a second {@code startBattle()}.
      */
-    public void clearLevels() {
+    public void clearForNewBattle() {
         levels.clear();
         memospriteLevels.clear();
+        hitBonus.clear();
+        multipliers.clear();
     }
     /**
      * One 「伤害倍率提高 N%」 clause on a slot's row share, with an optional enemy-count window.
