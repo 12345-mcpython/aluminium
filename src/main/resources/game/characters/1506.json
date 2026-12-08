@@ -432,6 +432,11 @@
           "op": "RAISE_SKILL_LEVEL",
           "skill": "ELATION_SKILL",
           "amount": 1
+        },
+        {
+          "op": "RAISE_SKILL_LEVEL",
+          "skill": "ELATION_EXTRA",
+          "amount": 1
         }
       ],
       "source": "1506 银狼LV.999 星魂 3 只有15级？谁填的: 「战技等级+2，最多不超过15级；普攻等级+1，最多不超过10级；欢愉技等级+1，最多不超过15级。」（eidolons.json 1506 E3 的 skill_add_level：150602+2、150601+1、150620+1…）",
