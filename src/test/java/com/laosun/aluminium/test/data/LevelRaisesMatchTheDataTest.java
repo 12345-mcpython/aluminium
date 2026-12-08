@@ -16,6 +16,7 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 /**
  * Every {@code RAISE_SKILL_LEVEL} in a character file must match a {@code skill_add_level} row of that Eidolon - and the
@@ -26,11 +27,20 @@ import java.util.Map;
  * written: a MISSING raise is the same defect from the player side (a level that never rises). The one deliberate
  * exception is ENHANCED_BASIC, whose replacement row inherits the base slot level and must not be raised twice.
  *
- * <p>What it caught, and why the baseline is ZERO: the first run found 29 mismatches across the corpus. Most were the
- * SAME defect - a memosprite row ({@code 18xxx} / {@code 11xxx} / {@code 14xxx} ...) mapped onto an owner slot, which
- * silently hands out a level of the wrong skill (8007's Eidolon 3 gave a free Ultimate level out of Mem's skill row
- * {@code 1800703}). All of them are fixed now; a non-zero count means a NEW mismatch was introduced, and the failure
- * message names it.
+ * <p><b>What it caught.</b> The first run found 29 mismatches across the corpus. Most were the SAME defect - a
+ * memosprite row ({@code 18xxx} / {@code 11xxx} / {@code 14xxx} ...) mapped onto an owner slot, which silently hands
+ * out a level of the wrong skill (8007's Eidolon 3 gave a free Ultimate level out of Mem's skill row {@code 1800703}).
+ * All of them are fixed.
+ *
+ * <p><b>And what hid for longer: the family was selected by rule NAME.</b> This case used to look only at rules whose id
+ * starts with {@code eidolon} and ends with {@code _levels}, so every raise spelled any other way was never compared
+ * with the data at all - 1506's own {@code p1506_e3_raises_skill_levels} among them, whose Eidolon 3 was missing the
+ * {@code ELATION_EXTRA} raise its data row states. The family is now read off the op an effect states, which is what
+ * this case was always about, and {@link #FEWEST_RAISE_RULES} keeps a name-shaped filter from coming back.
+ *
+ * <p><b>Why a named list rather than a count.</b> A count cannot say WHICH mismatch is the reviewed one, so a second
+ * defect can hide behind the first. Every problem the corpus still carries is named in {@link #KNOWN} by rule, and
+ * anything outside that list fails.
  */
 public class LevelRaisesMatchTheDataTest {
 
@@ -39,13 +49,29 @@ public class LevelRaisesMatchTheDataTest {
             "COMMON", 1, "SKILL", 2, "ULTRA", 3, "TALENT", 4, "MAZE", 6, "TECHNIQUE", 7,
             "ENHANCED_BASIC", 8, "ELATION_SKILL", 20, "ELATION_EXTRA", 21);
 
-    /** How many mismatches the corpus carries today; may only go down. */
-    private static final int BASELINE = 0;
+    /**
+     * The rules whose raises do not match the data today, named so a NEW one fails while the reviewed ones stay
+     * documented. Each entry is a rule key ({@code <cid> <id>}), the prefix every problem of that rule starts with.
+     *
+     * <p>1503's Eidolon 3 raises {@code ELATION_EXTRA}, a slot its own data does not carry: {@code SkillType} records
+     * slot 21 as carried by 1506 and 1513 only, and the note on that rule claims the slot belongs to 150308 and 150310,
+     * which are slots 8 and 10. What it should raise instead is a content decision, not something this case may guess.
+     */
+    private static final Set<String> KNOWN = Set.of("1503 eidolon3_raises_four_slots");
+
+    /**
+     * A floor on how many rules carry a raise, so a filter that quietly drops rules cannot make this case vacuous.
+     *
+     * <p>Every character file states one raise rule per Eidolon 3 and one per Eidolon 5, so the corpus is one pair per
+     * file; the floor sits just under that, and above what the old name-shaped filter read.
+     */
+    private static final int FEWEST_RAISE_RULES = 190;
 
     @Test
     public void everyRaiseMatchesTheDataRowOfThatEidolon() {
         Map<Integer, Map<Integer, Integer>> addLevels = addLevelsByRank();
         List<String> problems = new ArrayList<>();
+        int examined = 0;
         for (Path file : characterFiles()) {
             int cid = Integer.parseInt(file.getFileName().toString().replace(".json", ""));
             JsonObject root;
@@ -59,12 +85,13 @@ public class LevelRaisesMatchTheDataTest {
             for (JsonElement element : rules) {
                 JsonObject rule = element.getAsJsonObject();
                 String id = rule.has("id") ? rule.get("id").getAsString() : "";
-                if (!id.startsWith("eidolon") || !id.endsWith("_levels")) {
+                JsonArray effects = rule.has("do") ? rule.getAsJsonArray("do") : new JsonArray();
+                if (!raisesAnyLevel(effects)) {
                     continue;
                 }
+                examined++;
                 int eidolon = rule.has("min_eidolon") ? rule.get("min_eidolon").getAsInt() : 0;
                 Map<Integer, Integer> rows = addLevels.getOrDefault(cid * 100 + eidolon, Map.of());
-                JsonArray effects = rule.has("do") ? rule.getAsJsonArray("do") : new JsonArray();
                 java.util.Set<String> raisedSkills = new java.util.HashSet<>();
                 java.util.Set<Integer> raisedMemospriteSlots = new java.util.HashSet<>();
                 for (JsonElement effectElement : effects) {
@@ -141,13 +168,39 @@ public class LevelRaisesMatchTheDataTest {
                 }
             }
         }
-        Assertions.assertTrue(problems.size() <= BASELINE,
-                "level raises that do not match the data (" + problems.size() + ", baseline " + BASELINE
-                        + ") - a NEW one was introduced:\n  " + String.join("\n  ", problems));
-        System.out.println("[level-raises] mismatches=" + problems.size() + " baseline=" + BASELINE);
+        List<String> unknown = new ArrayList<>();
+        for (String problem : problems) {
+            boolean reviewed = KNOWN.stream().anyMatch(rule -> problem.startsWith(rule + " "));
+            if (!reviewed) {
+                unknown.add(problem);
+            }
+        }
+        System.out.println("[level-raises] rules=" + examined + " mismatches=" + problems.size()
+                + " known=" + KNOWN.size() + " new=" + unknown.size());
         for (String problem : problems) {
             System.out.println("[level-raises] " + problem);
         }
+        Assertions.assertTrue(examined >= FEWEST_RAISE_RULES,
+                "only " + examined + " rules carry a RAISE_SKILL_LEVEL, fewer than the floor of " + FEWEST_RAISE_RULES
+                        + "; selecting the family by rule NAME instead of by the op an effect states reads fewer, and "
+                        + "this case would then compare almost nothing");
+        Assertions.assertEquals(List.of(), unknown,
+                "level raises that do not match the data - a NEW one was introduced:\n  "
+                        + String.join("\n  ", unknown));
+    }
+
+    /**
+     * Does this effect list carry a {@code RAISE_SKILL_LEVEL} at all? The family is read off the op, not off the rule's
+     * name: several rules in the corpus spell their raise some other way, and the name-shaped filter skipped every one.
+     */
+    private static boolean raisesAnyLevel(JsonArray effects) {
+        for (JsonElement element : effects) {
+            JsonObject effect = element.getAsJsonObject();
+            if ("RAISE_SKILL_LEVEL".equals(effect.has("op") ? effect.get("op").getAsString() : "")) {
+                return true;
+            }
+        }
+        return false;
     }
 
     /** rank id -> (skill row id -> amount), out of {@code eidolons.json}'s {@code skill_add_level}. */
