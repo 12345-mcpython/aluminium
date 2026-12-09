@@ -22,7 +22,12 @@ import java.util.stream.Stream;
  * <p><b>The class this catches.</b> 1203's Eidolon 1 boost and Eidolon 4 weaken were written into the talent <em>and</em>
  * into the technique, and 1412's Eidolon 1 defence ignore was written into the Skill. Every one of those copies carried
  * the right number, so no number-reading judge could see them; the tell is structural - an effect gated by
- * {@code min_eidolon} / {@code max_eidolon} sitting inside a rule whose id does not start with {@code eidolon}.
+ * {@code min_eidolon} / {@code max_eidolon} sitting inside a rule that states no star-soul gate of its own.
+ *
+ * <p><b>Why not the rule's name.</b> This case used to skip any rule whose id starts with {@code eidolon}, the same
+ * name-shaped filter that hid ten level raises from {@code LevelRaisesMatchTheDataTest}. 1506's own
+ * {@code p1506_e3_raises_skill_levels} is a star-soul rule spelled another way, so one gated effect of hers was
+ * reported as a clause hiding in a plain rule - measured, not argued.
  *
  * <p><b>Why a baseline.</b> Five rules legitimately carry such effects: a transformation that grows with Eidolons, a
  * resource clause that only exists at rank 1, and the zone-opening rules. The baseline records them by name and by how many
@@ -68,7 +73,9 @@ public class EidolonClauseInNonEidolonRuleGuardTest {
                 collect(JsonParser.parseString(Files.readString(path, StandardCharsets.UTF_8)), rules);
                 for (JsonObject rule : rules) {
                     String id = rule.has("id") ? rule.get("id").getAsString() : "";
-                    if (id.startsWith("eidolon")) {
+                    // A star-soul rule is one that STATES a star-soul gate, not one whose id happens to start with
+                    // "eidolon": 1506's p1506_e3 / p1506_e5 raises are star-soul rules spelled another way.
+                    if (rule.has("min_eidolon") || rule.has("max_eidolon")) {
                         continue;
                     }
                     int gated = 0;
