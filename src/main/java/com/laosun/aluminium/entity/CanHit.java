@@ -816,6 +816,17 @@ public abstract class CanHit implements BattleEvent, MoveEvent, DamageEvent, Att
         // one's cooldowns. Without this, a `once_per_battle` rule would stay dead for the rest of the
         // JVM's life the moment one battle ended -- a mechanic that silently disappears.
         resetTriggerLimits();
+        // The three unit flags a battle writes as it goes. Measured: a combatant put into a second battle kept all
+        // three, and `lastElationSkillId` says in its own javadoc that the slot is 0 "before the first one" - a
+        // second battle has had no cast yet.
+        //
+        // Deliberately NOT health, energy, shield, buffs, resources or the conditional heal bonuses: `startBattle()`
+        // applies the declared map attacks and the technique states BEFORE this hook, and fixtures open a battle on a
+        // wounded unit, a filled energy bar or a granted shield on purpose. Clearing them here took those away across
+        // the suite; which seam should carry that reset is a separate decision.
+        untargetable = false;
+        lastElationSkillId = 0;
+        ignoreWeaknessCasts = 0;
     }
 
     /*
