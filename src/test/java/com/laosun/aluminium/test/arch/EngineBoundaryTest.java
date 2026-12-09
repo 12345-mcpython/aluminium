@@ -153,6 +153,11 @@ public class EngineBoundaryTest {
      * The source with every comment and every string / char literal blanked out, so a reference is a real dependency
      * rather than prose about one.
      *
+     * <p><b>Text blocks come before plain strings.</b> A {@code """} opener is not three string literals: the closing
+     * delimiter is the next {@code """}, and a lone {@code "} inside the block would otherwise pair up with a quote
+     * further down the file and blank out the real code after it. That would turn this ratchet into a silent
+     * under-detector the moment a text block with an odd number of interior quotes appeared.
+     *
      * @param source a compilation unit
      * @return the same text with those spans replaced by a single space
      */
@@ -170,6 +175,15 @@ public class EngineBoundaryTest {
             if (c == '/' && next == '*') {
                 int end = source.indexOf("*/", at + 2);
                 at = end < 0 ? source.length() : end + 2;
+                continue;
+            }
+            if (c == '"' && next == '"' && at + 2 < source.length() && source.charAt(at + 2) == '"') {
+                int end = at + 3;
+                while (end < source.length() && !source.startsWith("\"\"\"", end)) {
+                    end += source.charAt(end) == '\\' ? 2 : 1;
+                }
+                at = Math.min(end + 3, source.length());
+                out.append(' ');
                 continue;
             }
             if (c == '"' || c == '\'') {
