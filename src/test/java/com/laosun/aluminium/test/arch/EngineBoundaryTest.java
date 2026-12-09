@@ -28,8 +28,13 @@ import java.util.stream.Stream;
  * new holder shows both facts at once.
  *
  * <p><b>Scope.</b> It reads the source, not the class files: a reference is an {@code import} of {@code Battle} or the
- * inline fully-qualified name. Javadoc mentions are deliberately not counted - a {@code {@link com.laosun.aluminium.engine.Battle#aggroOf}} line
- * is prose about the engine, not a dependency on it.
+ * inline fully-qualified name, in CODE. Comments and string literals are blanked out first, because a
+ * {@code {@link com.laosun.aluminium.engine.Battle#aggroOf}} line is prose about the engine, not a dependency on it.
+ *
+ * <p><b>What that scope was worth.</b> The claim above used to be untrue: the check was a plain
+ * {@code source.contains(needle)}, so a javadoc link counted as a holder. Three files were listed for prose alone -
+ * {@code buff/RegenBuff}, {@code damage/BreakDamageCalculator} and {@code data/SkillData} - and since {@code data} has
+ * no other file, that whole package never held a {@code Battle} at all.
  */
 public class EngineBoundaryTest {
 
@@ -54,7 +59,7 @@ public class EngineBoundaryTest {
      *   <li>{@code buff} - {@code AbstractBuff}/{@code BuffManager} and four buff classes, for {@code fireStateEnded};</li>
      *   <li>{@code event} - the eleven hooks take {@code Battle} as their first argument;</li>
      *   <li>{@code entity} - {@code CanHit.onKill(Battle, ...)} and friends;</li>
-     *   <li>{@code damage} / {@code skill} / {@code data} / {@code ai} - one or two files each.</li>
+     *   <li>{@code damage} / {@code skill} / {@code ai} - one or two files each.</li>
      * </ul>
      *
      * <p><b>{@code trigger} is no longer here</b>: it was the largest holder (eight files) and now reaches the engine
@@ -62,7 +67,7 @@ public class EngineBoundaryTest {
      * shows.
      */
     private static final Set<String> KNOWN = Set.of(
-            "ai", "buff", "damage", "data", "entity", "event", "skill");
+            "ai", "buff", "damage", "entity", "event", "skill");
 
     @Test
     public void noPackageOutsideTheEngineHoldsABattle() throws IOException {
@@ -127,7 +132,7 @@ public class EngineBoundaryTest {
         try (Stream<Path> files = Files.walk(MAIN)) {
             for (Path file : files.filter(each -> each.toString().endsWith(".java")).toList()) {
                 String source = Files.readString(file, StandardCharsets.UTF_8);
-                if (!source.contains(needle)) {
+                if (!withoutCommentsAndLiterals(source).contains(needle)) {
                     continue;
                 }
                 String pkg = packageOf(source);
@@ -142,6 +147,45 @@ public class EngineBoundaryTest {
             }
         }
         return holders;
+    }
+
+    /**
+     * The source with every comment and every string / char literal blanked out, so a reference is a real dependency
+     * rather than prose about one.
+     *
+     * @param source a compilation unit
+     * @return the same text with those spans replaced by a single space
+     */
+    private static String withoutCommentsAndLiterals(String source) {
+        StringBuilder out = new StringBuilder(source.length());
+        int at = 0;
+        while (at < source.length()) {
+            char c = source.charAt(at);
+            char next = at + 1 < source.length() ? source.charAt(at + 1) : '\0';
+            if (c == '/' && next == '/') {
+                int end = source.indexOf('\n', at);
+                at = end < 0 ? source.length() : end;
+                continue;
+            }
+            if (c == '/' && next == '*') {
+                int end = source.indexOf("*/", at + 2);
+                at = end < 0 ? source.length() : end + 2;
+                continue;
+            }
+            if (c == '"' || c == '\'') {
+                char quote = c;
+                at++;
+                while (at < source.length() && source.charAt(at) != quote) {
+                    at += source.charAt(at) == '\\' ? 2 : 1;
+                }
+                at++;
+                out.append(' ');
+                continue;
+            }
+            out.append(c);
+            at++;
+        }
+        return out.toString();
     }
 
     /**
