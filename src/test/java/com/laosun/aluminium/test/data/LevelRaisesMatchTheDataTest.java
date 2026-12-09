@@ -53,11 +53,14 @@ public class LevelRaisesMatchTheDataTest {
      * The rules whose raises do not match the data today, named so a NEW one fails while the reviewed ones stay
      * documented. Each entry is a rule key ({@code <cid> <id>}), the prefix every problem of that rule starts with.
      *
-     * <p>1503's Eidolon 3 raises {@code ELATION_EXTRA}, a slot its own data does not carry: {@code SkillType} records
-     * slot 21 as carried by 1506 and 1513 only, and the note on that rule claims the slot belongs to 150308 and 150310,
-     * which are slots 8 and 10. What it should raise instead is a content decision, not something this case may guess.
+     * <p>Empty. Its last entry was 1503's Eidolon 3, which raised {@code ELATION_EXTRA} - a slot its own data does not
+     * carry, since {@code SkillType} records slot 21 as carried by 1506 and 1513 only - while the two corpus rows it was
+     * reaching for were already covered by that rule's {@code COMMON} raise and by the ENHANCED_BASIC exemption.
+     *
+     * <p>An entry that no longer matches anything is a defect of its own, so this case refuses a stale one: a list that
+     * can only grow is a list nobody reads, and the next real regression would hide behind the entry it was filed under.
      */
-    private static final Set<String> KNOWN = Set.of("1503 eidolon3_raises_four_slots");
+    private static final Set<String> KNOWN = Set.of();
 
     /**
      * A floor on how many rules carry a raise, so a filter that quietly drops rules cannot make this case vacuous.
@@ -169,10 +172,19 @@ public class LevelRaisesMatchTheDataTest {
             }
         }
         List<String> unknown = new ArrayList<>();
+        Set<String> matched = new java.util.LinkedHashSet<>();
         for (String problem : problems) {
-            boolean reviewed = KNOWN.stream().anyMatch(rule -> problem.startsWith(rule + " "));
-            if (!reviewed) {
+            String reviewed = null;
+            for (String rule : KNOWN) {
+                if (problem.startsWith(rule + " ")) {
+                    reviewed = rule;
+                    break;
+                }
+            }
+            if (reviewed == null) {
                 unknown.add(problem);
+            } else {
+                matched.add(reviewed);
             }
         }
         System.out.println("[level-raises] rules=" + examined + " mismatches=" + problems.size()
@@ -187,6 +199,9 @@ public class LevelRaisesMatchTheDataTest {
         Assertions.assertEquals(List.of(), unknown,
                 "level raises that do not match the data - a NEW one was introduced:\n  "
                         + String.join("\n  ", unknown));
+        Assertions.assertEquals(new java.util.TreeSet<>(KNOWN), new java.util.TreeSet<>(matched),
+                "a KNOWN entry no longer matches any problem, so it is stale: delete the line, or the rule it named "
+                        + "changed and the entry is hiding what replaced it");
     }
 
     /**
