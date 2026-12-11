@@ -27,15 +27,31 @@ import java.util.stream.Stream;
  * right target and the right duration, so no number-reading judge can see them; only the shape of "this identical effect
  * is stated twice in one file" can.
  *
- * <p><b>Why a baseline instead of zero.</b> Fourteen shapes in the shipped corpus are <em>legitimate</em>: one effect with
+ * <p><b>Why a baseline instead of zero.</b> Twenty-seven shapes in the shipped corpus are <em>legitimate</em>: one effect with
  * two trigger events (break vs kill), one aura stated once for battle start and once for late arrivals, or two rules that
  * both read the same live counter. The baseline records them by name so a NEW duplicate fails while the known ones stay
  * documented.
+ *
+ * <p><b>What it reads, and what it deliberately does not.</b> The character directory only. The list used to name
+ * {@code lightcones} and {@code relics} as well - neither name has ever existed, so this guard has read the characters
+ * and nothing else since it was written, and nothing asserted that the scan saw anything, so a rename narrowed it
+ * silently. {@link #theScanSeesTheDirectoryItNames()} pins that now.
+ *
+ * <p><b>Why the other two directories stay out.</b> Extending the scan is a content decision, not a mechanical one.
+ * Measured: it surfaces 142 more shapes across 26 light-cone files and 15 more in the relic sets, against the 27 this
+ * guard knows. Those are not 157 copy-paste bugs - a light cone routinely states one buff on several trigger rules
+ * ({@code cone20001_heal_on_skill} and {@code cone20001_heal_on_ult} both sit on {@code CAST_SETUP} and differ only in
+ * their {@code when}), and 93 of the 157 are on different events outright. Telling that idiom apart from a real copy
+ * needs a finer rule than "the same effect key appears twice in one file", so the two directories stay out until
+ * someone reviews them.
  */
 public class SameEffectTwiceGuardTest {
 
     private static final Path ROOT = Path.of("src/main/resources/game");
-    private static final List<String> DIRS = List.of("characters", "lightcones", "relics");
+    private static final List<String> DIRS = List.of("characters");
+
+    /** Measured: 97 character files. Below this the scan has stopped seeing the directory. */
+    private static final int FEWEST_FILES = 90;
 
     /**
      * The shapes that are legitimate, by "file :: effect" - measured on 2026-11-01 and reviewed one by one (see
@@ -99,16 +115,7 @@ public class SameEffectTwiceGuardTest {
         Map<String, Set<String>> shapes = new LinkedHashMap<>();
         List<Path> files = new ArrayList<>();
         for (String dir : DIRS) {
-            Path start = ROOT.resolve(dir);
-            if (!Files.isDirectory(start)) {
-                continue;
-            }
-            try (Stream<Path> paths = Files.walk(start)) {
-                paths.filter(p -> p.toString().endsWith(".json"))
-                        .filter(p -> !p.getFileName().toString().startsWith("_"))
-                        .sorted()
-                        .forEach(files::add);
-            }
+            files.addAll(filesIn(dir));
         }
         for (Path path : files) {
             List<JsonObject> rules = new ArrayList<>();
@@ -158,6 +165,41 @@ public class SameEffectTwiceGuardTest {
                 "an identical numeric effect is stated in two rules of one file (a clause copied into the wrong rule - "
                         + "see 1203 and 1412, fixed 2026-11-01). New or changed: " + unknown
                         + ". If the shape is legitimate (one effect, two triggers), add it to BASELINE with a reason.");
+    }
+
+    @Test
+    public void theScanSeesTheDirectoryItNames() throws IOException {
+        int seen = 0;
+        for (String dir : DIRS) {
+            Assertions.assertTrue(Files.isDirectory(ROOT.resolve(dir)),
+                    "this guard names " + dir + " but there is no such directory under " + ROOT
+                            + " - a rename would silently narrow the scan instead of failing");
+            seen += filesIn(dir).size();
+        }
+        Assertions.assertTrue(seen >= FEWEST_FILES,
+                "precondition: the scan must see the files this guard reads (read " + seen + ")");
+    }
+
+    /**
+     * The JSON files of one named directory, or an empty list when it does not exist.
+     *
+     * @param dir the directory name under the game root
+     * @return its JSON files, without the underscore-prefixed registries, sorted
+     * @throws IOException when the directory cannot be walked
+     */
+    private static List<Path> filesIn(String dir) throws IOException {
+        Path start = ROOT.resolve(dir);
+        if (!Files.isDirectory(start)) {
+            return new ArrayList<>();
+        }
+        List<Path> files = new ArrayList<>();
+        try (Stream<Path> paths = Files.walk(start)) {
+            paths.filter(p -> p.toString().endsWith(".json"))
+                    .filter(p -> !p.getFileName().toString().startsWith("_"))
+                    .sorted()
+                    .forEach(files::add);
+        }
+        return files;
     }
 
     private static void collect(JsonElement element, List<JsonObject> out) {

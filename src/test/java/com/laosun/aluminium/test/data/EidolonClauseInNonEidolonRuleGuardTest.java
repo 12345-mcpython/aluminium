@@ -29,14 +29,27 @@ import java.util.stream.Stream;
  * {@code p1506_e3_raises_skill_levels} is a star-soul rule spelled another way, so one gated effect of hers was
  * reported as a clause hiding in a plain rule - measured, not argued.
  *
- * <p><b>Why a baseline.</b> Five rules legitimately carry such effects: a transformation that grows with Eidolons, a
+ * <p><b>Why a baseline.</b> Seven rules legitimately carry such effects: a transformation that grows with Eidolons, a
  * resource clause that only exists at rank 1, and the zone-opening rules. The baseline records them by name and by how many
  * gated effects they carry, so a NEW one fails while the reviewed ones stay documented.
+ *
+ * <p><b>What it reads.</b> The three content directories under the game root. The list used to name {@code lightcones}
+ * and {@code relics}, neither of which has ever existed, so for as long as this guard has been written it read the
+ * character directory and nothing else - and because nothing asserted that the scan saw anything, a rename narrowed it
+ * silently. {@link #theScanSeesEveryDirectoryItNames()} is what makes that fail now. Pointing the scan at the two real
+ * directories changes nothing today: measured, no light cone and no relic set carries a star-soul effect inside a plain
+ * rule.
  */
 public class EidolonClauseInNonEidolonRuleGuardTest {
 
     private static final Path ROOT = Path.of("src/main/resources/game");
-    private static final List<String> DIRS = List.of("characters", "lightcones", "relics");
+    private static final List<String> DIRS = List.of("characters", "light_cones", "relic_sets");
+
+    /** Measured: 97 / 172 / 64. Below these the scan has stopped seeing a directory. */
+    private static final Map<String, Integer> FEWEST = Map.of(
+            "characters", 90,
+            "light_cones", 160,
+            "relic_sets", 55);
 
     /** Reviewed one by one on 2026-11-01; the reason for each is in this file's ACCEPTED comment. */
     private static final Map<String, Integer> BASELINE = Map.ofEntries(
@@ -57,18 +70,7 @@ public class EidolonClauseInNonEidolonRuleGuardTest {
     public void noStarSoulClauseHidesInAPlainRule() throws IOException {
         Map<String, Integer> found = new LinkedHashMap<>();
         for (String dir : DIRS) {
-            Path start = ROOT.resolve(dir);
-            if (!Files.isDirectory(start)) {
-                continue;
-            }
-            List<Path> files = new ArrayList<>();
-            try (Stream<Path> paths = Files.walk(start)) {
-                paths.filter(p -> p.toString().endsWith(".json"))
-                        .filter(p -> !p.getFileName().toString().startsWith("_"))
-                        .sorted()
-                        .forEach(files::add);
-            }
-            for (Path path : files) {
+            for (Path path : filesIn(dir)) {
                 List<JsonObject> rules = new ArrayList<>();
                 collect(JsonParser.parseString(Files.readString(path, StandardCharsets.UTF_8)), rules);
                 for (JsonObject rule : rules) {
@@ -109,6 +111,40 @@ public class EidolonClauseInNonEidolonRuleGuardTest {
                 "a star-soul effect sits inside a rule that is not a star-soul rule - the clause was copied into the "
                         + "wrong rule (see 1203 and 1412, fixed 2026-11-01). New or changed: " + unknown
                         + ". If the rule legitimately grows with Eidolons, add it to BASELINE with a reason.");
+    }
+
+    @Test
+    public void theScanSeesEveryDirectoryItNames() throws IOException {
+        for (String dir : DIRS) {
+            Assertions.assertTrue(Files.isDirectory(ROOT.resolve(dir)),
+                    "this guard names " + dir + " but there is no such directory under " + ROOT
+                            + " - a rename would silently narrow the scan instead of failing");
+            int seen = filesIn(dir).size();
+            Assertions.assertTrue(seen >= FEWEST.get(dir),
+                    "precondition: the scan must see the files in " + dir + " (read " + seen + ")");
+        }
+    }
+
+    /**
+     * The JSON files of one named directory, or an empty list when it does not exist.
+     *
+     * @param dir the directory name under the game root
+     * @return its JSON files, without the underscore-prefixed registries, sorted
+     * @throws IOException when the directory cannot be walked
+     */
+    private static List<Path> filesIn(String dir) throws IOException {
+        Path start = ROOT.resolve(dir);
+        if (!Files.isDirectory(start)) {
+            return new ArrayList<>();
+        }
+        List<Path> files = new ArrayList<>();
+        try (Stream<Path> paths = Files.walk(start)) {
+            paths.filter(p -> p.toString().endsWith(".json"))
+                    .filter(p -> !p.getFileName().toString().startsWith("_"))
+                    .sorted()
+                    .forEach(files::add);
+        }
+        return files;
     }
 
     private static void collect(JsonElement element, List<JsonObject> out) {
