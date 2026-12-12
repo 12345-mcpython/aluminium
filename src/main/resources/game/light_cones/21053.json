@@ -27,7 +27,7 @@
       "on": "BATTLE_START",
       "id": "cone21053_shield_boost",
       "do": [
-        { "op": "MODIFY_ATTR", "attribute": "SHIELD_BOOST", "percent": 0.12, "permanent": true, "target": "self" }
+        { "op": "MODIFY_ATTR", "attribute": "SHIELD_BOOST", "percent": 0.15, "permanent": true, "target": "self" }
       ],
       "source": "光锥 21053 愿旅途永远坦然: 「使装备者提供的护盾量提高 #1%」",
       "_note": "「使装备者提供的**护盾量**提高 #1%」—— SHIELD_BOOST ✓（12/15/18/21/24% ✓）。⚠ 本条没有光锥属性可代替 ✓（weapons.json 的 \u0007bility_property 为空 ✓）。"
@@ -48,7 +48,7 @@
       "on": "BATTLE_START",
       "id": "cone21053_shield_boost",
       "do": [
-        { "op": "MODIFY_ATTR", "attribute": "SHIELD_BOOST", "percent": 0.12, "permanent": true, "target": "self" }
+        { "op": "MODIFY_ATTR", "attribute": "SHIELD_BOOST", "percent": 0.18, "permanent": true, "target": "self" }
       ],
       "source": "光锥 21053 愿旅途永远坦然: 「使装备者提供的护盾量提高 #1%」",
       "_note": "「使装备者提供的**护盾量**提高 #1%」—— SHIELD_BOOST ✓（12/15/18/21/24% ✓）。⚠ 本条没有光锥属性可代替 ✓（weapons.json 的 \u0007bility_property 为空 ✓）。"
@@ -69,7 +69,7 @@
       "on": "BATTLE_START",
       "id": "cone21053_shield_boost",
       "do": [
-        { "op": "MODIFY_ATTR", "attribute": "SHIELD_BOOST", "percent": 0.12, "permanent": true, "target": "self" }
+        { "op": "MODIFY_ATTR", "attribute": "SHIELD_BOOST", "percent": 0.21, "permanent": true, "target": "self" }
       ],
       "source": "光锥 21053 愿旅途永远坦然: 「使装备者提供的护盾量提高 #1%」",
       "_note": "「使装备者提供的**护盾量**提高 #1%」—— SHIELD_BOOST ✓（12/15/18/21/24% ✓）。⚠ 本条没有光锥属性可代替 ✓（weapons.json 的 \u0007bility_property 为空 ✓）。"
@@ -90,7 +90,7 @@
       "on": "BATTLE_START",
       "id": "cone21053_shield_boost",
       "do": [
-        { "op": "MODIFY_ATTR", "attribute": "SHIELD_BOOST", "percent": 0.12, "permanent": true, "target": "self" }
+        { "op": "MODIFY_ATTR", "attribute": "SHIELD_BOOST", "percent": 0.24, "permanent": true, "target": "self" }
       ],
       "source": "光锥 21053 愿旅途永远坦然: 「使装备者提供的护盾量提高 #1%」",
       "_note": "「使装备者提供的**护盾量**提高 #1%」—— SHIELD_BOOST ✓（12/15/18/21/24% ✓）。⚠ 本条没有光锥属性可代替 ✓（weapons.json 的 \u0007bility_property 为空 ✓）。"

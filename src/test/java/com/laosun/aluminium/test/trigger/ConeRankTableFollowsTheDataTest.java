@@ -60,22 +60,7 @@ public class ConeRankTableFollowsTheDataTest {
             // 21037: the _expires rule rewrites the same modifier AFTER REMOVE_STACK, only so that per_stack reads 0
             // and the bonus returns to zero. Its percent multiplies zero stacks, so any rank's value reads the same -
             // the rule's own _note says so.
-            "21037 :: cone21037_luck_expires :: 1",
-            // The rank tables that are located and not yet fixed: the rule states rank 1's value in all five ranks
-            // while the parameter it names varies. Each one is a content fix, not a shape to keep.
-            "21017 :: cone21017_basic_extra_when_full :: 0",
-            "21017 :: cone21017_skill_extra_when_full :: 0",
-            "21027 :: cone21027_attack_stack_on_kill :: 1",
-            "21028 :: cone21028_party_heal :: 0",
-            "21033 :: cone21033_heal_on_kill :: 0",
-            "21053 :: cone21053_shield_boost :: 0",
-            "22005 :: cone22005_attack_stack_on_skill :: 1",
-            "23010 :: cone23010_follow_up_damage :: 0",
-            "23013 :: cone23013_pays_a_share_of_the_record :: 0",
-            "23042 :: cone23042_consume_on_basic :: 0",
-            "23042 :: cone23042_consume_on_skill :: 0",
-            "23042 :: cone23042_consume_on_ultimate :: 0",
-            "23042 :: cone23042_next_memosprite_attack_pays_it_out :: 0"));
+            "21037 :: cone21037_luck_expires :: 1"));
 
     @Test
     public void noConeLeavesARankValueAtRankOne() throws IOException {

@@ -146,7 +146,7 @@
       "do": [
         {
           "op": "BOOST_DAMAGE",
-          "percent": 0.48
+          "percent": 0.56
         },
         {
           "op": "REMOVE_STACK",
@@ -225,7 +225,7 @@
       "do": [
         {
           "op": "BOOST_DAMAGE",
-          "percent": 0.48
+          "percent": 0.64
         },
         {
           "op": "REMOVE_STACK",
@@ -304,7 +304,7 @@
       "do": [
         {
           "op": "BOOST_DAMAGE",
-          "percent": 0.48
+          "percent": 0.72
         },
         {
           "op": "REMOVE_STACK",
@@ -383,7 +383,7 @@
       "do": [
         {
           "op": "BOOST_DAMAGE",
-          "percent": 0.48
+          "percent": 0.8
         },
         {
           "op": "REMOVE_STACK",

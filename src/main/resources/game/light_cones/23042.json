@@ -139,7 +139,7 @@
         {
           "op": "CONSUME_HP",
           "scale": "target_current_hp",
-          "percent": 0.01,
+          "percent": 0.0125,
           "target": "all_allies"
         },
         {
@@ -161,7 +161,7 @@
         {
           "op": "CONSUME_HP",
           "scale": "target_current_hp",
-          "percent": 0.01,
+          "percent": 0.0125,
           "target": "all_allies"
         },
         {
@@ -183,7 +183,7 @@
         {
           "op": "CONSUME_HP",
           "scale": "target_current_hp",
-          "percent": 0.01,
+          "percent": 0.0125,
           "target": "all_allies"
         },
         {
@@ -206,7 +206,7 @@
         {
           "op": "DAMAGE",
           "scale": "self_resource:internal:23042/iridescence_spent",
-          "percent": 0.025,
+          "percent": 0.03125,
           "attacker": "summon",
           "element": "Physical",
           "target": "target"
@@ -249,7 +249,7 @@
         {
           "op": "CONSUME_HP",
           "scale": "target_current_hp",
-          "percent": 0.01,
+          "percent": 0.015,
           "target": "all_allies"
         },
         {
@@ -271,7 +271,7 @@
         {
           "op": "CONSUME_HP",
           "scale": "target_current_hp",
-          "percent": 0.01,
+          "percent": 0.015,
           "target": "all_allies"
         },
         {
@@ -293,7 +293,7 @@
         {
           "op": "CONSUME_HP",
           "scale": "target_current_hp",
-          "percent": 0.01,
+          "percent": 0.015,
           "target": "all_allies"
         },
         {
@@ -316,7 +316,7 @@
         {
           "op": "DAMAGE",
           "scale": "self_resource:internal:23042/iridescence_spent",
-          "percent": 0.025,
+          "percent": 0.0375,
           "attacker": "summon",
           "element": "Physical",
           "target": "target"
@@ -359,7 +359,7 @@
         {
           "op": "CONSUME_HP",
           "scale": "target_current_hp",
-          "percent": 0.01,
+          "percent": 0.0175,
           "target": "all_allies"
         },
         {
@@ -381,7 +381,7 @@
         {
           "op": "CONSUME_HP",
           "scale": "target_current_hp",
-          "percent": 0.01,
+          "percent": 0.0175,
           "target": "all_allies"
         },
         {
@@ -403,7 +403,7 @@
         {
           "op": "CONSUME_HP",
           "scale": "target_current_hp",
-          "percent": 0.01,
+          "percent": 0.0175,
           "target": "all_allies"
         },
         {
@@ -426,7 +426,7 @@
         {
           "op": "DAMAGE",
           "scale": "self_resource:internal:23042/iridescence_spent",
-          "percent": 0.025,
+          "percent": 0.04375,
           "attacker": "summon",
           "element": "Physical",
           "target": "target"
@@ -469,7 +469,7 @@
         {
           "op": "CONSUME_HP",
           "scale": "target_current_hp",
-          "percent": 0.01,
+          "percent": 0.02,
           "target": "all_allies"
         },
         {
@@ -491,7 +491,7 @@
         {
           "op": "CONSUME_HP",
           "scale": "target_current_hp",
-          "percent": 0.01,
+          "percent": 0.02,
           "target": "all_allies"
         },
         {
@@ -513,7 +513,7 @@
         {
           "op": "CONSUME_HP",
           "scale": "target_current_hp",
-          "percent": 0.01,
+          "percent": 0.02,
           "target": "all_allies"
         },
         {
@@ -536,7 +536,7 @@
         {
           "op": "DAMAGE",
           "scale": "self_resource:internal:23042/iridescence_spent",
-          "percent": 0.025,
+          "percent": 0.05,
           "attacker": "summon",
           "element": "Physical",
           "target": "target"

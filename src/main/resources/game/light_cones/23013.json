@@ -64,7 +64,7 @@
         {
           "op": "DAMAGE",
           "scale": "self_resource:internal:23013/healing_recorded",
-          "percent": 0.36,
+          "percent": 0.42,
           "element": "Physical",
           "target": "random_hit_enemy",
           "unboosted": true,
@@ -101,7 +101,7 @@
         {
           "op": "DAMAGE",
           "scale": "self_resource:internal:23013/healing_recorded",
-          "percent": 0.36,
+          "percent": 0.48,
           "element": "Physical",
           "target": "random_hit_enemy",
           "unboosted": true,
@@ -138,7 +138,7 @@
         {
           "op": "DAMAGE",
           "scale": "self_resource:internal:23013/healing_recorded",
-          "percent": 0.36,
+          "percent": 0.54,
           "element": "Physical",
           "target": "random_hit_enemy",
           "unboosted": true,
@@ -175,7 +175,7 @@
         {
           "op": "DAMAGE",
           "scale": "self_resource:internal:23013/healing_recorded",
-          "percent": 0.36,
+          "percent": 0.6,
           "element": "Physical",
           "target": "random_hit_enemy",
           "unboosted": true,

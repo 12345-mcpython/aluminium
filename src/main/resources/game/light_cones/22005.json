@@ -31,7 +31,7 @@
         {
           "op": "MODIFY_ATTR",
           "attribute": "ATTACK",
-          "percent": 0.08,
+          "percent": 0.1,
           "per_stack": "internal:22005/dreamscape_meal_layers",
           "permanent": true,
           "target": "self"
@@ -51,7 +51,7 @@
         {
           "op": "MODIFY_ATTR",
           "attribute": "ATTACK",
-          "percent": 0.08,
+          "percent": 0.12,
           "per_stack": "internal:22005/dreamscape_meal_layers",
           "permanent": true,
           "target": "self"
@@ -71,7 +71,7 @@
         {
           "op": "MODIFY_ATTR",
           "attribute": "ATTACK",
-          "percent": 0.08,
+          "percent": 0.14,
           "per_stack": "internal:22005/dreamscape_meal_layers",
           "permanent": true,
           "target": "self"
@@ -91,7 +91,7 @@
         {
           "op": "MODIFY_ATTR",
           "attribute": "ATTACK",
-          "percent": 0.08,
+          "percent": 0.16,
           "per_stack": "internal:22005/dreamscape_meal_layers",
           "permanent": true,
           "target": "self"
