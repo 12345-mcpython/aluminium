@@ -57,9 +57,6 @@ public class SourcePathReferencesExistTest {
      * The tokens that are known and either legitimate or not yet fixed, each with its reason in the comment above it.
      */
     private static final Set<String> KNOWN = new LinkedHashSet<>(List.of(
-            // The memosprite judge still cites the replay that was dropped with the captured set; the trimmed
-            // capture of the same fight is under src/test/resources/captures.
-            "scenarios/veritas-085418.replay.json",
             // Deliberate: the replay guard proves that a plan whose capture is missing is refused, so it names one.
             "scenarios/does-not-exist.json"));
 
