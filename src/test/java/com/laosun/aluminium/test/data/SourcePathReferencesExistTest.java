@@ -65,9 +65,9 @@ public class SourcePathReferencesExistTest {
      * The tokens that are known and either legitimate or not yet fixed, each with its reason in the comment above it.
      */
     private static final Set<String> KNOWN = new LinkedHashSet<>(List.of(
-            // Not yet fixed: the servant directory was never created. The loader cache is keyed by the owner alone,
-            // so a servant lookup is answered by the memosprite directory whenever that lookup ran first - which is
-            // why nothing is red today, and why the op would summon a memosprite rather than throw.
+            // Not yet fixed: the servant directory was never created, so the servant path reads the memosprite
+            // directory instead - which is what it has always answered, first through a cache that ignored the
+            // directory and now outright. A real servant panel needs its own directory.
             "game/servants",
             // Deliberate: the replay guard proves that a plan whose capture is missing is refused, so it names one.
             "scenarios/does-not-exist.json"));
