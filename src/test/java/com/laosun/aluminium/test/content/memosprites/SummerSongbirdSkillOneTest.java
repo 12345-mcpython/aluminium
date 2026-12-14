@@ -22,7 +22,7 @@ import java.util.List;
  * <p><b>The reading this pins.</b> {@code skills.json}'s row is {@code [0, 0.75] … [0, 2.1]} and the prose names the share as
  * {@code #2[f1]%} (「造成等同于「晴空乐手」#2[f1]%生命上限的风属性伤害」). Every other damage row in the corpus keeps its
  * multiplier at index 1, so the engine's ordinary reading ({@code params.getFirst()}) took the <b>0</b> and settled the
- * minimum instead of the hit - measured in a recorded fight that is no longer in the repository
+ * minimum instead of the hit - measured in a recorded fight whose files this repository does not carry
  * (cast 17: capture 256638.88, engine 3.00 over three enemies).
  *
  * <p><b>Why this is data and not a new engine branch.</b> {@code skill_effects.json} already says which parameter a damage
