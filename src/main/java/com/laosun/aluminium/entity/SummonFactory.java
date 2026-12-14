@@ -211,8 +211,8 @@ public final class SummonFactory {
         MemospriteSpec spec = Memosprites.of(master.getCid(), Memosprites.SERVANT_DIR);
         if (spec == null) {
             throw new IllegalArgumentException(
-                    "Character " + master.getName() + " (" + master.getCid() + ") has no servant spec: "
-                            + "add resources/" + Memosprites.SERVANT_DIR + "/" + master.getCid() + ".json describing "
+                    "Character " + master.getName() + " (" + master.getCid() + ") has no memosprite spec: "
+                            + "add resources/" + Memosprites.DIR + "/" + master.getCid() + ".json describing "
                             + "its name and how its panel derives from the summoner");
         }
         return servant(master, spec);
@@ -226,8 +226,8 @@ public final class SummonFactory {
         if (spec == null) {
             // The same text as the 1-arg overload (SummonOpTest pins the wording).
             throw new IllegalArgumentException(
-                    "Character " + master.getName() + " (" + master.getCid() + ") has no servant spec: "
-                            + "add resources/" + Memosprites.SERVANT_DIR + "/" + master.getCid() + ".json describing "
+                    "Character " + master.getName() + " (" + master.getCid() + ") has no memosprite spec: "
+                            + "add resources/" + Memosprites.DIR + "/" + master.getCid() + ".json describing "
                             + "its name and how its panel derives from the summoner");
         }
         return servant(master, spec, resourceValue);
