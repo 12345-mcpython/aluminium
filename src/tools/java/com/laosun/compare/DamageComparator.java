@@ -44,7 +44,7 @@ import java.util.Random;
  *
  * <h2>Usage</h2>
  * <pre>
- *   gradlew run --args="compare scenarios/1002-skill.json"
+ *   gradlew run --args="compare SCENARIO"
  *   gradlew run --args="compare"          (lists the scenarios folder)
  * </pre>
  * The exit code is 1 when any compared row differs by more than its tolerance, so the comparison can be used as a gate.
@@ -70,8 +70,8 @@ public final class DamageComparator {
      */
     public static int run(String... args) {
         if (args.length < 2) {
-            System.out.println("compare: needs a scenario file, for example");
-            System.out.println("  gradlew run --args=\"compare scenarios/1002-skill.json\"");
+            System.out.println("compare: needs the path of one scenario file");
+            System.out.println("  gradlew run --args=\"compare SCENARIO\"");
             listScenarios();
             return 2;
         }

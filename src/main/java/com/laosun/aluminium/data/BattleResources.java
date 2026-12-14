@@ -11,7 +11,7 @@ import java.util.List;
 
 /**
  * The counters that belong to the <b>battle</b> rather than to one character - declared once, in
- * {@code data/battle_resources.json}.
+ * {@code game/battle_resources.json}.
  *
  * <p><b>Why such a file has to exist.</b> A party-scoped counter could only be declared by a CHARACTER file
  * ({@code "scope": "PARTY"}), so it existed only in parties that carried the declaring character. 笑点 (Punchline) is shared by

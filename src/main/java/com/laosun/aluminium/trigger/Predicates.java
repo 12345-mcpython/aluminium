@@ -153,7 +153,7 @@ public final class Predicates {
                 PredicateSpec named = registry == null ? null : registry.get(name);
                 if (named == null) {
                     throw new IllegalArgumentException("the named predicate \"" + name + "\" is not declared in"
-                            + " game/predicates.json (declared: "
+                            + " data/predicates.json (declared: "
                             + (registry == null || registry.isEmpty() ? "none" : String.join(" / ", registry.keySet()))
                             + ")" + where);
                 }

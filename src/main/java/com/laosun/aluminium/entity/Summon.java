@@ -87,7 +87,7 @@ public class Summon extends CanHit {
      * <ol>
      *   <li>the recorded fight: every memosprite cast's {@code raw_damage_before_modifiers} is exactly
      *       {@code row share × the summoner's 生命上限} - 长夜 0.06 × 2960.0287, 晴空乐手 1.5 × 5249.7811 - including
-     *       three different panels in one window ({@code scenarios/veritas-085418.replay.json});</li>
+     *       three different panels in one window ({@code src/test/resources/captures/veritas-085418.json});</li>
      *   <li>{@code ConfigEntity}'s {@code ServantConfig.SyncPropertyExceptList} names the properties that are
      *       <b>not</b> synced from the summoner: for 长夜 it is speed alone, so {@code MaxHP} follows the summoner's;
      *       the two servants that keep their own HP (死龙 {@code Castorice}, 德谬歌 {@code Cyrene}) list {@code MaxHP};</li>

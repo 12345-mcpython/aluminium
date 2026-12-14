@@ -57,16 +57,9 @@ public class SourcePathReferencesExistTest {
      * The tokens that are known and either legitimate or not yet fixed, each with its reason in the comment above it.
      */
     private static final Set<String> KNOWN = new LinkedHashSet<>(List.of(
-            // The hand-written battle counter table sits under game/, which the class's own load() javadoc states;
-            // two files still spell it under data/.
-            "data/battle_resources.json",
-            // The error for an undeclared named predicate names game/, but the registry is read from data/.
-            "game/predicates.json",
-            // Two files cite the replay that was dropped with the captured set; the trimmed capture of the same
-            // fight is still under src/test/resources/captures.
+            // The memosprite judge still cites the replay that was dropped with the captured set; the trimmed
+            // capture of the same fight is under src/test/resources/captures.
             "scenarios/veritas-085418.replay.json",
-            // The comparator's usage example names a scenario the same commit dropped.
-            "scenarios/1002-skill.json",
             // Deliberate: the replay guard proves that a plan whose capture is missing is refused, so it names one.
             "scenarios/does-not-exist.json"));
 
