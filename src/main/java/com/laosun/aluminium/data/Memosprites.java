@@ -39,9 +39,10 @@ public final class Memosprites {
     public static final String SERVANT_DIR = "game/servants";
 
     /**
-     * Cached because an owner asked for twice must not hit the classpath twice.
+     * Cached because an owner asked for twice must not hit the classpath twice. The key is the directory and
+     * the owner together: the memosprite directory and the servant directory are two different questions.
      */
-    private static final Map<Integer, MemospriteSpec> CACHE = new HashMap<>();
+    private static final Map<String, MemospriteSpec> CACHE = new HashMap<>();
 
     private static final Gson GSON = new Gson();
 
@@ -68,12 +69,13 @@ public final class Memosprites {
      * @throws IllegalStateException when a file exists but cannot be parsed into a valid spec
      */
     public static MemospriteSpec of(int ownerCid) {
+        String key = cacheKey(DIR, ownerCid);
         synchronized (CACHE) {
-            if (CACHE.containsKey(ownerCid)) {
-                return CACHE.get(ownerCid);
+            if (CACHE.containsKey(key)) {
+                return CACHE.get(key);
             }
             MemospriteSpec loaded = load(ownerCid);
-            CACHE.put(ownerCid, loaded);
+            CACHE.put(key, loaded);
             return loaded;
         }
     }
@@ -82,12 +84,13 @@ public final class Memosprites {
      * The same lookup against a named directory (the servant directory vs the memosprite one).
      */
     public static MemospriteSpec of(int ownerCid, String dir) {
+        String key = cacheKey(dir, ownerCid);
         synchronized (CACHE) {
-            if (CACHE.containsKey(ownerCid)) {
-                return CACHE.get(ownerCid);
+            if (CACHE.containsKey(key)) {
+                return CACHE.get(key);
             }
             MemospriteSpec loaded = load(ownerCid, dir);
-            CACHE.put(ownerCid, loaded);
+            CACHE.put(key, loaded);
             return loaded;
         }
     }
@@ -382,6 +385,17 @@ public final class Memosprites {
 
     private static boolean isFinite(Double value) {
         return value != null && !value.isNaN() && !value.isInfinite();
+    }
+
+    /**
+     * The cache key: the directory and the owner together, because two directories are two questions.
+     *
+     * @param dir      the directory the lookup reads
+     * @param ownerCid the summoning character id
+     * @return the key
+     */
+    private static String cacheKey(String dir, int ownerCid) {
+        return dir + "/" + ownerCid;
     }
 
     private static MemospriteSpec load(int ownerCid) {

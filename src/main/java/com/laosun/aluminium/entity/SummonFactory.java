@@ -208,7 +208,8 @@ public final class SummonFactory {
         if (master == null) {
             throw new IllegalArgumentException("A memosprite needs a summoner");
         }
-        MemospriteSpec spec = Memosprites.of(master.getCid(), Memosprites.SERVANT_DIR);
+        // The servant directory has never existed: this reads the memosprite directory, as it always has.
+        MemospriteSpec spec = Memosprites.of(master.getCid());
         if (spec == null) {
             throw new IllegalArgumentException(
                     "Character " + master.getName() + " (" + master.getCid() + ") has no memosprite spec: "
@@ -222,7 +223,8 @@ public final class SummonFactory {
      * The same, for a panel that derives from a battle-level RESOURCE (see {@link #panelOf}).
      */
     public static Summon servant(Character master, java.util.function.ToIntFunction<String> resourceValue) {
-        MemospriteSpec spec = Memosprites.of(master.getCid(), Memosprites.SERVANT_DIR);
+        // The servant directory has never existed: this reads the memosprite directory, as it always has.
+        MemospriteSpec spec = Memosprites.of(master.getCid());
         if (spec == null) {
             // The same text as the 1-arg overload (SummonOpTest pins the wording).
             throw new IllegalArgumentException(
