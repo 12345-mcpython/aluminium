@@ -30,7 +30,7 @@
         { "op": "APPLY_BUFF", "buff": "char:23059/purgatory", "turns": 2, "target": "target" }
       ],
       "source": "光锥 23059 淬炼: 使装备者的生命上限提高#1[i]%，装备者回合开始时，固定恢复#2[i]点能量，该效果每个波次可触发1次。装备者施放战技攻击后，使目标陷入【炼狱】状态，持续#3[i]回合，【炼狱】状态下目标受到的暴击伤害提高#4[i]%，受到来自装备者的暴击伤害额外提高#5[i]%。",
-      "_note": "「施放战技攻击后使目标陷入【炼狱】2 回合」—— ATTACK_FINISHED ＋ \from_category BPSKILL ＋ APPLY_BUFF{炼狱, turns: 2, target: target} ✓。\n✅ 两条已写：`cone23059_purgatory_crit_taken`（任何来源）与 `_from_wearer`（只有装备者）—— 实例 `CRIT_ATTACK`，只在暴击时进倍率 ✓。"
+      "_note": "「施放战技攻击后使目标陷入【炼狱】2 回合」—— ATTACK_FINISHED ＋ \\from_category BPSKILL ＋ APPLY_BUFF{炼狱, turns: 2, target: target} ✓。\n✅ 两条已写：`cone23059_purgatory_crit_taken`（任何来源）与 `_from_wearer`（只有装备者）—— 实例 `CRIT_ATTACK`，只在暴击时进倍率 ✓。"
     },
     {
       "on": "DEALING_DAMAGE",
@@ -47,7 +47,7 @@
         }
       ],
       "source": "光锥 23059: 「【炼狱】状态下目标受到的暴击伤害提高#4[i]%。」 param Lv1 #4 = 0.3",
-      "_note": "「【炼狱】状态下目标**受到的暴击伤害**提高 #4%」—— **MODIFY_ATTR CRIT_ATTACK + instance: true** ✓：实例分支把份额加到这一发的  xtraCritDamage（TriggerEffects 的实例路径 ✓），而 CritArea.rate() 只在**暴击时**才用它 ✓ ⇒ 「只作用于暴击」不需要新事件/新关键词 ✓。门 \target has_state 炼狱 ✓（【炼狱】是状态，不是层数 ✓）—— 不写 `actor == self：句子说的是**任何来源**的暴击伤害 ✓。"
+      "_note": "「【炼狱】状态下目标**受到的暴击伤害**提高 #4%」—— **MODIFY_ATTR CRIT_ATTACK + instance: true** ✓：实例分支把份额加到这一发的  xtraCritDamage（TriggerEffects 的实例路径 ✓），而 CritArea.rate() 只在**暴击时**才用它 ✓ ⇒ 「只作用于暴击」不需要新事件/新关键词 ✓。门 \\target has_state 炼狱 ✓（【炼狱】是状态，不是层数 ✓）—— 不写 `actor == self：句子说的是**任何来源**的暴击伤害 ✓。"
     },
     {
       "on": "DEALING_DAMAGE",
@@ -96,7 +96,7 @@
         { "op": "APPLY_BUFF", "buff": "char:23059/purgatory", "turns": 2, "target": "target" }
       ],
       "source": "光锥 23059 淬炼: 使装备者的生命上限提高#1[i]%，装备者回合开始时，固定恢复#2[i]点能量，该效果每个波次可触发1次。装备者施放战技攻击后，使目标陷入【炼狱】状态，持续#3[i]回合，【炼狱】状态下目标受到的暴击伤害提高#4[i]%，受到来自装备者的暴击伤害额外提高#5[i]%。",
-      "_note": "「施放战技攻击后使目标陷入【炼狱】2 回合」—— ATTACK_FINISHED ＋ \from_category BPSKILL ＋ APPLY_BUFF{炼狱, turns: 2, target: target} ✓。\n✅ 两条已写：`cone23059_purgatory_crit_taken`（任何来源）与 `_from_wearer`（只有装备者）—— 实例 `CRIT_ATTACK`，只在暴击时进倍率 ✓。"
+      "_note": "「施放战技攻击后使目标陷入【炼狱】2 回合」—— ATTACK_FINISHED ＋ \\from_category BPSKILL ＋ APPLY_BUFF{炼狱, turns: 2, target: target} ✓。\n✅ 两条已写：`cone23059_purgatory_crit_taken`（任何来源）与 `_from_wearer`（只有装备者）—— 实例 `CRIT_ATTACK`，只在暴击时进倍率 ✓。"
     },
     {
       "on": "DEALING_DAMAGE",
@@ -113,7 +113,7 @@
         }
       ],
       "source": "光锥 23059: 「【炼狱】状态下目标受到的暴击伤害提高#4[i]%。」 param Lv2 #4 = 0.375",
-      "_note": "「【炼狱】状态下目标**受到的暴击伤害**提高 #4%」—— **MODIFY_ATTR CRIT_ATTACK + instance: true** ✓：实例分支把份额加到这一发的  xtraCritDamage（TriggerEffects 的实例路径 ✓），而 CritArea.rate() 只在**暴击时**才用它 ✓ ⇒ 「只作用于暴击」不需要新事件/新关键词 ✓。门 \target has_state 炼狱 ✓（【炼狱】是状态，不是层数 ✓）—— 不写 `actor == self：句子说的是**任何来源**的暴击伤害 ✓。"
+      "_note": "「【炼狱】状态下目标**受到的暴击伤害**提高 #4%」—— **MODIFY_ATTR CRIT_ATTACK + instance: true** ✓：实例分支把份额加到这一发的  xtraCritDamage（TriggerEffects 的实例路径 ✓），而 CritArea.rate() 只在**暴击时**才用它 ✓ ⇒ 「只作用于暴击」不需要新事件/新关键词 ✓。门 \\target has_state 炼狱 ✓（【炼狱】是状态，不是层数 ✓）—— 不写 `actor == self：句子说的是**任何来源**的暴击伤害 ✓。"
     },
     {
       "on": "DEALING_DAMAGE",
@@ -162,7 +162,7 @@
         { "op": "APPLY_BUFF", "buff": "char:23059/purgatory", "turns": 2, "target": "target" }
       ],
       "source": "光锥 23059 淬炼: 使装备者的生命上限提高#1[i]%，装备者回合开始时，固定恢复#2[i]点能量，该效果每个波次可触发1次。装备者施放战技攻击后，使目标陷入【炼狱】状态，持续#3[i]回合，【炼狱】状态下目标受到的暴击伤害提高#4[i]%，受到来自装备者的暴击伤害额外提高#5[i]%。",
-      "_note": "「施放战技攻击后使目标陷入【炼狱】2 回合」—— ATTACK_FINISHED ＋ \from_category BPSKILL ＋ APPLY_BUFF{炼狱, turns: 2, target: target} ✓。\n✅ 两条已写：`cone23059_purgatory_crit_taken`（任何来源）与 `_from_wearer`（只有装备者）—— 实例 `CRIT_ATTACK`，只在暴击时进倍率 ✓。"
+      "_note": "「施放战技攻击后使目标陷入【炼狱】2 回合」—— ATTACK_FINISHED ＋ \\from_category BPSKILL ＋ APPLY_BUFF{炼狱, turns: 2, target: target} ✓。\n✅ 两条已写：`cone23059_purgatory_crit_taken`（任何来源）与 `_from_wearer`（只有装备者）—— 实例 `CRIT_ATTACK`，只在暴击时进倍率 ✓。"
     },
     {
       "on": "DEALING_DAMAGE",
@@ -179,7 +179,7 @@
         }
       ],
       "source": "光锥 23059: 「【炼狱】状态下目标受到的暴击伤害提高#4[i]%。」 param Lv3 #4 = 0.45",
-      "_note": "「【炼狱】状态下目标**受到的暴击伤害**提高 #4%」—— **MODIFY_ATTR CRIT_ATTACK + instance: true** ✓：实例分支把份额加到这一发的  xtraCritDamage（TriggerEffects 的实例路径 ✓），而 CritArea.rate() 只在**暴击时**才用它 ✓ ⇒ 「只作用于暴击」不需要新事件/新关键词 ✓。门 \target has_state 炼狱 ✓（【炼狱】是状态，不是层数 ✓）—— 不写 `actor == self：句子说的是**任何来源**的暴击伤害 ✓。"
+      "_note": "「【炼狱】状态下目标**受到的暴击伤害**提高 #4%」—— **MODIFY_ATTR CRIT_ATTACK + instance: true** ✓：实例分支把份额加到这一发的  xtraCritDamage（TriggerEffects 的实例路径 ✓），而 CritArea.rate() 只在**暴击时**才用它 ✓ ⇒ 「只作用于暴击」不需要新事件/新关键词 ✓。门 \\target has_state 炼狱 ✓（【炼狱】是状态，不是层数 ✓）—— 不写 `actor == self：句子说的是**任何来源**的暴击伤害 ✓。"
     },
     {
       "on": "DEALING_DAMAGE",
@@ -228,7 +228,7 @@
         { "op": "APPLY_BUFF", "buff": "char:23059/purgatory", "turns": 2, "target": "target" }
       ],
       "source": "光锥 23059 淬炼: 使装备者的生命上限提高#1[i]%，装备者回合开始时，固定恢复#2[i]点能量，该效果每个波次可触发1次。装备者施放战技攻击后，使目标陷入【炼狱】状态，持续#3[i]回合，【炼狱】状态下目标受到的暴击伤害提高#4[i]%，受到来自装备者的暴击伤害额外提高#5[i]%。",
-      "_note": "「施放战技攻击后使目标陷入【炼狱】2 回合」—— ATTACK_FINISHED ＋ \from_category BPSKILL ＋ APPLY_BUFF{炼狱, turns: 2, target: target} ✓。\n✅ 两条已写：`cone23059_purgatory_crit_taken`（任何来源）与 `_from_wearer`（只有装备者）—— 实例 `CRIT_ATTACK`，只在暴击时进倍率 ✓。"
+      "_note": "「施放战技攻击后使目标陷入【炼狱】2 回合」—— ATTACK_FINISHED ＋ \\from_category BPSKILL ＋ APPLY_BUFF{炼狱, turns: 2, target: target} ✓。\n✅ 两条已写：`cone23059_purgatory_crit_taken`（任何来源）与 `_from_wearer`（只有装备者）—— 实例 `CRIT_ATTACK`，只在暴击时进倍率 ✓。"
     },
     {
       "on": "DEALING_DAMAGE",
@@ -245,7 +245,7 @@
         }
       ],
       "source": "光锥 23059: 「【炼狱】状态下目标受到的暴击伤害提高#4[i]%。」 param Lv4 #4 = 0.525",
-      "_note": "「【炼狱】状态下目标**受到的暴击伤害**提高 #4%」—— **MODIFY_ATTR CRIT_ATTACK + instance: true** ✓：实例分支把份额加到这一发的  xtraCritDamage（TriggerEffects 的实例路径 ✓），而 CritArea.rate() 只在**暴击时**才用它 ✓ ⇒ 「只作用于暴击」不需要新事件/新关键词 ✓。门 \target has_state 炼狱 ✓（【炼狱】是状态，不是层数 ✓）—— 不写 `actor == self：句子说的是**任何来源**的暴击伤害 ✓。"
+      "_note": "「【炼狱】状态下目标**受到的暴击伤害**提高 #4%」—— **MODIFY_ATTR CRIT_ATTACK + instance: true** ✓：实例分支把份额加到这一发的  xtraCritDamage（TriggerEffects 的实例路径 ✓），而 CritArea.rate() 只在**暴击时**才用它 ✓ ⇒ 「只作用于暴击」不需要新事件/新关键词 ✓。门 \\target has_state 炼狱 ✓（【炼狱】是状态，不是层数 ✓）—— 不写 `actor == self：句子说的是**任何来源**的暴击伤害 ✓。"
     },
     {
       "on": "DEALING_DAMAGE",
@@ -294,7 +294,7 @@
         { "op": "APPLY_BUFF", "buff": "char:23059/purgatory", "turns": 2, "target": "target" }
       ],
       "source": "光锥 23059 淬炼: 使装备者的生命上限提高#1[i]%，装备者回合开始时，固定恢复#2[i]点能量，该效果每个波次可触发1次。装备者施放战技攻击后，使目标陷入【炼狱】状态，持续#3[i]回合，【炼狱】状态下目标受到的暴击伤害提高#4[i]%，受到来自装备者的暴击伤害额外提高#5[i]%。",
-      "_note": "「施放战技攻击后使目标陷入【炼狱】2 回合」—— ATTACK_FINISHED ＋ \from_category BPSKILL ＋ APPLY_BUFF{炼狱, turns: 2, target: target} ✓。\n✅ 两条已写：`cone23059_purgatory_crit_taken`（任何来源）与 `_from_wearer`（只有装备者）—— 实例 `CRIT_ATTACK`，只在暴击时进倍率 ✓。"
+      "_note": "「施放战技攻击后使目标陷入【炼狱】2 回合」—— ATTACK_FINISHED ＋ \\from_category BPSKILL ＋ APPLY_BUFF{炼狱, turns: 2, target: target} ✓。\n✅ 两条已写：`cone23059_purgatory_crit_taken`（任何来源）与 `_from_wearer`（只有装备者）—— 实例 `CRIT_ATTACK`，只在暴击时进倍率 ✓。"
     },
     {
       "on": "DEALING_DAMAGE",
@@ -311,7 +311,7 @@
         }
       ],
       "source": "光锥 23059: 「【炼狱】状态下目标受到的暴击伤害提高#4[i]%。」 param Lv5 #4 = 0.6",
-      "_note": "「【炼狱】状态下目标**受到的暴击伤害**提高 #4%」—— **MODIFY_ATTR CRIT_ATTACK + instance: true** ✓：实例分支把份额加到这一发的  xtraCritDamage（TriggerEffects 的实例路径 ✓），而 CritArea.rate() 只在**暴击时**才用它 ✓ ⇒ 「只作用于暴击」不需要新事件/新关键词 ✓。门 \target has_state 炼狱 ✓（【炼狱】是状态，不是层数 ✓）—— 不写 `actor == self：句子说的是**任何来源**的暴击伤害 ✓。"
+      "_note": "「【炼狱】状态下目标**受到的暴击伤害**提高 #4%」—— **MODIFY_ATTR CRIT_ATTACK + instance: true** ✓：实例分支把份额加到这一发的  xtraCritDamage（TriggerEffects 的实例路径 ✓），而 CritArea.rate() 只在**暴击时**才用它 ✓ ⇒ 「只作用于暴击」不需要新事件/新关键词 ✓。门 \\target has_state 炼狱 ✓（【炼狱】是状态，不是层数 ✓）—— 不写 `actor == self：句子说的是**任何来源**的暴击伤害 ✓。"
     },
     {
       "on": "DEALING_DAMAGE",

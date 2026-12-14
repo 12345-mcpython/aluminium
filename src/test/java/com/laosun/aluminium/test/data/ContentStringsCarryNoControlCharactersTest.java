@@ -23,11 +23,11 @@ import java.util.stream.Stream;
  * No string in a content file may carry a control character other than a line break.
  *
  * <p><b>What this catches.</b> The notes in the content files name engine fields the way the rest of the corpus does,
- * with a backslash in front of the field name: {@code \target}, {@code \turns}, {@code \from_category}. Nineteen
- * files state those references as the control character that a backslash-plus-letter pair decodes to - {@code \a}
+ * with a backslash in front of the field name: {@code \target}, {@code \turns}, {@code \from_category}. Some
+ * files stated those references as the control character that a backslash-plus-letter pair decodes to - {@code \a}
  * became U+0007, {@code \b} U+0008, {@code \t} U+0009, {@code \f} U+000C and {@code \r} U+000D - so the prose
- * reads a tab followed by {@code arget} where it means {@code \target}. The same note often keeps both spellings,
- * one literal and one decoded, which is what identifies the intended text.
+ * read a tab followed by {@code arget} where it meant {@code \target}. The same note often kept both spellings,
+ * one literal and one decoded, which is what identified the intended text.
  *
  * <p><b>Why nothing caught it before.</b> The prose ratchet measures how much of a file is prose and never looks at
  * what the prose contains. Nothing else reads the notes either: they are documentation, so no judge can fail on
@@ -41,29 +41,10 @@ public class ContentStringsCarryNoControlCharactersTest {
     private static final int FEWEST_FILES = 370;
 
     /**
-     * The files that still state a decoded backslash reference, by their path under the resources root. Each one is
-     * a content fix, not a shape to keep.
+     * The files that still state a decoded backslash reference, by their path under the resources root. Empty: the
+     * corpus no longer states one, and an entry here would be a content defect that was left behind.
      */
-    private static final Set<String> KNOWN = new LinkedHashSet<>(List.of(
-            "game/characters/1006.json",
-            "game/characters/1110.json",
-            "game/characters/1210.json",
-            "game/characters/1218.json",
-            "game/characters/1504.json",
-            "game/light_cones/21017.json",
-            "game/light_cones/21030.json",
-            "game/light_cones/21053.json",
-            "game/light_cones/22003.json",
-            "game/light_cones/23016.json",
-            "game/light_cones/23025.json",
-            "game/light_cones/23036.json",
-            "game/light_cones/23040.json",
-            "game/light_cones/23059.json",
-            "game/light_cones/24002.json",
-            "game/light_cones/24004.json",
-            "game/relic_sets/105.json",
-            "game/relic_sets/113.json",
-            "game/relic_sets/117.json"));
+    private static final Set<String> KNOWN = new LinkedHashSet<>(List.of());
 
     @Test
     public void noContentStringCarriesAControlCharacter() throws IOException {
