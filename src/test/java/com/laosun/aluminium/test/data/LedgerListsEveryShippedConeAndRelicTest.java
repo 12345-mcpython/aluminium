@@ -22,9 +22,10 @@ import java.util.regex.Pattern;
  * 173 and 65 files, and the one extra file on each side is {@code _unmodelled.json}, the empty registry of
  * deliberately-not-modelled items. So today both sides agree, and this guard is what keeps them agreeing.
  *
- * <p>It is a row-SET guard and nothing more, and that limit is deliberate: a light-cone or relic file carries no
- * {@code _status} and no counts, so there is nothing else in those rows a machine can check. Their status words and
- * their basis column are human conclusions, exactly like the character table's wording.
+ * <p>The row-SET part is not the whole guard any more. A light-cone or relic file carries no {@code _status}, so its
+ * ledger status word is the only place a machine can learn whether it claims to be complete; a row marked 完全实现 now
+ * has to have a file without the open-clause marker {@code ⛔} (the same invariant the character table enforces through
+ * {@code _status}). The remaining words and the basis column stay human conclusions.
  */
 public class LedgerListsEveryShippedConeAndRelicTest {
 
@@ -35,6 +36,8 @@ public class LedgerListsEveryShippedConeAndRelicTest {
     /** The empty registry of deliberately-not-modelled items: a file, but not a shipped cone or relic. */
     private static final String UNMODELLED = "_unmodelled";
 
+    private static final String BLOCKER = "\u26D4";
+
     @Test
     public void everyLightConeFileHasALedgerRowAndEveryRowHasAFile() throws Exception {
         assertTableMatchesDirectory("\u5149\u9525", Path.of("src/main/resources/game/light_cones"), 170);
@@ -43,6 +46,46 @@ public class LedgerListsEveryShippedConeAndRelicTest {
     @Test
     public void everyRelicSetFileHasALedgerRowAndEveryRowHasAFile() throws Exception {
         assertTableMatchesDirectory("\u9057\u5668\u5957\u88c5", Path.of("src/main/resources/game/relic_sets"), 60);
+    }
+
+    @Test
+    public void aFullyImplementedConeOrRelicCarriesNoOpenMarker() throws Exception {
+        assertCompleteRowsCarryNoOpenMarker("\u5149\u9525", Path.of("src/main/resources/game/light_cones"), 150);
+        assertCompleteRowsCarryNoOpenMarker("\u9057\u5668\u5957\u88c5", Path.of("src/main/resources/game/relic_sets"), 60);
+    }
+
+    private static void assertCompleteRowsCarryNoOpenMarker(String heading, Path directory, int fewest) throws Exception {
+        List<String> offenders = new ArrayList<>();
+        int complete = 0;
+        boolean inSection = false;
+        for (String line : Files.readAllLines(LEDGER, StandardCharsets.UTF_8)) {
+            Matcher headingMatcher = HEADING.matcher(line);
+            if (headingMatcher.find()) {
+                inSection = headingMatcher.group(1).startsWith(heading);
+                continue;
+            }
+            if (!inSection) {
+                continue;
+            }
+            Matcher row = ROW.matcher(line);
+            if (!row.find()) {
+                continue;
+            }
+            String[] cells = line.split("\\|", -1);
+            if (cells.length < 5 || !"完全实现".equals(cells[3].trim())) {
+                continue;
+            }
+            complete++;
+            String id = row.group(1);
+            Path file = directory.resolve(id + ".json");
+            if (Files.exists(file) && Files.readString(file, StandardCharsets.UTF_8).contains(BLOCKER)) {
+                offenders.add(id);
+            }
+        }
+        Assertions.assertTrue(complete >= fewest,
+                "precondition: the guard must have read enough 完全实现 rows of the " + heading + " table (read " + complete + ")");
+        Assertions.assertTrue(offenders.isEmpty(),
+                "these " + heading + " rows say 完全实现 but their file still carries an open-clause marker (⛔): " + offenders);
     }
 
     private static void assertTableMatchesDirectory(String heading, Path directory, int fewest) throws Exception {

@@ -22,10 +22,9 @@ import java.util.List;
  * healed off the WEARER's max HP and on basics only, and 21027's per-kill attack had no stack buffer at all (three kills still
  * read +4%).
  *
- * <p>⛔ <b>Two clauses are registered rather than pinned:</b> 21024's 「受到伤害后失效，下个回合结束时恢复」 (the engine cannot take
- * an equipment modifier off and put it back), and 21025's `next_ally` target (measured 0 on both units). 21023's
- * damage-reduction half is likewise left to the status row (the ratio read 1.06 from a fixture whose two wearers no longer have
- * the same HP after the heal).
+ * <p><b>21024 landed</b> as `cone21024_suspended_by_a_hit` and is pinned by the case below. 21025's `next_ally` target
+ * (measured 0 on both units at the time) and 21023's damage-reduction half stay registered; the latter read 1.06 from a
+ * fixture whose two wearers no longer have the same HP after the heal.
  */
 public class LightConeAuditBatchNineTest {
     private static final int LEVEL = 80;

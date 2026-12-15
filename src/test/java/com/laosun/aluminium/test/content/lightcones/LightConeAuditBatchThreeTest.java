@@ -22,18 +22,16 @@ import java.util.List;
  * every one of the sentences says 「使<b>装备者</b>…」 - and the engine fires every event at every ally's table, so a
  * TEAMMATE's skill cast, kill, basic or break paid the wearer. Each case here reads both sides.
  *
- * <p>⚠ <b>20012 is the batch's one registered gap.</b> Its sentence has two halves - 「施放攻击**或**受到攻击后」 - one needing
- * `actor == self` and the other `target == self`. Conditions are ANDed (there is no "or"), and splitting the rule in two would
- * double its `per_turn: 1` limit (the sentence says once per turn). The expressible half is shipped and the other is
- * registered; the case below pins today's reading, so it goes red when the capability lands.
+ * <p><b>20012 is no longer a gap.</b> Its sentence has two halves - 「施放攻击**或**受到攻击后」. The engine grew
+ * `self_is_actor_or_target` and `on_any` accepts `TAKING_HIT`, so both halves share the one `per_turn: 1` limit; the case
+ * below pins her own attack, a teammate's cast (no pay), the shared per-turn budget and a lone hit.
  */
 public class LightConeAuditBatchThreeTest {
     private static final int WEARER = 1002;
     private static final int ALLY = 1204;
 
     /**
-     * 20012 轮契: her own attack pays +4 energy, once per turn; the 「受到攻击」 half is registered (see the class note), so
-     * being hit pays nothing today - and that half is the witness.
+     * 20012 轮契: her own attack or being hit pays +4 energy, once per turn; a teammate's cast pays nothing.
      */
     @Test
     public void coneTwoThousandTwelvePaysOncePerTurnForHerOwnAttack() {

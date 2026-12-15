@@ -19,8 +19,8 @@ import static com.laosun.aluminium.test.support.LightConeJson.rules;
  * The nineteenth audit batch of light cones (23011-23015).
  *
  * <p>Two defects, both "the stat share stated twice": 23012's crit damage and 23013's health plus healing were the cones' own
- * properties and were also written as rules. Their remaining clauses have no spelling (a crit that did NOT happen, and a stored
- * healing amount), so both files now carry no rules and the clauses are registered.
+ * properties and were also written as rules. 23013's recording and unboosted-rider clauses have since landed, so both
+ * files carry rules; the cases below pin the parts each one covers.
  */
 public class LightConeAuditBatchNineteenTest {
     private static final int WEARER = 1002;
@@ -70,7 +70,7 @@ public class LightConeAuditBatchNineteenTest {
     }
 
     /**
-     * 23013 时节不居: both stat shares are the properties, and the recorded-healing clause has no rules.
+     * 23013 时节不居: both stat shares are the properties; the recording and unboosted-rider rules are present.
      */
     @Test
     public void coneTwoThreeOneThreeHasOnlyItsTwoStatShares() {
@@ -79,8 +79,7 @@ public class LightConeAuditBatchNineteenTest {
         Assertions.assertTrue(f.attribute(AttributeType.HEALTH) > bare.attribute(AttributeType.HEALTH), "「生命上限提高 18%」");
         Assertions.assertTrue(f.attribute(AttributeType.OUTGOING_HEALING_BOOST)
                 > bare.attribute(AttributeType.OUTGOING_HEALING_BOOST), "「治疗量提高 12%」");
-        // 2026-10-31: the RECORDING half landed (one resource fed from HEALED). The payment half is still open, because
-        // 「该伤害不受加成影响」 has no expression - see the status row.
+        // 2026-10-31: both halves landed - a resource fed from HEALED, and the rider with unboosted: true.
         Assertions.assertEquals(2, rules(23013), "the heal-recording rule and the unboosted rider");
     }
 

@@ -21,7 +21,8 @@ import static com.laosun.aluminium.test.support.LightConeJson.rules;
  *
  * <p>One defect: 23038's follow-up rule had no `actor == self`, so ANY ally's follow-up paid the wearer energy and gave the
  * party 【谕示】. 23039 was pure duplication of its two properties and its whole payment clause is registered; 23037's
- * energy-spent skill point and 23040/23041's remaining halves are registered too.
+ * energy-spent skill point and 23041's remaining half are registered too. 23040's 「忆灵消失」 clause landed as
+ * `cone23040_bid_the_summon_goodbye` + `cone23040_bid_resets_on_the_ultimate`.
  */
 public class LightConeAuditBatchTwentyFourTest {
     private static final int WEARER = 1002;
