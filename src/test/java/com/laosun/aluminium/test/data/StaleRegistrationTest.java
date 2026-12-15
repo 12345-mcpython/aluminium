@@ -1,5 +1,6 @@
 package com.laosun.aluminium.test.data;
 
+import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
@@ -149,20 +150,35 @@ public class StaleRegistrationTest {
         }
     }
 
-    /** Every rule id in one file. */
+    /**
+     * Every rule id in one file: the character shape keeps them under {@code rules}, while a light cone or relic set
+     * stores one rule array per rank under a numeric key ({"1"}..{"5"} / {"4"}). Both shapes have to be read, or a
+     * landed claim about a cone or relic rule looks like a reference to an id that exists nowhere.
+     */
     private static Set<String> ruleIds(JsonElement root) {
         Set<String> ids = new LinkedHashSet<>();
-        if (root.isJsonObject()) {
-            JsonElement rules = root.getAsJsonObject().get("rules");
-            if (rules != null && rules.isJsonArray()) {
-                for (JsonElement rule : rules.getAsJsonArray()) {
-                    if (rule.isJsonObject() && rule.getAsJsonObject().has("id")) {
-                        ids.add(rule.getAsJsonObject().get("id").getAsString());
-                    }
-                }
+        if (!root.isJsonObject()) {
+            return ids;
+        }
+        JsonObject object = root.getAsJsonObject();
+        JsonElement rules = object.get("rules");
+        if (rules != null && rules.isJsonArray()) {
+            addRuleIds(rules.getAsJsonArray(), ids);
+        }
+        for (var entry : object.entrySet()) {
+            if (entry.getKey().matches("\\d+") && entry.getValue().isJsonArray()) {
+                addRuleIds(entry.getValue().getAsJsonArray(), ids);
             }
         }
         return ids;
+    }
+
+    private static void addRuleIds(JsonArray rules, Set<String> ids) {
+        for (JsonElement rule : rules) {
+            if (rule.isJsonObject() && rule.getAsJsonObject().has("id")) {
+                ids.add(rule.getAsJsonObject().get("id").getAsString());
+            }
+        }
     }
 
     private static void collectTexts(JsonElement node, List<String> texts) {
