@@ -20,7 +20,7 @@
         }
       ],
       "source": "遗器 129 四件套：「装备者及其忆灵造成的**欢愉伤容**无视目标 10% 防御」",
-      "_note": "「装备者**及其忆灵**造成的**欢愉伤害**无视 10% 防御」—— `DEALING_DAMAGE` ＋ `actor == self` ＋ `DEFENCE_IGNORE{damage_type: ELATION}` ✓。\n⛔ **仍开（已登记 §4.3）**：「我方每累计获得 **5 点笑点**，造成的欢愉伤害**额外无视 1%** 防御，**最多 10 层**」**整句没有** ✗ —— `counted_laughs` 变量读得到笑点数 ✓，但这条要的是 **÷5 取整** 的层数 ✗（`per_stack` 是「每 1 点一层」✗，没有除数 ✗）⇒ 等价缺口。"
+      "_note": "「装备者**及其忆灵**造成的**欢愉伤害**无视 10% 防御」—— `DEALING_DAMAGE` ＋ `actor == self` ＋ `DEFENCE_IGNORE{damage_type: ELATION}` ✓。\n✅ 「我方每累计获得 **5 点笑点**，造成的欢愉伤害**额外无视 1%** 防御，**最多 10 层**」= `relic129_every_five_laughs_adds_one_percent`（`per_steps: elation:punchline:5`、`per_steps_cap: 10`）；判据 `RelicLaughStairTest`。"
     },
     {
       "on": "DEALING_DAMAGE",

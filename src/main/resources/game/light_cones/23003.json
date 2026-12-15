@@ -31,7 +31,7 @@
         { "op": "MODIFY_ATTR", "attribute": "ALL_DAMAGE_TYPE_BOOST", "percent": 0.3, "turns": 1, "target": "next_ally" }
       ],
       "source": "光锥 23003 但战斗还未结束: 「当装备者施放战技后，使下一个行动的我方其他目标造成的伤害提高 #2%，持续 #3 回合。」",
-      "_note": "「当装备者施放战技后，使**下一个行动的我方其他目标**造成的伤害提高 #2%，持续 1 回合」—— `SKILL_CAST` ＋ `actor == self` ＋ `target: next_ally` ✓ ＋ `turns: 1` ✓（30/35/40/45/50% ✓）。\n⚠⚠ **2026-10-19 逐句核时补的**：原文件**只有终结技计数那一半** ✗，这一句**整块没有** ✗。\n⛔ `next_ally` 目标选择器**尚未配判据**（21025 同形，实测两边都读到 0 ✗）⇒ 状态表记「形状已有、行为未测」✓。"
+      "_note": "「当装备者施放战技后，使**下一个行动的我方其他目标**造成的伤害提高 #2%，持续 1 回合」—— `SKILL_CAST` ＋ `actor == self` ＋ `target: next_ally` ✓ ＋ `turns: 1` ✓（30/35/40/45/50% ✓）。\n⚠⚠ **2026-10-19 逐句核时补的**：原文件**只有终结技计数那一半** ✗，这一句**整块没有** ✗。\n✅ `next_ally` 的行为由 `CerydraTest.theUltimateGivesTheMeritOnlyWhenNobodyHasIt` 钉住（1412 的终结技把【军功】交给 next_ally、不给自己），本光锥的形状由 `LightConeAuditBatchSeventeenTest` 核对。"
     }
   ],
   "2": [
@@ -64,7 +64,7 @@
         { "op": "MODIFY_ATTR", "attribute": "ALL_DAMAGE_TYPE_BOOST", "percent": 0.35, "turns": 1, "target": "next_ally" }
       ],
       "source": "光锥 23003 但战斗还未结束: 「当装备者施放战技后，使下一个行动的我方其他目标造成的伤害提高 #2%，持续 #3 回合。」",
-      "_note": "「当装备者施放战技后，使**下一个行动的我方其他目标**造成的伤害提高 #2%，持续 1 回合」—— `SKILL_CAST` ＋ `actor == self` ＋ `target: next_ally` ✓ ＋ `turns: 1` ✓（30/35/40/45/50% ✓）。\n⚠⚠ **2026-10-19 逐句核时补的**：原文件**只有终结技计数那一半** ✗，这一句**整块没有** ✗。\n⛔ `next_ally` 目标选择器**尚未配判据**（21025 同形，实测两边都读到 0 ✗）⇒ 状态表记「形状已有、行为未测」✓。"
+      "_note": "「当装备者施放战技后，使**下一个行动的我方其他目标**造成的伤害提高 #2%，持续 1 回合」—— `SKILL_CAST` ＋ `actor == self` ＋ `target: next_ally` ✓ ＋ `turns: 1` ✓（30/35/40/45/50% ✓）。\n⚠⚠ **2026-10-19 逐句核时补的**：原文件**只有终结技计数那一半** ✗，这一句**整块没有** ✗。\n✅ `next_ally` 的行为由 `CerydraTest.theUltimateGivesTheMeritOnlyWhenNobodyHasIt` 钉住（1412 的终结技把【军功】交给 next_ally、不给自己），本光锥的形状由 `LightConeAuditBatchSeventeenTest` 核对。"
     }
   ],
   "3": [
@@ -97,7 +97,7 @@
         { "op": "MODIFY_ATTR", "attribute": "ALL_DAMAGE_TYPE_BOOST", "percent": 0.4, "turns": 1, "target": "next_ally" }
       ],
       "source": "光锥 23003 但战斗还未结束: 「当装备者施放战技后，使下一个行动的我方其他目标造成的伤害提高 #2%，持续 #3 回合。」",
-      "_note": "「当装备者施放战技后，使**下一个行动的我方其他目标**造成的伤害提高 #2%，持续 1 回合」—— `SKILL_CAST` ＋ `actor == self` ＋ `target: next_ally` ✓ ＋ `turns: 1` ✓（30/35/40/45/50% ✓）。\n⚠⚠ **2026-10-19 逐句核时补的**：原文件**只有终结技计数那一半** ✗，这一句**整块没有** ✗。\n⛔ `next_ally` 目标选择器**尚未配判据**（21025 同形，实测两边都读到 0 ✗）⇒ 状态表记「形状已有、行为未测」✓。"
+      "_note": "「当装备者施放战技后，使**下一个行动的我方其他目标**造成的伤害提高 #2%，持续 1 回合」—— `SKILL_CAST` ＋ `actor == self` ＋ `target: next_ally` ✓ ＋ `turns: 1` ✓（30/35/40/45/50% ✓）。\n⚠⚠ **2026-10-19 逐句核时补的**：原文件**只有终结技计数那一半** ✗，这一句**整块没有** ✗。\n✅ `next_ally` 的行为由 `CerydraTest.theUltimateGivesTheMeritOnlyWhenNobodyHasIt` 钉住（1412 的终结技把【军功】交给 next_ally、不给自己），本光锥的形状由 `LightConeAuditBatchSeventeenTest` 核对。"
     }
   ],
   "4": [
@@ -130,7 +130,7 @@
         { "op": "MODIFY_ATTR", "attribute": "ALL_DAMAGE_TYPE_BOOST", "percent": 0.45, "turns": 1, "target": "next_ally" }
       ],
       "source": "光锥 23003 但战斗还未结束: 「当装备者施放战技后，使下一个行动的我方其他目标造成的伤害提高 #2%，持续 #3 回合。」",
-      "_note": "「当装备者施放战技后，使**下一个行动的我方其他目标**造成的伤害提高 #2%，持续 1 回合」—— `SKILL_CAST` ＋ `actor == self` ＋ `target: next_ally` ✓ ＋ `turns: 1` ✓（30/35/40/45/50% ✓）。\n⚠⚠ **2026-10-19 逐句核时补的**：原文件**只有终结技计数那一半** ✗，这一句**整块没有** ✗。\n⛔ `next_ally` 目标选择器**尚未配判据**（21025 同形，实测两边都读到 0 ✗）⇒ 状态表记「形状已有、行为未测」✓。"
+      "_note": "「当装备者施放战技后，使**下一个行动的我方其他目标**造成的伤害提高 #2%，持续 1 回合」—— `SKILL_CAST` ＋ `actor == self` ＋ `target: next_ally` ✓ ＋ `turns: 1` ✓（30/35/40/45/50% ✓）。\n⚠⚠ **2026-10-19 逐句核时补的**：原文件**只有终结技计数那一半** ✗，这一句**整块没有** ✗。\n✅ `next_ally` 的行为由 `CerydraTest.theUltimateGivesTheMeritOnlyWhenNobodyHasIt` 钉住（1412 的终结技把【军功】交给 next_ally、不给自己），本光锥的形状由 `LightConeAuditBatchSeventeenTest` 核对。"
     }
   ],
   "5": [
@@ -163,7 +163,7 @@
         { "op": "MODIFY_ATTR", "attribute": "ALL_DAMAGE_TYPE_BOOST", "percent": 0.5, "turns": 1, "target": "next_ally" }
       ],
       "source": "光锥 23003 但战斗还未结束: 「当装备者施放战技后，使下一个行动的我方其他目标造成的伤害提高 #2%，持续 #3 回合。」",
-      "_note": "「当装备者施放战技后，使**下一个行动的我方其他目标**造成的伤害提高 #2%，持续 1 回合」—— `SKILL_CAST` ＋ `actor == self` ＋ `target: next_ally` ✓ ＋ `turns: 1` ✓（30/35/40/45/50% ✓）。\n⚠⚠ **2026-10-19 逐句核时补的**：原文件**只有终结技计数那一半** ✗，这一句**整块没有** ✗。\n⛔ `next_ally` 目标选择器**尚未配判据**（21025 同形，实测两边都读到 0 ✗）⇒ 状态表记「形状已有、行为未测」✓。"
+      "_note": "「当装备者施放战技后，使**下一个行动的我方其他目标**造成的伤害提高 #2%，持续 1 回合」—— `SKILL_CAST` ＋ `actor == self` ＋ `target: next_ally` ✓ ＋ `turns: 1` ✓（30/35/40/45/50% ✓）。\n⚠⚠ **2026-10-19 逐句核时补的**：原文件**只有终结技计数那一半** ✗，这一句**整块没有** ✗。\n✅ `next_ally` 的行为由 `CerydraTest.theUltimateGivesTheMeritOnlyWhenNobodyHasIt` 钉住（1412 的终结技把【军功】交给 next_ally、不给自己），本光锥的形状由 `LightConeAuditBatchSeventeenTest` 核对。"
     }
   ]
 }
