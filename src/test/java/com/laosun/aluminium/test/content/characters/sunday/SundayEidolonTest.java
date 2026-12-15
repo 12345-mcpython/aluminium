@@ -27,8 +27,8 @@ import java.util.List;
  *
  * <p>星魂 6, the half that is writable:「天赋的暴击率提高效果可以叠加，最多叠加 3 层，并使天赋的持续时间增加 1 回合」.
  * Below 星魂 6 the talent REPLACES its modifier (one cast, one benefit); from 星魂 6 on it STACKS to three and lasts 4 turns
- * instead of 3. The third sentence of the same Eidolon (overflow crit Rate turned into CRIT DMG) is registered - it needs a
- * modifier derived from another attribute at settlement time, which the engine does not have.
+ * instead of 3. The third sentence of the same Eidolon (overflow crit Rate turned into CRIT DMG) is pinned by
+ * {@link #theOverflowCritRateBecomesCritDamage()}: a modifier whose value is derived from the target's crit rate.
  *
  * <p><b>L3 consolidation.</b> The cases that shared one fixture, one clause and one observed object are now ONE scenario
  * test, their assertions inside {@link Assertions#assertAll} with a short tag naming the clause (星魂 2's two halves on the
