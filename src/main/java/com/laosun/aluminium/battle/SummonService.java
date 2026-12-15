@@ -193,7 +193,8 @@ onSummoned.accept(memosprite);
     }
 
     /**
-     * Brings a character's servant onto the field.
+     * Brings a character's servant onto the field. The servant directory has never been created, so the panel
+     * placed here is the owner's memosprite one.
      *
      * @param master the summoning character
      * @return the servant, already placed

@@ -33,8 +33,9 @@ public final class Memosprites {
     public static final String DIR = "game/memosprites";
 
     /**
-     * The directory a general SERVANT's panel lives in (the servant directory, not the memosprite one): the same panel vocabulary -- shares and flats of the
-     * OWNER's sheet -- as a different category, and a different damage type.
+     * Where a general SERVANT's panel would live: the same panel vocabulary -- shares and flats of the OWNER's sheet --
+     * as a different category, and a different damage type. The directory has never been created, so nothing reads it
+     * today and the servant path answers from {@link #DIR} instead.
      */
     public static final String SERVANT_DIR = "game/servants";
 

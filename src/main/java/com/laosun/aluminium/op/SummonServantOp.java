@@ -6,10 +6,12 @@ import com.laosun.aluminium.model.EffectSpec;
 import com.laosun.aluminium.model.TriggerSpec;
 
 /**
- * {@code SUMMON_SERVANT}: bring a servant (a second, non-memosprite kind of summon) onto the field.
+ * {@code SUMMON_SERVANT}: bring a servant onto the field.
  *
- * <p>Distinct from {@code SUMMON}, which brings the owner's own memosprite: a servant is authored per character and may
- * be several. Registered here so the op has one dispatch path; its load-time checks are still in
+ * <p>Named for a second kind of summon, distinct from {@code SUMMON}, which brings the owner's own memosprite: a
+ * servant would be authored per character and could be several. That distinction has no content behind it yet - the
+ * servant directory has never been created, so this op reads the memosprite directory and places the owner's
+ * memosprite panel. Registered here so the op has one dispatch path; its load-time checks are still in
  * {@code TriggerValidator}.
  */
 public final class SummonServantOp implements OpHandler<MagnitudeArgs> {
