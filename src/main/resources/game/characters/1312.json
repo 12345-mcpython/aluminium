@@ -225,7 +225,7 @@
         }
       ],
       "source": "1312 米沙 星魂 6 久已生疏的憧憬: 「施放终结技时，使自身造成的伤害提高30%，持续至自身回合结束，且下一次施放战技后为我方恢复1个战技点。」 参数 = [1, 0.3]",
-      "_note": "「施放终结技时，自身造成的伤害提高 **30%**，持续至自身回合结束」—— `MODIFY_ATTR ALL_DAMAGE_TYPE_BOOST { percent: 0.3, turns: 2 }`（近似：引擎没有「到本回合结束」的时长写法，用 2 回合表示）⛔ **未写**：「下一次施放战技后恢复 1 个战技点」—— 需要在**下一次**战技后结算一次的点数返还（一次性延迟效果）。"
+      "_note": "「施放终结技时，自身造成的伤害提高 **30%**，持续至自身回合结束」—— `MODIFY_ATTR ALL_DAMAGE_TYPE_BOOST { percent: 0.3, until: turn_end }` ✓（`until` 支持 `turn_end`）。✅ 「下一次施放战技后恢复 1 个战技点」由两步落地：终结技时 `eidolon6_marks_the_next_skill_for_the_refund` 记下一次性标记，下一次战技后 `eidolon6_refunds_the_point_after_the_next_skill` 返还 1 点并摘掉标记（判据 `MishaTest.eidolon6RefundsOnePointAfterTheNextSkill`）。"
     },
     {
       "on": "BATTLE_START",

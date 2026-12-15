@@ -632,7 +632,7 @@
         }
       ],
       "source": "1512 知更鸟•晴歌 星魂 4 聆听众弦的变奏: 「进入【Fever】状态时，立即获得12点气氛值…」 参数 = [12, 0.2, 0.005]",
-      "_note": "「**进入【Fever】状态时**立即获得 **12** 点气氛值」—— 与天赋那条**同事件同条件**（`SUMMONED` + `summon_count >= 3`），另起一条 `min_eidolon: 4` 的规则 ✓（并进天赋那条会让 E0 也给 ✗）。⛔ 速度那半仍登记：「晴空乐手」速度 = 20% + **当前气氛值 × 0.5%**（要能指名忆灵 + 随资源实时变化的修饰）。"
+      "_note": "「**进入【Fever】状态时**立即获得 **12** 点气氛值」—— 与天赋那条**同事件同条件**（`SUMMONED` + `summon_count >= 3`），另起一条 `min_eidolon: 4` 的规则 ✓（并进天赋那条会让 E0 也给 ✗）。✅ 速度那半已落地：`eidolon4_fever_entry_raises_the_memosprites_speed` 在进入 Fever 那一刻给 `all_summons` 加 `SPEED`（20% + 当前气氛值 × 0.5%）；原句只说「当前气氛值」，所以按进入 Fever 那一刻的气氛值算一次（判据 `RobinSummerettoTest.eidolon4RaisesTheMemospritesSpeedOnFeverEntry`）。"
     }
     ,
     {
@@ -668,7 +668,7 @@
         }
       ],
       "source": "1512 知更鸟•晴歌 星魂 6 唱一首未命名的歌: 「…本场战斗中第一次进入【Fever】状态后…固定恢复140点能量。」 参数 = [140, 2]",
-      "_note": "「本场战斗中**第一次**进入【Fever】状态后…**固定恢复 140 点能量**」—— ① 触发点与天赋那条**同事件同条件**（`SUMMONED` + `summon_count >= 3` ✓）；② 「**第一次**」用一枚一次性标记（`self_stacks:首次狂热已触发 <= 0` ⇒ 放过；随后 `ADD_STACK max_stacks: 1` ✓）；③ 「**固定**恢复」= `fixed: true` ✓（不吃能量恢复效率加成 ✓）。⭐ **星魂 6 的另外两半现在都落地了**：忆灵技倍率 ×2 = `eidolon6_doubles_the_memosprites_skill_damage`（实例级 `BOOST_DAMAGE`）✓；「【Fever】期间终结技**最多储存 2 次**」= **`eidolon6_fever_stores_a_second_ultimate`**（`RAISE_ENERGY_BANK`，额度 = **她自己的能量上限** ⇒ 条里一次 + 池里一次 = 2 次）+ **`eidolon6_the_stored_ultimate_pours_back`**（`ULT_CAST` 且在 Fever 里 → `DRAW_ENERGY_BANK`）✓。⛔ 「…或【Fever】倒计时回合开始时」那一条并列触发点未写（倒计时没有建模）。"
+      "_note": "「本场战斗中**第一次**进入【Fever】状态后…**固定恢复 140 点能量**」—— ① 触发点与天赋那条**同事件同条件**（`SUMMONED` + `summon_count >= 3` ✓）；② 「**第一次**」用一枚一次性标记（`self_stacks:首次狂热已触发 <= 0` ⇒ 放过；随后 `ADD_STACK max_stacks: 1` ✓）；③ 「**固定**恢复」= `fixed: true` ✓（不吃能量恢复效率加成 ✓）。⭐ **星魂 6 的另外两半现在都落地了**：忆灵技倍率 ×2 = `eidolon6_doubles_the_memosprites_skill_damage`（实例级 `BOOST_DAMAGE`）✓；「【Fever】期间终结技**最多储存 2 次**」= **`eidolon6_fever_stores_a_second_ultimate`**（`RAISE_ENERGY_BANK`，额度 = **她自己的能量上限** ⇒ 条里一次 + 池里一次 = 2 次）+ **`eidolon6_the_stored_ultimate_pours_back`**（`ULT_CAST` 且在 Fever 里 → `DRAW_ENERGY_BANK`）✓。⚠ **不建模**：「…或【Fever】倒计时回合开始时」这一并列触发点未单独建模 —— 1512 的【Fever】倒计时（行动序列上的回合、气氛值扣除与退出）不在当前模型内。"
     }
     ,
     {

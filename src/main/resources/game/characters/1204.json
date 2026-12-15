@@ -103,7 +103,7 @@
         }
       ],
       "source": "1204 景元 战技 紫霄震曜:「对敌方全体造成等同于景元100%攻击力的雷属性伤害，同时增加2段【神君】下回合的攻击段数。」",
-      "_note": "「使【神君】**增加 2 段**下回合的攻击段数」—— 计数器 ``攻击段数`` 落在 ``target: summon`` ✓，上限 **10** 沿用文档「最多攻击段数 10 段」。⛔ 「段数真的变成攻击次数」仍未接：那要召唤物的**行动**去读这个计数器（见 `_gaps`）。",
+      "_note": "「使【神君】**增加 2 段**下回合的攻击段数」—— 计数器 ``攻击段数`` 落在 ``target: summon`` ✓，上限 **10** 沿用文档「最多攻击段数 10 段」。✅ 「段数真的变成攻击次数」已落地：`the_lord_strikes_on_its_turn`（`TURN_START` + `actor is_summon` + `actor_stacks:攻击段数 >= 1` → `DAMAGE { percent: 0.66, times_from: steps:actor_stacks:攻击段数/1, blast: 0.25 }`，`attacker: actor`；判据 `JingYuanLordTurnTest.theLordStrikesOncePerHitCount`）。",
       "on": "SKILL_CAST",
       "id": "skill_adds_two_hits_to_the_lord",
       "when": [

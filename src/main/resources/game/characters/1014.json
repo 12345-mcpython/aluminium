@@ -137,7 +137,7 @@
         }
       ],
       "source": "1014 Saber 天赋 龙之炉心: 「我方任意目标施放终结技时，Saber造成的伤害提高60%，持续2回合，并获得3点【炉心共鸣】。每消耗1点【炉心共鸣】为Saber固定恢复8.00点能量。」",
-      "_note": "「我方任意目标**施放终结技时**，Saber造成的伤害提高 **60%**，持续 **2 回合**，并获得 **3** 点【炉心共鸣】」= `ULT_CAST`（任意目标放终结技都触发）+ `MODIFY_ATTR ALL_DAMAGE_TYPE_BOOST { percent: 0.6, turns: 2 }` + `ADD_STACK { buff: 炉心共鸣, amount: 3 }` ✓。⛔ **未写**：「**每消耗 1 点**【炉心共鸣】为 Saber 固定恢复 **8** 点能量」—— 消耗发生在战技那条从句里（尚未实现），回能必须与它一起写。 ⚠ `max_stacks: 60` 是**占位上限**（文档没给层数上限；实测「消耗后能回满 360 点能量」需要 45 层 ⇒ 10 会让那条分支**永远不可达**）。"
+      "_note": "「我方任意目标**施放终结技时**，Saber造成的伤害提高 **60%**，持续 **2 回合**，并获得 **3** 点【炉心共鸣】」= `ULT_CAST`（任意目标放终结技都触发）+ `MODIFY_ATTR ALL_DAMAGE_TYPE_BOOST { percent: 0.6, turns: 2 }` + `ADD_STACK { buff: 炉心共鸣, amount: 3 }` ✓。✅ **每消耗 1 点**【炉心共鸣】固定恢复 **8** 点能量已落地：`skill_resonance_boost_and_spend`（E0–E1）与 `skill_resonance_boost_with_eidolon2`（E2+）在花光层数前 `GAIN_ENERGY { value: 层数 × 8, fixed: true }`（判据 `SaberTest.bothResonanceRefundsAreFixedGains`）。 ⚠ `max_stacks: 60` 是**占位上限**（文档没给层数上限；实测「消耗后能回满 360 点能量」需要 45 层 ⇒ 10 会让那条分支**永远不可达**）。"
     },
     {
       "on": "DEALING_DAMAGE",
@@ -433,7 +433,7 @@
         }
       ],
       "source": "1014 Saber 行迹 龙之骑士(1014101): 「Saber的暴击率提高20%。进入战斗和施放强化普攻时，获得【魔力放出】效果…」",
-      "_note": "「暴击率提高 **20%**」= `MODIFY_ATTR CRIT_CHANCE { percent: 0.2 }` ✓；「**进入战斗**…获得【魔力放出】」= `APPLY_BUFF 魔力放出` ✓（`turns: 99` 表示「不按回合消失」，它只被后面那句「消耗」拿掉）。⛔ **未写**：「该效果下，若持有【炉心共鸣】且施放战技并消耗可为 Saber 恢复满能量，则**消耗【魔力放出】为我方恢复 1 个战技点并使 Saber 立即行动**」—— 两个前提里「消耗后能回满」正是被 `self_stacks` 语义卡住的那一条。"
+      "_note": "「暴击率提高 **20%**」= `MODIFY_ATTR CRIT_CHANCE { percent: 0.2 }` ✓；「**进入战斗**…获得【魔力放出】」= `APPLY_BUFF 魔力放出` ✓（`turns: 99` 表示「不按回合消失」，它只被后面那句「消耗」拿掉）。✅ 「该效果下，若持有【炉心共鸣】且施放战技并消耗可为 Saber 恢复满能量，则**消耗【魔力放出】为我方恢复 1 个战技点并使 Saber 立即行动**」已落地：`trace_dragon_knight_spends_mana_for_a_point`（`from_skill SKILL` + 持有【魔力放出】+ 层数 ≥ 1 + `self_energy + 层数 × 8 >= self_max_energy` → `REMOVE_STATE`、`GAIN_SKILL_POINT 1`、`EXTRA_TURN`；判据 `SaberTest.theConsumingBranchPaysEnergyAndTheDragonKnightSpendsManaForATurn`）。"
     },
     {
       "on": "BASIC_ATTACK",
@@ -468,7 +468,7 @@
         }
       ],
       "source": "1014 Saber 行迹 星之冠冕(1014103): 「施放战技时，使Saber的暴击伤害提高50%，持续2回合。…」",
-      "_note": "「施放战技时**暴击伤害提高 50%**，持续 **2 回合**」= `MODIFY_ATTR CRIT_ATTACK { percent: 0.5, turns: 2 }` ✓。⛔ **同一句的后半未写**：「本场战斗中每获得 1 点【炉心共鸣】，暴击伤害 +4%，≤8 层」—— 单独可写（与星魂 2 的「每点 +1% 无视防御」同形，实测 0.04/点、封顶 0.32 ✓），但**与这条同时存在时会被覆盖**：实测技能施放后总增量 **0.46**（= 0.5 − 0.04），即那条 `percent: 0.5` 的修饰**替换**了按层实时修饰（同属性、同作用域）。⇒ 两者只能选一，已选**效果更大且可验证**的 +50%，按层部分登记在此。"
+      "_note": "「施放战技时**暴击伤害提高 50%**，持续 **2 回合**」= `MODIFY_ATTR CRIT_ATTACK { percent: 0.5, turns: 2 }` ✓。⭐ **同一句的后半「本场战斗中每获得 1 点【炉心共鸣】，暴击伤害 +4%，≤8 层」已决定不写**：单独可写（与星魂 2 的「每点 +1% 无视防御」同形，实测 0.04/点、封顶 0.32 ✓），但**与这条同时存在时会被覆盖**：实测技能施放后总增量 **0.46**（= 0.5 − 0.04），即那条 `percent: 0.5` 的修饰**替换**了按层实时修饰（同属性、同作用域）。⇒ 两者只能选一，已选**效果更大且可验证**的 +50%，取舍见 `_gaps`。"
     },
     {
       "on": "DEALING_DAMAGE",
@@ -621,7 +621,7 @@
         }
       ],
       "source": "1014 Saber 星魂 2 尘封的圆桌誓言: 「本场战斗中每获得1点【炉心共鸣】，使Saber造成的伤害无视目标1.00%的防御力，该效果最多叠加15层。」 参数 = [0.07, 0.01, 15]",
-      "_note": "「本场战斗中**每获得 1 点**【炉心共鸣】，无视目标 **1%** 防御力，**最多 15 层**」= `MODIFY_ATTR DEFENCE_IGNORE { percent: 0.01 }` + `per_stack: 「self_stacks:炉心共鸣」` + `per_stack_cap: 15` + `per_stack_live: true`（实时读层数，因为「每获得 1 点」是**累计**而非一次性）✓。数值来自星魂参数（无等级轴）⇒ 字面值 ✓。⛔ **未写**同一句的后半：「触发【炉心共鸣】提高战技倍率的效果时，每点**额外 +7%** 战技倍率」。"
+      "_note": "「本场战斗中**每获得 1 点**【炉心共鸣】，无视目标 **1%** 防御力，**最多 15 层**」= `MODIFY_ATTR DEFENCE_IGNORE { percent: 0.01 }` + `per_stack: 「self_stacks:炉心共鸣」` + `per_stack_cap: 15` + `per_stack_live: true`（实时读层数，因为「每获得 1 点」是**累计**而非一次性）✓。数值来自星魂参数（无等级轴）⇒ 字面值 ✓。✅ 同一句的后半「触发【炉心共鸣】提高战技倍率的效果时，每点**额外 +7%** 战技倍率」已落地：`skill_resonance_boost_with_eidolon2` 把 14% 与 7% 折成每点 **21%**（`min_eidolon: 2`；判据 `SaberEidolonTest.theExtraSevenPercentPerPointRaisesTheSkill`）。"
     },
     {
       "on": "BATTLE_START",

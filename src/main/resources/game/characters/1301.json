@@ -213,7 +213,7 @@
         }
       ],
       "source": "1301 加拉赫 星魂 6 血与沙: 「加拉赫的击破特攻提高20%，弱点击破效率提高20%。」",
-      "_note": "「**击破特攻提高 20%**」—— `MODIFY_ATTR BREAKING_EFFECT` ✓（**出伤侧**，与天赋那句「受到的**击破伤害**提高 12%」是两侧不同的量）。⛔ 同句后半「**弱点击破效率**提高 20%」未写：`AttributeType` 里没有这个量（只有 `BREAKING_EFFECT` 与 `BREAK_DAMAGE_BOOST`），加一个常量前要先确认伤害管线里谁读它，见 `_gaps`。"
+      "_note": "「**击破特攻提高 20%**」—— `MODIFY_ATTR BREAKING_EFFECT` ✓（**出伤侧**，与天赋那句「受到的**击破伤害**提高 12%」是两侧不同的量）。✅ 同句后半「**弱点击破效率**提高 20%」= `MODIFY_ATTR WEAKNESS_BREAK_EFFICIENCY { percent: 0.2, permanent: true }`（`AttributeType` 有独立的 `WEAKNESS_BREAK_EFFICIENCY`，`BreakService` 在削韧前按 `1 + 该属性` 放大；判据 `GallagherEidolonTest.theSixthEidolonShortensTheBarFaster`）。"
     },
     {
       "on": "ULT_CAST",
