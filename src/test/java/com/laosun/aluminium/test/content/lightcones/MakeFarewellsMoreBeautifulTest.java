@@ -121,7 +121,7 @@ public class MakeFarewellsMoreBeautifulTest {
         }
 
         void summonLeaves() {
-            // `actor is_summon` is the condition; a plain fire with the wearer's own memosprite is the shape the rule reads.
+            // `actor is_my_summon` is the condition; a plain fire with the wearer's own memosprite is the shape the rule reads.
             battle.fire(com.laosun.aluminium.trigger.TriggerPayload.Simple.of(
                     TriggerEvent.SUMMON_LEFT, battle.summonMemosprite(wearer), wearer, 0, 0));
             battle.processRequests();
@@ -150,5 +150,32 @@ public class MakeFarewellsMoreBeautifulTest {
                 run.wearer, List.of(run.enemy));
         run.battle.processRequests();
         Assertions.assertFalse(run.armed(), "「每次施放终结技时重置触发次数」 - the flag is off again");
+    }
+
+    /**
+     * 23040's 「装备者的忆灵」 is the wearer's own memosprite, not any memosprite on the field. SUMMON_LEFT reaches every
+     * table, so `actor is_summon` would arm the wearer when a teammate's memosprite leaves.
+     */
+    @Test
+    public void anotherAlliesMemospriteLeavingDoesNotPayTheWearer() {
+        Character wearer = CharacterFactory.create(MEMOSPRITE_WEARER, LEVEL, true, Weapon.build(CONE, LEVEL, false, 1));
+        Character ally = CharacterFactory.create(1402, LEVEL);
+        Battle battle = BattleFixture.started(new ArrayList<>(List.of(wearer, ally)),
+                new ArrayList<>(List.of(BattleFixture.monster())), BattleFixture.seeded());
+        Summon own = battle.summonMemosprite(wearer);
+        Summon other = battle.summonMemosprite(ally);
+        battle.fire(com.laosun.aluminium.trigger.TriggerPayload.Simple.of(
+                TriggerEvent.SUMMON_LEFT, other, other, 0, 0));
+        battle.processRequests();
+        int afterOther = wearer.getBuffManager().stacksOf("char:23040/farewell_flower");
+        battle.fire(com.laosun.aluminium.trigger.TriggerPayload.Simple.of(
+                TriggerEvent.SUMMON_LEFT, own, own, 0, 0));
+        battle.processRequests();
+        int afterOwn = wearer.getBuffManager().stacksOf("char:23040/farewell_flower");
+        System.out.println("[23040] farewell marker after another ally's / own memosprite left = "
+                + afterOther + " / " + afterOwn);
+        Assertions.assertEquals(0, afterOther,
+                "another ally's memosprite leaving must not arm the wearer's advance");
+        Assertions.assertEquals(1, afterOwn, "the wearer's own memosprite leaving arms it once");
     }
 }

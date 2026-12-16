@@ -110,6 +110,31 @@ public class LightConeAuditBatchNineTest {
     }
 
     /**
+     * 21024: a hit on a teammate is not the wearer being hit. TAKING_HIT reaches every table, so `actor is_enemy` alone
+     * would let a teammate's hurt switch the wearer's shares off.
+     */
+    @Test
+    public void coneTwoInnocentTwoFourIgnoresATeammatesHurt() {
+        Fixture f = new Fixture(21024, true);
+        Fixture bare = new Fixture(null, true);
+        double speedBefore = f.attribute(AttributeType.SPEED) - bare.attribute(AttributeType.SPEED);
+        double boostBefore = f.attribute(AttributeType.ALL_DAMAGE_TYPE_BOOST)
+                - bare.attribute(AttributeType.ALL_DAMAGE_TYPE_BOOST);
+        Enemy enemy = f.battle.enemyUnits().getFirst();
+        f.battle.applyDamage(f.ally, new Damage(enemy, f.ally, DamageElement.PHYSICAL, DamageType.NORMAL, 10));
+        f.battle.processRequests();
+        double speedAfter = f.attribute(AttributeType.SPEED) - bare.attribute(AttributeType.SPEED);
+        double boostAfter = f.attribute(AttributeType.ALL_DAMAGE_TYPE_BOOST)
+                - bare.attribute(AttributeType.ALL_DAMAGE_TYPE_BOOST);
+        System.out.println("[21024] teammate hit: speed +" + speedBefore + " -> +" + speedAfter
+                + " ; boost +" + boostBefore + " -> +" + boostAfter);
+        Assertions.assertEquals(speedBefore, speedAfter, 1e-9,
+                "「装备者受到伤害后」—— a teammate's hurt must not suspend the wearer's speed share");
+        Assertions.assertEquals(boostBefore, boostAfter, 1e-9,
+                "and not the wearer's damage share either");
+    }
+
+    /**
      * 21026 汪！散步时间！: the attack share is the property only (not doubled).
      */
     @Test

@@ -96,6 +96,28 @@ public class ReminiscenceTest {
     }
 
     @Test
+    public void anotherAlliesMemospriteLeavingKeepsTheWearersStacks() {
+        Character wearer = CharacterFactory.create(WEARER, LEVEL, true, Weapon.build(CONE, LEVEL, false, 1));
+        Character ally = CharacterFactory.create(1409, LEVEL);
+        Battle battle = BattleFixture.started(new ArrayList<>(List.of(wearer, ally)),
+                new ArrayList<>(List.of(BattleFixture.monster())), BattleFixture.seeded());
+        Summon own = battle.summonMemosprite(wearer);
+        Summon other = battle.summonMemosprite(ally);
+        battle.fire(TriggerPayload.Simple.of(TriggerEvent.TURN_START, own, null, 0, 0));
+        int before = wearer.getBuffManager().stacksOf(MEMORIAL);
+        battle.fire(TriggerPayload.Simple.of(TriggerEvent.SUMMON_LEFT, other, other, 0, 0));
+        int afterOther = wearer.getBuffManager().stacksOf(MEMORIAL);
+        System.out.println("[20022] wearer stacks before / after another ally's memosprite left = "
+                + before + " / " + afterOther);
+        Assertions.assertEquals(1, before, "precondition: the wearer's memosprite turn granted a layer");
+        Assertions.assertEquals(1, afterOther,
+                "another ally's memosprite leaving must not clear the wearer's layers");
+        battle.fire(TriggerPayload.Simple.of(TriggerEvent.SUMMON_LEFT, own, own, 0, 0));
+        Assertions.assertEquals(0, wearer.getBuffManager().stacksOf(MEMORIAL),
+                "the wearer's own memosprite leaving clears them");
+    }
+
+    @Test
     public void theSpecPinsTheCapAndBothTargets() {
         Battle battle = battle(true);
         Summon sprite = battle.summonMemosprite(wearer);

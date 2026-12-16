@@ -423,6 +423,38 @@ public class RelicAbilityBattleTest {
     }
 
     /**
+     * 105's two triggers belong to the wearer. The event bus hands ALLY_ATTACK and TAKING_HIT to every table, so without
+     * a gate a teammate's attack or a hit on a teammate would stack the wearer's set too.
+     */
+    @Test
+    public void streetwiseBoxingStacksOnlyForTheWearer() {
+        Battle battle = newBattle(List.of(wearing(HIMEKO, STREETWISE_BOXING), plain(1204)), true);
+        Character wearer = battle.characters().get(0);
+        Character ally = battle.characters().get(1);
+        int before = buffsOn(wearer, AttributeType.ATTACK).size();
+
+        battle.castImmediate(ally.getSkills().get(SkillType.COMMON), ally,
+                List.of(battle.enemyUnits().getFirst()));
+        battle.processRequests();
+        int afterAllyAttack = buffsOn(wearer, AttributeType.ATTACK).size();
+        smallHitOn(battle, ally);
+        int afterAllyHit = buffsOn(wearer, AttributeType.ATTACK).size();
+        System.out.println("[105] stacks before / after teammate attack / teammate hit = " + before + " / "
+                + afterAllyAttack + " / " + afterAllyHit);
+        Assertions.assertAll("set 105: the wearer's own attack or hit is the trigger",
+                () -> Assertions.assertEquals(before, afterAllyAttack,
+                        "a teammate's attack must not add a stack to the wearer"),
+                () -> Assertions.assertEquals(before, afterAllyHit,
+                        "a hit on a teammate must not add a stack to the wearer"));
+
+        battle.castImmediate(wearer.getSkills().get(SkillType.COMMON), wearer,
+                List.of(battle.enemyUnits().getFirst()));
+        battle.processRequests();
+        Assertions.assertEquals(before + 1, buffsOn(wearer, AttributeType.ATTACK).size(),
+                "the wearer's own attack still adds one stack");
+    }
+
+    /**
      * Every installed stack carries the modifier the ability states, of the kind a base attribute needs.
      */
     private static void assertEachStackIsStreetwise(List<DoubleValue.Modifier> stacks) {
