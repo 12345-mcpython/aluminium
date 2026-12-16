@@ -119,8 +119,8 @@ public class HiddenShadowTest {
                 System.out.println("[20018] spec armed by " + rule.id() + " op=" + effect.getOp()
                         + " until=" + effect.getUntil() + " target=" + effect.getTarget());
                 Assertions.assertEquals("ADD_STACK", effect.getOp(), "the arming rule marks the wearer");
-                Assertions.assertTrue(String.valueOf(effect.getUntil()).contains("next_attack"),
-                        "for the next attack only");
+                Assertions.assertEquals(Boolean.TRUE, effect.getPermanent(),
+                        "the marker is permanent until the next basic attack spends it (no lifetime burns it)");
             }
         }
         Assertions.assertEquals(1, pinned, "the arming rule (the spending one is transient -- judged by behaviour)");
