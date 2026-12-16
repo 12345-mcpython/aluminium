@@ -22,13 +22,14 @@
         }
       ],
       "source": "光锥 21024: 「进入战斗后，使装备者速度提高#1[i]%，造成的伤容提高#2[i]%。」",
-      "_note": "「进入战斗后，使装备者速度提高 #1%、造成的伤害提高 #2%。**当装备者受到伤害后该效果失效，下个回合结束时该效果恢复**」—— 前半已写 ✓（`BATTLE_START` ＋ 两条 `permanent` 修饰 ✓，8/9/10/11/12% 与 12/15/18/21/24% ✓）。\n✅ **2026-10-31 落地**：后半「受击 → 撤掉这两条修饰 → 下个回合结束时恢复」= 独立规则 `cone21024_suspended_by_a_hit`；判据 `LightConeAuditBatchNineTest.coneTwoInnocentTwoFourSuspendsItsSharesWhenHit`。"
+      "_note": "「进入战斗后，使装备者速度提高 #1%、造成的伤害提高 #2%。**当装备者受到伤害后该效果失效，下个回合结束时该效果恢复**」—— 前半已写 ✓（`BATTLE_START` ＋ 两条 `permanent` 修饰 ✓，8/9/10/11/12% 与 12/15/18/21/24% ✓）。\n✅ **2026-10-31 落地**：后半「受击 → 撤掉这两条修饰 → 下个回合结束时恢复」= 独立规则 `cone21024_suspended_by_a_hit`；判据 `LightConeAuditBatchNineTest.coneTwoInnocentTwoFourSuspendsItsSharesWhenHit`。⚠ 补上装备者门 `target == self`（只判「装备者受到伤害」；队友受击不算，判据 `LightConeAuditBatchNineTest.coneTwoInnocentTwoFourIgnoresATeammatesHurt`）。"
     },
     {
       "on": "TAKING_HIT",
       "id": "cone21024_suspended_by_a_hit",
       "when": [
-        "actor is_enemy"
+        "actor is_enemy",
+        "target == self"
       ],
       "do": [
         {
@@ -73,13 +74,14 @@
         }
       ],
       "source": "光锥 21024: 「进入战斗后，使装备者速度提高#1[i]%，造成的伤容提高#2[i]%。」",
-      "_note": "「进入战斗后，使装备者速度提高 #1%、造成的伤害提高 #2%。**当装备者受到伤害后该效果失效，下个回合结束时该效果恢复**」—— 前半已写 ✓（`BATTLE_START` ＋ 两条 `permanent` 修饰 ✓，8/9/10/11/12% 与 12/15/18/21/24% ✓）。\n✅ **2026-10-31 落地**：后半「受击 → 撤掉这两条修饰 → 下个回合结束时恢复」= 独立规则 `cone21024_suspended_by_a_hit`；判据 `LightConeAuditBatchNineTest.coneTwoInnocentTwoFourSuspendsItsSharesWhenHit`。"
+      "_note": "「进入战斗后，使装备者速度提高 #1%、造成的伤害提高 #2%。**当装备者受到伤害后该效果失效，下个回合结束时该效果恢复**」—— 前半已写 ✓（`BATTLE_START` ＋ 两条 `permanent` 修饰 ✓，8/9/10/11/12% 与 12/15/18/21/24% ✓）。\n✅ **2026-10-31 落地**：后半「受击 → 撤掉这两条修饰 → 下个回合结束时恢复」= 独立规则 `cone21024_suspended_by_a_hit`；判据 `LightConeAuditBatchNineTest.coneTwoInnocentTwoFourSuspendsItsSharesWhenHit`。⚠ 补上装备者门 `target == self`（只判「装备者受到伤害」；队友受击不算，判据 `LightConeAuditBatchNineTest.coneTwoInnocentTwoFourIgnoresATeammatesHurt`）。"
     },
     {
       "on": "TAKING_HIT",
       "id": "cone21024_suspended_by_a_hit",
       "when": [
-        "actor is_enemy"
+        "actor is_enemy",
+        "target == self"
       ],
       "do": [
         {
@@ -124,13 +126,14 @@
         }
       ],
       "source": "光锥 21024: 「进入战斗后，使装备者速度提高#1[i]%，造成的伤容提高#2[i]%。」",
-      "_note": "「进入战斗后，使装备者速度提高 #1%、造成的伤害提高 #2%。**当装备者受到伤害后该效果失效，下个回合结束时该效果恢复**」—— 前半已写 ✓（`BATTLE_START` ＋ 两条 `permanent` 修饰 ✓，8/9/10/11/12% 与 12/15/18/21/24% ✓）。\n✅ **2026-10-31 落地**：后半「受击 → 撤掉这两条修饰 → 下个回合结束时恢复」= 独立规则 `cone21024_suspended_by_a_hit`；判据 `LightConeAuditBatchNineTest.coneTwoInnocentTwoFourSuspendsItsSharesWhenHit`。"
+      "_note": "「进入战斗后，使装备者速度提高 #1%、造成的伤害提高 #2%。**当装备者受到伤害后该效果失效，下个回合结束时该效果恢复**」—— 前半已写 ✓（`BATTLE_START` ＋ 两条 `permanent` 修饰 ✓，8/9/10/11/12% 与 12/15/18/21/24% ✓）。\n✅ **2026-10-31 落地**：后半「受击 → 撤掉这两条修饰 → 下个回合结束时恢复」= 独立规则 `cone21024_suspended_by_a_hit`；判据 `LightConeAuditBatchNineTest.coneTwoInnocentTwoFourSuspendsItsSharesWhenHit`。⚠ 补上装备者门 `target == self`（只判「装备者受到伤害」；队友受击不算，判据 `LightConeAuditBatchNineTest.coneTwoInnocentTwoFourIgnoresATeammatesHurt`）。"
     },
     {
       "on": "TAKING_HIT",
       "id": "cone21024_suspended_by_a_hit",
       "when": [
-        "actor is_enemy"
+        "actor is_enemy",
+        "target == self"
       ],
       "do": [
         {
@@ -175,13 +178,14 @@
         }
       ],
       "source": "光锥 21024: 「进入战斗后，使装备者速度提高#1[i]%，造成的伤容提高#2[i]%。」",
-      "_note": "「进入战斗后，使装备者速度提高 #1%、造成的伤害提高 #2%。**当装备者受到伤害后该效果失效，下个回合结束时该效果恢复**」—— 前半已写 ✓（`BATTLE_START` ＋ 两条 `permanent` 修饰 ✓，8/9/10/11/12% 与 12/15/18/21/24% ✓）。\n✅ **2026-10-31 落地**：后半「受击 → 撤掉这两条修饰 → 下个回合结束时恢复」= 独立规则 `cone21024_suspended_by_a_hit`；判据 `LightConeAuditBatchNineTest.coneTwoInnocentTwoFourSuspendsItsSharesWhenHit`。"
+      "_note": "「进入战斗后，使装备者速度提高 #1%、造成的伤害提高 #2%。**当装备者受到伤害后该效果失效，下个回合结束时该效果恢复**」—— 前半已写 ✓（`BATTLE_START` ＋ 两条 `permanent` 修饰 ✓，8/9/10/11/12% 与 12/15/18/21/24% ✓）。\n✅ **2026-10-31 落地**：后半「受击 → 撤掉这两条修饰 → 下个回合结束时恢复」= 独立规则 `cone21024_suspended_by_a_hit`；判据 `LightConeAuditBatchNineTest.coneTwoInnocentTwoFourSuspendsItsSharesWhenHit`。⚠ 补上装备者门 `target == self`（只判「装备者受到伤害」；队友受击不算，判据 `LightConeAuditBatchNineTest.coneTwoInnocentTwoFourIgnoresATeammatesHurt`）。"
     },
     {
       "on": "TAKING_HIT",
       "id": "cone21024_suspended_by_a_hit",
       "when": [
-        "actor is_enemy"
+        "actor is_enemy",
+        "target == self"
       ],
       "do": [
         {
@@ -226,13 +230,14 @@
         }
       ],
       "source": "光锥 21024: 「进入战斗后，使装备者速度提高#1[i]%，造成的伤容提高#2[i]%。」",
-      "_note": "「进入战斗后，使装备者速度提高 #1%、造成的伤害提高 #2%。**当装备者受到伤害后该效果失效，下个回合结束时该效果恢复**」—— 前半已写 ✓（`BATTLE_START` ＋ 两条 `permanent` 修饰 ✓，8/9/10/11/12% 与 12/15/18/21/24% ✓）。\n✅ **2026-10-31 落地**：后半「受击 → 撤掉这两条修饰 → 下个回合结束时恢复」= 独立规则 `cone21024_suspended_by_a_hit`；判据 `LightConeAuditBatchNineTest.coneTwoInnocentTwoFourSuspendsItsSharesWhenHit`。"
+      "_note": "「进入战斗后，使装备者速度提高 #1%、造成的伤害提高 #2%。**当装备者受到伤害后该效果失效，下个回合结束时该效果恢复**」—— 前半已写 ✓（`BATTLE_START` ＋ 两条 `permanent` 修饰 ✓，8/9/10/11/12% 与 12/15/18/21/24% ✓）。\n✅ **2026-10-31 落地**：后半「受击 → 撤掉这两条修饰 → 下个回合结束时恢复」= 独立规则 `cone21024_suspended_by_a_hit`；判据 `LightConeAuditBatchNineTest.coneTwoInnocentTwoFourSuspendsItsSharesWhenHit`。⚠ 补上装备者门 `target == self`（只判「装备者受到伤害」；队友受击不算，判据 `LightConeAuditBatchNineTest.coneTwoInnocentTwoFourIgnoresATeammatesHurt`）。"
     },
     {
       "on": "TAKING_HIT",
       "id": "cone21024_suspended_by_a_hit",
       "when": [
-        "actor is_enemy"
+        "actor is_enemy",
+        "target == self"
       ],
       "do": [
         {

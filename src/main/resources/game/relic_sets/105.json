@@ -5,20 +5,22 @@
     {
       "on": "ALLY_ATTACK",
       "id": "relic105_4_attack_stack_on_attack",
+      "when": ["actor == self"],
       "do": [
         { "op": "MODIFY_ATTR", "attribute": "ATTACK", "percent": 0.05, "permanent": true, "max_stacks": 5, "target": "self" }
       ],
       "source": "relic set 105 (Champion of Streetwise Boxing), 4-piece ability Ability51051: \"After the wearer attacks or is hit, their ATK increases by #1[i]% for the rest of the battle. This effect can stack up to #2[i] time(s).\" param = [0.05, 5]",
-      "_note": "「施放攻击**或受到攻击后**，本场战斗中攻击力提高 **5%**，**最多叠加 5 层**」—— 两条规则（ALLY_ATTACK / TAKING_HIT）各用一条修饰 ✓。\n✅ max_stacks: 5 的叠层已由 `StatModifierBuff` / `BuffManager` 支持（>1 时保留多个实例、封顶 5 层）；判据 `RelicAbilityBattleTest.streetwiseBoxingStackingScenario`。"
+      "_note": "「施放攻击**或受到攻击后**，本场战斗中攻击力提高 **5%**，**最多叠加 5 层**」—— 两条规则（ALLY_ATTACK / TAKING_HIT）各用一条修饰 ✓。\n✅ max_stacks: 5 的叠层已由 `StatModifierBuff` / `BuffManager` 支持（>1 时保留多个实例、封顶 5 层）；判据 `RelicAbilityBattleTest.streetwiseBoxingStackingScenario`。两条规则各带装备者门（攻击侧 `actor == self`、受击侧 `target == self`，事件总线把事件发给每张表；队友门判据 `RelicAbilityBattleTest.streetwiseBoxingStacksOnlyForTheWearer`）。"
     },
     {
       "on": "TAKING_HIT",
       "id": "relic105_4_attack_stack_on_hurt",
+      "when": ["target == self"],
       "do": [
         { "op": "MODIFY_ATTR", "attribute": "ATTACK", "percent": 0.05, "permanent": true, "max_stacks": 5, "target": "self" }
       ],
       "source": "relic set 105 (Champion of Streetwise Boxing), 4-piece ability Ability51051: \"After the wearer attacks or is hit, their ATK increases by #1[i]% for the rest of the battle. This effect can stack up to #2[i] time(s).\" param = [0.05, 5]",
-      "_note": "「施放攻击**或受到攻击后**，本场战斗中攻击力提高 **5%**，**最多叠加 5 层**」—— 两条规则（ALLY_ATTACK / TAKING_HIT）各用一条修饰 ✓。\n✅ max_stacks: 5 的叠层已由 `StatModifierBuff` / `BuffManager` 支持（>1 时保留多个实例、封顶 5 层）；判据 `RelicAbilityBattleTest.streetwiseBoxingStackingScenario`。"
+      "_note": "「施放攻击**或受到攻击后**，本场战斗中攻击力提高 **5%**，**最多叠加 5 层**」—— 两条规则（ALLY_ATTACK / TAKING_HIT）各用一条修饰 ✓。\n✅ max_stacks: 5 的叠层已由 `StatModifierBuff` / `BuffManager` 支持（>1 时保留多个实例、封顶 5 层）；判据 `RelicAbilityBattleTest.streetwiseBoxingStackingScenario`。两条规则各带装备者门（攻击侧 `actor == self`、受击侧 `target == self`，事件总线把事件发给每张表；队友门判据 `RelicAbilityBattleTest.streetwiseBoxingStacksOnlyForTheWearer`）。"
     }
   ]
 }

@@ -187,23 +187,23 @@ public class ConeConditionLiteralsTest {
         assertRule(20022, 1, "TURN_START", "cone20022_memorial_on_memosprite_turn", List.of("actor == summon"));
         // ⚠ It pinned KILL + `target == summon`: a summon that LEAVES the field is `SUMMON_LEFT`, and `target == summon`
         // filters on isDeath() - which throws for the unit this event is about (§3.7w).
-        assertRule(20022, 1, "SUMMON_LEFT", "cone20022_memorial_removed_when_it_is_killed", List.of("actor is_summon"));
+        assertRule(20022, 1, "SUMMON_LEFT", "cone20022_memorial_removed_when_it_is_killed", List.of("actor is_my_summon"));
         assertRule(20022, 2, "TURN_START", "cone20022_memorial_on_memosprite_turn", List.of("actor == summon"));
         // ⚠ It pinned KILL + `target == summon`: a summon that LEAVES the field is `SUMMON_LEFT`, and `target == summon`
         // filters on isDeath() - which throws for the unit this event is about (§3.7w).
-        assertRule(20022, 2, "SUMMON_LEFT", "cone20022_memorial_removed_when_it_is_killed", List.of("actor is_summon"));
+        assertRule(20022, 2, "SUMMON_LEFT", "cone20022_memorial_removed_when_it_is_killed", List.of("actor is_my_summon"));
         assertRule(20022, 3, "TURN_START", "cone20022_memorial_on_memosprite_turn", List.of("actor == summon"));
         // ⚠ It pinned KILL + `target == summon`: a summon that LEAVES the field is `SUMMON_LEFT`, and `target == summon`
         // filters on isDeath() - which throws for the unit this event is about (§3.7w).
-        assertRule(20022, 3, "SUMMON_LEFT", "cone20022_memorial_removed_when_it_is_killed", List.of("actor is_summon"));
+        assertRule(20022, 3, "SUMMON_LEFT", "cone20022_memorial_removed_when_it_is_killed", List.of("actor is_my_summon"));
         assertRule(20022, 4, "TURN_START", "cone20022_memorial_on_memosprite_turn", List.of("actor == summon"));
         // ⚠ It pinned KILL + `target == summon`: a summon that LEAVES the field is `SUMMON_LEFT`, and `target == summon`
         // filters on isDeath() - which throws for the unit this event is about (§3.7w).
-        assertRule(20022, 4, "SUMMON_LEFT", "cone20022_memorial_removed_when_it_is_killed", List.of("actor is_summon"));
+        assertRule(20022, 4, "SUMMON_LEFT", "cone20022_memorial_removed_when_it_is_killed", List.of("actor is_my_summon"));
         assertRule(20022, 5, "TURN_START", "cone20022_memorial_on_memosprite_turn", List.of("actor == summon"));
         // ⚠ It pinned KILL + `target == summon`: a summon that LEAVES the field is `SUMMON_LEFT`, and `target == summon`
         // filters on isDeath() - which throws for the unit this event is about (§3.7w).
-        assertRule(20022, 5, "SUMMON_LEFT", "cone20022_memorial_removed_when_it_is_killed", List.of("actor is_summon"));
+        assertRule(20022, 5, "SUMMON_LEFT", "cone20022_memorial_removed_when_it_is_killed", List.of("actor is_my_summon"));
         assertRule(20024, 1, "RESOURCE_CHANGED", "cone20024_threshold_met", List.of("actor == self", "self_resource:elation:punchline >= 10.0"));
         assertRule(20024, 1, "RESOURCE_CHANGED", "cone20024_threshold_lost", List.of("actor == self", "self_resource:elation:punchline < 10.0"));
         assertRule(20024, 2, "RESOURCE_CHANGED", "cone20024_threshold_met", List.of("actor == self", "self_resource:elation:punchline >= 10.0"));

@@ -32,12 +32,12 @@
     {
       "on": "SUMMON_LEFT",
       "id": "cone20022_memorial_removed_when_it_is_killed",
-      "when": ["actor is_summon"],
+      "when": ["actor is_my_summon"],
       "do": [
         { "op": "REMOVE_STACK", "buff": "char:20022/remembrance", "amount": 4, "target": "self" }
       ],
       "source": "光锥 20022 溯忆: 「忆灵的回合开始时，使装备者和忆灵分别获得 1 层【缅怀】，每层使造成的伤害提高 #1%，最多叠加 #2 层。**忆灵消失时**移除装备者和忆灵的【缅怀】。」",
-      "_note": "⭐⭐ **事件纠正（2026-10-19 逐句核）** ✓：「忆灵**消失**时」是 **`SUMMON_LEFT`** ✓（引擎的「忆灵离场」事件 ✓，在清扫点发、按身份去重 ✓ —— 见 §3.7w），**不是** `KILL` ✗（`CanHit.perish()` **不发** `DEATH` ✓）：忆灵被击杀只是它消失的一种 ✓，被替换/离场也走这条路 ✓。\n⚠ 「移除**装备者和忆灵**的【缅怀】」：**只清装备者** ✓ —— 忆灵的那份随它自己离场（它的 buff 已经不在场上了），而给一个**已经消失**的单位写 `target: summon` 会在解析时抛「no summon on the field」（2026-10-31 实测 ✗）⇒ 只保留 `target: self` ✓，并在判据里钉住「装备者的层数被清空」。\n⚠ 门的写法是 **`actor is_summon`** ✓，**不能**写 `target == summon` ✗ —— 这条事件的单位**正是刚离场的那一个**，而 `target == summon` 会按 `isDeath()` 过滤 ⇒ 当场抛错 ✓（§3.7w 的同一坑 ✓）。"
+      "_note": "⭐⭐ **事件纠正（2026-10-19 逐句核）** ✓：「忆灵**消失**时」是 **`SUMMON_LEFT`** ✓（引擎的「忆灵离场」事件 ✓，在清扫点发、按身份去重 ✓ —— 见 §3.7w），**不是** `KILL` ✗（`CanHit.perish()` **不发** `DEATH` ✓）：忆灵被击杀只是它消失的一种 ✓，被替换/离场也走这条路 ✓。\n⚠ 「移除**装备者和忆灵**的【缅怀】」：**只清装备者** ✓ —— 忆灵的那份随它自己离场（它的 buff 已经不在场上了），而给一个**已经消失**的单位写 `target: summon` 会在解析时抛「no summon on the field」（2026-10-31 实测 ✗）⇒ 只保留 `target: self` ✓，并在判据里钉住「装备者的层数被清空」。\n⚠ 门的写法是 **`actor is_my_summon`** ✓（只有装备者自己的忆灵；`actor is_summon` 会把队友的忆灵也算上，判据 `ReminiscenceTest.anotherAlliesMemospriteLeavingKeepsTheWearersStacks`），**不能**写 `target == summon` ✗ —— 这条事件的单位**正是刚离场的那一个**，而 `target == summon` 会按 `isDeath()` 过滤 ⇒ 当场抛错 ✓（§3.7w 的同一坑 ✓）。"
     }
   ],
   "2": [
@@ -71,12 +71,12 @@
     {
       "on": "SUMMON_LEFT",
       "id": "cone20022_memorial_removed_when_it_is_killed",
-      "when": ["actor is_summon"],
+      "when": ["actor is_my_summon"],
       "do": [
         { "op": "REMOVE_STACK", "buff": "char:20022/remembrance", "amount": 4, "target": "self" }
       ],
       "source": "光锥 20022 溯忆: 「忆灵的回合开始时，使装备者和忆灵分别获得 1 层【缅怀】，每层使造成的伤害提高 #1%，最多叠加 #2 层。**忆灵消失时**移除装备者和忆灵的【缅怀】。」",
-      "_note": "⭐⭐ **事件纠正（2026-10-19 逐句核）** ✓：「忆灵**消失**时」是 **`SUMMON_LEFT`** ✓（引擎的「忆灵离场」事件 ✓，在清扫点发、按身份去重 ✓ —— 见 §3.7w），**不是** `KILL` ✗（`CanHit.perish()` **不发** `DEATH` ✓）：忆灵被击杀只是它消失的一种 ✓，被替换/离场也走这条路 ✓。\n⚠ 「移除**装备者和忆灵**的【缅怀】」：**只清装备者** ✓ —— 忆灵的那份随它自己离场（它的 buff 已经不在场上了），而给一个**已经消失**的单位写 `target: summon` 会在解析时抛「no summon on the field」（2026-10-31 实测 ✗）⇒ 只保留 `target: self` ✓，并在判据里钉住「装备者的层数被清空」。\n⚠ 门的写法是 **`actor is_summon`** ✓，**不能**写 `target == summon` ✗ —— 这条事件的单位**正是刚离场的那一个**，而 `target == summon` 会按 `isDeath()` 过滤 ⇒ 当场抛错 ✓（§3.7w 的同一坑 ✓）。"
+      "_note": "⭐⭐ **事件纠正（2026-10-19 逐句核）** ✓：「忆灵**消失**时」是 **`SUMMON_LEFT`** ✓（引擎的「忆灵离场」事件 ✓，在清扫点发、按身份去重 ✓ —— 见 §3.7w），**不是** `KILL` ✗（`CanHit.perish()` **不发** `DEATH` ✓）：忆灵被击杀只是它消失的一种 ✓，被替换/离场也走这条路 ✓。\n⚠ 「移除**装备者和忆灵**的【缅怀】」：**只清装备者** ✓ —— 忆灵的那份随它自己离场（它的 buff 已经不在场上了），而给一个**已经消失**的单位写 `target: summon` 会在解析时抛「no summon on the field」（2026-10-31 实测 ✗）⇒ 只保留 `target: self` ✓，并在判据里钉住「装备者的层数被清空」。\n⚠ 门的写法是 **`actor is_my_summon`** ✓（只有装备者自己的忆灵；`actor is_summon` 会把队友的忆灵也算上，判据 `ReminiscenceTest.anotherAlliesMemospriteLeavingKeepsTheWearersStacks`），**不能**写 `target == summon` ✗ —— 这条事件的单位**正是刚离场的那一个**，而 `target == summon` 会按 `isDeath()` 过滤 ⇒ 当场抛错 ✓（§3.7w 的同一坑 ✓）。"
     }
   ],
   "3": [
@@ -110,12 +110,12 @@
     {
       "on": "SUMMON_LEFT",
       "id": "cone20022_memorial_removed_when_it_is_killed",
-      "when": ["actor is_summon"],
+      "when": ["actor is_my_summon"],
       "do": [
         { "op": "REMOVE_STACK", "buff": "char:20022/remembrance", "amount": 4, "target": "self" }
       ],
       "source": "光锥 20022 溯忆: 「忆灵的回合开始时，使装备者和忆灵分别获得 1 层【缅怀】，每层使造成的伤害提高 #1%，最多叠加 #2 层。**忆灵消失时**移除装备者和忆灵的【缅怀】。」",
-      "_note": "⭐⭐ **事件纠正（2026-10-19 逐句核）** ✓：「忆灵**消失**时」是 **`SUMMON_LEFT`** ✓（引擎的「忆灵离场」事件 ✓，在清扫点发、按身份去重 ✓ —— 见 §3.7w），**不是** `KILL` ✗（`CanHit.perish()` **不发** `DEATH` ✓）：忆灵被击杀只是它消失的一种 ✓，被替换/离场也走这条路 ✓。\n⚠ 「移除**装备者和忆灵**的【缅怀】」：**只清装备者** ✓ —— 忆灵的那份随它自己离场（它的 buff 已经不在场上了），而给一个**已经消失**的单位写 `target: summon` 会在解析时抛「no summon on the field」（2026-10-31 实测 ✗）⇒ 只保留 `target: self` ✓，并在判据里钉住「装备者的层数被清空」。\n⚠ 门的写法是 **`actor is_summon`** ✓，**不能**写 `target == summon` ✗ —— 这条事件的单位**正是刚离场的那一个**，而 `target == summon` 会按 `isDeath()` 过滤 ⇒ 当场抛错 ✓（§3.7w 的同一坑 ✓）。"
+      "_note": "⭐⭐ **事件纠正（2026-10-19 逐句核）** ✓：「忆灵**消失**时」是 **`SUMMON_LEFT`** ✓（引擎的「忆灵离场」事件 ✓，在清扫点发、按身份去重 ✓ —— 见 §3.7w），**不是** `KILL` ✗（`CanHit.perish()` **不发** `DEATH` ✓）：忆灵被击杀只是它消失的一种 ✓，被替换/离场也走这条路 ✓。\n⚠ 「移除**装备者和忆灵**的【缅怀】」：**只清装备者** ✓ —— 忆灵的那份随它自己离场（它的 buff 已经不在场上了），而给一个**已经消失**的单位写 `target: summon` 会在解析时抛「no summon on the field」（2026-10-31 实测 ✗）⇒ 只保留 `target: self` ✓，并在判据里钉住「装备者的层数被清空」。\n⚠ 门的写法是 **`actor is_my_summon`** ✓（只有装备者自己的忆灵；`actor is_summon` 会把队友的忆灵也算上，判据 `ReminiscenceTest.anotherAlliesMemospriteLeavingKeepsTheWearersStacks`），**不能**写 `target == summon` ✗ —— 这条事件的单位**正是刚离场的那一个**，而 `target == summon` 会按 `isDeath()` 过滤 ⇒ 当场抛错 ✓（§3.7w 的同一坑 ✓）。"
     }
   ],
   "4": [
@@ -149,12 +149,12 @@
     {
       "on": "SUMMON_LEFT",
       "id": "cone20022_memorial_removed_when_it_is_killed",
-      "when": ["actor is_summon"],
+      "when": ["actor is_my_summon"],
       "do": [
         { "op": "REMOVE_STACK", "buff": "char:20022/remembrance", "amount": 4, "target": "self" }
       ],
       "source": "光锥 20022 溯忆: 「忆灵的回合开始时，使装备者和忆灵分别获得 1 层【缅怀】，每层使造成的伤害提高 #1%，最多叠加 #2 层。**忆灵消失时**移除装备者和忆灵的【缅怀】。」",
-      "_note": "⭐⭐ **事件纠正（2026-10-19 逐句核）** ✓：「忆灵**消失**时」是 **`SUMMON_LEFT`** ✓（引擎的「忆灵离场」事件 ✓，在清扫点发、按身份去重 ✓ —— 见 §3.7w），**不是** `KILL` ✗（`CanHit.perish()` **不发** `DEATH` ✓）：忆灵被击杀只是它消失的一种 ✓，被替换/离场也走这条路 ✓。\n⚠ 「移除**装备者和忆灵**的【缅怀】」：**只清装备者** ✓ —— 忆灵的那份随它自己离场（它的 buff 已经不在场上了），而给一个**已经消失**的单位写 `target: summon` 会在解析时抛「no summon on the field」（2026-10-31 实测 ✗）⇒ 只保留 `target: self` ✓，并在判据里钉住「装备者的层数被清空」。\n⚠ 门的写法是 **`actor is_summon`** ✓，**不能**写 `target == summon` ✗ —— 这条事件的单位**正是刚离场的那一个**，而 `target == summon` 会按 `isDeath()` 过滤 ⇒ 当场抛错 ✓（§3.7w 的同一坑 ✓）。"
+      "_note": "⭐⭐ **事件纠正（2026-10-19 逐句核）** ✓：「忆灵**消失**时」是 **`SUMMON_LEFT`** ✓（引擎的「忆灵离场」事件 ✓，在清扫点发、按身份去重 ✓ —— 见 §3.7w），**不是** `KILL` ✗（`CanHit.perish()` **不发** `DEATH` ✓）：忆灵被击杀只是它消失的一种 ✓，被替换/离场也走这条路 ✓。\n⚠ 「移除**装备者和忆灵**的【缅怀】」：**只清装备者** ✓ —— 忆灵的那份随它自己离场（它的 buff 已经不在场上了），而给一个**已经消失**的单位写 `target: summon` 会在解析时抛「no summon on the field」（2026-10-31 实测 ✗）⇒ 只保留 `target: self` ✓，并在判据里钉住「装备者的层数被清空」。\n⚠ 门的写法是 **`actor is_my_summon`** ✓（只有装备者自己的忆灵；`actor is_summon` 会把队友的忆灵也算上，判据 `ReminiscenceTest.anotherAlliesMemospriteLeavingKeepsTheWearersStacks`），**不能**写 `target == summon` ✗ —— 这条事件的单位**正是刚离场的那一个**，而 `target == summon` 会按 `isDeath()` 过滤 ⇒ 当场抛错 ✓（§3.7w 的同一坑 ✓）。"
     }
   ],
   "5": [
@@ -188,12 +188,12 @@
     {
       "on": "SUMMON_LEFT",
       "id": "cone20022_memorial_removed_when_it_is_killed",
-      "when": ["actor is_summon"],
+      "when": ["actor is_my_summon"],
       "do": [
         { "op": "REMOVE_STACK", "buff": "char:20022/remembrance", "amount": 4, "target": "self" }
       ],
       "source": "光锥 20022 溯忆: 「忆灵的回合开始时，使装备者和忆灵分别获得 1 层【缅怀】，每层使造成的伤害提高 #1%，最多叠加 #2 层。**忆灵消失时**移除装备者和忆灵的【缅怀】。」",
-      "_note": "⭐⭐ **事件纠正（2026-10-19 逐句核）** ✓：「忆灵**消失**时」是 **`SUMMON_LEFT`** ✓（引擎的「忆灵离场」事件 ✓，在清扫点发、按身份去重 ✓ —— 见 §3.7w），**不是** `KILL` ✗（`CanHit.perish()` **不发** `DEATH` ✓）：忆灵被击杀只是它消失的一种 ✓，被替换/离场也走这条路 ✓。\n⚠ 「移除**装备者和忆灵**的【缅怀】」：**只清装备者** ✓ —— 忆灵的那份随它自己离场（它的 buff 已经不在场上了），而给一个**已经消失**的单位写 `target: summon` 会在解析时抛「no summon on the field」（2026-10-31 实测 ✗）⇒ 只保留 `target: self` ✓，并在判据里钉住「装备者的层数被清空」。\n⚠ 门的写法是 **`actor is_summon`** ✓，**不能**写 `target == summon` ✗ —— 这条事件的单位**正是刚离场的那一个**，而 `target == summon` 会按 `isDeath()` 过滤 ⇒ 当场抛错 ✓（§3.7w 的同一坑 ✓）。"
+      "_note": "⭐⭐ **事件纠正（2026-10-19 逐句核）** ✓：「忆灵**消失**时」是 **`SUMMON_LEFT`** ✓（引擎的「忆灵离场」事件 ✓，在清扫点发、按身份去重 ✓ —— 见 §3.7w），**不是** `KILL` ✗（`CanHit.perish()` **不发** `DEATH` ✓）：忆灵被击杀只是它消失的一种 ✓，被替换/离场也走这条路 ✓。\n⚠ 「移除**装备者和忆灵**的【缅怀】」：**只清装备者** ✓ —— 忆灵的那份随它自己离场（它的 buff 已经不在场上了），而给一个**已经消失**的单位写 `target: summon` 会在解析时抛「no summon on the field」（2026-10-31 实测 ✗）⇒ 只保留 `target: self` ✓，并在判据里钉住「装备者的层数被清空」。\n⚠ 门的写法是 **`actor is_my_summon`** ✓（只有装备者自己的忆灵；`actor is_summon` 会把队友的忆灵也算上，判据 `ReminiscenceTest.anotherAlliesMemospriteLeavingKeepsTheWearersStacks`），**不能**写 `target == summon` ✗ —— 这条事件的单位**正是刚离场的那一个**，而 `target == summon` 会按 `isDeath()` 过滤 ⇒ 当场抛错 ✓（§3.7w 的同一坑 ✓）。"
     }
   ]
 }
