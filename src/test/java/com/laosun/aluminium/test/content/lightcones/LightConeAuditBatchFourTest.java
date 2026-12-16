@@ -19,8 +19,8 @@ import java.util.List;
  * <p>⚠⚠ <b>Three defects, all silent:</b>
  * <ul>
  *   <li><b>20018</b> spent its 「下一次普攻」 marker on the next damage of ANY kind (a Skill paid the rider). The marker now
- *       requires `from_skill COMMON`; the lifetime (`next_attack`) still ends on any landed attack, so a Skill cast first
- *       burns it without paying - registered (§4.3).</li>
+ *       requires `from_skill COMMON` and is `permanent: true`, so only the next basic attack spends it; a Skill or Ultimate
+ *       between the arming Skill and that basic no longer burns it.</li>
  *   <li><b>20020</b> had no gate on `ULT_CAST`, so a TEAMMATE's ultimate gave the wearer +24% attack (the third cone in this
  *       family: 20007's kill, 20013's skill, now this).</li>
  *   <li><b>20022</b> stated 「每层使造成的伤害提高 8%」 and had no modifier at all, and removed its stacks on `KILL` (a summon
@@ -45,9 +45,40 @@ public class LightConeAuditBatchFourTest {
                 + " ; 战技后接战技: 有锥 " + skillWith + " vs 无锥 " + skillBare);
         Assertions.assertTrue(basicWith > basicBare * 1.05,
                 "「下一次普攻…造成等同于自身 60% 攻击力的附加伤害」—— 第二次普攻的总伤害要明显变大");
-        // ⚠ The negative half is NOT asserted: measured, the skill-then-skill sequence ALSO grew (+1192 against the bare
-        // sequence), so `from_skill COMMON` did not stop it or the difference comes from somewhere else. Recorded as an open
-        // question in the status row; asserting today's reading would have pinned an unexplained number (§6.3).
+        // The negative half: Skill -> Skill pays no ADDITIONAL damage. The total used to grow because the second Skill broke
+        // the target and the break instance was counted; the break is not the cone's rider (see HiddenShadowTest).
+        double skillRider = additionalDamageAfter(20018, SkillType.SKILL, SkillType.SKILL);
+        System.out.println("[20018] 战技后接战技的附加伤害 " + skillRider);
+        Assertions.assertEquals(0.0, skillRider, 1e-9, "「下一次普攻」才付，技能不付");
+    }
+
+    /**
+     * 20018 匿影: the 「下一次普攻」 marker must survive an attack that does not re-arm it (the ultimate) and be
+     * spent only by the next basic attack. The event bus calls an ultimate an attack too, so a lifetime of
+     * `next_attack` burns the marker before the basic arrives.
+     */
+    @Test
+    public void coneTwoThousandEighteenKeepsItsMarkerUntilTheNextBasic() {
+        Fixture f = new Fixture(20018, false);
+        String marker = "internal:20018/next_basic_pending";
+        f.battle.castImmediate(f.wearer.getSkills().get(SkillType.SKILL), f.wearer,
+                List.of(f.battle.enemyUnits().getFirst()));
+        f.battle.processRequests();
+        int afterSkill = f.wearer.getBuffManager().stacksOf(marker);
+        f.wearer.setCurrentEnergy(f.wearer.getMaxEnergy());
+        f.battle.castUltra(f.wearer, List.of(f.battle.enemyUnits().getFirst()));
+        f.battle.processRequests();
+        int afterUltimate = f.wearer.getBuffManager().stacksOf(marker);
+        f.battle.castImmediate(f.wearer.getSkills().get(SkillType.COMMON), f.wearer,
+                List.of(f.battle.enemyUnits().getFirst()));
+        f.battle.processRequests();
+        int afterBasic = f.wearer.getBuffManager().stacksOf(marker);
+        System.out.println("[20018] marker after skill / ultimate / basic = " + afterSkill + " / "
+                + afterUltimate + " / " + afterBasic);
+        Assertions.assertAll("「施放战技后，使装备者的下一次普攻造成附加伤害」",
+                () -> Assertions.assertEquals(1, afterSkill, "技能施放后标记挂上"),
+                () -> Assertions.assertEquals(1, afterUltimate, "终结技不消耗「下一次普攻」的标记"),
+                () -> Assertions.assertEquals(0, afterBasic, "普攻那一发消费标记"));
     }
 
     /**
