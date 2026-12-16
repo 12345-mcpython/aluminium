@@ -146,7 +146,7 @@
 | 20015 | 蕃息                 | 完全实现   | 判据 ConeAuditBatchThreeTest                                  |
 | 20016 | 俱殁                 | 完全实现   | 判据 ConeTwoThousandSixteenTest                               |
 | 20017 | 开疆                 | 完全实现   | 判据 ConeAuditBatchThreeTest                                  |
-| 20018 | 匿影                 | 未完全实现 | 判据 ConeTwoThousandEighteenTest                              |
+| 20018 | 匿影                 | 完全实现   | 判据 ConeTwoThousandEighteenTest                              |
 | 20019 | 调和                 | 完全实现   | 判据 ConeDurationFamilyTest                                   |
 | 20020 | 睿见                 | 完全实现   | 判据 ConeDurationFamilyTest                                   |
 | 20021 | 焚影                 | 完全实现   | 判据 ConeAuditBatchFourTest                                   |
