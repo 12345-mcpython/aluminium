@@ -378,7 +378,12 @@ public class SameEffectTwiceGuardTest {
             Map.entry("relic_sets/325.json :: MODIFY_ATTR|CRIT_ATTACK|0.2|self|-|true", 4),
 
             // The same four triggers in the other threshold band, at the higher value.
-            Map.entry("relic_sets/325.json :: MODIFY_ATTR|CRIT_ATTACK|0.32|self|-|true", 4));
+            Map.entry("relic_sets/325.json :: MODIFY_ATTR|CRIT_ATTACK|0.32|self|-|true", 4),
+
+            // 129: 「装备者及其忆灵」 — a rule has one actor condition, so the wearer (actor == self) and their
+            // memosprites (actor is_my_summon) each state both clauses. Same effect, two actor spellings.
+            Map.entry("relic_sets/129.json :: MODIFY_ATTR|DEFENCE_IGNORE|0.1|self|-|true", 2),
+            Map.entry("relic_sets/129.json :: MODIFY_ATTR|DEFENCE_IGNORE|0.01|self|-|true", 2));
 
     @Test
     public void noFileStatesTheSameNumericEffectInTwoRules() throws IOException {
