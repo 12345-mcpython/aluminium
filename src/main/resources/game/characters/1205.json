@@ -1,41 +1,104 @@
 {
   "schema": 1,
   "character": 1205,
-  "skill_levels": {"COMMON": 6, "SKILL": 10, "TALENT": 10, "ULTRA": 10},
-  "_status": "partial",
-  "_note": "（原 `level_convention` 规则的 `_note`，2026-12-02 随 `skill_levels` 迁移并入 `_gaps`：其中「本文件说明自己的数字来自哪一行」那部分已由 `skill_levels` 取代，其余是登记。）\n本文件说明自己的数字来自哪一行（M-32）。⚠ **登记**：① **终结技** ✗ —— 「将刃的当前生命值**转化为生命上限的 50%**，并对敌方单体造成等同于刃 40% 攻击力 + **100% 生命上限** + **100% 本场战斗中累计已损失生命值**的风属性伤害…累计已损失生命值**最高不超过生命上限的 90%**，施放终结技后**会清空并重新累计**」✗ —— **三项相加的混合基数**（第 174 轮的基数判定只能取一个属性 ✗）+ **全场累计的损失生命值** ✗（一个新资源 ✗）+ **使用后清空** ✗ + **把当前生命值设为 50%** ✗；② **强化普攻【无间剑树】** ✗（混合基数 + 10% 生命值代价 + 不恢复战技点 ✗，\"强化后\"形态同理 ✗）；③ **行迹**：本文档的行迹段落**为空** ✓（文档未列 ✓）⇒ 无可写 ✓；④ **星魂**未读 ✗（其中星魂 2「刃处于【地狱变】状态时，暴击率提高 15%」✗ —— 状态条件式 ✗，同 ② 一的判断 ✓）。 ⚠ **普攻钉第 6 行，其余三槽第 10 行**：文档里每个角色的普攻都写「100% 攻击力」，而普攻表的**第 6 行**才是 1.0（第 10 行是 1.4）—— 逐角色比对，文档数值全部等于第 6 行（AGENT §0.2 第 29 条）。",
+  "skill_levels": {
+    "COMMON": 6,
+    "SKILL": 10,
+    "TALENT": 10,
+    "ULTRA": 10
+  },
+  "_status": "implemented",
+  "_note": "当前（强化后）版本：`enhanced_skills: true` 让本角色读取 `enhanced_skills.json` 的当前技能行（普攻 50% 生命上限、终结技 150%/120% + 60%/60%、天赋 130%/25%）。`skill_effects.json` 的 1205/1、3、8 三项已经按当前行重写（全部改用生命上限；1205/3 的累计损失生命项保留）。审判标尺在 `BladeTest`；规则数字与强化行的对应见各条 `_note`。",
   "_gaps": [
-    "⛔ 【地狱变】**只剩三句**：① 「施放该战技后，本回合不会结束」（回合控制 ✗）；② 「该战技**无法恢复能量**」= **`blocks: skill, energy_gain`** ✓（`Battle.grantSkillEnergy` 读 `suppresses(energy_gain)`，1315 同拼法）—— ⚠ 本注记曾把这一句登记为「静默无效」，那条**作废**：读者一直都在；③ 「被敌方目标攻击的概率大幅提高」与**强化后**整块（仇恨是相对权重 ✗）。✅ **其余四句已落地（2026-11-11）**：`blocks: \"skill\"`（禁施放战技 ✓）、`MODIFY_ATTR ALL_DAMAGE_TYPE_BOOST` + `percent_from_skill_param: SKILL:3` + **`while_state: 地狱变`**（+40% 跟随状态 ✓）、`REPLACE_SKILL { skill: COMMON, skill_id: 8 }`（普攻换槽 ✓）、`CONSUME_HP`（30% 代价 + 1 点下限 ✓）。判据 `BladeTest.theSkillEntersHellscape`（三例：只禁战技槽 / 状态没了修饰在下一个回合边界被摘掉 / 普攻槽变成 8）。",
-    "✅ **天赋的「消耗生命值时」那一半已落地（2026-12-03）**：`talent_charge_on_hp_cost` / `talent_charge_on_hp_cost_eidolon6`（`HP_CONSUMED` 上与受击那两条同形，层数上限 5 / 4），判据 `BladeTest.theChargeComesFromSpendingHealthToo`；「**满层立即追加攻击并清空**」原就落地（`talent_followup_at_full_charge` + `_eidolon6` 变体，判据 `BladeTest`）。",
-    "✅ **终结技的三项基座已落地（2026-11-09）**：「#1%攻击力 + #2%生命上限 + **#5%本场战斗中累计已损失生命值**」= 策展表 `1205/3` 的 **`base_terms` 三项**，第三项用**新字段 `resource: 累计损失生命`**（`base_terms` 的项原来只能读**属性**，读不了「一个记账」）。累加由 `talent_accumulates_the_life_he_lost`（`HP_LOST` + `target == self` + `amountFromEvent`）维护；资源在文件头声明（`max: Integer.MAX_VALUE`）。⛔ **仍未写**：① 「累计不超过刃生命上限的 **90%**」—— `GAIN_RESOURCE` 没有「按属性比例封顶」的写法；② 「施放终结技后**清空**并重新累计」—— 清零本身可写（`REMOVE_RESOURCE`），但终结技的伤害**要读它**，先清后算就错 ⇒ 需要「结算之后」的时机。",
-    "✅ **强化普攻【无间剑树】的混合基数已落地（2026-11-09）**：行是 `[0.1, 0.56, 0.224, 1.4, 0.56]` —— #1 = 消耗 10% 生命上限（**不是伤害**）、主目标 = **#2 攻击力 + #4 生命上限**、相邻 = **#3 攻击力 + #5 生命上限**。引擎原来只读第 1 格当主份额、且只乘攻击力 ⇒ 生命上限那一项整个丢掉。修法：`SkillEffectSpec` 新增 **`base_terms`**（每项 `{main, adjacent, attribute}`，各项在**结算之前**相加 ⇒ 仍是一个实例、一次暴击），策展表给 `1205/8` 写了 ATTACK + HEALTH 两项。判据 `BladeTest.theCentreIsAnAttackTermPlusAMaxHpTerm`：实测 `atk=543.312、maxHp=2118.917 ⇒ 基数 3270.74`，结算 **1682.09**（落在基数之下、且远高于「只乘攻击力」的 304）。",
-    "✅ **星魂已读（2026-11-10）；1 与 6 的两半已于本轮落地**：星魂 2 **早就在**（`eidolon2_crit_while_hellscape`：`TURN_START` + `on_any: SKILL_CAST` + `self has_state 地狱变` → 暴击率 +15%），3/5 是等级 ✓。**星魂 1** ✅ `eidolon1_the_ultimates_designated_target_takes_the_tally` —— 新条件词 **`damage_is_main_target`**（只给 Blast 的**指定**目标，相邻那一发不吃）+ 新字段 **`after_zones`**（绝对量加在**已结算**的实例上，不进暴击/增伤/防御/抗性区）。**星魂 6** ✅ 两半：① 上限降到 **4 层**用「E6 变体 + `max_eidolon: 5` 互斥」写成（`talent_charge_on_hit_eidolon6` / `talent_followup_at_full_charge_eidolon6`）；② 追击 **+50% 生命上限** = 又一处 `after_zones`（`eidolon6_the_talent_followup_takes_half_the_max_hp`，用 `damage_type_is TALENT` 认那一发）。✅ **星魂 4（2026-11-11）**：「生命值百分比**从 >50% 降到 ≤50% 时** +20% 生命上限，最多 2 层」= `eidolon4_the_crossing_raises_his_max_hp`（`HP_LOST`）+ `eidolon4_the_crossing_raises_his_max_hp_on_hp_cost`（`HP_CONSUMED`，战技付的血也是「生命值百分比降低」）—— 条件就是**跨越**那一对（`target_hp_percent_before > 0.5` + `target_hp_percent <= 0.5`）；⚠ 旧登记「缺跨越事实」**作废**：`target_hp_percent_before` 第 181 轮就有（1203 先用），这一条当时只是没查。判据 `BladeTest.aCrossingRaisesHisMaxHpOnlyAtEidolonFour`。⇒ **六条星魂全部落地**；`_status` 仍是 partial，因为地狱变那六句、天赋的消耗那半、终结技的 90% 上限与清空还没写。"
+    "✅ **当前（强化后）版本已逐句核完并落地**：`_status` 从 partial 转为 implemented；26 条规则覆盖普攻/战技/终结技/天赋/秘技/强化普攻、三条行迹与六条星魂。强化后的三条行迹已经替换基础版：无尽形寿 = 终结技清空的累计损失改为 50%，吞忍百死 = 受疗 +20% 且 25% 治疗转化累计，坏劫隳亡 = 追击 +20% 并额外恢复 15 点能量。`enhanced_skills: true` 已启用；判据在 `BladeTest`。",
+    "✅ **角色加强三句**：① 技能基于生命上限 = `skill_effects.json` 的 1205/1、3、8 三项与天赋/秘技规则都改用 HEALTH（1205/3 仍是生命上限+累计损失生命）；② 天赋追击额外恢复能量 = 坏劫隳亡的 15 点能量由 `DAMAGE_SETTLED` 标记规则 `trace_cyclone_of_destruction_restores_energy` 发；③ 使用战技后受击概率大幅提高 = `skill_hellscape_state` 的`AGGRO_ADDED_RATIO ratio 10`（强化行第 5 格 = 10，×11），与地狱变同寿。",
+    "⭐ **已登记的近似**：① 天赋追击在文档分段表里是 3 段（0.33/0.33/0.34），引擎的规则伤害按每目标 1 个实例结算（总额 130% 生命上限），且规则伤害不削韧（文档全体破韧 30）；② 「施放该战技后，本回合不会结束」用 `INSERT_ACTION` 建模为插入的免费行动（上游 `TurnInsertAction`），引擎把它作为额外/插入回合边界，若某效果按「同一回合」精确计数可能有一拍差异；③ 终结技 `SET_HP` 的降低部分用 `HP_CONSUMED` 报告（引擎没有通用 HP 变化事件）；对刃自己的天赋充能、累计损失生命与星魂4 是正确的，但只监听 `HP_LOST` 的跨角色效果不会看到这次降低。"
   ],
   "resources": [
     {
       "id": "internal:1205/hp_lost_this_battle",
       "max": 2147483647,
-      "source": "1205 刃 终结技 大辟万死: 「…同时对其相邻目标造成等同于刃#3%攻击力+#4%生命上限+#6%本场战斗中累计已损失生命值的风属性伤害…本场战斗中累计已损失生命值最高不超过刃生命上限的#7%」",
-      "note": "这是**记账**不是面板：每次自己掉血就累加 `HP_LOST` 的事件量（`amount_from_event`）。⚠ 文档有一处**封顶**「不超过生命上限的 #7% = 90%」，引擎的 `GAIN_RESOURCE` 没有「按属性比例封顶」的写法 ⇒ **未封顶**，已登记在该角色的 `_gaps`；终结技后清空也未写。"
+      "source": "1205 刃 终结技 大辟万死 (强化后): 「…本场战斗中累计已损失生命值，最高不超过刃生命上限的90%…」",
+      "note": "累加所有自己损失的 HP：`HP_LOST`（受伤）与 `HP_CONSUMED`（战技/强化普攻/秘技的自付血，以及终结技 `SET_HP` 把当前生命设到 50% 的降低部分）；行迹吞忍百死的 25% 受疗转化也会加入。90% 上限由 `talent_tally_is_capped_at_ninety_percent` 在每次资源变化后按当前 MaxHP 夹取，终结技后由 `trace_endless_longevity_clears_half_the_tally` 清掉 50%，不再需要固定 max。"
     }
   ],
   "rules": [
     {
-      "on": "HP_LOST",
-      "id": "talent_accumulates_the_life_he_lost",
+      "on": "BATTLE_START",
+      "id": "eidolon3_levels",
+      "min_eidolon": 3,
+      "do": [
+        {
+          "op": "RAISE_SKILL_LEVEL",
+          "skill": "ULTRA",
+          "amount": 2
+        },
+        {
+          "op": "RAISE_SKILL_LEVEL",
+          "skill": "TALENT",
+          "amount": 2
+        }
+      ],
+      "source": "1205 刃 星魂 3 冶炼玄钢，铣淬寒芒: 「终结技等级+2，最多不超过15级；天赋等级+2，最多不超过15级。」",
+      "_note": "「终结技等级+2，天赋等级+2」= `RAISE_SKILL_LEVEL` ULTRA/TALENT +2。E3 让当前强化行的终结技和天赋参数跟着等级走（终结技主目标 150%/120%→162%/108%，天赋 130%→143%）；本规则排在 BATTLE_START 最前，后续读当前技能行的规则都看到已经抬高的等级。"
+    },
+    {
+      "on": "BATTLE_START",
+      "id": "eidolon5_levels",
+      "min_eidolon": 5,
+      "do": [
+        {
+          "op": "RAISE_SKILL_LEVEL",
+          "skill": "COMMON",
+          "amount": 1
+        },
+        {
+          "op": "RAISE_SKILL_LEVEL",
+          "skill": "SKILL",
+          "amount": 2
+        }
+      ],
+      "source": "1205 刃 星魂 5 十王判死，业镜悬照: 「战技等级+2，最多不超过15级；普攻等级+1，最多不超过10级。」",
+      "_note": "COMMON +1 / SKILL +2。当前强化普攻是 `REPLACE_SKILL` 把 COMMON 槽换成槽 8，`CanHit.skillLevel` 仍按 COMMON 槽加技能加成，所以 E5 的 COMMON +1 同时抬普通普攻和强化普攻；`enhanced_ranks.json` 的 120508 +1 与这条是同一个加成，不需要再给槽 8 单独抬一次。判据 `BladeTest.theFifthEidolonRaisesTheEnhancedBasicsLevelWithTheBasicSlot`。"
+    },
+    {
+      "on": "BATTLE_START",
+      "id": "trace_swallow_ten_thousand_deaths_healing_taken",
+      "do": [
+        {
+          "op": "MODIFY_ATTR",
+          "attribute": "HEAL_TAKEN_RATIO",
+          "percent": 0.2,
+          "permanent": true,
+          "target": "self"
+        }
+      ],
+      "source": "1205 刃 行迹 吞忍百死 (强化后): 「受到治疗时的回复量提高20%。接受治疗后会将25%的治疗数值转化为终结技的累计已损失生命值。」",
+      "_note": "「受到治疗时的回复量提高20%」= `MODIFY_ATTR HEAL_TAKEN_RATIO percent 0.2 permanent` 挂在刃自己身上，作用于所有来源的治疗；与 `HEALED` 上的 25% 转化是一条行迹的两半（转化见 `trace_swallow_ten_thousand_deaths_healing_to_tally`）。强化后这一条替换了基础版的「无间剑树击中弱点击破目标回复5%生命上限+100」，基础效果不再实现。"
+    },
+    {
+      "on": "BATTLE_START",
+      "id": "technique_opening_aoe",
       "when": [
-        "target == self"
+        "self has_state sys:technique"
       ],
       "do": [
         {
-          "op": "GAIN_RESOURCE",
-          "resource": "internal:1205/hp_lost_this_battle",
-          "amountFromEvent": true
+          "op": "CONSUME_HP",
+          "scale": "owner_max_hp",
+          "percent": 0.2,
+          "target": "self"
+        },
+        {
+          "op": "DAMAGE",
+          "scale": "owner_max_hp",
+          "percent": 0.4,
+          "element": "Wind",
+          "target": "all_enemies"
         }
       ],
-      "source": "1205 刃 终结技 大辟万死: 「…+#5%本场战斗中累计已损失生命值…本场战斗中累计已损失生命值最高不超过刃生命上限的#7%」",
-      "_note": "「本场战斗中**累计已损失生命值**」—— ① `HP_LOST` + **`target == self`**（只有**他自己**掉的血算 ✓，队友掉的、敌人掉的不算）；② `amount_from_event: true` 取**这次事件的量**（正是「已损失生命值」✓）；③ 累加落在身上的资源 `累计损失生命` ✓。⚠ **两处未写**（登记）(a) 「最高不超过刃**生命上限的 90%**」—— `GAIN_RESOURCE` 没有「按属性比例封顶」的写法；(b) 「施放终结技后**清空**并重新累计」—— 需要一个「终结技后清零」的副作用，而清零本身可写（`REMOVE_RESOURCE`），只是终结技的伤害结算**要读它**，先清后算就错了 ⇒ 需要「结算之后」的时机。",
-      "_status": "implemented"
+      "source": "1205 刃 秘技 业途风: 「立即攻击敌人，进入战斗后消耗等同于刃生命上限20%的生命值，同时对敌方全体造成等同于刃生命上限40%的风属性伤害。」",
+      "_note": "秘技进入战斗后的两半，顺序与原文一致：① 代价 `CONSUME_HP scale owner_max_hp percent 0.2`（`CONSUME_HP` 自带 1 点下限，对应「若当前生命值不足…降至1点」）；② 伤害 `DAMAGE scale owner_max_hp percent 0.4 element Wind target all_enemies`。代价先发 `HP_CONSUMED`，会进入天赋充能、累计损失生命和星魂4的既有通道。判据 `BladeTest.theTechniqueCostsTwentyPercentOfMaxHp`。"
     },
     {
       "on": "SKILL_CAST",
@@ -67,41 +130,135 @@
           "target": "self"
         },
         {
+          "op": "MODIFY_ATTR",
+          "attribute": "AGGRO_ADDED_RATIO",
+          "ratio": 10,
+          "turns": 3,
+          "while_state": "char:1205/hellscape",
+          "target": "self"
+        },
+        {
           "op": "REPLACE_SKILL",
           "skill": "COMMON",
           "skill_id": 8,
           "turns": 3,
           "target": "self"
+        },
+        {
+          "op": "INSERT_ACTION",
+          "target": "self"
         }
       ],
-      "source": "1205 刃 战技 地狱变 (120502, BPSkill/Enhance): 「消耗等同于刃生命上限30%的生命值，进入【地狱变】状态。处于【地狱变】状态时无法施放战技，同时使自身造成的伤害提高40%，普攻【支离剑】强化为【无间剑树】，持续3回合。…」 + 「消耗等同于刃生命上限 30% 的生命值」（同一施放 ✓）",
-      "_note": "「**进入【地狱变】状态**…持续 **3 回合**」—— ⭐ **2026-11-11 补齐四句**：① 状态 `APPLY_BUFF 地狱变` + **`ticks_on: self`** ✓；② 「处于【地狱变】状态时**无法施放战技**」= **`blocks: skill`**（`SkillCastability.allows` 读它：槽 2 被禁 ✓；与 1315【绝命对峙】同形 ✓）；③ 「使自身造成的**伤害提高 40%**」= `MODIFY_ATTR ALL_DAMAGE_TYPE_BOOST` + **`percent_from_skill_param: SKILL:3`**（0.4 是战技行第 4 格 —— 读行、不写死；星魂 5 抬等级时它跟着动 ✓）+ **`while_state: 地狱变`** ✓ —— 这正是**跟随状态**的修饰：状态被移除后，buff tick 在回合边界把它摘掉 ✓（旧注记担心的那件事，引擎第 205 轮已经有了 ✓）；④ 「普攻【支离剑】**强化为**【无间剑树】」= `REPLACE_SKILL { skill: COMMON, skill_id: 8, turns: 3 }` ✓（`skill_id` 是**槽位 8**，不是数据行 120508 —— 装载器按 skills.json 的内层键索引 ✓，与 1111/1315 同形 ✓）；⑤ 「消耗 30% 生命上限」= `CONSUME_HP` ✓（含 1 点下限）。⚠ **仍未写**：① 「施放该战技后，**本回合不会结束**」（回合控制）；② 「该战技**无法恢复能量**」= **`blocks: skill, energy_gain`** ✓（读者是 `Battle.grantSkillEnergy`）—— ⚠ 旧注记说这个词「至今没有读者」，**作废**；③ 「被敌方目标**攻击的概率大幅提高**」与 **强化后**整块。⚠ **近似**：技能替换用 `turns: 3` 与状态同寿（没有「按状态替换」的门）；当前没有东西会提前移除【地狱变】，两者同步。"
+      "source": "1205 刃 战技 地狱变 (强化后): 「处于【地狱变】状态时无法施放战技，同时使自身造成的伤害提高40%，被敌方目标攻击的概率大幅提高，普攻【支离剑】强化为【无间剑树】，持续3回合。」",
+      "_note": "当前地狱变的六句：① 30% 生命上限代价（`CONSUME_HP`，1 点下限）；② `APPLY_BUFF char:1205/hellscape` 3 回合，`blocks: skill, energy_gain`（禁战技/禁回能）；③ 伤害提高 40% = `MODIFY_ATTR ALL_DAMAGE_TYPE_BOOST``percent_from_skill_param: SKILL:3` + `while_state`；④ 强化后新增 `MODIFY_ATTR AGGRO_ADDED_RATIO ratio 10`（当前强化行第 5 格 = 10；`ratio` 是引擎自己的单位，10 = ×11；正文只写「大幅提高」，数值读强化行）；⑤ `REPLACE_SKILL COMMON skill_id 8`；⑥ `INSERT_ACTION target self` = 「施放该战技后，本回合不会结束」——引擎的 inserted free action，与上游 `TurnInsertAction` 同形。判据 `BladeTest.theSkillEntersHellscape` / `theStateForbidsTheSkillSlotAlone` / `theDamageBoostLastsOnlyAsLongAsTheState` / `theSkillRaisesAggroAndInsertsTheFreeAction`。"
     },
     {
-      "on": "BATTLE_START",
-      "id": "technique_opening_aoe",
+      "on": "CAST_SETUP",
+      "id": "enhanced_basic_costs_health",
       "when": [
-        "self has_state sys:technique"
+        "actor == self",
+        "from_skill COMMON",
+        "self has_state char:1205/hellscape"
       ],
       "do": [
         {
-          "op": "DAMAGE",
+          "op": "CONSUME_HP",
           "scale": "owner_max_hp",
-          "percent": 0.4,
-          "element": "Wind",
-          "target": "all_enemies"
+          "percent_from_skill_param": "COMMON:0",
+          "target": "self"
         }
       ],
-      "source": "1205 刃 秘技 业途风 (120507, Maze/MazeAttack): 「立即攻击敌人，进入战斗后消耗等同于刃生命上限20%的生命值，同时对敌方全体造成等同于刃生命上限40%的风属性伤害。…」",
-      "_note": "「进入战斗后…同时对敌方全体造成等同于刃**生命上限 40%** 的风属性伤害」—— ① 门槛 `self has_state 秘技` ✓（第 178 轮 ✓）；② 倍率用 `scale: owner_max_hp` ✓（第 189 轮 ✓）；③ `all_enemies` ✓。⚠ **登记**：同句的「**消耗等同于刃生命上限 20% 的生命值**」✗（自损血量 ✗）与「若生命值不足则降至 1 点」✗。⇒ 本条只写**伤害**这一半 ✓（它是独立效果 ✓，不是\"伤害的近似\" ✓）；血量代价的缺失写在注释里 ✓。"
+      "source": "1205 刃 强化普攻 无间剑树 (强化后): 「消耗等同于刃生命上限10%的生命值，对指定敌方单体造成等同于刃130%生命上限的风属性伤害，同时对其相邻目标造成等同于刃52%生命上限的风属性伤害。」",
+      "_note": "强化普攻的两半：① 10% 生命上限代价在 `CAST_SETUP` + `from_skill COMMON` + `self has_state hellscape` 上，`CONSUME_HP scale owner_max_hp percent_from_skill_param COMMON:0`（当前 COMMON 槽已被 `REPLACE_SKILL` 换成槽 8，第 1 格 = 0.1）；代价先于伤害，1 点下限；`HP_CONSUMED` 进入天赋充能/累计/星魂4。② 伤害在 `skill_effects.json` 1205/8：主目标 #2 = 130% 生命上限、相邻 #3 = 52%；`bp_add` 当前行是 0，所以不恢复战技点（引擎的 `StandardSkillPointPolicy` 读数据行）。判据 `BladeTest.theEnhancedBasicCostsTenPercentOfMaxHp` / `theBasicAttackScalesWithMaxHp`。"
+    },
+    {
+      "on": "HP_LOST",
+      "id": "talent_accumulates_the_life_he_lost",
+      "when": [
+        "target == self"
+      ],
+      "do": [
+        {
+          "op": "GAIN_RESOURCE",
+          "resource": "internal:1205/hp_lost_this_battle",
+          "amountFromEvent": true,
+          "target": "self"
+        }
+      ],
+      "source": "1205 刃 终结技 大辟万死 (强化后): 「本场战斗中累计已损失生命值最高不超过刃生命上限的90%，施放终结技后会清空并进行重新累计。」",
+      "_note": "累计已损失生命值是一笔记账而不是面板：`HP_LOST` + `target == self` -> `GAIN_RESOURCE` `amount_from_event`。`HP_CONSUMED` 那半在另一条规则（技能/强化普攻/秘技的自付血，以及终结技把当前生命设为 50% 时产生的损失都从 `HP_CONSUMED` 进来）。上限 90% 由 `talent_tally_is_capped_at_ninety_percent` 在每次资源变化后夹取；终结技后的 50% 清空由`trace_endless_longevity_clears_half_the_tally` 在攻击结束后执行。"
+    },
+    {
+      "on": "HP_CONSUMED",
+      "id": "talent_accumulates_the_life_he_lost_on_hp_cost",
+      "when": [
+        "target == self"
+      ],
+      "do": [
+        {
+          "op": "GAIN_RESOURCE",
+          "resource": "internal:1205/hp_lost_this_battle",
+          "amountFromEvent": true,
+          "target": "self"
+        }
+      ],
+      "source": "1205 刃 天赋 倏忽恩赐 (强化后): 「刃受到伤害或消耗生命值时，获得1层充能，最多叠加5层。该效果每次受到攻击最多叠加1层。」",
+      "_note": "累计损失生命的第二通道：`HP_CONSUMED` + `target == self` -> `GAIN_RESOURCE amount_from_event`。技能 30%、强化普攻 10%、秘技 20% 以及终结技 `SET_HP` 的降低部分都发 `HP_CONSUMED`；游戏的被动在 OnHPChange 上累加任何 HP 减少，所以「本场战斗中累计已损失生命值」必须同时包含 `HP_LOST` 和 `HP_CONSUMED`（旧版只写 HP_LOST，漏了自付血）。90% 上限和 50% 清空分别由 `talent_tally_is_capped_at_ninety_percent` / `trace_endless_longevity_clears_half_the_tally` 负责。"
+    },
+    {
+      "on": "RESOURCE_CHANGED",
+      "id": "talent_tally_is_capped_at_ninety_percent",
+      "when": [
+        "resource_changed:internal:1205/hp_lost_this_battle",
+        "self_resource_percent:internal:1205/hp_lost_this_battle > 0.9"
+      ],
+      "do": [
+        {
+          "op": "REMOVE_RESOURCE",
+          "resource": "internal:1205/hp_lost_this_battle",
+          "value": {
+            "type": "add",
+            "inputs": [
+              {
+                "type": "sub",
+                "left": {
+                  "type": "resource",
+                  "resource": "internal:1205/hp_lost_this_battle"
+                },
+                "right": {
+                  "type": "mul",
+                  "inputs": [
+                    {
+                      "type": "const",
+                      "value": 0.9
+                    },
+                    {
+                      "type": "attr",
+                      "attribute": "HEALTH"
+                    }
+                  ]
+                }
+              },
+              {
+                "type": "const",
+                "value": 1
+              }
+            ]
+          },
+          "target": "self"
+        }
+      ],
+      "source": "1205 刃 终结技 大辟万死 (强化后): 「本场战斗中累计已损失生命值最高不超过刃生命上限的90%，施放终结技后会清空并进行重新累计。」",
+      "_note": "上限是当前生命上限的 90%，不是固定值：`RESOURCE_CHANGED` + `resource_changed:<tally>` + `self_resource_percent:<tally> > 0.9`（引擎新增的“自身资源 / 当前 MaxHP”数值变量），超出部分用 `REMOVE_RESOURCE` 的 `value` 表达式`tally - 0.9 × current MaxHP + 1` 扣掉（REMOVE_RESOURCE 按整数点扣，+1 保证取整后一定落到上限以下，避免在 0.9 的浮点边缘反复触发）。`self_attr:HEALTH` 读当前最大生命，所以星魂4 的 +20% 上限会跟着变。每次 `HP_LOST`、`HP_CONSUMED`、`HEALED` 转化产生资源变化时都会经过这个夹子。判据 `BladeTest.theTallyIsCappedAtNinetyPercentOfHisMaxHp`。"
     },
     {
       "on": "TAKING_HIT",
       "id": "talent_charge_on_hit",
-      "max_eidolon": 5,
       "when": [
         "target == self"
       ],
+      "max_eidolon": 5,
+      "per_attack": 1,
       "do": [
         {
           "op": "ADD_STACK",
@@ -112,17 +269,17 @@
           "target": "self"
         }
       ],
-      "source": "1205 刃 天赋 倏忽恩赐 (120504, Enhance/FollowUp): 「刃受到伤害或消耗生命值时，获得1层充能，最多叠加5层。该效果每次受到攻击最多叠加1层。…」",
-      "_note": "「刃**受到伤害**…获得 **1 层充能**，最多叠加 **5 层**。该效果**每次受到攻击最多叠加 1 层**」—— ① 事件 `TAKING_HIT` ✓ + `target == self` ✓；② 层数 `ADD_STACK` + **`max_stacks: 5`** ✓（与 8003 的【灼热意志】同形 ✓）；③ 「每次受到攻击最多叠加 1 层」在本写法下**自动成立** ✓（`TAKING_HIT` 每次受击只发一次 ✓）。⚠ **`max_eidolon: 5`** 与星魂 6 的变体（`max_stacks: 4`）互斥 —— 「充能的层数上限降低至4层」是**改一个已存在的数**，`MODIFY_RULE` 没有改 `max_stacks` 的口子 ⇒ 按 1210 星魂 6 的同一手法写成**变体规则** ✓。⚠ **登记**：② 「强化后」形态的两处数字 ✗。⭐ **① 「或消耗生命值时」已落地（2026-12-03）**：`talent_charge_on_hp_cost` / `talent_charge_on_hp_cost_eidolon6`（`HP_CONSUMED` 上与受击那两条同形）。",
-      "_status": "implemented"
+      "source": "1205 刃 天赋 倏忽恩赐 (强化后): 「刃受到伤害或消耗生命值时，获得1层充能，最多叠加5层。该效果每次受到攻击最多叠加1层。」",
+      "_note": "「受到伤害…获得1层充能，最多5层；每次受到攻击最多叠加1层」—— `TAKING_HIT` 每个结算实例发一次（多段攻击会发多次），`per_attack: 1` 才是引擎里「每次受到攻击最多 1 层」的拼法。`ADD_STACK max_stacks: 5`；E6 变体上限4。判据 `BladeTest.theTalentChargeIsGainedOncePerAttack` / `theChargeNeverExceedsFive`。"
     },
     {
       "on": "TAKING_HIT",
       "id": "talent_charge_on_hit_eidolon6",
-      "min_eidolon": 6,
       "when": [
         "target == self"
       ],
+      "min_eidolon": 6,
+      "per_attack": 1,
       "do": [
         {
           "op": "ADD_STACK",
@@ -133,17 +290,16 @@
           "target": "self"
         }
       ],
-      "source": "1205 刃 星魂 6 命留魂销，复返此身: 「充能的层数上限降低至4层。…」 参数 = [0.5]",
-      "_note": "「充能的层数上限**降低至 4 层**」—— 层数上限写在 `ADD_STACK.max_stacks` 上，`MODIFY_RULE` 没有改它的口子 ⇒ 写成基础那条的 **E6 变体**（`min_eidolon: 6` + `max_stacks: 4`），基础那条加 `max_eidolon: 5` 与之互斥，同一时刻只有一条生效 ✓（与 1210 星魂 6、1313 星魂 6 同一手法）。判据 `BladeTest.theSixthEidolonLowersTheChargeCapToFour`。",
-      "_status": "implemented"
+      "source": "1205 刃 星魂 6 命留魂销，复返此身: 「充能的层数上限降低至4层。天赋触发追加攻击造成的伤害额外提高，提高数值等同于刃50%的生命上限。」",
+      "_note": "星魂6 的层数上限 4 在受击入口上的变体；与 `talent_charge_on_hit` 互斥（E6 才生效），同样 `per_attack: 1` 保证一次攻击最多一层。"
     },
     {
       "on": "HP_CONSUMED",
       "id": "talent_charge_on_hp_cost",
-      "max_eidolon": 5,
       "when": [
         "target == self"
       ],
+      "max_eidolon": 5,
       "do": [
         {
           "op": "ADD_STACK",
@@ -154,17 +310,16 @@
           "target": "self"
         }
       ],
-      "source": "1205 刃 天赋 倏忽恩赐 (120504, Enhance/FollowUp): 「刃受到伤害**或消耗生命值时**，获得1层充能，最多叠加5层。…」",
-      "_note": "「…或**消耗生命值时**，获得 **1 层充能**，最多叠加 **5 层**」= 受击那半的**同形规则**，事件换成 **`HP_CONSUMED`** ✓（`CONSUME_HP` 自己发它，payload 的 actor/target 都是付血的人 ✓ ⇒ `target == self` ✓）。⚠ 两个入口是两个事件（受击 `TAKING_HIT` / 付血 `HP_CONSUMED`）⇒ 两条规则；「该效果每次受到攻击最多叠加 1 层」只管受击那半 ✓，付血这一半每次事件本来就是一层 ✓。⚠ 层数上限的两个变体与受击那两条逐字对应（E0–E5 = 5 / E6 = 4）✓；满层后的追击仍由 `STACK_GAINED` 那两条接管 ✓（不关心层数从哪个入口来 ✓）。判据 `BladeTest.theChargeComesFromSpendingHealthToo`（E5：连付 4 次 = 4 层；E6：第 4 次到顶 ⇒ 追击并清空 = 0）。",
-      "_status": "implemented"
+      "source": "1205 刃 天赋 倏忽恩赐 (强化后): 「刃受到伤害或消耗生命值时，获得1层充能，最多叠加5层。该效果每次受到攻击最多叠加1层。」",
+      "_note": "「消耗生命值」入口：`HP_CONSUMED` + `target == self` -> 1 层充能，`max_stacks: 5`（E6 变体 4）。技能 30%、强化普攻 10%、秘技 20% 的 `CONSUME_HP`，以及终结技 `SET_HP` 把当前生命降到 50% 时的 `HP_CONSUMED` 都从这一条；「每次受到攻击最多 1 层」只管受击那半，这一半每个事件本来就是一层。判据 `BladeTest.theChargeComesFromSpendingHealthToo`。"
     },
     {
       "on": "HP_CONSUMED",
       "id": "talent_charge_on_hp_cost_eidolon6",
-      "min_eidolon": 6,
       "when": [
         "target == self"
       ],
+      "min_eidolon": 6,
       "do": [
         {
           "op": "ADD_STACK",
@@ -175,19 +330,24 @@
           "target": "self"
         }
       ],
-      "source": "1205 刃 星魂 6 命留魂销，复返此身: 「充能的层数上限降低至4层。…」",
-      "_note": "受击那半的 E6 变体（`min_eidolon: 6` + `max_stacks: 4`）在**付血**入口上的同形；与 `talent_charge_on_hp_cost` 互斥 ✓。",
-      "_status": "implemented"
+      "source": "1205 刃 星魂 6 命留魂销，复返此身: 「充能的层数上限降低至4层。天赋触发追加攻击造成的伤害额外提高，提高数值等同于刃50%的生命上限。」",
+      "_note": "星魂6 的层数上限 4 在「消耗生命值」入口上的变体；与 `talent_charge_on_hp_cost` 互斥。"
     },
     {
       "on": "STACK_GAINED",
       "id": "talent_followup_at_full_charge",
-      "max_eidolon": 5,
       "when": [
         "self stack_added char:1205/charge",
         "self_stacks:char:1205/charge >= 5"
       ],
+      "max_eidolon": 5,
       "do": [
+        {
+          "op": "APPLY_BUFF",
+          "buff": "internal:1205/followup_energy",
+          "permanent": true,
+          "target": "self"
+        },
         {
           "op": "DAMAGE",
           "target": "all_enemies",
@@ -195,19 +355,15 @@
           "damage_type": "TALENT",
           "parts": [
             {
-              "scale": "self_attr:ATTACK",
-              "percent_from_skill_param": "TALENT:1"
-            },
-            {
               "scale": "self_attr:HEALTH",
-              "percent_from_skill_param": "TALENT:3"
+              "percent_from_skill_param": "TALENT:1"
             }
           ]
         },
         {
           "op": "HEAL",
           "scale": "owner_max_hp",
-          "percent": 0.25,
+          "percent_from_skill_param": "TALENT:2",
           "target": "self"
         },
         {
@@ -218,21 +374,31 @@
             "buff": "char:1205/charge"
           },
           "target": "self"
+        },
+        {
+          "op": "REMOVE_STATE",
+          "buff": "internal:1205/followup_energy",
+          "target": "self"
         }
       ],
-      "source": "1205 刃 天赋 倏忽恩赐 (120504, AoEAttack): 「当充能叠加至上限时，立即对敌方全体施放1次追加攻击，造成等同于刃44%攻击力+110%生命上限的风属性伤害并回复等同于刃生命上限25%的生命值，施放追加攻击后，消耗所有充能。」 行 = [#2=0.44, #3=0.25, #4=1.1]",
-      "_note": "「当充能**叠加至上限**时，**立即**对敌方全体施放 1 次**追加攻击**」—— ① 触发 = **`STACK_GAINED`** + `self stack_added 充能`（每层发一次）+ **`self_stacks:充能 >= 5`**（上限即 5；同事件内条件能看到 `ADD_STACK` 刚写进去的那一层 ✓）；② 伤害 = 行 **#2 = 44% 攻击力 + #4 = 110% 生命上限**（`TALENT:1` / `TALENT:3` 两项 `parts`，**一个实例、一次暴击** ✓，同一个 `base_terms` 语义）；③ 类型 `damage_type: TALENT` ⇒ 这一发在引擎里就是「天赋的追击」（`SkillCategory` 没有「天赋」这一档：天赋行的 `attack_type` 是 null）⇒ 星魂 6 的那半用 **`damage_type_is TALENT`** 认得出它 ✓；④ 「并回复 **25% 生命上限**」= `HEAL scale: owner_max_hp percent: 0.25` ✓；⑤ 「施放追加攻击后，**消耗所有充能**」= 同一条规则的**最后一个效果** `REMOVE_STACK`，数量用 **`value: {type: stacks, buff: 充能}`**（读**当前层数** ⇒ 就是「所有」，而不是写死一个 5）✓（§8 第 1 条：改数据的排同事件最后 ✓）。⚠ **未写**：这一发**不削韧**（规则伤害的引擎约定，行 `stance_list.all = 30` 未落地）；「强化后」的 130% 生命上限 ✗。",
-      "_status": "implemented"
+      "source": "1205 刃 天赋 倏忽恩赐 (强化后): 「当充能叠加至上限时，立即对敌方全体施放1次追加攻击，造成等同于刃130%生命上限的风属性伤害并回复等同于刃生命上限25%的生命值，施放追加攻击后，消耗所有充能。」；行迹 坏劫隳亡 (强化后): 「天赋施放的追加攻击伤害提高20%并额外恢复15点能量。」",
+      "_note": "满层追击：`STACK_GAINED` + `self stack_added char:1205/charge` + `self_stacks:char:1205/charge >= 5`；① 伤害 130% 生命上限（`TALENT:1`，当前强化行；不再读 ATK）；② 回复 25% 生命上限（`TALENT:2`）；③ 先用标记 `internal:1205/followup_energy` 包住这一发，行迹坏劫隳亡当前版的额外 15 点能量由 `trace_cyclone_of_destruction_restores_energy` 在首个 `DAMAGE_SETTLED` 上发一次（不能挂在每个目标的伤害实例上，AoE 会重复发）；④ 用 `value: stacks` 清空所有充能。星魂6 的 +50% 生命上限是单独的 `after_zones` 规则，追击的 +20% 是单独的 `BOOST_DAMAGE` 规则。⚠ 文档的分段表把这一发写成 3 段（0.33/0.33/0.34）；本引擎规则伤害是每目标 1 个实例（总额 130% 生命上限），且规则伤害不削韧——已登记在 `_gaps`。判据 `BladeTest.theFifthLayerPaysTheFollowupAndConsumesEveryCharge` / `theTalentFollowupRestoresFifteenEnergyAndIsBoostedByTwentyPercent` / `theFollowupHealsAQuarterOfHisMaxHp`。"
     },
     {
       "on": "STACK_GAINED",
       "id": "talent_followup_at_full_charge_eidolon6",
-      "min_eidolon": 6,
       "when": [
         "self stack_added char:1205/charge",
         "self_stacks:char:1205/charge >= 4"
       ],
+      "min_eidolon": 6,
       "do": [
+        {
+          "op": "APPLY_BUFF",
+          "buff": "internal:1205/followup_energy",
+          "permanent": true,
+          "target": "self"
+        },
         {
           "op": "DAMAGE",
           "target": "all_enemies",
@@ -240,19 +406,15 @@
           "damage_type": "TALENT",
           "parts": [
             {
-              "scale": "self_attr:ATTACK",
-              "percent_from_skill_param": "TALENT:1"
-            },
-            {
               "scale": "self_attr:HEALTH",
-              "percent_from_skill_param": "TALENT:3"
+              "percent_from_skill_param": "TALENT:1"
             }
           ]
         },
         {
           "op": "HEAL",
           "scale": "owner_max_hp",
-          "percent": 0.25,
+          "percent_from_skill_param": "TALENT:2",
           "target": "self"
         },
         {
@@ -263,40 +425,130 @@
             "buff": "char:1205/charge"
           },
           "target": "self"
+        },
+        {
+          "op": "REMOVE_STATE",
+          "buff": "internal:1205/followup_energy",
+          "target": "self"
         }
       ],
-      "source": "1205 刃 星魂 6 + 天赋 倏忽恩赐: 「充能的层数上限降低至4层。天赋触发追加攻击造成的伤害额外提高…」 —— 上限 4 之后的「叠加至上限」就是 4 层",
-      "_note": "基础那条的 **E6 变体**：层数上限降到 **4** 之后，「叠加至上限」的阈值也是 **4**（`self_stacks:充能 >= 4`），其余效果逐字相同（同一句天赋）。⚠ 与基础那条互斥（`max_eidolon: 5` / `min_eidolon: 6`）✓。",
-      "_status": "implemented"
+      "source": "1205 刃 星魂 6 命留魂销，复返此身: 「充能的层数上限降低至4层。天赋触发追加攻击造成的伤害额外提高，提高数值等同于刃50%的生命上限。」",
+      "_note": "星魂6 把层数上限降到 4 之后的满层追击：阈值 `self_stacks:charge >= 4`，其余效果（130% 生命上限伤害、25% 生命上限回复、行迹标记、消耗所有充能）与基础那条逐字同形；15 点能量由标记规则 `trace_cyclone_of_destruction_restores_energy` 统一发。与基础规则互斥。"
     },
     {
       "on": "DEALING_DAMAGE",
-      "id": "eidolon6_the_talent_followup_takes_half_the_max_hp",
-      "min_eidolon": 6,
+      "id": "trace_cyclone_of_destruction_followup_boost",
       "when": [
         "actor == self",
         "damage_type_is TALENT"
       ],
       "do": [
         {
-          "op": "ADD_DAMAGE",
-          "scale": "self_attr:HEALTH",
-          "percent": 0.5,
-          "after_zones": true
+          "op": "BOOST_DAMAGE",
+          "percent": 0.2
         }
       ],
-      "source": "1205 刃 星魂 6 命留魂销，复返此身: 「…天赋触发追加攻击造成的伤害额外提高，提高数值等同于刃50%的生命上限。」 参数 = [0.5]（`data/eidolons.json` 1205 → rank \"6\"）",
-      "_note": "「天赋触发**追加攻击**造成的伤害**额外提高**，提高数值等同于刃 **50%** 生命上限」—— ① 认哪一发 = **`damage_type_is TALENT`** ✓：天赋的那发追击规则自己写着 `damage_type: TALENT`（`talent_followup_at_full_charge*`），普攻/战技/终结技的实例分别是 NORMAL ⇒ 不会串台 ✓（`SkillCategory` 没有「天赋」这一档 —— 天赋行的 `attack_type` 是 null —— 所以用**伤害类型**而不是施放类别）；② 「**额外提高**…数值等同于」= 又一次**已结算实例上的绝对量** ⇒ `after_zones: true`（与星魂 1 同一个能力）✓ + `scale: self_attr:HEALTH percent: 0.5` = 50% 生命上限 ✓。判据 `BladeTest.theSixthEidolonAddsHalfHisMaxHpToTheFollowup`（同一发在 E5 与 E6 的差 = 0.5 × 生命上限，逐字相等）。",
-      "_status": "implemented"
+      "source": "1205 刃 行迹 坏劫隳亡 (强化后): 「天赋施放的追加攻击伤害提高20%并额外恢复15点能量。」",
+      "_note": "坏劫隳亡当前版的 +20%：`DEALING_DAMAGE` + `damage_type_is TALENT` -> `BOOST_DAMAGE percent 0.2`；只作用于天赋追击那一发，不碰普攻/终结技。+15 能量由下一条 `DAMAGE_SETTLED` 标记规则发，每次满层只发一次。判据 `BladeTest.theTalentFollowupRestoresFifteenEnergyAndIsBoostedByTwentyPercent`。"
+    },
+    {
+      "on": "DAMAGE_SETTLED",
+      "id": "trace_cyclone_of_destruction_restores_energy",
+      "when": [
+        "actor == self",
+        "damage_type_is TALENT",
+        "self has_state internal:1205/followup_energy"
+      ],
+      "do": [
+        {
+          "op": "GAIN_ENERGY",
+          "amount": 15,
+          "target": "self"
+        },
+        {
+          "op": "REMOVE_STATE",
+          "buff": "internal:1205/followup_energy",
+          "target": "self"
+        }
+      ],
+      "source": "1205 刃 行迹 坏劫隳亡 (强化后): 「天赋施放的追加攻击伤害提高20%并额外恢复15点能量。」",
+      "_note": "坏劫隳亡当前版的 +15 能量：两条满层追击规则先用 `internal:1205/followup_energy` 永久标记包住这一发（伤害前落下、规则末尾摘掉），本规则在 `DAMAGE_SETTLED` + `damage_type_is TALENT` + 标记仍在时发 `GAIN_ENERGY amount 15` 并摘标记。这样 AoE 的多个伤害实例只发一次能量；标记规则本身不带 `星魂` 来源，15 是行迹参数而不是某个星魂的参数。判据 `BladeTest.theTalentFollowupRestoresFifteenEnergyAndIsBoostedByTwentyPercent`。"
+    },
+    {
+      "on": "HEALED",
+      "id": "trace_swallow_ten_thousand_deaths_healing_to_tally",
+      "when": [
+        "target == self"
+      ],
+      "do": [
+        {
+          "op": "GAIN_RESOURCE",
+          "resource": "internal:1205/hp_lost_this_battle",
+          "value": {
+            "type": "mul",
+            "inputs": [
+              {
+                "type": "event_amount"
+              },
+              {
+                "type": "const",
+                "value": 0.25
+              }
+            ]
+          },
+          "target": "self"
+        }
+      ],
+      "source": "1205 刃 行迹 吞忍百死 (强化后): 「受到治疗时的回复量提高20%。接受治疗后会将25%的治疗数值转化为终结技的累计已损失生命值。」",
+      "_note": "行迹吞忍百死当前版的 25% 转化：`HEALED` + `target == self` -> `GAIN_RESOURCE` `value = event_amount × 0.25`。`event_amount` 是本次实际回复量（含 20% 受疗加成之后的 `HEALED` 数值）；资源 90% 上限由 `talent_tally_is_capped_at_ninety_percent` 夹取。受疗 +20% 在 `trace_swallow_ten_thousand_deaths_healing_taken`。判据 `BladeTest.theSecondTraceConvertsHealingIntoTheTally`。"
+    },
+    {
+      "on": "ATTACK_FINISHED",
+      "id": "trace_endless_longevity_clears_half_the_tally",
+      "when": [
+        "actor == self",
+        "from_skill_id == 3"
+      ],
+      "do": [
+        {
+          "op": "REMOVE_RESOURCE",
+          "resource": "internal:1205/hp_lost_this_battle",
+          "scale": "self_resource:internal:1205/hp_lost_this_battle",
+          "percent": 0.5,
+          "target": "self"
+        }
+      ],
+      "source": "1205 刃 行迹 无尽形寿 (强化后): 「刃施放终结技清空的累计已损失生命值改为50%。」",
+      "_note": "行迹无尽形寿当前版替换了基础版的「HP≤50% 受疗提高20%」：施放终结技后清空的累计已损失生命值从全部改为 50%。`ATTACK_FINISHED` + `actor == self` + `from_skill_id == 3`（ATTACK_FINISHED 只带槽位、不带施放类别；终结技是槽 3）在终结技的全部伤害与星魂1追加之后执行 `REMOVE_RESOURCE scale self_resource:<tally> percent 0.5`（REMOVE_RESOURCE 按当前值夹取，正好是清掉一半）。基础版受疗加成不再实现。判据 `BladeTest.theUltimateClearsHalfTheTallyAfterDamage`。"
+    },
+    {
+      "on": "CAST_SETUP",
+      "id": "ultimate_sets_hp_to_half",
+      "when": [
+        "actor == self",
+        "from_category ULTRA"
+      ],
+      "do": [
+        {
+          "op": "SET_HP",
+          "scale": "owner_max_hp",
+          "percent": 0.5,
+          "target": "self"
+        }
+      ],
+      "source": "1205 刃 终结技 大辟万死 (强化后): 「将刃的当前生命值转化为生命上限的50%」",
+      "_note": "`SET_HP scale owner_max_hp percent 0.5` 在 `CAST_SETUP` + `from_category ULTRA`（伤害之前）把当前生命设为 50%。`SET_HP` 的降低会发 `HP_CONSUMED`（所以进入天赋充能、累计损失生命、星魂4），升高则静默——它既不是治疗，不能触发行迹吞忍百死的受疗转化，也不能被受疗加成放大。先设血再结算伤害，所以终结技自己的伤害读到的累计损失包含这次设为 50% 掉的血；随后才由 trace 1 清 50%。判据 `BladeTest.theUltimateSetsHisHpToHalfBeforeDealingDamage`。"
     },
     {
       "on": "DEALING_DAMAGE",
       "id": "eidolon1_the_ultimates_designated_target_takes_the_tally",
-      "min_eidolon": 1,
       "when": [
+        "actor == self",
         "from_category ULTRA",
         "damage_is_main_target"
       ],
+      "min_eidolon": 1,
+      "once_per_attack": true,
       "do": [
         {
           "op": "ADD_DAMAGE",
@@ -305,19 +557,59 @@
           "after_zones": true
         }
       ],
-      "source": "1205 刃 星魂 1 剑录大限，地狱变相: 「终结技对指定敌方单体造成的伤害额外提高，提高数值等同于刃150%本场战斗中累计的已损失生命值。」 参数 = [1.5, 0.9]（`data/eidolons.json` 1205 → rank \"1\"，该行的 `desc` 与从句逐字一致）",
-      "_note": "「终结技对**指定敌方单体**造成的伤害**额外提高**，提高数值等同于刃 **150%** 本场战斗中累计的已损失生命值」—— ① 「终结技」= **`from_category ULTRA`** ✓（`DEALING_DAMAGE` 带着这一发的施放类别 ✓）；② 「**指定**敌方单体」= 新增条件词 **`damage_is_main_target`** ✓ —— 终结技是 Blast（`skills.json` 120503 `Blast`：主目标 #1/#2/#5、相邻 #3/#4/#6），相邻目标的那一发**不是**指定目标 ⇒ 相邻不吃这条 ✓；③ 「**额外提高**…数值等同于」= 在**已结算**的实例上加一个**绝对量** ⇒ `after_zones: true`（默认的 `ADD_DAMAGE` 进**基数层**会被暴击/增伤/防御/抗性放大，那是「伤害**值**提高」的另一句话；再发一发 `DAMAGE` 会**另算一次暴击** ✗）；④ 数量 = `self_resource:累计损失生命` × **1.5** ✓（参数行 `[1.5, 0.9]` 的第一项 = 150%，第二项 0.9 是下面那句上限）。⚠ **仍未写**：同句的「累计最高不超过刃生命上限的 **90%**」与「施放终结技后**清空**」—— 都属 `talent_accumulates_the_life_he_lost` 那条资源的登记（`GAIN_RESOURCE` 没有按属性比例封顶；清零需要「结算之后」的时机）。",
-      "_status": "implemented"
+      "source": "1205 刃 星魂 1 剑录大限，地狱变相 (强化后): 「强化普攻与终结技对指定敌方单体造成的伤害额外提高，提高数值等同于终结技累计已损失生命值的150%。」",
+      "_note": "强化后星魂1：`DEALING_DAMAGE` + `from_category ULTRA` + `damage_is_main_target` -> `ADD_DAMAGE after_zones`，数值 = 150% × 累计已损失生命；`once_per_attack: true` 保证多段主目标只加一次。终结技的相邻目标不吃。`after_zones` 是「额外提高，数值等同于」的绝对量，不进暴击/增伤/防御/抗性区；强化普攻那一半见下一条。判据 `BladeTest.theDesignatedTargetTakesExactlyOneAndAHalfTimesTheTally`。"
+    },
+    {
+      "on": "DEALING_DAMAGE",
+      "id": "eidolon1_the_enhanced_basic_designated_target_takes_the_tally",
+      "when": [
+        "actor == self",
+        "from_skill COMMON",
+        "self has_state char:1205/hellscape",
+        "damage_is_main_target"
+      ],
+      "min_eidolon": 1,
+      "once_per_attack": true,
+      "do": [
+        {
+          "op": "ADD_DAMAGE",
+          "scale": "self_resource:internal:1205/hp_lost_this_battle",
+          "percent": 1.5,
+          "after_zones": true
+        }
+      ],
+      "source": "1205 刃 星魂 1 剑录大限，地狱变相 (强化后): 「强化普攻与终结技对指定敌方单体造成的伤害额外提高，提高数值等同于终结技累计已损失生命值的150%。」",
+      "_note": "强化后星魂1的强化普攻那一半：`DEALING_DAMAGE` + `from_skill COMMON` + `self has_state hellscape` + `damage_is_main_target` -> 同样的 `ADD_DAMAGE after_zones`，数值 = 150% × 累计已损失生命，`once_per_attack: true`（强化普攻的主目标有 2 段，只加一次）。`from_skill COMMON` 也认 `REPLACE_SKILL` 后的无间剑树（同 COMMON 槽位）；`self has_state hellscape` 把普通普攻排除。判据 `BladeTest.theFirstEidolonAlsoBoostsTheEnhancedBasicsDesignatedTarget`。"
+    },
+    {
+      "on": "DEALING_DAMAGE",
+      "id": "eidolon6_the_talent_followup_takes_half_the_max_hp",
+      "when": [
+        "actor == self",
+        "damage_type_is TALENT"
+      ],
+      "min_eidolon": 6,
+      "do": [
+        {
+          "op": "ADD_DAMAGE",
+          "scale": "self_attr:HEALTH",
+          "percent": 0.5,
+          "after_zones": true
+        }
+      ],
+      "source": "1205 刃 星魂 6 命留魂销，复返此身: 「充能的层数上限降低至4层。天赋触发追加攻击造成的伤害额外提高，提高数值等同于刃50%的生命上限。」",
+      "_note": "星魂6 伤害半：`DEALING_DAMAGE` + `actor == self` + `damage_type_is TALENT` -> `ADD_DAMAGE after_zones scale self_attr:HEALTH percent 0.5`；它是绝对量，不吃暴击/增伤/防御/抗性。与坏劫隳亡的 +20% 分属不同区（那 20% 是 `BOOST_DAMAGE` 区，星魂6的 50% 是 after_zones 绝对量）。判据 `BladeTest.theSixthEidolonAddsHalfHisMaxHpToTheFollowup`。"
     },
     {
       "on": "TURN_START",
-      "on_any": [
-        "SKILL_CAST"
-      ],
       "id": "eidolon2_crit_while_hellscape",
-      "min_eidolon": 2,
       "when": [
         "self has_state char:1205/hellscape"
+      ],
+      "min_eidolon": 2,
+      "on_any": [
+        "SKILL_CAST"
       ],
       "do": [
         {
@@ -328,18 +620,18 @@
           "target": "self"
         }
       ],
-      "source": "1205 刃 星魂 2 支离旧梦，万端遗恨: 「刃处于【地狱变】状态时，暴击率提高#1[i]%」（param = [0.15]）",
-      "_note": "数值取自 `data/eidolons.json` 的 **1205 → rank \"2\"** 行 ✓，且该行的 `desc` **与从句逐字一致** ✓（这是本轮的归属确认方式 ✓ —— 按**小节标题切块**取从句 ✓，再用**数据行自己的 `desc`** 反证 ✓）。⚠ **`param = [0.15]` 本身就是份额** ✓（无需归一化 ✓）。⭐ 触发 **`TURN_START` + `on_any: SKILL_CAST`**：状态由战技规则挂上（同文件 `skill_hellscape_state` ✓，持续 3 回合 ✓），`turns: 1` ⇒ **状态在、效果在** ✓。"
+      "source": "1205 刃 星魂 2 支离旧梦，万端遗恨: 「刃处于【地狱变】状态时，暴击率提高15%。」",
+      "_note": "「处于【地狱变】状态时，暴击率提高15%」—— `TURN_START` + `on_any: SKILL_CAST` + `self has_state char:1205/hellscape`，每次触发给 `CRIT_CHANCE` +0.15 持续 1 回合；状态由地狱变规则挂上，状态不在就不触发。判据 `BladeTest.theSecondEidolonRaisesCritRateOnlyWhileTheStateHolds`。"
     },
     {
       "on": "HP_LOST",
       "id": "eidolon4_the_crossing_raises_his_max_hp",
-      "min_eidolon": 4,
       "when": [
         "target == self",
         "target_hp_percent_before > 0.5",
         "target_hp_percent <= 0.5"
       ],
+      "min_eidolon": 4,
       "do": [
         {
           "op": "MODIFY_ATTR",
@@ -350,19 +642,18 @@
           "target": "self"
         }
       ],
-      "source": "1205 刃 星魂 4 泉台歧路，百骸回春: 「当前生命值百分比从大于50%降低至小于等于50%时，生命上限提高20%，该效果最多叠加2层。」 参数 = [0.2, 2]",
-      "_note": "「当前生命值百分比**从大于 50% 降低至小于等于 50% 时**，生命上限提高 **20%**，最多叠加 **2 层**」—— ① **「降到」是阈值跨越**，不是「正处于低位」：`target_hp_percent_before > 0.5`（掉血**之前**）+ `target_hp_percent <= 0.5`（现在）✓ —— 这一对**引擎早就有**（第 181 轮加的 `target_hp_percent_before`，`HP_LOST` 用 `(当前 + 损失)/上限` 算）✓，1203 的 `skill_trigger_on_crossing` 是第一读者 ✓（所以旧登记「缺跨越事实」是**过期**的）；② 只写 `<= 0.5` 会在之后**每一次**受击都触发 ✗；③ 「生命上限提高 20%，最多 2 层」= `MODIFY_ATTR HEALTH { percent: 0.2, max_stacks: 2, permanent: true }` ✓（两层 = +40%）。⚠ **同一句话有两个掉血通道**：`HP_LOST`（受到伤害）与 `HP_CONSUMED`（他自己付的血，战技 30%）—— 引擎把它们分开发事件 ✓，所以同形规则写了两条（见 `eidolon4_the_crossing_raises_his_max_hp_on_hp_cost`）✓。",
-      "_status": "implemented"
+      "source": "1205 刃 星魂 4 泉台歧路，百骸回春: 「当前生命值百分比从大于50%降低至小于等于50%时，生命上限提高20%，该效果最多叠加2层。」",
+      "_note": "「从大于 50% 降低至小于等于 50%」是阈值跨越：`target_hp_percent_before > 0.5` + `target_hp_percent <= 0.5`，只在跨过的那一次触发；`MODIFY_ATTR HEALTH percent 0.2 max_stacks 2 permanent`。受击/掉血的 `HP_LOST` 与自付血/终结技设血的 `HP_CONSUMED` 是两个入口，另一条规则负责后者。判据 `BladeTest.aCrossingRaisesHisMaxHpOnlyAtEidolonFour` / `theRaiseStacksTwiceAndThenStops`。"
     },
     {
       "on": "HP_CONSUMED",
       "id": "eidolon4_the_crossing_raises_his_max_hp_on_hp_cost",
-      "min_eidolon": 4,
       "when": [
         "target == self",
         "target_hp_percent_before > 0.5",
         "target_hp_percent <= 0.5"
       ],
+      "min_eidolon": 4,
       "do": [
         {
           "op": "MODIFY_ATTR",
@@ -373,49 +664,9 @@
           "target": "self"
         }
       ],
-      "source": "1205 刃 星魂 4 泉台歧路，百骸回春: 「当前生命值百分比从大于50%降低至小于等于50%时…」 —— 「消耗生命值」那一半（战技的 30%）也是「当前生命值百分比降低」",
-      "_note": "与上一条**同一句话**的第二个通道：`CONSUME_HP` 自己发 `HP_CONSUMED`（`amount` = 实际付掉的血），`target_hp_percent_before` 在这条事件上同样是 `(当前 + 付出)/上限` ✓ ⇒ 战技把血从 >50% 付到 ≤50% 也会触发 ✓。⚠ 两条同形 ⇒ 已按 `SameEffectTwiceGuardTest` 的规矩登记 BASELINE 并写明理由（one effect, two HP-loss channels）。⚠ **仍未写**：终结技「将当前生命值转化为生命上限的 50%」这条**改血**没落地（登记在 `level_convention` 的注释里）⇒ 那一句如果也跨过 50%，E4 不会响。",
-      "_status": "implemented"
-    },
-    {
-      "on": "BATTLE_START",
-      "id": "eidolon3_levels",
-      "min_eidolon": 3,
-      "do": [
-        {
-          "op": "RAISE_SKILL_LEVEL",
-          "skill": "ULTRA",
-          "amount": 2
-        },
-        {
-          "op": "RAISE_SKILL_LEVEL",
-          "skill": "TALENT",
-          "amount": 2
-        }
-      ],
-      "source": "1205 星魂 3: 等级加成（数据 skill_add_level: 120503=ULTRA+2, 120504=TALENT+2）",
-      "_note": "「等级 +N」取自 eidolons.json 的 `skill_add_level` ✓；⚠ 只映射到 1/2/3/4 号槽（普攻/战技/终结技/天赋），8/9/10/12 是强化行、没有 `SkillType` ⇒ 未写（见缺口）。",
-      "_status": "implemented"
-    },
-    {
-      "on": "BATTLE_START",
-      "id": "eidolon5_levels",
-      "min_eidolon": 5,
-      "do": [
-        {
-          "op": "RAISE_SKILL_LEVEL",
-          "skill": "COMMON",
-          "amount": 1
-        },
-        {
-          "op": "RAISE_SKILL_LEVEL",
-          "skill": "SKILL",
-          "amount": 2
-        }
-      ],
-      "source": "1205 星魂 5: 等级加成（数据 skill_add_level: 120501=COMMON+1, 120502=SKILL+2）",
-      "_note": "「等级 +N」取自 eidolons.json 的 `skill_add_level` ✓；⚠ 只映射到 1/2/3/4 号槽（普攻/战技/终结技/天赋），8/9/10/12 是强化行、没有 `SkillType` ⇒ 未写（见缺口）。",
-      "_status": "implemented"
+      "source": "1205 刃 星魂 4 泉台歧路，百骸回春: 「当前生命值百分比从大于50%降低至小于等于50%时，生命上限提高20%，该效果最多叠加2层。」",
+      "_note": "与 `eidolon4_the_crossing_raises_his_max_hp` 同一句话的第二个入口：`HP_CONSUMED`（战技/强化普攻/秘技的自付血，以及终结技 `SET_HP` 把当前生命降到 50% 时的损失）。`target_hp_percent_before` 在这条事件上同样是 `(当前+付出)/上限`，所以跨过 50% 也会触发；两条同形规则分别对应 HP_LOST 和 HP_CONSUMED 两个掉血通道。判据 `BladeTest.payingHpWithTheSkillAlsoCrossesTheLine`。"
     }
-  ]
+  ],
+  "enhanced_skills": true
 }

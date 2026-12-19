@@ -91,6 +91,7 @@ public interface BattlePort {
     public double grantShield(CanHit target, double amount);
     public double heal(CanHit healer, CanHit target, double baseAmount);
     public double heal(CanHit healer, CanHit target, double baseAmount, SkillCategory fromCast);
+    public double setHp(CanHit target, double value);
     public double hpLostThisAction(CanHit unit);
     public double hpLostInLastInstance(CanHit unit);
     public double settledDamageThisEvent();

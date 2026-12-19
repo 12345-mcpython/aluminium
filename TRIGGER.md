@@ -265,6 +265,8 @@ _note  _source  _status  _gaps  _divergences  _changelog  _literal_reason  _comm
 
 ⚠ `from_skill` / `from_skill_id` 只在那几个“携带施放”的事件上为真；挂到别的事件会在装载期报错。
 ⚠ `DAMAGE_SETTLED` 不沿伤害链；`KILL` 会沿链（击破/超击破致死的施放也算）。
+⚠ `ATTACK_FINISHED` 虽属“携带施放”一族，但它的 `fromCast` 是 null：只带技能槽（`from_skill_id`），不带施放类别。
+“某个技能打完之后”请写 `from_skill_id == <槽位>`，不要写 `from_skill <类别>`（读者 1205 行迹 无尽形寿的槽 3）。
 
 ### 3.5 数值变量
 
@@ -306,7 +308,7 @@ _note  _source  _status  _gaps  _divergences  _changelog  _literal_reason  _comm
 | `self_attr:` | `self_attr:ATTACK >= 1000` |
 | `summon_attr:` / `actor_attr:` | `summon_attr:SPEED > 160`（规则主人的忆灵）/ `actor_attr:SPEED >= 100`（事件发起者）；对象不在场或事件没有 actor 时判假 |
 | `self_stacks:` / `actor_stacks:` / `target_stacks:` | `self_stacks:白花之刻 >= 2` |
-| `self_resource:` / `self_resource_before:` / `summon_resource:` | `self_resource:充能 >= 3` / `self_resource_before:热意 < 20`（**这一次变化之前**的值；只在 `RESOURCE_CHANGED` 且资源同名时可读，否则判假） |
+| `self_resource:` / `self_resource_before:` / `self_resource_percent:` / `summon_resource:` | `self_resource:充能 >= 3` / `self_resource_before:热意 < 20`（**这一次变化之前**的值；只在 `RESOURCE_CHANGED` 且资源同名时可读，否则判假）/ `self_resource_percent:累计损失生命 > 0.9`（自己的资源 ÷ 当前 Max HP，0..1；读者 1205 终结技的 90% 上限） |
 | `party_resource:` / `party_resource_before:` | 全队计数器（如 `party_resource:elation:punchline >= 40`）/ 它**在这次变化之前**的值（阈值跨越用，读者 1511 天赋「我方笑点首次达到 40 点」） |
 | `allies_with_path:` | 按命途数我方 |
 | `allies_with_cid:` | `allies_with_cid:1403,1404 >= 2`（我方拥有这些 cid 之一的人物数；名单在装载期校验；读者 1415 行迹 岁月的旅人） |
@@ -406,7 +408,7 @@ _note  _source  _status  _gaps  _divergences  _changelog  _literal_reason  _comm
 
 ## 5. 效果
 
-### 5.1 引擎能执行的 op（wired 闭集，共 68 个）
+### 5.1 引擎能执行的 op（wired 闭集，共 69 个）
 
 ```
 ABSORB_DAMAGE            ADD_DAMAGE               ADD_ELEMENTAL_WEAKNESS   ADD_STACK
@@ -423,16 +425,20 @@ RAISE_SKILL_LEVEL        RAISE_SKILL_MULTIPLIER   RAISE_SKILL_POINT_CAP    REGIS
 REMOVE_BUFF              REMOVE_COUNTDOWN         REMOVE_RESOURCE          REMOVE_STACK
 REMOVE_STATE             REPLACE_SKILL            RESERVE_MAX_HP           RESET_RESOURCE_CAP
 RESET_RULE_CHANCE        RESET_TRIGGER_LIMIT      RESIST_DEBUFF            RETURN
-SET_STACKS               SHARE_DAMAGE             SHIELD                   SPEND_RESOURCE
-SPEND_STEPS              START_COUNTDOWN          SUMMON                   SUMMON_SERVANT
-SUPER_BREAK              TAUNT                    TICK_DOT                 WAIVE_SKILL_COST
+SET_HP                   SET_STACKS               SHARE_DAMAGE             SHIELD
+SPEND_RESOURCE           SPEND_STEPS              START_COUNTDOWN          SUMMON
+SUMMON_SERVANT           SUPER_BREAK              TAUNT                    TICK_DOT
+WAIVE_SKILL_COST
 ```
 
 - **`DEPART` / `RETURN`**：「**离场**」与它精确的反向 - `DEPART` 把目标设为**不可被选为目标**（`CanHit.setUntargetable`）并从**行动序列**移除（`Queue.removeCombatant`）；`RETURN` 把两件事都撤回（`Queue.addCombatant`，按引擎「中途加入」的规则**排一整周期之后**）。读者：1223 貊泽 天赋「场上存在【猎物】时进入【离场】状态」。⚠ 这正是 §6 那条：**一次性动作**必须成对写，读时活门（`while_state`）管不了它。
 - **`WAIVE_SKILL_COST`**：`{ "skill_id": 9 }` 让指定**数据行**的战斗内战技点价格归零，在施放前生效；施放后再退点既不能让零战技点的施放发生，也会留下一次不该有的花费事件。读者：1310 星魂 1。
+- **`SET_HP`**：把一个单位的**当前生命直接设为**给定数值（`scale` + `percent` 或 `value`，不低于 1 点）。**降低**会发
+  `HP_CONSUMED`（1205 的天赋充能、累计损失生命和星魂 4 都据此读到“把当前生命设为 50%”），**升高静默**——它不是 `HEAL`，
+  不吃受疗加成、不触发「接受治疗后」的转化。读者：1205 终结技。
 - `REDUCE_TOUGHNESS` 是**声明了但还没实现**的 op；写它会装载期报错并说明原因。
 - **`SHARE_DAMAGE`**（只在 `DEALING_DAMAGE` 上）：`{"percent": 0.65, "target": "self"}` 表示「这一发的 65% **由目标承担**」—— 本发只保留 35%，并按**同元素/同攻击者/同 65% 基数**给 `target` 另开一发（走它自己的防御/抗性区，结算在当次之后）。读者：1208 符玄【穷观阵】。
-- `REPLACE_SKILL` 有两个方向：**装上**（`skill` + `skill_id` + 一个寿命）与 **`"remove": true`**（把该槽位的替换取下、恢复原来的行；不带 `skill_id`、不带寿命）。重复装上**同一**替换是 no-op（否则第二个会把强化行记成「原始」，卸下时反而装回去）。读者：1111 卢卡「≥2 层时强化 / <2 层时恢复」
+- `REPLACE_SKILL` 有两个方向：**装上**（`skill` + `skill_id` + 一个寿命）与 **`"remove": true`**（把该槽位的替换取下、恢复原来的行；不带 `skill_id`、不带寿命）。重复装上**同一**替换是 no-op（否则第二个会把强化行记成「原始」，卸下时反而装回去）。替换技能沿用**当前槽位的技能表**（`Skill.atSlot`）——`enhanced_skills` 角色的强化普攻读当前行；构造裸 `DefaultSkill` 会退回基座行。读者：1111 卢卡「≥2 层时强化 / <2 层时恢复」、1205 强化普攻。
 - **`RAISE_SKILL_MULTIPLIER`**：把**某个槽位的技能行份额**乘上去（`{ "skill": "ULTRA", "percent": 2.4 }` ⇒ 那一行的倍率 ×3.4）—— 句子的形状是「终结技的**伤害倍率**提高 240%」，它既不是增伤区（`BOOST_DAMAGE` 会与元素/全属性增伤**相加**，实测落在错的区里）也不是规则（`MODIFY_RULE` 只改规则，而这一发伤害来自**技能行**）⇒ 只有**结算处**能乘。可选 `min_enemies` / `max_enemies` 是**敌方数量窗口**，在**读行份额的那一刻**求值 ⇒ 「3+/2/1 名时分别提高 140%/250%/400%」用三条**互斥窗口**写。读者：1412 星魂 4、1401 星魂 6 后半。
 - **`RAISE_ENERGY_BANK` / `DRAW_ENERGY_BANK`**：能量条的**溢出池**。`RAISE_ENERGY_BANK { amount }` 把「最多积攒 N 点溢出能量」的**额度**抬 N（池子默认 0 ⇒ 其它单位的溢出照旧丢弃）；`DRAW_ENERGY_BANK` 把池里的量倒回能量条并清空（**没有** `amount` —— 量就是池里剩多少；倒回不越过上限，且**不**乘回能效率，「恢复相应的能量值」是那个数本身）。⚠ 为什么不是「把上限调大」：那会让**下一次**终结技开场就充好，而句子说的是这一发放完**倒回去**。读者：1014 Saber 行迹 湖之祝福（120 / 星魂 6 的 200）＋ `ULT_CAST` 上的 `DRAW_ENERGY_BANK`。
 - **`RAISE_RESOURCE_MAX`**：把角色**声明**的资源上限抬高（`{ "resource": "热意", "amount": 20 }`）—— 与 **`RAISE_RESOURCE_CAP`** 不同：后者抬的是**溢出额度**（`max + maxOverflow` 那一层）。读者：1513 星魂 2「【热意】上限提高至 50 点」。
@@ -502,7 +508,7 @@ SUPER_BREAK              TAUNT                    TICK_DOT                 WAIVE
 | `actor_max_hp` / `actor_attr:<属性>` | 事件发起者的 |
 | `self_stacks:<名字>` / `target_stacks:<名字>` | 层数 |
 | `party_resource:<名字>` | 全队计数器 |
-| `self_resource:<名字>` / `self_resource_before:<名字>` | 持有者自己的计数器 / 它**在这次变化之前**的值（阈值跨越用，读者 1513 星魂 1） |
+| `self_resource:<名字>` / `self_resource_before:<名字>` / `self_resource_percent:<名字>` | 持有者自己的计数器 / 它**在这次变化之前**的值（阈值跨越用，读者 1513 星魂 1）/ 它占持有者当前 Max HP 的比例（0..1，读者 1205 终结技的 90% 上限） |
 | `self_max_energy` / `owner_max_energy` | 能量上限 |
 | `elation_base` | 欢愉体系的基础值 |
 | `original_damage` | 触发这一发本身的伤害 |

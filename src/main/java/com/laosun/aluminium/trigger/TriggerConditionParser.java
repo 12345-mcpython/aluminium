@@ -763,8 +763,9 @@ final class TriggerConditionParser {
         }
         if (!NUMERIC_VARIABLES.contains(variable) && !variable.startsWith(SELF_ATTR_PREFIX)
                 && !variable.startsWith(SUMMON_ATTR_PREFIX) && !variable.startsWith(ACTOR_ATTR_PREFIX)
-                && !variable.startsWith(SELF_RESOURCE_PREFIX) && !variable.startsWith(SELF_RESOURCE_BEFORE_PREFIX) && !variable.startsWith(SELF_STACKS_PREFIX)
-                && !variable.startsWith(PARTY_RESOURCE_PREFIX) && !variable.startsWith(PARTY_RESOURCE_BEFORE_PREFIX)
+                    && !variable.startsWith(SELF_RESOURCE_PREFIX) && !variable.startsWith(SELF_RESOURCE_PERCENT_PREFIX)
+                    && !variable.startsWith(SELF_RESOURCE_BEFORE_PREFIX) && !variable.startsWith(SELF_STACKS_PREFIX)
+                    && !variable.startsWith(PARTY_RESOURCE_PREFIX) && !variable.startsWith(PARTY_RESOURCE_BEFORE_PREFIX)
                 && !variable.startsWith(TARGET_STACKS_PREFIX) && !variable.startsWith(ACTOR_STACKS_PREFIX)
                 && !variable.startsWith(SUMMON_RESOURCE_PREFIX)
                 && !variable.startsWith(ALLIES_WITH_PATH_PREFIX)
@@ -975,6 +976,7 @@ final class TriggerConditionParser {
 
     private static String selfResourceOf(String variable, String raw, TriggerSpec spec) {
         String prefix = variable.startsWith(SELF_RESOURCE_PREFIX) ? SELF_RESOURCE_PREFIX
+                : variable.startsWith(SELF_RESOURCE_PERCENT_PREFIX) ? SELF_RESOURCE_PERCENT_PREFIX
                 : variable.startsWith(SELF_RESOURCE_BEFORE_PREFIX) ? SELF_RESOURCE_BEFORE_PREFIX
                 : variable.startsWith(PARTY_RESOURCE_BEFORE_PREFIX) ? PARTY_RESOURCE_BEFORE_PREFIX
                 : variable.startsWith(PARTY_RESOURCE_PREFIX) ? PARTY_RESOURCE_PREFIX
@@ -1150,7 +1152,8 @@ final class TriggerConditionParser {
             // `self_energy` did not exist), resolve to NaN and make the whole comparison silently always false.
             if (!NUMERIC_VARIABLES.contains(variable) && !variable.startsWith(SELF_ATTR_PREFIX)
                     && !variable.startsWith(SUMMON_ATTR_PREFIX) && !variable.startsWith(ACTOR_ATTR_PREFIX)
-                    && !variable.startsWith(SELF_RESOURCE_PREFIX) && !variable.startsWith(SELF_RESOURCE_BEFORE_PREFIX) && !variable.startsWith(SELF_STACKS_PREFIX)
+                && !variable.startsWith(SELF_RESOURCE_PREFIX) && !variable.startsWith(SELF_RESOURCE_PERCENT_PREFIX)
+                && !variable.startsWith(SELF_RESOURCE_BEFORE_PREFIX) && !variable.startsWith(SELF_STACKS_PREFIX)
                 && !variable.startsWith(PARTY_RESOURCE_PREFIX) && !variable.startsWith(PARTY_RESOURCE_BEFORE_PREFIX)
                     && !variable.startsWith(TARGET_STACKS_PREFIX) && !variable.startsWith(ACTOR_STACKS_PREFIX)
                     && !variable.startsWith(SUMMON_RESOURCE_PREFIX) && !variable.startsWith(ALLIES_WITH_PATH_PREFIX)
@@ -1239,7 +1242,8 @@ final class TriggerConditionParser {
         String name = token == null ? "" : token.trim();
         return NUMERIC_VARIABLES.contains(name) || name.startsWith(SELF_ATTR_PREFIX)
                 || name.startsWith(SUMMON_ATTR_PREFIX) || name.startsWith(ACTOR_ATTR_PREFIX)
-                || name.startsWith(SELF_RESOURCE_PREFIX) || name.startsWith(SELF_RESOURCE_BEFORE_PREFIX) || name.startsWith(SELF_STACKS_PREFIX)
+                || name.startsWith(SELF_RESOURCE_PREFIX) || name.startsWith(SELF_RESOURCE_PERCENT_PREFIX)
+                || name.startsWith(SELF_RESOURCE_BEFORE_PREFIX) || name.startsWith(SELF_STACKS_PREFIX)
                 || name.startsWith(PARTY_RESOURCE_PREFIX) || name.startsWith(PARTY_RESOURCE_BEFORE_PREFIX)
                 || name.startsWith(TARGET_STACKS_PREFIX) || name.startsWith(ACTOR_STACKS_PREFIX)
                 || name.startsWith(ALLIES_WITH_PATH_PREFIX)
@@ -3423,7 +3427,6 @@ final class TriggerConditionParser {
             8001, 8002, 8003, 8004, 8005, 8006, 8007, 8008, 8009, 8010,
             1001, 1002, 1003, 1004, 1213, 1224, 1313, 1413, 1414, 1510);
 }
-
 
 
 

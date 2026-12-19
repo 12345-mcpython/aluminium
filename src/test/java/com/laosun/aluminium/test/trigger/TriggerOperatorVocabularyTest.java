@@ -46,7 +46,7 @@ public class TriggerOperatorVocabularyTest {
             "RESET_RULE_CHANCE", "RESET_TRIGGER_LIMIT", "RESERVE_MAX_HP", "RESIST_DEBUFF", "RETURN", "SHIELD",
             "SPEND_RESOURCE",
             "SPEND_STEPS", "START_COUNTDOWN", "SUMMON", "SUMMON_SERVANT", "SUPER_BREAK", "TAUNT",
-            "SHARE_DAMAGE", "SET_STACKS",
+            "SHARE_DAMAGE", "SET_HP", "SET_STACKS",
             "TICK_DOT", "WAIVE_SKILL_COST");
 
     /**

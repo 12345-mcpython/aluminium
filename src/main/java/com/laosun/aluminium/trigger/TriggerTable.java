@@ -2168,6 +2168,17 @@ public class TriggerTable {
                 return ownerAttribute(ctx.owner(), attribute);
             }
             if (resource != null) {
+                // `self_resource_percent:<NAME>`: one of the rule owner's own counters as a fraction of the owner's
+                // CURRENT Max HP. Reader: 1205 Blade's Ultimate tally cap 「不超过刃生命上限的 90%」, which moves with
+                // his Eidolon 4; the numeric condition language has only `+` arithmetic, so the division needs a name.
+                if (variable.startsWith(SelectorPrefix.SELF_RESOURCE_PERCENT_PREFIX)) {
+                    CanHit holder = ctx.owner();
+                    if (holder == null || holder.getMaxHp() <= 0) {
+                        return Double.NaN;
+                    }
+                    double current = resourceValue(holder, resource, ctx.battle());
+                    return Double.isNaN(current) ? Double.NaN : current / holder.getMaxHp();
+                }
                 // `party_resource:` / `party_resource_before:` read a counter the BATTLE owns (笑点 is `scope: PARTY`),
                 // so they are answered before the owner's own store is consulted - the party-side twin of the
                 // `self_resource:` family, including its "NaN when this firing was about another resource" rule.

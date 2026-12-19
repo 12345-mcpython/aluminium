@@ -100,7 +100,7 @@
 1205 BATTLE_START technique_opening_aoe | self has_state sys:technique
 1205 TAKING_HIT talent_charge_on_hit | target == self
 1205 TURN_START eidolon2_crit_while_hellscape | self has_state char:1205/hellscape
-1205 DEALING_DAMAGE eidolon1_the_ultimates_designated_target_takes_the_tally | from_category ULTRA ;; damage_is_main_target
+1205 DEALING_DAMAGE eidolon1_the_ultimates_designated_target_takes_the_tally | actor == self ;; from_category ULTRA ;; damage_is_main_target
 1205 TAKING_HIT talent_charge_on_hit_eidolon6 | target == self
 1205 STACK_GAINED talent_followup_at_full_charge | self stack_added char:1205/charge ;; self_stacks:char:1205/charge >= 5.0
 1205 STACK_GAINED talent_followup_at_full_charge_eidolon6 | self stack_added char:1205/charge ;; self_stacks:char:1205/charge >= 4.0

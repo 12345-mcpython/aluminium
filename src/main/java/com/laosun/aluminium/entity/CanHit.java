@@ -143,6 +143,21 @@ public abstract class CanHit implements BattleEvent, MoveEvent, DamageEvent, Att
     }
 
     /**
+     * Sets current HP for an effect that <b>sets</b> the bar rather than damaging or healing it.
+     *
+     * <p>Reader: 1205 Blade (刃)'s Ultimate 「将刃的当前生命值转化为生命上限的 50%」. The write itself is silent;
+     * {@link com.laosun.aluminium.engine.Battle#setHp(CanHit, double)} reports a decrease as
+     * {@code HP_CONSUMED} and deliberately does not report an increase as healing.
+     */
+    public void setCurrentHpForEffect(double hp) {
+        if (isDeath()) {
+            return;
+        }
+        double ceiling = Math.max(0, getMaxHp());
+        health.hp(Math.max(0, Math.min(hp, ceiling)));
+    }
+
+    /**
      * Lowers this unit's <b>maximum</b> HP by {@code amount} and brings the current value down with it.
      *
      * <p>「欢愉负债会占据生命上限，占据部分若包含当前生命值，则该部分当前生命值立即流失。」 — the ceiling drops, and whatever

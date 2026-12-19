@@ -1,39 +1,38 @@
 {
     "1205": {
+        "1": {
+            "base_terms": [
+                {
+                    "main": 0,
+                    "attribute": "HEALTH"
+                }
+            ],
+            "source": "1205 刃 普攻 支离剑 (强化后): 「对指定敌方单体造成等同于刃50%生命上限的风属性伤害」 — enhanced_skills.json 1205/1 at the COMMON Lv6 row is [0.5]; the old ATK reading is replaced by Max HP."
+        },
         "3": {
             "base_terms": [
                 {
                     "main": 0,
                     "adjacent": 2,
-                    "attribute": "ATTACK"
-                },
-                {
-                    "main": 1,
-                    "adjacent": 3,
                     "attribute": "HEALTH"
                 },
                 {
                     "main": 4,
                     "adjacent": 5,
-                    "resource": "累计损失生命"
+                    "resource": "internal:1205/hp_lost_this_battle"
                 }
             ],
-            "source": "1205 刃 终结技 大辟万死: 行 [0.4, 1, 0.16, 0.4, 1, 0.4, 0.9] —— 文档「对敌方单体造成等同于刃 #1%攻击力+#2%生命上限+#5%本场战斗中累计已损失生命值的风属性伤害，同时对其相邻目标造成等同于刃 #3%攻击力+#4%生命上限+#6%本场战斗中累计已损失生命值的风属性伤害」⇒ 主目标 = 0.4×攻击力 + 1.0×生命上限 + 1.0×累计已损失生命；相邻 = 0.16×攻击力 + 0.4×生命上限 + 0.4×累计已损失生命。⚠ 第三项是**资源**不是属性（`resource: 累计损失生命`，由本文件的 `talent_accumulates_the_life_he_lost` 维护）；文档的「累计不超过生命上限的 #7 = 90%」与本句末尾的「施放终结技后清空」**都未实现**，已在该角色的 `_gaps` 登记。"
+            "source": "1205 刃 终结技 大辟万死 (强化后): 「对敌方单体造成等同于刃150%生命上限+120%本场战斗中累计已损失生命值的风属性伤害，同时对其相邻目标造成等同于刃60%生命上限+60%本场战斗中累计已损失生命值的风属性伤害」 — enhanced_skills.json 1205/3 at Lv10 = [1.5, 1, 0.6, 0.5, 1.2, 0.6, 0.9] ⇒ 主目标 = #1×生命上限 + #5×累计损失生命（resource id `internal:1205/hp_lost_this_battle`）；相邻 = #3×生命上限 + #6×累计损失生命。#2/#4 are the old ATK/HP pair and are not read; #7 = 90% is enforced by the tally clamp rule, and the post-Ultimate 50% clear by the enhanced trace 1 rule."
         },
         "8": {
             "base_terms": [
                 {
                     "main": 1,
                     "adjacent": 2,
-                    "attribute": "ATTACK"
-                },
-                {
-                    "main": 3,
-                    "adjacent": 4,
                     "attribute": "HEALTH"
                 }
             ],
-            "source": "1205 刃 强化普攻 无间剑树: 行 [0.1, 0.56, 0.224, 1.4, 0.56] —— 文档「造成等同于刃 #2%攻击力+#4%生命上限 的风属性伤害，同时对其相邻目标造成等同于刃 #3%攻击力+#5%生命上限 的风属性伤害」⇒ 主目标 = 0.56×攻击力 + 1.4×生命上限、相邻 = 0.224×攻击力 + 0.56×生命上限，各项在结算**之前**相加（一个实例、一次暴击）。#1 = 0.1 是**消耗的生命上限**，不是伤害。"
+            "source": "1205 刃 强化普攻 无间剑树 (强化后): 「对指定敌方单体造成等同于刃130%生命上限的风属性伤害，同时对其相邻目标造成等同于刃52%生命上限的风属性伤害」 — enhanced_skills.json 1205/8 at Lv6 = [0.1, 1.3, 0.52, 1.3, 0.4] ⇒ 主目标 = #2×生命上限、相邻 = #3×生命上限；#1 = 0.1 is the HP cost (a rule), #4/#5 are the old ATK/HP pair and are not read."
         }
     },
     "1407": {

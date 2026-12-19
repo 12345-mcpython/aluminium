@@ -3297,6 +3297,16 @@
       "key": "internal:1205/hp_lost_this_battle"
     },
     {
+      "name": "internal:1205/followup_energy",
+      "owner": "1205",
+      "kind": "internal",
+      "used_by": [
+        "1205"
+      ],
+      "zh": "天赋追击回能标记",
+      "key": "internal:1205/followup_energy"
+    },
+    {
       "name": "internal:1206/sword_stance_extra_roll",
       "owner": "1206",
       "kind": "internal",

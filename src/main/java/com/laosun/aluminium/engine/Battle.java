@@ -2832,6 +2832,33 @@ public class Battle implements BattlePort {
         }
     }
 
+    /**
+     * Sets a unit's current HP to {@code value}, clamping to {@code [1, Max HP]} for a living unit.
+     *
+     * <p>Reader: 1205 Blade (刃)'s Ultimate 「将刃的当前生命值转化为生命上限的 50%」. A decrease is reported as
+     * {@code HP_CONSUMED} - the event the engine uses for an HP loss that is not a damage instance - so the Talent's
+     * charge, the Ultimate's tally and Eidolon 4 see it. An increase is silent: a direct set is not a heal, so
+     * healing-taken bonuses and the "after being healed" trace do not fire. A dead unit and a value at or below the
+     * floor are left alone (the floor is the same one {@code CONSUME_HP} and {@code RESERVE_MAX_HP} use).
+     *
+     * @param target the unit whose bar is set
+     * @param value  the requested absolute HP value
+     * @return the HP actually lost when the set lowered the bar; {@code 0} otherwise
+     */
+    public double setHp(CanHit target, double value) {
+        if (target == null || target.isDeath()) {
+            return 0;
+        }
+        double before = target.getCurrentHp();
+        double after = Math.max(1, Math.min(value, target.getMaxHp()));
+        target.setCurrentHpForEffect(after);
+        double lost = before - after;
+        if (lost > 0) {
+            fire(TriggerPayload.Simple.of(TriggerEvent.HP_CONSUMED, target, target, 0, lost));
+        }
+        return Math.max(0, lost);
+    }
+
 
     /**
      * Announces a heal that overflowed: {@code amount} is the part that had nowhere to go.

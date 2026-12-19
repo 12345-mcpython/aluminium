@@ -190,7 +190,14 @@ public enum TriggerOperator {
      * "把敌方目标的层数统一设置为场上最高值": the counter is SET to a stated number - layers are added or removed until it
      * matches, unlike {@code ADD_STACK}, which only ever adds. Reader: 1218 Jiaoqiu's Ultimate.
      */
-    SET_STACKS(true);
+    SET_STACKS(true),
+
+    /**
+     * 「将刃的当前生命值转化为生命上限的 50%」 (1205 Blade's Ultimate): set the unit's current HP to a target value.
+     * A decrease is announced as {@code HP_CONSUMED} (the engine's self-inflicted HP-loss event) so the Talent,
+     * Eidolon 4 and the Ultimate's own tally see it; an increase is silent because a direct set is not a heal.
+     */
+    SET_HP(true);
 
     /**
      * Whether the engine can perform this op today. {@code false} is a statement about the ENGINE,

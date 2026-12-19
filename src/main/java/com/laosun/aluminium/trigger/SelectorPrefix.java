@@ -183,6 +183,16 @@ final class SelectorPrefix {
     static final String SELF_RESOURCE_PREFIX = "self_resource:";
 
     /**
+     * {@code self_resource_percent:<id>} - one of my own counters as a fraction of my CURRENT Max HP.
+     *
+     * <p>Reader: 1205 Blade (刃)'s Ultimate tally 「最高不超过刃生命上限的 90%」 - a cap that moves with Max HP
+     * (his Eidolon 4 raises it), so the comparison cannot be against a fixed max. The bare
+     * {@code self_resource:} gives the absolute tally and {@code self_attr:HEALTH} the current ceiling; the numeric
+     * condition language supports only {@code +} arithmetic, so the division needs its own variable.
+     */
+    static final String SELF_RESOURCE_PERCENT_PREFIX = "self_resource_percent:";
+
+    /**
      * {@code party_resource:<id>} - a share of a counter that belongs to the SIDE, so it lives on the {@code Battle}.
      * The sibling of {@link #SELF_RESOURCE_PREFIX}: same arithmetic, different owner.
      */

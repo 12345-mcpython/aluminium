@@ -26,58 +26,31 @@ import java.util.List;
 import java.util.Random;
 
 /**
- * 1205 刃 (Blade), the whole kit in one class: the 【地狱变】 state and its three clauses, the enhanced Basic's mixed
- * base, the Talent's charge and its follow-up, the Technique's Max-HP opening, and the three Eidolons measured here.
+ * 1205 刃 (Blade) — the current (强化后) kit in one class.
  *
- * <p><b>Why one class.</b> These were seven files in the same package, each written against one clause. Merging them
- * changes no assertion and no expected value - it puts one character's criteria side by side, in the order the kit is
- * read: the state, the Basic it swaps in, the Talent the state feeds, then the Eidolons that modify each of them.
+ * <p><b>Why one class.</b> The criteria were seven files, each written against one clause; merging them puts one
+ * character's readings side by side in document order. The file now covers the enhancement as well: every damage
+ * share is based on Max HP (Basic, Enhanced Basic, Ultimate, Talent follow-up, Technique), the Talent follow-up also
+ * restores 15 Energy, and the Skill raises his Aggro and leaves the current turn open.
  *
- * <p><b>【地狱变】</b> 「处于【地狱变】状态时无法施放战技，同时使自身造成的伤害提高 40%，普攻【支离剑】强化为【无间剑树】」.
- * All three clauses hang off one state, and each has its own wrong-but-plausible spelling: the ban is not "the Skill
- * cannot be selected" but {@code blocks: skill} read by the one castability gate; the +40% must be a
- * <b>follow-the-state</b> modifier, not an equal-duration buff, or it survives the state; and the swap must land on the
- * Basic slot (data slot 8), not on the Skill slot. The 3-turn expire is the engine's own timer and is not measured here -
- * what is measured is that the modifier is dropped by the <b>gate</b> the moment the state is gone.
+ * <p><b>Hellscape.</b> 「无法施放战技」 is `blocks: skill`; the +40% is a follow-the-state modifier (`while_state`);
+ * the Basic swap lands on slot 8. The current version adds `AGGRO_ADDED_RATIO ratio 10` and `INSERT_ACTION` for
+ * 「施放该战技后，本回合不会结束」. The Skill's 30% HP cost and the 10% Enhanced-Basic cost both enter the Talent,
+ * the tally and Eidolon 4 as `HP_CONSUMED`.
  *
- * <p><b>Eidolon 2</b> 「刃处于[地狱变]状态时，暴击率提高 15%」: the clause is gated on the state, so it pays nothing with
- * no state, and the row's own value is 0.15.
+ * <p><b>Ultimate and tally.</b> `SET_HP` runs at CAST_SETUP before damage, so Blade's 50% conversion is in the tally
+ * when the Ultimate calculates (and when Eidolon 1 adds its 150%). The tally is `HP_LOST` + `HP_CONSUMED` + 25% of
+ * healing received, capped at 90% of current Max HP, and 行迹 无尽形寿 clears 50% after the attack. The Enhanced Basic's
+ * current 130% Max HP row is installed through `REPLACE_SKILL` and must keep the enhanced skill table.
  *
- * <p><b>Enhanced Basic 无间剑树</b> 「对指定敌方单体造成等同于刃 #2% 攻击力 + #4% 生命上限的风属性伤害，同时对其相邻目标
- * 造成等同于刃 #3% 攻击力 + #5% 生命上限的风属性伤害」. The row is {@code [0.1, 0.56, 0.224, 1.4, 0.56]}: the FIRST
- * cell is a HP cost, the centre is the sum of two columns scaled by two different attributes, and the neighbours sum two
- * more. Before {@code base_terms} the engine took cell 1 as the whole centre share and multiplied it by ATK, so both the
- * Max-HP term and the correct columns were lost - a wrong number with no symptom. The criterion re-computes the base from
- * the panel and bounds the settled damage by it.
+ * <p><b>Talent and traces.</b> Charge comes from damage (`TAKING_HIT`, `per_attack: 1`) and HP consumption; at 5 (4 at
+ * E6) it launches one 130% Max HP AoE follow-up that heals 25% (30% with 吞忍百死's +20% healing taken), restores 15
+ * Energy once, and consumes every layer. 坏劫隳亡 boosts that follow-up by 20%. E6 adds 0.5 x Max HP after the zones.
  *
- * <p><b>【地狱变】 entered, the Technique's opening, and the charge cap</b> 「使用秘技后」 pays 40% of his Max HP, measured
- * against a hand-built 50% in the same pipeline. 「最多叠加5层」 is tested by EXCEEDING it (round 192's lesson): twelve
- * hits must never read more than five. Since the Talent's follow-up landed (2026-11-10) reaching the cap CONSUMES every
- * layer, so the counter is 0 right after the fifth hit, never 5; what still holds is the cap itself, and the fifth layer
- * is what pays the follow-up (the Talent's cases below measure that side).
- *
- * <p><b>Talent follow-up and Eidolon 6</b> The follow-up has no cast of its own: its trigger is 「当充能叠加至上限时」,
- * i.e. a COUNTER reaching its cap, and its four effects (damage / heal / consume-all) hang off that one fact. Nothing else
- * in the suite would notice if the trigger fired one layer early or late, or if the charge was not emptied - the damage
- * number would still look plausible. So the cases below count the layers and the settlements on both sides of the cap, at
- * E5 (cap 5) and E6 (cap 4, 「充能层数上限降至 4 层」). The E6 damage half is measured the same way as Eidolon 1: the
- * follow-up's settled number at E6 minus its settled number at E5 must equal <b>0.5 x Max HP</b> exactly, because the
- * raise is an absolute amount added after every zone.
- *
- * <p><b>Eidolon 4</b> 「当前生命值百分比从大于 50% 降低至小于等于 50% 时，生命上限提高 20%，该效果最多叠加 2 层。」
- * Three readings have to be separated, and each has a plausible wrong number: a CROSSING, not "is below half" - the
- * second hit below the line must pay nothing; two HP-loss CHANNELS - damage ({@code HP_LOST}) and the HP he pays himself
- * ({@code HP_CONSUMED}, the Skill's 30%), and the sentence says 「当前生命值百分比降低」 without naming the cause; and a
- * CAP of two layers, so a third crossing must stop at two. Measured on Max HP: 「+20%」 is a share of <b>base</b> HP (the
- * engine's convention for every percentage attribute bonus, which is also the game's: an HP% bonus scales off base HP,
- * not off the current maximum), so the expectation is {@code max + 0.2 x base}, not {@code 1.2 x max}.
- *
- * <p><b>Eidolon 1</b> 「终结技对<b>指定敌方单体</b>造成的伤害额外提高，提高数值等同于刃 <b>150%</b> 本场战斗中累计的已损失
- * 生命值。」 Two facts decide the number, and each has a wrong reading that looks right: <b>which victims</b> - the
- * Ultimate is a Blast (skills.json 120503), so 「指定敌方单体」 is the centre and the neighbours are the other sentence (a
- * rule that boosted every instance would raise the neighbours too); and <b>where the raise enters</b> - it is an
- * absolute amount on the <b>settled</b> instance, not a percentage and not another crit-rolling hit, so the measure below
- * is the exact delta 1.5 x the tally, with no zone factor. The control is the same cast at E0 with the same tally.
+ * <p><b>Eidolons.</b> E1 covers both the Ultimate and the Enhanced Basic (designated target only, once per attack);
+ * E2 is gated on Hellscape; E3/E5 raise levels (E5's Basic +1 rides the COMMON slot whose replacement is the Enhanced
+ * Basic); E4 is the downward HP crossing on both `HP_LOST` and `HP_CONSUMED`; E6 lowers the charge cap to 4 and adds
+ * half of Max HP to the follow-up.
  */
 public class BladeTest {
     private static final int BLADE = 1205;
@@ -169,42 +142,45 @@ public class BladeTest {
     }
 
     // ==================================================================
-    // Enhanced Basic 无间剑树 - the mixed base
+    // Basic / Enhanced Basic - Max-HP base (the current rows)
     // ==================================================================
 
     @Test
-    public void theCentreIsAnAttackTermPlusAMaxHpTerm() {
+    public void theBasicAttackScalesWithMaxHp() {
+        // Normal Basic: the enhanced 1205/1 row at COMMON Lv6 is [0.5] = 50% Max HP, not the old 100% ATK.
+        Character plain = CharacterFactory.create(BLADE, LEVEL);
+        Enemy plainEnemy = BattleFixture.dummy();
+        Battle plainBattle = BattleFixture.started(List.of(plain), List.of(plainEnemy), fixed());
+        var basic = plain.getSkills().get(SkillType.COMMON);
+        double normalShare = basic.getData().getSkills().get(plain.skillLevel(basic) - 1).getFirst();
+        Assertions.assertEquals(0.5, normalShare, 1e-9, "enhanced 1205/1 at COMMON Lv6 is 50% Max HP");
+        double plainBefore = plainEnemy.getCurrentHp();
+        plainBattle.castImmediate(basic, plain, List.of(plainEnemy));
+        plainBattle.processRequests();
+        double normalDamage = plainBefore - plainEnemy.getCurrentHp();
+        double normalRaw = rawWind(plainBattle, plain, plainEnemy, 1000);
+        double normalExpected = normalRaw * (normalShare * plain.getMaxHp() / 1000);
+        Assertions.assertEquals(normalExpected, normalDamage, Math.max(1e-6, normalExpected * 1e-6),
+                "「对指定敌方单体造成等同于刃50%生命上限的风属性伤害」 (the old ATK reading is gone)");
+
+        // Enhanced Basic: entering Hellscape installs slot 8; the 1205/8 row at COMMON Lv6 is [0.1, 1.3, 0.52, ...].
         Character blade = CharacterFactory.create(BLADE, LEVEL);
-        Enemy left = BattleFixture.monster();
-        Enemy centre = BattleFixture.monster();
-        Enemy right = BattleFixture.monster();
-        for (Enemy enemy : List.of(left, centre, right)) {
-            enemy.setMaxStance(100_000);
-            enemy.setStance(100_000);
-        }
-        Battle battle = BattleFixture.started(new ArrayList<>(List.of(blade)), new ArrayList<>(List.of(left, centre, right)),
-                BattleFixture.alwaysRoll(0.0));
+        Enemy enemy = BattleFixture.dummy();
+        Battle battle = BattleFixture.started(List.of(blade), List.of(enemy), fixed());
+        battle.castImmediate(blade.getSkills().get(SkillType.SKILL), blade, List.of(enemy));
         battle.processRequests();
-
-        // Cast the enhanced Basic directly: its data row is what this criterion is about, and the talent swap that normally
-        // equips slot 8 is a separate clause with its own record.
-        var enhanced = new com.laosun.aluminium.skill.DefaultSkill(BLADE, 8, LEVEL);
-        double attack = blade.getAttribute(AttributeType.ATTACK).get();
-        double maxHp = blade.getMaxHp();
-        double expectedBase = 0.56 * attack + 1.4 * maxHp;
-
-        double before = centre.getCurrentHp();
-        battle.castImmediate(enhanced, blade, List.of(centre));
+        var enhanced = blade.getSkills().get(SkillType.COMMON);
+        Assertions.assertEquals(8, enhanced.getSkillSlot(), "the State swaps the Basic for slot 8");
+        double mainShare = enhanced.getData().getSkills().get(blade.skillLevel(enhanced) - 1).get(1);
+        Assertions.assertEquals(1.3, mainShare, 1e-9, "enhanced 1205/8 at COMMON Lv6 is 130% Max HP");
+        double before = enemy.getCurrentHp();
+        battle.castImmediate(enhanced, blade, List.of(enemy));
         battle.processRequests();
-        double settled = before - centre.getCurrentHp();
-        System.out.println("[1205] atk=" + attack + " maxHp=" + maxHp + " expectedBase=" + expectedBase + " settled=" + settled);
-
-        // Zones shrink the base (DEF/res/break), so the settled number is BELOW it - but it can never exceed it, and the old
-        // reading (0.56 x ATK only) would land far below this bound.
-        Assertions.assertTrue(settled > 0, "the enhanced Basic dealt damage");
-        Assertions.assertTrue(settled < expectedBase, "the settled instance stays under its own base: " + settled + " < " + expectedBase);
-        Assertions.assertTrue(settled > 0.05 * expectedBase,
-                "and it is not the ATK-only reading (" + 0.56 * attack + "): " + settled);
+        double settled = before - enemy.getCurrentHp();
+        double raw = rawWind(battle, blade, enemy, 1000);
+        double expected = raw * (mainShare * blade.getMaxHp() / 1000);
+        Assertions.assertEquals(expected, settled, Math.max(1e-6, expected * 1e-6),
+                "the enhanced Basic's main target is 130% Max HP; the 50% ATK term and the 56% ATK/140% HP split are gone");
     }
 
     // ==================================================================
@@ -256,6 +232,7 @@ public class BladeTest {
 
         for (int i = 0; i < 12; i++) {
             battle.fire(com.laosun.aluminium.trigger.TriggerPayload.Simple.of(TriggerEvent.TAKING_HIT, enemy, blade, 0, 0));
+            battle.fireAfterAttack(enemy, blade, List.of(blade), 0, 0);
             Assertions.assertTrue(blade.getBuffManager().stacksOf("char:1205/charge") <= 5,
                     "「最多叠加5层」 (stacks at most 5 times) - hit " + (i + 1) + " read "
                             + blade.getBuffManager().stacksOf("char:1205/charge"));
@@ -266,6 +243,7 @@ public class BladeTest {
         for (int i = 0; i < 4; i++) {
             second.fire(com.laosun.aluminium.trigger.TriggerPayload.Simple.of(TriggerEvent.TAKING_HIT,
                     second.enemies().getFirst(), fresh, 0, 0));
+            second.fireAfterAttack(second.enemies().getFirst(), fresh, List.of(fresh), 0, 0);
         }
         Assertions.assertEquals(4, fresh.getBuffManager().stacksOf("char:1205/charge"),
                 "below the cap every hit still adds a layer");
@@ -358,7 +336,7 @@ public class BladeTest {
     }
 
     /**
-     * 「并回复等同于刃生命上限 25% 的生命值」.
+     * 「并回复等同于刃生命上限 25% 的生命值」 + 当前强化行迹 吞忍百死 「受到治疗时的回复量提高 20%」.
      */
     @Test
     public void theFollowupHealsAQuarterOfHisMaxHp() {
@@ -367,8 +345,8 @@ public class BladeTest {
         double before = run.blade.getCurrentHp();
         run.hit(5);
         double healed = run.blade.getCurrentHp() - before;
-        Assertions.assertEquals(0.25 * run.blade.getMaxHp(), healed, 1e-6,
-                "the heal is 25% of his own Max HP (skills.json 120504 #3 = 0.25)");
+        Assertions.assertEquals(0.25 * 1.2 * run.blade.getMaxHp(), healed, 1e-6,
+                "the heal is 25% of his own Max HP, raised by the enhanced 吞忍百死's +20% healing taken (30%)");
     }
 
     // ==================================================================
@@ -465,16 +443,286 @@ public class BladeTest {
 
     /**
      * Two-sided: with no accumulated loss the Eidolon pays nothing, and its own share is the <b>extra</b> 150% - the
-     * Ultimate's row already carries 100% of the tally as one of its three base terms, which is the other sentence.
+     * Ultimate's current row already carries 120% of the tally as one of its two base terms, which is the other sentence.
      */
     @Test
     public void noTallyMeansNoRaiseAndTheShareIsTheExtraHalf() {
         Assertions.assertEquals(0.0, cast(1, 0).centre - cast(0, 0).centre, 1e-9,
                 "「累计已损失生命值」 = 0 gives a raise of 0");
-        // Note: E0 with a tally is NOT the same as E0 without one: skills.json 120503's third base term is #5 = 100% of
-        // the tally, so the row already reads it. What this Eidolon adds is the 150%, which is exactly the delta measured.
+        // Note: E0 with a tally is NOT the same as E0 without one: the current enhanced 120503 row already reads #5 =
+        // 120% of the tally. What this Eidolon adds is the extra 150%, which is exactly the delta measured.
         Assertions.assertEquals(1.5 * 800, cast(1, 800).centre - cast(0, 800).centre, 1e-6,
                 "the row's 100% and the Eidolon's 150% are two different terms of the same cast");
+    }
+
+    // ==================================================================
+    // Current (enhanced) clauses added with the migration
+    // ==================================================================
+
+    @Test
+    public void theEnhancedBasicCostsTenPercentOfMaxHp() {
+        Character blade = CharacterFactory.create(BLADE, LEVEL);
+        Enemy enemy = BattleFixture.dummy();
+        Battle battle = BattleFixture.started(List.of(blade), List.of(enemy), fixed());
+        battle.castImmediate(blade.getSkills().get(SkillType.SKILL), blade, List.of(enemy));
+        battle.processRequests();
+        var enhanced = blade.getSkills().get(SkillType.COMMON);
+        Assertions.assertEquals(8, enhanced.getSkillSlot());
+        Assertions.assertEquals(0.0, enhanced.getData().getBpAdd(), 1e-9,
+                "「【无间剑树】无法恢复战技点」 — the current row's BPAdd is 0 (the policy reads it)");
+        double before = blade.getCurrentHp();
+        battle.castImmediate(enhanced, blade, List.of(enemy));
+        battle.processRequests();
+        Assertions.assertEquals(before - 0.1 * blade.getMaxHp(), blade.getCurrentHp(), 1e-6,
+                "「消耗等同于刃生命上限10%的生命值」; 1-point floor is CONSUME_HP's own");
+    }
+
+    @Test
+    public void theTechniqueCostsTwentyPercentOfMaxHp() {
+        Character blade = CharacterFactory.create(BLADE, LEVEL);
+        Enemy enemy = BattleFixture.dummy();
+        Battle battle = new Battle(List.of(blade), List.of(enemy), fixed());
+        battle.markTechniqueUsed(blade);
+        double before = blade.getCurrentHp();
+        battle.startBattle();
+        battle.processRequests();
+        Assertions.assertEquals(before - 0.2 * blade.getMaxHp(), blade.getCurrentHp(), 1e-6,
+                "「进入战斗后消耗等同于刃生命上限20%的生命值」 — the cost is the other half of the opening");
+    }
+
+    @Test
+    public void theSkillRaisesAggroAndInsertsTheFreeAction() {
+        Character blade = CharacterFactory.create(BLADE, LEVEL);
+        Enemy enemy = BattleFixture.dummy();
+        Battle battle = BattleFixture.started(List.of(blade), List.of(enemy), fixed());
+        double before = battle.aggroOf(blade);
+        battle.castImmediate(blade.getSkills().get(SkillType.SKILL), blade, List.of(enemy));
+        battle.processRequests();
+        Assertions.assertEquals(10.0, blade.getAttribute(AttributeType.AGGRO_ADDED_RATIO).get(), 1e-9,
+                "当前强化行第 5 格 = 10; AGGRO_ADDED_RATIO is a ratio, so ×11");
+        Assertions.assertTrue(battle.aggroOf(blade) > before,
+                "「被敌方目标攻击的概率大幅提高」");
+        Assertions.assertTrue(battle.queue().hasPendingInsertedAction(),
+                "「施放该战技后，本回合不会结束」 — INSERT_ACTION leaves the free action pending");
+    }
+
+    @Test
+    public void theUltimateSetsHisHpToHalfBeforeDealingDamage() {
+        Character e0 = CharacterFactory.create(BLADE, LEVEL);
+        Enemy e0Enemy = BattleFixture.dummy();
+        Battle b0 = BattleFixture.started(List.of(e0), List.of(e0Enemy), fixed());
+        double before0 = e0Enemy.getCurrentHp();
+        b0.castImmediate(e0.getSkills().get(SkillType.ULTRA), e0, List.of(e0Enemy));
+        b0.processRequests();
+        double d0 = before0 - e0Enemy.getCurrentHp();
+
+        Character e1 = CharacterFactory.create(BLADE, LEVEL);
+        e1.setEidolonRank(1);
+        Enemy e1Enemy = BattleFixture.dummy();
+        Battle b1 = BattleFixture.started(List.of(e1), List.of(e1Enemy), fixed());
+        double before1 = e1Enemy.getCurrentHp();
+        b1.castImmediate(e1.getSkills().get(SkillType.ULTRA), e1, List.of(e1Enemy));
+        b1.processRequests();
+        double d1 = before1 - e1Enemy.getCurrentHp();
+
+        Assertions.assertEquals(0.5 * e0.getMaxHp(), e0.getCurrentHp(), 1e-6,
+                "「将刃的当前生命值转化为生命上限的50%」");
+        // HP counters settle in whole points, while the panel's Max HP is fractional; allow one/two points of
+        // rounding on the tally and its 150% rider (the game's own HP bar is integral).
+        Assertions.assertEquals(0.25 * e0.getMaxHp(), e0.getResources().value(TALLY), 1.5,
+                "SET_HP's 50% loss enters the tally, then 行迹 无尽形寿 clears 50% of it → 25% remains");
+        Assertions.assertEquals(0.75 * e1.getMaxHp(), d1 - d0, 2.0,
+                "E1's 150% of the 50% SetHP tally (0.75 MaxHP) is already in the tally when the Ultimate hits");
+    }
+
+    @Test
+    public void theTallyIsCappedAtNinetyPercentOfHisMaxHp() {
+        Character blade = CharacterFactory.create(BLADE, LEVEL);
+        Enemy enemy = BattleFixture.dummy();
+        Battle battle = BattleFixture.started(List.of(blade), List.of(enemy), fixed());
+        double maxHp = blade.getMaxHp();
+        battle.fire(TriggerPayload.Simple.of(TriggerEvent.HP_LOST, blade, blade, 0, 2 * maxHp));
+        battle.processRequests();
+        double tally = blade.getResources().value(TALLY);
+        Assertions.assertTrue(tally <= 0.9 * maxHp + 1e-6,
+                "「最高不超过刃生命上限的90%」 — got " + tally + " vs " + (0.9 * maxHp));
+        Assertions.assertTrue(tally > 0.9 * maxHp - 2.0,
+                "the clamp removes the excess, not most of the tally: " + tally);
+    }
+
+    @Test
+    public void theUltimateClearsHalfTheTallyAfterDamage() {
+        Character blade = CharacterFactory.create(BLADE, LEVEL);
+        Enemy enemy = BattleFixture.dummy();
+        Battle battle = BattleFixture.started(List.of(blade), List.of(enemy), fixed());
+        blade.takeDamage(blade.getMaxHp() * 0.5);       // silent write, so SET_HP changes nothing
+        blade.getResources().gain(TALLY, 1000);
+        battle.castImmediate(blade.getSkills().get(SkillType.ULTRA), blade, List.of(enemy));
+        battle.processRequests();
+        Assertions.assertEquals(500.0, blade.getResources().value(TALLY), 1e-6,
+                "行迹 无尽形寿 clears 50% (not all) of the tally after the Ultimate's attack");
+    }
+
+    @Test
+    public void theSecondTraceConvertsHealingIntoTheTally() {
+        Character blade = CharacterFactory.create(BLADE, LEVEL);
+        Enemy enemy = BattleFixture.dummy();
+        Battle battle = BattleFixture.started(List.of(blade), List.of(enemy), fixed());
+        blade.takeDamage(blade.getMaxHp() * 0.9);       // silent, current HP = 10%
+        double before = blade.getCurrentHp();
+        double healed = battle.heal(blade, blade, 1000);
+        battle.processRequests();
+        Assertions.assertEquals(1200.0, healed, 1e-6,
+                "行迹 吞忍百死's +20% healing taken raises 1000 to 1200");
+        Assertions.assertEquals(before + 1200.0, blade.getCurrentHp(), 1e-6);
+        Assertions.assertEquals(300.0, blade.getResources().value(TALLY), 1e-6,
+                "25% of the healed amount becomes the Ultimate tally");
+    }
+
+    @Test
+    public void theTalentFollowupRestoresFifteenEnergyAndIsBoostedByTwentyPercent() {
+        Character blade = CharacterFactory.create(BLADE, LEVEL);
+        Enemy first = BattleFixture.dummy();
+        Enemy second = BattleFixture.dummy();
+        Enemy third = BattleFixture.dummy();
+        Battle battle = BattleFixture.started(List.of(blade), List.of(first, second, third), fixed());
+        double energyBefore = blade.getCurrentEnergy();
+        double enemyBefore = first.getCurrentHp();
+        for (int i = 0; i < 5; i++) {
+            battle.fire(TriggerPayload.Simple.of(TriggerEvent.TAKING_HIT, first, blade, 0, 0));
+            battle.fireAfterAttack(first, blade, List.of(blade), 0, 0);
+        }
+        double followup = enemyBefore - first.getCurrentHp();
+        double raw = rawWind(battle, blade, first, 1000);
+        double expected = raw * (1.3 * blade.getMaxHp() * 1.2 / 1000);
+        Assertions.assertEquals(15.0, blade.getCurrentEnergy() - energyBefore, 1e-6,
+                "行迹 坏劫隳亡: the Talent follow-up additionally regenerates 15 Energy once across all three targets");
+        Assertions.assertEquals(expected, followup, Math.max(1e-6, expected * 1e-6),
+                "the follow-up's 130% Max HP damage is raised by 坏劫隳亡's +20% (a TALENT-only boost)");
+    }
+
+    @Test
+    public void theTalentChargeIsGainedOncePerAttack() {
+        Character blade = CharacterFactory.create(BLADE, LEVEL);
+        Enemy enemy = BattleFixture.dummy();
+        Battle battle = BattleFixture.started(List.of(blade), List.of(enemy), fixed());
+        battle.fire(TriggerPayload.Simple.of(TriggerEvent.TAKING_HIT, enemy, blade, 0, 0));
+        battle.fire(TriggerPayload.Simple.of(TriggerEvent.TAKING_HIT, enemy, blade, 0, 0));
+        Assertions.assertEquals(1, blade.getBuffManager().stacksOf(CHARGE),
+                "「该效果每次受到攻击最多叠加1层」 — two instances in ONE attack pay one layer");
+        battle.fireAfterAttack(enemy, blade, List.of(blade), 0, 0);
+        battle.fire(TriggerPayload.Simple.of(TriggerEvent.TAKING_HIT, enemy, blade, 0, 0));
+        Assertions.assertEquals(2, blade.getBuffManager().stacksOf(CHARGE),
+                "a new attack pays its own layer");
+    }
+
+    @Test
+    public void theFifthEidolonRaisesTheEnhancedBasicsLevelWithTheBasicSlot() {
+        Character e4 = CharacterFactory.create(BLADE, LEVEL);
+        e4.setEidolonRank(4);
+        Character e5 = CharacterFactory.create(BLADE, LEVEL);
+        e5.setEidolonRank(5);
+        Enemy e4Enemy = BattleFixture.dummy();
+        Enemy e5Enemy = BattleFixture.dummy();
+        Battle b4 = BattleFixture.started(List.of(e4), List.of(e4Enemy), fixed());
+        Battle b5 = BattleFixture.started(List.of(e5), List.of(e5Enemy), fixed());
+        b4.castImmediate(e4.getSkills().get(SkillType.SKILL), e4, List.of(e4Enemy));
+        b4.processRequests();
+        b5.castImmediate(e5.getSkills().get(SkillType.SKILL), e5, List.of(e5Enemy));
+        b5.processRequests();
+        var basic4 = e4.getSkills().get(SkillType.COMMON);
+        var basic5 = e5.getSkills().get(SkillType.COMMON);
+        Assertions.assertEquals(8, basic4.getSkillSlot());
+        Assertions.assertEquals(8, basic5.getSkillSlot());
+        Assertions.assertEquals(6, e4.skillLevel(basic4),
+                "E4 has the base COMMON level 6 for the enhanced Basic");
+        Assertions.assertEquals(7, e5.skillLevel(basic5),
+                "E5's Basic +1 rides the COMMON slot that REPLACE_SKILL installed the enhanced row into");
+    }
+
+    @Test
+    public void theFirstEidolonAlsoBoostsTheEnhancedBasicsDesignatedTarget() {
+        Character e0 = CharacterFactory.create(BLADE, LEVEL);
+        Character e1 = CharacterFactory.create(BLADE, LEVEL);
+        e1.setEidolonRank(1);
+        Enemy e0Enemy = BattleFixture.dummy();
+        Enemy e1Enemy = BattleFixture.dummy();
+        Battle b0 = BattleFixture.started(List.of(e0), List.of(e0Enemy), fixed());
+        Battle b1 = BattleFixture.started(List.of(e1), List.of(e1Enemy), fixed());
+        b0.castImmediate(e0.getSkills().get(SkillType.SKILL), e0, List.of(e0Enemy));
+        b0.processRequests();
+        b1.castImmediate(e1.getSkills().get(SkillType.SKILL), e1, List.of(e1Enemy));
+        b1.processRequests();
+        // Clear the 30% Skill cost's tally so only the enhanced Basic's 10% cost enters the R1 amount.
+        e0.getResources().get(TALLY).setExactValue(0);
+        e1.getResources().get(TALLY).setExactValue(0);
+        double before0 = e0Enemy.getCurrentHp();
+        double before1 = e1Enemy.getCurrentHp();
+        b0.castImmediate(e0.getSkills().get(SkillType.COMMON), e0, List.of(e0Enemy));
+        b0.processRequests();
+        b1.castImmediate(e1.getSkills().get(SkillType.COMMON), e1, List.of(e1Enemy));
+        b1.processRequests();
+        double delta = (before1 - e1Enemy.getCurrentHp()) - (before0 - e0Enemy.getCurrentHp());
+        double tallyAfter = e1.getResources().value(TALLY);
+        Assertions.assertEquals(0.1 * e1.getMaxHp(), tallyAfter, 1.0,
+                "the enhanced Basic's 10% Max HP cost enters the tally (health rounding is within a point)");
+        Assertions.assertEquals(1.5 * tallyAfter, delta,
+                Math.max(1e-6, 1.5 * tallyAfter * 1e-6),
+                "E1's 150% of the tally is applied once to the enhanced Basic's designated target");
+    }
+
+    @Test
+    public void theUltimateUsesTheCurrentHpAndTallyFormula() {
+        Character blade = CharacterFactory.create(BLADE, LEVEL);
+        Enemy left = BattleFixture.dummy();
+        Enemy centre = BattleFixture.dummy();
+        Enemy right = BattleFixture.dummy();
+        Battle battle = BattleFixture.started(new ArrayList<>(List.of(blade)),
+                new ArrayList<>(List.of(left, centre, right)), fixed());
+        blade.takeDamage(blade.getMaxHp() * 0.5);       // silent, so SET_HP adds nothing
+        blade.getResources().gain(TALLY, 1000);
+        double centreBefore = centre.getCurrentHp();
+        double leftBefore = left.getCurrentHp();
+        battle.castImmediate(blade.getSkills().get(SkillType.ULTRA), blade, List.of(centre));
+        battle.processRequests();
+        double centreDamage = centreBefore - centre.getCurrentHp();
+        double leftDamage = leftBefore - left.getCurrentHp();
+        double raw = rawWind(battle, blade, centre, 1000);
+        double expectedCentre = raw * ((1.5 * blade.getMaxHp() + 1.2 * 1000) / 1000);
+        double expectedLeft = raw * ((0.6 * blade.getMaxHp() + 0.6 * 1000) / 1000);
+        Assertions.assertEquals(expectedCentre, centreDamage, Math.max(1e-6, expectedCentre * 1e-6),
+                "current Ultimate: 150% Max HP + 120% of the tally to the designated target");
+        Assertions.assertEquals(expectedLeft, leftDamage, Math.max(1e-6, expectedLeft * 1e-6),
+                "current Ultimate: 60% Max HP + 60% of the tally to each adjacent target");
+    }
+
+    @Test
+    public void theUltimateRaisesToHalfWithoutHealingTriggers() {
+        Character blade = CharacterFactory.create(BLADE, LEVEL);
+        Enemy enemy = BattleFixture.dummy();
+        Battle battle = BattleFixture.started(List.of(blade), List.of(enemy), fixed());
+        blade.takeDamage(blade.getMaxHp() * 0.7);       // silent, current HP = 30%
+        Assertions.assertTrue(blade.getCurrentHp() < 0.5 * blade.getMaxHp(), "precondition: below half");
+        battle.castImmediate(blade.getSkills().get(SkillType.ULTRA), blade, List.of(enemy));
+        battle.processRequests();
+        Assertions.assertEquals(0.5 * blade.getMaxHp(), blade.getCurrentHp(), 1e-6,
+                "「将刃的当前生命值转化为生命上限的50%」 raises the bar to half");
+        Assertions.assertEquals(0.0, blade.getResources().value(TALLY), 1e-6,
+                "SET_HP raising is silent: no HEALED, no +20% healing, no 25% healing→tally conversion");
+    }
+
+    @Test
+    public void theUltimateHpConversionAlsoCrossesTheLineAtEidolonFour() {
+        Character blade = CharacterFactory.create(BLADE, LEVEL);
+        blade.setEidolonRank(4);
+        Enemy enemy = BattleFixture.dummy();
+        Battle battle = BattleFixture.started(List.of(blade), List.of(enemy), fixed());
+        double maxHp = blade.getMaxHp();
+        double baseHp = baseHp(blade);
+        battle.castImmediate(blade.getSkills().get(SkillType.ULTRA), blade, List.of(enemy));
+        battle.processRequests();
+        Assertions.assertEquals(maxHp + 0.2 * baseHp, blade.getMaxHp(), 1e-6,
+                "the Ultimate's HP_CONSUMED crosses from above 50% to 50% and pays Eidolon 4's +20% Max HP");
     }
 
     // ==================================================================
@@ -483,6 +731,16 @@ public class BladeTest {
 
     private static Random fixed() {
         return BattleFixture.alwaysRoll(1.0);
+    }
+
+    /**
+     * A 1000-base Wind NORMAL hit from the same attacker, used to calibrate a Max-HP share against the same
+     * defence/level/resistance zones (the shared factor cancels in the ratio).
+     */
+    private static double rawWind(Battle battle, Character attacker, Enemy target, double base) {
+        double before = target.getCurrentHp();
+        battle.applyDamage(target, new Damage(attacker, target, DamageElement.WIND, DamageType.NORMAL, base));
+        return before - target.getCurrentHp();
     }
 
     /**
@@ -585,6 +843,9 @@ public class BladeTest {
         Enemy right = BattleFixture.dummy();
         Battle battle = BattleFixture.started(new ArrayList<>(List.of(blade)),
                 new ArrayList<>(List.of(left, centre, right)), BattleFixture.alwaysRoll(0.0));
+        // Isolate the Eidolon's extra amount: the Ultimate's own SET_HP would otherwise add 50% of Max HP to the
+        // tally before the damage. A silent direct write (no HP_LOST/HP_CONSUMED event) puts him at the 50% target.
+        blade.takeDamage(blade.getMaxHp() * 0.5);
         if (tally > 0) {
             blade.getResources().gain(TALLY, tally);
         }
@@ -650,6 +911,7 @@ public class BladeTest {
         void hit(int times) {
             for (int i = 0; i < times; i++) {
                 battle.fire(TriggerPayload.Simple.of(TriggerEvent.TAKING_HIT, enemies.getFirst(), blade, 0, 0));
+                battle.fireAfterAttack(enemies.getFirst(), blade, List.of(blade), 0, 0);
             }
         }
 

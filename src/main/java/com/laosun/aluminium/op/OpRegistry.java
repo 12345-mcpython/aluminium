@@ -93,6 +93,7 @@ public final class OpRegistry {
             new SummonServantOp(),
             new GainEnergyOp(),
             new HealOp(),
+            new SetHpOp(),
             new RaiseEnergyToOp(),
             new GainResourceOp(),
             new SpendResourceOp(),

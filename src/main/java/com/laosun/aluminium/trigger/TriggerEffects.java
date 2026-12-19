@@ -1156,7 +1156,14 @@ public final class TriggerEffects {
         // shares its slot's level rather than inventing one).
         Skill current = owner.getSkills().get(slot);
         int level = current == null ? 1 : Math.max(1, current.getLevel());
-        Skill replacement = new com.laosun.aluminium.skill.DefaultSkill(owner.getCid(), args.skillId(), level);
+        // Keep the current skill's DATA TABLE, not the static base one: a character built with the
+        // `enhanced_skills` flag carries the current (强化后) rows on its COMMON/other slots, and a replacement
+        // must read the same rows. `DefaultSkill.atSlot` copies the table; constructing a bare DefaultSkill would
+        // silently install the pre-enhancement row (1205 Blade's enhanced Basic then read 40% ATK/HP instead of
+        // the current 130% Max HP row - measured by BladeTest.theBasicAttackScalesWithMaxHp).
+        Skill replacement = current == null
+                ? new com.laosun.aluminium.skill.DefaultSkill(owner.getCid(), args.skillId(), level)
+                : current.atSlot(args.skillId(), level);
         for (CanHit target : ctx.targets()) {
             if (target instanceof com.laosun.aluminium.entity.Character character) {
                 character.getBuffManager().addBuff(TriggerInterpreter.withSource(TriggerLifetimes.withLifetime(

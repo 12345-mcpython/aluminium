@@ -143,7 +143,8 @@
   `damage_is_main_target`、`damage_is_joint_attack`（`DAMAGE { joint_attack: true }` / 数据技能识别出的连携攻击实例）、`damage_type_is`、
   `summon_attr:<属性>` / `actor_attr:<属性>`（条件变量：读规则主人的忆灵 / 事件 actor 的属性，对象不存在判假）、
   `lowest_hit_enemy_hp_percent`（**本次攻击命中的敌方**里最低的当前生命比例；被击杀的命中目标读 0，读者 1102 的自动战技）、
-  `target_hp_percent_before`、`self_resource_before:<名>`、`self_hp`（**原始**当前生命值，配 `hp_percent` 用；「HP ≤ 1」这类句子只能用它）。
+  `target_hp_percent_before`、`self_resource_before:<名>`、`self_resource_percent:<名>`（自己的资源 ÷ 当前 Max HP，0..1；读者 1205 终结技的 90% 累计上限）、
+  `self_hp`（**原始**当前生命值，配 `hp_percent` 用；「HP ≤ 1」这类句子只能用它）。
   算术比较（`+` 连接变量项）的另一侧可以是数字字面量（如 `allies_with_path:记忆 + allies_with_cid:... >= 2`）。
 - 数值/缩放：`floor`、`chance_from`、`const:`、`summon_attr:`/`actor_attr:` 作 DAMAGE 基数与条件变量、`base_terms`（可带 `resource` 项与
   `cap`）、`parts`（一发多基数；每段取 SingleAttack / AoEAttack / `Bounce`（每发重抽一个随机目标））、`blast`（主目标幅度溅射）、`DAMAGE.addSettledFlat` + `ADD_DAMAGE{after_zones:true}`
@@ -152,7 +153,9 @@
   `while_resource` + `while_resource_min`、`hp_percent`（number-provider，读规则主人或目标当前生命比例）、`value_live`（`MODIFY_ATTR` 的 `value` provider 在每次属性读取时重算）；`MODIFY_RULE effect_percent_scale` 同时乘 `percent_from` number-provider 份额
   （与字面 `percent`、行份额同一个乘口径）。
 - 事件/寿命：`STACK_GAINED`、`OVERHEAL`、`SUMMON_LEFT`、`WEAKNESS_ADDED`、`HEALED`（携带 `fromCast`，可写
-  `from_category`；`from_skill` 仍不可写，因为事件不带技能槽位）、`next_skill:<槽位>`（下一次指定技能）、
+  `from_category`；`from_skill` 仍不可写，因为事件不带技能槽位）、`ATTACK_FINISHED`（带 `from_skill_id` 槽位，但
+  `fromCast` 是 null ⇒ 只能按槽位筛，不能写 `from_skill`/`from_category`；读者 1205 行迹 无尽形寿的 slot 3）、
+  `next_skill:<槽位>`（下一次指定技能）、
   `until: cast_end` / `next_attack` / `next_skill` / `next_ultimate`、`while_state` / `while_holder_state` /
   `while_stacks` / `while_hp_percent` / `while_holder_hp_percent` / `while_summon_count` / `while_resource`；
   `SUMMON_ATTACK` 也由**规则发的** `DAMAGE { attacker: summon / actor }` 发出（一次攻击一次，挂在它上面的增伤 rider 不再发第二次），且携带**命中集合**（`target: all_hit_enemies` 可用）。
@@ -171,6 +174,9 @@
   （植入时按**真插进去的元素**减抗，且「原有弱点」时不触发）。
   `WAIVE_SKILL_COST { skill_id }` 按数据槽免除战技点，在施放前生效（`CastService` 结算技能点之前）；`SUPER_BREAK`
   取事件 actor 的攻击者面板，以 `SUPER_BREAK` 伤害类型结算。
+- HP 设置：`SET_HP` 把一个单位的当前生命直接设为数值（`scale` + `percent` 或 `value`；不低于 1 点）。
+  **降低**会发 `HP_CONSUMED`（所以 1205 的天赋充能、累计损失生命和星魂 4 都看得到这次“把当前生命设为 50%”），
+  **升高静默**——它不是 `HEAL`，不吃受疗加成、不触发行迹的受疗转化。读者：1205 终结技「将刃的当前生命值转化为生命上限的 50%」。
 - 多模式终结技：角色文件顶层 `ultra_modes`（槽号列表，如 `[8, 9]`）；`CanHit.ultraModes()` 按终结技当前有效等级
   解析这些行；`SkillPolicy` 返回其中任一行即玩家选择，`Battle.castUltra(user, targets, mode)` / `CastService` 走终结技
   能量与可施放门；`AutoPolicy` 默认取第一行；声明了 `ultra_modes` 的角色若返回未声明的 Ultra 行会被拒绝而不是当成
@@ -178,6 +184,8 @@
 - 当前（强化后）技能行：角色文件顶层 `enhanced_skills: true` 让 `CharacterFactory` 用 `enhanced_skills.json` 的
   **当前**技能行替换该角色的基座行（1102 首个迁移读者；战技 360%、终结技 720%）；未声明者继续用 `skills.json`，
   用 `GameData.skillsFor(cid, true)` 问一个没有强化行的角色会装载期报错。不要默认全局切换——文档里仍有角色按旧版写。
+  `REPLACE_SKILL` 装上的替换技能用当前槽位的技能表（`Skill.atSlot`），所以 `enhanced_skills` 角色的强化普攻/强化技能
+  也读当前行；构造裸 `DefaultSkill` 会退回基座行（1205 强化普攻 130% 生命上限时抓到）。
 
 ### 3.8 最新缺口六族（按机制排，不按角色）
 
