@@ -1210,5 +1210,10 @@ public class ConeConditionLiteralsTest {
         assertRule(24006, 4, "ULT_CAST", "cone24006_ally_elation_on_ult", List.of("actor == self", "target is_ally"));
         assertRule(24006, 5, "SKILL_CAST", "cone24006_ally_elation_on_skill", List.of("actor == self", "target is_ally"));
         assertRule(24006, 5, "ULT_CAST", "cone24006_ally_elation_on_ult", List.of("actor == self", "target is_ally"));
+        assertRule(23054, 1, "ULT_CAST", "cone23054_divination_on_ally_ult", List.of("actor == self", "target is_ally"));
+        assertRule(23054, 2, "ULT_CAST", "cone23054_divination_on_ally_ult", List.of("actor == self", "target is_ally"));
+        assertRule(23054, 3, "ULT_CAST", "cone23054_divination_on_ally_ult", List.of("actor == self", "target is_ally"));
+        assertRule(23054, 4, "ULT_CAST", "cone23054_divination_on_ally_ult", List.of("actor == self", "target is_ally"));
+        assertRule(23054, 5, "ULT_CAST", "cone23054_divination_on_ally_ult", List.of("actor == self", "target is_ally"));
     }
 }
