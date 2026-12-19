@@ -318,6 +318,18 @@ public final class TriggerValidator {
                                 + "); a laugh count is a number of points (source: " + spec.getSource() + ")");
             }
         }
+        // `counted_laughs_at_least` is a FLOOR on the laugh count an instance is folded with, and only the two ops that
+        // settle one read it - the same closed-set reasoning as `cast_counted_laughs` above. Its provider is validated
+        // here too, so an unknown type or a missing operand is refused at load rather than at the first hit.
+        if (effect.getCountedLaughsAtLeast() != null) {
+            if (!"DAMAGE".equals(op) && !"ADD_DAMAGE".equals(op)) {
+                throw new IllegalArgumentException(
+                        "Op " + op + " states \"counted_laughs_at_least\", but only DAMAGE and ADD_DAMAGE read it: it is a "
+                                + "floor on the laugh count an Elation instance is folded with, and no other op settles one "
+                                + "(source: " + spec.getSource() + ")");
+            }
+            NumberProviders.validate(effect.getCountedLaughsAtLeast(), "counted_laughs_at_least", op, spec);
+        }
         if (TriggerVocabulary.PLANNED.contains(op)) {
             throw new IllegalArgumentException(
                     "Trigger op '" + op + "' is declared in the roadmap but not wired yet "

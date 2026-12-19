@@ -64,6 +64,7 @@ public class EffectSpec implements Magnitude {
         copy.elationFrom = elationFrom;
         copy.countedLaughs = countedLaughs;
         copy.castCountedLaughs = castCountedLaughs;
+        copy.countedLaughsAtLeast = NumberProviders.copyOf(this.countedLaughsAtLeast);
         copy.amountFromMomentSpent = amountFromMomentSpent;
         copy.perSteps = perSteps;
         copy.perStepsCap = this.perStepsCap;
@@ -455,6 +456,25 @@ public class EffectSpec implements Magnitude {
      */
     @SerializedName("cast_counted_laughs")
     private Integer castCountedLaughs;
+
+    /**
+     * 「至少计入等同于 X 的【好活当赏】」: a FLOOR for the laugh count this instance folds with.
+     *
+     * <p>{@link #countedLaughs} REPLACES the battle's snapshot with a fixed number (「固定计入 99 点」). This states the
+     * opposite: whatever count the instance would fold with anyway - the snapshot, or a declared
+     * {@code counted_laughs} - is raised to AT LEAST this much. It is a number provider, so the floor is spelled with
+     * the same vocabulary every other magnitude uses ({@code {"type": "energy", "whose": "owner", "relation": "max"}}
+     * for 「等同于能量上限」) instead of a new field per source.
+     *
+     * <p>Reader: 1505 Evanescia (绯英)'s talent 「终结技造成欢愉伤害时至少计入等同于能量上限的【好活当赏】」, on both of her
+     * ultimate's Elation riders.
+     *
+     * <p>Only {@code DAMAGE} and {@code ADD_DAMAGE} fold a laugh count at all, and only into
+     * {@code damage_type: ELATION}: stating it on any other op is refused at load, and an instance that settles as
+     * anything but Elation refuses it at run time rather than reading a number nobody folds.
+     */
+    @SerializedName("counted_laughs_at_least")
+    private NumberProvider countedLaughsAtLeast;
 
     /**
      * 「消耗爽点的 #1%」: the amount the last CLOSED 「阿哈时刻」 consumed, as a gain's amount. Only the moment's close knows

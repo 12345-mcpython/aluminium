@@ -24,7 +24,7 @@ public final class AddDamageOp implements OpHandler<AddDamageArgs> {
     @Override
     public AddDamageArgs parse(EffectSpec effect) {
         return new AddDamageArgs(effect, Boolean.TRUE.equals(effect.getAfterZones()),
-                effect.getDamageType(), effect.getCountedLaughs());
+                effect.getDamageType(), effect.getCountedLaughs(), effect.getCountedLaughsAtLeast());
     }
 
     @Override

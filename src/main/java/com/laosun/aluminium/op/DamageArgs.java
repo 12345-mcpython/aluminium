@@ -1,5 +1,7 @@
 package com.laosun.aluminium.op;
 
+import com.laosun.aluminium.model.NumberProvider;
+
 import java.util.List;
 
 /**
@@ -33,6 +35,7 @@ import java.util.List;
  * @param unboosted       whether the instance skips the boost zone
  * @param jointAttack     whether the instance carries the game's joint-attack tag (连携攻击)
  * @param countedLaughs   a fixed Elation laugh count, or {@code null}
+ * @param countedLaughsAtLeast a FLOOR for the Elation laugh count, or {@code null}
  * @param split           whether the magnitude is the TOTAL, divided among the victims
  * @param perTarget       whether the event's hit count multiplies the magnitude
  * @param times           how many independent settlements, or {@code null}
@@ -55,6 +58,7 @@ public record DamageArgs(String attacker,
                   boolean unboosted,
                   boolean jointAttack,
                   Double countedLaughs,
+                  NumberProvider countedLaughsAtLeast,
                   boolean split,
                   boolean perTarget,
                   Integer times) implements OpArgs {

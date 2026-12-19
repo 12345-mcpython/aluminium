@@ -85,6 +85,30 @@ public interface BattlePort {
     public double applyEnergyGain(CanHit target, EnergyGain gain);
     public double applyTrueDamage(CanHit attacker, CanHit target, DamageElement element, double base);
     public double elationLaughMultiplier();
+
+    /**
+     * The laugh POINTS a settlement of Elation damage folds with right now: the cast's own count while that cast is
+     * being resolved (「固定计入 20 笑点」 is a fact about the CAST), and otherwise the merged 【好活当赏】 snapshot.
+     *
+     * <p>Separate from {@link #elationLaughMultiplier()} because a rule may state a FLOOR for the count
+     * (「至少计入等同于能量上限的【好活当赏】」): a floor is compared against the POINTS, never against the factor.
+     *
+     * @return the points the fold would use ({@code 0} when nothing is counted)
+     */
+    public double elationLaughPoints();
+
+    /**
+     * The laugh-point curve of Elation damage: {@code 1 + 笑点×5/(笑点+240)}.
+     *
+     * <p>The one reader of the curve, so the three settlement sites - a cast's own fold, a rule's {@code DAMAGE} and
+     * its {@code ADD_DAMAGE} - cannot drift apart.
+     *
+     * @param laughs the laugh points the instance counts ({@code >= 0})
+     * @return the factor
+     */
+    static double laughCurve(double laughs) {
+        return 1 + laughs * 5.0 / (laughs + 240);
+    }
     public double grantEnergy(CanHit target, double amount);
     public double grantShield(CanHit provider, CanHit target, double amount, String ruleId);
     public double grantShield(CanHit provider, CanHit target, double amount);

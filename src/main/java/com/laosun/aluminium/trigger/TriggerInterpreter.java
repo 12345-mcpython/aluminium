@@ -28,6 +28,7 @@ import com.laosun.aluminium.engine.port.BattlePort;
 
 import com.laosun.aluminium.content.Constant;
 import com.laosun.aluminium.model.EffectSpec;
+import com.laosun.aluminium.model.NumberProvider;
 import com.laosun.aluminium.model.TriggerSpec;
 import com.laosun.aluminium.buff.*;
 import com.laosun.aluminium.damage.Damage;
@@ -1847,19 +1848,35 @@ public final class TriggerInterpreter {
 
     /**
      * The laugh factor one instance is folded with: the declared {@code counted_laughs} when the effect states one, and
-     * otherwise the battle's snapshot. One reader of the table, called from the two places that fold Elation damage, so the
-     * two cannot drift apart.
+     * otherwise the battle's snapshot - raised to {@code counted_laughs_at_least} when the effect states that floor. One
+     * reader of the table, called from the two places that fold Elation damage, so the two cannot drift apart.
+     *
+     * @param ctx           the firing context
+     * @param magnitude     the effect, for the floor's provider readers
+     * @param countedLaughs the count the effect declares, or {@code null} for the battle's snapshot
+     * @param floor         the floor the effect declares, or {@code null}
+     * @return the factor
      */
-    static double laughFactor(TriggerContext ctx, Double countedLaughs) {
+    static double laughFactor(TriggerContext ctx, Magnitude magnitude, Double countedLaughs, NumberProvider floor) {
+        double laughs;
         if (countedLaughs != null) {
-            double counted = countedLaughs;
-            if (counted < 0) {
-                throw new IllegalStateException("counted_laughs is " + counted
+            if (countedLaughs < 0) {
+                throw new IllegalStateException("counted_laughs is " + countedLaughs
                         + "; a laugh count cannot be negative (source: " + ctx.ruleId() + ")");
             }
-            return 1 + counted * 5.0 / (counted + 240);
+            laughs = countedLaughs;
+        } else {
+            laughs = ctx == null || ctx.battle() == null ? 0 : ctx.battle().elationLaughPoints();
         }
-        return ctx == null || ctx.battle() == null ? 1 : ctx.battle().elationLaughMultiplier();
+        if (floor != null) {
+            double atLeast = NumberProviders.resolve(floor, magnitude, ctx);
+            if (atLeast < 0) {
+                throw new IllegalStateException("counted_laughs_at_least resolves to " + atLeast
+                        + "; a laugh count cannot be negative (source: " + ctx.ruleId() + ")");
+            }
+            laughs = Math.max(laughs, atLeast);
+        }
+        return BattlePort.laughCurve(laughs);
     }
 
     /**
@@ -2250,8 +2267,15 @@ public final class TriggerInterpreter {
                 }
             }
         }
+        // A floor on the laugh count is folded into Elation damage and nowhere else, so an instance that settles as
+        // anything else refuses it rather than reading a number nobody folds.
+        if (args.countedLaughsAtLeast() != null && damageType != DamageType.ELATION) {
+            throw new IllegalStateException("this effect states counted_laughs_at_least, but the instance settles as "
+                    + (damageType == null ? "the skill's own type" : damageType)
+                    + " damage: a laugh count is folded into Elation damage and nowhere else (source: " + ctx.ruleId() + ")");
+        }
         double settledBase = damageType == DamageType.ELATION
-                ? base * (1 + elationSource.getAttribute(com.laosun.aluminium.enums.AttributeType.ELATION_DAMAGE_BOOST).get()) * (1 + elationSource.getAttribute(com.laosun.aluminium.enums.AttributeType.ELATION_DAMAGE_AMP).get()) * laughFactor(ctx, args.countedLaughs())
+                ? base * (1 + elationSource.getAttribute(com.laosun.aluminium.enums.AttributeType.ELATION_DAMAGE_BOOST).get()) * (1 + elationSource.getAttribute(com.laosun.aluminium.enums.AttributeType.ELATION_DAMAGE_AMP).get()) * laughFactor(ctx, magnitude, args.countedLaughs(), args.countedLaughsAtLeast())
                 : base;
         // `damage_type: "TRUE"` is true damage: it SKIPS every zone. Without this branch the op stamps the
         // TYPE and still went through `applyAdditionalDamage`, so the instance was labelled TRUE while defence and

@@ -1508,11 +1508,23 @@ public class Battle implements BattlePort {
      * Aha Moment has no laugh points folded into anything.
      */
     public double elationLaughMultiplier() {
-        // The cast's own count wins while that cast is being resolved: 「固定计入 20 笑点」 is a fact about the CAST, and
-        // its damage is assembled from the skill's row, so nothing else could carry it. Otherwise the merged snapshot.
+        return BattlePort.laughCurve(elationLaughPoints());
+    }
+
+    /**
+     * The laugh points a settlement of Elation damage folds with right now: the cast's own count while that cast is
+     * being resolved (「固定计入 20 笑点」 is a fact about the CAST, and its damage is assembled from the skill's row, so
+     * nothing else could carry it), and otherwise the merged 【好活当赏】 snapshot.
+     *
+     * <p>Read on its own because a rule may state a FLOOR for the count (「至少计入等同于能量上限的【好活当赏】」): the
+     * floor is compared against the points, not against the factor.
+     *
+     * @return the points the fold would use ({@code 0} when nothing is counted)
+     */
+    @Override
+    public double elationLaughPoints() {
         Integer claimed = castOutcome.countedLaughs();
-        double laughs = claimed != null ? claimed : countedLaughPoints();
-        return 1 + laughs * 5.0 / (laughs + 240);
+        return claimed != null ? claimed : countedLaughPoints();
     }
 
     /**

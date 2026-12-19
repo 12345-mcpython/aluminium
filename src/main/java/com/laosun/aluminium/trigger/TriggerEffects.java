@@ -950,16 +950,15 @@ public final class TriggerEffects {
                     com.laosun.aluminium.enums.AttributeType.ELATION_DAMAGE_BOOST).get();
             amountOf *= 1 + attacker.getAttribute(
                     com.laosun.aluminium.enums.AttributeType.ELATION_DAMAGE_AMP).get();
-            if (args.countedLaughs() != null) {
-                double counted = args.countedLaughs();
-                if (counted < 0) {
-                    throw new IllegalStateException("counted_laughs is " + counted
-                            + "; a laugh count cannot be negative (source: " + ctx.firing().ruleId() + ")");
-                }
-                amountOf *= 1 + counted * 5.0 / (counted + 240);
-            } else if (ctx.battle() != null) {
-                amountOf *= ctx.battle().elationLaughMultiplier();
-            }
+            amountOf *= TriggerInterpreter.laughFactor(ctx.firing(), args.magnitude(), args.countedLaughs(),
+                    args.countedLaughsAtLeast());
+        } else if (args.countedLaughsAtLeast() != null) {
+            // A floor on the laugh count is folded into Elation damage and nowhere else, so an addition scoped to any
+            // other type refuses it rather than reading a number nobody folds.
+            throw new IllegalStateException("Op ADD_DAMAGE states counted_laughs_at_least, but the instance being "
+                    + "settled is " + (only == null ? "not Elation damage" : only + " damage")
+                    + ": a laugh count is folded into Elation damage and nowhere else (source: "
+                    + ctx.firing().ruleId() + ")");
         }
         // Note: WHERE the amount enters is the sentence's choice, and the two are different numbers. The default is the
         // base layer (`addFlat`: it crits and is boosted). `after_zones` is the other sentence: 「终结技对指定敌方单体
