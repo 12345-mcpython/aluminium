@@ -975,6 +975,16 @@
       "key": "char:1314/charge"
     },
     {
+      "name": "char:1314/ultimate_followup",
+      "owner": "1314",
+      "kind": "char",
+      "used_by": [
+        "1314"
+      ],
+      "zh": "终结技追击强化次数",
+      "key": "char:1314/ultimate_followup"
+    },
+    {
       "name": "char:1314/debt_collector",
       "owner": "1314",
       "kind": "char",

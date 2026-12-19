@@ -47,6 +47,7 @@ public class Jade1314Test {
     private static final String COLLECTOR = "char:1314/debt_collector";
     private static final String GOODS = "char:1314/pawn";
     private static final String CHARGE = "char:1314/charge";
+    private static final String ULTIMATE_FOLLOWUP = "char:1314/ultimate_followup";
 
     // ==================================================================
     // The Skill, first clause: 指定我方单体成为【收债人】, the +30 SPEED,
@@ -388,11 +389,88 @@ public class Jade1314Test {
                 "three hits are not one of the sentence tiers (exactly 2 or exactly 1)");
     }
 
+    @Test
     public void theFirstEidolonRaisesTheFollowUpsDamageByThirtyTwoPercent() {
         double plain = followUpDamage(0);
         double raised = followUpDamage(1);
         System.out.println("[1314-E1] follow-up damage: E0=" + plain + " ; E1=" + raised);
         Assertions.assertEquals(1.32, raised / plain, 1e-6, "「天赋的追加攻击伤害提高 32%」 - multiplicative");
+    }
+
+    /**
+     * 「使翡翠天赋的追加攻击获得强化，追加攻击造成的伤害倍率提高80%。强化效果可生效2次。」
+     *
+     * <p>What is pinned: the resource starts at 2 uses, each of the next two follow-ups is multiplied by
+     * {@code 1 + ULTRA:0}, the third returns to the normal row, and Eidolon 1's permanent ×1.32 still stacks on top of
+     * the enhanced rule's provider share. The E0/E1 ratio is the direct guard for
+     * {@code effect_percent_scale} reaching a {@code percent_from} provider.
+     */
+    @Test
+    public void theUltimateGrantsTwoEnhancedFollowUpsThenTheNormalOne() {
+        double factorE0 = 1 + ultimateBuff(new Run(0).jade);
+        double factorE1 = 1 + ultimateBuff(new Run(1).jade);
+        // Three ordinary follow-ups, so each enhanced one is compared against the same 当品 layer count: the Talent's
+        // own follow-up grants 5 layers after its damage, and the trace's per-layer ATK share moves the later shots.
+        Run controlE0 = new Run(0);
+        double[] plainE0 = {
+                controlE0.triggerFollowUp(), controlE0.triggerFollowUp(), controlE0.triggerFollowUp()
+        };
+        Run controlE1 = new Run(1);
+        double[] plainE1 = {
+                controlE1.triggerFollowUp(), controlE1.triggerFollowUp(), controlE1.triggerFollowUp()
+        };
+
+        Run e0 = new Run(0);
+        e0.castUltimate();
+        Assertions.assertEquals(2, e0.ultimateFollowUps(), "「强化效果可生效 2 次」");
+        double firstE0 = e0.triggerFollowUp();
+        Assertions.assertEquals(1, e0.ultimateFollowUps(), "one use is spent by the first enhanced follow-up");
+        double secondE0 = e0.triggerFollowUp();
+        Assertions.assertEquals(0, e0.ultimateFollowUps(), "the second use is spent by the second enhanced follow-up");
+        double thirdE0 = e0.triggerFollowUp();
+        Assertions.assertEquals(0, e0.ultimateFollowUps(), "the third follow-up is no longer enhanced");
+
+        Run e1 = new Run(1);
+        e1.castUltimate();
+        Assertions.assertEquals(2, e1.ultimateFollowUps(), "Eidolon 1 does not change the 2 uses");
+        double firstE1 = e1.triggerFollowUp();
+        double secondE1 = e1.triggerFollowUp();
+        double thirdE1 = e1.triggerFollowUp();
+
+        Assertions.assertAll("the Ultimate's two enhanced Talent follow-ups",
+                () -> Assertions.assertEquals(factorE0, firstE0 / plainE0[0], 1e-6,
+                        "the first follow-up is ×(1 + ULTRA:0)"),
+                () -> Assertions.assertEquals(factorE0, secondE0 / plainE0[1], 1e-6,
+                        "the second follow-up is ×(1 + ULTRA:0)"),
+                () -> Assertions.assertEquals(1.0, thirdE0 / plainE0[2], 1e-6,
+                        "after 2 uses the normal follow-up is back"),
+                () -> Assertions.assertEquals(factorE1, firstE1 / plainE1[0], 1e-6,
+                        "Eidolon 1 keeps the same Ultimate multiplier"),
+                () -> Assertions.assertEquals(factorE1, secondE1 / plainE1[1], 1e-6,
+                        "the second enhanced follow-up at E1"),
+                () -> Assertions.assertEquals(1.0, thirdE1 / plainE1[2], 1e-6,
+                        "the third follow-up is normal again at E1"),
+                () -> Assertions.assertEquals(1.32, firstE1 / firstE0, 1e-6,
+                        "Eidolon 1's effect_percent_scale also multiplies the provider share"));
+    }
+
+    /**
+     * 「同时」: the enhancement is installed before the Ultimate's own damage. A Talent follow-up triggered by that
+     * damage must already be one of the two enhanced ones; filing the grant on {@code ULT_CAST} would make it normal.
+     */
+    @Test
+    public void theUltimateEnhancementIsUpBeforeItsOwnHitCanTriggerTalent() {
+        Run control = new Run(0);
+        double controlLoss = control.castUltimateLoss();
+
+        Run primed = new Run(0);
+        primed.chargeTo(7);
+        double primedLoss = primed.castUltimateLoss();
+
+        double normalFollowUp = followUpDamage(0);
+        double factor = 1 + ultimateBuff(new Run(0).jade);
+        Assertions.assertEquals(factor, (primedLoss - controlLoss) / normalFollowUp, 1e-6,
+                "a follow-up triggered by the Ultimate's own hit is already enhanced");
     }
 
     /**
@@ -561,6 +639,12 @@ public class Jade1314Test {
         return before - run.enemy.getCurrentHp();
     }
 
+    /** The Ultimate's own #1 at the current effective skill level: the Talent follow-up's 80%-style increase. */
+    private static double ultimateBuff(Character jade) {
+        var ultra = jade.getSkills().get(SkillType.ULTRA);
+        return ultra.getData().getSkills().get(jade.skillLevel(ultra) - 1).get(0);
+    }
+
     // ==================================================================
 
     private static final class DebtFixture {
@@ -637,6 +721,40 @@ public class Jade1314Test {
         void attack(Character actor, int hitCount) {
             battle.fire(TriggerPayload.Simple.of(TriggerEvent.ALLY_ATTACK, actor, enemy, hitCount, 0));
             battle.processRequests();
+        }
+
+        void castUltimate() {
+            jade.setCurrentEnergy(jade.getMaxEnergy());
+            Assertions.assertTrue(battle.castUltra(jade, List.of(enemy)), "precondition: the Ultimate is ready");
+            battle.processRequests();
+        }
+
+        double castUltimateLoss() {
+            double before = enemy.getCurrentHp();
+            castUltimate();
+            return before - enemy.getCurrentHp();
+        }
+
+        void chargeTo(int target) {
+            Assertions.assertTrue(target > 0 && target < 8, "precondition: a charge target below the follow-up");
+            while (charge() < target) {
+                attack(jade, Math.min(2, target - charge()));
+            }
+        }
+
+        double triggerFollowUp() {
+            while (charge() < 6) {
+                attack(jade, 2);
+            }
+            int need = 8 - charge();
+            Assertions.assertTrue(need > 0 && need <= 2, "precondition: charge is between six and eight");
+            double before = enemy.getCurrentHp();
+            attack(jade, need);
+            return before - enemy.getCurrentHp();
+        }
+
+        int ultimateFollowUps() {
+            return jade.getResources().get(ULTIMATE_FOLLOWUP).getValue();
         }
 
         /** Her Skill puts 【收债人】 on a target; cast it at the ally. */

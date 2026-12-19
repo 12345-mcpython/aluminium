@@ -49,7 +49,7 @@ public final class NumberProvider {
     @SerializedName("skill")
     private String skill;
 
-    /** {@code *_param}: the column of the row, 1-based, spelled as the documents spell their {@code #N}. */
+    /** {@code *_param}: the column of the row, 0-based; the document's {@code #N} is index N-1. */
     @SerializedName("index")
     private Integer index;
 

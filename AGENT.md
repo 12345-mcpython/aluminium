@@ -146,7 +146,8 @@
   `cap`）、`parts`（一发多基数；每段取 SingleAttack / AoEAttack / `Bounce`（每发重抽一个随机目标））、`blast`（主目标幅度溅射）、`DAMAGE.addSettledFlat` + `ADD_DAMAGE{after_zones:true}`
   （已结算实例上的绝对加算）、`RAISE_SKILL_MULTIPLIER`（按行份额的倍率，可带敌人数窗口）、`RAISE_RESOURCE_MAX`（抬声明上限，区别于抬溢出额度的
   `RAISE_RESOURCE_CAP`）、`per_stack_cap`、`per_stack_live`、`per_stack: target_debuff_count`（`MODIFY_DAMAGE_TAKEN` 上也生效）、
-  `while_resource` + `while_resource_min`。
+  `while_resource` + `while_resource_min`；`MODIFY_RULE effect_percent_scale` 同时乘 `percent_from` number-provider 份额
+  （与字面 `percent`、行份额同一个乘口径）。
 - 事件/寿命：`STACK_GAINED`、`OVERHEAL`、`SUMMON_LEFT`、`WEAKNESS_ADDED`、`HEALED`（携带 `fromCast`，可写
   `from_category`；`from_skill` 仍不可写，因为事件不带技能槽位）、`next_skill:<槽位>`（下一次指定技能）、
   `until: cast_end` / `next_attack` / `next_skill` / `next_ultimate`、`while_state` / `while_holder_state` /
@@ -233,7 +234,8 @@
 - 三个 `gate_*` 字段都在回合边界扫，状态在两次边界间变化会晚一拍。
 - `MODIFY_ATTR` 不收 `ticks_on`；`SET_STACKS` 必须写 `scale`；`REMOVE_BUFF` 必须写 `amount`。
 - `amountFromEvent` 的 DAMAGE 只准挂 `ATTACK_FINISHED`，且强制 `damage_type: TRUE`。
-- `effect_percent_scale` 对字面 `percent` 是乘、对行份额是加；被它修正的规则保留字面值。
+- `effect_percent_scale` 对字面 `percent`、行份额（`damage_param` / `*_from_skill_param` 等）和 number-provider
+  `percent_from` 份额都是乘；`effect_percent` 才是加。被它修正的规则保留字面值。
 - 同一字段在不同 op 的 buff 类上未必都实现；写 `per_stack` 前确认那个 op 的 buff 类有没有读它。
 - 改一个角色的 kit 前，grep 谁把它当“中性载体”；光锥/遗器判据常假设某角色面板安静。
 - 给已有角色补新行为时，先 grep 那个角色的旧判据；它们可能把“尚未实现”当成了前提。

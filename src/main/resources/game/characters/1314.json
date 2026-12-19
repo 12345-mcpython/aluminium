@@ -2,13 +2,14 @@
   "schema": 1,
   "character": 1314,
   "skill_levels": {"COMMON": 6, "SKILL": 10, "TALENT": 10, "ULTRA": 10},
-  "_status": "partial",
+  "_note": "2026-12-19 逐句核完并标记完全实现：终结技的「天赋追加攻击伤害倍率 +80%、生效 2 次」已落地（`CAST_SETUP` 授予 2 次资源；普通/强化两条追击规则按资源互斥；强化份额 = `TALENT:4 × (1 + ULTRA:0)`，星魂 1 对两条都 ×1.32）。天赋、行迹、秘技战斗层、星魂均已覆盖；秘技的大地图层按惯例不建模。`_gaps` 无阻塞项。",
+  "_status": "implemented",
   "_gaps": [
     "✅ **战技的最后一句已落地（2026-12-03）**：「当场上存在【收债人】时，翡翠**无法施放战技**」= 战技规则同时给自己挂 `char:1314/contract_lockout`（`blocks: \"skill\"`，`turns: 3`、`ticks_on: self` 与合同同刻）✓ —— `SkillCastability` 认 `blocks`，与 1315【绝命对峙】同一写法 ✓。判据 `Jade1314Test.theContractKeepsHerFromCastingTheSkillAgain`。⚠ **近似**：锁与合同各自计时；合同被**提前**摘除时锁不会跟着走（引擎没有「别人身上的状态不在 ⇒ 撤销我身上的状态」的通道）⇒ 已登记。",
-    "✅ **天赋已写（2026-11-11）**：`talent_charge_for_her_own_hits` / `talent_charge_for_the_collectors_hits`（`ALLY_ATTACK` → `GAIN_RESOURCE 充能 1` + `times_from: hit_count`）、`talent_follow_up_at_eight_charge`（`RESOURCE_CHANGED` → `SPEND_RESOURCE 8` + `DAMAGE { skill: TALENT, damage_param: 4 }` + `ADD_STACK 当品 5`）、`talent_crit_damage_per_goods` 的**每层暴伤**实际上早就在 `trace_reverse_repo_one_goods` 里（`per_stack_live`）⇒ 不重复写 ✓。⛔ **终结技**「天赋的追加攻击伤害倍率 +80%，生效 2 次」仍未写（「生效 2 次」是**资源型寿命** ✓ 形状可写，但那 80% 要改**追加攻击**的倍率 —— 与星魂 1 同一条 `effect_percent_scale` 的形状，两处叠乘需要先定口径 ✗）。",
-    "✅ **秘技的战斗层伤害已落地（2026-11-11）**：`technique_fifteen_goods` 现在第一条 effect 是 `DAMAGE { skill: TECHNIQUE, damage_param: 1, element: Quantum, target: all_enemies }` = 「进入战斗后对敌方全体造成等同于翡翠 **50%** 攻击力的量子属性伤害」✓。⚠ 旧登记写「**10 段** / 0.5 份额」——参数行的 `10` 是**盲从的秒数**（数据行 `[10, 0.5, 15]` 的第 1 格），不是段数 ⇒ 伤害只有**一发** ✓。⛔ **仍未写**：秘技的**大地图层**（「一定区域内的敌人陷入 10 秒【盲从】、【盲从】不会主动攻击、主动攻击时同时进战」）—— 战斗外效果不建模。",
+    "✅ **天赋已写（2026-11-11）**：`talent_charge_for_her_own_hits` / `talent_charge_for_the_collectors_hits`（`ALLY_ATTACK` → `GAIN_RESOURCE 充能 1` + `times_from: hit_count`）、`talent_follow_up_at_eight_charge`（`RESOURCE_CHANGED` → `SPEND_RESOURCE 8` + `DAMAGE { skill: TALENT, damage_param: 4 }` + `ADD_STACK 当品 5`）、`talent_crit_damage_per_goods` 的**每层暴伤**实际上早就在 `trace_reverse_repo_one_goods` 里（`per_stack_live`）⇒ 不重复写 ✓。✅ **终结技的强化已落地（2026-12-19）**：`ultimate_grants_two_enhanced_follow_ups`（`CAST_SETUP` + `from_category ULTRA`，`GAIN_RESOURCE` 读 `ULTRA:1` = 2 次；时机对齐上游在终结技伤害前 `AddModifier Ultra_Insert`）+ `talent_follow_up_at_eight_charge_enhanced`（强化资源 ≥ 1 时接手，伤害份额 = `TALENT:4 × (1 + ULTRA:0)`，`damage_type: TALENT`，结算后花 1 次）+ 普通规则的 `ultimate_followup == 0` 门；两条互斥，星魂 1 对两条都 ×1.32。两处叠乘口径：引擎里 **1.32 × (1 + ULTRA:0)**（E1 的 `effect_percent_scale` 与终结技的伤害份额因子相乘）✓。判据 `Jade1314Test.theUltimateGrantsTwoEnhancedFollowUpsThenTheNormalOne` 等。",
+    "✅ **秘技的战斗层伤害已落地（2026-11-11）**：`technique_fifteen_goods` 现在第一条 effect 是 `DAMAGE { skill: TECHNIQUE, damage_param: 1, element: Quantum, target: all_enemies }` = 「进入战斗后对敌方全体造成等同于翡翠 **50%** 攻击力的量子属性伤害」✓。⚠ 旧登记写「**10 段** / 0.5 份额」——参数行的 `10` 是**盲从的秒数**（数据行 `[10, 0.5, 15]` 的第 1 格），不是段数 ⇒ 伤害只有**一发** ✓。⭐ **不建模（大地图）**：秘技的**大地图层**（「一定区域内的敌人陷入 10 秒【盲从】、【盲从】不会主动攻击、主动攻击时同时进战」）是战斗外效果，按项目惯例不建模 ✓。",
     "✅ **行迹 逆回购 的第二半已落地（2026-12-03）**：「处于【收债人】状态的角色回合开始时，额外获得 3 层【当品】」= `trace_reverse_repo_on_collector_turn`（`TURN_START` + `actor has_state char:1314/debt_collector` → `ADD_STACK pawn 3`），判据 `Jade1314Test.theCollectorsTurnStartPaysThreeMoreGoods`。⭐ 原登记说「【收债人】还没写那套合同」—— 合同状态与锁现在都已落地（见上一条与 `skill_makes_a_debt_collector`）。",
-    "✅ **星魂已读，1 / 2 / 3 / 4 / 5 / 6 全部落地（2026-11-11）**：1 = 三条（`eidolon1_two_targets_pay_one_more` / `eidolon1_one_target_pays_two_more` 两条充能档 + `eidolon1_the_talent_follow_up_hits_harder` 的 `effect_percent_scale: 1.32`）；2 = `eidolon2_crit_chance_at_fifteen_goods`（**早就在**）；3/5 = 等级（早就在）；4 = `eidolon4_ult`（`DEFENCE_IGNORE 0.12` 3 回合，**早就在**）；6 = `eidolon6_she_becomes_a_collector`（`APPLY_BUFF 收债人` + `DAMAGE_PENETRATION_QUANTUM 0.2`）。判据 `JadeTalentAndEidolonsTest`。⚠ **星魂 2 的近似仍在**：「叠加至 15 层时」只在 `BATTLE_START` 判一次（引擎没有 `STACK_CHANGED` 事件；她涨层的路径里只有秘技那条是开场就给 15 层 ✓）。"
+    "✅ **星魂已读，1 / 2 / 3 / 4 / 5 / 6 全部落地（2026-11-11）**：1 = 三条（`eidolon1_two_targets_pay_one_more` / `eidolon1_one_target_pays_two_more` 两条充能档 + `eidolon1_the_talent_follow_up_hits_harder` 的 `effect_percent_scale: 1.32`）；2 = `eidolon2_crit_chance_at_fifteen_goods`（**早就在**）；3/5 = 等级（早就在）；4 = `eidolon4_ult`（`DEFENCE_IGNORE 0.12` 3 回合，**早就在**）；6 = `eidolon6_she_becomes_a_collector`（`APPLY_BUFF 收债人` + `DAMAGE_PENETRATION_QUANTUM 0.2`）。判据 `Jade1314Test`。⚠ **星魂 2 的近似仍在**：「叠加至 15 层时」只在 `BATTLE_START` 判一次（引擎没有 `STACK_CHANGED` 事件；她涨层的路径里只有秘技那条是开场就给 15 层 ✓）。"
   ],
   "rules": [
     {
@@ -61,7 +62,7 @@
         }
       ],
       "source": "1314 翡翠 行迹 逆回购: 「在敌方目标进入战斗时，翡翠获得1层【当品】」＋ 天赋「每层【当品】使暴击伤害提高2.40%，最多叠加50层」",
-      "_note": "「在敌方目标**进入战斗时**，翡翠获得 **1** 层【当品】」✓ ⇒ `BATTLE_START` ⇒ `ADD_STACK` ✓（`max_stacks: 50` ✓ = 文档的「最多叠加 50 层」✓，`permanent` ✓ 因为没有到期条件 ✓）。⚠ **同一条规则里第 2 个效果**是「**每层**【当品】使**暴击伤害提高 2.40%**」✓ ⇒ `MODIFY_ATTR CRIT_ATTACK scale: self_stacks:当品 percent: 0.024` ✓ —— **放在加层之后** ✓ ⇒ 读到的层数**包含刚加的这些** ✓；⭐ 这里用**按层缩放**是对的 ✓，因为 `CRIT_ATTACK` 是**比率型**属性 ✓（第 20/270 轮量出的边界 ✓）；⚠ 值 = `0.024 × 层数` ✓，且**本条自身不可叠** ✓ ⇒ 不会把层数平方 ✓。⚠ **登记（同文件）**：① 行迹「**绝当品**：天赋中**每层**【当品】额外使翡翠的**攻击力提高 0.50%**」✗ —— `ATTACK` 是**平值属性** ✓，而「**基数的份额 × 层数**」**引擎没有这个拼法** ✗：派生算式给的是**绝对值** ✓（`0.005 × 层数` ✗），而 plain 修饰只给**一层**的份额 ✓；\"每层一份\"要求层数**一次来一层** ✓，而本条的计数器会**一次来 15 层** ✗ ⇒ ⭐ **订正（2026-10-02 实测 ✓）**：这条现在**已经出货** ✓ —— `MODIFY_ATTR ATTACK percent: 0.005 per_stack: 当品 **per_stack_live: true**` ✓（第 63 件的拼写 ✓）；判据 `JadeLiveGoodsTest` ✓：再加 **4 层**（不重挂光环 ✓）⇒ 攻击力份额 **+0.02 = 0.005 × 4** ✓✓（共享读数 0.185 ⇒ 0.205 ✓）。⚠ **同一条规则里的 `CRIT_ATTACK` 那句仍是快照** ✗：它的拼法是 `scale: self_stacks:当品` ✗（**绝对值派生** ✓）⇒ 后加的层数**不跟随** ✗（实测差值 **+0.0** ✗）⇒ 登记 ✓；② 天赋「发动**天赋的追加攻击**时立即获得 5 层」✗（需要追加攻击自己的触发条件 ✗）；③ 星魂 2「叠加至 **15** 层时暴击率提高 18%」✓ —— 形状**可写** ✓（`self_stacks:当品 >= 15` ✓），与其它星魂一并处理 ✓；④ ✅ 行迹「处于【收债人】状态的角色**回合开始时**额外获得 3 层」**已落地（2026-12-03）**：`trace_reverse_repo_on_collector_turn`（`TURN_START` + `actor has_state 收债人`）。 ⚠ **按等级读**（AGENT §0.1.3）。 ⚠ **保留字面值**：这些场景的测试夹具**不启动战斗**（口径不生效 ⇒ 读行会读到第 1 行），见 AGENT §0.2 第 28 条。"
+      "_note": "「在敌方目标进入战斗时，翡翠获得 1 层【当品】」⇒ `BATTLE_START` → `ADD_STACK` 1（`max_stacks: 50`、`permanent: true`）✓；随后挂上按层属性（每层暴伤 +2.4%、每层攻击 +0.5%，都带 `per_stack_live`），后续加【当品】层时面板会跟随 ✓。按层攻击另由 `trace_every_goods_raises_attack` 以同形修饰处理，两者同值、可替换 ✓。"
     },
     {
       "on": "BATTLE_START",
@@ -105,7 +106,7 @@
         }
       ],
       "source": "1314 翡翠 秘技 猎手的视界: 「进入战斗后…立即获得15层【当品】」（param = [10, 0.5, 15] ⇒ 15 层 ✓）＋ 天赋「每层【当品】使暴击伤害提高2.40%」",
-      "_note": "「进入战斗后…**立即获得 15 层【当品】**」✓ ⇒ `BATTLE_START` + `self has_state 秘技` ✓（参数行 **`[10, 0.5, 15]`** 里的 **15** 与之吻合 ✓；`10` 是伤害段数、`0.5` 是伤害份额 ✓）。⚠ 同样在**加层之后**重算一次暴击伤害 ✓ ⇒ 与逆回购那条**先后**决定最终值 ✓（两条都是 `permanent` 同名 ❌ 不具名 ✓ ⇒ **后者替换前者** ✓ ⇒ 结果是\"当前层数 × 2.4%\" ✓）。⚠ **登记（同文件）**：① 行迹「**绝当品**：天赋中**每层**【当品】额外使翡翠的**攻击力提高 0.50%**」✗ —— `ATTACK` 是**平值属性** ✓，而「**基数的份额 × 层数**」**引擎没有这个拼法** ✗：派生算式给的是**绝对值** ✓（`0.005 × 层数` ✗），而 plain 修饰只给**一层**的份额 ✓；\"每层一份\"要求层数**一次来一层** ✓，而本条的计数器会**一次来 15 层** ✗ ⇒ ⭐ **订正（2026-10-02 实测 ✓）**：这条现在**已经出货** ✓ —— `MODIFY_ATTR ATTACK percent: 0.005 per_stack: 当品 **per_stack_live: true**` ✓（第 63 件的拼写 ✓）；判据 `JadeLiveGoodsTest` ✓：再加 **4 层**（不重挂光环 ✓）⇒ 攻击力份额 **+0.02 = 0.005 × 4** ✓✓（共享读数 0.185 ⇒ 0.205 ✓）。⚠ **同一条规则里的 `CRIT_ATTACK` 那句仍是快照** ✗：它的拼法是 `scale: self_stacks:当品` ✗（**绝对值派生** ✓）⇒ 后加的层数**不跟随** ✗（实测差值 **+0.0** ✗）⇒ 登记 ✓；② 天赋「发动**天赋的追加攻击**时立即获得 5 层」✗（需要追加攻击自己的触发条件 ✗）；③ 星魂 2「叠加至 **15** 层时暴击率提高 18%」✓ —— 形状**可写** ✓（`self_stacks:当品 >= 15` ✓），与其它星魂一并处理 ✓；④ ✅ 行迹「处于【收债人】状态的角色**回合开始时**额外获得 3 层」**已落地（2026-12-03）**：`trace_reverse_repo_on_collector_turn`（`TURN_START` + `actor has_state 收债人`）。 ⚠ **按等级读**（AGENT §0.1.3）。 ⚠ **保留字面值**：这些场景的测试夹具**不启动战斗**（口径不生效 ⇒ 读行会读到第 1 行），见 AGENT §0.2 第 28 条。"
+      "_note": "「进入战斗后…立即获得 15 层【当品】」⇒ `BATTLE_START` + `self has_state sys:technique` → `DAMAGE`（`TECHNIQUE:1`，Lv10 的 0.5 ⇒ 50% 攻击力，量子，全体）+ `ADD_STACK` 15（`max_stacks: 50`、`permanent: true`）+ 按层属性（暴伤 +2.4%、攻击 +0.5%，均带 `per_stack_live`）✓。参数行 `[10, 0.5, 15]`：`10` 是【盲从】的秒数（不是段数）、`0.5` 是伤害份额、`15` 是层数 ✓。秘技的大地图层不建模（见 `_gaps`）。"
     },
     {
       "on": "BATTLE_START",
@@ -124,7 +125,7 @@
         }
       ],
       "source": "1314 翡翠 星魂 2 道德？谨此核押: 「【当品】叠加至15层时，翡翠暴击率提高18%」",
-      "_note": "「【当品】**叠加至 15 层时**，翡翠**暴击率提高 18%**」—— ① 门槛用**既有**的层数条件 ✓（`self_stacks:当品 >= 15` ✓，与第 16/270 轮落地的按层缩放同一套拼写 ✓）；② `MODIFY_ATTR CRIT_CHANCE percent: 0.18` ✓（比率型属性 ✓ ⇒ 直接写份额 ✓）；③ **门槛 `min_eidolon: 2`** ✓；④ ⚠ **顺序很重要** ✓：本条**追加在文件最后** ✓ ⇒ 在两条\"加层\"规则（行迹 1 层 ✓、秘技 15 层 ✓）**之后**求值 ✓ ⇒ 读到的是**最终层数** ✓（带秘技 ⇒ 16 层 ✓ 成立 ✓；不带 ⇒ 1 层 ✓ **不成立** ✓）。⚠ **登记（同文件）**：终结技【收债人】相关从句 ✗、天赋「发动追加攻击时获得 5 层」✗、行迹「处于【收债人】状态的角色回合开始时额外获得 3 层」✗ ✓。"
+      "_note": "「【当品】叠加至 15 层时，翡翠暴击率提高 18%」—— 门槛 `self_stacks:char:1314/pawn >= 15`，`MODIFY_ATTR CRIT_CHANCE percent: 0.18`，`min_eidolon: 2`。⚠ 引擎没有 `STACK_CHANGED`，本条在 `BATTLE_START` 只判一次：秘技开场即给 15 层（行迹再给 1 层）时成立；战斗中途才叠到 15 层的路径不会被这条触发（非阻塞近似，已记在 `_gaps`）。"
     },
     {
       "on": "BATTLE_START",
@@ -212,7 +213,7 @@
         }
       ],
       "source": "1314 翡翠 战技 恣肆吞併的担保 (131402): 「指定我方单体成为【收债人】，使其速度提高30点，持续3回合。…若翡翠成为【收债人】时，无法获得速度提高效果…翡翠每回合开始时【收债人】状态持续回合数减1。」 param Lv10 = [30, 0.02, 0.25, 3]",
-      "_note": "「指定我方单体成为【收债人】，使其**速度提高 30 点**，持续 **3 回合**」—— ① 状态 `APPLY_BUFF 收债人 turns: 3` ✓；② ⭐ **`ticks_on: 「self」`** ✓（时钟 = **规则主人（翡翠）**） —— 句子的计时主体是**翡翠自己**（「翡翠每回合开始时…减 1」✓），不是收债人的回合 ✓；③ 速度是**点数额**（30 点 ≠ 30%）⇒ `amount: 30` ✓（`amount` 对 MODIFY_ATTR 就是「加多少点」✓，plain 修饰才会当份额 ✗）；④ 「**若翡翠成为【收债人】时，无法获得速度提高**」⇒ 第二条效果用 **`target_when: [\"target != self\"]`** ✓（而不是另写一条规则 ✓）；⑤ 「当场上存在【收债人】时，翡翠**无法施放战技**」= 第三条效果**给自己**挂 `blocks: \"skill\"` 的 `char:1314/contract_lockout`（与 1315【绝命对峙】的 `blocks` 同一写法 ✓，`SkillCastability` 认它 ✓），寿命与合同**同刻**（`turns: 3`, `ticks_on: self`）✓。⚠ **近似**（已登记）：合同的 `收债人` 状态只有 **3 回合自然到期**这一条路径在本写法里与锁同步；若它被提前摘除（`REMOVE_BUFF` 等），锁会按自己的钟继续 —— 引擎没有「别人身上的状态还在不在 ⇒ 撤销我身上的状态」这一通道。⚠ **未写**（见 `_gaps`）：收债人攻击后的附加伤害与扣血已在下面两条规则里 ✓。"
+      "_note": "「指定我方单体成为【收债人】，使其**速度提高 30 点**，持续 **3 回合**」—— ① 状态 `APPLY_BUFF 收债人 turns: 3` ✓；② ⭐ **`ticks_on: 「self」`** ✓（时钟 = **规则主人（翡翠）**） —— 句子的计时主体是**翡翠自己**（「翡翠每回合开始时…减 1」✓），不是收债人的回合 ✓；③ 速度是**点数额**（30 点 ≠ 30%）⇒ `amount: 30` ✓（`amount` 对 MODIFY_ATTR 就是「加多少点」✓，plain 修饰才会当份额 ✗）；④ 「**若翡翠成为【收债人】时，无法获得速度提高**」⇒ 第二条效果用 **`target_when: [\"target != self\"]`** ✓（而不是另写一条规则 ✓）；⑤ 「当场上存在【收债人】时，翡翠**无法施放战技**」= 第三条效果**给自己**挂 `blocks: \"skill\"` 的 `char:1314/contract_lockout`（与 1315【绝命对峙】的 `blocks` 同一写法 ✓，`SkillCastability` 认它 ✓），寿命与合同**同刻**（`turns: 3`, `ticks_on: self`）✓。⚠ **近似**（已登记）：合同的 `收债人` 状态只有 **3 回合自然到期**这一条路径在本写法里与锁同步；若它被提前摘除（`REMOVE_BUFF` 等），锁会按自己的钟继续 —— 引擎没有「别人身上的状态还在不在 ⇒ 撤销我身上的状态」这一通道。收债人攻击后的附加伤害与扣血由下面两条规则覆盖 ✓。"
     },
     {
       "on": "ALLY_ATTACK",
@@ -267,7 +268,7 @@
         }
       ],
       "source": "1314 星魂 3: 等级加成（数据 skill_add_level: 131402=SKILL+2, 131404=TALENT+2）",
-      "_note": "「等级 +N」取自 eidolons.json 的 `skill_add_level` ✓；⚠ 只映射 1/2/3/4 号槽，8/9/10/12 是强化行、没有 `SkillType` ⇒ 未写（见缺口）。",
+      "_note": "1314 的 `skill_add_level` 只含基础槽（E3: `131402`=SKILL+2、`131404`=TALENT+2；E5: `131401`=COMMON+1、`131403`=ULTRA+2），没有强化行需要映射 ⇒ 两条 `RAISE_SKILL_LEVEL` 已覆盖 ✓。",
       "_status": "implemented"
     },
     {
@@ -287,7 +288,7 @@
         }
       ],
       "source": "1314 星魂 5: 等级加成（数据 skill_add_level: 131401=COMMON+1, 131403=ULTRA+2）",
-      "_note": "「等级 +N」取自 eidolons.json 的 `skill_add_level` ✓；⚠ 只映射 1/2/3/4 号槽，8/9/10/12 是强化行、没有 `SkillType` ⇒ 未写（见缺口）。",
+      "_note": "1314 的 `skill_add_level` 只含基础槽（E3: `131402`=SKILL+2、`131404`=TALENT+2；E5: `131401`=COMMON+1、`131403`=ULTRA+2），没有强化行需要映射 ⇒ 两条 `RAISE_SKILL_LEVEL` 已覆盖 ✓。",
       "_status": "implemented"
     },
     {
@@ -328,11 +329,34 @@
       "_status": "implemented"
     },
     {
+      "on": "CAST_SETUP",
+      "id": "ultimate_grants_two_enhanced_follow_ups",
+      "when": [
+        "actor == self",
+        "from_category ULTRA"
+      ],
+      "do": [
+        {
+          "op": "GAIN_RESOURCE",
+          "resource": "char:1314/ultimate_followup",
+          "amount_from": {
+            "type": "skill_param",
+            "skill": "ULTRA",
+            "index": 1
+          }
+        }
+      ],
+      "source": "1314 翡翠 终结技 堕此欲渊，立此狱契: 「同时使翡翠天赋的追加攻击获得强化，追加攻击造成的伤害倍率提高80%。强化效果可生效2次。」",
+      "_note": "终结技的「强化效果可生效 2 次」= 一个上限 2 的资源：本规则在 `CAST_SETUP` + `from_category ULTRA` 时把次数刷成 `ULTRA:1`（各等级恒为 2）✓。⚠ 时机必须早于终结技自己的伤害：上游 `Avatar_Jade_00_Skill03_Phase02` 在 `DamageByAttackProperty` 之前 `AddModifier ... Ultra_Insert`（`Count`/`MDF_PropertyRatio`），而本引擎的 `ULT_CAST` 发在伤害之后 ⇒ 这里用 `CAST_SETUP`。这样终结技那发自身若把充能推到 8，触发的天赋追击也吃得到强化 ✓。`GAIN_RESOURCE` 夹到上限 2 ⇒ 再次施放是刷新到 2 次，不是累加 ✓。",
+      "_status": "implemented"
+    },
+    {
       "on": "RESOURCE_CHANGED",
       "id": "talent_follow_up_at_eight_charge",
       "when": [
         "resource_changed:char:1314/charge",
-        "self_resource:char:1314/charge >= 8"
+        "self_resource:char:1314/charge >= 8",
+        "self_resource:char:1314/ultimate_followup == 0"
       ],
       "do": [
         {
@@ -357,7 +381,70 @@
         }
       ],
       "source": "1314 翡翠 天赋: 「…当充能到达8点后，消耗8点充能，发动1次追加攻击，对敌方全体目标造成等同于翡翠120%攻击力的量子属性伤害…翡翠发动天赋的追加攻击时立即获得5层【当品】…」 param Lv10 = [0.024, 50, 8, 5, 1.2] → #3 = 8（阈值）、#4 = 5（层数）、#5 = 1.2（倍率）",
-      "_note": "「充能**到达 8 点后**，**消耗 8 点**充能，发动 1 次**追加攻击**，对**敌方全体**造成等同于翡翠 **120% 攻击力**的量子伤害…发动时立即获得 **5 层【当品】**」—— ① 触发点 `RESOURCE_CHANGED` + `resource_changed:充能` + `self_resource:充能 >= 8` ✓（充能只由攻击增长 ⇒ 与 1304 的「盲注到 7」同族：**不需要 STACK_CHANGED 之类的新事件** ✓）；② 「消耗 8 点」= `SPEND_RESOURCE 8`（不是 `spendAll` ✓ —— 溢出时会留下零头 ✓，所以资源上限声明得足够大，见 `resources`）；③ 「120% 攻击力」= `DAMAGE { skill: TALENT, damage_param: 5 }` —— **读行**（Lv10 的 #5 = 1.2 ✓），不是字面量 ✓；④ 「5 层【当品】」= `amount_from_skill_param: \"TALENT:3\"` ✓；⑤ 「本次追加攻击**无法获得充能**」**不需要写**：`DAMAGE` 是**结算实例**、不发 `ALLY_ATTACK` ✓ ⇒ 两个充电规则天然不会为它触发 ✓。",
+      "_note": "「充能**到达 8 点后**，**消耗 8 点**充能，发动 1 次**追加攻击**，对**敌方全体**造成等同于翡翠 **120% 攻击力**的量子伤害…发动时立即获得 **5 层【当品】**」—— ① 触发点 `RESOURCE_CHANGED` + `resource_changed:充能` + `self_resource:充能 >= 8` ✓（充能只由攻击增长 ⇒ 与 1304 的「盲注到 7」同族：**不需要 STACK_CHANGED 之类的新事件** ✓）；② 「消耗 8 点」= `SPEND_RESOURCE 8`（不是 `spendAll` ✓ —— 溢出时会留下零头 ✓，所以资源上限声明得足够大，见 `resources`）；③ 「120% 攻击力」= `DAMAGE { skill: TALENT, damage_param: 4 }`（文档第 5 列） —— **读行**（Lv10 的 #5 = 1.2 ✓），不是字面量 ✓；④ 「5 层【当品】」= `amount_from_skill_param: \"TALENT:3\"` ✓；⑤ 「本次追加攻击**无法获得充能**」**不需要写**：`DAMAGE` 是**结算实例**、不发 `ALLY_ATTACK` ✓ ⇒ 两个充电规则天然不会为它触发 ✓。⑥ 这是**未受终结技强化**的普通追击：`when` 增加 `self_resource:char:1314/ultimate_followup == 0`；强化资源 ≥ 1 时由 `talent_follow_up_at_eight_charge_enhanced` 接手并消耗 1 次 ✓。两条都先 `SPEND_RESOURCE` 8，互斥且不会同一发充两遍 ✓。",
+      "_status": "implemented"
+    },
+    {
+      "on": "RESOURCE_CHANGED",
+      "id": "talent_follow_up_at_eight_charge_enhanced",
+      "when": [
+        "resource_changed:char:1314/charge",
+        "self_resource:char:1314/charge >= 8",
+        "self_resource:char:1314/ultimate_followup >= 1"
+      ],
+      "do": [
+        {
+          "op": "SPEND_RESOURCE",
+          "resource": "char:1314/charge",
+          "amount": 8
+        },
+        {
+          "op": "DAMAGE",
+          "scale": "self_attr:ATTACK",
+          "percent_from": {
+            "type": "mul",
+            "inputs": [
+              {
+                "type": "skill_param",
+                "skill": "TALENT",
+                "index": 4
+              },
+              {
+                "type": "add",
+                "inputs": [
+                  {
+                    "type": "const",
+                    "value": 1
+                  },
+                  {
+                    "type": "skill_param",
+                    "skill": "ULTRA",
+                    "index": 0
+                  }
+                ]
+              }
+            ]
+          },
+          "element": "Quantum",
+          "damage_type": "TALENT",
+          "target": "all_enemies"
+        },
+        {
+          "op": "ADD_STACK",
+          "buff": "char:1314/pawn",
+          "amount_from_skill_param": "TALENT:3",
+          "max_stacks": 50,
+          "permanent": true,
+          "target": "self"
+        },
+        {
+          "op": "SPEND_RESOURCE",
+          "resource": "char:1314/ultimate_followup",
+          "amount": 1
+        }
+      ],
+      "source": "1314 翡翠 终结技 堕此欲渊，立此狱契: 「同时使翡翠天赋的追加攻击获得强化，追加攻击造成的伤害倍率提高80%。强化效果可生效2次。」",
+      "_note": "强化后的天赋追击：普通规则只在 `ultimate_followup == 0` 时触发，这条在 ≥ 1 时触发，并在结算后花掉 1 次（`SPEND_RESOURCE`），所以 2 次之后自动回到普通规则 ✓。伤害份额 = `TALENT:4 × (1 + ULTRA:0)`：普通追击的倍率来自天赋行第 5 列（Lv10=1.2），终结技的 #1 是提高的 80%（Lv10=0.8，随终结技等级变），`+1` 即倍率 ×1.8 ✓。`DAMAGE` 用字面 `self_attr:ATTACK` + provider，因此显式写 `damage_type: TALENT` 以保持与普通规则同类型 ✓。星魂 1 的第二条 `MODIFY_RULE` 对这条规则再 ×1.32（`effect_percent_scale` 对 provider 份额也生效），所以引擎里两处叠乘 = 1.32 × (1 + ULTRA:0) ✓（上游终结技用 `MDF_PropertyRatio` 乘天赋追击的 `DamagePercentage`；星魂 1 是另一个 `AllDamageTypeAddedRatio` 因子，引擎沿用本文件已有的 ×1.32 口径）。⚠ 普通规则排在前面，两条条件互斥，且都先花掉 8 充能，不会同一发充两遍 ✓。",
       "_status": "implemented"
     },
     {
@@ -407,10 +494,15 @@
           "op": "MODIFY_RULE",
           "rule": "talent_follow_up_at_eight_charge",
           "effect_percent_scale": 1.32
+        },
+        {
+          "op": "MODIFY_RULE",
+          "rule": "talent_follow_up_at_eight_charge_enhanced",
+          "effect_percent_scale": 1.32
         }
       ],
       "source": "1314 翡翠 星魂 1: 「翡翠天赋的追加攻击伤害提高32%…」 参数 = [0.32, 1, 2]",
-      "_note": "「**天赋的追加攻击**伤害提高 **32%**」—— `MODIFY_RULE { rule: talent_follow_up_at_eight_charge, effect_percent_scale: 1.32 }` ✓（×1.32 是**乘**口径，不是 +0.32 的加点 ✓；那条规则里唯一带 `percent` 的效果就是追加攻击的倍率 ✓ —— `SPEND_RESOURCE`/`ADD_STACK` 没有 percent ✓）。⚠ 必须挂 `BATTLE_START`：`MODIFY_RULE` 改整场。",
+      "_note": "「天赋的追加攻击伤害提高 32%」—— 对**普通**与**强化后**两条追击规则都挂 `MODIFY_RULE { effect_percent_scale: 1.32 }` ✓（×1.32 是**乘**口径，不是 +0.32）。终结技的强化在同一伤害份额上再提供 `(1 + ULTRA:0)` 因子（见强化规则），引擎里两处叠乘为 **1.32 × (1 + ULTRA:0)** ✓；`effect_percent_scale` 对 `percent_from` provider 也生效（2026-12-19 引擎补齐）。⚠ 必须挂 `BATTLE_START`：`MODIFY_RULE` 改整场。",
       "_status": "implemented"
     },
     {
@@ -443,6 +535,12 @@
       "max": 8,
       "source": "1314 翡翠 天赋 有无之间: 「每击中1名敌方目标均可获得1点充能。当充能到达8点后，消耗8点充能，发动1次追加攻击…」 ⇒ 上限 **8**（「到达 8 点后消耗 8 点」就是它需要的最大存量 ✓）。",
       "note": "⚠ 文档只写「到达 8 点后消耗 8 点」，没有单列「上限 8 点」⇒ 这里按**消耗阈值**声明 8（多给的会先夹到 8 再被消耗，与「到达即消耗」等价 ✓）。⚠ 初始 0（文档没说初始值 ⇒ 默认 ✓）。"
+    },
+    {
+      "id": "char:1314/ultimate_followup",
+      "max": 2,
+      "source": "1314 翡翠 终结技 堕此欲渊，立此狱契: 「同时使翡翠天赋的追加攻击获得强化，追加攻击造成的伤害倍率提高80%。强化效果可生效2次。」",
+      "note": "「强化效果可生效 2 次」的剩余次数；终结技在 `CAST_SETUP` 时按 `ULTRA:1`（每级都是 2）刷新到 2 次（不是叠加，见授予规则）；每次强化后的天赋追加攻击消耗 1 次。⚠ 初始 0。"
     }
   ]
 }

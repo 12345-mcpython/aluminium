@@ -231,7 +231,7 @@
 1314 BATTLE_START eidolon2_crit_chance_at_fifteen_goods | self_stacks:char:1314/pawn >= 15.0
 1314 ALLY_ATTACK talent_charge_for_her_own_hits | actor == self
 1314 ALLY_ATTACK talent_charge_for_the_collectors_hits | actor has_state char:1314/debt_collector ;; actor != self
-1314 RESOURCE_CHANGED talent_follow_up_at_eight_charge | resource_changed:char:1314/charge ;; self_resource:char:1314/charge >= 8.0
+1314 RESOURCE_CHANGED talent_follow_up_at_eight_charge | resource_changed:char:1314/charge ;; self_resource:char:1314/charge >= 8.0 ;; self_resource:char:1314/ultimate_followup == 0.0
 1314 ALLY_ATTACK eidolon1_two_targets_pay_one_more | actor has_state char:1314/debt_collector ;; hit_count == 2.0
 1314 ALLY_ATTACK eidolon1_one_target_pays_two_more | actor has_state char:1314/debt_collector ;; hit_count == 1.0
 1314 BATTLE_START eidolon1_the_talent_follow_up_hits_harder | 

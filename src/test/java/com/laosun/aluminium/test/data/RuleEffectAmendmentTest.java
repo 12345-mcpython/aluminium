@@ -3,6 +3,7 @@ package com.laosun.aluminium.test.data;
 
 import com.laosun.aluminium.engine.Battle;
 import com.laosun.aluminium.model.EffectSpec;
+import com.laosun.aluminium.model.NumberProvider;
 import com.laosun.aluminium.model.TriggerSpec;
 import com.laosun.aluminium.enums.AttributeType;
 import com.laosun.aluminium.entity.Character;
@@ -183,6 +184,53 @@ public class RuleEffectAmendmentTest {
         IllegalArgumentException refused = Assertions.assertThrows(IllegalArgumentException.class,
                 () -> new TriggerTable(CID, List.of(named, amender)));
         Assertions.assertTrue(refused.getMessage().contains("duration"), refused.getMessage());
+    }
+
+    /**
+     * The multiplicative amendment must reach the general {@code percent_from} number-provider share, not only the
+     * literal {@code percent} and the older field-per-source spellings. Reader: 1314 Jade's Eidolon 1 also scales the
+     * enhanced Talent follow-up, whose share is a provider composing the Talent row with the Ultimate's buff.
+     */
+    @Test
+    public void theScaleAlsoReachesANumberProviderShare() {
+        double unamended = battleStartDamage(false);
+        double amended = battleStartDamage(true);
+
+        Assertions.assertEquals(2.0, amended / unamended, EPS,
+                "「effect_percent_scale: 2」 doubles the provider-based share, just like a literal percent");
+    }
+
+    private static double battleStartDamage(boolean amend) {
+        EffectSpec damage = new EffectSpec();
+        TriggerSpecs.set(damage, "op", "DAMAGE");
+        TriggerSpecs.set(damage, "scale", "self_attr:ATTACK");
+        TriggerSpecs.set(damage, "element", "Quantum");
+        TriggerSpecs.set(damage, "target", "all_enemies");
+        NumberProvider share = new NumberProvider();
+        share.setType("const");
+        share.setValue(0.5);
+        TriggerSpecs.set(damage, "percentFrom", share);
+        TriggerSpec probe = TriggerSpecs.rule("BATTLE_START", null, damage);
+        TriggerSpecs.set(probe, "id", "provider_probe");
+
+        List<TriggerSpec> specs = new java.util.ArrayList<>();
+        if (amend) {
+            EffectSpec scale = new EffectSpec();
+            TriggerSpecs.set(scale, "op", "MODIFY_RULE");
+            TriggerSpecs.set(scale, "rule", "provider_probe");
+            TriggerSpecs.set(scale, "effectPercentScale", 2.0);
+            specs.add(TriggerSpecs.rule("BATTLE_START", null, scale));
+        }
+        specs.add(probe);
+
+        Character hero = CharacterFactory.create(CID, LEVEL);
+        hero.setAttribute(AttributeType.CRIT_CHANCE, new com.laosun.aluminium.model.DoubleValue(0));
+        hero.setTriggerTable(new TriggerTable(CID, specs));
+        Enemy enemy = BattleFixture.monster();
+        double before = enemy.getCurrentHp();
+        Battle battle = BattleFixture.started(List.of(hero), List.of(enemy), BattleFixture.alwaysRoll(0.99));
+        battle.processRequests();
+        return before - enemy.getCurrentHp();
     }
 
     // ==================================================================

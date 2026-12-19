@@ -479,6 +479,7 @@ public class TriggerTable {
             // chance check, which passed only when the target happened to state a `base_chance` (that is why 1108's trace-by-
             // trace reader loaded while 1218's burn multiplier did not).
             boolean statesShare = named.effects().stream().anyMatch(e -> e.getPercent() != null
+                    || e.getPercentFrom() != null
                     || e.getPercentFromSkillParam() != null || e.getPercentFromCastParam() != null
                     || e.getPercentFromResource() != null || e.getAmountPercent() != null
                     // A `damage_param` IS a share: it names the row cell that multiplies the attack. The interpreter scales

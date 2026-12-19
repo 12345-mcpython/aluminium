@@ -702,9 +702,13 @@ public final class TriggerMagnitudes {
         Double fraction = effect.getPercent();
         // A NUMBER PROVIDER, the general spelling: it names its source as a type and can compose two sources.
         // Note: it sits first because it is the spelling the field-per-source ones are being retired into; `fraction`
-        // still multiplies, the same way it does beside a resource share below.
+        // still multiplies, the same way it does beside a resource share below. The rule's multiplicative amendment must
+        // reach this spelling too: otherwise the general form would silently opt OUT of `effect_percent_scale`, while
+        // every older spelling opts in. Reader: 1314 Jade Eidolon 1 scaling her enhanced talent follow-up, whose share is
+        // a provider composing the talent row with the ultimate's buff.
         if (effect.getPercentFrom() != null) {
-            return fractionOf(NumberProviders.resolve(effect.getPercentFrom(), effect, ctx), fraction);
+            return fractionOf(NumberProviders.resolve(effect.getPercentFrom(), effect, ctx)
+                    * amendmentScale(effect, ctx), fraction);
         }
         // A share CARRIED IN A RESOURCE, in basis points: how a number captured at cast time is used later.
         if (effect.getPercentFromResource() != null) {
