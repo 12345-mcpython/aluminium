@@ -332,15 +332,7 @@
       "id": "summoned_clears_every_control",
       "_status": "implemented",
       "on": "SUMMONED",
-      "when": [
-        {
-          "type": "entity",
-          "entity": "actor",
-          "json": {
-            "is_summon": true
-          }
-        }
-      ],
+      "when": ["actor is_my_summon"],
       "do": [
         {
           "op": "DISPEL",
@@ -349,21 +341,13 @@
         }
       ],
       "source": "1415 昔涟 忆灵技能 05 「你好，世界♪」（数据槽位 05，SkillID 1141505）：「德谬歌被召唤时，**解除我方全体控制类负面状态**。」",
-      "_note": "⭐ 原句**没有任何数值**（参数表是空的）。⭐ 门是 `actor is_summon`（**实测**：`SUMMONED` 的 `actor` 是**被召唤者**，而本文件的 `self` 是它的**主人** —— 所以 `actor == self` 永远不成立）。⭐ “**所有**控制类”是**按类别扫**（`AbstractBuff.debuffClass()`）。"
+      "_note": "⭐ 原句**没有任何数值**（参数表是空的）。⭐ 门是 `actor is_my_summon`（**实测**：`SUMMONED` 的 `actor` 是**被召唤者**，而本文件的 `self` 是它的**主人** —— 所以 `actor == self` 永远不成立）。⭐ “**所有**控制类”是**按类别扫**（`AbstractBuff.debuffClass()`）。"
     },
     {
       "id": "after_it_casts_every_ongoing_effect_shortens_by_one",
       "_status": "implemented",
       "on": "CAST_SETUP",
-      "when": [
-        {
-          "type": "entity",
-          "entity": "actor",
-          "json": {
-            "is_summon": true
-          }
-        }
-      ],
+      "when": ["actor is_my_summon"],
       "do": [
         {
           "op": "EXTEND_BUFF",
@@ -379,21 +363,7 @@
       "id": "memosprite_ode_of_sky_stacks_hyacine_when_it_casts",
       "_status": "implemented",
       "on": "CAST_SETUP",
-      "when": [
-        {
-          "type": "entity",
-          "entity": "actor",
-          "json": {
-            "is_summon": true
-          }
-        },
-        {
-          "type": "event",
-          "json": {
-            "from_skill_id": 19
-          }
-        }
-      ],
+      "when": ["actor is_my_summon", "from_skill_id == 19"],
       "do": [
         {
           "op": "ADD_STACK",
@@ -411,28 +381,7 @@
       "id": "true_self_ode_marks_cyrene",
       "_status": "implemented",
       "on": "CAST_SETUP",
-      "when": [
-        {
-          "type": "entity",
-          "entity": "target",
-          "json": {
-            "same_as": "self"
-          }
-        },
-        {
-          "type": "entity",
-          "entity": "actor",
-          "json": {
-            "is_summon": true
-          }
-        },
-        {
-          "type": "event",
-          "json": {
-            "from_skill_id": 26
-          }
-        }
-      ],
+      "when": ["target == self", "actor is_my_summon", "from_skill_id == 26"],
       "do": [
         {
           "op": "APPLY_BUFF",
@@ -653,21 +602,7 @@
       "id": "true_self_ode_extra_ice_hit",
       "_status": "implemented",
       "on": "CAST_SETUP",
-      "when": [
-        {
-          "type": "entity",
-          "entity": "actor",
-          "json": {
-            "is_summon": true
-          }
-        },
-        {
-          "type": "event",
-          "json": {
-            "from_skill_id": 1
-          }
-        }
-      ],
+      "when": ["actor is_my_summon", "from_skill_id == 1"],
       "do": [
         {
           "op": "DAMAGE",
@@ -852,21 +787,7 @@
       "id": "memosprite_ode_marks_the_allies_it_buffs",
       "_status": "implemented",
       "on": "CAST_SETUP",
-      "when": [
-        {
-          "type": "entity",
-          "entity": "actor",
-          "json": {
-            "is_summon": true
-          }
-        },
-        {
-          "type": "event",
-          "json": {
-            "from_skill_id": 1
-          }
-        }
-      ],
+      "when": ["actor is_my_summon", "from_skill_id == 1"],
       "do": [
         {
           "op": "ADD_STACK",

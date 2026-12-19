@@ -788,7 +788,7 @@
       "min_eidolon": 1,
       "_status": "implemented",
       "when": [
-        "actor is_summon"
+        "actor is_my_summon"
       ],
       "do": [
         {
@@ -837,7 +837,7 @@
         }
       ],
       "source": "1512 知更鸟•晴歌 星魂 1: 「…施放忆灵技时对生命值最高的敌方目标额外造成记录伤害总额（11%+当前气氛值点数*0.10%）的真实伤害，随后清空记录值的50%。」",
-      "_note": "「施放**忆灵技**时，对**生命值最高**的敌人额外造成「记录总额 ×（**11%** + **当前气氛值 × 0.10%**）」的**真实伤害**，随后**清空记录的 50%**」—— ① 忆灵技 = `SKILL_CAST` + **`actor is_summon`** ✓；② 目标 `highest_hp_enemy` ✓；③ 数值 = `记录 × (0.11 + 气氛值 × 0.001)` ✓（气氛值按**队级**读，它是 PARTY 作用域 ✓）；④ `damage_type: TRUE` ✓；⑤ 「清 50%」= `REMOVE_RESOURCE { scale: self_resource:记录, percent: 0.5 }` ✓（**已有**的「按当前值的一部分扣减」写法，1409 是它的第一个读者）。"
+      "_note": "「施放**忆灵技**时，对**生命值最高**的敌人额外造成「记录总额 ×（**11%** + **当前气氛值 × 0.10%**）」的**真实伤害**，随后**清空记录的 50%**」—— ① 忆灵技 = `SKILL_CAST` + **`actor is_my_summon`** ✓；② 目标 `highest_hp_enemy` ✓；③ 数值 = `记录 × (0.11 + 气氛值 × 0.001)` ✓（气氛值按**队级**读，它是 PARTY 作用域 ✓）；④ `damage_type: TRUE` ✓；⑤ 「清 50%」= `REMOVE_RESOURCE { scale: self_resource:记录, percent: 0.5 }` ✓（**已有**的「按当前值的一部分扣减」写法，1409 是它的第一个读者）。"
     }
     ,
     {
@@ -896,7 +896,7 @@
       "min_eidolon": 6,
       "_status": "implemented",
       "when": [
-        "actor is_summon"
+        "actor is_my_summon"
       ],
       "do": [
         {
@@ -905,11 +905,11 @@
         }
       ],
       "source": "1512 知更鸟•晴歌 星魂 6 唱一首未命名的歌: 「忆灵技的伤害倍率提高原倍率的100%。」 参数 = [140, 2]",
-      "_note": "「忆灵技的伤害**倍率提高原倍率的 100%**」—— 用 `BOOST_DAMAGE { percent: 1.0 }`（伤害提高 100% ⇒ 这一发 ×2 ✓，与「倍率翻倍」在这一层等价），条件 `actor is_summon` ✓。⚠ **实例级**替代：引擎改不到**数据行**的份额，而「倍率翻倍」最终体现在这一发的伤害上 ⇒ 用「伤害 +100%」表达，不 pretend 是同一层的数。⚠ 另一半（【Fever】期间终结技**储存 2 次**）仍登记：引擎没有可储存的终结技。"
+      "_note": "「忆灵技的伤害**倍率提高原倍率的 100%**」—— 用 `BOOST_DAMAGE { percent: 1.0 }`（伤害提高 100% ⇒ 这一发 ×2 ✓，与「倍率翻倍」在这一层等价），条件 `actor is_my_summon` ✓。⚠ **实例级**替代：引擎改不到**数据行**的份额，而「倍率翻倍」最终体现在这一发的伤害上 ⇒ 用「伤害 +100%」表达，不 pretend 是同一层的数。⚠ 另一半（【Fever】期间终结技**储存 2 次**）仍登记：引擎没有可储存的终结技。"
     }
   ],
   "_gaps": [
-    "✅ **星魂 6 的两半全部落地（2026-11-12）**：① 「忆灵技的伤害倍率提高原倍率的 100%」= `eidolon6_doubles_the_memosprites_skill_damage`（`DEALING_DAMAGE` + `actor is_summon` → 实例级 `BOOST_DAMAGE { percent: 1.0 }`）；② 「处于【Fever】状态时，终结技**最多储存 2 次**」= `eidolon6_fever_stores_a_second_ultimate`（进 Fever 那一刻 `RAISE_ENERGY_BANK`，额度 = **她自己的能量上限** ⇒ 条里一次 + 池里一次）+ `eidolon6_the_stored_ultimate_pours_back`（`ULT_CAST` 且在 Fever 里 → `DRAW_ENERGY_BANK`，放完立刻又满）。⚠ **近似（登记）**：池额度只有「抬」没有「降」⇒ 进过一次 Fever 后本场一直有；原文限定「处于【Fever】状态时」。判据 `RobinEidolonSixStorageTest`。",
+    "✅ **星魂 6 的两半全部落地（2026-11-12）**：① 「忆灵技的伤害倍率提高原倍率的 100%」= `eidolon6_doubles_the_memosprites_skill_damage`（`DEALING_DAMAGE` + `actor is_my_summon` → 实例级 `BOOST_DAMAGE { percent: 1.0 }`）；② 「处于【Fever】状态时，终结技**最多储存 2 次**」= `eidolon6_fever_stores_a_second_ultimate`（进 Fever 那一刻 `RAISE_ENERGY_BANK`，额度 = **她自己的能量上限** ⇒ 条里一次 + 池里一次）+ `eidolon6_the_stored_ultimate_pours_back`（`ULT_CAST` 且在 Fever 里 → `DRAW_ENERGY_BANK`，放完立刻又满）。⚠ **近似（登记）**：池额度只有「抬」没有「降」⇒ 进过一次 Fever 后本场一直有；原文限定「处于【Fever】状态时」。判据 `RobinEidolonSixStorageTest`。",
     "⭐ **星魂 1 / 2 / 4 与星魂 6 的能量半均已落地（2026-11-03）**：星魂 1 = 资源 `记录` 累加 → 忆灵技掷 TRUE 伤害 → 扣一半；星魂 2 = 全属性穿透 +18% / 气氛值上限 +20 / 回合内首次 +2；星魂 4 = 进入 Fever +12 气氛值 + 忆灵速度 `0.2 + 气氛值×0.005`；星魂 6 = 本场首次 Fever 固定回 140 能量。判据 `RobinEidolonTwoTest`（7 例）。",
     "⭐ **两处已登记的近似**：① 星魂 1 的「**非真实伤害**」没有过滤（引擎不能按伤害类型筛事件）⇒ 那一发真实伤害也被记入；② 星魂 2 的「回合内首次 +2」挂在**任何我方技能施放**上，而原句要求「使气氛值增加」。"
   ]

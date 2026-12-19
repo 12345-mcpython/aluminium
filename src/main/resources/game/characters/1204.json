@@ -4,7 +4,7 @@
   "skill_levels": {"COMMON": 6, "SKILL": 10, "TALENT": 10, "ULTRA": 10},
   "_status": "implemented",
   "_gaps": [
-    "⭐ **「段数变成攻击次数」已落地（2026-11-08）**：`the_lord_strikes_on_its_turn` —— `TURN_START` + `actor is_summon` + `actor_stacks:攻击段数 >= 1` → `DAMAGE { percent: 0.66, times_from: \"steps:actor_stacks:攻击段数/1\", blast: 0.25 }`。「谁出的手」用 `attacker: actor`（规则打出的伤害默认记在规则主人头上，这是本条的关键）。⚠ 已知近似：每段重新抽主目标 ⇒ 相邻也逐段变（引擎没有「一次行动锁定一个主目标」这个概念）。",
+    "⭐ **「段数变成攻击次数」已落地（2026-11-08）**：`the_lord_strikes_on_its_turn` —— `TURN_START` + `actor is_my_summon` + `actor_stacks:攻击段数 >= 1` → `DAMAGE { percent: 0.66, times_from: \"steps:actor_stacks:攻击段数/1\", blast: 0.25 }`。「谁出的手」用 `attacker: actor`（规则打出的伤害默认记在规则主人头上，这是本条的关键）。⚠ 已知近似：每段重新抽主目标 ⇒ 相邻也逐段变（引擎没有「一次行动锁定一个主目标」这个概念）。",
     "⭐ **天赋与行迹全部落地（2026-11-08）**：`talent_after_the_lord_acts`（`SUMMON_ATTACK` → 全体增伤 20%/2 回合）、`technique_three_more_hits`（秘技 +3 段）、`trace_second_wind_starts_with_energy`（绸缪 15 能量）、`trace_formation_raises_the_lords_crit_damage`（破阵：≥6 段时暴伤 +25%，排在出手之前）、`trace_dispatch_crit_chance`（遣将，**本来就有** —— 我又写了一条同形的被两个守卫击中，已删）。",
     "⭐ **星魂与段数规则（2026-11-08）**：初始 3 段、战技 +2、终结技 +3、秘技 +3、行动后复位、每多 1 段速度 +10 点、星魂 4（每段回 2 能量）、星魂 6（每段一层易伤 12%，上限 3 层 —— 这一条同时修了 `VulnerabilityBuff` 的层数上限）。星魂 3/5 是等级加成（本库没有等级规则，未写）。",
     "⭐ **技能自身的伤害与破韧**（普攻 100%、战技全体 100%、终结技全体 200%、破韧 30/60）来自**技能行**，不属于触发规则 —— 这也是本文件只有 16 条规则的原因。",
@@ -103,7 +103,7 @@
         }
       ],
       "source": "1204 景元 战技 紫霄震曜:「对敌方全体造成等同于景元100%攻击力的雷属性伤害，同时增加2段【神君】下回合的攻击段数。」",
-      "_note": "「使【神君】**增加 2 段**下回合的攻击段数」—— 计数器 ``攻击段数`` 落在 ``target: summon`` ✓，上限 **10** 沿用文档「最多攻击段数 10 段」。✅ 「段数真的变成攻击次数」已落地：`the_lord_strikes_on_its_turn`（`TURN_START` + `actor is_summon` + `actor_stacks:攻击段数 >= 1` → `DAMAGE { percent: 0.66, times_from: steps:actor_stacks:攻击段数/1, blast: 0.25 }`，`attacker: actor`；判据 `JingYuanLordTurnTest.theLordStrikesOncePerHitCount`）。",
+      "_note": "「使【神君】**增加 2 段**下回合的攻击段数」—— 计数器 ``攻击段数`` 落在 ``target: summon`` ✓，上限 **10** 沿用文档「最多攻击段数 10 段」。✅ 「段数真的变成攻击次数」已落地：`the_lord_strikes_on_its_turn`（`TURN_START` + `actor is_my_summon` + `actor_stacks:攻击段数 >= 1` → `DAMAGE { percent: 0.66, times_from: steps:actor_stacks:攻击段数/1, blast: 0.25 }`，`attacker: actor`；判据 `JingYuanLordTurnTest.theLordStrikesOncePerHitCount`）。",
       "on": "SKILL_CAST",
       "id": "skill_adds_two_hits_to_the_lord",
       "when": [
@@ -121,12 +121,12 @@
         }
       ],
       "source": "1204 景元 **星魂 2** 戎戈动地开天阵:「【神君】行动后，景元的普攻、战技、终结技造成的伤害提高20%，持续2回合。」",
-      "_note": "「**【神君】行动后**，景元的普攻/战技/终结技伤害提高 **20%**，持续 **2** 回合」—— ``SUMMON_ATTACK`` + ``actor is_summon`` → ``MODIFY_ATTR ALL_DAMAGE_TYPE_BOOST 0.2 / 2 回合`` 落在 ``self`` ✓。⚠ **2026-11-09 更正出处**：这句话出自**星魂 2**（`source` 原先错记成「天赋 抱朴守拙」，而天赋原文里没有这一句 —— 天赋讲的是召唤、段数、速度与韧性）。⚠ 因此本条**应当**带 `min_eidolon: 2`；但它同时是「【神君】行动后」这一句唯一的一次实现，若加上门，星魂 0/1 的景元就完全没有这个增伤 —— 而文档里天赋**确有**「行动时发动追加攻击」的框架。⇒ 这一处**读法**登记在 `_gaps`（星魂 2 的独立性未定），本轮先把 `source` 改成真出处、不断言行为。",
+      "_note": "「**【神君】行动后**，景元的普攻/战技/终结技伤害提高 **20%**，持续 **2** 回合」—— ``SUMMON_ATTACK`` + ``actor is_my_summon`` → ``MODIFY_ATTR ALL_DAMAGE_TYPE_BOOST 0.2 / 2 回合`` 落在 ``self`` ✓。⚠ **2026-11-09 更正出处**：这句话出自**星魂 2**（`source` 原先错记成「天赋 抱朴守拙」，而天赋原文里没有这一句 —— 天赋讲的是召唤、段数、速度与韧性）。⚠ 因此本条**应当**带 `min_eidolon: 2`；但它同时是「【神君】行动后」这一句唯一的一次实现，若加上门，星魂 0/1 的景元就完全没有这个增伤 —— 而文档里天赋**确有**「行动时发动追加攻击」的框架。⇒ 这一处**读法**登记在 `_gaps`（星魂 2 的独立性未定），本轮先把 `source` 改成真出处、不断言行为。",
       "on": "SUMMON_ATTACK",
       "id": "talent_after_the_lord_acts",
       "min_eidolon": 2,
       "when": [
-        "actor is_summon"
+        "actor is_my_summon"
       ]
     },
     {
@@ -165,7 +165,7 @@
       "on": "TURN_START",
       "id": "talent_every_extra_hit_adds_ten_speed",
       "when": [
-        "actor is_summon",
+        "actor is_my_summon",
         "actor_stacks:internal:1204/attack_segments >= 4"
       ],
       "do": [
@@ -198,10 +198,10 @@
         }
       ],
       "source": "1204 景元 天赋 斩勘神形:「…每增加1段攻击段数，速度提高10点，行动结束后速度和攻击段数恢复至初始状态。」",
-      "_note": "「**每增加 1 段攻击段数，速度提高 10 点**」—— `TURN_START` + `actor is_summon` → `MODIFY_ATTR SPEED`，量走 **`value`**（绝对点数，不是份额）：`10 × (层数 − 3)` = `mul( sub( steps(actor_stacks:攻击段数, 1), 3 ), 10 )`。⚠ 门槛 `>= 4` 是「至少多出一段」；⚠ 复位那半由 `talent_the_lord_resets_after_acting` 负责（回合结束段数回 3 ⇒ 本条下次算出 0）。⚠ 与破阵/com strike 的相对顺序不影响伤害，但**排在它们之前**读起来更贴句子。"
+      "_note": "「**每增加 1 段攻击段数，速度提高 10 点**」—— `TURN_START` + `actor is_my_summon` → `MODIFY_ATTR SPEED`，量走 **`value`**（绝对点数，不是份额）：`10 × (层数 − 3)` = `mul( sub( steps(actor_stacks:攻击段数, 1), 3 ), 10 )`。⚠ 门槛 `>= 4` 是「至少多出一段」；⚠ 复位那半由 `talent_the_lord_resets_after_acting` 负责（回合结束段数回 3 ⇒ 本条下次算出 0）。⚠ 与破阵/com strike 的相对顺序不影响伤害，但**排在它们之前**读起来更贴句子。"
     },
     {
-      "_note": "「若【神君】**下回合的攻击段数 ≥ 6 段**，则**其下回合的暴击伤害提高 25%**」—— ``TURN_START`` + ``actor is_summon`` + **``actor_stacks:攻击段数 >= 6``** → ``MODIFY_ATTR CRIT_ATTACK 0.25 / 1 回合`` 落在 **``actor``**（神君自己 ✓）。⚠ **本条排在 ``the_lord_strikes_on_its_turn`` 之前**：暴伤要在**那一发结算之前**生效（文件顺序 = 执行顺序）。",
+      "_note": "「若【神君】**下回合的攻击段数 ≥ 6 段**，则**其下回合的暴击伤害提高 25%**」—— ``TURN_START`` + ``actor is_my_summon`` + **``actor_stacks:攻击段数 >= 6``** → ``MODIFY_ATTR CRIT_ATTACK 0.25 / 1 回合`` 落在 **``actor``**（神君自己 ✓）。⚠ **本条排在 ``the_lord_strikes_on_its_turn`` 之前**：暴伤要在**那一发结算之前**生效（文件顺序 = 执行顺序）。",
       "do": [
         {
           "attribute": "CRIT_ATTACK",
@@ -215,7 +215,7 @@
       "id": "trace_formation_raises_the_lords_crit_damage",
       "source": "1204 景元 行迹 破阵 (1204101):「若【神君】下回合的攻击段数大于等于6段，则其下回合的暴击伤害提高25%。」",
       "when": [
-        "actor is_summon",
+        "actor is_my_summon",
         "actor_stacks:internal:1204/attack_segments >= 6"
       ]
     },
@@ -223,7 +223,7 @@
       "on": "TURN_START",
       "id": "eidolon1_the_splash_grows_by_a_quarter",
       "when": [
-        "actor is_summon",
+        "actor is_my_summon",
         "actor_stacks:internal:1204/attack_segments >= 1",
         "eidolon >= 1"
       ],
@@ -248,7 +248,7 @@
       "source": "1204 景元 天赋 斩勘神形:「…每段攻击对随机敌方单体造成等同于景元攻击力66%的雷属性伤害，同时对其相邻目标造成等同于主目标25%的雷属性伤害。」",
       "on": "TURN_START",
       "when": [
-        "actor is_summon",
+        "actor is_my_summon",
         "actor_stacks:internal:1204/attack_segments >= 1",
         "eidolon < 1"
       ],
@@ -265,7 +265,7 @@
           "target": "random_enemy"
         }
       ],
-      "_note": "「【神君】**行动时**发动的追加攻击，每段**对随机敌方单体造成 66%** 攻击力的雷伤，**同时对其相邻目标造成等同于主目标 25%** 的雷伤」—— ① 「行动」用 `TURN_START` + `actor is_summon`；② 段数用 `times_from: \"steps:actor_stacks:攻击段数/1\"`（每层一段）；③ **溅射**用 **`blast: 0.25`** —— 本轮新加的字段：相邻目标按**主目标幅度的 25%** 结算（不是攻击力的 25%），因为主目标是**在这一发里**才抽出来的，写成第二条 DAMAGE 拿不到它（`adjacent_enemies` 会去问规则主人的邻居）。⚠ 每一段都会重新抽主目标，所以相邻也逐段变 —— 与「一次行动锁定一个主目标」略有差别，已登记。"
+      "_note": "「【神君】**行动时**发动的追加攻击，每段**对随机敌方单体造成 66%** 攻击力的雷伤，**同时对其相邻目标造成等同于主目标 25%** 的雷伤」—— ① 「行动」用 `TURN_START` + `actor is_my_summon`；② 段数用 `times_from: \"steps:actor_stacks:攻击段数/1\"`（每层一段）；③ **溅射**用 **`blast: 0.25`** —— 本轮新加的字段：相邻目标按**主目标幅度的 25%** 结算（不是攻击力的 25%），因为主目标是**在这一发里**才抽出来的，写成第二条 DAMAGE 拿不到它（`adjacent_enemies` 会去问规则主人的邻居）。⚠ 每一段都会重新抽主目标，所以相邻也逐段变 —— 与「一次行动锁定一个主目标」略有差别，已登记。"
     },
     {
       "do": [
@@ -275,12 +275,12 @@
           "op": "GAIN_ENERGY"
         }
       ],
-      "_note": "「【神君】**每段攻击后**，景元**恢复 2 点能量**」—— ``DEALING_DAMAGE`` + **``actor is_summon``** → ``GAIN_ENERGY 2`` 落在 ``self``（景元 ✓）。⭐ 这条能写是因为**上一句加了 ``attacker: actor``**：规则打出的伤害默认记在**规则主人**头上，而神君那一发必须记在**它自己**头上，否则「谁出的手」无从判断（实测：`actor is_summon` 之前恒假）。",
+      "_note": "「【神君】**每段攻击后**，景元**恢复 2 点能量**」—— ``DEALING_DAMAGE`` + **``actor is_my_summon``** → ``GAIN_ENERGY 2`` 落在 ``self``（景元 ✓）。⭐ 这条能写是因为**上一句加了 ``attacker: actor``**：规则打出的伤害默认记在**规则主人**头上，而神君那一发必须记在**它自己**头上，否则「谁出的手」无从判断（实测：`actor is_my_summon` 之前恒假）。",
       "id": "eidolon4_every_lord_hit_pays_two_energy",
       "on": "DEALING_DAMAGE",
       "source": "1204 景元 星魂 4 刃卷横云落玉沙:「【神君】每段攻击后，景元恢复2点能量。」 参数 = [2]",
       "when": [
-        "actor is_summon"
+        "actor is_my_summon"
       ],
       "min_eidolon": 4
     },
@@ -297,9 +297,9 @@
         }
       ],
       "when": [
-        "actor is_summon"
+        "actor is_my_summon"
       ],
-      "_note": "「【神君】**每段攻击后**使目标**额外陷入易伤**：受到的伤害提高 **12%**，**持续至本次攻击结束**，最多叠加 **3** 层」—— `DEALING_DAMAGE` + `actor is_summon`（每段一发；「谁出的手」靠同一发里的 `attacker: actor`）→ `MODIFY_DAMAGE_TAKEN 0.12` + **`max_stacks: 3`**。⭐ 2026-11-08：`max_stacks` 此前在 `MODIFY_DAMAGE_TAKEN` 上**被静默忽略**（实测 4 段只到 1.12 倍）；现在 `VulnerabilityBuff` 接了这个上限（`isStackable` / `maxStacks` / `stackGroupKey`，按 作用域+元素+来源 分组），4 段的一发实测 **1.27 倍** —— 落在「一层(1.12)」与「三层(1.36)」之间 ✓。⚠ 「持续至本次攻击结束」用 `turns: 1` 表达：回合结束即失效，与句子同效。",
+      "_note": "「【神君】**每段攻击后**使目标**额外陷入易伤**：受到的伤害提高 **12%**，**持续至本次攻击结束**，最多叠加 **3** 层」—— `DEALING_DAMAGE` + `actor is_my_summon`（每段一发；「谁出的手」靠同一发里的 `attacker: actor`）→ `MODIFY_DAMAGE_TAKEN 0.12` + **`max_stacks: 3`**。⭐ 2026-11-08：`max_stacks` 此前在 `MODIFY_DAMAGE_TAKEN` 上**被静默忽略**（实测 4 段只到 1.12 倍）；现在 `VulnerabilityBuff` 接了这个上限（`isStackable` / `maxStacks` / `stackGroupKey`，按 作用域+元素+来源 分组），4 段的一发实测 **1.27 倍** —— 落在「一层(1.12)」与「三层(1.36)」之间 ✓。⚠ 「持续至本次攻击结束」用 `turns: 1` 表达：回合结束即失效，与句子同效。",
       "id": "eidolon6_every_hit_adds_a_vulnerable_stack",
       "min_eidolon": 6,
       "source": "1204 景元 星魂 6 威灵有应破敌雠:「【神君】每段攻击后会使指定敌方目标额外陷入易伤状态。易伤状态下的敌方目标受到的伤害提高12%，持续至【神君】本次攻击结束，该效果最多叠加3层。」 参数 = [0.12, 3]"
@@ -328,7 +328,7 @@
       "on": "SUMMON_ATTACK",
       "id": "talent_the_lord_resets_after_acting",
       "when": [
-        "actor is_summon"
+        "actor is_my_summon"
       ],
       "do": [
         {

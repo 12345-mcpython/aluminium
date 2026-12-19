@@ -158,7 +158,7 @@
       "on": "TURN_START",
       "id": "fuyuan_strikes_all_foes",
       "when": [
-        "actor is_summon",
+        "actor is_my_summon",
         "actor_stacks:internal:1222/action_count >= 1",
         "enemy_count >= 1"
       ],
@@ -193,7 +193,7 @@
         }
       ],
       "source": "1222 灵砂 天赋 烟斜雾横，氛氲化生: 「【浮元】行动时发动追加攻击，对敌方全体造成等同于灵砂75%攻击力的火属性伤害。额外对随机敌方单体造成等同于灵砂75%攻击力的火属性伤害。」（TALENT Lv10 行第 2 项 = 0.75、第 8 项 = 0.75）",
-      "_note": "「【浮元】**行动时**发动追加攻击，对**敌方全体**造成 **75%** 攻击力的火伤。**额外**对**随机敌方单体**造成 **75%** 攻击力」—— ① 「行动」= ``TURN_START`` + ``actor is_summon``（与 1204 神君 / 1112 账账同一个近似：浮元没有技能行、它自己的回合就是它的行动点）；② 两个基数都取自 TALENT Lv10 行（第 2 项与第 8 项，**两个不同的 75%**：句子写了两遍，数据里也是两格）；③ ``attacker: actor`` 让这一发记在**浮元**头上（规则打出的伤害默认记在规则主人身上）—— 与 1204 的 ``attacker: actor`` 同一理由；④ ``actor_stacks:行动次数 >= 1``：次数为 0 的浮元已经离场（下一节的 ``fuyuan_leaves_when_spent``），这条门槛只是让「没有次数就不打」在数据里也成立。⚠ ⑤ 「本次伤害**优先选择韧性值大于0且有火属性弱点的目标**」✅ **已写** = ``random_enemy`` + ``prefer: [「target has_weakness Fire」, 「target_toughness_percent > 0」]`` —— ⚠ 本注记曾把它登记为缺口（「选择器是闭集，没有优先级拼法」），那条**作废**：``prefer`` 就是那个拼法（TRIGGER.md §选择器，读者正是本条）。⚠ ⑥ 条件里的 ``enemy_count >= 1`` 是**实测加上的**：一次性对战判据（`BattleDriverRosterTest`）在敌人已经全部倒下、而浮元的回合仍被结算到的那一刻炸出「Effect targets random_enemy but this event has no such party」—— 没有这道门，这句话会在**战斗收尾**时把整场判据打红。⚠ ⑦ **顺序**：文件顺序 = 结算顺序，所以**单体那一发排在全员那一发前面**。原先是照句子顺序（先全体、后单体）写的，结果 `BattleDriverRosterTest` 里那一发全体正好**把最后一个敌人打死**，紧接着的 ``random_enemy`` 找不到存活目标 ⇒ ``TriggerTargets.require`` 抛异常（`all_enemies` 的空集是合法的，``random_enemy`` 不是）。两发本是同一次行动里的两个实例，先结算哪一发不改变总量与目标集，但**先单体**才保证两发都打得出去。",
+      "_note": "「【浮元】**行动时**发动追加攻击，对**敌方全体**造成 **75%** 攻击力的火伤。**额外**对**随机敌方单体**造成 **75%** 攻击力」—— ① 「行动」= ``TURN_START`` + ``actor is_my_summon``（与 1204 神君 / 1112 账账同一个近似：浮元没有技能行、它自己的回合就是它的行动点）；② 两个基数都取自 TALENT Lv10 行（第 2 项与第 8 项，**两个不同的 75%**：句子写了两遍，数据里也是两格）；③ ``attacker: actor`` 让这一发记在**浮元**头上（规则打出的伤害默认记在规则主人身上）—— 与 1204 的 ``attacker: actor`` 同一理由；④ ``actor_stacks:行动次数 >= 1``：次数为 0 的浮元已经离场（下一节的 ``fuyuan_leaves_when_spent``），这条门槛只是让「没有次数就不打」在数据里也成立。⚠ ⑤ 「本次伤害**优先选择韧性值大于0且有火属性弱点的目标**」✅ **已写** = ``random_enemy`` + ``prefer: [「target has_weakness Fire」, 「target_toughness_percent > 0」]`` —— ⚠ 本注记曾把它登记为缺口（「选择器是闭集，没有优先级拼法」），那条**作废**：``prefer`` 就是那个拼法（TRIGGER.md §选择器，读者正是本条）。⚠ ⑥ 条件里的 ``enemy_count >= 1`` 是**实测加上的**：一次性对战判据（`BattleDriverRosterTest`）在敌人已经全部倒下、而浮元的回合仍被结算到的那一刻炸出「Effect targets random_enemy but this event has no such party」—— 没有这道门，这句话会在**战斗收尾**时把整场判据打红。⚠ ⑦ **顺序**：文件顺序 = 结算顺序，所以**单体那一发排在全员那一发前面**。原先是照句子顺序（先全体、后单体）写的，结果 `BattleDriverRosterTest` 里那一发全体正好**把最后一个敌人打死**，紧接着的 ``random_enemy`` 找不到存活目标 ⇒ ``TriggerTargets.require`` 抛异常（`all_enemies` 的空集是合法的，``random_enemy`` 不是）。两发本是同一次行动里的两个实例，先结算哪一发不改变总量与目标集，但**先单体**才保证两发都打得出去。",
       "_status": "implemented"
     },
     {
@@ -201,7 +201,7 @@
       "id": "eidolon6_fuyuan_adds_four_more_instances",
       "min_eidolon": 6,
       "when": [
-        "actor is_summon",
+        "actor is_my_summon",
         "actor_stacks:internal:1222/action_count >= 1",
         "enemy_count >= 1"
       ],
@@ -222,14 +222,14 @@
         }
       ],
       "source": "1222 灵砂 星魂 6 晓兰深藏，宿香暗贮: 「【浮元】攻击时，额外造成4次伤害，每次伤害对随机敌方单体造成等同于灵砂50%攻击力的火属性伤害和5点削韧值」参数 = [0.2, 4, 0.5, 5]",
-      "_note": "「【浮元】**攻击时**，**额外造成 4 次**伤害，每次对随机敌方单体造成 **50% 攻击力**的火伤和 **5 点削韧值**」—— ① 「攻击时」= 与它的攻击同一个行动点（``TURN_START`` + ``actor is_summon``），本条排在 ``fuyuan_strikes_all_foes`` **之后**（同一次行动的后续实例）；② **「额外 4 次」= ``times: 4``**（效果级重复；``DAMAGE`` 在重复里**逐次重抽目标** ⇒ 「每次随机」是引擎本来就有的行为）；③ **「5 点削韧」= ``stance: 5``** —— 规则打出的伤害原本不动韧性，这个字段就是为这类句子加的（1214 的星魂 2 是它的首个读者）；④ 数值全部是星魂 6 的 ``param``：次数 4 = ``param[1]``、份额 0.5 = ``param[2]``、削韧 5 = ``param[3]``；⑤ ``attacker: actor`` 让这 4 发也记在**浮元**头上（与它自己的那两发一致，星魂 4 之类的「每段攻击后」读者才数得对）。⚠ ⑥ 目标优先级（「优先选择韧性值大于0且有火属性弱点的目标」）= ``prefer``，与天赋那句同拼法 ✓（不是缺口）。⚠ ⑦ 削韧会发 ``TOUGHNESS_REDUCED``，但本规则的触发不是伤害事件（是 ``TURN_START``）⇒ **不会自我递归**。",
+      "_note": "「【浮元】**攻击时**，**额外造成 4 次**伤害，每次对随机敌方单体造成 **50% 攻击力**的火伤和 **5 点削韧值**」—— ① 「攻击时」= 与它的攻击同一个行动点（``TURN_START`` + ``actor is_my_summon``），本条排在 ``fuyuan_strikes_all_foes`` **之后**（同一次行动的后续实例）；② **「额外 4 次」= ``times: 4``**（效果级重复；``DAMAGE`` 在重复里**逐次重抽目标** ⇒ 「每次随机」是引擎本来就有的行为）；③ **「5 点削韧」= ``stance: 5``** —— 规则打出的伤害原本不动韧性，这个字段就是为这类句子加的（1214 的星魂 2 是它的首个读者）；④ 数值全部是星魂 6 的 ``param``：次数 4 = ``param[1]``、份额 0.5 = ``param[2]``、削韧 5 = ``param[3]``；⑤ ``attacker: actor`` 让这 4 发也记在**浮元**头上（与它自己的那两发一致，星魂 4 之类的「每段攻击后」读者才数得对）。⚠ ⑥ 目标优先级（「优先选择韧性值大于0且有火属性弱点的目标」）= ``prefer``，与天赋那句同拼法 ✓（不是缺口）。⚠ ⑦ 削韧会发 ``TOUGHNESS_REDUCED``，但本规则的触发不是伤害事件（是 ``TURN_START``）⇒ **不会自我递归**。",
       "_status": "implemented"
     },
     {
       "on": "TURN_START",
       "id": "fuyuan_cleanses_and_heals",
       "when": [
-        "actor is_summon",
+        "actor is_my_summon",
         "actor_stacks:internal:1222/action_count >= 1"
       ],
       "do": [
@@ -267,7 +267,7 @@
       "id": "eidolon4_fuyuan_mends_the_weakest",
       "min_eidolon": 4,
       "when": [
-        "actor is_summon",
+        "actor is_my_summon",
         "actor_stacks:internal:1222/action_count >= 1"
       ],
       "do": [
@@ -279,7 +279,7 @@
         }
       ],
       "source": "1222 灵砂 星魂 4 横垂宝幄，半拂琼筵: 「【浮元】行动时，为当前生命值最低的我方目标回复等同于灵砂40%攻击力的生命值。」参数 = [0.4]",
-      "_note": "「【浮元】**行动时**，为**当前生命值最低的我方目标**回复等同于灵砂 **40% 攻击力**的生命值」—— ① 触发与浮元自己的伤害、解除、治疗共用同一个行动点（``TURN_START`` + ``actor is_summon``）；② 目标 **``lowest_hp_ally``** 就是「当前生命值最低的我方目标」（引擎已有的选择器）；③ 数值 **0.4** = `eidolons.json` 里 1222 星魂 4 的 ``param[0]``；④ 与 ``fuyuan_cleanses_and_heals`` 的治疗**不冲突**：那条是天赋的「我方全体 12%+360」，这条是星魂 4 的另一笔、只给最虚弱的一个人。判据 ``LingshaTest`` 用 **E3 作对照**（不是 E0）：星魂 3 把**天赋**升 2 级，而天赋那句「我方全体 12.00%+360」读的就是 TALENT 行 —— Lv10 是 0.12/360，Lv12 是 0.128/400.5，拿 E0 比 E4 会把这 2 级差价算到这条星魂头上（实测差 345.3 而不是 298.8）。E3 与 E4 天赋同级，两者之差正好是这条。",
+      "_note": "「【浮元】**行动时**，为**当前生命值最低的我方目标**回复等同于灵砂 **40% 攻击力**的生命值」—— ① 触发与浮元自己的伤害、解除、治疗共用同一个行动点（``TURN_START`` + ``actor is_my_summon``）；② 目标 **``lowest_hp_ally``** 就是「当前生命值最低的我方目标」（引擎已有的选择器）；③ 数值 **0.4** = `eidolons.json` 里 1222 星魂 4 的 ``param[0]``；④ 与 ``fuyuan_cleanses_and_heals`` 的治疗**不冲突**：那条是天赋的「我方全体 12%+360」，这条是星魂 4 的另一笔、只给最虚弱的一个人。判据 ``LingshaTest`` 用 **E3 作对照**（不是 E0）：星魂 3 把**天赋**升 2 级，而天赋那句「我方全体 12.00%+360」读的就是 TALENT 行 —— Lv10 是 0.12/360，Lv12 是 0.128/400.5，拿 E0 比 E4 会把这 2 级差价算到这条星魂头上（实测差 345.3 而不是 298.8）。E3 与 E4 天赋同级，两者之差正好是这条。",
       "_status": "implemented"
     },
     {
@@ -287,7 +287,7 @@
       "id": "eidolon6_fuyuan_presence_lowers_resistance",
       "min_eidolon": 6,
       "when": [
-        "actor is_summon"
+        "actor is_my_summon"
       ],
       "do": [
         {
@@ -395,7 +395,7 @@
       "on": "TURN_END",
       "id": "fuyuan_spends_an_action",
       "when": [
-        "actor is_summon"
+        "actor is_my_summon"
       ],
       "do": [
         {
@@ -406,14 +406,14 @@
         }
       ],
       "source": "1222 灵砂 天赋 烟斜雾横，氛氲化生: 「【浮元】最多累计5次行动次数，当次数为0…时【浮元】消失。」（每行动一次消耗 1 次）",
-      "_note": "「最多累计 **5 次行动次数**，当次数为 **0** …时【浮元】消失」—— 「次数」是**剩余行动次数**，所以每行动一次扣 1：``TURN_END`` + ``actor is_summon`` → ``REMOVE_STACK 行动次数 1``。⚠ 选 ``TURN_END`` 而不是 ``TURN_START``：句子说的是「行动之后」的次数，且扣到 0 要在**这一发打完之后**才消失（同上，§8.1 的「同事件内按文件顺序求值」让下一条能读到扣减后的值）。⚠ 不用 ``SUMMON_ATTACK``：那个事件只由 ``EnemySkill.execute`` 发出（浮元没有技能行、它的一击是**规则**打的），用它会让这条规则**永远不触发而没有症状** —— 1204 的复位规则正是踩在这个坑上的写法，这里避开。",
+      "_note": "「最多累计 **5 次行动次数**，当次数为 **0** …时【浮元】消失」—— 「次数」是**剩余行动次数**，所以每行动一次扣 1：``TURN_END`` + ``actor is_my_summon`` → ``REMOVE_STACK 行动次数 1``。⚠ 选 ``TURN_END`` 而不是 ``TURN_START``：句子说的是「行动之后」的次数，且扣到 0 要在**这一发打完之后**才消失（同上，§8.1 的「同事件内按文件顺序求值」让下一条能读到扣减后的值）。⚠ 不用 ``SUMMON_ATTACK``：那个事件只由 ``EnemySkill.execute`` 发出（浮元没有技能行、它的一击是**规则**打的），用它会让这条规则**永远不触发而没有症状** —— 1204 的复位规则正是踩在这个坑上的写法，这里避开。",
       "_status": "implemented"
     },
     {
       "on": "TURN_END",
       "id": "fuyuan_leaves_when_spent",
       "when": [
-        "actor is_summon",
+        "actor is_my_summon",
         "actor_stacks:internal:1222/action_count <= 0"
       ],
       "do": [
