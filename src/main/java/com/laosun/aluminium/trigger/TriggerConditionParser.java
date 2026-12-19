@@ -715,8 +715,18 @@ final class TriggerConditionParser {
 
         // ARITHMETIC comparison: a side may add terms ("self_energy + self_stacks:炉心共鸣 * 8 >= self_max_energy",
         // 1014 Saber's Skill). Only `+` and `*` are accepted - no parentheses, no precedence beyond "term = variable
-        // [* literal]", which is the whole shape the corpus asks for and the whole shape this parser will read.
+        // [* literal]", which is the whole shape the corpus asks for and the whole shape this parser will read. The
+        // other side may be a numeric literal ("allies_with_path:... + allies_with_cid:... >= 2", 1415's 岁月的旅人);
+        // that is normalized to a sum on the left and a literal on the right, reversing the relation if the literal
+        // was written first.
         if (left.contains("+") || right.contains("+")) {
+            if (isNumeric(right)) {
+                return new TriggerTable.Numeric(termsOf(left, raw, spec), operator, Double.parseDouble(right));
+            }
+            if (isNumeric(left)) {
+                return new TriggerTable.Numeric(termsOf(right, raw, spec), reverseOperator(operator),
+                        Double.parseDouble(left));
+            }
             return new TriggerTable.Numeric(termsOf(left, raw, spec), operator, termsOf(right, raw, spec));
         }
 
@@ -745,6 +755,7 @@ final class TriggerConditionParser {
                 && !variable.startsWith(TARGET_STACKS_PREFIX) && !variable.startsWith(ACTOR_STACKS_PREFIX)
                 && !variable.startsWith(SUMMON_RESOURCE_PREFIX)
                 && !variable.startsWith(ALLIES_WITH_PATH_PREFIX)
+                && !variable.startsWith(ALLIES_WITH_CID_PREFIX)
                 && !variable.startsWith(ENEMY_STATE_COUNT_PREFIX)) {
             throw new IllegalArgumentException(
                     "Condition '" + raw + "' compares unknown variable '" + variable
@@ -761,6 +772,7 @@ final class TriggerConditionParser {
         // The state name is checked for SHAPE here; what "in that state" means is `BuffManager.hasState`'s
         // business and is deliberately not second-guessed - the same split `has_state` already makes.
         requireEnemyStateName(variable, raw, spec);
+        requireCidRoster(variable, raw, spec);
         boolean onActor = variable.startsWith(ACTOR_STACKS_PREFIX);
         return new TriggerTable.Numeric(variable, selfAttributeOf(variable, raw, spec),
                 selfResourceOf(variable, raw, spec),
@@ -788,6 +800,40 @@ final class TriggerConditionParser {
         }
         requirePath(name, raw, spec);
         return name;
+    }
+
+    /**
+     * Refuses an {@code allies_with_cid:} variable whose roster is empty or contains a non-numeric piece.
+     *
+     * <p>The list is a membership roster, so a bad piece would otherwise count nothing and make the condition
+     * silently false. It is validated here at load time, exactly like a misspelled Path in
+     * {@code allies_with_path:}; the count itself is read by {@code TriggerTable}.
+     *
+     * @param variable the already-normalised variable token
+     * @param raw      the original condition text, for the error message
+     * @param spec     the owning rule, for the source
+     */
+    private static void requireCidRoster(String variable, String raw, TriggerSpec spec) {
+        if (!variable.startsWith(ALLIES_WITH_CID_PREFIX)) {
+            return;
+        }
+        String roster = variable.substring(ALLIES_WITH_CID_PREFIX.length()).trim();
+        if (roster.isEmpty()) {
+            throw new IllegalArgumentException(
+                    "Condition '" + raw + "' writes \"" + ALLIES_WITH_CID_PREFIX + "\" with no character ids; "
+                            + "give a comma-separated roster, e.g. \"allies_with_cid:1403,1404 >= 1\" (source: "
+                            + spec.getSource() + ")");
+        }
+        for (String piece : roster.split(",", -1)) {
+            String cid = piece.trim();
+            try {
+                Integer.parseInt(cid);
+            } catch (NumberFormatException e) {
+                throw new IllegalArgumentException(
+                        "Condition '" + raw + "' names '" + cid + "' after \"" + ALLIES_WITH_CID_PREFIX
+                                + "\", which is not a character id (source: " + spec.getSource() + ")");
+            }
+        }
     }
 
     /**
@@ -1068,12 +1114,14 @@ final class TriggerConditionParser {
                 && !variable.startsWith(PARTY_RESOURCE_PREFIX) && !variable.startsWith(PARTY_RESOURCE_BEFORE_PREFIX)
                     && !variable.startsWith(TARGET_STACKS_PREFIX) && !variable.startsWith(ACTOR_STACKS_PREFIX)
                     && !variable.startsWith(SUMMON_RESOURCE_PREFIX) && !variable.startsWith(ALLIES_WITH_PATH_PREFIX)
+                    && !variable.startsWith(ALLIES_WITH_CID_PREFIX)
                     && !variable.startsWith(ENEMY_STATE_COUNT_PREFIX)) {
                 throw new IllegalArgumentException(
                         "Condition '" + raw + "' compares unknown variable '" + variable + "' (in an arithmetic side); "
                                 + "known numeric variables: " + String.join(", ", knownNumericVariables())
                                 + " (source: " + spec.getSource() + ")");
             }
+            requireCidRoster(variable, raw, spec);
             terms.add(new TriggerTable.Term(variable, selfAttributeOf(variable, raw, spec),
                     selfResourceOf(variable, raw, spec), stacksNameOf(variable, raw, spec),
                     variable.startsWith(TARGET_STACKS_PREFIX), variable.startsWith(ACTOR_STACKS_PREFIX),
@@ -1093,6 +1141,8 @@ final class TriggerConditionParser {
      */
     private static TriggerTable.Numeric numericComparison(String left, String right, String operator, String raw,
                                                           TriggerSpec spec) {
+        requireCidRoster(left, raw, spec);
+        requireCidRoster(right, raw, spec);
         return new TriggerTable.Numeric(left, selfAttributeOf(left, raw, spec), selfResourceOf(left, raw, spec),
                 stacksNameOf(left, raw, spec), left.startsWith(TARGET_STACKS_PREFIX),
                 left.startsWith(ACTOR_STACKS_PREFIX), operator, 0, false, right,
@@ -1123,6 +1173,17 @@ final class TriggerConditionParser {
                 "Malformed condition '" + text + "' (source: " + spec.getSource() + ")");
     }
 
+    /** The same comparison read the other way round, for an arithmetic comparison written with the literal first. */
+    private static String reverseOperator(String operator) {
+        return switch (operator) {
+            case ">" -> "<";
+            case ">=" -> "<=";
+            case "<" -> ">";
+            case "<=" -> ">=";
+            default -> operator;
+        };
+    }
+
     private static String normalize(String token) {
         return token.trim().toLowerCase(Locale.ROOT);
     }
@@ -1137,6 +1198,7 @@ final class TriggerConditionParser {
                 || name.startsWith(PARTY_RESOURCE_PREFIX) || name.startsWith(PARTY_RESOURCE_BEFORE_PREFIX)
                 || name.startsWith(TARGET_STACKS_PREFIX) || name.startsWith(ACTOR_STACKS_PREFIX)
                 || name.startsWith(ALLIES_WITH_PATH_PREFIX)
+                || name.startsWith(ALLIES_WITH_CID_PREFIX)
                 || name.startsWith(ENEMY_STATE_COUNT_PREFIX);
     }
 

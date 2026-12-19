@@ -16,6 +16,7 @@ import com.laosun.aluminium.utils.CharacterFactory;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
 
@@ -299,5 +300,55 @@ public class CyreneBaseKitTest {
                 "the true-self ode's teammate count does not grow from a memosprite");
         Assertions.assertEquals(recollectionBefore, recollectionOf(cyrene),
                 "no Recollection is paid for a memosprite's Future");
+    }
+
+    /**
+     * 1415's trace 岁月的旅人: 「战斗开始时，我方队伍中存在1名/2名/3名除昔涟外的黄金裔角色或「记忆」命途角色时，
+     * 昔涟在战斗开始时获得2/3/6点【追忆】」. Every Golden Heir outside the Remembrance Path, and every Remembrance
+     * character (Golden Heir or not), counts once; an unrelated companion does not.
+     */
+    @Test
+    public void theYearsTravelerCountsEveryGoldenHeirAndRemembranceCompanion() {
+        Assertions.assertEquals(0, recollectionAtBattleStart(1002),
+                "a Hunt companion is neither a Golden Heir nor on the Remembrance Path");
+
+        for (int cid : new int[]{1403, 1404, 1405, 1406, 1408, 1410, 1412, 1414}) {
+            Assertions.assertEquals(2, recollectionAtBattleStart(cid),
+                    "Golden Heir " + cid + " counts as one companion (2 Recollection at the first tier)");
+        }
+        Assertions.assertEquals(2, recollectionAtBattleStart(1402),
+                "Aglaea is a Golden Heir on the Remembrance Path: the Path half counts her");
+        Assertions.assertEquals(2, recollectionAtBattleStart(1512),
+                "Robin•Serenade is on the Remembrance Path but is not a Golden Heir: the OR counts her too");
+    }
+
+    /**
+     * The three tiers and their cap: one qualifying companion pays 2, two pay 3, three pay 6, and a fourth changes
+     * nothing. The count is the sum of the Remembrance Path and the non-Remembrance Golden Heirs; Cyrene herself is
+     * excluded by shifting the thresholds one above the tier (2/3/4 for 1/2/3 qualifying companions).
+     */
+    @Test
+    public void theYearsTravelerPaysTwoThreeThenSixAtTheThreeTiers() {
+        Assertions.assertEquals(2, recollectionAtBattleStart(1404), "one qualifying companion");
+        Assertions.assertEquals(3, recollectionAtBattleStart(1404, 1405), "two qualifying companions");
+        Assertions.assertEquals(6, recollectionAtBattleStart(1404, 1405, 1512), "three qualifying companions");
+        Assertions.assertEquals(6, recollectionAtBattleStart(1404, 1405, 1512, 1402),
+                "a fourth stays at the top tier");
+    }
+
+    /**
+     * Cyrene (whose own Path is Remembrance) plus the named companions, read at battle start. E0, where no other
+     * Recollection source exists at this moment.
+     */
+    private static int recollectionAtBattleStart(int... companions) {
+        Character cyrene = CharacterFactory.create(CYRENE, LEVEL);
+        List<Character> team = new ArrayList<>();
+        team.add(cyrene);
+        for (int cid : companions) {
+            team.add(CharacterFactory.create(cid, LEVEL));
+        }
+        Battle battle = BattleFixture.started(team, List.of(BattleFixture.monster()), fixed());
+        battle.processRequests();
+        return recollectionOf(cyrene);
     }
 }

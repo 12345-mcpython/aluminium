@@ -10,13 +10,13 @@ package com.laosun.aluminium.trigger;
  * the same wire format looks like before anyone notices. The parser, the interpreter and the validator now read
  * one declaration.
  *
- * <p><b>No prefix is a prefix of another.</b> All thirty values carry exactly one colon and it is the last
+ * <p><b>No prefix is a prefix of another.</b> All thirty-one values carry exactly one colon and it is the last
  * character, so no value can be a proper prefix of another and a startsWith chain over them is order-independent.
  * Four pairs would collide if that colon were ever dropped (self_attr / self_attr_above, self_resource /
  * self_resource_before, party_resource / party_resource_before, allies_of_path / allies_of_path_except), so the
  * colon is load-bearing and must not be trimmed.
  *
- * <p><b>Why the members keep their original visibility.</b> Twenty-seven of the thirty were package-private where
+ * <p><b>Why the members keep their original visibility.</b> Twenty-eight of the thirty-one are package-private where
  * they used to live and three were public. Keeping each one exactly as it was means the move changes no
  * accessibility at all, and it keeps the doc comments of the package-private half out of the javadoc task the
  * same way they were before it.
@@ -53,6 +53,20 @@ final class SelectorPrefix {
      * typo is refused at load time rather than counting zero.
      */
     static final String ALLIES_WITH_PATH_PREFIX = "allies_with_path:";
+
+    /**
+     * The prefix of a parameterised numeric variable counting OUR side's characters whose cid is in an explicit
+     * comma-separated roster: {@code allies_with_cid:1403,1404,...}.
+     *
+     * <p><b>Reader.</b> 1415 Cyrene's trace 岁月的旅人 counts "1/2/3 other Golden Heirs or Remembrance-path
+     * characters". The Path half is {@link #ALLIES_WITH_PATH_PREFIX}; the other Golden Heirs are a named roster, not a
+     * Path, so the trace adds a cid count to the Path count and compares the sum with the stated tier.
+     *
+     * <p>The roster is read and validated at load time (empty pieces and non-numeric ids are refused), and the count is
+     * the same census as {@code allies_with_path:}: characters on our side, summons excluded. Like {@code ally_cid:},
+     * a cid that is not in the party simply contributes nothing.
+     */
+    static final String ALLIES_WITH_CID_PREFIX = "allies_with_cid:";
 
     /**
      * The prefix of a whole-field count: {@code enemy_state_count:<STATE>} - "how many living enemies are in

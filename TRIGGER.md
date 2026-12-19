@@ -218,12 +218,13 @@ _note  _source  _status  _gaps  _divergences  _changelog  _literal_reason  _comm
 
 **比较**（对数值）：`==` `!=` `>` `>=` `<` `<=`
 
-⚠ **两侧都可以是算术式**：一项可以是 `变量`、`数字`，或 `变量 * 数字`；多项之间用 `+` 连接。**没有括号、没有优先级**（解析器原话：*term = variable [* literal], joined by +*）。
+⚠ **两侧都可以是算术式**：一项可以是 `变量` 或 `变量 * 数字`，多项之间用 `+` 连接；另一侧可以是变量，也可以是**一个数字**。**没有括号、没有优先级**（解析器原话：*term = variable [* literal], joined by +*）。数字不能作为 `+` 的一项（`2 + ...` 仍不支持）。
 例（1014 Saber 的战技与「否则」分支就是靠它写的）：
 
 ```
 "self_energy + self_stacks:炉心共鸣 * 8 >= self_max_energy"     # 「消耗后能回满能量」
 "self_energy + self_stacks:炉心共鸣 * 8 <  self_max_energy"     # 同一条件的取反（`!` 只否定读队伍的条件）
+"allies_with_path:remembrance + allies_with_cid:1403,1404 >= 2" # 命途数 + 指定 cid 数，对档位字面量（1415 行迹 岁月的旅人）
 ```
 
 ⚠ 取反**不要**用 `!` 前缀：数值条件取反会把 `NaN` 翻成「成立」（解析器注释里有原话）。
@@ -305,6 +306,7 @@ _note  _source  _status  _gaps  _divergences  _changelog  _literal_reason  _comm
 | `self_resource:` / `self_resource_before:` / `summon_resource:` | `self_resource:充能 >= 3` / `self_resource_before:热意 < 20`（**这一次变化之前**的值；只在 `RESOURCE_CHANGED` 且资源同名时可读，否则判假） |
 | `party_resource:` / `party_resource_before:` | 全队计数器（如 `party_resource:elation:punchline >= 40`）/ 它**在这次变化之前**的值（阈值跨越用，读者 1511 天赋「我方笑点首次达到 40 点」） |
 | `allies_with_path:` | 按命途数我方 |
+| `allies_with_cid:` | `allies_with_cid:1403,1404 >= 2`（我方拥有这些 cid 之一的人物数；名单在装载期校验；读者 1415 行迹 岁月的旅人） |
 | `enemy_state_count:` | `enemy_state_count:冻结 >= 1` |
 
 ⚠ `target_hp_percent_before` 只在会掉血的事件上有效；在别的事件上是 `NaN`。

@@ -81,9 +81,9 @@ public class TriggerVocabularyDriftTest {
     /**
      * The {@code *_PREFIX} constants the PARSER spells, by reflection - so this guard holds no second list.
      *
-     * <p>Since the thirty prefixes were gathered into one table they are declared in {@link SelectorPrefix}, and
+     * <p>Since the thirty-one prefixes were gathered into one table they are declared in {@link SelectorPrefix}, and
      * the parser keeps only the two aliases it re-exports. Reading every constant of the table would compare
-     * §3.5 against all thirty, but §3.5 documents the parameterised CONDITION variables - eleven of them - so the
+     * §3.5 against all thirty-one, but §3.5 documents the parameterised CONDITION variables - twelve of them - so the
      * parser's own source is what says which of the thirty it accepts. A name that starts appearing there without
      * a §3.5 row turns this red, which is the point.
      */

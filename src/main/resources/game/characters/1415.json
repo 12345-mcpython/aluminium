@@ -1205,6 +1205,62 @@
       ],
       "source": "1415 昔涟 星魂 6 记忆，化作涟漪片片♪:「至少2次：使我方全体行动提前24%。」 参数 = [1, 0.2, 0.24]",
       "_note": "「**至少 2 次：使我方全体行动提前 24%**」—— 每次 `char:1415/true_self_triggers` 加 1 后若当前 ≥ 2 就 `ADVANCE { percent: 0.24, target: all_allies }`；所以第 2、3… 次触发都付，而第 1 次只走防御降低那一条。判据 `CyreneEidolonSixTest#theFirstTriggerLowersEnemyDefenceAndLaterTriggersAdvanceTheParty`。"
+    },
+    {
+      "on": "BATTLE_START",
+      "id": "trace_years_traveler_counts_one_companion",
+      "_status": "implemented",
+      "when": [
+        "allies_with_path:remembrance + allies_with_cid:1403,1404,1405,1406,1408,1410,1412,1414 >= 2",
+        "allies_with_path:remembrance + allies_with_cid:1403,1404,1405,1406,1408,1410,1412,1414 < 3"
+      ],
+      "do": [
+        {
+          "op": "GAIN_RESOURCE",
+          "resource": "char:1415/remembrance",
+          "amount": 2,
+          "target": "self"
+        }
+      ],
+      "source": "1415 昔涟 行迹 岁月的旅人 (1415102): 「战斗开始时，我方队伍中存在1名/2名/3名除昔涟外的**黄金裔**角色或「记忆」命途角色时，昔涟在战斗开始时获得**2**/**3**/**6**点【追忆】。」",
+      "_note": "「战斗开始时，我方队伍中存在 **1 名**除昔涟外的**黄金裔**角色或「记忆」命途角色时，昔涟获得 **2 点【追忆】**」—— `BATTLE_START` + 新变量 `allies_with_cid:` 与已有的 `allies_with_path:` 相加。前半数是所有「记忆」命途角色（含昔涟自己，也含并非黄金裔的 1512），后半补上**不在记忆命途上的黄金裔**：缇宝(1403)、万敌(1404)、那刻夏(1405)、赛飞儿(1406)、白厄(1408)、海瑟音(1410)、刻律德菈(1412)、丹恒•腾荒(1414)——这是文档黄金裔名单去掉记忆命途角色后的补集（其余黄金裔 1402/1407/1409/1413/1415 与 8007/8008 都在记忆命途上）。因为昔涟本人是记忆命途且不在补集内，左边 =「除昔涟外合格人数 + 1」，所以三档条件写成 >=2 / >=3 / >=4。判据 `CyreneBaseKitTest#theYearsTravelerCountsEveryGoldenHeirAndRemembranceCompanion` 与 `CyreneBaseKitTest#theYearsTravelerPaysTwoThreeThenSixAtTheThreeTiers`。"
+    },
+    {
+      "on": "BATTLE_START",
+      "id": "trace_years_traveler_counts_two_companions",
+      "_status": "implemented",
+      "when": [
+        "allies_with_path:remembrance + allies_with_cid:1403,1404,1405,1406,1408,1410,1412,1414 >= 3",
+        "allies_with_path:remembrance + allies_with_cid:1403,1404,1405,1406,1408,1410,1412,1414 < 4"
+      ],
+      "do": [
+        {
+          "op": "GAIN_RESOURCE",
+          "resource": "char:1415/remembrance",
+          "amount": 3,
+          "target": "self"
+        }
+      ],
+      "source": "1415 昔涟 行迹 岁月的旅人 (1415102): 「战斗开始时，我方队伍中存在1名/2名/3名除昔涟外的**黄金裔**角色或「记忆」命途角色时，昔涟在战斗开始时获得**2**/**3**/**6**点【追忆】。」",
+      "_note": "「存在 **2 名**除昔涟外的黄金裔或「记忆」命途角色时，昔涟获得 **3 点【追忆】**」—— 计数表达式与一档相同；左边 = 2 名合格同伴 + 昔涟自己 = 3，落在 `>=3` 且 `<4`。判据 `CyreneBaseKitTest#theYearsTravelerPaysTwoThreeThenSixAtTheThreeTiers`。"
+    },
+    {
+      "on": "BATTLE_START",
+      "id": "trace_years_traveler_counts_three_companions",
+      "_status": "implemented",
+      "when": [
+        "allies_with_path:remembrance + allies_with_cid:1403,1404,1405,1406,1408,1410,1412,1414 >= 4"
+      ],
+      "do": [
+        {
+          "op": "GAIN_RESOURCE",
+          "resource": "char:1415/remembrance",
+          "amount": 6,
+          "target": "self"
+        }
+      ],
+      "source": "1415 昔涟 行迹 岁月的旅人 (1415102): 「战斗开始时，我方队伍中存在1名/2名/3名除昔涟外的**黄金裔**角色或「记忆」命途角色时，昔涟在战斗开始时获得**2**/**3**/**6**点【追忆】。」",
+      "_note": "「存在 **3 名**除昔涟外的黄金裔或「记忆」命途角色时，昔涟获得 **6 点【追忆】**」—— 左边 = 合格人数 + 1，`>=4`；四名及以上也停在 6（没有更高档）。判据 `CyreneBaseKitTest#theYearsTravelerPaysTwoThreeThenSixAtTheThreeTiers`。"
     }
   ],
   "_gaps": [

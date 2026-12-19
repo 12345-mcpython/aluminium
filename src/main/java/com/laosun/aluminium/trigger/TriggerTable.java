@@ -1952,6 +1952,16 @@ public class TriggerTable {
 
         /** An ARITHMETIC comparison: each side is a sum of terms. */
         Numeric(java.util.List<Term> leftTerms, String operator, java.util.List<Term> rightTerms) {
+            this(leftTerms, rightTerms, operator, 0);
+        }
+
+        /** An ARITHMETIC comparison whose other side is a numeric literal (the left-hand sum is compared to it). */
+        Numeric(java.util.List<Term> leftTerms, String operator, double literal) {
+            this(leftTerms, null, operator, literal);
+        }
+
+        private Numeric(java.util.List<Term> leftTerms, java.util.List<Term> rightTerms, String operator,
+                        double literal) {
             this.variable = null;
             this.attribute = null;
             this.resource = null;
@@ -1959,7 +1969,7 @@ public class TriggerTable {
             this.stacksOnTarget = false;
             this.stacksOnActor = false;
             this.operator = operator;
-            this.literal = 0;
+            this.literal = literal;
             this.literalOnLeft = false;
             this.otherVariable = null;
             this.otherAttribute = null;
@@ -2054,6 +2064,27 @@ public class TriggerTable {
         }
 
         /**
+         * How many characters on OUR side have a cid in the roster of an {@code allies_with_cid:} variable.
+         *
+         * <p>Reader: 1415 Cyrene's trace 岁月的旅人, whose count is the Remembrance Path plus the Golden Heirs who are
+         * not on that Path. It uses the same census as {@link #pathCount} - {@code Battle.allies} with summons
+         * excluded - and the roster was already validated by the parser, so a malformed list cannot reach this line.
+         */
+        private static double alliesWithCidCount(TriggerContext ctx, String roster) {
+            if (ctx.battle() == null) {
+                return Double.NaN;
+            }
+            java.util.Set<Integer> wanted = new java.util.HashSet<>();
+            for (String piece : roster.split(",")) {
+                wanted.add(Integer.parseInt(piece.trim()));
+            }
+            return ctx.battle().allies().stream()
+                    .filter(unit -> unit instanceof com.laosun.aluminium.entity.Character character
+                            && wanted.contains(character.getCid()))
+                    .count();
+        }
+
+        /**
          * One reader for every numeric variable, so a comparison can read two of them.
          */
         private double value(TriggerContext ctx, String variable, AttributeType attribute, String resource,
@@ -2062,6 +2093,10 @@ public class TriggerTable {
             // because the name IS the parameter: there is nothing to resolve at parse time beyond its shape
             // (which `requireEnemyStateName` already refused), so a field would be a slot that only ever holds
             // a suffix of `variable`.
+            if (variable.startsWith(SelectorPrefix.ALLIES_WITH_CID_PREFIX)) {
+                return alliesWithCidCount(ctx,
+                        variable.substring(SelectorPrefix.ALLIES_WITH_CID_PREFIX.length()).trim());
+            }
             if (variable.startsWith(SelectorPrefix.ENEMY_STATE_COUNT_PREFIX)) {
                 return enemyStateCount(ctx,
                         variable.substring(SelectorPrefix.ENEMY_STATE_COUNT_PREFIX.length()).trim());
