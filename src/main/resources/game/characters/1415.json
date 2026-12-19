@@ -6,6 +6,11 @@
   "_note": "（原 `level_convention` 规则的 `_note`，2026-12-02 随 `skill_levels` 迁移并入 `_gaps`：其中「本文件说明自己的数字来自哪一行」那部分已由 `skill_levels` 取代，其余是登记。）\n本文件说明自己的数字来自哪一行（M-32）。⚠⚠ **登记（本角色的核心是\"忆灵 + 结界\"）**：① **终结技**「**召唤忆灵德谬歌**，使其**立即获得 1 个额外回合**并**激活全体队友的终结技**，随后进入【往昔的涟漪】状态，普攻**强化为**【向着爱与明天♪】且**仅能使用该普攻**，昔涟和德谬歌的**暴击率提高 50%**，展开战技的结界并使**战技的结界没有持续时间**。**单场战斗中只能施放 1 次**。德谬歌初始拥有**等同于昔涟 100% 生命上限的生命上限**」✗ —— **召唤忆灵** ✗（引擎有 `SUMMON` ✓，但需要一份**声明完整的忆灵文件** ✓，其**面板这里是\"等于她的生命上限\"** ✗ —— 第 221 轮【新蕊】那类 ✓，**面板依赖另一个单位** ✗）+ **激活全体队友的终结技** ✗ + **技能替换** ✗ + **战技结界无限期** ✗ + **单场 1 次** ✗；② **天赋的其余部分** ✗ —— 「【追忆】达到 24 点时可**激活终结技并解除自身所有负面效果**」✗（⭐ 阈值形式**是有的** ✓ `self_resource:追忆 >= 24` ✓，但它**解锁一次施放并附带 DISPEL** ✗ ⇒ 写不出来 ✓）与「处于【往昔的涟漪】状态时在【追忆】达到 **12 点**时可激活终结技」✗（**两个不同阈值** ✗）；③ **秘技**✗（未读，文档列在**结界/大地图**一段 ✓）；④ **行迹**段落**为空** ✓（文档未列 ✓）⇒ 无可写 ✓；⑤ **星魂**未读 ✗。 ⚠ **普攻钉第 6 行，其余三槽第 10 行**：文档里每个角色的普攻都写「100% 攻击力」，而普攻表的**第 6 行**才是 1.0（第 10 行是 1.4）—— 逐角色比对，文档数值全部等于第 6 行（AGENT §0.2 第 29 条）。",
   "resources": [
     {
+      "id": "char:1415/true_self_triggers",
+      "max": 2147483647,
+      "source": "1415 昔涟 星魂 6 记忆，化作涟漪片片♪: 「德谬歌每次触发忆灵技【献予「真我」之诗】施放【花与箭的舞曲】时，根据本场战斗中已触发的次数获得以下效果」—— 本资源数的是这个“本场战斗中已触发的次数”。"
+    },
+    {
       "id": "char:1415/remembrance",
       "max": 24,
       "source": "1415 昔涟 天赋 众愿啊，汇流如歌 (141504, Enhance): 「战斗开始时或昔涟行动后，我方任意状态的其他角色及其忆灵获得【未来】，持有【未来】的我方目标行动时消耗【未来】使昔涟获得1点【追忆】。昔涟在【追忆】达到24点时可激活终结技并解除自身所有负面效果，处于【往昔的涟漪】状态时在【追忆】达到12点时可激活终结技，达到上限后还可最多溢出至27点。昔涟在场时，我方全体目标造成的伤害提高20.00%。」  ⭐ 「达到上限后还可最多溢出至 27 点」⇒ `max: 24` 加 `overflow: 3`。",
@@ -573,10 +578,17 @@
           "skill": "SKILL",
           "skill_id": 1,
           "target": "summon"
+        },
+        {
+          "op": "GAIN_RESOURCE",
+          "resource": "char:1415/true_self_triggers",
+          "amount": 1,
+          "target": "self",
+          "min_eidolon": 6
         }
       ],
       "source": "1415 昔涟 忆灵技能 26 「献予「真我」之诗」（SkillID 1141526）：「**当【故事】达到 3 点时，德谬歌消耗全部【故事】立即获得 1 个额外回合自动施放【花与箭的舞曲】**」。",
-      "_note": "⭐ **2026-10-02**：⭐ **新词汇 `summon_resource:`**—— 实测 `fireResourceChanged` 是 `CanHit holder = ctx.owner()`（**规则主人**），而【故事】在**忆灵**身上 ⇒ 条件必须从主人**伸到它的召唤物**。⭐ 「立即获得 1 个额外回合」用 **`INSERT_ACTION`**：本忆灵的速度**据数据就是 0**，而 `Queue.addCombatant` 的注释写明这种单位**不会出现在行动条上、也不会轮到它**（“skipped rather than refused”）⇒ 所以「**立即**…」的语义是“**立即行动**”（`INSERT_ACTION` 的自述：“makes X act now”），而不是排程意义的额外回合。⭐ 「花与箭的舞曲」= `SkillID 1141501`（忆灵槽位 1）。"
+      "_note": "⭐ **2026-10-02**：⭐ **新词汇 `summon_resource:`**—— 实测 `fireResourceChanged` 是 `CanHit holder = ctx.owner()`（**规则主人**），而【故事】在**忆灵**身上 ⇒ 条件必须从主人**伸到它的召唤物**。⭐ 「立即获得 1 个额外回合」用 **`INSERT_ACTION`**：本忆灵的速度**据数据就是 0**，而 `Queue.addCombatant` 的注释写明这种单位**不会出现在行动条上、也不会轮到它**（“skipped rather than refused”）⇒ 所以「**立即**…」的语义是“**立即行动**”（`INSERT_ACTION` 的自述：“makes X act now”），而不是排程意义的额外回合。⭐ 「花与箭的舞曲」= `SkillID 1141501`（忆灵槽位 1）。 ⭐ 星魂 6 时，本条末尾的 `GAIN_RESOURCE char:1415/true_self_triggers +1`（`min_eidolon: 6`）记下本场战斗中「献予「真我」之诗」触发 Minuet 的次数；判据 `CyreneEidolonSixTest#theFirstTriggerLowersEnemyDefenceAndLaterTriggersAdvanceTheParty`。"
     },
     {
       "id": "talent_grants_future_at_battle_start",
@@ -1126,6 +1138,73 @@
       ],
       "source": "1415 昔涟 行迹 记忆的净子 (1415101): 「队友的忆灵被召唤时获得【未来】，忆灵持有的【未来】不会被消耗。」",
       "_note": "「**队友的忆灵被召唤时获得【未来】**」—— `SUMMONED` + `actor is_summon` + `!actor is_panel_less_summon`（只认忆灵，不含阿哈/账账这类非忆灵召唤物）+ `actor is_ally` + `!actor is_my_summon`（队友的，不是昔涟自己的德谬歌）→ `APPLY_BUFF char:1415/future permanent target actor`。同句后半「忆灵持有的【未来】不会被消耗」由 `talent_spends_future_for_recollection` 的「不是忆灵」否条件承担；`true_self_counts_a_new_allies_recollection_first` 与 `true_self_marks_the_allies_that_gave_one` 也用同一道否条件，忆灵因此不会被误算成给出【追忆】的队友。判据 `CyreneBaseKitTest#theMemoryTraceGivesFutureToATeammatesMemospriteAndKeepsIt`。"
+    },
+    {
+      "on": "ULT_CAST",
+      "id": "eidolon6_first_ultimate_advances_the_party",
+      "_status": "implemented",
+      "min_eidolon": 6,
+      "once_per_battle": true,
+      "when": [
+        {
+          "type": "entity",
+          "entity": "actor",
+          "json": {
+            "same_as": "self"
+          }
+        }
+      ],
+      "do": [
+        {
+          "op": "ADVANCE",
+          "percent": 1,
+          "target": "all_allies"
+        }
+      ],
+      "source": "1415 昔涟 星魂 6 记忆，化作涟漪片片♪:「昔涟首次施放终结技时，使我方全体行动提前100%。」 参数 = [1, 0.2, 0.24]",
+      "_note": "「**昔涟首次施放终结技时，使我方全体行动提前 100%**」—— `ULT_CAST` + `actor == self` + `once_per_battle: true` + `min_eidolon: 6` → `ADVANCE { percent: 1, target: all_allies }`。星魂 6 的“首次”由规则的 once-per-battle 记录：她的基础终结技一场只能施放一次，后续的强化终结技即使也发 `ULT_CAST` 也不会再触发。判据 `CyreneEidolonSixTest#theFirstUltimateAdvancesTheWholeParty`。"
+    },
+    {
+      "on": "RESOURCE_CHANGED",
+      "id": "eidolon6_first_trigger_lowers_enemy_defence",
+      "_status": "implemented",
+      "min_eidolon": 6,
+      "when": [
+        "resource_changed:char:1415/true_self_triggers",
+        "self_resource:char:1415/true_self_triggers >= 1",
+        "self_resource_before:char:1415/true_self_triggers < 1"
+      ],
+      "do": [
+        {
+          "op": "MODIFY_ATTR",
+          "attribute": "DEFENCE",
+          "percent": -0.2,
+          "permanent": true,
+          "while_summon_count": 1,
+          "target": "all_enemies"
+        }
+      ],
+      "source": "1415 昔涟 星魂 6 记忆，化作涟漪片片♪:「1次：德谬歌在场时，敌方全体目标的防御力降低20%；」 参数 = [1, 0.2, 0.24]",
+      "_note": "「**1 次：德谬歌在场时，敌方全体目标的防御力降低 20%**」—— `true_self_ode_spends_three_story` 在星魂 6 时把 `char:1415/true_self_triggers` 加 1；本条只在它第一次变化（`self_resource_before < 1`）时挂上 `MODIFY_ATTR { attribute: DEFENCE, percent: -0.2, permanent: true, while_summon_count: 1, target: all_enemies }`。`while_summon_count: 1` 就是「德谬歌在场时」的持续门；与 1222 的浮元光环同形。判据 `CyreneEidolonSixTest#theFirstTriggerLowersEnemyDefenceAndLaterTriggersAdvanceTheParty`。"
+    },
+    {
+      "on": "RESOURCE_CHANGED",
+      "id": "eidolon6_later_triggers_advance_the_party",
+      "_status": "implemented",
+      "min_eidolon": 6,
+      "when": [
+        "resource_changed:char:1415/true_self_triggers",
+        "self_resource:char:1415/true_self_triggers >= 2"
+      ],
+      "do": [
+        {
+          "op": "ADVANCE",
+          "percent": 0.24,
+          "target": "all_allies"
+        }
+      ],
+      "source": "1415 昔涟 星魂 6 记忆，化作涟漪片片♪:「至少2次：使我方全体行动提前24%。」 参数 = [1, 0.2, 0.24]",
+      "_note": "「**至少 2 次：使我方全体行动提前 24%**」—— 每次 `char:1415/true_self_triggers` 加 1 后若当前 ≥ 2 就 `ADVANCE { percent: 0.24, target: all_allies }`；所以第 2、3… 次触发都付，而第 1 次只走防御降低那一条。判据 `CyreneEidolonSixTest#theFirstTriggerLowersEnemyDefenceAndLaterTriggersAdvanceTheParty`。"
     }
   ],
   "_gaps": [

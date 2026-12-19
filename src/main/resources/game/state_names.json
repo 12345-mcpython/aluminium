@@ -1753,6 +1753,16 @@
       "key": "char:1415/story"
     },
     {
+      "name": "char:1415/true_self_triggers",
+      "owner": "1415",
+      "kind": "char",
+      "used_by": [
+        "1415"
+      ],
+      "zh": "真我之诗触发次数",
+      "key": "char:1415/true_self_triggers"
+    },
+    {
       "name": "char:1502/barrier",
       "owner": "1502",
       "kind": "char",
