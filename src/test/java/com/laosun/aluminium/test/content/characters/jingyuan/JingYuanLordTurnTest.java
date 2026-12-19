@@ -79,7 +79,7 @@ public class JingYuanLordTurnTest {
      * 星魂 4:「【神君】每段攻击后，景元恢复 2 点能量」 - the energy is paid PER INSTANCE, so N hits pay 2N.
      *
      * <p>This is why the strike states `attacker: "actor"`: rule-fired damage is otherwise credited to the RULE OWNER, and
-     * `DEALING_DAMAGE` + `actor is_summon` could never be true.
+     * `DEALING_DAMAGE` + `actor is_my_summon` could never be true.
      */
     @Test
     public void everyLordHitPaysJingYuanTwoEnergy() {
