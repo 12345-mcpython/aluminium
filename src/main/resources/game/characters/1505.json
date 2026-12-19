@@ -4,19 +4,16 @@
   "skill_levels": {"COMMON": 6, "ELATION_SKILL": 10, "SKILL": 10, "TALENT": 10, "ULTRA": 10},
   "_status": "partial",
   "_gaps": [
+    "✅ **2026-12-19 更正三处数值口径**（判据 `EvanesciaTest` 已对齐数据行）：① 天赋「绯英获得等同于暴击伤害 20% 的欢愉度」原来写成 `GAIN_RESOURCE elation:elation_degree` + `amountPercent: 0.5` —— 引擎的欢愉公式读的是**属性** `ELATION_DAMAGE_BOOST`，那个资源**没有任何读者**（这一句此前完全不生效），且 0.5 与数据不符（天赋行 #5 各级都是 **0.2**）⇒ 改为 `MODIFY_ATTR ELATION_DAMAGE_BOOST` + `value`（`attr CRIT_ATTACK` × `skill_param TALENT:4`）+ `value_live`；资源声明已删。② 三条欢愉伤害（战技 #7 / 终结技全体 #6 / 终结技随机 #8）原来用 `scale: self_attr:ATTACK` + **Lv1** 的字面倍率（0.08/0.12/0.14）—— 欢愉伤害的公式里**没有攻击力**（1503 的同一句已把 ATK 写法推翻，引擎的 `elation_base` 注释写明「Attack power plays no part」），而本文件把天赋钉在 Lv10（应为 0.16/0.24/0.28）⇒ 改为 `scale: elation_base` + `percent_from_skill_param: TALENT:6 / TALENT:5 / TALENT:7`。",
+    "⛔ **天赋里仍未写的三句**（2026-12-19 逐句核出）：①「【狐狸老师】的追加攻击可对敌方全体造成 **25%** 的物理属性欢愉伤害」（天赋行 #2 = 0.25）—— 挂 `SUMMON_ATTACK` 即可，但这一笔若也写 `attacker: summon` 会**再次发出 `SUMMON_ATTACK`**（自触发），归属与递归守卫要先量；②「绯英**获得【好活当赏】时**，将同步获得等值的能量」（反向那一半）—— 与正向的「获得能量时同步获得等值【好活当赏】（单次不超过 100）」会**成环**（能量 → 好活当赏 → 能量），引擎没有「这一笔好活当赏来自能量同步」的来源标记；③「终结技造成欢愉伤害时**至少计入等同于能量上限**的【好活当赏】」—— `counted_laughs` 只能**指定**一个数，没有「取两者较大」的写法。",
+    "⛔ **欢愉技（槽 20，150520）读错且缺一句**（2026-12-19 核出）：行 `[5, 1.1]`（Lv10）被引擎的 `ElationDamage` 自动读法按 `[次数, 每段份额]` 读成 **5 段 × 110%**，而原文是「对敌方全体造成 **110%** 的物理属性欢愉伤害**并额外获得 5 点【好活当赏】**」= **1 段** + 一条加 5 点的规则 ⇒ 需要 `skill_effects.json` 的策展行（并把 `1505: [20]` 写进 `skill_effects_rules.json` 的白名单），与 1513 的槽 20/21 同一处理。",
     "✅ 星魂 1 **前后半都已落地（2026-12-03）**：前半「全属性抗性穿透提高 20%」= `eidolon1_all_type_resistance_penetration`；后半「【狐狸老师】施放攻击后会额外触发一次欢愉技。欢愉技会使自身额外获得 10 点【好活当赏】」= `eidolon1_the_fox_grants_one_more_elation_cast`（`SUMMON_ATTACK` + `actor is_my_summon` → `CAST_SKILL ELATION_SKILL` 走引擎自己的施放路径 + `GAIN_RESOURCE 好活当赏 10`），判据 `EvanesciaEidolonOneFoxCastTest`（E1：敌人挨了那一发、绯英 +10；E0 对照：两样都没有）。⭐ 原登记说「伙伴的攻击没有可指名的单位」—— 本轮补的就是这一层（`panel_less` 召唤 + 规则发的召唤物攻击发 `SUMMON_ATTACK`）。",
     "✅ 星魂 2 后半的 **100% 半边已落地（2026-12-03）**：「触发…行迹【开不败】的获得好活当赏效果时，额外获得等同于本次获得的 **100%**」= 行迹规则 `kai_bu_bai_half_of_a_fallen_gift` 里的**第二个效果** `GAIN_RESOURCE { amountFromPrevious: true, amountPercent: 1.0, min_eidolon: 2 }`（`amountFromPrevious` 取前一个效果**已入账**的量），判据 `theSecondEidolonAddsAnotherHundredPercentOfTheOpenedGift`（E0 / E1 = 2，E2 = 4）。⚠⚠ **原登记说「缺按本次获得量的一部分再加一次的写法」是过期的**：`amountFromPrevious` + `amountPercent` 就是它（第一个读者是 `p1505_energy_sync` 的星魂半边），`MODIFY_RULE` 根本不是这条路的读者。⛔ **50% 半边仍开**：它骑在瞰众乐「队友获得【好活当赏】时转移 50%」上，而那条缺参演编号比较（见下条）。⚠ 星魂 2 的**前半**（暴击伤害 +36%）已落地 ✓。",
     "✅ 星魂 6 **三条全部落地（2026-12-03）**：①「【好活当赏】**持续时间增加 1 回合**」= `eidolon6_the_gift_lasts_one_more_turn`（新 op `RAISE_ELATION_GIFT_TURNS { turns: 1 }`，`BATTLE_START` + `min_eidolon: 6` 门控）—— 引擎的礼物在**两层**上读**同一个加成**：状态层 `Battle.elationGiftTurns(holder)`（`closeAhaMoment` 的 `StackableStateBuff`，2 + 加成）与冻结计数层 `Battle.elationGiftTurnEnds(holder)`（`TriggerInterpreter.noteElationGiftIfThisIsOne`，状态层 + 1 的回合边界偏移）⇒ +1 同时落在两层上，不会出现「状态活得比它的计数久」的无声错数 ✓，判据 `EvanesciaEidolonSixTest` 的两条（状态层：E5 两次自身回合结束消失 / E6 三次；计数层：E5 三次回合结束消失 / E6 四次）✓。⚠ 原登记说缺「按单位给【好活当赏】的寿命 +N」这一层 —— **本轮补的就是它** ✓；`EXTEND_BUFF` 不是它（那个 op 只延长**已经挂在身上**的状态，而星魂在开场声明，那时礼物还不存在 ✓）；② ✅ **已落地（2026-12-03）**：「欢愉伤害**增笑 15%**，每持有 **100 点**额外 **2%**，**最高计入 1000 点**」= `eidolon6_amp_base_and_per_hundred` + `eidolon6_amp_follows_the_banger`（`MODIFY_ATTR ELATION_DAMAGE_AMP` + `value` 表达式 `0.15 + min(floor(资源 / 100), 10) × 0.02`；开场一份、之后每次计数器变动重断言一份），判据 `theSixthEidolonRaisesAmpByFifteenPlusTwoPerHundred` —— 原登记说「缺按资源每 100 点缩放的拼法」，那是过期的；③ ✅ **已落地（2026-12-03）**：「**进入战斗首次**施放终结技后固定恢复 **120** 能量，**每再施放 4 次**终结技可触发一次」= 三条规则 + 两个额度（`char:1505/ult_refund_paid_first` 首次标记、`char:1505/ult_refund_charge` 1..5 额度）—— 首次由标记那条付、之后每次 +1、满 5 付一次并退回 1 ⇒ 付在**第 1、5、9…** 次，判据 `theSixthEidolonRefundsOnTheFirstThenEveryFourthUltimate`（9 次 = 120/0/0/0/120/0/0/0/120，E6 与 E5 对照）。⚠ 原登记说缺「每 N 次施放」的计数额度 —— **不需要新词**：额度就是资源本身（`RESOURCE_CHANGED` + `self_resource:... >= 5` + `SPEND_RESOURCE 4`）。⇒ 三条全部落地。",
-    "⛔ 行迹 瞰众乐 的另两句：① ✅ **已落地（2026-12-03）**「当场上敌方目标数量等于 3 或以上 / 2 / 1 时，终结技的弹射次数增加 1 / 2 / 4 次」= `trace_kanzhongle_bounce_tiers`（三条 `RAISE_SKILL_HITS` + `min_enemies` / `max_enemies` 窗口，施放时按当时的存活敌人数判）把加成加到 `skill_effects.json` 的 `1505/3` 第二段（`Bounce` + `times: 5` + **`bonus_hits: true`**）上，判据 `theKanzhongleTraceRaisesTheBounceCountByEnemyCount`（3 敌 = 3+6 = 9 发、2 敌 = 2+7 = 9 发、1 敌 = 1+9 = 10 发）。⭐ 原登记说这里缺「按敌方数分档」与「改 part 的 times」两个词，**本轮补的就是这两个**。② ⛔ 「当欢愉技的参演编号小于绯英的队友获得【好活当赏】时，绯英会将其中的 50% 变成自身的【好活当赏】」—— 缺**参演编号（Elation Participant ID）**这个序数，而且它**先缺在数据里**：`skills.json` 的每个槽只有 `attack_type / max_level / name / param_list / skill_effect / skill_id / skill_introduction / stance_list / element / sp_need / sp_base / bp_add`，没有编号字段（`参演编号` 只出现在 1511 终结技与这条行迹的**说明文字**里）⇒ 即使加一个「比较两个单位的参演编号」的条件，也没有数可读。⇒ 这条同时是星魂 2 那 50% 半边的触发源，一并卡住（数据缺口优先）。",
+    "⛔ 行迹 瞰众乐 的另两句：① ✅ **已落地（2026-12-03）**「当场上敌方目标数量等于 3 或以上 / 2 / 1 时，终结技的弹射次数增加 1 / 2 / 4 次」= `trace_kanzhongle_bounce_tiers`（三条 `RAISE_SKILL_HITS` + `min_enemies` / `max_enemies` 窗口，施放时按当时的存活敌人数判）把加成加到 `skill_effects.json` 的 `1505/3` 第二段（`Bounce` + `times: 5` + **`bonus_hits: true`**）上，判据 `theKanzhongleTraceRaisesTheBounceCountByEnemyCount`（3 敌 = 3+6 = 9 发、2 敌 = 2+7 = 9 发、1 敌 = 1+9 = 10 发）。⭐ 原登记说这里缺「按敌方数分档」与「改 part 的 times」两个词，**本轮补的就是这两个**。② ⛔ 「当欢愉技的参演编号小于绯英的队友获得【好活当赏】时，绯英会将其中的 50% 变成自身的【好活当赏】」—— 缺**参演编号（Elation Participant ID）**这个序数，而且它**先缺在数据里**：`skills.json` 的每个槽只有 `attack_type / max_level / name / param_list / skill_effect / skill_id / skill_introduction / stance_list / element / sp_need / sp_base / bp_add`，没有编号字段（`参演编号` 只出现在 1511 终结技与这条行迹的**说明文字**里）⇒ 即使加一个「比较两个单位的参演编号」的条件，也没有数可读。⇒ 这条同时是星魂 2 那 50% 半边的触发源，一并卡住。⚠ **2026-12-19 订正**：语料里每个欢愉角色都印着参演编号（1505 = **146**、火花 144、爻光 116、真珠 104、银狼LV.999 999、砂金•戏浪 156、开拓者 120），所以「没有数可读」只对 `skills.json` 成立 —— 编号可以写进**角色文件头**。真正的缺口有两个：① 引擎没有「比较两个单位的参演编号」的条件变量；② **没有任何事件能看到队友获得【好活当赏】**（`RESOURCE_CHANGED` 只对规则主人自己可见，而阿哈时刻的礼物是引擎直接加状态、不发资源事件）。",
     "✅ 行迹 行裁断**已落地（2026-12-03）**：「【狐狸老师】施放攻击时会额外对目标施加易伤，使其受到的伤害提高 12%，持续 3 回合」= `trace_hang_cai_duan_vulnerability`（`SUMMON_ATTACK` + `actor is_my_summon` → `MODIFY_DAMAGE_TAKEN 0.12 / 3 回合`，目标 `all_hit_enemies`）。⭐ 【狐狸老师】因此先**成为单位**：`the_fox_teacher_takes_the_field`（`SUMMON { memosprite_name: 狐狸老师, panel_less: true }`，与 1204 神君同一拼法）；⭐ 它攻击时发 `SUMMON_ATTACK` 的前提是**规则发的召唤物 DAMAGE 也发这个事件**（本轮引擎改动，见 4c75c981c）。判据 `EvanesciaFoxTeacherTest`（三只敌人都拿到易伤、下一发 +12%）。"
   ],
   "resources": [
-    {
-      "id": "elation:elation_degree",
-      "max": 2147483647,
-      "initial": 0,
-      "source": "1505 绯英 天赋 青春•韶华无限: 「绯英获得等同于暴击伤容 50% 的欢愉度」。⚠ 数据里没有上限，所以 max 用 Integer.MAX_VALUE 表示\"游戏从未说过会满\"。"
-    },
     {
       "id": "elation:certified_banger",
       "max": 2147483647,
@@ -69,14 +66,30 @@
       "id": "p1505_elation_value",
       "do": [
         {
-          "op": "GAIN_RESOURCE",
-          "resource": "elation:elation_degree",
-          "amountFromAttr": "CRIT_ATTACK",
-          "amountPercent": 0.5
+          "op": "MODIFY_ATTR",
+          "attribute": "ELATION_DAMAGE_BOOST",
+          "value": {
+            "type": "mul",
+            "inputs": [
+              {
+                "type": "attr",
+                "attribute": "CRIT_ATTACK",
+                "whose": "owner"
+              },
+              {
+                "type": "skill_param",
+                "skill": "TALENT",
+                "index": 4
+              }
+            ]
+          },
+          "value_live": true,
+          "permanent": true,
+          "target": "self"
         }
       ],
-      "source": "绯英 天赋：「绯英获得等同于暴击伤容#5[i]%的欢愉度。」",
-      "_note": "⭐ 只写**能完整表达**的两句 ✓：天赋「绯英获得**等同于暴击伤容 50%** 的**欢愉度**」✓（读者：`amountFromAttr` + `amountPercent` ✓）与秘技「进入战斗后…获得 **20** 点【好活当赏】」✓。⚠ 两个资源的**上限数据里没有** ✗（`ExtraEffectConfig` 315 行只有名字/描述哈希/图标/类型 ✓；技能文本只给「单次不超过 100 点」✓）⇒ 用 `Integer.MAX_VALUE` 表示\"永不满\" ✓，并如实写明理由 ✓。⚠ 其余已登记 ✗：【好活当赏】与能量的双向同步 ✗、累计 240 点能量触发【狐狸老师】追加攻击 ✗、**笑点** ✗、以及\"持有【好活当赏】时\"的三条**欢愉伤容**加成 ✗。"
+      "source": "1505 绯英 天赋 青春•韶华无限 (150504): 「绯英获得等同于暴击伤害#5[i]%的欢愉度。」—— 行 Lv10 = [1, 0.25, 240, 10, 0.2, 0.24, 0.16, 0.28]，#5 = 0.2（各等级相同）。",
+      "_note": "⭐ **2026-12-19 更正这一句的三处**：① 原来写 `GAIN_RESOURCE elation:elation_degree` —— 引擎的欢愉公式读的是**属性** `ELATION_DAMAGE_BOOST`（`SkillExecutor.hit` 与规则伤害的 `settledBase` 两处），没有任何读者读那个资源 ⇒ 这一句此前**完全不生效**；② 原来的 `amountPercent: 0.5` 与数据不符 —— 天赋行 **#5 在每一级都是 0.2**（文档正文「暴击伤害 20%」）；③ 现在读行（`skill_param TALENT:4`）而不是写字面量。`value_live` 让它跟随面板（暴伤被队友或星魂抬高时同步变化），与 1310「击破特攻跟随当前攻击力」同一形状。⚠ 原资源 `elation:elation_degree` 的声明已删除（不再有读者）。⚠ 本文件其余缺口见 `_gaps`。"
     },
     {
       "on": "BATTLE_START",
@@ -90,7 +103,7 @@
         }
       ],
       "source": "绯英 秘技：「进入战斗后，对敌方全体造成等同于绯英#1[i]%攻击力的物理属性伤容并获得#2[i]点【好活当赏】。」",
-      "_note": "⭐ 只写**能完整表达**的两句 ✓：天赋「绯英获得**等同于暴击伤容 50%** 的**欢愉度**」✓（读者：`amountFromAttr` + `amountPercent` ✓）与秘技「进入战斗后…获得 **20** 点【好活当赏】」✓。⚠ 两个资源的**上限数据里没有** ✗（`ExtraEffectConfig` 315 行只有名字/描述哈希/图标/类型 ✓；技能文本只给「单次不超过 100 点」✓）⇒ 用 `Integer.MAX_VALUE` 表示\"永不满\" ✓，并如实写明理由 ✓。⚠ 其余已登记 ✗：【好活当赏】与能量的双向同步 ✗、累计 240 点能量触发【狐狸老师】追加攻击 ✗、**笑点** ✗、以及\"持有【好活当赏】时\"的三条**欢愉伤容**加成 ✗。"
+      "_note": "⭐ **2026-12-19 更正这一句的三处**：① 原来写 `GAIN_RESOURCE elation:elation_degree` —— 引擎的欢愉公式读的是**属性** `ELATION_DAMAGE_BOOST`（`SkillExecutor.hit` 与规则伤害的 `settledBase` 两处），没有任何读者读那个资源 ⇒ 这一句此前**完全不生效**；② 原来的 `amountPercent: 0.5` 与数据不符 —— 天赋行 **#5 在每一级都是 0.2**（文档正文「暴击伤害 20%」）；③ 现在读行（`skill_param TALENT:4`）而不是写字面量。`value_live` 让它跟随面板（暴伤被队友或星魂抬高时同步变化），与 1310「击破特攻跟随当前攻击力」同一形状。⚠ 原资源 `elation:elation_degree` 的声明已删除（不再有读者）。⚠ 本文件其余缺口见 `_gaps`。"
     },
     {
       "on": "ENERGY_GAINED",
@@ -124,15 +137,15 @@
       "do": [
         {
           "op": "DAMAGE",
-          "scale": "self_attr:ATTACK",
-          "percent": 0.08,
+          "scale": "elation_base",
+          "percent_from_skill_param": "TALENT:6",
           "element": "physical",
           "damage_type": "ELATION",
           "target": "target"
         }
       ],
       "source": "绯英 天赋：「当绯英持有【好活当赏】时：施放战技可对受到攻击的敌方目标造成#7[f1]%的物理属性欢愉伤容。」",
-      "_note": "⭐ 三件事在这一条里合作 ✓：条件 `self_resource:好活当赏 >= 1` ✓（\"持有\"✓）、`from_category BPSKILL` ✓（施放战技 ✓）、以及**带类型的附加伤容** ✓（`damageType: ELATION` ✓ —— 本轮新能力 ✓）。⚠ 同族的另两条已登记 ✗：终结技那条需要**随机目标** ✗、【狐狸老师】那条需要**召唤物的追加攻击** ✗。"
+      "_note": "⭐ 三件事在这一条里合作 ✓：条件 `self_resource:好活当赏 >= 1` ✓（\"持有\"✓）、`from_category BPSKILL` ✓（施放战技 ✓）、以及**带类型的附加伤容** ✓（`damageType: ELATION` ✓ —— 本轮新能力 ✓）。⚠ **量的口径 2026-12-19 更正**：原来写 `scale: self_attr:ATTACK` + 字面 `percent: 0.08` —— 欢愉伤害的公式里**没有攻击力**（1503 的同一句已经把 ATK 写法推翻，引擎的 `elation_base` 注释写明「Attack power plays no part in Elation damage」），基数是 `elation_base`（按等级查表那一行）；而 `0.08` 是 **Lv1** 的 #7，本文件把天赋钉在 Lv10 ⇒ 应为 **0.16**，现在读 `TALENT:6` 随等级走。⚠ 同族的【狐狸老师】那条（天赋 #2 = 25%）仍未写，见 `_gaps`。"
     },
     {
       "on": "CAST_SETUP",
@@ -145,15 +158,15 @@
       "do": [
         {
           "op": "DAMAGE",
-          "scale": "self_attr:ATTACK",
-          "percent": 0.12,
+          "scale": "elation_base",
+          "percent_from_skill_param": "TALENT:5",
           "element": "physical",
           "damage_type": "ELATION",
           "target": "all_enemies"
         }
       ],
       "source": "绯英 天赋：「当绯英持有【好活当赏】时：施放终结技可对敌方全体造成#6[i]%的物理属性欢愉伤容。」",
-      "_note": "⭐ 三件事合作 ✓：**`CAST_SETUP`** ✓（每次施放一次 ✓ —— ⚠ 不能用 `DEALING_DAMAGE` ✗：大招打全体会产生 N 个伤容实例 ✗，规则会跟着触发 N 次 ✗）、`from_category ULTRA` ✓、**带类型的附加伤容 + `all_enemies`** ✓。⚠ 同句的另两半已登记 ✗：「对随机造成伤容的敌方目标造成 14%」（**随机目标** ✗）与「至少计入等同于**能量上限**的【好活当赏】」（需要\"用量至少为 X\" ✗）。"
+      "_note": "⭐ 三件事合作 ✓：**`CAST_SETUP`** ✓（每次施放一次 ✓ —— ⚠ 不能用 `DEALING_DAMAGE` ✗：大招打全体会产生 N 个伤容实例 ✗，规则会跟着触发 N 次 ✗）、`from_category ULTRA` ✓、**带类型的附加伤容 + `all_enemies`** ✓。⚠ **量的口径 2026-12-19 更正**：`scale` 由 `self_attr:ATTACK` 改为 `elation_base`（公式里没有攻击力），字面 `0.12`（**Lv1** 的 #6）改为读 `TALENT:5`（Lv10 = **0.24**）。⚠ 仍登记 ✗：「至少计入等同于**能量上限**的【好活当赏】」（需要「用量至少为 X」的写法，见 `_gaps`）。"
     },
     {
       "on": "CAST_SETUP",
@@ -166,15 +179,15 @@
       "do": [
         {
           "op": "DAMAGE",
-          "scale": "self_attr:ATTACK",
-          "percent": 0.14,
+          "scale": "elation_base",
+          "percent_from_skill_param": "TALENT:7",
           "element": "physical",
           "damage_type": "ELATION",
           "target": "random_enemy"
         }
       ],
       "source": "绯英 天赋：「…并对终结技随机造成伤容的敌方目标造成#8[i]%的物理属性欢愉伤容。」",
-      "_note": "⭐ 读者原文 ✓：「对终结技**随机**造成伤容的敌方目标造成 14%」✓ ⇒ 新选择器 **`random_enemy`** ✓（单个目标 ✓；抽签用战斗自己的**种子随机** ✓）。⚠ 已登记 ✗：原句的\"随机造成伤容的\"限定（=只在**大招命中过**的目标里抽 ✗）当前只能表达为\"在存活敌方中抽一个\" ✓。"
+      "_note": "⭐ 读者原文 ✓：「对终结技**随机**造成伤容的敌方目标造成 14%」✓ ⇒ 新选择器 **`random_enemy`** ✓（单个目标 ✓；抽签用战斗自己的**种子随机** ✓）。⚠ **量的口径 2026-12-19 更正**：`scale` 由 `self_attr:ATTACK` 改为 `elation_base`，字面 `0.14`（**Lv1** 的 #8）改为读 `TALENT:7`（Lv10 = **0.28**）。⚠ 仍登记 ✗：原句的\"随机造成伤容的\"限定（=只在**大招命中过**的目标里抽 ✗）当前只能表达为\"在存活敌方中抽一个\" ✓。"
     },
     {
       "on": "ENERGY_GAINED",

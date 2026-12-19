@@ -15,7 +15,8 @@ import java.util.List;
 import java.util.Random;
 
 /**
- * The {@code random_enemy} selector, reader 1505 Evanescia (绯英)'s ultimate: "deals 14%... to an enemy target chosen <b>at random</b> for the Ultimate".
+ * The {@code random_enemy} selector, reader 1505 Evanescia (绯英)'s ultimate: the talent row's #8 share (Lv10 = 28%), to an
+ * enemy target chosen <b>at random</b> for the Ultimate.
  *
  * <p>Three readings, all on real battles: the pick is always one of the opponents; the SAME seed picks the same unit twice (so the
  * engine is reproducible); and across many seeds the pick is not always the same one (so it really is a roll, not a constant).
@@ -67,6 +68,11 @@ public class RandomEnemySelectorTest {
 
     /**
      * The shipped rule, read off the compiled table (discipline 232).
+     *
+     * <p><b>What it pins, and why not a number.</b> The share is <b>read from the talent row</b> ({@code TALENT:7}, Lv10 = 28%)
+     * instead of frozen as a literal, so the criterion states the spelling and refuses the old one: a rule carrying
+     * {@code percent} would pin a number that no longer follows the level, which is how the file shipped 14% (the
+     * <b>Lv1</b> value) against a talent pinned at Lv10.
      */
     @Test
     public void theShippedRuleNamesTheRandomSelector() {
@@ -75,9 +81,14 @@ public class RandomEnemySelectorTest {
                 .stream().filter(rule -> rule.id().endsWith("random_rider")).toList();
         Assertions.assertEquals(1, rules.size(), "one rule carries the random half");
         var effect = rules.getFirst().effects().getFirst();
-        System.out.println("[random] spec " + rules.getFirst().id() + " percent=" + effect.getPercent()
+        System.out.println("[random] spec " + rules.getFirst().id() + " scale=" + effect.getScale()
+                + " percent_from_skill_param=" + effect.getPercentFromSkillParam()
                 + " target=" + effect.getTarget() + " damage_type=" + effect.getDamageType());
-        Assertions.assertEquals(0.14, effect.getPercent(), 1e-9, "14% of her attack");
+        Assertions.assertEquals("TALENT:7", effect.getPercentFromSkillParam(),
+                "the talent row's #8 (Lv10 = 28%), read by level rather than a literal");
+        Assertions.assertNull(effect.getPercent(), "no literal share: a frozen number cannot follow the level");
+        Assertions.assertEquals("elation_base", effect.getScale(),
+                "scaled by the Elation level table - the formula carries no attack power");
         Assertions.assertEquals("random_enemy", effect.getTarget(), "aimed by the roll");
         Assertions.assertEquals("ELATION", effect.getDamageType(), "as Elation DMG (欢愉伤容)");
     }

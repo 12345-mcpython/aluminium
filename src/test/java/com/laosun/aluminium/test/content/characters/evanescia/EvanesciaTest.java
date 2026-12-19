@@ -60,35 +60,44 @@ public class EvanesciaTest {
         Character elation = CharacterFactory.create(WEARER, LEVEL);
         Battle battle = new Battle(List.of(elation, CharacterFactory.create(ALLY, LEVEL)),
                 List.of(BattleFixture.monster()), BattleFixture.seeded());
-        double critDamage = elation.getAttribute(AttributeType.CRIT_ATTACK).get();
+        double degreeBefore = elation.getAttribute(AttributeType.ELATION_DAMAGE_BOOST).get();
         // ⚠ 1505's 「进入战斗后…获得 20 点【好活当赏】」 is the TECHNIQUE's clause: its rule carries self has_state sys:technique, so
         // the release must be declared BEFORE the battle starts (it was ungated until 2026-11-09).
         battle.markTechniqueUsed(elation);
         battle.startBattle();
-        int elationValue = elation.getResources().value("elation:elation_degree");
+        double critDamage = elation.getAttribute(AttributeType.CRIT_ATTACK).get();
+        double degreeAfter = elation.getAttribute(AttributeType.ELATION_DAMAGE_BOOST).get();
         int gifts = elation.getResources().value("elation:certified_banger");
-        System.out.println("[1505] crit damage=" + critDamage + " -> Elation (elation:elation_degree)=" + elationValue
-                + " (half is " + Math.round(critDamage * 0.5) + ") ; Certified Banger gifts (elation:certified_banger)=" + gifts);
-        Assertions.assertEquals((int) Math.round(critDamage * 0.5), elationValue,
-                "the talent sets the Elation value to half the crit-damage panel");
+        System.out.println("[1505] crit damage=" + critDamage + " -> Elation degree " + degreeBefore + " -> " + degreeAfter
+                + " (20% is " + critDamage * 0.2 + ") ; Certified Banger gifts (elation:certified_banger)=" + gifts);
+        Assertions.assertEquals(critDamage * 0.2, degreeAfter - degreeBefore, 1e-9,
+                "the talent adds Elation equal to 20% of the crit-damage panel (the talent row's #5, 0.2 at every level)");
         Assertions.assertEquals(20, gifts, "and the technique grants 20 gifts at battle start");
     }
 
     @Test
     public void raisedCritDamagePanel() {
-        Character elation = CharacterFactory.create(WEARER, LEVEL);
-        elation.setTriggerTable(new TriggerTable(WEARER, List.of(
-                TriggerSpecs.rule("BATTLE_START", List.of(), raiseCritDamage()),
-                TriggerSpecs.rule("BATTLE_START", List.of(), derive()))));
+        // 星魂 2 raises her crit damage by 36% through the SHIPPED rules, so the talent's conversion - which is live -
+        // must move the Elation degree by exactly 20% of the panel's movement. A differential, because the trace nodes
+        // already sit in the degree at E0 and cannot be told apart from the talent's share by an absolute reading.
+        double critAtZero = panelAt(0, AttributeType.CRIT_ATTACK);
+        double critAtTwo = panelAt(2, AttributeType.CRIT_ATTACK);
+        double degreeAtZero = panelAt(0, AttributeType.ELATION_DAMAGE_BOOST);
+        double degreeAtTwo = panelAt(2, AttributeType.ELATION_DAMAGE_BOOST);
+        System.out.println("[1505] crit damage " + critAtZero + " -> " + critAtTwo + " ; Elation degree "
+                + degreeAtZero + " -> " + degreeAtTwo);
+        Assertions.assertEquals(0.36, critAtTwo - critAtZero, 1e-9, "precondition: 星魂 2 raises crit damage by 36%");
+        Assertions.assertEquals((critAtTwo - critAtZero) * 0.2, degreeAtTwo - degreeAtZero, 1e-9,
+                "the Elation degree follows the panel: 20% of its movement");
+    }
+
+    /** One attribute of a started battle's 绯英, at the asked eidolon rank. @return the attribute's value */
+    private static double panelAt(int eidolon, AttributeType type) {
+        Character elation = CharacterFactory.create(WEARER, LEVEL, false, null, null, eidolon);
         Battle battle = BattleFixture.started(List.of(elation, CharacterFactory.create(ALLY, LEVEL)),
                 List.of(BattleFixture.monster()), BattleFixture.seeded());
-        double critDamage = elation.getAttribute(AttributeType.CRIT_ATTACK).get();
-        int elationValue = elation.getResources().value("elation:elation_degree");
-        System.out.println("[1505] with a raised panel: crit damage=" + critDamage + " -> Elation (elation:elation_degree)="
-                + elationValue + " (half is " + Math.round(critDamage * 0.5) + ")");
-        Assertions.assertTrue(critDamage >= 1.4, "the panel really moved (it reads " + critDamage + ")");
-        Assertions.assertEquals((int) Math.round(critDamage * 0.5), elationValue,
-                "the talent still tracks the panel, and now the half is not zero");
+        battle.processRequests();
+        return elation.getAttribute(type).get();
     }
 
     /**
@@ -110,10 +119,17 @@ public class EvanesciaTest {
                 System.out.println("[1505] spec " + rule.id() + " resource=" + effect.getResource()
                         + " amount=" + effect.getAmount() + " fromAttr=" + effect.getAmountFromAttr()
                         + " percent=" + effect.getAmountPercent());
-                if (effect.getAmountFromAttr() != null) {
-                    Assertions.assertEquals("CRIT_ATTACK", effect.getAmountFromAttr(),
-                            "the talent derives the value from the crit-damage panel");
-                    Assertions.assertEquals(0.5, effect.getAmountPercent(), 1e-9, "and takes half of it");
+                if ("MODIFY_ATTR".equals(effect.getOp())) {
+                    // the talent's Elation degree: the ATTRIBUTE the Elation formula reads, live, off the talent row's #5
+                    Assertions.assertEquals("ELATION_DAMAGE_BOOST", effect.getAttribute(),
+                            "the talent raises the Elation degree the formula reads");
+                    Assertions.assertEquals(Boolean.TRUE, effect.getValueLive(), "and it follows the panel");
+                    var provider = effect.getValue();
+                    Assertions.assertEquals("mul", provider.getType(), "crit damage x the row's share");
+                    Assertions.assertEquals("CRIT_ATTACK", provider.getInputs().get(0).getAttribute(),
+                            "from the crit-damage panel");
+                    Assertions.assertEquals("TALENT", provider.getInputs().get(1).getSkill(), "and the talent row");
+                    Assertions.assertEquals(4, provider.getInputs().get(1).getIndex(), "#5 (0-based index 4)");
                 } else if (Boolean.TRUE.equals(effect.getAmountFromEvent())) {
                     // the third source: "获得能量时同步获得等值[elation:certified_banger]" (gaining energy also gains an equal amount of [好活当赏]) -- the amount is the event's own
                     Assertions.assertEquals("elation:certified_banger", effect.getResource(),
@@ -247,8 +263,10 @@ public class EvanesciaTest {
         System.out.println("[1505-rider] spec " + rules.getFirst().id() + " scale=" + effect.getScale()
                 + " percent=" + effect.getPercent() + " element=" + effect.getElement()
                 + " damageType=" + effect.getDamageType());
-        Assertions.assertEquals(0.08, effect.getPercent(), 1e-9, "8% of the derived scale");
-        Assertions.assertEquals("self_attr:ATTACK", effect.getScale(), "which is her own attack");
+        Assertions.assertEquals("TALENT:6", effect.getPercentFromSkillParam(),
+                "the talent row's #7 (Lv10 = 16%), read by level rather than a literal");
+        Assertions.assertEquals("elation_base", effect.getScale(),
+                "scaled by the Elation level table - the formula carries no attack power");
         Assertions.assertEquals("physical", effect.getElement(), "the element her text names");
         Assertions.assertEquals("ELATION", effect.getDamageType(), "and the type it calls Elation damage");
     }
@@ -276,11 +294,12 @@ public class EvanesciaTest {
         var rules = elation.getTriggerTable().rulesFor(com.laosun.aluminium.enums.TriggerEvent.CAST_SETUP)
                 .stream().filter(rule -> rule.id().contains("ult_")).toList();
         Assertions.assertEquals(2, rules.size(),
-                "the two ultimate riders (12% all-enemy, 14% random) -- picked by id, because CAST_SETUP also carries the skill’s laugh rule");
+                "the two ultimate riders (talent #6 all-enemy, talent #8 random) -- picked by id, because CAST_SETUP also carries the skill’s laugh rule");
         var effect = rules.getFirst().effects().getFirst();
         System.out.println("[1505-ult] spec " + rules.getFirst().id() + " percent=" + effect.getPercent()
                 + " target=" + effect.getTarget() + " damage_type=" + effect.getDamageType());
-        Assertions.assertEquals(0.12, effect.getPercent(), 1e-9, "12% of her attack");
+        Assertions.assertEquals("TALENT:5", effect.getPercentFromSkillParam(),
+                "the talent row's #6 (Lv10 = 24%), read by level rather than a literal");
         Assertions.assertEquals("all_enemies", effect.getTarget(), "over the whole enemy side");
         Assertions.assertEquals("ELATION", effect.getDamageType(), "as Elation damage");
     }
@@ -288,25 +307,6 @@ public class EvanesciaTest {
     // ==================================================================
     // Helpers
     // ==================================================================
-
-    private static EffectSpec derive() {
-        EffectSpec spec = new EffectSpec();
-        TriggerSpecs.set(spec, "op", "GAIN_RESOURCE");
-        TriggerSpecs.set(spec, "resource", "elation:elation_degree");
-        TriggerSpecs.set(spec, "amountFromAttr", "CRIT_ATTACK");
-        TriggerSpecs.set(spec, "amountPercent", 0.5);
-        return spec;
-    }
-
-    private static EffectSpec raiseCritDamage() {
-        EffectSpec spec = new EffectSpec();
-        TriggerSpecs.set(spec, "op", "MODIFY_ATTR");
-        TriggerSpecs.set(spec, "attribute", "CRIT_ATTACK");
-        TriggerSpecs.set(spec, "percent", 1.0);
-        TriggerSpecs.set(spec, "permanent", true);
-        TriggerSpecs.set(spec, "target", "self");
-        return spec;
-    }
 
     private static double attributeAt(int eidolon, AttributeType type) {
         Character owner = CharacterFactory.create(WEARER, 80, false, null, null, eidolon);
