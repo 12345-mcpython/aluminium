@@ -216,11 +216,12 @@ public class TriggerTableTest {
         Character himeko = CharacterFactory.create(1402, 80);
         Battle battle = newBattle(List.of(robin, himeko), 1);
 
-        // Note: 2 since 2026-12-02 - her Coloratura Cadenza and 1402's 飞驰之阳 trace (an ungated BATTLE_START rule; 1402's
-        // technique rule is gated on the 秘技 state and her Eidolon level raises on the star rank, so neither matches a bare
-        // event). The level convention both files used to carry is data now, not a rule.
-        Assertions.assertEquals(2, battle.fire(com.laosun.aluminium.trigger.TriggerPayload.Simple.of(TriggerEvent.BATTLE_START, null, null, 0, 0)),
-                "her Coloratura Cadenza trace, plus 1402's own trace");
+        // Note: 3 since 2026-12-19 - her Coloratura Cadenza, her Talent's +20% CRIT DMG aura, and 1402's 飞驰之阳 trace
+        // (an ungated BATTLE_START rule; 1402's technique rule is gated on the 秘技 state and her Eidolon level raises on
+        // the star rank, so neither matches a bare event). The level convention both files used to carry is data now, not
+        // a rule.
+        Assertions.assertEquals(3, battle.fire(com.laosun.aluminium.trigger.TriggerPayload.Simple.of(TriggerEvent.BATTLE_START, null, null, 0, 0)),
+                "her Coloratura Cadenza trace, her Talent crit-damage aura, plus 1402's own trace");
 
         Assertions.assertEquals(0, battle.fire(com.laosun.aluminium.trigger.TriggerPayload.Simple.of(TriggerEvent.BASIC_ATTACK, robin, null, 1, 0)),
                 "nothing in her file listens to BASIC_ATTACK: Basic ATK (普攻) is not Skill (战技)");

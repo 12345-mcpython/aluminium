@@ -232,7 +232,8 @@
 - `alwaysRoll(0.0)` 是每次掷骰都成功，不是“不暴击”；80 级暴击率常 > 1，造不出“不暴击”对照组。
 - `applyDamage` 会被各区缩放；压血用小额循环。
 - 三个 `gate_*` 字段都在回合边界扫，状态在两次边界间变化会晚一拍。
-- `MODIFY_ATTR` 不收 `ticks_on`；`SET_STACKS` 必须写 `scale`；`REMOVE_BUFF` 必须写 `amount`。
+- `MODIFY_ATTR` 收 `ticks_on: self`（全队修饰的钟挂在规则主人的回合上；阮•梅结界 / 知更鸟战技）；
+  `SET_STACKS` 必须写 `scale`；`REMOVE_BUFF` 必须写 `amount`。
 - `amountFromEvent` 的 DAMAGE 只准挂 `ATTACK_FINISHED`，且强制 `damage_type: TRUE`。
 - `effect_percent_scale` 对字面 `percent`、行份额（`damage_param` / `*_from_skill_param` 等）和 number-provider
   `percent_from` 份额都是乘；`effect_percent` 才是加。被它修正的规则保留字面值。

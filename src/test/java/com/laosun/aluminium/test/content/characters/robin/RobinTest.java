@@ -1,6 +1,7 @@
 package com.laosun.aluminium.test.content.characters.robin;
 
 import com.laosun.aluminium.engine.Battle;
+import com.laosun.aluminium.engine.Signal;
 import com.laosun.aluminium.model.DoubleValue;
 import com.laosun.aluminium.model.EffectSpec;
 import com.laosun.aluminium.buff.StateBuff;
@@ -25,8 +26,9 @@ import java.util.List;
 import java.util.Random;
 
 /**
- * 1309 知更鸟 (Robin): the whole kit in one class - the 【协奏】 aura and its immunity, the two trace rules, the wave energy,
- * and Eidolons 1 / 2 / 4.
+ * 1309 知更鸟 (Robin): the whole kit in one class - the 【协奏】 aura and its immunity, the Skill and Talent party buffs,
+ * the Ultimate's additional-damage rider and its Eidolon 6 enhancement, the traces, the wave energy, and Eidolons
+ * 1 / 2 / 4 / 6.
  *
  * <p><b>Why these cases belong together.</b> Everything here hangs off the same two levers: the 【协奏】 state, which the
  * Ultimate enters and which carries the aura's condition, the control immunity and the whole Eidolon group; and her own
@@ -92,6 +94,7 @@ public class RobinTest {
     private static final double WAVE_EPS = 1e-6;
     /** 「冻结」: a control-class state - the thing Eidolon 4 removes. */
     private static final String CONTROL_MARK = "ctrl:frozen";
+    private static final String MOONLESS = "char:1309/moonless_midnight";
 
     // ==================================================================
     // The 【协奏】 aura: trace 1309102 「即兴装饰」
@@ -138,8 +141,9 @@ public class RobinTest {
         System.out.println("[1309] ally normal=" + normal + " ally followUp=" + followUp
                 + " ratio=" + (followUp / normal));
 
-        // MEASURED first, then pinned: (1.5 + 0.25) / 1.5. A self-only implementation would read exactly 1.0 here, which is
-        // what the state-less control below asserts.
+        // MEASURED first, then pinned from the state-less ally's own crit-damage attribute. The Talent's +20% CRIT DMG
+        // aura is present in both battles; the follow-up trace adds the 0.25 to that same attribute. A self-only
+        // implementation would read exactly 1.0 here, which is what the state-less control below asserts.
         Character noStateOwner = CharacterFactory.create(ROBIN, LEVEL);
         Character noStateAlly = CharacterFactory.create(ALLY, LEVEL);
         Enemy noStateEnemy = BattleFixture.monster();
@@ -151,15 +155,108 @@ public class RobinTest {
                 new Damage(noStateAlly, noStateEnemy, DamageElement.QUANTUM, DamageType.NORMAL, 1000));
         double noStateFollowUp = noStateBattle.applyAdditionalDamage(noStateAlly, noStateEnemy, DamageElement.QUANTUM,
                 1000, null, null);
+        double noStateCrit = noStateAlly.getAttribute(AttributeType.CRIT_ATTACK).get();
         System.out.println("[1309] no state: normal=" + noStateNormal + " followUp=" + noStateFollowUp
                 + " ratio=" + (noStateFollowUp / noStateNormal));
 
         Assertions.assertAll("trace 1309102: the ally's follow-up, with and without 【char:1309/concerto】",
                 () -> Assertions.assertTrue(allyAlwaysCrits, "precondition: the ally's hits always crit"),
-                () -> Assertions.assertEquals(1.1666666667, followUp / normal, 1e-6,
+                () -> Assertions.assertEquals((1.0 + noStateCrit + 0.25) / (1.0 + noStateCrit),
+                        followUp / normal, 1e-6,
                         "the owner's aura reaches the ALLY's follow-up"),
                 () -> Assertions.assertEquals(1.0, noStateFollowUp / noStateNormal, 1e-6,
                         "without the state the aura does nothing"));
+    }
+
+    /**
+     * The Talent's first clause is a party-wide, permanent CRIT DMG aura:
+     * 「使我方全体暴击伤害提高20.00%」. The no-rule ally (1202) is read alone and in Robin's party.
+     */
+    @Test
+    public void theTalentRaisesTheWholeSidesCritDamage() {
+        Character soloAlly = CharacterFactory.create(CONTROL, LEVEL);
+        BattleFixture.started(List.of(soloAlly), List.of(dummy()), BattleFixture.seeded());
+        double soloCrit = soloAlly.getAttribute(AttributeType.CRIT_ATTACK).get();
+
+        Character bareRobin = CharacterFactory.create(ROBIN, LEVEL);
+        bareRobin.setTriggerTable(new TriggerTable(ROBIN, List.of()));
+        BattleFixture.started(List.of(bareRobin), List.of(dummy()), BattleFixture.seeded());
+        double bareRobinCrit = bareRobin.getAttribute(AttributeType.CRIT_ATTACK).get();
+
+        Character robin = CharacterFactory.create(ROBIN, LEVEL);
+        Character ally = CharacterFactory.create(CONTROL, LEVEL);
+        BattleFixture.started(List.of(robin, ally), List.of(dummy()), BattleFixture.seeded());
+        Skill talent = robin.getSkills().get(SkillType.TALENT);
+        double aura = talent.getData().getSkills().get(robin.skillLevel(talent) - 1).get(0);
+
+        Assertions.assertAll("Talent: 「使我方全体暴击伤害提高20.00%」",
+                () -> Assertions.assertEquals(aura, ally.getAttribute(AttributeType.CRIT_ATTACK).get() - soloCrit, EPS,
+                        "the ally gains the aura"),
+                () -> Assertions.assertEquals(aura, robin.getAttribute(AttributeType.CRIT_ATTACK).get() - bareRobinCrit,
+                        EPS,
+                        "Robin herself is in 「我方全体」 too"));
+    }
+
+    /**
+     * The Skill's party damage boost is a 3-turn state on HER, read through the rule owner's state:
+     * 「使我方全体造成的伤害提高50%，持续3回合，知更鸟每回合开始时持续回合数减1」.
+     */
+    @Test
+    public void theSkillBoostsThePartyForThreeOfHerTurns() {
+        Character robin = CharacterFactory.create(ROBIN, LEVEL);
+        Character ally = CharacterFactory.create(CONTROL, LEVEL);
+        Battle battle = BattleFixture.started(List.of(robin, ally), List.of(dummy()), BattleFixture.seeded());
+        double before = ally.getAttribute(AttributeType.ALL_DAMAGE_TYPE_BOOST).get();
+        battle.castImmediate(robin.getSkills().get(SkillType.SKILL), robin, List.of(ally));
+        battle.processRequests();
+
+        Skill skill = robin.getSkills().get(SkillType.SKILL);
+        double share = skill.getData().getSkills().get(robin.skillLevel(skill) - 1).get(0);
+        Assertions.assertEquals(share, ally.getAttribute(AttributeType.ALL_DAMAGE_TYPE_BOOST).get() - before, EPS,
+                "「使我方全体造成的伤害提高 50%」 is on the ally");
+
+        wholeTurn(battle, robin);
+        wholeTurn(battle, robin);
+        Assertions.assertEquals(share, ally.getAttribute(AttributeType.ALL_DAMAGE_TYPE_BOOST).get() - before, EPS,
+                "still up after two of Robin's turns");
+
+        wholeTurn(battle, robin);
+        Assertions.assertEquals(0.0, ally.getAttribute(AttributeType.ALL_DAMAGE_TYPE_BOOST).get() - before, EPS,
+                "「知更鸟每回合开始时持续回合数减 1」: the third of her turns ends the 3-turn party boost");
+    }
+
+    /**
+     * Eidolon 6: during Concerto, the Ultimate's physical additional damage gains +450% CRIT DMG, for 8 uses, and
+     * the count is reset by each Ultimate. E5 is the direct control: E1/E2/E4 and E5's levels are all present there too.
+     */
+    @Test
+    public void theSixthEidolonBolstersEightRidersThenRefreshesOnUltimate() {
+        RiderFixture e5 = new RiderFixture(5);
+        e5.castUltimate();
+        double normal = e5.riderDamage();
+
+        RiderFixture e6 = new RiderFixture(6);
+        e6.castUltimate();
+        Assertions.assertEquals(8, e6.uses(), "an Ultimate refreshes the 8-use counter");
+        double[] hits = new double[9];
+        for (int i = 0; i < hits.length; i++) {
+            hits[i] = e6.riderDamage();
+        }
+
+        // Fixed CRIT DMG is the panel's additive crit-damage stat: 1.5 normally, 1.5 + 4.5 under the Eidolon.
+        double boosted = (1.0 + 1.5 + 4.5) / (1.0 + 1.5);
+        for (int i = 0; i < 8; i++) {
+            Assertions.assertEquals(boosted, hits[i] / normal, 1e-6, "enhanced rider use " + (i + 1));
+        }
+        Assertions.assertAll("Eidolon 6: +450% CRIT DMG on the Ultimate's additional damage, 8 uses",
+                () -> Assertions.assertEquals(1.0, hits[8] / normal, 1e-6,
+                        "the ninth rider is the normal 150% fixed crit damage again"),
+                () -> Assertions.assertEquals(0, e6.uses(), "exactly eight uses were consumed"));
+
+        e6.castUltimate();
+        Assertions.assertEquals(8, e6.uses(), "the next Ultimate refreshes the counter");
+        e6.riderDamage();
+        Assertions.assertEquals(7, e6.uses(), "the refreshed counter is spent by the next rider");
     }
 
     // ==================================================================
@@ -354,6 +451,12 @@ public class RobinTest {
         return Enemy.fromAttributes("dummy", 100_000, 100, 100, 100);
     }
 
+    private static void wholeTurn(Battle battle, Character actor) {
+        battle.setCurrentMove(new Signal(actor));
+        battle.beforeMove();
+        battle.afterMove();
+    }
+
     // ==================================================================
     // The technique's field: 5 energy at each wave's start
     // ==================================================================
@@ -525,6 +628,39 @@ public class RobinTest {
             battle.fire(TriggerPayload.Simple.of(TriggerEvent.ALLY_ATTACK, ally, battle.enemies().getFirst(), 1, 0));
             battle.processRequests();
             return robin.getCurrentEnergy() - before;
+        }
+    }
+
+    /** E5/E6 fixture for the Ultimate rider: the no-rule ally keeps the only damage on the board to Robin's rider. */
+    private static final class RiderFixture {
+        private final Character robin;
+        private final Character ally;
+        private final Enemy enemy;
+        private final Battle battle;
+
+        RiderFixture(int eidolon) {
+            robin = CharacterFactory.create(ROBIN, LEVEL);
+            robin.setEidolonRank(eidolon);
+            ally = CharacterFactory.create(CONTROL, LEVEL);
+            enemy = Enemy.fromAttributes("rider-dummy", 1_000_000, 100, 100, 100);
+            battle = BattleFixture.started(List.of(robin, ally), List.of(enemy), BattleFixture.seeded());
+            battle.processRequests();
+        }
+
+        void castUltimate() {
+            battle.castImmediate(robin.getSkills().get(SkillType.ULTRA), robin, List.of(enemy));
+            battle.processRequests();
+        }
+
+        double riderDamage() {
+            double before = enemy.getCurrentHp();
+            battle.fire(TriggerPayload.Simple.of(TriggerEvent.ALLY_ATTACK, ally, enemy, 1, 0));
+            battle.processRequests();
+            return before - enemy.getCurrentHp();
+        }
+
+        int uses() {
+            return robin.getResources().value(MOONLESS);
         }
     }
 

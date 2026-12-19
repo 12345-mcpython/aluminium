@@ -40,16 +40,16 @@ public class TriggerDataBindingTest {
         // three rules: the talent (ALLY_ATTACK) and two traces (BATTLE_START, SKILL_CAST). The counts
         // are asserted per event rather than as a total, so a rule that lands on the wrong event is
         // still caught.
-        // Four since 2026-12-02: the 25% advance trace, the technique, Eidolons 3/5, and Eidolon 2's talent-energy amendment
-        // (which MUST sit on BATTLE_START: `MODIFY_RULE` changes the whole battle). The row convention left this count when
-        // it became data (`skill_levels`).
-        Assertions.assertEquals(4, robin.ruleCount(TriggerEvent.BATTLE_START),
-                "the battle-start advance, the technique, Eidolons 3/5, Eidolon 2's energy amendment");
-        Assertions.assertEquals(1, robin.ruleCount(TriggerEvent.SKILL_CAST),
-                "Sequential Passage (模进乐段): \"restores 5 extra Energy when casting the Skill\" (施放战技时额外恢复5点能量)");
-        // Note: two of them: the talent's "额外为自身恢复2点能量" (restores 2 extra energy for herself) and Concerto (协奏)'s additional-damage rider
-        // ("我方目标每次施放攻击后...额外造成1次"), which is gated on `self has_state 协奏`.
-        Assertions.assertEquals(2, robin.ruleCount(TriggerEvent.ALLY_ATTACK));
+        // Five since 2026-12-19: the 25% advance trace, the technique, Eidolons 3/5, Eidolon 2's talent-energy amendment
+        // (which MUST sit on BATTLE_START: `MODIFY_RULE` changes the whole battle), and the Talent's permanent +20%
+        // CRIT DMG aura. The row convention left this count when it became data (`skill_levels`).
+        Assertions.assertEquals(5, robin.ruleCount(TriggerEvent.BATTLE_START),
+                "the battle-start advance, the technique, Eidolons 3/5, Eidolon 2's energy amendment, the CRIT DMG aura");
+        Assertions.assertEquals(2, robin.ruleCount(TriggerEvent.SKILL_CAST),
+                "Sequential Passage's extra 5 Energy plus the Skill's three-turn party damage boost");
+        // Note: three of them: the talent's "额外为自身恢复2点能量" (restores 2 extra energy for herself), Concerto (协奏)'s
+        // normal additional-damage rider, and Eidolon 6's enhanced copy of that rider.
+        Assertions.assertEquals(3, robin.ruleCount(TriggerEvent.ALLY_ATTACK));
         Assertions.assertEquals(0, robin.ruleCount(TriggerEvent.BASIC_ATTACK),
                 "nothing in her file listens to Basic ATK (普攻) -- \"when casting the Skill\" (施放战技时) is the Skill slot");
     }

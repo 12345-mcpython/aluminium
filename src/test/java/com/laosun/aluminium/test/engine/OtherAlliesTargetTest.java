@@ -190,10 +190,11 @@ public class OtherAlliesTargetTest {
                 // control immunity. A fourth rule (a 20% defence ignore under 「结界」) was removed that day: 知更鸟's document has no
                 // such clause at all (0 mentions of 结界 - her state is 【协奏】), and the sentence it quoted belongs to 1303 阮•梅's
                 // Eidolon 1, which already implements it.
-                // Six since 2026-11-11: the three Eidolon auras (1: party penetration, 2: party speed, 4: party effect RES) are
-                // granted on this same cast - the one that ENTERS 【协奏】 - and are grouped by that name for removal.
-                () -> Assertions.assertEquals(6, rules.size(),
-                        "six rules on this cast: the ADVANCE, the 【char:1309/concerto】 state with its countdown, its ATK boost, and the three Eidolon auras"),
+        // Six since 2026-11-11: the three Eidolon auras (1: party penetration, 2: party speed, 4: party effect RES) are
+        // granted on this same cast - the one that ENTERS 【协奏】 - and are grouped by that name for removal.
+        // Seven since 2026-12-19: Eidolon 6 also refreshes its 8-use rider counter on this same cast.
+        () -> Assertions.assertEquals(7, rules.size(),
+                "seven rules on this cast: the ADVANCE, the 【char:1309/concerto】 state with its countdown, its ATK boost, the three Eidolon auras, and the E6 counter refresh"),
                 () -> Assertions.assertEquals(1, effects.size(), "the first sentence is one effect"),
                 () -> Assertions.assertEquals("ADVANCE", effects.getFirst().getOp(), "「立即行动」 is the ADVANCE op"),
                 () -> Assertions.assertEquals(1.0, effects.getFirst().getPercent(), EPS, "all of the remaining wait"),

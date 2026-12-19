@@ -2,11 +2,12 @@
   "schema": 1,
   "character": 1309,
   "skill_levels": {"COMMON": 6, "SKILL": 10, "TALENT": 10, "ULTRA": 10},
-  "_status": "partial",
+  "_note": "2026-12-19 逐句核完并标记完全实现：补齐战技的全队 +50% 增伤（`ticks_on: self`，3 回合）、天赋的全体 +20% 暴伤光环、星魂 6 的 8 次强化附加伤害（固定暴伤 1.5→6.0，`ULT_CAST` 刷新次数）。秘技的大地图领域层与「我方领域最多 1 个」按项目惯例不建模；已删除的串档规则有证据保留。`_gaps` 无阻塞。",
+  "_status": "implemented",
   "_gaps": [
-    "⛔ 秘技：「我方制造的领域效果最多存在 1 个」未写",
-    "✅ **星魂已读，1 / 2 / 3 / 4 / 5 全部落地（2026-11-11）**：1 = `eidolon1_party_pierces_more_while_concerto`（`ULT_CAST` → `MODIFY_ATTR DAMAGE_PENETRATION 0.24` + `all_allies` + **`buff: 协奏`**）；2 = 两条（`eidolon2_party_speed_while_concerto` 光环 + `eidolon2_the_talent_pays_one_more_energy` 必须挂 `BATTLE_START`）；3/5 = 等级（早就在）；4 = `eidolon4_party_effect_resistance_while_concerto`（`DISPEL { kind: control }` 按**类**解除 + `EFFECT_RESISTANCE 0.5`）。判据 `RobinEidolonsTest`（含「退出【协奏】时整组一起摘掉」与「只解除控制类、非控制类的减益留下」）。⛔ **仍未写**：星魂 6「【协奏】期间终结技的物理**附加伤害**暴击伤害 +450%，最多触发 8 次、每次终结技重置」—— 要给**那一类实例**加暴伤（`instance` 只作用于本发；`MODIFY_ATTR CRIT_ATTACK` + `damage_type: ADDITIONAL` 的逐发形态没有）+ 一个每次终结技重置的计数 ✗。",
-    "⛔ **删掉了一条不属于她的规则**（2026-11-02）：`ult_zone_defence_ignore`（`DEFENCE_IGNORE 20%`，`buff: 结界`）在**知更鸟的文档里没有出处** —— 全文「结界」0 处（她的是【协奏】）、「防御」4 处全是面板表。追查后确认那句话属于 **1303 阮•梅 星魂 1**：「终结技展开结界期间，我方全体造成伤害时无视目标 20% 的防御力」，而 1303 的 `eidolon1_defence_ignore_in_zone` 早已实现它（且带 `min_eidolon: 1`）。⇒ 1309 里那份是串档的副本，且**没有星魂门槛**（等于白送 20% 无视防御），已删除 —— 这是**有证据的删除**（句子归属 + 原实现已在）。"
+    "⭐ **不建模（大地图）**：秘技的领域层（15 秒特殊领域、领域内敌人不攻击/跟随、「我方制造的领域效果最多存在 1 个」）都是战斗外效果；战斗内的每个波次回能 5 点已由 `technique_field_recovers_five_at_each_wave` 落地。",
+    "✅ **星魂已读，1 / 2 / 3 / 4 / 5 / 6 全部落地（2026-12-19）**：1 = `eidolon1_party_pierces_more_while_concerto`（`ULT_CAST` → `MODIFY_ATTR DAMAGE_PENETRATION 0.24` + `all_allies` + **`buff: 协奏`**）；2 = 两条（`eidolon2_party_speed_while_concerto` 光环 + `eidolon2_the_talent_pays_one_more_energy` 必须挂 `BATTLE_START`）；3/5 = 等级（早就在）；4 = `eidolon4_party_effect_resistance_while_concerto`（`DISPEL { kind: control }` 按**类**解除 + `EFFECT_RESISTANCE 0.5`）。判据 `RobinTest`（含「退出【协奏】时整组一起摘掉」与「只解除控制类、非控制类的减益留下」）。✅ **星魂 6 已落地（2026-12-19）**：普通 `attack_effect_2` 增加 `self_resource:char:1309/moonless_midnight == 0` 门；新增 `eidolon6_moonless_rider_crits_harder`（`ALLY_ATTACK` 同形，`crit_damage: 6.0 = 1.5 + 4.5`，消耗 1 层）与 `eidolon6_moonless_midnight_refreshes`（`ULT_CAST` 把资源刷到 8）。8 次后回到普通，每次终结技重置 ✓。判据 `RobinTest.theSixthEidolonBolstersEightRidersThenRefreshesOnUltimate`。",
+    "✅ **已删除一条不属于她的串档规则**（2026-11-02）：`ult_zone_defence_ignore`（`DEFENCE_IGNORE 20%`，`buff: 结界`）在**知更鸟的文档里没有出处** —— 全文「结界」0 处（她的是【协奏】）、「防御」4 处全是面板表。追查后确认那句话属于 **1303 阮•梅 星魂 1**：「终结技展开结界期间，我方全体造成伤害时无视目标 20% 的防御力」，而 1303 的 `eidolon1_defence_ignore_in_zone` 早已实现它（且带 `min_eidolon: 1`）。⇒ 1309 里那份是串档的副本，且**没有星魂门槛**（等于白送 20% 无视防御），已删除 —— 这是**有证据的删除**（句子归属 + 原实现已在）。"
   ],
   "rules": [
     {
@@ -22,8 +23,27 @@
         }
       ],
       "source": "1309 知更鸟 终结技 (skill 130903, Ultra/Support) 第一句: 「知更鸟进入【协奏】状态，使除自身以外的队友立即行动。」 param Lv10 = [0.228, 90, 200, 1.2, 1, 1.5]",
-      "_note": "Only the first sentence. ⚠ `other_allies` is the whole reason that word exists: 「除自身以外」 is not `all_allies` (302 不老者的仙舟's 「我方全体」 does include the wearer, and that is pinned), and no condition can say it -- conditions filter rules, not the units an effect reaches. ⚠ `actor == self` is load-bearing: ULT_CAST reaches every character's table. ⚠ `percent: 1.0` = 立即行动 (all of the remaining wait). ⚠ NOT authored from the same ultimate (2026-09-28 复核：**每一句的卡点都定位到了具体能力**，不是「整段太难」):<br>• **今天写得出**：`0.228 × 她的攻击力 + 200` 是 **#1/#3**、附加伤害是 **#4**、固定暴击是 **#5/#6**（都是同一行 param 的列），倒计时的速度是 **#2 = 90** —— 词都齐了（`MODIFY_ATTR` + `scale: self_attr:ATTACK`、`DAMAGE` + `damage_param: 3`、`crit_rate: 1` + `crit_damage: 1.5`、`START_COUNTDOWN speed: 90`、`COUNTDOWN_TURN`、`APPLY_BUFF`/`REMOVE_STATE`/`EXTRA_TURN`）。<br>• ⚠ **卡住的三件，而且是一个整体**：③ 我方全体攻击力提高与 ⑤ 免疫控制类都是**跟着【协奏】的时长走**的（时长由倒计时定义，不是回合数），而引擎能**按名字移除的只有「状态」**（`REMOVE_STATE` → `BuffManager.removeState(name)`，见 `applyState` 的注释：`APPLY_BUFF` 造的是裸 `StateBuff`），**属性修饰（`StatModifierBuff`）没有名字、也没有按名移除的 op** 【⚠⚠ **2026-09-29 更正：这句是错的** ✗ —— `modifyAttr` 支持具名 `buff` ✓、`BuffManager.removeState` 按名遍历任意类型 buff ✓、`1207.json` 与 1507 的千锻魂都已按名摘除 ✓（`MODIFY_DAMAGE_TAKEN` 的具名支持也在 2026-09-29 补上 ✓）⇒ 本条的 ③⑤ **很可能已经可以写** ✓，列为下一轮第一件事 ✓】 —— 于是这两个增益只能写成 `permanent`，永远不撤下（一个**没有任何症状**的持续错误）；⑦「【协奏】状态结束前**不会进入自己的回合**且无法行动」则需要「这个单位暂时不轮到自己」（语料 22 处 / 11 文件，`cannot_act` 一类），而它正是**倒计时代替她行动**的另一半。<br>• ⚠ **为什么不能「先写一半」**：只写 ①【协奏】状态 + ④ 附加伤害、不写 ⑥/⑦ 的话，状态**永不结束**（附加伤害会永远跟着每次友方攻击），只写 ⑥ 倒计时、不写 ⑦ 的话她**自己还会照常轮到自己**（比文档多一整套自己的回合）—— 两种都是「看起来写完了」的错模型，所以整组登记。<br>• **下一步的能力**（按读者量排序）：i. **给修饰命名 + 按名移除**（本句 ③⑤ 的读者，也是「状态型属性增益」这一族的通用缺口）；ii. **不进入自己回合**（22 处 / 11 文件）；之后这整段就能一次写完。",
+      "_note": "终结技第一句：`ADVANCE { percent: 1.0, target: other_allies }` = 使除自身以外的队友立即行动 ✓。`actor == self` 防止其他角色的终结技触发这张表。其余六句已分别由 `ult_effect_2`（进入协奏 + 倒计时）、`ult_effect_3`（全体攻击力与免控）、`attack_effect_2`（全队攻击后的 120% 物理附加伤害）和 `countdown_effect`（倒计时结束时退出协奏并立即行动）落地 ✓。",
       "id": "ult_effect"
+    },
+    {
+      "on": "ULT_CAST",
+      "id": "eidolon6_moonless_midnight_refreshes",
+      "min_eidolon": 6,
+      "when": [
+        "actor == self"
+      ],
+      "do": [
+        {
+          "op": "GAIN_RESOURCE",
+          "resource": "char:1309/moonless_midnight",
+          "amount": 8,
+          "to_max": true
+        }
+      ],
+      "source": "1309 知更鸟 星魂 6 月隐的午夜: 「处于【协奏】状态时，终结技造成的物理属性附加伤害的暴击伤害额外提高450%。【月隐的午夜】效果最多触发8次，每次施放终结技时重置触发次数。」",
+      "_note": "「【月隐的午夜】效果最多触发 8 次，每次施放终结技时重置触发次数」—— 上限 8 的资源在 `ULT_CAST` 用 `GAIN_RESOURCE { amount: 8, to_max: true }` 刷满（刷新而非累加）✓。它与 `ult_effect` 同在终结技的 `ULT_CAST` 事件里；队友因 `ult_effect` 的立即行动而攻击时，计数已经刷新 ✓。",
+      "_status": "implemented"
     },
     {
       "on": "ALLY_ATTACK",
@@ -54,6 +74,22 @@
       "id": "battle_start"
     },
     {
+      "on": "BATTLE_START",
+      "id": "talent_crit_damage_aura",
+      "do": [
+        {
+          "op": "MODIFY_ATTR",
+          "attribute": "CRIT_ATTACK",
+          "percent_from_skill_param": "TALENT:0",
+          "permanent": true,
+          "target": "all_allies"
+        }
+      ],
+      "source": "1309 知更鸟 天赋 调性合颂: 「使我方全体暴击伤害提高20.00%」",
+      "_note": "「**使我方全体暴击伤害提高 20.00%**」= `BATTLE_START` → `MODIFY_ATTR CRIT_ATTACK`，`percent_from_skill_param: TALENT:0`（Lv10 #1 = 0.2，随天赋等级）✓，`permanent`、目标 `all_allies` ✓。",
+      "_status": "implemented"
+    },
+    {
       "on": "SKILL_CAST",
       "when": [
         "actor == self"
@@ -67,6 +103,26 @@
       "source": "1309 知更鸟 trace 模进乐段",
       "_note": "Doc text: 「施放战技时额外恢复5点能量。」 SKILL_CAST is broadcast to the whole side (SkillExecutor.broadcastSkillCast, actor = the caster), which is what makes the condition load-bearing rather than decorative: without `actor == self`, every ally's skill would pay Robin 5 energy too. The doc sentence names no subject other than the character herself, the same reading as the other two traces -- and the split from ULT_CAST is already made at the emitter, so her ultimate does not double-dip here. E0 value (params [5]).",
       "id": "skill_effect"
+    },
+    {
+      "on": "SKILL_CAST",
+      "id": "skill_pinions_aria_boosts_the_party",
+      "when": [
+        "actor == self"
+      ],
+      "do": [
+        {
+          "op": "MODIFY_ATTR",
+          "attribute": "ALL_DAMAGE_TYPE_BOOST",
+          "percent_from_skill_param": "SKILL:0",
+          "turns": 3,
+          "ticks_on": "self",
+          "target": "all_allies"
+        }
+      ],
+      "source": "1309 知更鸟 战技 翎之咏叹调 (130902): 「使我方全体造成的伤害提高50%，持续3回合，知更鸟每回合开始时持续回合数减1。」",
+      "_note": "「**使我方全体造成的伤害提高 50%，持续 3 回合，知更鸟每回合开始时持续回合数减 1**」= `MODIFY_ATTR ALL_DAMAGE_TYPE_BOOST` + `percent_from_skill_param: SKILL:0` + `turns: 3` + `ticks_on: self` + `target: all_allies` ✓。`ticks_on: self` 把全队修饰的钟挂在规则主人 Robin 的回合上（与 1303 阮•梅的结界同一写法），所以 3 个 Robin 回合后它自动到期，不需要伪造状态或 while_state gate ✓。",
+      "_status": "implemented"
     },
     {
       "on": "ULT_CAST",
@@ -200,7 +256,7 @@
         }
       ],
       "source": "1309 知更鸟 星魂 4 雨滴的钥匙: 「施放终结技时，解除我方全体的控制类负面状态，使我方全体在知更鸟处于【协奏】状态期间的效果抵抗提高50%。」 参数 = [0.5]",
-      "_note": "两句都落地。① 「**解除**我方全体的**控制类**负面状态」= **`DISPEL { kind: \"control\", target: all_allies }`** ✓ —— ⚠ 旧登记「`DISPEL` 只能解除所有负面」**过期**：该 op 早就支持**按类**（`DebuffClass`），且不写 `amount` 就是「该类的全部」（实现里就是 `removeDebuffs(amount, kind)`，读者是 1415 忆灵技 8）✓。② 「我方全体在【协奏】期间**效果抵抗提高 50%**」= `MODIFY_ATTR EFFECT_RESISTANCE 0.5` + `buff: 协奏` ✓（与星魂 1/2 同一组，退出时一起摘）。判据 `RobinEidolonsTest`。",
+      "_note": "两句都落地。① 「**解除**我方全体的**控制类**负面状态」= **`DISPEL { kind: \"control\", target: all_allies }`** ✓ —— ⚠ 旧登记「`DISPEL` 只能解除所有负面」**过期**：该 op 早就支持**按类**（`DebuffClass`），且不写 `amount` 就是「该类的全部」（实现里就是 `removeDebuffs(amount, kind)`，读者是 1415 忆灵技 8）✓。② 「我方全体在【协奏】期间**效果抵抗提高 50%**」= `MODIFY_ATTR EFFECT_RESISTANCE 0.5` + `buff: 协奏` ✓（与星魂 1/2 同一组，退出时一起摘）。判据 `RobinTest`。",
       "_status": "implemented"
     },
     {
@@ -208,7 +264,8 @@
       "when": [
         "actor != self",
         "hit_count > 0",
-        "self has_state char:1309/concerto"
+        "self has_state char:1309/concerto",
+        "self_resource:char:1309/moonless_midnight == 0"
       ],
       "do": [
         {
@@ -222,8 +279,38 @@
         }
       ],
       "source": "1309 知更鸟 终结技 ④「处于【协奏】状态时…我方目标每次施放攻击后，知更鸟会额外造成1次等同于其自身 120% 攻击力的物理属性附加伤害，该伤害暴击率固定为 100%，暴击伤害固定为 150%。」 param Lv10 = [0.228, 90, 200, 1.2, 1, 1.5] → #4 = 1.2（倍率）、#5 = 1（固定暴击率）、#6 = 1.5（固定暴伤）",
-      "_note": "Clause ④, the rider that makes 【协奏】 a damage window. ⚠ Three numbers, all from the skill's own row: the multiplier is <b>#4</b> (`damageParam: 3`, 1.2 = 120%), and the crit comes from <b>#5/#6</b> -- `critRate: 1` (fixed 100%, i.e. no roll) plus `critDamage: 1.5`. ⚠ The physical element and the single-target shape come from 130903's own data. ⚠ `self has_state 协奏` is what makes it 「处于【协奏】状态时…」; ⚠ `actor != self` + `hit_count > 0` mirror her talent's own reading of 「我方目标…攻击敌方目标后」 -- and since ⑦ keeps her out of the order, her own attack cannot arrive while this is live anyway. ⚠ `target: target` is the unit the triggering attack hit (「额外造成1次」 is the same victim). ⚠ Crit damage is stated the way the panel states it (1.5 = 150%), so the settled multiplier is ×2.5.",
+      "_note": "Clause ④, the rider that makes 【协奏】 a damage window. ⚠ Three numbers, all from the skill's own row: the multiplier is <b>#4</b> (`damageParam: 3`, 1.2 = 120%), and the crit comes from <b>#5/#6</b> -- `critRate: 1` (fixed 100%, i.e. no roll) plus `critDamage: 1.5`. ⚠ The physical element and the single-target shape come from 130903's own data. ⚠ `self has_state 协奏` is what makes it 「处于【协奏】状态时…」; ⚠ `actor != self` + `hit_count > 0` mirror her talent's own reading of 「我方目标…攻击敌方目标后」 -- and since ⑦ keeps her out of the order, her own attack cannot arrive while this is live anyway. ⚠ `target: target` is the unit the triggering attack hit (「额外造成1次」 is the same victim). ⚠ Crit damage is stated the way the panel states it (1.5 = 150%), so the settled multiplier is ×2.5. ⚠ 这是普通形态：E0–E5 以及 E6 的 8 次用完后由这条支付（`self_resource:char:1309/moonless_midnight == 0`）；E6 强化形态 `eidolon6_moonless_rider_crits_harder` 会消耗 1 层计数。",
       "id": "attack_effect_2"
+    },
+    {
+      "on": "ALLY_ATTACK",
+      "id": "eidolon6_moonless_rider_crits_harder",
+      "min_eidolon": 6,
+      "when": [
+        "actor != self",
+        "hit_count > 0",
+        "self has_state char:1309/concerto",
+        "self_resource:char:1309/moonless_midnight >= 1"
+      ],
+      "do": [
+        {
+          "op": "DAMAGE",
+          "skill": "ULTRA",
+          "damage_param": 3,
+          "crit_rate": 1,
+          "crit_damage": 6.0,
+          "target": "target",
+          "element": "PHYSICAL"
+        },
+        {
+          "op": "SPEND_RESOURCE",
+          "resource": "char:1309/moonless_midnight",
+          "amount": 1
+        }
+      ],
+      "source": "1309 知更鸟 星魂 6 月隐的午夜: 「处于【协奏】状态时，终结技造成的物理属性附加伤害的暴击伤害额外提高450%。【月隐的午夜】效果最多触发8次，每次施放终结技时重置触发次数。」",
+      "_note": "星魂 6 的强化形态：固定暴击率 100%；`crit_damage: 6.0` = 终结技行固定 150%（1.5）+ 星魂 6 的 450%（4.5） ⇒ 面板暴伤 600%，暴击倍率 `1 + 6.0 = 7.0` ✓（普通形态 1.5 ⇒ `1 + 1.5 = 2.5`）。每条消耗 `char:1309/moonless_midnight` 1 层；普通 `attack_effect_2` 只在资源为 0 时触发，所以 8 次强化之后自动回到普通形态 ✓。两条同形规则都在 `ALLY_ATTACK` 上、普通在前，资源门互斥 ✓。",
+      "_status": "implemented"
     },
     {
       "on": "COUNTDOWN_TURN",
@@ -276,7 +363,7 @@
         }
       ],
       "source": "1309 知更鸟 秘技 沉醉吧，朋友 (skill 130907, Maze): 「施放秘技后，在自身周围展开持续 15 秒的特殊领域…领域展开期间进入战斗后，**每个波次开始时知更鸟恢复 5 点能量**」",
-      "_note": "「领域展开期间进入战斗后，每个波次开始时知更鸟恢复 **5** 点能量」⇒ `WAVE_START` ＋ `self has_state 秘技` ⇒ `GAIN_ENERGY{amount: 5, target: self}` ✓。⚠ 「秘技」那半用的是本仓**已有的惯例** ✓（`1408` 的秘技条也写 `self has_state 秘技` ✓，且 `applyTechniqueStates()` 跑在任何规则之前 ✓）。⚠ 仍登记 ✓：「我方制造的领域效果最多存在 1 个」（同句末尾 ✗）。",
+      "_note": "「领域展开期间进入战斗后，每个波次开始时知更鸟恢复 **5** 点能量」⇒ `WAVE_START` ＋ `self has_state 秘技` ⇒ `GAIN_ENERGY{amount: 5, target: self}` ✓。⚠ 「秘技」那半用的是本仓**已有的惯例** ✓（`1408` 的秘技条也写 `self has_state 秘技` ✓，且 `applyTechniqueStates()` 跑在任何规则之前 ✓）。⚠ 秘技的大地图领域层与「我方制造的领域最多存在 1 个」按项目惯例不建模（见 `_gaps`）✓。",
       "when": [
         "self has_state sys:technique"
       ]
@@ -298,7 +385,7 @@
         }
       ],
       "source": "1309 星魂 3: 等级加成（数据 skill_add_level: 130902=SKILL+2, 130903=ULTRA+2）",
-      "_note": "「等级 +N」取自 eidolons.json 的 `skill_add_level` ✓；⚠ 只映射 1/2/3/4 号槽，8/9/10/12 是强化行、没有 `SkillType` ⇒ 未写（见缺口）。",
+      "_note": "1309 的 `skill_add_level` 只含基础槽（E3: `130902`=SKILL+2、`130903`=ULTRA+2；E5: `130901`=COMMON+1、`130904`=TALENT+2），没有强化行需要映射 ⇒ 两条 `RAISE_SKILL_LEVEL` 已覆盖 ✓。",
       "_status": "implemented"
     },
     {
@@ -318,8 +405,16 @@
         }
       ],
       "source": "1309 星魂 5: 等级加成（数据 skill_add_level: 130901=COMMON+1, 130904=TALENT+2）",
-      "_note": "「等级 +N」取自 eidolons.json 的 `skill_add_level` ✓；⚠ 只映射 1/2/3/4 号槽，8/9/10/12 是强化行、没有 `SkillType` ⇒ 未写（见缺口）。",
+      "_note": "1309 的 `skill_add_level` 只含基础槽（E3: `130902`=SKILL+2、`130903`=ULTRA+2；E5: `130901`=COMMON+1、`130904`=TALENT+2），没有强化行需要映射 ⇒ 两条 `RAISE_SKILL_LEVEL` 已覆盖 ✓。",
       "_status": "implemented"
+    }
+  ],
+  "resources": [
+    {
+      "id": "char:1309/moonless_midnight",
+      "max": 8,
+      "source": "1309 知更鸟 星魂 6 月隐的午夜: 「【月隐的午夜】效果最多触发8次，每次施放终结技时重置触发次数。」",
+      "note": "「【月隐的午夜】效果最多触发 8 次、每次施放终结技时重置触发次数」的剩余次数：E6 的 `ULT_CAST` 规则把它刷满到 8；每次强化后的终结技物理附加伤害消耗 1 次。⚠ 初始 0。"
     }
   ]
 }

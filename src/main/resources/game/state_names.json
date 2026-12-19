@@ -899,6 +899,16 @@
       "key": "char:1309/concerto_countdown"
     },
     {
+      "name": "char:1309/moonless_midnight",
+      "owner": "1309",
+      "kind": "char",
+      "used_by": [
+        "1309"
+      ],
+      "zh": "月隐的午夜",
+      "key": "char:1309/moonless_midnight"
+    },
+    {
       "name": "char:1310/complete_combustion",
       "owner": "1310",
       "kind": "char",
