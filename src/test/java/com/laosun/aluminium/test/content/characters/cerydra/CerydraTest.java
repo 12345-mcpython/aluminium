@@ -240,6 +240,59 @@ public class CerydraTest {
         Assertions.assertEquals(0.2, after - before, 1e-9, "「场上存在持有【char:1412/merit】的队友时…提高 20%」");
     }
 
+    /**
+     * 1412 刻律德菈's Eidolon 6, the additional-damage multiplier:「【军功】触发的附加伤害倍率提高 300%」.
+     *
+     * <p>The additional damage is the talent rule's rule-delivered DAMAGE; the Eidolon amends that rule's share, so the
+     * E6 instance must be four times the E0 instance. The synthetic ALLY_ATTACK carries no skill-row damage, leaving the
+     * HP loss entirely to that one additional instance.
+     */
+    @Test
+    public void theMeritTalentsAdditionalDamageIsQuadrupledAtEidolonSix() {
+        MarkedAttack e0 = markedAttackLossAt(0);
+        MarkedAttack e6 = markedAttackLossAt(6);
+        double levelFactor = e6.talentShare() / e0.talentShare();
+        double expected = 4.0 * e0.loss() * levelFactor;
+        System.out.println("[1412] E6 additional damage: E0=" + e0.loss() + " E6=" + e6.loss()
+                + " talent-level factor=" + levelFactor);
+        Assertions.assertTrue(e0.loss() > 0, "precondition: the marked ally's attack triggers the additional damage at E0");
+        Assertions.assertEquals(expected, e6.loss(), Math.max(1e-6, expected * 1e-6),
+                "「【军功】触发的附加伤害倍率提高 300%」: ×4 on top of the E5 talent-level share (E5 raises TALENT by +2)");
+    }
+
+    /**
+     * 1412 刻律德菈's talent:「该效果最多触发 20 次，刻律德菈每次施放终结技时重置可触发次数」.
+     *
+     * <p>The counter is the declared {@code char:1412/talent_additional_damage_count}: every marked ally attack adds
+     * one while below 20, the 21st is refused by the gate, and the Ultimate clears it.
+     */
+    @Test
+    public void theTalentAdditionalDamageCapsAndResetsOnHerUltimate() {
+        Character cerydra = CharacterFactory.create(CERYDRA, LEVEL);
+        Character ally = CharacterFactory.create(ALLY, LEVEL);
+        Enemy enemy = BattleFixture.monster();
+        Battle battle = BattleFixture.started(List.of(cerydra, ally), List.of(enemy), fixed());
+        battle.castImmediate(cerydra.getSkills().get(SkillType.SKILL), cerydra, List.of(ally));
+        String counter = "char:1412/talent_additional_damage_count";
+
+        for (int i = 0; i < 20; i++) {
+            battle.fire(TriggerPayload.Simple.of(TriggerEvent.ALLY_ATTACK, ally, enemy, 0, 0));
+        }
+        int atCap = cerydra.getResources().value(counter);
+        battle.fire(TriggerPayload.Simple.of(TriggerEvent.ALLY_ATTACK, ally, enemy, 0, 0));
+        int afterExtra = cerydra.getResources().value(counter);
+        Assertions.assertAll("「该效果最多触发 20 次」",
+                () -> Assertions.assertEquals(20, atCap, "20 marked ally attacks reach the cap"),
+                () -> Assertions.assertEquals(20, afterExtra, "the 21st attack does not trigger another instance"));
+
+        battle.fire(TriggerPayload.Simple.of(TriggerEvent.ULT_CAST, cerydra, cerydra, 0, 0));
+        Assertions.assertEquals(0, cerydra.getResources().value(counter),
+                "「刻律德菈每次施放终结技时重置可触发次数」: her Ultimate clears the counter");
+        battle.fire(TriggerPayload.Simple.of(TriggerEvent.ALLY_ATTACK, ally, enemy, 0, 0));
+        Assertions.assertEquals(1, cerydra.getResources().value(counter),
+                "after the reset the next marked attack counts again");
+    }
+
     // ==================================================================
     // Helpers
     // ==================================================================
@@ -258,6 +311,25 @@ public class CerydraTest {
         double before = enemy.getCurrentHp();
         battle.fire(com.laosun.aluminium.trigger.TriggerPayload.Simple.of(TriggerEvent.ALLY_ATTACK, ally, enemy, 0, 0));
         return before - enemy.getCurrentHp();
+    }
+
+    /**
+     * The same synthetic marked-ally attack at a chosen Eidolon rank; only the additional damage is settled.
+     */
+    private static MarkedAttack markedAttackLossAt(int eidolon) {
+        Character cerydra = CharacterFactory.create(CERYDRA, LEVEL, true, null, null, eidolon);
+        Character ally = CharacterFactory.create(ALLY, LEVEL);
+        Enemy enemy = BattleFixture.monster();
+        Battle battle = BattleFixture.started(List.of(cerydra, ally), List.of(enemy), fixed());
+        battle.castImmediate(cerydra.getSkills().get(SkillType.SKILL), cerydra, List.of(ally));
+        var talent = cerydra.getSkills().get(SkillType.TALENT);
+        double talentShare = talent.getData().getSkills().get(cerydra.skillLevel(talent) - 1).get(2);
+        double before = enemy.getCurrentHp();
+        battle.fire(TriggerPayload.Simple.of(TriggerEvent.ALLY_ATTACK, ally, enemy, 0, 0));
+        return new MarkedAttack(before - enemy.getCurrentHp(), talentShare);
+    }
+
+    private record MarkedAttack(double loss, double talentShare) {
     }
 
     private static Random fixed() {

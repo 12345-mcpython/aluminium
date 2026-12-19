@@ -296,7 +296,7 @@
 1412 SKILL_CAST skill_grants_military_merit | actor == self
 1412 SKILL_CAST talent_attack_share_on_marked_ally | actor == self
 1412 ALLY_ATTACK talent_charge_from_marked_ally | actor has_state char:1412/merit
-1412 ALLY_ATTACK talent_additional_damage_after_marked_attack | actor has_state char:1412/merit
+1412 ALLY_ATTACK talent_additional_damage_after_marked_attack | actor has_state char:1412/merit ;; self_resource:char:1412/talent_additional_damage_count < 20.0
 1412 ULT_CAST ult_charge | actor == self
 1412 SKILL_CAST eidolon1_defence_ignore_for_marked | actor == self
 1413 SUMMONED memosprite_taunt_aggro | actor == summon

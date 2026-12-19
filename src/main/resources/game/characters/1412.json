@@ -5,8 +5,7 @@
   "_status": "partial",
   "_note": "（原 `level_convention` 规则的 `_note`，2026-12-02 随 `skill_levels` 迁移并入 `_gaps`：其中「本文件说明自己的数字来自哪一行」那部分已由 `skill_levels` 取代，其余是登记。）\n本文件说明自己的数字来自哪一行（M-32）。⚠ **登记**：① 「【军功】**仅对最新被施加的目标生效**，**目标改变时**使刻律德菈**充能重置为 0 点**」✗（\"只保留最新一个\"的不变量 ✗ + **改目标即重置资源** ✗ —— 后者是本文件写法**唯一**与文档不同之处 ✓，已在上面的注释里写明 ✓）；② **秘技**「使用秘技后获得【军功】，切换行动角色时【军功】**转移**至当前行动角色。下一次战斗开始时**自动对持有【军功】的角色施放 1 次战技**，此次战技**不消耗战技点**」✗（大地图转移 ✗ + **自动施放技能** ✗ + 免战技点 ✗）；③ **行迹**段落**为空** ✓（文档未列 ✓）⇒ 无可写 ✓；④ **星魂 1**（无视防御 16%/20% ✗ + 施放战技时为目标回能 2 点 ✓ 形状可写 ✓ 但依赖【爵位】✗）、**星魂 2**（【军功】持有者伤害 +40% ✗ 与\"场上有队友持有【军功】\"时她自己 +160% ✗ —— 后者是**按场上条件**缩放 ✗）⇒ 一并登记 ✓。 ⚠ **普攻钉第 6 行，其余三槽第 10 行**：文档里每个角色的普攻都写「100% 攻击力」，而普攻表的**第 6 行**才是 1.0（第 10 行是 1.4）—— 逐角色比对，文档数值全部等于第 6 行（AGENT §0.2 第 29 条）。",
   "_gaps": [
-    "⭐ 已实现且**有判据**：等级口径、战技授予【军功】（仅最新持有者）、天赋三段、终结技充能、**终结技「无人持有时授给队伍第一位」**、星魂 1、爵位升级、爵位战技的穿透与暴击伤害、奇袭及其结束、忆灵加成与两个读数器、星魂 3/5、秘技的「开场获得【军功】」、星魂 2 的两半、星魂 6 的两段穿透。⛔ **星魂 4「终结技倍率 +240%」已撤下**：`BOOST_DAMAGE { percent: 2.4 }` 实测比值 **2.96**（同区相加，`(3.4+B)/(1+B)=2.96` ⇒ B ≈ 0.2245）⇒ 正确读法是**缩放技能行份额**，待核对。⛔ 其余仍开：秘技的「切换转移」与「开战免费施放 1 次战技」、✅ **这条「附加伤害为 0」的告警作废（2026-11-11）**：`talent_additional_damage_after_marked_attack` 自己的注记里就有实测 —— 队友一次普攻让目标掉 **3127.06**，同一击**不触发**它时只有 **2619.25**，差 **507.8** ≈ 她的攻击力 732.7 × 0.6 × 区加成 1.155 ✓ ⇒ 附加伤害**在工作**。旧的「E5 与 E6 总掉血都是 3127.06 ⇒ 伤害为 0」是**读数错**：3127.06 里**已经包含**那 507.8，「两侧相等」说明的是**星魂没有再加成**，而不是这条伤害没落地。⚠ 教训见 §254。、20 次计数。⚠ **读法登记**：终结技的「第一位」用 `next_ally` 而非 `party_first` —— 后者会选中刻律德菈自己，实测会把 `OdeToLawChargeTest` 的充能从 6 推到 8；两个人的例子见 `CerydraUltimateSelectionTest`。⚠ 时机：两条 `any_ally has_state` 挂 `TURN_START`。",
-    "⛔ **星魂 6 的 ×4：排查到底，结论是「修订命中、但不影响这一发」** —— ① 追踪打印确认 `amendedEffect` 在那条规则上收到 **`ruleId = talent_additional_damage_after_marked_attack`、`scale = 4.0`**（查找没问题）；② 在该分支里把因子写进 `percent`（`shareOf` 会用它乘行值）后，目标掉血**仍然 3127.06**；③ 因此这条 `DAMAGE { scale, percent_from_skill_param }` 的基数**不是在 `amendedEffect` 之后算的**（或没走 `shareOf` 的 `percent` 分量）。⚠ 下一步只能逐行读 `damage(...)` 里 `literalBase` 的取用点（`base = ... ? literalBase : ...` 那三行），确认它拿到的是不是 amended 后的 effect。**六种改法、六次回滚**，全部记录在此。"
+    "⭐ 已实现且**有判据**：等级口径、战技授予【军功】（仅最新持有者）、天赋三段、终结技充能、**终结技「无人持有时授给队伍第一位」**、星魂 1、爵位升级、爵位战技的穿透与暴击伤害、奇袭及其结束、忆灵加成与两个读数器、星魂 3/5、秘技的「开场获得【军功】」、星魂 2 的两半、星魂 6 的两段穿透、星魂 4 的终结技倍率、星魂 6 的附加伤害 ×4、天赋附加伤害的 20 次触发与终结技重置。⛔ 其余仍开：秘技的「切换转移」与「开战免费施放 1 次战技」、✅ **这条「附加伤害为 0」的告警作废（2026-11-11）**：`talent_additional_damage_after_marked_attack` 自己的注记里就有实测 —— 队友一次普攻让目标掉 **3127.06**，同一击**不触发**它时只有 **2619.25**，差 **507.8** ≈ 她的攻击力 732.7 × 0.6 × 区加成 1.155 ✓ ⇒ 附加伤害**在工作**。旧的「E5 与 E6 总掉血都是 3127.06 ⇒ 伤害为 0」是**读数错**：3127.06 里**已经包含**那 507.8，「两侧相等」说明的是**星魂没有再加成**，而不是这条伤害没落地。⚠ 教训见 §254。✅ 20 次计数与终结技重置已落地（`talent_additional_damage_after_marked_attack` 的 <20 门 + `talent_resets_the_additional_damage_count_on_ultimate`）。⚠ **读法登记**：终结技的「第一位」用 `next_ally` 而非 `party_first` —— 后者会选中刻律德菈自己，实测会把 `OdeToLawChargeTest` 的充能从 6 推到 8；两个人的例子见 `CerydraUltimateSelectionTest`。⚠ 时机：两条 `any_ally has_state` 挂 `TURN_START`。"
   ],
   "resources": [
     {
@@ -14,6 +13,12 @@
       "max": 8,
       "source": "1412 刻律德菈 战技 升变，士皆可帅 (141202, BPSkill/Support): 「使指定我方单体角色获得【军功】并使刻律德菈获得1点充能。充能上限8点。当充能达到6点时，自动使角色的【军功】升级为【爵位】…」",
       "note": "上限 **8** 是**文档原话** ✓（「充能**上限 8 点**」✓）。⚠ 文档**没说初始值** ✗ ⇒ 保持默认 **0** ✓（与 1224 同一判断 ✓）。⚠ 本文件只声明容量 ✓ 与三处**固定**获取（战技 +1 ✓、军功角色攻击 +1 ✓、终结技 +2 ✓）；「达到 6 点自动升级为【爵位】」✗ 与「目标改变时重置为 0」✗ 都登记在 `level_convention` 里 ✓。"
+    },
+    {
+      "id": "char:1412/talent_additional_damage_count",
+      "max": 20,
+      "source": "1412 刻律德菈 天赋 荣光属于凯撒 (141204, Enhance): 「持有【军功】的角色施放攻击后刻律德菈额外造成1次等同于刻律德菈60%攻击力的风属性附加伤害，该效果最多触发20次，刻律德菈每次施放终结技时重置可触发次数。」",
+      "note": "本场「【军功】持有者攻击后」的附加伤害已经触发的次数；初始 0（文档未写初始值，按效果未触发计），上限 20。`talent_additional_damage_after_marked_attack` 用 `self_resource:... < 20` 当门槛、每次 +1；`talent_resets_the_additional_damage_count_on_ultimate` 在 `ULT_CAST` 时 `spendAll` 清零。判据 `CerydraTest#theTalentAdditionalDamageCapsAndResetsOnHerUltimate`。"
     }
   ],
   "rules": [
@@ -90,7 +95,8 @@
       "on": "ALLY_ATTACK",
       "id": "talent_additional_damage_after_marked_attack",
       "when": [
-        "actor has_state char:1412/merit"
+        "actor has_state char:1412/merit",
+        "self_resource:char:1412/talent_additional_damage_count < 20"
       ],
       "do": [
         {
@@ -99,10 +105,34 @@
           "element": "Wind",
           "target": "target",
           "percent_from_skill_param": "TALENT:2"
+        },
+        {
+          "op": "GAIN_RESOURCE",
+          "resource": "char:1412/talent_additional_damage_count",
+          "amount": 1,
+          "target": "self"
         }
       ],
       "source": "1412 刻律德菈 天赋 荣光属于凯撒 (141204, Enhance): 「持有【军功】的角色攻击力提高，提高数值等同于刻律德菈攻击力的24.00%，施放普攻或战技时使刻律德菈获得1点充能，奇袭期间无法使刻律德菈获得充能。持有【军功】的角色施放攻击后刻律德菈额外造成1次等同于刻律德菈60%攻击力的风属性附加伤害，该效果最多触发20次，刻律德菈每次施放终结技时重置可触发次数。【军功】仅对最新被施加的目标生效，目标改变时使刻律德菈充能重置为0点。」",
-      "_note": "「持有【军功】的角色**发动攻击后**，对目标额外造成等同于刻律德菈 **#3** 攻击力的风属性伤害」= `DAMAGE { scale: 「self_attr:ATTACK」, percent_from_skill_param: 「TALENT:2」 }` ✓ —— 实测**这条是生效的**：队友一次普攻让目标掉 **3127.06**，而同一击若不触发它只有 **2619.25**，差 **507.8** ≈ 她的攻击力 732.7 × 0.6 × 区加成 1.155 ✓。⚠ 换成 `skill: 「TALENT」 + damage_param: 2` 反而**不再造成附加伤害**（掉血回到 2619.25）⇒ 原拼法是对的，别改。"
+      "_note": "「持有【军功】的角色**发动攻击后**，对目标额外造成等同于刻律德菈 **#3** 攻击力的风属性伤害……该效果最多触发 **20** 次，刻律德菈每次施放终结技时重置可触发次数」= `DAMAGE { scale: 「self_attr:ATTACK」, percent_from_skill_param: 「TALENT:2」 }` ✓，次数由 `char:1412/talent_additional_damage_count` 承担（`self_resource < 20` 作门槛、每次 +1；`talent_resets_the_additional_damage_count_on_ultimate` 在 `ULT_CAST` 清零）✓。⚠ 实测**这条是生效的**：队友一次普攻让目标掉 **3127.06**，而同一击**不触发**它时只有 **2619.25**，差 **507.8** ≈ 她的攻击力 732.7 × 0.6 × 区加成 1.155 ✓。⚠ 换成 `skill: 「TALENT」 + damage_param: 2` 反而**不再造成附加伤害**（掉血回到 2619.25）⇒ 原拼法是对的，别改。判据 `CerydraTest#theTalentAdditionalDamageCapsAndResetsOnHerUltimate`。"
+    },
+    {
+      "on": "ULT_CAST",
+      "id": "talent_resets_the_additional_damage_count_on_ultimate",
+      "when": [
+        "actor == self"
+      ],
+      "do": [
+        {
+          "op": "SPEND_RESOURCE",
+          "resource": "char:1412/talent_additional_damage_count",
+          "spendAll": true,
+          "target": "self"
+        }
+      ],
+      "source": "1412 刻律德菈 天赋 荣光属于凯撒 (141204, Enhance): 「…该效果最多触发20次，刻律德菈每次施放终结技时重置可触发次数。」",
+      "_note": "「刻律德菈每次施放终结技时重置可触发次数」—— `ULT_CAST` + `actor == self` + `SPEND_RESOURCE { spendAll: true }`，把 `char:1412/talent_additional_damage_count` 清零。⚠ 这句与「最多触发 20 次」是同一个计数器的两半，见上一条。",
+      "_status": "implemented"
     },
     {
       "on": "ULT_CAST",
@@ -514,7 +544,22 @@
         }
       ],
       "source": "1412 刻律德菈 星魂 6: 「…场上存在持有【军功】的队友时，刻律德菈全属性抗性穿透提高20%。」",
-      "_note": "「场上**存在持有【军功】的队友**时，刻律德菈全属性抗性穿透提高 **20%**」= 条件 `any_ally has_state 「军功」` + `MODIFY_ATTR RESISTANCE_REDUCTION { percent: 0.2 }` ✓。⚠ 与星魂 2 后半同样挂在 `TURN_START`（`BATTLE_START` 上读不到队友状态，实测过）。⛔ **未写**同一句的「【军功】触发的附加伤害倍率提高 **300%**」—— 需要按系数放大**追加伤害**那条规则，尚未核对。"
+      "_note": "「场上**存在持有【军功】的队友**时，刻律德菈全属性抗性穿透提高 **20%**」= 条件 `any_ally has_state 「军功」` + `MODIFY_ATTR RESISTANCE_REDUCTION { percent: 0.2 }` ✓。⚠ 与星魂 2 后半同样挂在 `TURN_START`（`BATTLE_START` 上读不到队友状态，实测过）。✅ 同一句的「【军功】触发的附加伤害倍率提高 **300%**」由下面的 `eidolon6_the_merit_additional_damage_is_quadrupled` 落地（`MODIFY_RULE` 把附加伤害规则的行份额 ×4）。"
+    },
+    {
+      "on": "BATTLE_START",
+      "id": "eidolon6_the_merit_additional_damage_is_quadrupled",
+      "min_eidolon": 6,
+      "do": [
+        {
+          "op": "MODIFY_RULE",
+          "rule": "talent_additional_damage_after_marked_attack",
+          "effect_percent_scale": 4.0
+        }
+      ],
+      "source": "1412 刻律德菈 星魂 6 征途只在，星辰大海: 「持有【军功】的角色全属性抗性穿透提高20%，且【军功】触发的附加伤害倍率提高300%。…」",
+      "_note": "「【军功】触发的**附加伤害倍率提高 300%**」= `MODIFY_RULE { rule: talent_additional_damage_after_marked_attack, effect_percent_scale: 4.0 }` ⇒ 那条 DAMAGE 的 `percent_from_skill_param` 份额 **×4**（引擎 `shareOf` 的 `amendmentScale` 对行份额同样生效）。判据 `CerydraTest#theMeritTalentsAdditionalDamageIsQuadrupledAtEidolonSix`。",
+      "_status": "implemented"
     },
     {
       "on": "ULT_CAST",

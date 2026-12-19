@@ -1613,6 +1613,16 @@
       "key": "char:1412/strong_shock"
     },
     {
+      "name": "char:1412/talent_additional_damage_count",
+      "owner": "1412",
+      "kind": "char",
+      "used_by": [
+        "1412"
+      ],
+      "zh": "天赋附加伤害计数",
+      "key": "char:1412/talent_additional_damage_count"
+    },
+    {
       "name": "char:1413/darkest_riddle",
       "owner": "1413",
       "kind": "char",
