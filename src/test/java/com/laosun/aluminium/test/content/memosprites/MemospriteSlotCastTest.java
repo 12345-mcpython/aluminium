@@ -4,9 +4,12 @@ package com.laosun.aluminium.test.content.memosprites;
 import com.laosun.aluminium.engine.Battle;
 import com.laosun.aluminium.entity.Character;
 import com.laosun.aluminium.entity.Summon;
+import com.laosun.aluminium.enums.SkillType;
+import com.laosun.aluminium.enums.TriggerEvent;
 import com.laosun.aluminium.skill.Skill;
 import com.laosun.aluminium.skill.SkillExecutor;
 import com.laosun.aluminium.test.support.BattleFixture;
+import com.laosun.aluminium.trigger.TriggerPayload;
 import com.laosun.aluminium.utils.CharacterFactory;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
@@ -23,19 +26,20 @@ import java.util.List;
  *   <li>the memosprite has NO place in the action order -- measured: the game pins its speed to 0 with `SpeedOverride`, so `EXTRA_TURN` could never
  *       do this and the capability had to be `INSERT_ACTION`;</li>
  *   <li>the reinforced basic attack makes it act: the next step forward hands out the inserted action, and the actor is the MEMOSPRITE;</li>
- *   <li>[花与箭的舞曲] really lands -- the enemy loses HP;</li>
+ *   <li>[花与箭的舞曲] really lands -- the damage instance belongs to the memosprite, not to the Trailblazer;</li>
  *   <li>and it is that skill: the memosprite's own data slot 1, named through `skill_id`.</li>
  * </ol>
  *
- * <p>Warning: the gate that made the previous attempt look like a broken engine -- the rule carries `self_summon_count >= 1`, so this test must
- * field the RECIPIENT's own memosprite (Mem (迷迷)) as well. The first version did not, the rule never fired, and every reading below was silent.
+ * <p>Both memosprites are fielded. The rule's `self_summon_count >= 1` asks about 1415's Demiurge; the Trailblazer's own
+ * Mem is required for the enhanced basic to be installed by the trace. The rule lives in 1415's table because `summon` names
+ * the rule owner's memosprite; the old rule in 8007/8008 named `attacker`, which made the Trailblazer take the action.
  */
 public class MemospriteSlotCastTest {
     private static final int LEVEL = 80;
     private static final int CYRENE = 1415;
     private static final int TRAILBLAZER = 8007;
     private static final int ODE_OF_GENESIS = 13;
-    private static final int REINFORCED_BASIC_ATTACK = 4;
+    private static final int REINFORCED_BASIC_ATTACK = 8;
     private static final int MINUET = 1;
 
     @Test
@@ -43,12 +47,12 @@ public class MemospriteSlotCastTest {
         Character cyrene = CharacterFactory.create(CYRENE, LEVEL);
         Character recipient = CharacterFactory.create(TRAILBLAZER, LEVEL);
         Battle battle = BattleFixture.started(List.of(cyrene, recipient),
-                List.of(BattleFixture.monster()), BattleFixture.seeded());
+                List.of(BattleFixture.dummy()), BattleFixture.seeded());
         battle.processRequests();
         Summon demiurge = battle.summonServant(cyrene);
         Summon mimi = battle.summonServant(recipient);
         battle.processRequests();
-        Assertions.assertNotNull(mimi, "the rule is gated on self_summon_count >= 1, so his own memosprite must be on the field");
+        Assertions.assertNotNull(mimi, "precondition: the recipient's own memosprite is on the field");
 
         Skill ode = demiurge.skillAt(ODE_OF_GENESIS);
         Assertions.assertNotNull(ode, "precondition: the memosprite carries slot 13");
@@ -59,11 +63,23 @@ public class MemospriteSlotCastTest {
         SkillExecutor.execute(battle, ode, demiurge, List.of(recipient));
         battle.processRequests();
 
-        // 2) he uses the reinforced basic attack -- slot 4, the way `from_skill_id` reads it (it reads the SLOT)
+        // 2) the trace grants Epic and swaps the basic to slot 8
+        battle.fire(TriggerPayload.Simple.of(TriggerEvent.ULT_CAST, recipient, recipient, 0, 0));
+        battle.processRequests();
         Skill reinforced = recipient.getSkills().values().stream()
                 .filter(s -> s != null && s.getSkillSlot() == REINFORCED_BASIC_ATTACK)
                 .findFirst().orElse(null);
-        Assertions.assertNotNull(reinforced, "precondition: 8007 has a skill in slot 4");
+        Assertions.assertNotNull(reinforced, "precondition: 8007's enhanced basic is installed in slot 8");
+        Assertions.assertEquals(REINFORCED_BASIC_ATTACK,
+                recipient.getSkills().get(SkillType.COMMON).getSkillSlot(),
+                "the enhanced basic occupies the basic attack slot");
+
+        int[] fromDemiurge = {0};
+        battle.addDamageObserver((damage, applied, hpLoss, shieldAbsorbed, died) -> {
+            if (damage.getAttacker() == demiurge) {
+                fromDemiurge[0]++;
+            }
+        });
         double before = battle.enemies().getFirst().getCurrentHp();
 
         SkillExecutor.execute(battle, reinforced, recipient, List.of(battle.enemies().getFirst()));
@@ -78,8 +94,9 @@ public class MemospriteSlotCastTest {
                 + " ; the memosprite slot 1 exists = " + (commanded != null)
                 + " with slot " + (commanded == null ? "-" : commanded.getSkillSlot()));
 
-        Assertions.assertTrue(after < before,
-                "「并自动施放【花与箭的舞曲】」 (and automatically casts Minuet of Blooms and Plumes)-- the commanded cast really landed");
+        Assertions.assertTrue(after < before, "the enhanced basic itself lands");
+        Assertions.assertTrue(fromDemiurge[0] >= 1,
+                "「并自动施放【花与箭的舞曲】」 (and automatically casts Minuet of Blooms and Plumes) -- the damage instance belongs to the memosprite");
         Assertions.assertNotNull(commanded, "「【花与箭的舞曲】」 (Minuet of Blooms and Plumes)is its own slot 1");
         Assertions.assertEquals(MINUET, commanded.getSkillSlot(), "and the slot is the one the rule named");
     }

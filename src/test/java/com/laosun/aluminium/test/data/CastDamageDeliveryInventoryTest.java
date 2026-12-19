@@ -86,6 +86,9 @@ public class CastDamageDeliveryInventoryTest {
                     "eidolon1_enhanced_basic_adds_defence_damage")),
             Map.entry("8004", Set.of("eidolon1_plain_basic_adds_defence_damage",
                     "eidolon1_enhanced_basic_adds_defence_damage")),
+            // 8007/8008 强化普攻的连携攻击：开拓者那一半仍由槽 8 的技能行结算，本规则补迷迷那一半（120% 攻击力）。
+            Map.entry("8007", Set.of("enhanced_basic_consumes_epic_and_joins_mem")),
+            Map.entry("8008", Set.of("enhanced_basic_consumes_epic_and_joins_mem")),
             Map.entry("8009", Set.of("talent_elation_extra_damage")),               // 天赋「额外造成…欢愉伤害」
             Map.entry("8010", Set.of("talent_elation_extra_damage")));
 

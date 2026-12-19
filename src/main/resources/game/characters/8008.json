@@ -2,11 +2,11 @@
   "schema": 1,
   "character": 8008,
   "skill_levels": {"COMMON": 6, "SKILL": 10, "TALENT": 10, "ULTRA": 10},
-  "_status": "partial",
-  "_note": "（原 `level_convention` 规则的 `_note`，2026-12-02 随 `skill_levels` 迁移并入 `_gaps`：其中「本文件说明自己的数字来自哪一行」那部分已由 `skill_levels` 取代，其余是登记。）\n本文件说明自己的数字来自哪一行（M-32）。⚠ **本文件与 8007 是同一套技能** ✓（记忆开拓者的两版 ✓）：天赋与秘技的**英文原句逐字相同** ✓（尤其是「130 点速度、80% 生命上限+640」与 Formula 那句 ✓）⇒ 按同一份文档出货 ✓。⚠ **登记**：① **忆灵面板**已写进 `memosprites/8008.json` ✓（速度 130 ✓、80% 生命上限 + 640 ✓）；② ✅ 天赋「我方全体**每累计恢复 10 点能量**，迷迷获得 1% 充能」**已落地（2026-12-03）**（`talent_counts_the_party_energy_restored` + `talent_every_ten_energy_charges_mem`）✓；③ ✅ 秘技的战斗层（入场后使敌方全体行动延后 50% 并造成 100% 攻击力冰伤）已由 `technique_delay_and_ice_damage` 落地；**特殊领域 / 时停**按不建模登记 ✓；④ ⛔ 强化普攻、行迹【未完的尾声】与【史诗】层数仍未落地（见 `_gaps` 的登记）；⑤ 星魂已读并落地 ✓。 ⚠ **普攻钉第 6 行，其余三槽第 10 行**：文档里每个角色的普攻都写「100% 攻击力」，而普攻表的**第 6 行**才是 1.0（第 10 行是 1.4）—— 逐角色比对，文档数值全部等于第 6 行（AGENT §0.2 第 29 条）。",
+  "_status": "implemented",
+  "_note": "（原 `level_convention` 规则的 `_note`，2026-12-02 随 `skill_levels` 迁移并入 `_gaps`：其中「本文件说明自己的数字来自哪一行」那部分已由 `skill_levels` 取代，其余是登记。）\n本文件说明自己的数字来自哪一行（M-32）。⚠ **本文件与 8007 是同一套技能** ✓（记忆开拓者的两版 ✓）：天赋与秘技的**英文原句逐字相同** ✓（尤其是「130 点速度、80% 生命上限+640」与 Formula 那句 ✓）⇒ 按同一份文档出货 ✓。⚠ **登记**：① **忆灵面板**已写进 `memosprites/8008.json` ✓（速度 130 ✓、80% 生命上限 + 640 ✓）；② ✅ 天赋「我方全体**每累计恢复 10 点能量**，迷迷获得 1% 充能」**已落地（2026-12-03）**（`talent_counts_the_party_energy_restored` + `talent_every_ten_energy_charges_mem`）✓；③ ✅ 秘技的战斗层（入场后使敌方全体行动延后 50% 并造成 100% 攻击力冰伤）已由 `technique_delay_and_ice_damage` 落地；**特殊领域 / 时停**按不建模登记 ✓；④ ✅ 强化普攻、行迹【未完的尾声】与【史诗】层数已落地（`trace_epic_after_ultimate`、`trace_epic_installs_the_enhanced_basic`、`trace_mem_arrival_installs_the_enhanced_basic`、`trace_spent_epic_restores_the_basic`、`trace_mem_leaving_restores_the_basic` 与 `enhanced_basic_consumes_epic_and_joins_mem`；判据 `MemoryTrailblazerEnhancedBasicTest`）；⑤ 星魂已读并落地 ✓。 ⚠ **普攻钉第 6 行，其余三槽第 10 行**：文档里每个角色的普攻都写「100% 攻击力」，而普攻表的**第 6 行**才是 1.0（第 10 行是 1.4）—— 逐角色比对，文档数值全部等于第 6 行（AGENT §0.2 第 29 条）。",
   "_gaps": [
     "✅ **天赋的「我方每累计恢复 10 点能量使迷迷获得 1% 充能」已落地（2026-12-03）**：`talent_counts_the_party_energy_restored`（`ENERGY_GAINED` + `amountFromEvent` → `char:8008/party_energy`）+ `talent_every_ten_energy_charges_mem`（`RESOURCE_CHANGED` + `>= 10` → `SPEND_RESOURCE 10` + 给 `summon` 1 点充能；消耗自发的 `RESOURCE_CHANGED` 会把一次多点入账链式付清），判据 `DanHengCombatMechanicsTest.everyTenEnergyRestoredChargesMemByOnePercent`。",
-    "⛔ **强化普攻、行迹【未完的尾声】与【史诗】层数未落地**：原文「消耗 1 层【史诗】，解除迷迷陷入的所有控制类负面状态。开拓者与迷迷发起连携攻击，对敌方全体分别造成等同于开拓者 120% 攻击力以及迷迷 120% 攻击力的冰属性伤害，随后使迷迷获得 10% 充能」以及「施放终结技后，获得 1 层【史诗】，最多持有 2 层。持有【史诗】且迷迷在场时，普攻强化为【明天，一同写下！】」。缺【史诗】资源、行迹规则，以及强化普攻的槽位替换、消耗、控制解除、开拓者/迷迷两段伤害与充能规则；当前文件没有针对数据槽位 8 或 `史诗` 的规则（读者：8007/8008 同套技能；见证：文档「强化普攻」与「行迹 / 未完的尾声」小节没有规则落点）。",
+    "✅ **强化普攻、行迹【未完的尾声】与【史诗】层数已落地**：`trace_epic_after_ultimate` 在终结技后给 `char:8008/epic` 加 1、上限 2；`trace_epic_installs_the_enhanced_basic` 与 `trace_mem_arrival_installs_the_enhanced_basic` 在「有史诗 + 迷迷在场」时把 COMMON 换成槽 8；`trace_spent_epic_restores_the_basic` 与 `trace_mem_leaving_restores_the_basic` 在史诗清空或迷迷离场时撤回；`enhanced_basic_consumes_epic_and_joins_mem` 补迷迷那一半伤害、解控制、+10 充能并扣史诗。判据 `MemoryTrailblazerEnhancedBasicTest`。",
     "⭐ **不建模（大地图）**：秘技的「大地图特殊领域 / 时停」是**战斗外**行为 —— 战斗层那两句（延后 50%、100% 冰伤与终结技 240%）都已落地，本条只登记为「不建模」。",
     "⭐ 忆灵 ATK 面板文档未给，按召唤者 100% 攻击力建模（假设）",
     "✅ **终结技的伤害归属已修好（2026-11-09）**：`CAST_SETUP` + `actor == self` + `from_skill_id == 3` → `DELEGATE_DAMAGE { skill: ULTRA }` ⇒ 技能行（Ultra/AoEAttack）**不再自己结算**，只留规则那一发；规则另补 `stance: 60`（数据 `stance_list.all`；被交接的施放不削韧性）。⚠ 实测：修之前这个终结技**一放就抛异常** —— 规则里的 `scale: summon_attr:ATTACK` 当时不被 DAMAGE 接受（引擎这一轮补上了 `summon_attr:` / `actor_attr:` 作为 DAMAGE 基数的读法）；而且交接前还会**多打一发按开拓者攻击力算的伤害**（full=1464.2 vs 规则 509.7）。判据 `RemembranceTrailblazerTest#theUltimateSettlesOneInstanceOfMemsOwnDamage`（真实施放 vs 只发事件必须相等）与 `#theUltimateStillTakesSixtyToughness`。",
@@ -27,6 +27,12 @@
       "max": 2147483647,
       "initial": 0,
       "source": "8008 开拓者•记忆 天赋 与我同行: 「我方全体每累计恢复10点能量，迷迷都会获得1%充能」—— 需要一个**队伍累计回能**的计数。⚠ 文档没给上限 ⇒ `Integer.MAX_VALUE`（同 1505 的写法）。"
+    },
+    {
+      "id": "char:8008/epic",
+      "max": 2,
+      "initial": 0,
+      "source": "8008 开拓者•记忆 行迹 未完的尾声 (8008501): 「施放终结技后，获得1层【史诗】，最多持有2层。」"
     }
   ],
   "rules": [
@@ -341,65 +347,6 @@
 
     },
     {
-
-      "id": "memosprite_ode_of_genesis_gives_it_an_extra_turn_after_the_reinforced_basic_attack",
-
-      "on": "CAST_SETUP",
-
-      "when": [
-
-        "self has_state char:8008/ode_to_creation",
-
-        "actor == self",
-
-        "from_skill_id == 4"
-
-      ],
-
-      "do": [
-
-        {
-
-          "op": "INSERT_ACTION",
-
-          "target": "attacker"
-
-        },
-
-        {
-
-          "op": "REPLACE_SKILL",
-
-          "skill": "SKILL",
-
-          "skill_id": 1,
-
-          "turns": 1,
-
-          "target": "attacker"
-
-        },
-
-        {
-
-          "op": "CAST_SKILL",
-
-          "skill": "SKILL",
-
-          "skill_id": 1,
-
-          "target": "attacker"
-
-        }
-
-      ],
-
-      "source": "1415 昔涟 忆灵技能 10 「献予「创世」之诗」（数据槽位 13）：「本场战斗中，**开拓者•记忆施放强化普攻后，德谬歌立即获得 1 个额外回合并自动施放【花与箭的舞曲】」。",
-
-      "_note": "⭐ 三个效果各自对应原句的一部分：「立即获得 1 个额外回合」⇒ `INSERT_ACTION`（**不是** `EXTRA_TURN`：游戏用 `SpeedOverride = 0` 把忆灵的速度钉在 0，它在行动顺序里**没有位置**）；「自动施放【花与箭的舞曲】」⇒ `skill_id = 1`（忆灵自己的**数据槽位**）。 TWO subjects again, and the same trap as `summon_attr:`: the effects are aimed at `attacker` (德谬歌, the unit casting the memosprite skill), NOT at `summon` -- that one resolves the RULE OWNER's memosprite, which for 8007 is 迷迷. Measured: with `summon` the inserted action went to 迷迷."
-
-    },
-    {
       "on": "BATTLE_START",
       "id": "technique_delay_and_ice_damage",
       "when": [
@@ -617,6 +564,134 @@
       "source": "8008 星魂 5: 等级加成（数据 skill_add_level: 800801=COMMON+1, 800803=ULTRA+2）",
       "_note": "「终结技等级+2；普攻等级+1；**忆灵技**等级+1」—— ⚠ 旧规则把 `1800701=+1`（忆灵的行）也映射成 `COMMON+1`，于是普攻被抬了**两级**（800801 一次 + 1800701 一次）⇒ 已删掉重复的那条；忆灵那 +1 无法从主人表抬，登记在 `_gaps`。判据 `MemoryTrailblazerLevelsTest.theLevelEidolonsRaiseOnlyHerOwnSlots`。",
       "_status": "implemented"
+    },
+    {
+      "on": "ULT_CAST",
+      "id": "trace_epic_after_ultimate",
+      "when": [
+        "actor == self"
+      ],
+      "do": [
+        {
+          "op": "GAIN_RESOURCE",
+          "resource": "char:8008/epic",
+          "amount": 1
+        }
+      ],
+      "source": "8008 开拓者•记忆 行迹 未完的尾声 (8008501): 「施放终结技后，获得1层【史诗】，最多持有2层。」",
+      "_note": "「施放终结技后，**获得 1 层【史诗】，最多持有 2 层**」—— `ULT_CAST` + `actor == self` → `GAIN_RESOURCE`；资源 `char:8008/epic` 的 `max: 2` 就是上限。判据 `MemoryTrailblazerEnhancedBasicTest#ultimateEpicAndMemGovernTheEnhancedBasic`。"
+    },
+    {
+      "on": "RESOURCE_CHANGED",
+      "id": "trace_epic_installs_the_enhanced_basic",
+      "when": [
+        "resource_changed:char:8008/epic",
+        "self_resource:char:8008/epic >= 1",
+        "self_summon_count >= 1"
+      ],
+      "do": [
+        {
+          "op": "REPLACE_SKILL",
+          "skill": "COMMON",
+          "skill_id": 8,
+          "permanent": true,
+          "target": "self"
+        }
+      ],
+      "source": "8008 开拓者•记忆 行迹 未完的尾声 (8008501): 「持有【史诗】且迷迷在场时，普攻强化为【明天，一同写下！】。」",
+      "_note": "「**持有【史诗】且迷迷在场时**，普攻强化为【明天，一同写下！】」—— 强化要同时满足「有史诗」和「迷迷在场」两个事实；本条在**史诗变化**时检查，另一条在**迷迷到场**时检查。`REPLACE_SKILL` 把普攻槽换成数据槽 8（与 1402 的强化普攻同法）；`permanent: true` 的寿命由资源清空和忆灵离场两条反面规则收回。判据 `MemoryTrailblazerEnhancedBasicTest#ultimateEpicAndMemGovernTheEnhancedBasic`。"
+    },
+    {
+      "on": "SUMMONED",
+      "id": "trace_mem_arrival_installs_the_enhanced_basic",
+      "when": [
+        "actor is_my_summon",
+        "self_resource:char:8008/epic >= 1"
+      ],
+      "do": [
+        {
+          "op": "REPLACE_SKILL",
+          "skill": "COMMON",
+          "skill_id": 8,
+          "permanent": true,
+          "target": "self"
+        }
+      ],
+      "source": "8008 开拓者•记忆 行迹 未完的尾声 (8008501): 「持有【史诗】且迷迷在场时，普攻强化为【明天，一同写下！】。」",
+      "_note": "同句的另一半：**迷迷到场**时，如果身上已有【史诗】，也要换上强化普攻。`SUMMONED` 的 `actor` 是被召唤的忆灵（1415 的同一实测），所以门写 `actor is_my_summon`；别人的忆灵不算。判据 `MemoryTrailblazerEnhancedBasicTest#ultimateEpicAndMemGovernTheEnhancedBasic`。"
+    },
+    {
+      "on": "RESOURCE_CHANGED",
+      "id": "trace_spent_epic_restores_the_basic",
+      "when": [
+        "resource_changed:char:8008/epic",
+        "self_resource:char:8008/epic <= 0"
+      ],
+      "do": [
+        {
+          "op": "REPLACE_SKILL",
+          "skill": "COMMON",
+          "remove": true,
+          "target": "self"
+        }
+      ],
+      "source": "8008 开拓者•记忆 行迹 未完的尾声 (8008501): 「持有【史诗】且迷迷在场时，普攻强化为【明天，一同写下！】。」",
+      "_note": "「持有【史诗】」的反面：史诗到 0 时普攻恢复原样。`REPLACE_SKILL{remove: true}` 是 1111 已在用的一侧；`SPEND_RESOURCE` 从 1 花到 0 仍会发 `RESOURCE_CHANGED`，所以这条能看见。判据 `MemoryTrailblazerEnhancedBasicTest#ultimateEpicAndMemGovernTheEnhancedBasic`。"
+    },
+    {
+      "on": "SUMMON_LEFT",
+      "id": "trace_mem_leaving_restores_the_basic",
+      "when": [
+        "actor is_my_summon"
+      ],
+      "do": [
+        {
+          "op": "REPLACE_SKILL",
+          "skill": "COMMON",
+          "remove": true,
+          "target": "self"
+        }
+      ],
+      "source": "8008 开拓者•记忆 行迹 未完的尾声 (8008501): 「持有【史诗】且迷迷在场时，普攻强化为【明天，一同写下！】。」",
+      "_note": "同句的另一半反面：**迷迷不在场**时不能强化普攻。`SUMMON_LEFT` 的 `actor` 是离场的忆灵；用 `actor is_my_summon`（所有权事实在离场时仍成立），不是 `target == summon`。判据 `MemoryTrailblazerEnhancedBasicTest#ultimateEpicAndMemGovernTheEnhancedBasic`。"
+    },
+    {
+      "on": "BASIC_ATTACK",
+      "id": "enhanced_basic_consumes_epic_and_joins_mem",
+      "when": [
+        "actor == self",
+        "from_skill_id == 8",
+        "self_resource:char:8008/epic >= 1",
+        "self_summon_count >= 1"
+      ],
+      "do": [
+        {
+          "op": "DISPEL",
+          "kind": "control",
+          "target": "summon"
+        },
+        {
+          "op": "DAMAGE",
+          "attacker": "summon",
+          "scale": "summon_attr:ATTACK",
+          "target": "all_enemies",
+          "element": "Ice",
+          "percent_from_skill_param": "COMMON:1"
+        },
+        {
+          "op": "GAIN_RESOURCE",
+          "resource": "char:8008/charge",
+          "amount": 10,
+          "target": "summon"
+        },
+        {
+          "op": "SPEND_RESOURCE",
+          "resource": "char:8008/epic",
+          "amount": 1
+        }
+      ],
+      "source": "8008 开拓者•记忆 强化普攻 明天，一同写下！ (数据槽 8): 「消耗1层【史诗】，解除迷迷陷入的所有控制类负面状态。开拓者与迷迷发起连携攻击，对敌方全体分别造成等同于开拓者120%攻击力以及迷迷120%攻击力的冰属性伤害，随后使迷迷获得10%充能。」",
+      "_note": "「**消耗 1 层【史诗】，解除迷迷陷入的所有控制类负面状态**…**开拓者与迷迷发起连携攻击，对敌方全体分别造成等同于开拓者 120% 攻击力以及迷迷 120% 攻击力的冰属性伤害，随后使迷迷获得 10% 充能**」—— ① 开拓者那一半由**数据技能行**（槽 8 的 `AoEAttack`，主参数 #1）自己结算；本规则补**迷迷那一半**：`DAMAGE` + `attacker: summon` + `scale: summon_attr:ATTACK` + `percent_from_skill_param: COMMON:1`（槽被换成 8 后，按当前槽的行读 #2；Aglaea 的连携用同一拼法）；② `DISPEL{kind: control, target: summon}` 只解控制类；③ 末尾给迷迷 10% 充能（#3 恒为 0.1，与常规战技的 +10 同写）；④ `SPEND_RESOURCE` 放在**最后**：它发的 `RESOURCE_CHANGED` 会立刻触发上面的「史诗到 0 恢复普攻」规则，若先花掉，后面的 `COMMON:1` 就会读到已退回的普通普攻行 ✗。判据 `MemoryTrailblazerEnhancedBasicTest#theEnhancedBasicSpendsEpicClearsControlAndHitsWithMem`。"
     }
   ]
 }

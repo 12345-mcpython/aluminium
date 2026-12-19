@@ -2844,6 +2844,26 @@
       "key": "char:8007/mimi_support"
     },
     {
+      "name": "char:8007/epic",
+      "owner": "8007",
+      "kind": "char",
+      "used_by": [
+        "8007"
+      ],
+      "zh": "史诗",
+      "key": "char:8007/epic"
+    },
+    {
+      "name": "char:8008/epic",
+      "owner": "8008",
+      "kind": "char",
+      "used_by": [
+        "8008"
+      ],
+      "zh": "史诗",
+      "key": "char:8008/epic"
+    },
+    {
       "name": "char:8008/mimi_support",
       "owner": "8008",
       "kind": "char",
@@ -2858,7 +2878,8 @@
       "owner": "8007",
       "kind": "char",
       "used_by": [
-        "8007"
+        "8007",
+        "1415"
       ],
       "zh": "献予「创世」之诗",
       "key": "char:8007/ode_to_creation"
@@ -2868,7 +2889,8 @@
       "owner": "8008",
       "kind": "char",
       "used_by": [
-        "8008"
+        "8008",
+        "1415"
       ],
       "zh": "献予「创世」之诗",
       "key": "char:8008/ode_to_creation"

@@ -979,6 +979,38 @@
       "source": "1415 昔涟 秘技 西风尽头，宁谧永恒 (141507, Maze/Support): 「使用秘技后…处于特殊领域内的敌人陷入【此刻永驻】状态…持续时间内进入战斗后，展开战技的结界。我方制造的领域效果最多存在1个。」 param Lv1 = [30, 0.5] → #1 = 30（秒）、#2 = 0.5（我方移动速度 +50%）",
       "_note": "「持续时间内进入战斗后，**展开战技的结界**」= `BATTLE_START` + `self has_state 秘技` → `APPLY_BUFF { buff: 结界, turns: 2, ticks_on: 「self」 }` ✓ —— **与战技那条 `skill_recollection` 里的结界写法逐字相同**（句子说「展开**战技的**结界」，所以复用战技的形态，不自创新参数）。⚠ 未写：「30 秒领域 / 敌人停止行动 / 我方移动速度 +50% / 领域最多 1 个」—— 都是**地图层**事实。",
       "_status": "implemented"
+    },
+    {
+      "on": "CAST_SETUP",
+      "id": "memosprite_ode_of_genesis_gives_demiurge_an_extra_turn",
+      "when": [
+        {
+          "type": "entity",
+          "entity": "actor",
+          "json": {
+            "state": [
+              "char:8007/ode_to_creation",
+              "char:8008/ode_to_creation"
+            ]
+          }
+        },
+        "from_skill_id == 8",
+        "self_summon_count >= 1"
+      ],
+      "do": [
+        {
+          "op": "INSERT_ACTION",
+          "target": "summon"
+        },
+        {
+          "op": "CAST_SKILL",
+          "skill": "SKILL",
+          "skill_id": 1,
+          "target": "summon"
+        }
+      ],
+      "source": "1415 昔涟 忆灵技能 10 「献予「创世」之诗」（数据槽位 13）：「本场战斗中，开拓者•记忆施放强化普攻后，德谬歌立即获得1个额外回合并自动施放【花与箭的舞曲】。」",
+      "_note": "「**开拓者•记忆施放强化普攻后，德谬歌立即获得 1 个额外回合**并自动施放【花与箭的舞曲】」—— ① 这句的目标是**昔涟自己的忆灵德谬歌**，所以规则挂在 1415 名下（`summon` 才解析成德谬歌）；它原来写在 8007/8008 的 `memosprite_ode_of_genesis_gives_it_an_extra_turn_after_the_reinforced_basic_attack` 里，目标写 `attacker`，实际拿到额外回合的是**开拓者自己** ✗（旧判据只看敌人掉血与德谬歌有没有槽 1，没有看是谁动的手）。② 触发条件：`CAST_SETUP` + `from_skill_id == 8` + 行动者持有 `char:8007/ode_to_creation` 或 `char:8008/ode_to_creation`（两版开拓者的同一句）+ 德谬歌在场（`self_summon_count >= 1`）。⚠ 不能只写 `from_skill_id == 8`：昔涟自己的强化普攻也是槽 8；两个开拓者的标记由各自文件在昔涟忆灵技能 10 落地时打上。③ 动作与 1415 的 `true_self_ode_spends_three_story` 同形：`INSERT_ACTION` 让德谬歌立即行动，`CAST_SKILL { skill: SKILL, skill_id: 1, target: summon }` 自动施放她自己的忆灵技槽 1（【花与箭的舞曲】）；不需要 `REPLACE_SKILL`（`REPLACE_SKILL` 只作用于角色槽位，且德谬歌本来就装备着槽 1）。判据 `MemospriteSlotCastTest`（现在按德谬歌自己的伤害实例判，不再只看敌人掉血）。"
     }
   ],
   "_gaps": [
