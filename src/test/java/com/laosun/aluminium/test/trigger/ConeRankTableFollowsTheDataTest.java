@@ -36,10 +36,12 @@ import java.util.TreeMap;
  * {@code CONSUME_HP} cases were outside its scope. And nearly every cone judge builds its wearer with
  * {@code Weapon.build(cone, level, false, 1)} - rank 1 - so ranks 2 to 5 had no judge at all.
  *
- * <p><b>How a shape is judged.</b> A family is one rule id plus one slot of its {@code do} array, collected across
- * every rank the data has a row for, once for {@code percent} and once for {@code base_chance}. When all ranks state
- * the same value, that value is looked up in rank 1's {@code skill_value} at scale 1, 1/100 and 100 - the data stores
- * some parameters as a percentage and some as a fraction - and a match whose last-rank value differs is an offense.
+ * <p><b>How a shape is judged.</b> A family is one rule id plus one effect slot and one of {@code percent},
+ * {@code base_chance} or {@code amount}, or one rule-level {@code chance}; it is collected across every rank the data
+ * has a row for. When all ranks state the same value, that value is looked up in rank 1's {@code skill_value} at scale
+ * 1, 1/100 and 100 - the data stores some parameters as a percentage and some as a fraction - and a match whose
+ * last-rank value differs is an offense. A flat value that matches a parameter which is itself constant across all
+ * ranks is accepted (23055's fixed 10 energy is a constant #2 and must not be misread as #5 at scale 100).
  */
 public class ConeRankTableFollowsTheDataTest {
 
@@ -93,11 +95,19 @@ public class ConeRankTableFollowsTheDataTest {
                             continue;
                         }
                         JsonObject rule = ruleElement.getAsJsonObject();
-                        JsonElement doElement = rule.get("do");
-                        if (rule.get("id") == null || doElement == null || !doElement.isJsonArray()) {
+                        if (rule.get("id") == null) {
                             continue;
                         }
                         String ruleId = rule.get("id").getAsString();
+                        JsonElement ruleChance = rule.get("chance");
+                        if (ruleChance != null && !ruleChance.isJsonNull()) {
+                            byFamily.computeIfAbsent(ruleId + " :: rule :: chance", k -> new LinkedHashMap<>())
+                                    .put(rank, ruleChance.getAsDouble());
+                        }
+                        JsonElement doElement = rule.get("do");
+                        if (doElement == null || !doElement.isJsonArray()) {
+                            continue;
+                        }
                         JsonArray effects = doElement.getAsJsonArray();
                         for (int slot = 0; slot < effects.size(); slot++) {
                             JsonElement effectElement = effects.get(slot);
@@ -116,11 +126,27 @@ public class ConeRankTableFollowsTheDataTest {
                                                 k -> new LinkedHashMap<>())
                                         .put(rank, baseChance.getAsDouble());
                             }
+                            JsonElement amount = effect.get("amount");
+                            if (amount != null && !amount.isJsonNull()) {
+                                byFamily.computeIfAbsent(ruleId + " :: " + slot + " :: amount",
+                                                k -> new LinkedHashMap<>())
+                                        .put(rank, amount.getAsDouble());
+                            }
                         }
                     }
                 }
                 double[] first = params.get(RANKS.get(0));
                 double[] last = params.get(RANKS.get(RANKS.size() - 1));
+                boolean[] constant = new boolean[first.length];
+                for (int i = 0; i < constant.length; i++) {
+                    constant[i] = true;
+                    for (double[] row : params.values()) {
+                        if (row.length <= i || Math.abs(row[i] - first[i]) > EPS) {
+                            constant[i] = false;
+                            break;
+                        }
+                    }
+                }
                 for (Map.Entry<String, Map<String, Double>> family : byFamily.entrySet()) {
                     Map<String, Double> byRank = family.getValue();
                     if (byRank.size() < RANKS.size()) {
@@ -132,6 +158,21 @@ public class ConeRankTableFollowsTheDataTest {
                         continue;
                     }
                     double flat = distinct.iterator().next();
+                    boolean constantMatch = false;
+                    for (int i = 0; i < first.length && !constantMatch; i++) {
+                        if (!constant[i]) {
+                            continue;
+                        }
+                        for (double candidate : SCALES) {
+                            if (Math.abs(first[i] * candidate - flat) < EPS) {
+                                constantMatch = true;
+                                break;
+                            }
+                        }
+                    }
+                    if (constantMatch) {
+                        continue;
+                    }
                     for (int i = 0; i < Math.min(first.length, last.length); i++) {
                         double scale = 0;
                         for (double candidate : SCALES) {
