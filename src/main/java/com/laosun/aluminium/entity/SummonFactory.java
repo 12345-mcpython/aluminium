@@ -368,6 +368,7 @@ public final class SummonFactory {
         Memosprites.validate(spec, "SummonFactory.memosprite(master, spec)");
         AttributeBuilder panel = panelOf(master, spec, resourceValue);
         Summon summon = new Summon(spec.name(), Camp.PLAYER, panel.build());
+        summon.setHealthLink(Boolean.TRUE.equals(spec.healthLink()));
         summon.setLevel(master.getLevel());
         declareResources(summon, spec);
         if (spec.aggro() != null) {
@@ -407,6 +408,7 @@ public final class SummonFactory {
         Memosprites.validate(spec, "SummonFactory.servant(master, spec)");
         AttributeBuilder panel = panelOf(master, spec, resourceValue);
         Summon summon = new Summon(spec.name(), Camp.PLAYER, panel.build());
+        summon.setHealthLink(Boolean.TRUE.equals(spec.healthLink()));
         summon.setLevel(master.getLevel());
         declareResources(summon, spec);
         if (spec.aggro() != null) {

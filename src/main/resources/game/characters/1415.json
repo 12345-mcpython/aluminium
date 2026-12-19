@@ -3,7 +3,7 @@
   "character": 1415,
   "skill_levels": {"COMMON": 6, "SKILL": 10, "TALENT": 10, "ULTRA": 10},
   "_status": "partial",
-  "_note": "本文件说明自己的数字来自哪一行（M-32）。`skill_levels`：COMMON 6（普攻），SKILL/TALENT/ULTRA 10。\n本角色（忆灵 + 结界）的规则主体已落地：终结技（召唤德谬歌/立即额外回合/激活队友终结技/进入往昔的涟漪/强化普攻/暴击率/永久结界/单场一次）与强化终结技、天赋的追忆阈值与未来循环及溢出、战技结界与真伤骑手、秘技展开结界、三条行迹、六个星魂、忆灵技能 1（花与箭的舞曲）与真我弹射、忆灵技能 2 的非黄金裔增伤分支与黄金裔专属 Ode 路由、忆灵技能 3 的生命上限光环与持续效果减 1；黄金裔的专属 Ode 技能由目标侧规则实现。每个条款的写法、出处与判据见对应规则。\n仍开：忆灵技能 3 的「生命值百分比同步」与「界外」语义。见 `_gaps`。",
+  "_note": "本文件说明自己的数字来自哪一行（M-32）。`skill_levels`：COMMON 6（普攻），SKILL/TALENT/ULTRA 10。\n本角色（忆灵 + 结界）的规则主体已落地：终结技（召唤德谬歌/立即额外回合/激活队友终结技/进入往昔的涟漪/强化普攻/暴击率/永久结界/单场一次）与强化终结技、天赋的追忆阈值与未来循环及溢出、战技结界与真伤骑手、秘技展开结界、三条行迹、六个星魂、忆灵技能 1（花与箭的舞曲）与真我弹射、忆灵技能 2 的非黄金裔增伤分支与黄金裔专属 Ode 路由、忆灵技能 3 的生命上限光环、生命值百分比联动与持续效果减 1；黄金裔的专属 Ode 技能由目标侧规则实现。每个条款的写法、出处与判据见对应规则。\n仍开：忆灵技能 3 的「界外」语义。见 `_gaps`。",
   "resources": [
     {
       "id": "char:1415/ego_bounce_stacks",
@@ -1391,7 +1391,7 @@
         }
       ],
       "source": "1415 昔涟 忆灵技能 3 等待，在所有的过去 (1141503): 「德谬歌在场时，昔涟与德谬歌的生命上限提高24%。」",
-      "_note": "「**德谬歌在场时，昔涟与德谬歌的生命上限提高 24%**」—— `SUMMONED` + `actor is_my_summon` 给 `self` 和 `summon` 各挂一条 `MODIFY_ATTR HEALTH`，两条的 `percent_from` 都读忆灵技能 3 的 `#1`（`summon_param:3:0`）：COMMON Lv6 = 0.24，E5 把忆灵技能 3 升到 Lv7 后自动变成 0.264。⚠ 德谬歌的生命上限是**它自己的**：`Summon.damageBase` 的注记引 `ServantConfig.SyncPropertyExceptList` 写明它的 `MaxHP` 不在同步列表里（死龙、德谬歌都保留自己的 MaxHP）；`memosprites/1415.json` 的 `HEALTH percent: 1.0` 只决定它初始面板是昔涟当时生命上限的 100%，之后双方各自按自己的 base 吃百分比修饰。因此本条对两条各自写 `percent`（不强制同值），两条当前生命上限会随各自的基础值和其它 HP% 修饰而可能不同。`while_summon_count: 1` 是「德谬歌在场时」的活门槛，写法与 1222 的浮元光环同形；`permanent: true` 让它在离场由门槛摘除前不计时。德谬歌的初始 100% 生命面板在 `memosprites/1415.json` 里，先于本条；它的初始 100% 由 `CyreneCombatTest` 对 `baseValue()` 检查。⚠ 本条只做生命上限；同一技能的「生命值百分比同步」仍未实现。判据 `CyreneMemospriteHealthTest#thePresenceRaisesBothHealthCapsByTheSkillRow` 与 `#theFifthEidolonRaisesTheSkillRowAndTheAura`。"
+      "_note": "「**德谬歌在场时，昔涟与德谬歌的生命上限提高 24%**」—— `SUMMONED` + `actor is_my_summon` 给 `self` 和 `summon` 各挂一条 `MODIFY_ATTR HEALTH`，两条的 `percent_from` 都读忆灵技能 3 的 `#1`（`summon_param:3:0`）：COMMON Lv6 = 0.24，E5 把忆灵技能 3 升到 Lv7 后自动变成 0.264。⚠ 德谬歌的生命上限是**它自己的**：`Summon.damageBase` 的注记引 `ServantConfig.SyncPropertyExceptList` 写明它的 `MaxHP` 不在同步列表里（死龙、德谬歌都保留自己的 MaxHP）；`memosprites/1415.json` 的 `HEALTH percent: 1.0` 只决定它初始面板是昔涟当时生命上限的 100%，之后双方各自按自己的 base 吃百分比修饰。因此本条对两条各自写 `percent`（不强制同值），两条当前生命上限会随各自的基础值和其它 HP% 修饰而可能不同。`while_summon_count: 1` 是「德谬歌在场时」的活门槛，写法与 1222 的浮元光环同形；`permanent: true` 让它在离场由门槛摘除前不计时。德谬歌的初始 100% 生命面板在 `memosprites/1415.json` 里，先于本条；它的初始 100% 由 `CyreneCombatTest` 对 `baseValue()` 检查。⚠ 本条只做生命上限；同一技能的「生命值百分比同步」由 `memosprites/1415.json` 的 `health_link` 实现（读取忆灵当前生命值时按昔涟的 HP% 同步，不发治疗/伤害事件）。判据 `CyreneMemospriteHealthTest#thePresenceRaisesBothHealthCapsByTheSkillRow` 与 `#theFifthEidolonRaisesTheSkillRowAndTheAura`。"
     },
     {
       "on": "CAST_SETUP",
@@ -1875,7 +1875,6 @@
     }
   ],
   "_gaps": [
-    "⛔ **忆灵技能 3「等待，在所有的过去」的生命值百分比同步**：「昔涟的生命值百分比变化时，德谬歌的生命值百分比也会相应变化」尚未实现；当前只落地了生命上限 +24%（`memosprite_presence_raises_health_caps`）与德谬歌施放后持续效果减 1，没有引擎侧的 HP% 联动。",
     "⛔ **忆灵技能 3 的「界外」**：「德谬歌的速度保持为 0，并且不会出现在行动序列上，在场时为界外」；速度 0/不进行动序列由 `memosprites/1415.json` 的 `SPEED flat 0, by_ability` 面板表达，但「界外」的目标性/区域语义尚未建模，需确认其精确规则（是否等同不可选中、以及作用于哪些目标选择）后再实现。"
   ]
 }

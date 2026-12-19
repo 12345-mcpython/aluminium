@@ -3,6 +3,7 @@ package com.laosun.aluminium.entity;
 import com.laosun.aluminium.model.DoubleValue;
 import com.laosun.aluminium.enums.AttributeType;
 import com.laosun.aluminium.enums.Camp;
+import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.Setter;
 import lombok.ToString;
@@ -79,6 +80,85 @@ public class Summon extends CanHit {
      * cleaned up.
      */
     private CanHit master;
+
+    /**
+     * Whether this memosprite's current-HP percentage follows its master's (the `health_link` spec flag).
+     */
+    private boolean healthLink;
+
+    /**
+     * The master HP percentage last applied. Internal bookkeeping; a direct read of the memosprite's HP is the
+     * synchronization point, so no listener is installed on the master.
+     */
+    @Getter(AccessLevel.NONE)
+    @Setter(AccessLevel.NONE)
+    private Double lastSyncedMasterHpPct;
+
+    /**
+     * Points this summon at its master and initializes a linked HP percentage immediately when the spec asked for one.
+     */
+    public void setMaster(CanHit master) {
+        this.master = master;
+        lastSyncedMasterHpPct = null;
+        syncHealthFromMaster();
+    }
+
+    /**
+     * Turns the health-percentage link on or off. Turning it on applies the master's current share immediately.
+     */
+    public void setHealthLink(boolean healthLink) {
+        this.healthLink = healthLink;
+        if (healthLink) {
+            lastSyncedMasterHpPct = null;
+            syncHealthFromMaster();
+        }
+    }
+
+    /**
+     * The current HP of a linked memosprite follows its master's HP percentage on every read. The synchronization
+     * write is direct (not a heal, not damage, no events): the game's rule says the synced HP is not received healing.
+     */
+    @Override
+    public double getCurrentHp() {
+        syncHealthFromMaster();
+        return super.getCurrentHp();
+    }
+
+    private void syncHealthFromMaster() {
+        if (!healthLink || master == null || isDeath()) {
+            return;
+        }
+        double masterMax = master.getMaxHp();
+        double percentage = masterMax <= 0 ? 0.0 : Math.clamp(master.getCurrentHp() / masterMax, 0.0, 1.0);
+        if (lastSyncedMasterHpPct == null || Double.compare(lastSyncedMasterHpPct, percentage) != 0) {
+            setCurrentHpForDerivedState(percentage * getMaxHp());
+            lastSyncedMasterHpPct = percentage;
+        }
+    }
+
+    @Override
+    public boolean takeDamage(double damage, boolean mayDie) {
+        syncHealthFromMaster();
+        return super.takeDamage(damage, mayDie);
+    }
+
+    @Override
+    public void heal(double amount) {
+        syncHealthFromMaster();
+        super.heal(amount);
+    }
+
+    @Override
+    public double consumeHp(double amount) {
+        syncHealthFromMaster();
+        return super.consumeHp(amount);
+    }
+
+    @Override
+    public void reserveMaxHp(double amount) {
+        syncHealthFromMaster();
+        super.reserveMaxHp(amount);
+    }
 
     /**
      * Whether this is a panel-less summon (an action-bar-only summon with no panel of its own) rather than a

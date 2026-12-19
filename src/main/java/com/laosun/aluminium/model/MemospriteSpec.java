@@ -31,6 +31,12 @@ import java.util.List;
  * have no number in any document and no memosprite stat table in this data set, so they are deliberately
  * left at 0 and registered as a gap rather than guessed at.
  *
+ * <p><b>Health-percentage link.</b> {@code health_link: true} means the memosprite's current-HP percentage follows
+ * its summoner's instead of living independently: when the summoner's current or maximum HP changes, the memosprite
+ * is re-synced against the same percentage when its HP is read. The write is direct, so it is neither a heal nor a
+ * damage instance and fires no {@code HEALED} / {@code HP_LOST} event (1415 Cyrene (昔涟)'s 德谬歌 (Demiurge), skill 3
+ * 「昔涟的生命值百分比变化时，德谬歌的生命值百分比也会相应变化」).
+ *
  * @param name   the memosprite's name as the text writes it (e.g. the Garmentmaker (衣匠))
  * @param source where the panel numbers come from - the document and rule, with the placeholders and the
  *               parameter list, so a number can be traced back
@@ -40,6 +46,8 @@ import java.util.List;
  * @param aggro  the servant's aggro (仇恨) weight, or {@code null} to leave the engine's regular tier (100). Every
  *               document that describes a servant states one ("ServantID 11413 - 仇恨: 125"), so {@code null}
  *               means "no document says", not "it is an ordinary unit"
+ * @param healthLink whether the memosprite's current-HP percentage follows its summoner's, or {@code null}/false for
+ *                   an independent HP bar
  */
 public record MemospriteSpec(@SerializedName("name") String name,
                              @SerializedName("source") String source,
@@ -53,8 +61,9 @@ public record MemospriteSpec(@SerializedName("name") String name,
                               * Resources this summon DECLARES (1141526's [故事], which the sentence puts on the memosprite).
                               *
                               * <p>Without a declaration site, a `GAIN_RESOURCE` aimed at a summon is accepted by the loader and then silently grants nothing -- measured.
-                              */
-                             @SerializedName("resources") List<com.laosun.aluminium.model.ResourceSpec> resources) {
+                             */
+                             @SerializedName("resources") List<com.laosun.aluminium.model.ResourceSpec> resources,
+                             @SerializedName("health_link") Boolean healthLink) {
 
     /**
      * One Memosprite skill (忆灵技能) of this memosprite, as the game states it: a SLOT and the level its row is read at.
@@ -88,6 +97,14 @@ public record MemospriteSpec(@SerializedName("name") String name,
      */
     public MemospriteSpec(String name, String source, String note, List<Panel> panel, Attack attack, Double aggro) {
         this(name, source, note, panel, attack, aggro, null, null, null);
+    }
+
+    /**
+     * The full pre-link shape, kept for callers that build a spec without the health link.
+     */
+    public MemospriteSpec(String name, String source, String note, List<Panel> panel, Attack attack, Double aggro,
+                          Integer servantId, List<SkillRow> skills, List<ResourceSpec> resources) {
+        this(name, source, note, panel, attack, aggro, servantId, skills, resources, null);
     }
 
     /**

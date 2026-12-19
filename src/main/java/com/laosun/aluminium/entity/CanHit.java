@@ -119,6 +119,20 @@ public abstract class CanHit implements BattleEvent, MoveEvent, DamageEvent, Att
     }
 
     /**
+     * Writes current HP without firing damage/heal events: a derived state write, not a heal or an instance.
+     *
+     * <p>Reader: 1415's memosprite health-percentage link. The game's own text says the synced HP is not received
+     * healing; the memosprite's current value is simply kept equal to its summoner's HP percentage.
+     */
+    protected void setCurrentHpForDerivedState(double hp) {
+        if (isDeath()) {
+            return;
+        }
+        double ceiling = Math.max(0, getMaxHp());
+        health.hp(Math.max(0, Math.min(hp, ceiling)));
+    }
+
+    /**
      * Lowers this unit's <b>maximum</b> HP by {@code amount} and brings the current value down with it.
      *
      * <p>「欢愉负债会占据生命上限，占据部分若包含当前生命值，则该部分当前生命值立即流失。」 — the ceiling drops, and whatever
