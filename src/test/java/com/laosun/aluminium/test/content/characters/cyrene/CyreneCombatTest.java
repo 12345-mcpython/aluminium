@@ -466,6 +466,16 @@ public class CyreneCombatTest {
         }
     }
 
+    /**
+     * At Eidolon 5 the Skill is raised by 2: the base share moves from the Lv10 row's 0.24 to the Lv12 row's 0.264.
+     * Two marked allies then add 2 x 0.06, so the rider is 0.384; a frozen literal would stay at 0.36.
+     */
+    @Test
+    public void theEidolonTwoZoneRiderFollowsTheRaisedSkillRow() {
+        Assertions.assertEquals(0.264 + 0.12, zoneRiderShare(5, 2), 1e-9,
+                "the base share is read from SKILL:0 at the raised level, not frozen at 24%");
+    }
+
     /** The zone true rider's ratio on a board with the given Eidolon rank and marked allies. */
     private static double zoneRiderShare(int eidolonRank, int markedAllies) {
         com.laosun.aluminium.entity.Character striker =

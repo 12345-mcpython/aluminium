@@ -2234,18 +2234,20 @@ public final class TriggerInterpreter {
         if (damageType == null && "TALENT".equalsIgnoreCase(args.skill())) {
             damageType = DamageType.TALENT;
         }
-        // A share that grows with how many allies hold a state: `percent + per x count`. Expressed as a factor on the BASE
-        // because that is where `percent` has already been multiplied in (the base is `percent x the source magnitude`), so
-        // `base x (percent + term) / percent` is exactly the share the sentence describes - and it leaves every other row
-        // (no `percent_per_ally_state`) untouched.
+        // A share that grows with how many allies hold a state: `share + per x count`. The base already carries the
+        // resolved share (literal, row read or provider) x the source magnitude, so expressing the term as a factor on
+        // the base keeps every rule without `percent_per_ally_state` untouched while letting a row-read base carry the
+        // per-ally layer too.
         Double perAlly = args.percentPerAllyState();
         boolean statesTheCountedState = (args.allyState() != null && !args.allyState().isBlank())
                 || (args.allyStates() != null && !args.allyStates().isEmpty());
-        if (perAlly != null && statesTheCountedState
-                && base != 0 && magnitude.getPercent() != null && magnitude.getPercent() > 0) {
-            double term = TriggerMagnitudes.allyStateTerm(magnitude, ctx);
-            if (term != 0) {
-                base *= 1 + term / magnitude.getPercent();
+        if (perAlly != null && statesTheCountedState && base != 0) {
+            double share = TriggerMagnitudes.shareOf(magnitude, ctx);
+            if (share > 0) {
+                double term = TriggerMagnitudes.allyStateTerm(magnitude, ctx);
+                if (term != 0) {
+                    base *= 1 + term / share;
+                }
             }
         }
         double settledBase = damageType == DamageType.ELATION
