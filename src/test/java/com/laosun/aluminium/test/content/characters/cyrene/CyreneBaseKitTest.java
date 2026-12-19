@@ -6,6 +6,7 @@ import com.laosun.aluminium.model.EffectSpec;
 import com.laosun.aluminium.entity.Character;
 import com.laosun.aluminium.entity.Enemy;
 import com.laosun.aluminium.entity.EnemyFactory;
+import com.laosun.aluminium.entity.Summon;
 import com.laosun.aluminium.enums.AttributeType;
 import com.laosun.aluminium.enums.TriggerEvent;
 import com.laosun.aluminium.test.support.BattleFixture;
@@ -257,5 +258,46 @@ public class CyreneBaseKitTest {
                 () -> Assertions.assertTrue(heldIt, "precondition: the ally holds it"),
                 () -> Assertions.assertFalse(still, "acting consumes it"),
                 () -> Assertions.assertEquals(before + 1, after, 1e-9, "and she is credited one point"));
+    }
+
+    /**
+     * 1415's trace 记忆的净子: 「队友的忆灵被召唤时获得【未来】，忆灵持有的【未来】不会被消耗」.
+     * The memosprite must not be counted as a teammate that gave 【追忆】 either.
+     */
+    @Test
+    public void theMemoryTraceGivesFutureToATeammatesMemospriteAndKeepsIt() {
+        Character cyrene = CharacterFactory.create(CYRENE, LEVEL);
+        Character aglaea = CharacterFactory.create(1402, LEVEL);
+        Battle battle = BattleFixture.started(List.of(cyrene, aglaea),
+                List.of(BattleFixture.monster()), fixed());
+        battle.processRequests();
+
+        Summon teammateMem = battle.summonMemosprite(aglaea);
+        battle.processRequests();
+        Assertions.assertNotNull(teammateMem, "precondition: Aglaea's memosprite is on the field");
+        Assertions.assertTrue(teammateMem.getBuffManager().hasState(FUTURE),
+                "「队友的忆灵被召唤时获得【未来】」");
+
+        Summon ownMem = battle.summonMemosprite(cyrene);
+        battle.processRequests();
+        Assertions.assertNotNull(ownMem, "precondition: Cyrene's Demiurge is on the field");
+        Assertions.assertFalse(ownMem.getBuffManager().hasState(FUTURE),
+                "「队友的忆灵」 excludes Cyrene's own memosprite");
+
+        int extraHitsBefore = ownMem.getResources().value("char:1415/memosprite_extra_hit");
+        int recollectionBefore = recollectionOf(cyrene);
+        battle.fire(com.laosun.aluminium.trigger.TriggerPayload.Simple.of(TriggerEvent.TURN_START,
+                teammateMem, teammateMem, 0, 0));
+        battle.processRequests();
+
+        Assertions.assertTrue(teammateMem.getBuffManager().hasState(FUTURE),
+                "「忆灵持有的【未来】不会被消耗」");
+        Assertions.assertFalse(teammateMem.getBuffManager().hasState("char:1415/remembrance_received"),
+                "a memosprite is not a teammate that gave Recollection");
+        Assertions.assertEquals(extraHitsBefore,
+                ownMem.getResources().value("char:1415/memosprite_extra_hit"),
+                "the true-self ode's teammate count does not grow from a memosprite");
+        Assertions.assertEquals(recollectionBefore, recollectionOf(cyrene),
+                "no Recollection is paid for a memosprite's Future");
     }
 }

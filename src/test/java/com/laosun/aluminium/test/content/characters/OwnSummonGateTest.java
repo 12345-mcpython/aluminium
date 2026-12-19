@@ -42,7 +42,8 @@ public class OwnSummonGateTest {
     /**
      * Rules that deliberately accept ANY memosprite. The target-side Ode rules are triggered by the teammate
      * Cyrene's Demiurge, not by the rule owner's memosprite; 1512's guest rule watches a guest's summon; and
-     * 8007/8008's Eidolon 2 asks for a memosprite that is explicitly NOT their own.
+     * 8007/8008's Eidolon 2 asks for a memosprite that is explicitly NOT their own; 1415's 记忆的净子 trace hands
+     * 【未来】 to a teammate's newly summoned memosprite and explicitly excludes her own Demiurge.
      */
     private static final Set<String> DELIBERATE_ANY_SUMMON_RULES = Set.of(
             "memosprite_ode_of_romance_marks_aglaea",
@@ -68,7 +69,8 @@ public class OwnSummonGateTest {
             "memosprite_ode_of_genesis_also_reaches_his_memosprite",
             "memosprite_ode_of_genesis_raises_his_attack_and_crit",
             "guest_summon_attack_grants_vibes",
-            "eidolon2_another_memosprite_pays_energy");
+            "eidolon2_another_memosprite_pays_energy",
+            "trace_memory_friends_give_a_new_memosprite_future");
 
     private static final Map<Integer, List<String>> OWN_SUMMON_RULES = new LinkedHashMap<>();
 

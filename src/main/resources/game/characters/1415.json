@@ -59,6 +59,17 @@
               "state": "char:1415/remembrance_received"
             }
           }
+        },
+        {
+          "type": "not",
+          "term": {
+            "type": "entity",
+            "entity": "actor",
+            "json": {
+              "is_summon": true,
+              "is_panel_less_summon": false
+            }
+          }
         }
       ],
       "do": [
@@ -82,6 +93,17 @@
           "entity": "actor",
           "json": {
             "state": "char:1415/future"
+          }
+        },
+        {
+          "type": "not",
+          "term": {
+            "type": "entity",
+            "entity": "actor",
+            "json": {
+              "is_summon": true,
+              "is_panel_less_summon": false
+            }
           }
         }
       ],
@@ -607,6 +629,17 @@
           "json": {
             "state": "char:1415/future"
           }
+        },
+        {
+          "type": "not",
+          "term": {
+            "type": "entity",
+            "entity": "actor",
+            "json": {
+              "is_summon": true,
+              "is_panel_less_summon": false
+            }
+          }
         }
       ],
       "do": [
@@ -621,8 +654,8 @@
           "amount": 1
         }
       ],
-      "source": "1415 昔涟 天赋 141504：「**持有【未来】的我方目标行动时消耗【未来】使昔涟获得 1 点【追忆】**」。",
-      "_note": "⭐ **2026-10-02 实测三条**：① 本条对**队友的 `TURN_START`** 会发（去掉条件后读数 `【追忆】 0.0 -> 1.0`）；② 门必须是 **`actor has_state 未来`**，因为 `actor_stacks:未来` 读的是**计数器**、对状态**恒假**；③ 而 `REMOVE_STACK{buff, amount}` 没能拿掉它 ⇒ 改用 **`REMOVE_STATE`**（该 arm 自述：“`REMOVE_STATE` takes all of them off”，而 `BuffManager.removeNamedStacks` **并不看 `permanent`**）。  ⚠ 目标用 **`attacker`**：`target` 在**不带目标的 `TURN_START`** 上会报“Effect targets \\\"target\\\" but this event has no such party”（实测：三个旧判据因此挂掉）。"
+      "source": "1415 昔涟 天赋 141504：「**持有【未来】的我方目标行动时消耗【未来】使昔涟获得 1 点【追忆】**」；1415 昔涟 行迹 记忆的净子 (1415101): 「忆灵持有的【未来】不会被消耗。」",
+      "_note": "⭐ **2026-10-02 实测三条**：① 本条对**队友的 `TURN_START`** 会发（去掉条件后读数 `【追忆】 0.0 -> 1.0`）；② 门必须是 **`actor has_state 未来`**，因为 `actor_stacks:未来` 读的是**计数器**、对状态**恒假**；③ 而 `REMOVE_STACK{buff, amount}` 没能拿掉它 ⇒ 改用 **`REMOVE_STATE`**（该 arm 自述：“`REMOVE_STATE` takes all of them off”，而 `BuffManager.removeNamedStacks` **并不看 `permanent`**）。  ⚠ 目标用 **`attacker`**：`target` 在**不带目标的 `TURN_START`** 上会报“Effect targets \\\"target\\\" but this event has no such party”（实测：三个旧判据因此挂掉）。 ⭐ 行迹「记忆的净子」第二半：「忆灵持有的【未来】不会被消耗」⇒ 条件加 `not (actor is_summon 且 !is_panel_less_summon)`；角色与非忆灵召唤物仍按天赋消耗。判据 `CyreneBaseKitTest#theMemoryTraceGivesFutureToATeammatesMemospriteAndKeepsIt`（角色那一半见 `theBattleStartGivesTheBoostAndTheFutureThenTheAllySpendsIt`）。"
     },
     {
       "id": "talent_cleanses_at_a_full_recollection",
@@ -1072,6 +1105,27 @@
       ],
       "source": "1415 昔涟 忆灵技能 10 「献予「创世」之诗」（数据槽位 13）：「本场战斗中，开拓者•记忆施放强化普攻后，德谬歌立即获得1个额外回合并自动施放【花与箭的舞曲】。」",
       "_note": "「**开拓者•记忆施放强化普攻后，德谬歌立即获得 1 个额外回合**并自动施放【花与箭的舞曲】」—— ① 这句的目标是**昔涟自己的忆灵德谬歌**，所以规则挂在 1415 名下（`summon` 才解析成德谬歌）；它原来写在 8007/8008 的 `memosprite_ode_of_genesis_gives_it_an_extra_turn_after_the_reinforced_basic_attack` 里，目标写 `attacker`，实际拿到额外回合的是**开拓者自己** ✗（旧判据只看敌人掉血与德谬歌有没有槽 1，没有看是谁动的手）。② 触发条件：`CAST_SETUP` + `from_skill_id == 8` + 行动者持有 `char:8007/ode_to_creation` 或 `char:8008/ode_to_creation`（两版开拓者的同一句）+ 德谬歌在场（`self_summon_count >= 1`）。⚠ 不能只写 `from_skill_id == 8`：昔涟自己的强化普攻也是槽 8；两个开拓者的标记由各自文件在昔涟忆灵技能 10 落地时打上。③ 动作与 1415 的 `true_self_ode_spends_three_story` 同形：`INSERT_ACTION` 让德谬歌立即行动，`CAST_SKILL { skill: SKILL, skill_id: 1, target: summon }` 自动施放她自己的忆灵技槽 1（【花与箭的舞曲】）；不需要 `REPLACE_SKILL`（`REPLACE_SKILL` 只作用于角色槽位，且德谬歌本来就装备着槽 1）。判据 `MemospriteSlotCastTest`（现在按德谬歌自己的伤害实例判，不再只看敌人掉血）。"
+    },
+    {
+      "on": "SUMMONED",
+      "id": "trace_memory_friends_give_a_new_memosprite_future",
+      "_status": "implemented",
+      "when": [
+        "actor is_summon",
+        "!actor is_panel_less_summon",
+        "actor is_ally",
+        "!actor is_my_summon"
+      ],
+      "do": [
+        {
+          "op": "APPLY_BUFF",
+          "buff": "char:1415/future",
+          "permanent": true,
+          "target": "actor"
+        }
+      ],
+      "source": "1415 昔涟 行迹 记忆的净子 (1415101): 「队友的忆灵被召唤时获得【未来】，忆灵持有的【未来】不会被消耗。」",
+      "_note": "「**队友的忆灵被召唤时获得【未来】**」—— `SUMMONED` + `actor is_summon` + `!actor is_panel_less_summon`（只认忆灵，不含阿哈/账账这类非忆灵召唤物）+ `actor is_ally` + `!actor is_my_summon`（队友的，不是昔涟自己的德谬歌）→ `APPLY_BUFF char:1415/future permanent target actor`。同句后半「忆灵持有的【未来】不会被消耗」由 `talent_spends_future_for_recollection` 的「不是忆灵」否条件承担；`true_self_counts_a_new_allies_recollection_first` 与 `true_self_marks_the_allies_that_gave_one` 也用同一道否条件，忆灵因此不会被误算成给出【追忆】的队友。判据 `CyreneBaseKitTest#theMemoryTraceGivesFutureToATeammatesMemospriteAndKeepsIt`。"
     }
   ],
   "_gaps": [
