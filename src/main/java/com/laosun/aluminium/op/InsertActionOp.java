@@ -9,7 +9,8 @@ import com.laosun.aluminium.model.TriggerSpec;
  *
  * <p>Not {@code EXTRA_TURN}: that one cuts into a queue the unit is already in, and a memosprite at Speed 0 is not in
  * it at all (the game pins it there with a speed override). Registered here so the op has one dispatch path; it has no
- * load-time checks today (it falls through to {@code TriggerValidator}'s default arm).
+ * load-time checks today (it falls through to {@code TriggerValidator}'s default arm). A second action for the same
+ * unit queues another turn; a different unit while one is waiting is refused by the queue and reported here.
  */
 public final class InsertActionOp implements OpHandler<OpArgs> {
 
@@ -34,7 +35,7 @@ public final class InsertActionOp implements OpHandler<OpArgs> {
         var acting = ctx.requireTarget("target");
         if (!ctx.battle().insertAction(acting)) {
             throw new IllegalStateException("INSERT_ACTION makes " + acting.getName()
-                    + " act now, but it is dead or already waiting to act");
+                    + " act now, but it is dead or another unit is already waiting to act");
         }
     }
 }

@@ -99,19 +99,44 @@ public final class Queue {
      *
      * <p>Why a separate slot rather than a heap entry: the heap is a schedule, and a unit with no action value cannot have one. This is
      * "who acts next regardless of the clock", which is what an inserted action is, and it is what `move()` hands out first.
+     *
+     * <p>Note: A second inserted action for the SAME unit is another turn owed rather than a duplicate; see
+     * {@link #insertedTurnsOwed}. A second unit while one is waiting is still refused - the same one-slot limitation
+     * the extra-turn slot documents above.
      */
     private Signal insertedSignal;
 
     /**
+     * How many inserted actions {@link #insertedSignal}'s unit still owes.
+     *
+     * <p>Reader: 1415 Cyrene's ultimate gives 德谬歌 an extra turn, and the same ultimate can raise 【故事】 to 3, whose
+     * clause gives her another. They are two grants to the same unit and both are owed; 1502's Aha extra turn is the
+     * other reader. The first pending turn is the one {@link #insertedSignal} names; the counter keeps the rest without
+     * changing the waiting-unit check.
+     */
+    private int insertedTurnsOwed;
+
+    /**
      * Schedules an inserted action: the unit acts at the next {@link #move()}, and the clock does NOT move for it.
      *
-     * @return whether it was accepted; a dead unit, or one already waiting, is refused rather than silently queued twice
+     * <p>A second call for the same unit is another extra turn owed, not a duplicate; a different unit while one is
+     * already waiting is still refused.
+     *
+     * @return whether it was accepted; a dead unit, or a different unit that is already waiting, is refused
      */
     public boolean insertAction(CanHit actor) {
-        if (actor == null || actor.isDeath() || insertedSignal != null) {
+        if (actor == null || actor.isDeath()) {
             return false;
         }
+        if (insertedSignal != null) {
+            if (insertedSignal.getCanHit() != actor) {
+                return false;
+            }
+            insertedTurnsOwed++;
+            return true;
+        }
         insertedSignal = Signal.inserted(actor);
+        insertedTurnsOwed = 1;
         return true;
     }
 
@@ -394,8 +419,14 @@ public final class Queue {
         // An inserted action cuts in front of everything, and the clock does not move for it -- the same "the clock does not
         // move" the extra turn states, but WITHOUT needing a place in the heap, which is what a zero-speed unit cannot have.
         if (insertedSignal != null) {
-            currentActor = insertedSignal;
-            insertedSignal = null;
+            Signal inserted = insertedSignal;
+            if (insertedTurnsOwed > 1) {
+                insertedTurnsOwed--;
+            } else {
+                insertedSignal = null;
+                insertedTurnsOwed = 0;
+            }
+            currentActor = inserted;
             return 0;
         }
         // First handle "the pending restore left over from the previous extra turn",

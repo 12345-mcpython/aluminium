@@ -18,7 +18,8 @@ import java.util.List;
  * can never be in the action order, so an "extra turn" in the queue sense is impossible for it.
  *
  * <p>The readings are the ones that would catch the two ways this could be wrong: the memosprite must really act (the enemy loses HP), and it
- * must be a unit the action order does NOT contain -- otherwise this is just `EXTRA_TURN` spelled differently.
+ * must be a unit the action order does NOT contain -- otherwise this is just `EXTRA_TURN` spelled differently. A second insertion for the
+ * same unit is another turn owed, not a duplicate: 1415's ultimate and the 【故事】 third point can both grant 德谬歌 a turn in one cast.
  */
 public class InsertedActionTest {
     private static final int LEVEL = 80;
@@ -40,7 +41,8 @@ public class InsertedActionTest {
         battle.processRequests();
 
         Assertions.assertTrue(battle.insertAction(demiurge), "a unit outside the order can still be inserted");
-        Assertions.assertFalse(battle.insertAction(demiurge), "and it is not queued twice");
+        Assertions.assertTrue(battle.insertAction(demiurge),
+                "a second inserted action for the same unit is another turn owed, not a duplicate");
 
         // stepping forward hands the inserted action out; afterMove() must not try to re-time a heap it is not in
         battle.stepForward();
@@ -48,6 +50,13 @@ public class InsertedActionTest {
                 "the inserted action is WHO steps forward -- a weaker reading would pass even if nothing was inserted");
         Assertions.assertDoesNotThrow(() -> battle.afterMove(),
                 "an actor with no place in the order has no cycle to re-time");
+
+        // the second grant is the next turn, still before the normal order; afterMove() ends it the same way
+        battle.stepForward();
+        Assertions.assertSame(demiurge, battle.queue().getCurrentActor().getCanHit(),
+                "the second inserted action is still 德谬歌's, not dropped or replaced");
+        Assertions.assertDoesNotThrow(() -> battle.afterMove(),
+                "the second free turn also has no cycle to re-time");
 
         // and the normal order is still intact afterwards: somebody from the party acts next
         battle.stepForward();
