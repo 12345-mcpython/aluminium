@@ -88,7 +88,8 @@ public class CerydraTest {
     /**
      * 1412 刻律德菈's technique:「使用秘技后获得【军功】」- the technique state at battle start hands her the merit.
      *
-     * <p>The mapping-side halves (transfer on switching, the free Skill cast) are registered as gaps, not tested here.
+     * <p>The mapping-side transfer on switching is registered as a gap, not tested here; the free Skill cast is tested by
+     * {@link #theTechniqueAutoCastsHerSkillForFree()}.
      */
     @Test
     public void theTechniqueGrantsMeritOnEntry() {
@@ -97,6 +98,42 @@ public class CerydraTest {
         Assertions.assertAll("「使用秘技后获得【char:1412/merit】」: the technique hands her the merit, and only it does",
                 () -> Assertions.assertTrue(withTechnique, "「使用秘技后获得【char:1412/merit】」"),
                 () -> Assertions.assertFalse(withoutTechnique, "the control: without the technique there is no merit"));
+    }
+
+    /**
+     * 1412 刻律德菈's technique, second half:「下一次战斗开始时自动对持有【军功】的角色施放 1 次战技，此次战技不消耗战技点」.
+     *
+     * <p>The party is ordered with the ally first so a fallback to "the first ally" would re-designate the wrong unit;
+     * `cast_target: holder_of:char:1412/merit` must aim at Cerydra herself. The commanded cast must not spend skill
+     * points.
+     */
+    @Test
+    public void theTechniqueAutoCastsHerSkillForFree() {
+        Character cerydra = CharacterFactory.create(CERYDRA, LEVEL);
+        Character ally = CharacterFactory.create(ALLY, LEVEL);
+        Enemy enemy = BattleFixture.monster();
+        Battle battle = new Battle(List.of(ally, cerydra), List.of(enemy), fixed());
+        battle.markTechniqueUsed(cerydra);
+        int pointsBefore = battle.getSkillPoints();
+        battle.startBattle();
+
+        Assertions.assertAll("「下一次战斗开始时自动对持有【军功】的角色施放 1 次战技」",
+                () -> Assertions.assertTrue(cerydra.getBuffManager().hasState("char:1412/merit"),
+                        "precondition: the technique put Military Merit on Cerydra"),
+                () -> Assertions.assertFalse(ally.getBuffManager().hasState("char:1412/merit"),
+                        "the commanded cast aims at the merit holder, not the first ally"),
+                () -> Assertions.assertEquals(1, cerydra.getResources().value("char:1412/charge"),
+                        "the auto-cast Skill grants one charge"),
+                () -> Assertions.assertEquals(pointsBefore, battle.getSkillPoints(),
+                        "「此次战技不消耗战技点」 -- a commanded cast never spends one"));
+
+        Character plain = CharacterFactory.create(CERYDRA, LEVEL);
+        Character otherAlly = CharacterFactory.create(ALLY, LEVEL);
+        Battle control = BattleFixture.started(List.of(otherAlly, plain), List.of(BattleFixture.monster()), fixed());
+        Assertions.assertFalse(plain.getBuffManager().hasState("char:1412/merit"),
+                "control: without the technique there is no merit");
+        Assertions.assertEquals(0, plain.getResources().value("char:1412/charge"),
+                "control: without the technique the Skill is not auto-cast");
     }
 
     // ==================================================================
