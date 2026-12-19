@@ -38,4 +38,24 @@ public class SkillTraceDataTest {
                         < withTraces.getAttribute(AttributeType.ATTACK).get(),
                 "the trace attack bonus must be absent when the table is empty");
     }
+
+    /**
+     * An enhanced character has both the base and the enhanced trace rows in the exported table; only the current
+     * (enhanced) set is active, so stat nodes are not counted twice.
+     */
+    @Test
+    public void enhancedTraceVariantsAreNotSummedTwice() {
+        Map<AttributeType, Double> firefly = SkillTrace.sumAttributes(SkillTrace.init(1310));
+        Assertions.assertEquals(0.373, firefly.get(AttributeType.BREAKING_EFFECT), 1e-9,
+                "5.3 + 5.3 + 8.0 + 8.0 + 10.7 percent once, not twice");
+        Assertions.assertEquals(0.18, firefly.get(AttributeType.EFFECT_RESISTANCE), 1e-9,
+                "4 + 6 + 8 percent once");
+        Assertions.assertEquals(5.0, firefly.get(AttributeType.SPEED), 1e-9, "2 + 3 speed once");
+
+        Map<AttributeType, Double> welt = SkillTrace.sumAttributes(SkillTrace.init(1004));
+        Assertions.assertEquals(0.28, welt.get(AttributeType.EFFECT_HIT_RATE), 1e-9,
+                "Welt's enhanced stat rows are the active Effect Hit Rate rows");
+        Assertions.assertEquals(0.0, welt.getOrDefault(AttributeType.ATTACK_PERCENT, 0.0), 1e-9,
+                "the original Attack rows must not also be summed");
+    }
 }

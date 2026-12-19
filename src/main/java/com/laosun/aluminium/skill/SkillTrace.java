@@ -27,6 +27,12 @@ import static com.laosun.aluminium.content.Constant.PERCENT_TO_BASE;
  */
 public final class SkillTrace {
     /**
+     * Exported enhanced trace rows keep the raw table's {@code EnhancedID = 1} generation: their ids are the original
+     * ids plus 10,000,000. The largest original trace id in {@code skill_traces.json} is below this floor.
+     */
+    private static final int ENHANCED_TRACE_ID_FLOOR = 10_000_000;
+
+    /**
      * Cache of built trace trees, keyed by character ID.
      */
     private static final Map<Integer, List<SkillTrace>> CACHE = new java.util.concurrent.ConcurrentHashMap<>();
@@ -90,6 +96,18 @@ public final class SkillTrace {
         List<com.laosun.aluminium.model.SkillTraceData> beanList = traces.get(cid);
         if (beanList == null || beanList.isEmpty()) {
             return java.util.Collections.emptyList();
+        }
+        // The exported trace table keeps BOTH the original and the enhanced copy of every node for a character who
+        // has a current (强化后) version. The raw table marks the latter with EnhancedID = 1 and its exported ids are
+        // the original id + 10_000_000; the project models the current version, so when both sets are present only
+        // the enhanced set is active. Summing both would double every stat node (and for 1004 would grant both the
+        // original ATK% rows and the enhanced Effect Hit Rate rows at once).
+        boolean hasEnhancedCopy = beanList.stream()
+                .anyMatch(bean -> bean.traceId() >= ENHANCED_TRACE_ID_FLOOR);
+        if (hasEnhancedCopy) {
+            beanList = beanList.stream()
+                    .filter(bean -> bean.traceId() >= ENHANCED_TRACE_ID_FLOOR)
+                    .toList();
         }
 
         java.util.Map<Integer, SkillTrace> nodeMap = new java.util.HashMap<>();
