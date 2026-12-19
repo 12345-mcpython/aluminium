@@ -237,6 +237,7 @@ _note  _source  _status  _gaps  _divergences  _changelog  _literal_reason  _comm
 | `X is_slowed` | 是否处于减速（`SPEED` 上有负修饰，不是“净速度低于基础值”） |
 | `X has_path <命途>` | 命途 |
 | `X has_skill <技能槽>` | 是否拥有某槽位的技能 |
+| `any_ally has_cid <角色id>` | 我方是否有该 cid 的存活角色（含装备者自己）—— 光锥 22009 的「星神★阿哈在场时」 |
 | `X has_weakness` | 是否有弱点击破 |
 | `X is_ally` / `X is_other_ally` | 是否我方 / 是否除我以外的我方 |
 | `X is_summon` | 是否是召唤物 |
