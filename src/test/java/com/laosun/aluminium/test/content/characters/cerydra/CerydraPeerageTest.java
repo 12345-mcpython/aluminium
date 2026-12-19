@@ -122,11 +122,12 @@ public class CerydraPeerageTest {
     // ==================================================================
 
     /**
-     * 1412："持有[爵位]的角色…造成的战技伤害的暴击伤害提高 2%".
+     * 1412："持有[爵位]的角色…造成的战技伤害的暴击伤害提高 72%".
      *
-     * <p>The assertion is about the CRIT MULTIPLIER, not about raw damage: the peerage also carries +16% DEF ignore, +10%
-     * All-Type RES PEN and +20% pierce on skill damage, and all three raise crit and non-crit hits alike -- so dividing them out
-     * leaves exactly what a +2% CRIT DMG changes. Both runs make the same six casts; the control removes only [爵位].
+     * <p>The assertion is about the CRIT MULTIPLIER, not about raw damage: this is an E0 fixture, so the +16% all-damage
+     * ignore and the extra 20% skill-DMG ignore of Eidolon 1 are absent. The peerage still carries +10% All-Type RES PEN,
+     * which raises crit and non-crit hits alike, so dividing it out leaves what the base +72% skill CRIT DMG changes. Both
+     * runs make the same six casts; the control removes only [爵位].
      *
      * <p>Note: The crit is forced, not hoped for: the Random returns 0.0 for a crit and 1.0 for "never crits" (the idiom
      * `AnchorDeathTest` and `FeixiaoFollowUpCritTest` use).
@@ -137,7 +138,7 @@ public class CerydraPeerageTest {
     public void thePeerCritsHarderOnSkillDamage() {
         double withPeer = critRatio(true);
         double without = critRatio(false);
-        Assertions.assertAll("「造成的战技伤害的暴击伤害提高 2%」",
+        Assertions.assertAll("「造成的战技伤害的暴击伤害提高 72%」",
                 () -> Assertions.assertTrue(without > 1.0, "precondition: a crit really is bigger than a non-crit (" + without + ")"),
                 () -> Assertions.assertTrue(withPeer > without,
                         "「战技伤害的暴击伤害提高 72%」 (Skill DMG's CRIT DMG is raised by 72%) (crit/non-crit: with=" + withPeer + ", without=" + without + ")"));
@@ -148,22 +149,26 @@ public class CerydraPeerageTest {
     // ==================================================================
 
     /**
-     * 1412："若已升为[爵位]…该角色造成战技伤害时额外无视 20% 防御".
+     * 1412 星魂 1："若当前[军功]已升级为[爵位]，则该角色造成战技伤害时额外无视目标 20% 的防御力".
      *
-     * <p>SAME SCENE, ONE VARIABLE: both runs reach six Charge (so the merit holder is a peer), cast the same skill at the same
-     * enemy; the control then removes [爵位]. What is compared is the DAMAGE -- because `self_attr:` reads the sheet, and a
-     * sentence about "when dealing Skill DMG" lives in one settled instance.
-     *
-     * <p>A peer's skill hits harder than the same skill without the peerage.
+     * <p>E1-gated: the four runs differ only by (a) whether this Cerydra has Eidolon 1 and (b) whether the ally still holds
+     * [爵位]. The ally's six casts make the peer; the control removes only [爵位]. The 16% all-damage ignore and the base
+     * peerage RES PEN/CRIT DMG cancel in the difference-of-differences, leaving the 20% skill-only instance clause: at E1,
+     * having [爵位] raises the skill's damage by more than it does at E0.
      */
     @Test
     public void thePeerPiercesMoreOnSkillDamage() {
-        double withPeer = damageDealt(true);
-        double without = damageDealt(false);
+        double withPeerAtOne = damageDealt(true, 1);
+        double withoutAtOne = damageDealt(false, 1);
+        double withPeerAtZero = damageDealt(true, 0);
+        double withoutAtZero = damageDealt(false, 0);
         Assertions.assertAll("「造成战技伤害时额外无视 20% 防御」",
-                () -> Assertions.assertTrue(without > 0, "precondition: the control deals damage (" + without + ")"),
-                () -> Assertions.assertTrue(withPeer > without,
-                        "「额外无视 20% 防御」 (ignores an extra 20% DEF) (with=" + withPeer + ", without=" + without + ")"));
+                () -> Assertions.assertTrue(withoutAtOne > 0, "precondition: the control deals damage (" + withoutAtOne + ")"),
+                () -> Assertions.assertTrue(withPeerAtOne > withoutAtOne,
+                        "E1 + [爵位] beats E1 without [爵位] (with=" + withPeerAtOne + ", without=" + withoutAtOne + ")"),
+                () -> Assertions.assertTrue(withPeerAtOne - withoutAtOne > withPeerAtZero - withoutAtZero,
+                        "the E1 rank adds the 20% skill-only ignore: E1 gain=" + (withPeerAtOne - withoutAtOne)
+                                + ", E0 gain=" + (withPeerAtZero - withoutAtZero)));
     }
 
     // ==================================================================
@@ -261,8 +266,8 @@ public class CerydraPeerageTest {
         return before - battle.enemies().get(0).getCurrentHp();
     }
 
-    private static double damageDealt(boolean keepPeerage) {
-        Character owner = CharacterFactory.create(CERYDRA, 80);
+    private static double damageDealt(boolean keepPeerage, int eidolonRank) {
+        Character owner = CharacterFactory.create(CERYDRA, 80, true, null, null, eidolonRank);
         Character ally = CharacterFactory.create(ALLY, 80);
         Battle battle = BattleFixture.started(List.of(owner, ally),
                 List.of(BattleFixture.monster()), BattleFixture.seeded());

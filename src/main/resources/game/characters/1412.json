@@ -3,7 +3,7 @@
   "character": 1412,
   "skill_levels": {"COMMON": 6, "SKILL": 10, "TALENT": 10, "ULTRA": 10},
   "_status": "partial",
-  "_note": "（原 `level_convention` 规则的 `_note`，2026-12-02 随 `skill_levels` 迁移并入 `_gaps`：其中「本文件说明自己的数字来自哪一行」那部分已由 `skill_levels` 取代，其余是登记。）\n本文件说明自己的数字来自哪一行（M-32）。⚠ **登记**：① 「【军功】**仅对最新被施加的目标生效**，**目标改变时**使刻律德菈**充能重置为 0 点**」—— 「只保留最新一个」由授予规则先摘后安实现 ✓；「改目标即重置资源」由 `skill_resets_charge_when_the_merit_target_changes` 实现 ✓（先清零，本发战技再 +1；顺序与上游 `Skill02_Target` 的 `OnDestroy` / `Others_Phase02` 一致，判据 `CerydraTest#theMeritTargetChangeResetsChargeBeforeTheSkillGainsOne`）；② **秘技**「使用秘技后获得【军功】，切换行动角色时【军功】**转移**至当前行动角色。下一次战斗开始时**自动对持有【军功】的角色施放 1 次战技**，此次战技**不消耗战技点**」（自动施放/免战技点已由 `technique_autocasts_skill_on_the_merit_holder` 落地 ✓；大地图转移未建模 ⭐）；③ **行迹**段落**为空** ✓（文档未列 ✓）⇒ 无可写 ✓；④ **星魂 1**（无视防御 16%/20% ✗ + 施放战技时为目标回能 2 点 ✓ 形状可写 ✓ 但依赖【爵位】✗）、**星魂 2**（【军功】持有者伤害 +40% ✗ 与\"场上有队友持有【军功】\"时她自己 +160% ✗ —— 后者是**按场上条件**缩放 ✗）⇒ 一并登记 ✓。 ⚠ **普攻钉第 6 行，其余三槽第 10 行**：文档里每个角色的普攻都写「100% 攻击力」，而普攻表的**第 6 行**才是 1.0（第 10 行是 1.4）—— 逐角色比对，文档数值全部等于第 6 行（AGENT §0.2 第 29 条）。",
+  "_note": "（原 `level_convention` 规则的 `_note`，2026-12-02 随 `skill_levels` 迁移并入 `_gaps`：其中「本文件说明自己的数字来自哪一行」那部分已由 `skill_levels` 取代，其余是登记。）\n本文件说明自己的数字来自哪一行（M-32）。⚠ **登记**：① 「【军功】**仅对最新被施加的目标生效**，**目标改变时**使刻律德菈**充能重置为 0 点**」—— 「只保留最新一个」由授予规则先摘后安实现 ✓；「改目标即重置资源」由 `skill_resets_charge_when_the_merit_target_changes` 实现 ✓（先清零，本发战技再 +1；顺序与上游 `Skill02_Target` 的 `OnDestroy` / `Others_Phase02` 一致，判据 `CerydraTest#theMeritTargetChangeResetsChargeBeforeTheSkillGainsOne`）；② **秘技**「使用秘技后获得【军功】，切换行动角色时【军功】**转移**至当前行动角色。下一次战斗开始时**自动对持有【军功】的角色施放 1 次战技**，此次战技**不消耗战技点**」（自动施放/免战技点已由 `technique_autocasts_skill_on_the_merit_holder` 落地 ✓；大地图转移未建模 ⭐）；③ **行迹**段落**为空** ✓（文档未列 ✓）⇒ 无可写 ✓；④ **星魂 1** 已全部落地（16% 全伤无视 = `eidolon1_defence_ignore_for_marked`、额外 20% 战技伤害无视 = `peerage_skill_extra_pierce`（`min_eidolon: 1`）、施放战技时目标回能 2 点 = `eidolon1_skill_restores_energy_to_the_target`；判据 `CerydraPeerageTest#thePeerPiercesMoreOnSkillDamage` / `CerydraTest#theEidolonOneSkillRestoresTwoEnergyToTheTarget`）、**星魂 2**（【军功】持有者伤害 +40% ✗ 与\"场上有队友持有【军功】\"时她自己 +160% ✗ —— 后者是**按场上条件**缩放 ✗）⇒ 一并登记 ✓。 ⚠ **普攻钉第 6 行，其余三槽第 10 行**：文档里每个角色的普攻都写「100% 攻击力」，而普攻表的**第 6 行**才是 1.0（第 10 行是 1.4）—— 逐角色比对，文档数值全部等于第 6 行（AGENT §0.2 第 29 条）。",
   "_gaps": [
     "⭐ 已实现且**有判据**：等级口径、战技授予【军功】（仅最新持有者，目标改变时充能清零后本发 +1）、天赋三段、终结技充能、**终结技「无人持有时授给队伍第一位」**、星魂 1、爵位升级、爵位战技的穿透与暴击伤害、奇袭及其结束、忆灵加成与两个读数器、星魂 3/5、秘技的「开场获得【军功】」、秘技的开战自动施放战技（免战技点）、星魂 2 的两半、星魂 6 的两段穿透、星魂 4 的终结技倍率、星魂 6 的附加伤害 ×4、天赋附加伤害的 20 次触发与终结技重置。⛔ 其余仍开：秘技的「切换转移」（大地图行为，不在战斗引擎内）。✅ **这条「附加伤害为 0」的告警作废（2026-11-11）**：`talent_additional_damage_after_marked_attack` 自己的注记里就有实测 —— 队友一次普攻让目标掉 **3127.06**，同一击**不触发**它时只有 **2619.25**，差 **507.8** ≈ 她的攻击力 732.7 × 0.6 × 区加成 1.155 ✓ ⇒ 附加伤害**在工作**。旧的「E5 与 E6 总掉血都是 3127.06 ⇒ 伤害为 0」是**读数错**：3127.06 里**已经包含**那 507.8，「两侧相等」说明的是**星魂没有再加成**，而不是这条伤害没落地。⚠ 教训见 §254。✅ 20 次计数与终结技重置已落地（`talent_additional_damage_after_marked_attack` 的 <20 门 + `talent_resets_the_additional_damage_count_on_ultimate`）。⚠ **读法登记**：终结技的「第一位」用 `next_ally` 而非 `party_first` —— 后者会选中刻律德菈自己，实测会把 `OdeToLawChargeTest` 的充能从 6 推到 8；两个人的例子见 `CerydraUltimateSelectionTest`。⚠ 时机：两条 `any_ally has_state` 挂 `TURN_START`。"
   ],
@@ -175,7 +175,8 @@
       "id": "eidolon1_defence_ignore_for_marked",
       "min_eidolon": 1,
       "when": [
-        "actor == self"
+        "actor == self",
+        "target is_ally"
       ],
       "do": [
         {
@@ -183,11 +184,31 @@
           "attribute": "DEFENCE_IGNORE",
           "percent": 0.16,
           "target": "target",
-          "permanent": true
+          "permanent": true,
+          "while_state": "char:1412/merit"
         }
       ],
       "source": "1412 星魂 1: 「持有【军功】的角色造成伤害时无视目标16%的防御力」",
-      "_note": "「持有【军功】的角色造成伤害时无视目标16%的防御力」—— ① 「无视…防御」= **`DEFENCE_IGNORE`** ✓（防御区读**攻击方**的该属性 ✓）；② ⚠ **目标与时长一律\"镜像\"它自己的门槛** ✓：本条与 `skill_grants_military_merit` 挂在**同一个事件** ✓、**同一个 `target`**（target ✓）、**同一段时长** ✓⇒ 将来门槛改了，本条**跟着走** ✓（不重复陈述 ✓）；③ 门槛 `min_eidolon: 1` ✓。⚠ **登记（同文件）**：第二句「若【军功】已升级为【爵位】，则该角色造成**战技伤害**时额外无视目标 20% 的防御力」✗ —— 需要【爵位】状态 ✗ 与**按伤害类型**的无视 ✗ ⇒ 精确登记 ✓。"
+      "_note": "「持有【军功】的角色造成伤害时无视目标16%的防御力」—— ① 「无视…防御」= **`DEFENCE_IGNORE`** ✓（防御区读**攻击方**的该属性 ✓）；② 授予对象就是 `skill_grants_military_merit` 的 `target`，所以与它同事件、同 `target`；`target is_ally` 与技能文本「指定我方单体」一致 ✓；③ **`while_state: char:1412/merit`**：16% 只在持有【军功】时生效，换目标/失去军功后在状态门结算时退休（判据 `CerydraTest#theEidolonOneDefenceIgnoreFollowsTheMeritHolder`）✓；④ 门槛 `min_eidolon: 1` ✓。✅ 同句第二句「若【军功】已升级为【爵位】，则该角色造成**战技伤害**时额外无视目标 20% 的防御力」已由 `peerage_skill_extra_pierce` 实现（`min_eidolon: 1`；`DEALING_DAMAGE` + `from_category BPSKILL` → instance 级 +0.2 ✓）；第三句「刻律德菈施放战技时，为指定我方目标恢复 2 点能量」已由 `eidolon1_skill_restores_energy_to_the_target` 实现（`SKILL_CAST` + `actor == self` → target +2 能量 ✓）。判据 `CerydraPeerageTest#thePeerPiercesMoreOnSkillDamage` / `CerydraTest#theEidolonOneSkillRestoresTwoEnergyToTheTarget`。"
+    },
+    {
+      "on": "SKILL_CAST",
+      "id": "eidolon1_skill_restores_energy_to_the_target",
+      "min_eidolon": 1,
+      "when": [
+        "actor == self",
+        "target is_ally"
+      ],
+      "do": [
+        {
+          "op": "GAIN_ENERGY",
+          "amount": 2,
+          "target": "target"
+        }
+      ],
+      "source": "1412 刻律德菈 星魂 1: 「刻律德菈施放战技时，为指定我方目标恢复2点能量。」",
+      "_note": "「刻律德菈施放战技时，为指定我方目标恢复 **2** 点能量」—— 与【爵位】无关，是星魂 1 的第三句；`SKILL_CAST` + `actor == self` + `target`（指定我方目标）→ `GAIN_ENERGY 2`。⭐ 目标必须是**本次战技指定的我方目标**，所以用 `target` 而不是 `self`；`target is_ally` 与技能文本「指定我方单体」一致。判据 `CerydraTest#theEidolonOneSkillRestoresTwoEnergyToTheTarget`。",
+      "_status": "implemented"
     },
     {
       "on": "RESOURCE_CHANGED",
@@ -278,6 +299,7 @@
     {
       "on": "DEALING_DAMAGE",
       "id": "peerage_skill_extra_pierce",
+      "min_eidolon": 1,
       "when": [
         "actor has_state char:1412/peerage",
         "from_category BPSKILL"
@@ -289,11 +311,11 @@
           "percent": 0.2,
           "instance": true,
           "permanent": true,
-          "target": "self"
+          "target": "actor"
         }
       ],
-      "source": "1412 刻律德菈 行迹（文档 `:105`）：「若当前【军功】已升级为【爵位】，则该角色**造成战技伤害时额外无视目标 20%** 的防御力」",
-      "_note": "⭐ 2026-10-02：走 **instance 路由** ✓（`instance: true` ✓ —— 引擎文档：“`MODIFY_ATTR` with instance=true supports DEFENCE_IGNORE” ✓），⚠ 但仍需时长 ✗（装载器逐字：*requires \"turns\" … \"permanent\": true*）。⚠ **判据不再问属性表** ✓（属性探针已量出：16% 恒在、两个单位都看不到 20% ✗）而是**比伤害** ✓（同一场戏、只换“有没有爵位” ✓）。"
+      "source": "1412 刻律德菈 星魂 1: 「若当前【军功】已升级为【爵位】，则该角色造成战技伤害时额外无视目标20%的防御力。」",
+      "_note": "「若当前【军功】已升级为【爵位】，则该角色造成**战技伤害**时额外无视目标 **20%** 的防御力」—— 这是**星魂 1 的第二句**（旧 source 误写成「行迹」）；`min_eidolon: 1` 必须保留：E0 的【爵位】仍带基础的全属性抗性穿透与战技暴击伤害，但**没有**这条 E1 的 20%。走 `instance` 路由（`DEALING_DAMAGE` + `actor has_state peerage` + `from_category BPSKILL` → 本次伤害实例 +20% `DEFENCE_IGNORE`），`target: actor` 指向本次伤害的造成者（与 1502 的 `eidolon1_elation_damage_ignores_part_of_defence` 同写法；实例路由本身不按 target 选人）。判据 `CerydraPeerageTest#thePeerPiercesMoreOnSkillDamage`：同场比较四组，E1 的增量在「有爵位/无爵位」之间更大，基础爵位增益与 16% 全伤无视在差中相消，隔离出这条 20%。"
     },
     {
       "on": "CAST_SETUP",

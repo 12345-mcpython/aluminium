@@ -224,6 +224,63 @@ public class CerydraTest {
     }
 
     // ==================================================================
+    // Eidolon 1: the Skill restores 2 energy to its designated ally target
+    // ==================================================================
+
+    /**
+     * 1412 刻律德菈's Eidolon 1, third sentence:「刻律德菈施放战技时，为指定我方目标恢复 2 点能量」.
+     *
+     * <p>It is independent of [爵位]: any Skill cast at rank 1 restores the two points to the ally it aimed at. The E0
+     * control makes the same cast and gains nothing.
+     */
+    @Test
+    public void theEidolonOneSkillRestoresTwoEnergyToTheTarget() {
+        double atOne = skillEnergyGain(1);
+        double atZero = skillEnergyGain(0);
+        Assertions.assertAll("「刻律德菈施放战技时，为指定我方目标恢复2点能量」",
+                () -> Assertions.assertEquals(2.0, atOne, 1e-6, "E1 restores 2 energy to the aimed ally"),
+                () -> Assertions.assertEquals(0.0, atZero, 1e-6, "the E0 control gains no energy from this clause"));
+    }
+
+    /**
+     * 1412 刻律德菈's Eidolon 1, first sentence:「持有【军功】的角色造成伤害时无视目标 16% 的防御力」.
+     *
+     * <p>The 16% modifier is attached to the current mark's holder and is gated by the `merit` state. Moving the mark
+     * to a second ally gives the new holder +16%; the old holder's state gate retires it at their next buff tick.
+     */
+    @Test
+    public void theEidolonOneDefenceIgnoreFollowsTheMeritHolder() {
+        Character cerydra = CharacterFactory.create(CERYDRA, LEVEL, true, null, null, 1);
+        Character first = CharacterFactory.create(ALLY, LEVEL);
+        Character second = CharacterFactory.create(ALLY, LEVEL);
+        Battle battle = BattleFixture.started(List.of(cerydra, first, second),
+                List.of(BattleFixture.monster()), fixed());
+        double base = first.getAttribute(AttributeType.DEFENCE_IGNORE).baseValue();
+        battle.castImmediate(cerydra.getSkills().get(SkillType.SKILL), cerydra, List.of(first));
+        double firstWhileMarked = first.getAttribute(AttributeType.DEFENCE_IGNORE).get() - base;
+        battle.castImmediate(cerydra.getSkills().get(SkillType.SKILL), cerydra, List.of(second));
+        double secondWhileMarked = second.getAttribute(AttributeType.DEFENCE_IGNORE).get() - base;
+        first.getBuffManager().beforeMove();
+        double firstAfter = first.getAttribute(AttributeType.DEFENCE_IGNORE).get() - base;
+        Assertions.assertAll("「持有【军功】的角色造成伤害时无视目标 16% 的防御力」",
+                () -> Assertions.assertEquals(0.16, firstWhileMarked, 1e-9, "the first holder carries +16%"),
+                () -> Assertions.assertEquals(0.16, secondWhileMarked, 1e-9, "the new holder carries +16%"),
+                () -> Assertions.assertEquals(0.0, firstAfter, 1e-9,
+                        "the old holder no longer has it after the state gate retires"));
+    }
+
+    /** The ally's energy change on one Skill cast at the given Eidolon rank. */
+    private static double skillEnergyGain(int eidolon) {
+        Character cerydra = CharacterFactory.create(CERYDRA, LEVEL, true, null, null, eidolon);
+        Character ally = CharacterFactory.create(ALLY, LEVEL);
+        Battle battle = BattleFixture.started(List.of(cerydra, ally),
+                List.of(BattleFixture.monster()), fixed());
+        double before = ally.getCurrentEnergy();
+        battle.castImmediate(cerydra.getSkills().get(SkillType.SKILL), cerydra, List.of(ally));
+        return ally.getCurrentEnergy() - before;
+    }
+
+    // ==================================================================
     // Eidolon 2: 「持有【军功】的角色造成的伤害提高 40%」 and
     // 「场上存在持有【军功】的队友时，刻律德菈造成的伤害提高 160%」
     // ==================================================================

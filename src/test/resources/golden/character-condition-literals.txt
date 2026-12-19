@@ -298,7 +298,7 @@
 1412 ALLY_ATTACK talent_charge_from_marked_ally | actor has_state char:1412/merit
 1412 ALLY_ATTACK talent_additional_damage_after_marked_attack | actor has_state char:1412/merit ;; self_resource:char:1412/talent_additional_damage_count < 20.0
 1412 ULT_CAST ult_charge | actor == self
-1412 SKILL_CAST eidolon1_defence_ignore_for_marked | actor == self
+1412 SKILL_CAST eidolon1_defence_ignore_for_marked | actor == self ;; target is_ally
 1413 SUMMONED memosprite_taunt_aggro | actor == summon
 1413 DEALING_DAMAGE talent_memosprite_damage_enemy_count_4 | enemy_count >= 4.0 ;; actor == summon
 1413 DEALING_DAMAGE talent_memosprite_damage_enemy_count_3 | enemy_count == 3.0 ;; actor == summon
