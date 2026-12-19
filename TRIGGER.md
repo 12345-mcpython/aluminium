@@ -308,6 +308,7 @@ _note  _source  _status  _gaps  _divergences  _changelog  _literal_reason  _comm
 | `allies_with_path:` | 按命途数我方 |
 | `allies_with_cid:` | `allies_with_cid:1403,1404 >= 2`（我方拥有这些 cid 之一的人物数；名单在装载期校验；读者 1415 行迹 岁月的旅人） |
 | `enemy_state_count:` | `enemy_state_count:冻结 >= 1` |
+| `other_ally_state_count:` | `other_ally_state_count:sys:technique >= 1`（我方**除规则主人外**、处于该状态的角色数；召唤物不计；读者 1224 秘技的队友秘技计数） |
 
 ⚠ `target_hp_percent_before` 只在会掉血的事件上有效；在别的事件上是 `NaN`。
 ⚠ `has_shield` 的 `from_provider` 问的是盾是谁给的，`from_rule` 问的是哪条规则造的。

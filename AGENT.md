@@ -137,7 +137,7 @@
 以下能力已有判据与首个读者；写内容前先查，不要重复造：
 
 - 条件/选择器：`target_buff_count`、`adjacent_enemies`、`lowest_stacks_enemy:<状态>`、`highest_stacks_enemy:<状态>`、
-  `random_enemy_with_state`、`prefer`、`allies_of_path:`、`allies_with_path:`、`allies_with_cid:<cid>,<cid>`、`cid_in`（实体谓词：Character 的 id 在列表内）、`lowest_ally_hp_percent`、
+  `random_enemy_with_state`、`prefer`、`allies_of_path:`、`allies_with_path:`、`allies_with_cid:<cid>,<cid>`、`other_ally_state_count:<STATE>`（我方除规则主人外的角色状态数，召唤物不计）、`cid_in`（实体谓词：Character 的 id 在列表内）、`lowest_ally_hp_percent`、
   `target_toughness_percent`、`is_debuffed`、`any_ally has_state`、`self has_same_path_ally`、`!actor is_summon`（布尔可否定）、
   `is_panel_less_summon`（无面板召唤物；布尔可否定）、
   `damage_is_main_target`、`damage_type_is`、`target_hp_percent_before`、`self_resource_before:<名>`、`self_hp`（**原始**当前生命值，配 `hp_percent` 用；「HP ≤ 1」这类句子只能用它）。

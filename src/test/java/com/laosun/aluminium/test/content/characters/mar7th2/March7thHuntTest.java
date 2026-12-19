@@ -15,6 +15,7 @@ import com.laosun.aluminium.utils.CharacterFactory;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
 
@@ -170,6 +171,55 @@ public class March7thHuntTest {
         battle.castImmediate(new com.laosun.aluminium.skill.DefaultSkill(MARCH, 8, LEVEL), march, List.of(enemy));
         Assertions.assertEquals(base, march.getAttribute(AttributeType.CRIT_ATTACK).get(), 1e-9,
                 "slot 8 is the enhanced basic, and it consumes the buff");
+    }
+
+    /**
+     * 「若三月七在队伍中，每当队友施放 1 次秘技，下一次战斗开始时三月七获得 1 点充能，最多获得 3 点」.
+     *
+     * <p>The technique state is applied before BATTLE_START, which is where the three threshold rules run.
+     * March 7th's own technique must not count - the sentence says 队友, and {@code other_ally_state_count} excludes
+     * the rule owner.
+     */
+    @Test
+    public void teammatesTechniquesPayChargeAtTheNextBattleStart() {
+        for (int teammates = 0; teammates <= 3; teammates++) {
+            TechniqueBattle run = techniqueBattle(teammates, false);
+            Assertions.assertEquals(teammates, chargeOf(run.march()),
+                    teammates + " teammate(s) with a technique => " + teammates + " charge at battle start");
+        }
+
+        TechniqueBattle selfOnly = techniqueBattle(0, true);
+        Assertions.assertEquals(0, chargeOf(selfOnly.march()),
+                "March 7th's own technique is not a teammate's technique");
+        TechniqueBattle selfAndOne = techniqueBattle(1, true);
+        Assertions.assertEquals(1, chargeOf(selfAndOne.march()),
+                "one teammate pays 1 even when March 7th's own technique is also declared");
+    }
+
+    /**
+     * A started battle with {@code teammates} chosen allies (1002/1003/1004) who released techniques, and optionally
+     * March 7th herself.
+     */
+    private static TechniqueBattle techniqueBattle(int teammates, boolean selfUsesTechnique) {
+        Character march = CharacterFactory.create(MARCH, LEVEL);
+        List<Character> party = new ArrayList<>();
+        List<Integer> released = new ArrayList<>();
+        party.add(march);
+        if (selfUsesTechnique) {
+            released.add(MARCH);
+        }
+        int[] allyIds = {1002, 1003, 1004};
+        for (int i = 0; i < teammates; i++) {
+            party.add(CharacterFactory.create(allyIds[i], LEVEL));
+            released.add(allyIds[i]);
+        }
+        Battle battle = new Battle(party, List.of(BattleFixture.monster()), fixed(),
+                Battle.Techniques.released(released.toArray(Integer[]::new)));
+        battle.startBattle();
+        return new TechniqueBattle(march, battle);
+    }
+
+    private record TechniqueBattle(Character march, Battle battle) {
     }
 
 }

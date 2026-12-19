@@ -2101,6 +2101,10 @@ public class TriggerTable {
                 return enemyStateCount(ctx,
                         variable.substring(SelectorPrefix.ENEMY_STATE_COUNT_PREFIX.length()).trim());
             }
+            if (variable.startsWith(SelectorPrefix.OTHER_ALLY_STATE_COUNT_PREFIX)) {
+                return otherAllyStateCount(ctx,
+                        variable.substring(SelectorPrefix.OTHER_ALLY_STATE_COUNT_PREFIX.length()).trim());
+            }
             if (attribute != null) {
                 return ownerAttribute(ctx.owner(), attribute);
             }
@@ -2382,6 +2386,28 @@ public class TriggerTable {
             return ctx.battle().enemyUnits().stream()
                     .filter(enemy -> !enemy.isDeath())
                     .filter(enemy -> enemy.getBuffManager().hasState(stateName))
+                    .count();
+        }
+
+        /**
+         * How many living allied CHARACTERS other than the rule owner hold a state - the census of
+         * {@code other_ally_state_count:<STATE>}. Summons are excluded, the same census {@code allies_with_path:} uses;
+         * the rule owner is excluded because the sentence that needed the counter says 「队友」 (1224's technique).
+         *
+         * <p>{@code NaN} when there is no battlefield or no state name, the same convention every count here follows.
+         */
+        private static double otherAllyStateCount(TriggerContext ctx, String stateName) {
+            if (ctx.battle() == null || ctx.battle().allies() == null) {
+                return Double.NaN;
+            }
+            if (stateName == null || stateName.isBlank()) {
+                return Double.NaN;
+            }
+            return ctx.battle().allies().stream()
+                    .filter(unit -> unit instanceof com.laosun.aluminium.entity.Character character
+                            && character != ctx.owner()
+                            && !character.isDeath()
+                            && character.getBuffManager().hasState(stateName))
                     .count();
         }
 

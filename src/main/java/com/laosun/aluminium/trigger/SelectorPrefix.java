@@ -95,6 +95,17 @@ final class SelectorPrefix {
     static final String ENEMY_STATE_COUNT_PREFIX = "enemy_state_count:";
 
     /**
+     * The prefix of a teammate-side state count: {@code other_ally_state_count:<STATE>} - "how many living allied
+     * characters other than the rule owner are in that state". First reader: 1224 March 7th (三月七)'s technique
+     * 「若三月七在队伍中，每当队友施放 1 次秘技，下一次战斗开始时三月七获得 1 点充能，最多获得 3 点」.
+     *
+     * <p>The census follows {@link #ALLIES_WITH_PATH_PREFIX}: characters on our side, summons excluded. It is not the
+     * self-inclusive {@code ally_state_count:} mirror of {@link #ENEMY_STATE_COUNT_PREFIX} that the note below keeps
+     * out until a sentence names it; this is the "other than the rule owner" count the sentence actually states.
+     */
+    static final String OTHER_ALLY_STATE_COUNT_PREFIX = "other_ally_state_count:";
+
+    /**
      * The same resource <b>before this event change</b>: 「【热意】达到 20 点时」 is a CROSSING ("was below 20, now is
      * not"), not "is at or above 20" - the latter fires again on every later gain.
      *

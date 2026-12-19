@@ -756,7 +756,8 @@ final class TriggerConditionParser {
                 && !variable.startsWith(SUMMON_RESOURCE_PREFIX)
                 && !variable.startsWith(ALLIES_WITH_PATH_PREFIX)
                 && !variable.startsWith(ALLIES_WITH_CID_PREFIX)
-                && !variable.startsWith(ENEMY_STATE_COUNT_PREFIX)) {
+                && !variable.startsWith(ENEMY_STATE_COUNT_PREFIX)
+                && !variable.startsWith(OTHER_ALLY_STATE_COUNT_PREFIX)) {
             throw new IllegalArgumentException(
                     "Condition '" + raw + "' compares unknown variable '" + variable
                             + "'; known numeric variables: " + String.join(", ", knownNumericVariables())
@@ -766,12 +767,15 @@ final class TriggerConditionParser {
                             + "\"self_stacks:<NAME>\" / \"target_stacks:<NAME>\" for how many times a named "
                             + "counter has been marked, e.g. \"target_stacks:承负 >= 2\", and "
                             + "\"enemy_state_count:<STATE>\" for how many living enemies are in that state, "
-                            + "e.g. \"enemy_state_count:弱点击破 >= 1\" "
+                            + "e.g. \"enemy_state_count:弱点击破 >= 1\", and "
+                            + "\"other_ally_state_count:<STATE>\" for how many living allied characters other than the "
+                            + "rule owner are in that state, e.g. \"other_ally_state_count:sys:technique >= 1\" "
                             + "(source: " + spec.getSource() + ")");
         }
         // The state name is checked for SHAPE here; what "in that state" means is `BuffManager.hasState`'s
         // business and is deliberately not second-guessed - the same split `has_state` already makes.
         requireEnemyStateName(variable, raw, spec);
+        requireOtherAllyStateName(variable, raw, spec);
         requireCidRoster(variable, raw, spec);
         boolean onActor = variable.startsWith(ACTOR_STACKS_PREFIX);
         return new TriggerTable.Numeric(variable, selfAttributeOf(variable, raw, spec),
@@ -856,6 +860,22 @@ final class TriggerConditionParser {
             throw new IllegalArgumentException(
                     "Condition '" + raw + "' writes \"" + ENEMY_STATE_COUNT_PREFIX + "\" with no state after it; "
                             + "give one, e.g. \"enemy_state_count:弱点击破 >= 1\" (source: " + spec.getSource() + ")");
+        }
+    }
+
+    /**
+     * Refuses an {@code other_ally_state_count:} variable with no state name after it; the same shape check
+     * {@code enemy_state_count:} and {@code has_state} make (the engine does not own the state-name vocabulary).
+     */
+    private static void requireOtherAllyStateName(String variable, String raw, TriggerSpec spec) {
+        if (!variable.startsWith(OTHER_ALLY_STATE_COUNT_PREFIX)) {
+            return;
+        }
+        if (variable.substring(OTHER_ALLY_STATE_COUNT_PREFIX.length()).trim().isEmpty()) {
+            throw new IllegalArgumentException(
+                    "Condition '" + raw + "' writes \"" + OTHER_ALLY_STATE_COUNT_PREFIX
+                            + "\" with no state after it; give one, e.g. "
+                            + "\"other_ally_state_count:sys:technique >= 1\" (source: " + spec.getSource() + ")");
         }
     }
 
@@ -1115,13 +1135,15 @@ final class TriggerConditionParser {
                     && !variable.startsWith(TARGET_STACKS_PREFIX) && !variable.startsWith(ACTOR_STACKS_PREFIX)
                     && !variable.startsWith(SUMMON_RESOURCE_PREFIX) && !variable.startsWith(ALLIES_WITH_PATH_PREFIX)
                     && !variable.startsWith(ALLIES_WITH_CID_PREFIX)
-                    && !variable.startsWith(ENEMY_STATE_COUNT_PREFIX)) {
+                    && !variable.startsWith(ENEMY_STATE_COUNT_PREFIX)
+                    && !variable.startsWith(OTHER_ALLY_STATE_COUNT_PREFIX)) {
                 throw new IllegalArgumentException(
                         "Condition '" + raw + "' compares unknown variable '" + variable + "' (in an arithmetic side); "
                                 + "known numeric variables: " + String.join(", ", knownNumericVariables())
                                 + " (source: " + spec.getSource() + ")");
             }
             requireCidRoster(variable, raw, spec);
+            requireOtherAllyStateName(variable, raw, spec);
             terms.add(new TriggerTable.Term(variable, selfAttributeOf(variable, raw, spec),
                     selfResourceOf(variable, raw, spec), stacksNameOf(variable, raw, spec),
                     variable.startsWith(TARGET_STACKS_PREFIX), variable.startsWith(ACTOR_STACKS_PREFIX),
@@ -1143,6 +1165,8 @@ final class TriggerConditionParser {
                                                           TriggerSpec spec) {
         requireCidRoster(left, raw, spec);
         requireCidRoster(right, raw, spec);
+        requireOtherAllyStateName(left, raw, spec);
+        requireOtherAllyStateName(right, raw, spec);
         return new TriggerTable.Numeric(left, selfAttributeOf(left, raw, spec), selfResourceOf(left, raw, spec),
                 stacksNameOf(left, raw, spec), left.startsWith(TARGET_STACKS_PREFIX),
                 left.startsWith(ACTOR_STACKS_PREFIX), operator, 0, false, right,
@@ -1199,7 +1223,8 @@ final class TriggerConditionParser {
                 || name.startsWith(TARGET_STACKS_PREFIX) || name.startsWith(ACTOR_STACKS_PREFIX)
                 || name.startsWith(ALLIES_WITH_PATH_PREFIX)
                 || name.startsWith(ALLIES_WITH_CID_PREFIX)
-                || name.startsWith(ENEMY_STATE_COUNT_PREFIX);
+                || name.startsWith(ENEMY_STATE_COUNT_PREFIX)
+                || name.startsWith(OTHER_ALLY_STATE_COUNT_PREFIX);
     }
 
     private static boolean isNumeric(String token) {
