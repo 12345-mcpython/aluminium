@@ -5,7 +5,7 @@
   "_status": "partial",
   "_gaps": [
     "✅ **2026-12-19 更正三处数值口径**（判据 `EvanesciaTest` 已对齐数据行）：① 天赋「绯英获得等同于暴击伤害 20% 的欢愉度」原来写成 `GAIN_RESOURCE elation:elation_degree` + `amountPercent: 0.5` —— 引擎的欢愉公式读的是**属性** `ELATION_DAMAGE_BOOST`，那个资源**没有任何读者**（这一句此前完全不生效），且 0.5 与数据不符（天赋行 #5 各级都是 **0.2**）⇒ 改为 `MODIFY_ATTR ELATION_DAMAGE_BOOST` + `value`（`attr CRIT_ATTACK` × `skill_param TALENT:4`）+ `value_live`；资源声明已删。② 三条欢愉伤害（战技 #7 / 终结技全体 #6 / 终结技随机 #8）原来用 `scale: self_attr:ATTACK` + **Lv1** 的字面倍率（0.08/0.12/0.14）—— 欢愉伤害的公式里**没有攻击力**（1503 的同一句已把 ATK 写法推翻，引擎的 `elation_base` 注释写明「Attack power plays no part」），而本文件把天赋钉在 Lv10（应为 0.16/0.24/0.28）⇒ 改为 `scale: elation_base` + `percent_from_skill_param: TALENT:6 / TALENT:5 / TALENT:7`。",
-    "⛔ **天赋里仍未写的三句**（2026-12-19 逐句核出）：①「【狐狸老师】的追加攻击可对敌方全体造成 **25%** 的物理属性欢愉伤害」（天赋行 #2 = 0.25）—— 挂 `SUMMON_ATTACK` 即可，但这一笔若也写 `attacker: summon` 会**再次发出 `SUMMON_ATTACK`**（自触发），归属与递归守卫要先量；②「绯英**获得【好活当赏】时**，将同步获得等值的能量」（反向那一半）—— 与正向的「获得能量时同步获得等值【好活当赏】（单次不超过 100）」会**成环**（能量 → 好活当赏 → 能量），引擎没有「这一笔好活当赏来自能量同步」的来源标记；③「终结技造成欢愉伤害时**至少计入等同于能量上限**的【好活当赏】」—— `counted_laughs` 只能**指定**一个数，没有「取两者较大」的写法。",
+    "⛔ **天赋里仍未写的两句**（2026-12-19 逐句核出；原第 ① 句**已落地**，见下）：① ✅ **已落地（2026-12-19）**「【狐狸老师】的追加攻击可对敌方全体造成 **25%** 的物理属性欢愉伤害」（天赋行 #2，Lv10 = 0.25）= 规则 `the_fox_teachers_follow_up_also_deals_elation`（`SUMMON_ATTACK` + `actor is_my_summon` + `self_resource:elation:certified_banger >= 1` → `DAMAGE { attacker: summon, scale: elation_base, percent_from_skill_param: TALENT:1, element: physical, damage_type: ELATION, target: all_enemies }`），判据 `EvanesciaFoxElationTest`（4 条：规则的拼法 / 每敌恰好一个实例 = 欢愉基础值(Lv80) × 25% × (1+欢愉度) / 不持【好活当赏】时只有物理那一半 / 播报给她自己的攻击不带这一发）。⚠ **原登记作废**：「这一笔若也写 `attacker: summon` 会再次发出 `SUMMON_ATTACK`（自触发）」是**过期**的 —— `SUMMON_ATTACK` 有**非重入守卫**（`Battle.fireSummonAttackGuarded` / `fireGuarded`：`summonAttackDepth > 0` 时直接 `return 0`）⇒ 嵌套播报被丢弃，既不自触发、也不会让行裁断再套一层易伤 ✓。⚠ **登记一处口径差**：结算时 `elationSource = attacker` ⇒ 欢愉度/增笑读的是【狐狸老师】在**召唤那一刻抄下的快照**（`SummonFactory.panelLess` 逐项抄主人的属性），而 `elation_base` 读绯英**当下**的等级 ⇒ 开场那一刻两者相等（召唤规则排在 `p1505_elation_value` 之后），战斗中绯英暴伤被抬高时那一份不会跟着动。⚠ **读法登记**：这一句排在「当绯英持有【好活当赏】时：」之后、与战技/终结技两句同在一个 `<br>` 块里且都用「可…造成」⇒ 按**同一个前提**处理（带 `self_resource:好活当赏 >= 1`）；若原文其实是无条件的，这一门就是错的（判据的反例半边钉的正是它）；②「绯英**获得【好活当赏】时**，将同步获得等值的能量」（反向那一半）—— 与正向的「获得能量时同步获得等值【好活当赏】（单次不超过 100）」会**成环**（能量 → 好活当赏 → 能量），引擎没有「这一笔好活当赏来自能量同步」的来源标记；③「终结技造成欢愉伤害时**至少计入等同于能量上限**的【好活当赏】」—— `counted_laughs` 只能**指定**一个数，没有「取两者较大」的写法。",
     "✅ **欢愉技（槽 20，150520）的读法与「额外获得 5 点」已落地（2026-12-19）**：原文「对敌方全体造成#2[i]%的物理属性欢愉伤害并额外获得#1[i]点【好活当赏】」，行 `[5, 1.1]`（Lv10；#1 在各级都是 5）⇒ ① 读法：`skill_effects.json` 的 `1505/20` 策展行（一段 `AoEAttack` 读索引 1）＋ `skill_effects_rules.json` 的白名单 `1505: [20]` —— 不策展时引擎的 `ElationDamage` 自动读法按 8009/8010 的 `[次数, 每段份额, 末段份额]` 读，会把 #1 = 5 当**段数**、把 #2 = 1.1 当每段份额（5 段随机单体 × 110%）；② 那 5 点由规则 `elation_skill_pays_five_bangers` 交付（`CAST_SETUP` + `actor == self` + `from_category ElationDamage`，量读 `ELATION_SKILL:0`）。判据 `EvanesciaElationSkillRowTest`（两敌 = 2 个实例 + 5 点；战技对照 0 点）。⚠ 星魂 1 那次额外施放现在**同时**拿到这 5 点（判据 `EvanesciaEidolonOneFoxCastTest` 由 +10 改为 +15）。",
     "⛔ **欢愉技（槽 20）的伤害基数仍按攻击力算**（2026-12-19 核出，引擎侧）：技能行这一发走 `SkillExecutor` 的 `damage_parts` / `ElationDamage` 路径，基数是 `damageBase(damageBaseAttribute())` = **攻击力**（描述里没有「防御力/生命上限」⇒ 默认 ATK），而欢愉伤害的公式卡写明基数是**欢愉基础值(等级)**、「公式里根本没有攻击力」（`TriggerMagnitudes.elationBase` 与 1503 的同款注记）⇒ 规则侧的欢愉伤害读 `elation_base`（等级表），技能行的这一发读 ATK，两者不是同一个基数。⚠ 影响面是**全部 `ElationDamage` 技能行**（1501/1502/1505/1506/8009/8010/1511/1513），不是本角色独有 ⇒ 需要引擎侧给技能行一个欢愉基数（并先定夺它与增笑／好活系数等既有折算的先后），本轮不改引擎、只登记。",    "✅ 星魂 1 **前后半都已落地（2026-12-03）**：前半「全属性抗性穿透提高 20%」= `eidolon1_all_type_resistance_penetration`；后半「【狐狸老师】施放攻击后会额外触发一次欢愉技。欢愉技会使自身额外获得 10 点【好活当赏】」= `eidolon1_the_fox_grants_one_more_elation_cast`（`SUMMON_ATTACK` + `actor is_my_summon` → `CAST_SKILL ELATION_SKILL` 走引擎自己的施放路径 + `GAIN_RESOURCE 好活当赏 10`），判据 `EvanesciaEidolonOneFoxCastTest`（E1：敌人挨了那一发、绯英 +10；E0 对照：两样都没有）。⭐ 原登记说「伙伴的攻击没有可指名的单位」—— 本轮补的就是这一层（`panel_less` 召唤 + 规则发的召唤物攻击发 `SUMMON_ATTACK`）。",
     "✅ 星魂 2 后半的 **100% 半边已落地（2026-12-03）**：「触发…行迹【开不败】的获得好活当赏效果时，额外获得等同于本次获得的 **100%**」= 行迹规则 `kai_bu_bai_half_of_a_fallen_gift` 里的**第二个效果** `GAIN_RESOURCE { amountFromPrevious: true, amountPercent: 1.0, min_eidolon: 2 }`（`amountFromPrevious` 取前一个效果**已入账**的量），判据 `theSecondEidolonAddsAnotherHundredPercentOfTheOpenedGift`（E0 / E1 = 2，E2 = 4）。⚠⚠ **原登记说「缺按本次获得量的一部分再加一次的写法」是过期的**：`amountFromPrevious` + `amountPercent` 就是它（第一个读者是 `p1505_energy_sync` 的星魂半边），`MODIFY_RULE` 根本不是这条路的读者。⛔ **50% 半边仍开**：它骑在瞰众乐「队友获得【好活当赏】时转移 50%」上，而那条缺参演编号比较（见下条）。⚠ 星魂 2 的**前半**（暴击伤害 +36%）已落地 ✓。",
@@ -642,6 +642,27 @@
       ],
       "source": "1505 绯英 天赋 青春•韶华无限:「累计获得#3[i]点能量时，消耗#3[i]点累计值，【狐狸老师】发动追加攻击对敌方全体造成等同于绯英#1[i]%攻击力的物理属性伤害，为绯英恢复#4[i]点能量…」 参数 = [1.25, 0.3125, 240, 10, 0.2, 0.3, 0.2, 0.35]",
       "_note": "「累计获得 **#3 = 240** 点能量时，**消耗 240 点累计值**，【狐狸老师】**发动追加攻击**对敌方全体造成等同于绯英 **#1 = 1.25%** 攻击力的物理属性伤害，为绯英恢复 **#4 = 10** 点能量」—— ① 门槛与消耗都是 240（`self_resource >= 240` + `SPEND_RESOURCE 240` ⇒ 下一次要再攒满）；② 攻击的归属者写 `attacker: \"summon\"` ⇒ 实例是狐狸老师的，`SUMMON_ATTACK` 由它发出（行裁断就挂在那上面）；③ 份额读**天赋行** `TALENT:0`（随等级走）；④ 原文没有「固定」，所以 10 点能量是普通获取（吃能量恢复效率，与 1205 的「固定恢复」不同）。判据 `theFoxTeacherStrikesWhenTheTallyReachesTwoForty`。"
+    },
+    {
+      "on": "SUMMON_ATTACK",
+      "id": "the_fox_teachers_follow_up_also_deals_elation",
+      "when": [
+        "actor is_my_summon",
+        "self_resource:elation:certified_banger >= 1"
+      ],
+      "do": [
+        {
+          "op": "DAMAGE",
+          "attacker": "summon",
+          "scale": "elation_base",
+          "percent_from_skill_param": "TALENT:1",
+          "element": "physical",
+          "damage_type": "ELATION",
+          "target": "all_enemies"
+        }
+      ],
+      "source": "1505 绯英 天赋 青春•韶华无限 (150504): 「当绯英持有【好活当赏】时：施放战技…<br>施放终结技…<br>【狐狸老师】的追加攻击可对敌方全体造成#2[i]%的物理属性欢愉伤害。」—— 行 Lv10 = [1, 0.25, 240, 10, 0.2, 0.24, 0.16, 0.28]，#2 = 0.25（Lv1 = 0.125，随等级走）。",
+      "_note": "⭐ **2026-12-19 落地**（原 `_gaps` 说这一句「会自触发、归属与递归守卫要先量」—— **已过期**）：`SUMMON_ATTACK` 有**非重入守卫**（`Battle.fire(TriggerPayload.Cast)` → `fireSummonAttackGuarded` / `fireGuarded`：`summonAttackDepth > 0` 时直接 `return 0`，为光锥 23042 的自触发实测而加）⇒ 本条用 `attacker: \"summon\"` 发出的一发**不会**再次播报 `SUMMON_ATTACK` ✓，既不会自触发，也不会让行裁断再套一层易伤 ✓。⚠ **归属**：`attacker: \"summon\"` ⇒ 实例是【狐狸老师】的（与 `the_fox_teacher_strikes_at_the_two_forty_tally` 同一归属）；`scale: elation_base` 读的是**规则主人（绯英）**的等级表 ✓（`TriggerMagnitudes.elationBase(ctx)` 走 `ctx.owner()`）。⚠⚠ **登记一处口径差**：结算时 `elationSource = attacker`（`TriggerInterpreter` 的 `settledBase`）⇒ **欢愉度 / 增笑读的是【狐狸老师】的快照**（`SummonFactory.panelLess` 在召唤那一刻把主人的属性**逐项抄一份**），而 `elation_base` 读的是绯英**当下**的等级 ⇒ 战斗中绯英的暴伤被抬高时，她的欢愉度会跟着动、狐狸老师那份不会动。开场那一刻两者相等（`the_fox_teacher_takes_the_field` 排在 `p1505_elation_value` 之后），所以常规对局一致；差异写在这里而不是藏起来。⚠ **为什么带 `self_resource:好活当赏 >= 1` 这一门**：这一句排在「当绯英持有【好活当赏】时：」之后、与战技/终结技那两句**同在一个 <br> 块里**，且三句都用「可…造成」⇒ 读作**同一个前提**（与 `p1505_skill_elation_rider` / `p1505_ult_elation_rider` 完全同形）✓；⚠ 若原文其实是无条件的，这一门就是错的 —— 判据 `EvanesciaFoxElationTest` 的反例半边钉的正是这一门（0 点【好活当赏】时那一发不出现）。⚠ **文件顺序是前提**：本条排在 `trace_hang_cai_duan_vulnerability` **之前**，所以同一次追击自己的易伤**不会**加成这一发（追击的物理那一发也是在播报之前结算的 ✓ 两半一致）。⚠ 份额读天赋行 `TALENT:1`（#2）而不是字面量 0.25 ✓。"
     },
     {
       "on": "SUMMON_ATTACK",
