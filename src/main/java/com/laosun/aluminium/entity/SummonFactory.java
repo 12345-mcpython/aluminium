@@ -351,6 +351,7 @@ public final class SummonFactory {
         }
         Summon summon = new Summon(name.trim(), Camp.PLAYER, panel.build());
         summon.setLevel(master.getLevel());
+        summon.setPanelLess(true);
         return summon;
     }
 

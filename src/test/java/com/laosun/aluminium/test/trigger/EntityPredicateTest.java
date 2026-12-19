@@ -266,6 +266,34 @@ public class EntityPredicateTest {
     }
 
     /**
+     * The summon flags in the entity form: a memsprite is not panel-less, a panel-less summon is, and both can be the
+     * rule owner's own summon.
+     */
+    @Test
+    public void theSummonFlagsReadTheUnit() {
+        Character owner = CharacterFactory.create(1402, LEVEL);
+        var enemy = BattleFixture.monster();
+        Battle battle = new Battle(List.of(owner), List.of(enemy), BattleFixture.seeded());
+        var memosprite = battle.summonMemosprite(owner);
+        var panelLess = battle.placePanelLessSummon(owner, "fixture");
+        TriggerTable.TriggerContext memospriteTurn = new TriggerTable.TriggerContext(owner, memosprite, enemy,
+                0, 0, null, battle, SkillCategory.UNSPECIFIED);
+        TriggerTable.TriggerContext panelLessTurn = new TriggerTable.TriggerContext(owner, panelLess, enemy,
+                0, 0, null, battle, SkillCategory.UNSPECIFIED);
+
+        Assertions.assertTrue(test(entity("actor", "{\"is_panel_less_summon\": true}"), panelLessTurn),
+                "the panel-less summon answers the fact");
+        Assertions.assertFalse(test(entity("actor", "{\"is_panel_less_summon\": true}"), memospriteTurn),
+                "a memsprite has a panel and does not");
+        Assertions.assertTrue(test(entity("actor", "{\"is_my_summon\": true}"), memospriteTurn),
+                "the owner's memsprite is their summon");
+        Assertions.assertTrue(test(entity("actor", "{\"is_my_summon\": true}"), panelLessTurn),
+                "and so is the owner's panel-less summon");
+        Assertions.assertFalse(test(entity("self", "{\"is_my_summon\": true}"), memospriteTurn),
+                "a character is not a summon");
+    }
+
+    /**
      * The shapes that mean nothing are refused at load.
      */
     @Test

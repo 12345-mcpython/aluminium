@@ -81,6 +81,16 @@ public class Summon extends CanHit {
     private CanHit master;
 
     /**
+     * Whether this is a panel-less summon (an action-bar-only summon with no panel of its own) rather than a
+     * memosprite with its own panel and skills.
+     *
+     * <p>Why a field: {@code is_summon} answers yes for both kinds, while the game's "ally target" includes a
+     * memosprite and excludes these panel-less summons. {@link SummonFactory#panelLess} sets this; a memosprite kept
+     * by its factory keeps it false. The condition {@code is_panel_less_summon} reads it.
+     */
+    private boolean panelLess;
+
+    /**
      * A summon's 「%生命上限」 damage reads the <b>summoner's</b> Max HP, not its own.
      *
      * <p><b>Why this is not the servant's own sheet.</b> Three sources agree, and they were checked in this order:

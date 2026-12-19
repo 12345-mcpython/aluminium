@@ -106,6 +106,10 @@ final class TriggerConditionParser {
             if (negated instanceof IsMySummon mySummon) {
                 return new Negated(mySummon, raw);
             }
+            // `is_panel_less_summon` is a boolean about the unit nature too, so its negation is a fact as well.
+            if (negated instanceof IsPanelLessSummon panelLessSummon) {
+                return new Negated(panelLessSummon, raw);
+            }
             if (!(negated instanceof PartyCondition party)) {
                 throw new IllegalArgumentException(
                         "Condition '" + raw + "' negates a condition that does not read a party "
@@ -334,6 +338,19 @@ final class TriggerConditionParser {
                                 + "(source: " + spec.getSource() + ")");
             }
             return new IsMySummon(requireStateSubject(subject, raw, spec), raw, spec);
+        }
+
+        Matcher isPanelLessSummon = IS_PANEL_LESS_SUMMON.matcher(text);
+        if (isPanelLessSummon.find()) {
+            String subject = normalize(text.substring(0, isPanelLessSummon.start()));
+            String trailing = text.substring(isPanelLessSummon.end()).trim();
+            if (!trailing.isEmpty()) {
+                throw new IllegalArgumentException(
+                        "Condition '" + raw + "' writes something after \"is_panel_less_summon\": it takes no argument "
+                                + "(write \"actor is_panel_less_summon\", or \"!actor is_panel_less_summon\" for the opposite) "
+                                + "(source: " + spec.getSource() + ")");
+            }
+            return new IsPanelLessSummon(requireStateSubject(subject, raw, spec), raw, spec);
         }
         // `has_path`: "<who> has_path 同谐" - the same shape, and for the same reason checked here first.
         Matcher hasPath = HAS_PATH.matcher(text);
@@ -1546,6 +1563,42 @@ final class TriggerConditionParser {
             return raw;
         }
     }
+
+    /**
+     * {@code <who> is_panel_less_summon}: the subject is a summon with no panel of its own (the action-bar-only
+     * kind), as opposed to a memosprite.
+     *
+     * <p>1112's Skill mark renewal reads "an ally target's turn starts": a memosprite is a target, but the
+     * panel-less summon is not. Its negation is how a clause keeps characters and memsprites while excluding
+     * the panel-less summons.
+     */
+    static final class IsPanelLessSummon implements Condition {
+
+        private final String subject;
+        private final String raw;
+
+        IsPanelLessSummon(String subject, String raw, TriggerSpec spec) {
+            this.subject = subject;
+            this.raw = raw;
+        }
+
+        @Override
+        public boolean test(TriggerContext ctx) {
+            CanHit who = switch (subject) {
+                case "self" -> ctx.owner();
+                case "actor" -> ctx.actor();
+                case "target" -> ctx.target();
+                default -> null;
+            };
+            return who instanceof com.laosun.aluminium.entity.Summon summon && summon.isPanelLess();
+        }
+
+        @Override
+        public String source() {
+            return raw;
+        }
+    }
+
     /**
      * Side test: {@code target is_ally} - "the unit this cast was aimed at is on our side".
      *
@@ -2826,6 +2879,18 @@ final class TriggerConditionParser {
      */
     private static final Pattern IS_MY_SUMMON =
             Pattern.compile("(?<![\\w])is_my_summon(?![\\w])", Pattern.CASE_INSENSITIVE);
+
+    /**
+     * The {@code is_panel_less_summon} keyword: "&lt;who&gt; is a panel-less summon" - a summon with no panel of its
+     * own, as opposed to a memosprite.
+     *
+     * <p>Why it exists: 1112's Skill mark renewal triggers on "an ally target's turn starts"; a memosprite is a
+     * target while the panel-less summon Numby is not. {@code is_summon} covers both and {@code is_my_summon} is
+     * about ownership, so neither can keep the characters and memsprites while dropping only the panel-less kind.
+     * Negation is supported ({@code !actor is_panel_less_summon}) like the other boolean facts.
+     */
+    private static final Pattern IS_PANEL_LESS_SUMMON =
+            Pattern.compile("(?<![\\w])is_panel_less_summon(?![\\w])", Pattern.CASE_INSENSITIVE);
 
     /**
      * The {@code is_other_ally} keyword: "<b>that unit is on our side and is not me</b>".

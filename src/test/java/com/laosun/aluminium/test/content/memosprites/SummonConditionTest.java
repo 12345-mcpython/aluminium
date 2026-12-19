@@ -154,6 +154,41 @@ public class SummonConditionTest {
     }
 
     /**
+     * The panel-less kind is a separate fact from "is a summon": the flag matches only the action-bar-only summon, and
+     * its negation keeps both a character and a memosprite.
+     */
+    @Test
+    public void panelLessSummonIsTheOnlyKindThatMatches() {
+        Character positiveOwner = characterWith(rule("SUMMON_ATTACK", List.of("actor is_panel_less_summon")));
+        Battle positive = new Battle(List.of(positiveOwner), List.of(dummy()), BattleFixture.seeded());
+        Summon positiveMemosprite = positive.summonMemosprite(positiveOwner);
+        Summon positivePanelLess = positive.placePanelLessSummon(positiveOwner, "fixture");
+        Assertions.assertEquals(1, positive.fire(com.laosun.aluminium.trigger.TriggerPayload.Simple.of(
+                        TriggerEvent.SUMMON_ATTACK, positivePanelLess, null, 1, 0)),
+                "the panel-less summon is the kind the condition names");
+        Assertions.assertEquals(0, positive.fire(com.laosun.aluminium.trigger.TriggerPayload.Simple.of(
+                        TriggerEvent.SUMMON_ATTACK, positiveMemosprite, null, 1, 0)),
+                "a memsprite has a panel and is not this kind");
+        Assertions.assertEquals(0, positive.fire(com.laosun.aluminium.trigger.TriggerPayload.Simple.of(
+                        TriggerEvent.SUMMON_ATTACK, positiveOwner, null, 1, 0)),
+                "a character is not this kind either");
+
+        Character negativeOwner = characterWith(rule("SUMMON_ATTACK", List.of("!actor is_panel_less_summon")));
+        Battle negative = new Battle(List.of(negativeOwner), List.of(dummy()), BattleFixture.seeded());
+        Summon negativeMemosprite = negative.summonMemosprite(negativeOwner);
+        Summon negativePanelLess = negative.placePanelLessSummon(negativeOwner, "fixture");
+        Assertions.assertEquals(0, negative.fire(com.laosun.aluminium.trigger.TriggerPayload.Simple.of(
+                        TriggerEvent.SUMMON_ATTACK, negativePanelLess, null, 1, 0)),
+                "the negation still excludes the panel-less summon");
+        Assertions.assertEquals(1, negative.fire(com.laosun.aluminium.trigger.TriggerPayload.Simple.of(
+                        TriggerEvent.SUMMON_ATTACK, negativeMemosprite, null, 1, 0)),
+                "and keeps the memsprite");
+        Assertions.assertEquals(1, negative.fire(com.laosun.aluminium.trigger.TriggerPayload.Simple.of(
+                        TriggerEvent.SUMMON_ATTACK, negativeOwner, null, 1, 0)),
+                "and the character");
+    }
+
+    /**
      * Written the other way round, {@code summon == actor} is the same question.
      */
     @Test

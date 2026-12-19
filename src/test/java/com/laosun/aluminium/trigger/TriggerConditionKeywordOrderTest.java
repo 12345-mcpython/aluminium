@@ -108,6 +108,7 @@ public class TriggerConditionKeywordOrderTest {
             new Family("IS_ALLY", "actor is_ally", "IsAlly", null, null),
             new Family("IS_SUMMON", "actor is_summon", "IsSummon", null, null),
             new Family("IS_MY_SUMMON", "actor is_my_summon", "IsMySummon", null, null),
+            new Family("IS_PANEL_LESS_SUMMON", "actor is_panel_less_summon", "IsPanelLessSummon", null, null),
             new Family("HAS_PATH", "target has_path elation", "HasPath", null, null),
             new Family("HAS_SHIELD", "self has_shield", "HasShield", "ruleId", ""),
             new Family("FROM_RULE", "target has_shield from_rule skill_shield", "HasShield", "ruleId", "skill_shield"),

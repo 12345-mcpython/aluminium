@@ -52,7 +52,7 @@ public final class EntityPredicates {
 
     /** Every accepted sub-predicate, in one place so the loader's error can list it. */
     static final Set<String> KEYS = Set.of(
-            "is_ally", "is_enemy", "is_dead", "is_summon",
+            "is_ally", "is_enemy", "is_dead", "is_summon", "is_my_summon", "is_panel_less_summon",
             "same_as", "summon_count", "enemy_count", "resource", "energy_pct", "debuff_count", "master_state",
             "hp", "hp_pct", "max_hp", "energy", "shield", "shield_pct", "has_shield", "shield_from",
             "level", "cid", "speed", "eidolon", "skill_level", "state_turns",
@@ -88,7 +88,8 @@ public final class EntityPredicates {
                         + "\"; known: " + String.join(" / ", new TreeSet<>(KEYS)) + where);
             }
             switch (key) {
-                case "is_ally", "is_enemy", "is_dead", "is_summon", "has_shield" -> requireBoolean(key, entry.getValue(), where);
+                case "is_ally", "is_enemy", "is_dead", "is_summon", "is_my_summon", "is_panel_less_summon",
+                        "has_shield" -> requireBoolean(key, entry.getValue(), where);
                 case "hp", "hp_pct", "max_hp", "energy", "shield", "shield_pct", "level", "cid", "speed", "eidolon",
                         "summon_count", "enemy_count", "energy_pct", "debuff_count" ->
                         requireRange(key, entry.getValue(), where);
@@ -198,6 +199,9 @@ public final class EntityPredicates {
                 case "same_as" -> subject + " == " + value.getAsString();
                 case "is_ally" -> value.getAsBoolean() ? subject + " is_ally" : "!" + subject + " is_ally";
                 case "is_summon" -> value.getAsBoolean() ? subject + " is_summon" : "!" + subject + " is_summon";
+                case "is_my_summon" -> value.getAsBoolean() ? subject + " is_my_summon" : "!" + subject + " is_my_summon";
+                case "is_panel_less_summon" -> value.getAsBoolean()
+                        ? subject + " is_panel_less_summon" : "!" + subject + " is_panel_less_summon";
                 case "is_dead" -> value.getAsBoolean() ? subject + " is_dead" : "!" + subject + " is_dead";
                 case "state" -> subject + " has_state " + value.getAsString();
                 case "stacks" -> {
@@ -290,6 +294,10 @@ public final class EntityPredicates {
             case "is_enemy" -> (unit.getCamp() == Camp.ENEMY) == value.getAsBoolean();
             case "is_dead" -> unit.isDeath() == value.getAsBoolean();
             case "is_summon" -> (unit instanceof Summon) == value.getAsBoolean();
+            case "is_my_summon" -> (unit instanceof Summon summon
+                    && summon.getMaster() != null && summon.getMaster() == ctx.owner()) == value.getAsBoolean();
+            case "is_panel_less_summon" -> (unit instanceof Summon summon && summon.isPanelLess())
+                    == value.getAsBoolean();
             case "has_shield" -> (unit.getShield() > 0) == value.getAsBoolean();
             case "hp" -> inRange(unit.getCurrentHp(), value);
             case "hp_pct" -> inRange(unit.getMaxHp() <= 0 ? 0 : unit.getCurrentHp() / unit.getMaxHp(), value);
