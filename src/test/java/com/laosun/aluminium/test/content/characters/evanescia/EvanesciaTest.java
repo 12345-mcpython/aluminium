@@ -152,11 +152,19 @@ public class EvanesciaTest {
                         com.laosun.aluminium.enums.TriggerEvent.ENERGY_GAINED).stream()
                 .filter(rule -> rule.id().endsWith("energy_sync")).toList();
         Assertions.assertEquals(1, theSyncRule.size(), "the energy sync is wired to ENERGY_GAINED");
-        var syncEffect = theSyncRule.getFirst().effects().getFirst();
+        var syncEffects = theSyncRule.getFirst().effects();
+        // ⚠ The rule opens with the in-flight marker (the reverse sync needs a source mark), so the mirror is no longer
+        // `getFirst()`: pick it by op.
+        var syncEffect = syncEffects.stream()
+                .filter(effect -> "GAIN_RESOURCE".equals(effect.getOp())).findFirst().orElseThrow();
         System.out.println("[1505] spec " + theSyncRule.getFirst().id() + " resource=" + syncEffect.getResource()
                 + " amountFromEvent=" + syncEffect.getAmountFromEvent());
         Assertions.assertEquals(Boolean.TRUE, syncEffect.getAmountFromEvent(),
                 "and its amount is the event’s own magnitude");
+        Assertions.assertEquals("internal:1505/energy_sync_in_flight", syncEffects.getFirst().getBuff(),
+                "the forward sync marks itself in flight BEFORE it pays, so its own gifts do not bounce back as energy");
+        Assertions.assertEquals("internal:1505/energy_sync_in_flight", syncEffects.getLast().getBuff(),
+                "and takes the mark off after the two grants");
     }
 
     // ==================================================================

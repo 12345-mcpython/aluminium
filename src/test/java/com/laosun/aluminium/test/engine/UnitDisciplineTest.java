@@ -75,7 +75,11 @@ public class UnitDisciplineTest {
             // 「单次消耗自身生命值 / 单次受到攻击中累计损失的生命值 超过最大生命值的 25%」 (light cone 21038):
             // both answer a SHARE of Max HP (0..1), so both are in FRACTION below as well.
             "event_amount_percent",
-            "hp_lost_this_action_percent");
+            "hp_lost_this_action_percent",
+            // The AMOUNT the triggering event carries, in that event's own unit (light cone 23039's 「若该效果消耗的
+            // 生命值高于 500 点」). A COUNT, never a fraction - and on `RESOURCE_CHANGED` it is the counter's signed
+            // DELTA, which is what 1505's reverse sync reads to tell a gain from a spend.
+            "event_amount");
 
     /**
      * Of those, the ones that resolve to 0..1 rather than a count.

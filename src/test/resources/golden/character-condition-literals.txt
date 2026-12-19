@@ -318,7 +318,7 @@
 1504 DEALING_DAMAGE trace_followup_crit_damage_extra_other_ally | actor is_other_ally
 1505 BATTLE_START p1505_elation_value | 
 1505 BATTLE_START p1505_technique_gift | self has_state sys:technique
-1505 ENERGY_GAINED p1505_energy_sync | 
+1505 ENERGY_GAINED p1505_energy_sync | !self has_state internal:1505/gift_sync_in_flight
 1505 DEALING_DAMAGE p1505_skill_elation_rider | actor == self ;; from_category BPSKILL ;; self_resource:elation:certified_banger >= 1.0
 1505 CAST_SETUP p1505_ult_elation_rider | actor == self ;; from_category ULTRA ;; self_resource:elation:certified_banger >= 1.0
 1505 CAST_SETUP p1505_ult_random_rider | actor == self ;; from_category ULTRA ;; self_resource:elation:certified_banger >= 1.0

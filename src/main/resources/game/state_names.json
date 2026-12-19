@@ -3568,6 +3568,26 @@
       "key": "internal:1413/ode_years_essence_points"
     },
     {
+      "name": "internal:1505/energy_sync_in_flight",
+      "owner": "1505",
+      "kind": "internal",
+      "used_by": [
+        "1505"
+      ],
+      "zh": "能量同步在途标记",
+      "key": "internal:1505/energy_sync_in_flight"
+    },
+    {
+      "name": "internal:1505/gift_sync_in_flight",
+      "owner": "1505",
+      "kind": "internal",
+      "used_by": [
+        "1505"
+      ],
+      "zh": "好活当赏同步在途标记",
+      "key": "internal:1505/gift_sync_in_flight"
+    },
+    {
       "name": "internal:1506/enhanced_basic_count",
       "owner": "1506",
       "kind": "internal",

@@ -51,7 +51,10 @@ public class ElationAmountCapTest {
         var rules = elation.getTriggerTable().rulesFor(TriggerEvent.ENERGY_GAINED).stream()
                 .filter(rule -> rule.id().endsWith("energy_sync")).toList();
         Assertions.assertEquals(1, rules.size(), "the mirror rule");
-        var effect = rules.getFirst().effects().getFirst();
+        // ⚠ The rule opens with the in-flight marker (the reverse sync needs a source mark), so the mirror is no longer
+        // `getFirst()`: pick it by op.
+        var effect = rules.getFirst().effects().stream()
+                .filter(candidate -> "GAIN_RESOURCE".equals(candidate.getOp())).findFirst().orElseThrow();
         System.out.println("[cap] spec " + rules.getFirst().id() + " amountCap=" + effect.getAmountCap()
                 + " amountFromEvent=" + effect.getAmountFromEvent());
         Assertions.assertEquals(100.0, effect.getAmountCap(), 1e-9, "the ceiling her text states");
