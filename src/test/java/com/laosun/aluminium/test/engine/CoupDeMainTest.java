@@ -44,6 +44,10 @@ public class CoupDeMainTest {
 
     /**
      * After the coup, she pays six Charge and the peerage reverts to the merit.
+     *
+     * <p>The talent also says 「奇袭期间无法使刻律德菈获得充能」: the copied cast does not grant its usual +1 to
+     * Cerydra, while the original Skill (after the copy ends) still does. Net change from the six Charge cost and the
+     * original Skill's +1 is -5, not -4.
      */
     @Test
     public void theCoupEndsBySpendingSixCharge() {
@@ -66,10 +70,10 @@ public class CoupDeMainTest {
         SkillExecutor.execute(battle, his, ally, List.of(battle.enemies().get(0)));
         battle.processRequests();
 
-        Assertions.assertEquals(charge - 6 + 2, owner.getResources().value(CHARGE), 1e-9,
-                "\"consumes 6 points of Charge\" (「消耗 6 点充能」)—— ❗ and two casts (the copy + the original Skill)"
-                        + "+1 point each (the Military Merit (【char:1412/merit】) clause: \"when casting a Basic ATK or Skill, Cerydra gains 1 point of Charge\" (「施放普攻或战技时使刻律德菈获得 1 点充能」))"
-                        + ", so the net change is -4 ✓ (before=" + charge + ")");
+        Assertions.assertEquals(charge - 6 + 1, owner.getResources().value(CHARGE), 1e-9,
+                "\"consumes 6 points of Charge\" (「消耗 6 点充能」) — and 「奇袭期间无法使刻律德菈获得充能」 suppresses the "
+                        + "copied Skill's charge; only the original Skill's +1 (the Military Merit clause) still lands: "
+                        + "net -5 (before=" + charge + ")");
         Assertions.assertFalse(ally.getBuffManager().hasState(PEERAGE),
                 "\"turns Peerage (【char:1412/peerage】) back into Military Merit (【char:1412/merit】)\" (「使【char:1412/peerage】变回【char:1412/merit】」)");
         Assertions.assertTrue(ally.getBuffManager().hasState(MERIT),
