@@ -35,8 +35,8 @@ public final class NumberProvider {
 
     /**
      * One of the closed set in {@code NumberProviders}: {@code const} / {@code skill_param} / {@code cast_param} /
-     * {@code summon_param} / {@code resource} / {@code add} / {@code sub} / {@code mul} / {@code div} / {@code min} /
-     * {@code max} / {@code negate} / {@code abs} / {@code avg}.
+     * {@code summon_param} / {@code resource} / {@code attr} / {@code base_attr} / {@code add} / {@code sub} /
+     * {@code mul} / {@code div} / {@code min} / {@code max} / {@code negate} / {@code abs} / {@code avg}.
      */
     @SerializedName("type")
     private String type;
@@ -81,7 +81,10 @@ public final class NumberProvider {
     @SerializedName("input")
     private NumberProvider input;
 
-    /** {@code attr}: the attribute's name as {@code AttributeType} spells it ({@code ATTACK}, {@code DEFENCE}, ...). */
+    /**
+     * {@code attr} / {@code base_attr}: the attribute's name as {@code AttributeType} spells it ({@code ATTACK},
+     * {@code DEFENCE}, ...).
+     */
     @SerializedName("attribute")
     private String attribute;
 

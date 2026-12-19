@@ -1357,6 +1357,50 @@
       ],
       "source": "1415 昔涟 强化终结技 一如初见的重逢 (141514): 「使德谬歌立即获得 1 个额外回合。」",
       "_note": "基础终结技（槽 3）在 `ult_enters_the_ripple_and_sharpens` 末尾 `REPLACE_SKILL ULTRA → skill_id 14` 装上这行强化终结技；强化行只认 `from_skill_id == 14`，只给德谬歌 1 个插入行动（`INSERT_ACTION`），不会重跑基础行的召唤、涟漪、强化普攻、共鸣或结界。判据 `CyreneEnhancedUltimateTest#theBaseUltimateInstallsTheEnhancedUltimate` 与 `#theEnhancedUltimateGivesDemiurgeItsExtraTurn`。"
+    },
+    {
+      "on": "SUMMONED",
+      "id": "memosprite_presence_raises_health_caps",
+      "_status": "implemented",
+      "when": ["actor is_my_summon"],
+      "do": [
+        {
+          "op": "MODIFY_ATTR",
+          "attribute": "HEALTH",
+          "permanent": true,
+          "percent_from": {
+            "type": "summon_param",
+            "slot": 3,
+            "index": 0
+          },
+          "while_summon_count": 1,
+          "target": "self"
+        },
+        {
+          "op": "MODIFY_ATTR",
+          "attribute": "HEALTH",
+          "permanent": true,
+          "value": {
+            "type": "mul",
+            "inputs": [
+              {
+                "type": "summon_param",
+                "slot": 3,
+                "index": 0
+              },
+              {
+                "type": "base_attr",
+                "attribute": "HEALTH",
+                "whose": "owner"
+              }
+            ]
+          },
+          "while_summon_count": 1,
+          "target": "summon"
+        }
+      ],
+      "source": "1415 昔涟 忆灵技能 3 等待，在所有的过去 (1141503): 「德谬歌在场时，昔涟与德谬歌的生命上限提高24%。」",
+      "_note": "「**德谬歌在场时，昔涟与德谬歌的生命上限提高 24%**」—— `SUMMONED` + `actor is_my_summon` 给双方挂 `MODIFY_ATTR HEALTH`，`percent_from`/`value` 都读忆灵技能 3 的 `#1`（`summon_param:3:0`）：COMMON Lv6 = 0.24，E5 把忆灵技能 3 升到 Lv7 后自动变成 0.264。⚠ 两条血条是相连的：德谬歌的面板已经是昔涟**当前**生命上限的 100%（含她的小行迹），所以如果对双方都按各自 base 加 24%，昔涟会得到 0.24 × 她的 base，德谬歌会得到 0.24 × 它复制来的更大 base，二者会分叉。这里昔涟那条用 `percent`，德谬歌那条用**同一绝对量** `skill3 #1 × base_attr(owner HEALTH)`（`base_attr` 是读基础属性、不含修饰的新 provider），于是两边都加同样的绝对值，血条继续相等；原来的 `Summon.damageBase` 口径（忆灵的 %生命上限行读召唤者生命上限）也继续成立。`while_summon_count: 1` 是「德谬歌在场时」的活门槛，写法与 1222 的浮元光环同形；`permanent: true` 让它在离场由门槛摘除前不计时。德谬歌的初始 100% 生命面板在 `memosprites/1415.json` 里，先于本条。本条只做生命上限；同一技能的「生命值百分比同步」仍未实现。判据 `CyreneMemospriteHealthTest#thePresenceRaisesBothHealthCapsByTheSkillRow` 与 `#theFifthEidolonRaisesTheSkillRowAndTheAura`。"
     }
   ],
   "_gaps": [
