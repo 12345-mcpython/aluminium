@@ -91,6 +91,29 @@ public class CyreneCombatTest {
     }
 
     /**
+     * 「使其立即获得 1 个额外回合」: 德谬歌 takes the next action, although its speed is pinned to 0 and it is not in
+     * the action order. A normal `EXTRA_TURN` cannot reach a unit with no action value; the ultimate's clause is an
+     * inserted action.
+     */
+    @Test
+    public void theUltimateGivesDemiurgeItsExtraTurnImmediately() {
+        Scene scene = scene();
+        scene.battle.processRequests();
+        Assertions.assertTrue(scene.battle.castImmediate(scene.ultimate, scene.cyrene,
+                        List.of(scene.battle.enemies().getFirst())),
+                "precondition: the ultimate lands");
+        scene.battle.processRequests();
+        Summon demiurge = scene.battle.memospriteOf(scene.cyrene);
+        Assertions.assertNotNull(demiurge, "precondition: 德谬歌 is on the field");
+        Assertions.assertFalse(scene.battle.queue().isInActionOrder(demiurge),
+                "precondition: its speed is pinned to 0, so this cannot be an ordinary queued turn");
+
+        scene.battle.stepForward();
+        Assertions.assertSame(demiurge, scene.battle.queue().getCurrentActor().getCanHit(),
+                "「使其立即获得 1 个额外回合」: the inserted action is 德谬歌's");
+    }
+
+    /**
      * A refused cast must NOT spend the single use: the gate answers false before the permission is recorded, so the
      * ultimate is still castable once something else was refused.
      */

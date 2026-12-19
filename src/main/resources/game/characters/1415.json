@@ -311,7 +311,7 @@
         }
       ],
       "source": "1415 昔涟 终结技 诗的「◦」誓约的「∞」 (141503/141504): 「召唤忆灵 德谬歌…单场战斗中只能施放 1 次。」",
-      "_note": "「**召唤忆灵 德谬歌**」⇒ `ULT_CAST` ⇒ **`SUMMON`** ✓；面板在 `resources/memosprites/1415.json` ✓。⚠ 同句还说「使其立即获得 1 个**额外回合**✗、激活全体队友的终结技 ✗、进入【往昔的涟漪】✗、展开战技结界 ✗、双方暴击率 +50% ✗、单场一次 ✓（`once_per_battle` ✓ 可写 ✓）」⇒ 除召唤外**逐条登记** ✓。"
+        "_note": "「**召唤忆灵 德谬歌**」⇒ `ULT_CAST` ⇒ **`SUMMON`** ✓；面板在 `resources/memosprites/1415.json` ✓。⭐ 同句的其余从句已由 `ult_enters_the_ripple_and_sharpens` 逐条落地：额外回合（`INSERT_ACTION`，判据 `CyreneCombatTest#theUltimateGivesDemiurgeItsExtraTurnImmediately`）、激活全体队友的终结技、进入【往昔的涟漪】与强化普攻、双方暴击率提高、展开无持续时间的结界；本规则只负责召唤。单场一次由终结技的 once-per-battle 门实现（判据 `CyreneCombatTest#theUltimateIsCastableOnceInABattle`）。"
     },
     {
       "on": "INSERTED_CAST_END",
@@ -631,6 +631,10 @@
       ],
       "do": [
         {
+          "op": "INSERT_ACTION",
+          "target": "summon"
+        },
+        {
           "op": "APPLY_BUFF",
           "buff": "char:1415/ripples_of_the_past",
           "permanent": true,
@@ -682,7 +686,7 @@
         }
       ],
       "source": "1415 昔涟 终结技 诗的「◦」誓约的「∞」 (141503/141504)：「召唤忆灵德谬歌，使其立即获得 1 个额外回合并激活全体队友的终结技，随后**进入【往昔的涟漪】状态**，获得强化普攻。昔涟和德谬歌的**暴击率提高**，展开战技的结界并使其没有持续时间」。",
-      "_note": "⭐ **2026-10-02：审计发现整个终结技只有 `SUMMON` 一条**（`ult_summons_demiurge`），而原话还包含本条的**进入【往昔的涟漪】**与**暴击率提高**。⭐ 【往昔的涟漪】正是槽位 26 那一档（「叙述【追忆】达到 12 点时可激活终结技」）的前提。⛔ 仍登记：「使德谬歌**立即获得 1 个额外回合**」、「**激活全体队友的终结技**」（引擎有 `Battle.isUltraReady`，但没有把它置位的 op）、「使结界没有持续时间」。  ⭐ **2026-10-02**：本条还落了原句的「激活**全体队友**的终结技」—— 给其他队友 `APPLY_BUFF{终结技已激活}`，而 `Battle.isUltraReady` 认这个状态（引擎侧新增）。  ⭐ **2026-10-02**：本条还落了原句的「**获得强化普攻**…普攻强化为【向着爱与明天♪】且仅能使用该普攻」（`REPLACE_SKILL{skill: COMMON, skill_id: 8}`；⭐ 数据测得：强化普攻 = `SkillID 141508`，槽位 8）。  ⭐ **2026-10-02**：本条还落了原句的「**展开战技的结界并使其没有持续时间**」—— 按 `AbstractBuff` 自己的说法，“没有时长”就是 **`permanent`**（“永不计时”）；同时它也就是句子里的“**展开**结界”。 || 2026-10-18：「**昔涟和德谬歌**的暴击率提高 50%」的**忆灵那一半**补上了 ✓ —— `target: summon` + **`amount: 0.5`**（忆灵的 `CRIT_CHANCE` 基础是 0 ⇒ 写 `percent` 会被当\"基础的百分比\"、得到 0 ✗；实测：不写这条时德谬歌暴击率 0.0 ✓）。她本人那条 `percent: 0.5` 是对的（`CRIT_CHANCE` 的 base 是 1.0 ⇒ 份额与点数同值 ✓，判据实测 +0.5 ✓）。 ⚠ 2026-10-29：暴击率那条从字面量 0.5 改成 percent_from skill_param ULTRA:2（读行 ✓ —— 字面量在等级/星魂变化后会少算且无症状）。"
+      "_note": "⭐ **2026-10-02：审计发现整个终结技只有 `SUMMON` 一条**（`ult_summons_demiurge`），而原话还包含本条的**进入【往昔的涟漪】**与**暴击率提高**。⭐ 【往昔的涟漪】正是槽位 26 那一档（「叙述【追忆】达到 12 点时可激活终结技」）的前提。✅ 同句的「使德谬歌**立即获得 1 个额外回合**」已落地：`INSERT_ACTION { target: summon }` —— 德谬歌速度被钉在 0、不在行动队列里，`EXTRA_TURN` 给不了她额外回合；插入动作才是这句话的写法（能力见 `InsertedActionTest`；判据 `CyreneCombatTest#theUltimateGivesDemiurgeItsExtraTurnImmediately`）。⚠ 同一次终结技里【故事】达到 3 点还会再给德谬歌一个额外回合（`true_self_ode_spends_three_story`）；同一角色的多个插入回合现在会叠加（`Queue.insertedTurnsOwed`），不再把第二个当作重复（判据 `InsertedActionTest`）。另外两句（激活全体队友的终结技 / 结界没有持续时间）见下文。  ⭐ **2026-10-02**：本条还落了原句的「激活**全体队友**的终结技」—— 给其他队友 `APPLY_BUFF{终结技已激活}`，而 `Battle.isUltraReady` 认这个状态（引擎侧新增）。  ⭐ **2026-10-02**：本条还落了原句的「**获得强化普攻**…普攻强化为【向着爱与明天♪】且仅能使用该普攻」（`REPLACE_SKILL{skill: COMMON, skill_id: 8}`；⭐ 数据测得：强化普攻 = `SkillID 141508`，槽位 8）。  ⭐ **2026-10-02**：本条还落了原句的「**展开战技的结界并使其没有持续时间**」—— 按 `AbstractBuff` 自己的说法，“没有时长”就是 **`permanent`**（“永不计时”）；同时它也就是句子里的“**展开**结界”。 || 2026-10-18：「**昔涟和德谬歌**的暴击率提高 50%」的**忆灵那一半**补上了 ✓ —— `target: summon` + **`amount: 0.5`**（忆灵的 `CRIT_CHANCE` 基础是 0 ⇒ 写 `percent` 会被当\"基础的百分比\"、得到 0 ✗；实测：不写这条时德谬歌暴击率 0.0 ✓）。她本人那条 `percent: 0.5` 是对的（`CRIT_CHANCE` 的 base 是 1.0 ⇒ 份额与点数同值 ✓，判据实测 +0.5 ✓）。 ⚠ 2026-10-29：暴击率那条从字面量 0.5 改成 percent_from skill_param ULTRA:2（读行 ✓ —— 字面量在等级/星魂变化后会少算且无症状）。"
     },
     {
       "id": "talent_cleanses_in_the_ripple_at_twelve",
