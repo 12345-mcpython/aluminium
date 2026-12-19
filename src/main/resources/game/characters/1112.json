@@ -6,8 +6,8 @@
   "_gaps": [
     "✅ **星魂 1 已落地**（2026-11-02）：`eidolon1_executed_on_debt_target` + 新引擎属性 `CRIT_DAMAGE_TAKEN`。⚠ 近似：「单次攻击内最多生效 1 次」未表达。",
     "✅ 已落地：战技【负债证明】（`skill_proof_of_debt`）、行迹「金融动荡」（`trace_damage_vs_fire_weakness`）、星魂 1/3/5。",
-    "⭐ **（已被下面两条取代，保留作记录）「负债证明目标受到我方追加攻击时」与「自身回合内不触发」**：本条正确的那一半是「`target has_state` 本来就够用」（`ctx.target()` 就是被打的那个）；同时它写着两个**当时为真、现在为假**的结论 —— ✗「条件语言不允许否定 `is_summon`」（现在可写，见 `talent_ally_followup_advances_numby` 的 `!actor is_summon`，引擎侧的守卫也一并放开）与 ✗「没有判据可写」。⭐ **判据已补（2026-11-08）**：`TopazNumbyTest#anAllyFollowUpOnADebtMarkedTargetAdvancesNumbyByHalf` —— 用 `queue().snapshot()` 读账账自己的信号，`FOLLOW_UP` 之后剩余等待**正好减半**，并钉住三个对照（目标没带【负债证明】/ 出招的是敌人 / 出招的是账账自己，三者都不提前）。⚠ 仍开的只剩星魂 2/4/6 与秘技（见下一条）。",
-    "⭐ **「负债证明目标受到我方追加攻击时，账账行动提前 50%，自身回合内不触发」已完整落地（2026-11-08）**：`FOLLOW_UP` + `actor is_ally` + `target has_state 负债证明` + `!actor is_summon` → `ADVANCE 0.5`（目标 `summon`）。✅ **判据已补（2026-11-08）**：`TopazNumbyTest#anAllyFollowUpOnADebtMarkedTargetAdvancesNumbyByHalf` —— 用 `queue().snapshot()` 读账账自己的信号，`FOLLOW_UP` 之后剩余等待**正好减半**；并钉住三个**对照**（目标没带【负债证明】/ 出招的是敌人 / 出招的是账账自己，三者都不提前）。⭐ **星魂 2 / 星魂 4 / 秘技（能量那半）也已落地（2026-11-08）**：`eidolon2_numby_attack_pays_energy`（TURN_START + `actor is_my_summon` + `enemy_state_count:负债证明 >= 1` → 托帕 +5 能量）、`eidolon4_numby_turn_advances_her`（同事件 → 托帕 `ADVANCE 0.2`）、`technique_first_attack_pays_energy`（+ `self has_state 秘技` + `once_per_battle` → +60 能量）。⚠ **不能**把这三条挂到 `SUMMON_ATTACK`：那个事件只由 `EnemySkill.execute` 发出，账账这一击是**规则**打的，挂上去会**永远不触发而没有症状**（本条上一轮已用这个理由把行动提前挪到 `FOLLOW_UP`）。",
+    "⭐ **（已被下面两条取代，保留作记录）「负债证明目标受到我方追加攻击时」与「自身回合内不触发」**：本条正确的那一半是「`target has_state` 本来就够用」（`ctx.target()` 就是被打的那个）；同时它写着两个**当时为真、现在为假**的结论 —— ✗「条件语言不允许否定 `is_summon`」（现在可写，见 `skill_mark_is_renewed_when_missing` 的 `!actor is_summon`，引擎侧的守卫也一并放开）与 ✗「没有判据可写」。⭐ **判据已补（2026-11-08）**：`TopazNumbyTest#anAllyFollowUpOnADebtMarkedTargetAdvancesNumbyByHalf` —— 用 `queue().snapshot()` 读账账自己的信号，`FOLLOW_UP` 之后剩余等待**正好减半**，并钉住三个对照（目标没带【负债证明】/ 出招的是敌人 / 出招的是账账自己，三者都不提前）。⚠ 仍开的只剩星魂 2/4/6 与秘技（见下一条）。",
+    "⭐ **「负债证明目标受到我方追加攻击时，账账行动提前 50%，自身回合内不触发」已完整落地（2026-11-08）**：`FOLLOW_UP` + `actor is_ally` + `target has_state 负债证明` + `!actor is_my_summon` → `ADVANCE 0.5`（目标 `summon`）。✅ **判据已补（2026-11-08）**：`TopazNumbyTest#anAllyFollowUpOnADebtMarkedTargetAdvancesNumbyByHalf` —— 用 `queue().snapshot()` 读账账自己的信号，`FOLLOW_UP` 之后剩余等待**正好减半**；并钉住三个**对照**（目标没带【负债证明】/ 出招的是敌人 / 出招的是账账自己，三者都不提前）。⭐ **星魂 2 / 星魂 4 / 秘技（能量那半）也已落地（2026-11-08）**：`eidolon2_numby_attack_pays_energy`（TURN_START + `actor is_my_summon` + `enemy_state_count:负债证明 >= 1` → 托帕 +5 能量）、`eidolon4_numby_turn_advances_her`（同事件 → 托帕 `ADVANCE 0.2`）、`technique_first_attack_pays_energy`（+ `self has_state 秘技` + `once_per_battle` → +60 能量）。⚠ **不能**把这三条挂到 `SUMMON_ATTACK`：那个事件只由 `EnemySkill.execute` 发出，账账这一击是**规则**打的，挂上去会**永远不触发而没有症状**（本条上一轮已用这个理由把行动提前挪到 `FOLLOW_UP`）。",
     "✅ **终结技 扭亏为盈！已落地（2026-11-08）**：`ult_windfall_bonanza`（`APPLY_BUFF 涨幅惊人` 到账账 + 计数器 `涨幅次数` 初值 `ULTRA:3`=2 + 两条 `MODIFY_ATTR` 挂账账、`while_holder_state` 门）＋ `windfall_advances_numby_on_a_{basic,skill,ultimate}_attack`（三条 `ALLY_ATTACK` + `from_skill` + `target has_state 负债证明` + entity 谓词 `summon.state` → `ADVANCE 0.5`）＋ `windfall_spends_an_attack` / `windfall_ends_when_spent`（扣次数、归零摘状态）。⚠ **一个读法需要记住**：「伤害倍率提高 150%」按**相对**读（`ALL_DAMAGE_TYPE_BOOST` +1.5 ⇒ 与既有火伤加成**相加**后约 ×2.23，暴击那一半另算），依据是本库对同一句式的先例（1210 的「灼烧伤害倍率提升 40%」= `BOOST_DOT` ⇒ ×1.4）；若按「倍率**加** 1.5（绝对值 ×2.0）」读，账账那一击会低 20%，文档没有更多信息 —— 判据 `TopazUltimateTest#theUltimatePutsNumbyIntoWindfallAndRaisesItsStrike` 把**现在的读法**钉住了（写的是 `(1+火伤+1.5)/(1+火伤) × 暴伤比`，不是硬编码 2.5）。",
     "✅ **星魂 6 两半都已落地（2026-11-08）**：`eidolon6_windfall_extends_the_state`（`ADD_STACK 涨幅次数 +1`，排在终结技之后 ⇒ 2→3）、`eidolon6_windfall_pierces_resistance`（`MODIFY_ATTR RESISTANCE_REDUCTION 0.1` 挂账账、同一个 `while_holder_state` 门）。⚠ 近似已登记：`RESISTANCE_REDUCTION` 是**全属性**穿透（引擎没有「火属性穿透」这一维，1014 的同型从句同样这么记）。",
     "✅ **行迹 技术性调整已落地（2026-11-08）**：`trace_technical_adjustment_pays_energy`（`TURN_START` + `actor is_my_summon` + entity 谓词 `summon.state` → 托帕 +10 能量；⚠ 必须排在扣次数那条**之前**，否则最后一击的 10 点会因为状态在同事件里被摘掉而付不出去）。",
@@ -173,7 +173,7 @@
       "when": [
         "actor is_ally",
         "target has_state char:1112/debt_proof",
-        "!actor is_summon"
+        "!actor is_my_summon"
       ],
       "do": [
         {
@@ -183,7 +183,7 @@
         }
       ],
       "source": "1112 托帕&账账 天赋 猪市？！:「…陷入【负债证明】状态下的敌方目标受到我方的追加攻击时，账账行动提前50%。在账账自身回合内，无法触发行动提前效果。」",
-      "_note": "「**负债证明**目标**受到我方追加攻击时**，账账**行动提前 50%**。**在账账自身回合内，无法触发行动提前效果**」—— 三个条件逐一落地：`actor is_ally`（出招的是我方）、`target has_state 负债证明`（被打的带着状态 ✓）、**`!actor is_summon`**（它自己打出的追加攻击不算 —— 否则会在**自己的回合里**把自己提前，正是句子禁止的）。⭐ 本轮让条件语言**允许否定 `is_summon`**：它是**布尔事实**，不是「读不到的数」，而 `is_summon` 的报错信息本来就建议写 `!actor is_summon`（此前被否定守卫挡掉，前后矛盾）。⭐ **判据（2026-11-08）**：`TopazNumbyTest#anAllyFollowUpOnADebtMarkedTargetAdvancesNumbyByHalf` —— 用 `queue().snapshot()` 读账账自己的剩余等待，`FOLLOW_UP` 之后**减半**，并带三个对照（无状态 / 敌人出招 / 账账自己出招）。"
+      "_note": "「**负债证明**目标**受到我方追加攻击时**，账账**行动提前 50%**。**在账账自身回合内，无法触发行动提前效果**」—— 三个条件逐一落地：`actor is_ally`（出招的是我方）、`target has_state 负债证明`（被打的带着状态 ✓）、**`!actor is_my_summon`**（只有账账自己的追加攻击不算 —— 否则会在**自己的回合里**把自己提前，正是句子禁止的；队友的忆灵仍是「我方」的追加攻击）。⚠ 曾用 `!actor is_summon`，那会把队友的忆灵也一并排除 ✗；`is_my_summon` 才问「是不是账账」。⭐ **判据**：`TopazNumbyTest#anAllyFollowUpOnADebtMarkedTargetAdvancesNumbyByHalf` 与 `TopazNumbyTest#anotherAllysSummonFollowUpAlsoAdvancesNumby` —— 用 `queue().snapshot()` 读账账自己的剩余等待，`FOLLOW_UP` 之后减半。"
     },
     {
       "on": "TURN_START",
