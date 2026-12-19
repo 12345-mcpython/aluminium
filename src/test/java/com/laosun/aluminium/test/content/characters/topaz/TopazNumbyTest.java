@@ -69,7 +69,8 @@ public class TopazNumbyTest {
      * <ol>
      *   <li>the target does not carry 【负债证明】;</li>
      *   <li>the attacker is not ours (an enemy's follow-up);</li>
-     *   <li>the attacker IS the summon - 「在账账自身回合内，无法触发」.</li>
+     *   <li>the attacker IS Numby itself - 「在账账自身回合内，无法触发」, while another ally's memosprite
+     *       remains 「我方」 (pinned by the next test).</li>
      * </ol>
      */
     @Test
@@ -105,13 +106,41 @@ public class TopazNumbyTest {
         battle.fire(TriggerPayload.Simple.of(TriggerEvent.FOLLOW_UP, numby, marked, 1, 0));
         battle.processRequests();
         Assertions.assertEquals(armed, remaining(battle, numby), 1e-9,
-                "「…自身回合内，无法触发」 - its own attack must not advance it (that is what `!actor is_summon` is for)");
+                "「…自身回合内，无法触发」 - its own attack must not advance it (that is what `!actor is_my_summon` is for)");
 
         // Control 3: an enemy's follow-up is not 「我方」.
         battle.fire(TriggerPayload.Simple.of(TriggerEvent.FOLLOW_UP, marked, marked, 1, 0));
         battle.processRequests();
         Assertions.assertEquals(armed, remaining(battle, numby), 1e-9,
                 "「受到**我方**追加攻击时」 - the enemy's own follow-up is not ours");
+    }
+
+    /**
+     * 「在账账自身回合内，无法触发」 excludes Numby itself, not every summon: another character's memosprite is an
+     * ally, so its follow-up on a marked target advances Numby by half.
+     */
+    @Test
+    public void anotherAllysSummonFollowUpAlsoAdvancesNumby() {
+        Character topaz = CharacterFactory.create(TOPAZ, LEVEL);
+        Character helper = CharacterFactory.create(1402, LEVEL);
+        Enemy marked = BattleFixture.monster();
+        marked.setMaxStance(10_000);
+        Battle battle = BattleFixture.started(List.of(topaz, helper), List.of(marked),
+                BattleFixture.alwaysRoll(0.0));
+        battle.processRequests();
+        Summon numby = battle.summonsOf(topaz).getFirst();
+        Summon other = battle.summonMemosprite(helper);
+        Assertions.assertNotNull(other, "precondition: another character's memosprite is out");
+        battle.castImmediate(topaz.getSkills().get(com.laosun.aluminium.enums.SkillType.SKILL), topaz, List.of(marked));
+        battle.processRequests();
+        Assertions.assertTrue(marked.getBuffManager().hasState("char:1112/debt_proof"),
+                "precondition: the Skill marks the target");
+
+        double before = remaining(battle, numby);
+        battle.fire(TriggerPayload.Simple.of(TriggerEvent.FOLLOW_UP, other, marked, 1, 0));
+        battle.processRequests();
+        Assertions.assertEquals(before * 0.5, remaining(battle, numby), 1e-6,
+                "another character's memosprite is 「我方」, so its follow-up advances Numby");
     }
 
     /**
