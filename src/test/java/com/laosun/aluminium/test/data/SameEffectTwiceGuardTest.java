@@ -334,6 +334,24 @@ public class SameEffectTwiceGuardTest {
             Map.entry("light_cones/24006.json :: MODIFY_ATTR|ELATION_DAMAGE_BOOST|0.21|target|2|false", 2),
             Map.entry("light_cones/24006.json :: MODIFY_ATTR|ELATION_DAMAGE_BOOST|0.24|target|2|false", 2),
 
+            // 23054: 「进入战斗或对我方目标施放终结技」 is one grant with two triggers; every tier repeats the party crit /
+            // crit damage and the wearer's energy regen in both rules.
+            Map.entry("light_cones/23054.json :: MODIFY_ATTR|CRIT_CHANCE|0.1|all_allies|3|false", 2),
+            Map.entry("light_cones/23054.json :: MODIFY_ATTR|CRIT_ATTACK|0.3|all_allies|3|false", 2),
+            Map.entry("light_cones/23054.json :: MODIFY_ATTR|ENERGY_REGENERATION_RATE|0.12|self|3|false", 2),
+            Map.entry("light_cones/23054.json :: MODIFY_ATTR|CRIT_CHANCE|0.11|all_allies|3|false", 2),
+            Map.entry("light_cones/23054.json :: MODIFY_ATTR|CRIT_ATTACK|0.375|all_allies|3|false", 2),
+            Map.entry("light_cones/23054.json :: MODIFY_ATTR|ENERGY_REGENERATION_RATE|0.14|self|3|false", 2),
+            Map.entry("light_cones/23054.json :: MODIFY_ATTR|CRIT_CHANCE|0.12|all_allies|3|false", 2),
+            Map.entry("light_cones/23054.json :: MODIFY_ATTR|CRIT_ATTACK|0.45|all_allies|3|false", 2),
+            Map.entry("light_cones/23054.json :: MODIFY_ATTR|ENERGY_REGENERATION_RATE|0.16|self|3|false", 2),
+            Map.entry("light_cones/23054.json :: MODIFY_ATTR|CRIT_CHANCE|0.13|all_allies|3|false", 2),
+            Map.entry("light_cones/23054.json :: MODIFY_ATTR|CRIT_ATTACK|0.525|all_allies|3|false", 2),
+            Map.entry("light_cones/23054.json :: MODIFY_ATTR|ENERGY_REGENERATION_RATE|0.18|self|3|false", 2),
+            Map.entry("light_cones/23054.json :: MODIFY_ATTR|CRIT_CHANCE|0.14|all_allies|3|false", 2),
+            Map.entry("light_cones/23054.json :: MODIFY_ATTR|CRIT_ATTACK|0.6|all_allies|3|false", 2),
+            Map.entry("light_cones/23054.json :: MODIFY_ATTR|ENERGY_REGENERATION_RATE|0.2|self|3|false", 2),
+
             // Relic sets: 15 shapes across 12 rule groups, reviewed when the scan was widened.
 
             // Two triggers for one stack: the attack of the wearer (ALLY_ATTACK), and being hurt (TAKING_HIT).

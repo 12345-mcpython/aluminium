@@ -132,7 +132,8 @@ public class LightConeAuditBatchTwentySixTest {
         double expected = bare.wearer.getAttribute(AttributeType.SPEED).get() * 0.18;
         System.out.println("[23054] 速度增量 " + speed + " ; 期望 " + expected + " ; 规则数 " + rules(23054));
         Assertions.assertTrue(speed > 0, "「速度提高 18%」");
-        Assertions.assertEquals(2, rules(23054), "剩下两条：【char:23054/best_fortune】与波次回能");
+        Assertions.assertEquals(3, rules(23054),
+                "三条：进入战斗、【上上签】的友方终结技触发与波次回能");
 
         double allyCrit = f.ally.getAttribute(AttributeType.CRIT_CHANCE).get()
                 - bare.ally.getAttribute(AttributeType.CRIT_CHANCE).get();
