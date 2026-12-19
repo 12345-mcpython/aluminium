@@ -91,6 +91,9 @@ public final class TriggerVocabulary {
                     // paid is the event's actor (the archetype whose extra turn just began), not the rule's owner.
                     "actor",
                     "random_enemy", "random_hit_enemy",
+                    // "randomly heals 2 allies, each time reducing the next heal by 15%" (1211 Bailu's Skill): a living
+                    // ally (or memosprite) on our side, picked with the battle's seeded RNG; the owner herself is eligible.
+                    "random_ally",
                     // 「对陷入【负债证明】状态下的敌方单体造成…」 (1112 托帕&账账's 账账): a random enemy HOLDING the state named by the
                     // effect's `require_state`. `random_enemy` draws from the whole side and would hit a target the sentence
                     // excludes - a wrong number with no symptom, which is what this set exists to prevent.
@@ -206,6 +209,8 @@ public final class TriggerVocabulary {
      * honest answer -- "random 1" is not a group.
      */
     static final String TARGET_RANDOM_ENEMY = "random_enemy";
+    /** "randomly one of our living, targetable allies", including the rule owner. */
+    static final String TARGET_RANDOM_ALLY = "random_ally";
     /**
      * "a random 1 of the enemy targets that were attacked": a random ONE of the enemies this attack hit.
      *

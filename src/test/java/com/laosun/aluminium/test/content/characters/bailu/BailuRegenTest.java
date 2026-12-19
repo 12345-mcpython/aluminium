@@ -18,9 +18,10 @@ import java.util.Random;
  * <p><b>What it needed.</b> Per-target conditions: "for our targets that <b>do not have</b> [生息] ... apply [生息], and for our targets that <b>already have</b> [生息] ...
  * extend it by 1 turn" is two branches of one sentence over the same selector, and `target_when` is what keeps them apart.
  *
- * <p><b>What is registered</b> (the file's notes): the Skill's random double heal with its decaying multiplier, the
- * talent's "this effect can trigger 2 times" (registered whole, because shipping the heal without the count would heal on every hit)
- * and its death prevention, trace Vidyadhara Ichor Lines (持明龙脉), and the eidolons.
+ * <p><b>What is implemented</b>: the Skill's random double heal with its decaying multiplier (pinned in
+ * {@code BailuClauseCoverageTest}), the talent's "this effect can trigger 2 times" (a counted allowance, because
+ * shipping the heal without the count would heal on every hit) and its death prevention, trace Vidyadhara Ichor Lines
+ * (持明龙脉), and the eidolons.
  *
  * <p><b>L3:</b> the fresh branch of the Ultimate's sentence and the trace that rides on it share one board and one cast,
  * so they are one scenario test ({@code theTraceReducesDamageTakenForTheBearers} - the name {@code 1211.json}'s ultimate

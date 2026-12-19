@@ -147,11 +147,13 @@
   （已结算实例上的绝对加算）、`RAISE_SKILL_MULTIPLIER`（按行份额的倍率，可带敌人数窗口）、`RAISE_RESOURCE_MAX`（抬声明上限，区别于抬溢出额度的
   `RAISE_RESOURCE_CAP`）、`per_stack_cap`、`per_stack_live`、`per_stack: target_debuff_count`（`MODIFY_DAMAGE_TAKEN` 上也生效）、
   `while_resource` + `while_resource_min`。
-- 事件/寿命：`STACK_GAINED`、`OVERHEAL`、`SUMMON_LEFT`、`WEAKNESS_ADDED`、`next_skill:<槽位>`（下一次指定技能）、
+- 事件/寿命：`STACK_GAINED`、`OVERHEAL`、`SUMMON_LEFT`、`WEAKNESS_ADDED`、`HEALED`（携带 `fromCast`，可写
+  `from_category`；`from_skill` 仍不可写，因为事件不带技能槽位）、`next_skill:<槽位>`（下一次指定技能）、
   `until: cast_end` / `next_attack` / `next_skill` / `next_ultimate`、`while_state` / `while_holder_state` /
   `while_stacks` / `while_hp_percent` / `while_holder_hp_percent` / `while_summon_count` / `while_resource`；
   `SUMMON_ATTACK` 也由**规则发的** `DAMAGE { attacker: summon / actor }` 发出（一次攻击一次，挂在它上面的增伤 rider 不再发第二次），且携带**命中集合**（`target: all_hit_enemies` 可用）。
-- 动作/目标：`attacker: "summon"` / `"actor"` / `"holder_of:<状态>"`、`target_summon`、`other_hit_enemies`、`panel_less`
+- 动作/目标：`attacker: "summon"` / `"actor"` / `"holder_of:<状态>"`、`target_summon`、`random_ally`（存活且可被选中的
+  我方单位，含规则主人；每发独立抽）、`other_hit_enemies`、`panel_less`
   召唤（含 `summon_speed`）、忆灵 spec 的 `health_link`（当前生命值百分比跟随主人；读 HP 时直接同步，不发治疗/伤害事件）、
   `out_of_bounds`（界外：双方主动选目标时跳过，映射到 `untargetable`；`Battle.targetableOpponents/targetableSide` 过滤）、
   `DISMISS_SUMMON`、`SUBLIMATED` 控制状态、`blocks: "skill,ultimate"`、

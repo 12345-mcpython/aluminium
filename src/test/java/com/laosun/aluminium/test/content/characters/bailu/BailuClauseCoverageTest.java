@@ -15,6 +15,7 @@ import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
+import java.util.Random;
 
 /**
  * 1211 白露 clause coverage: every section of {@code 1211_白露.md}, one line each, plus the readings that pin the
@@ -26,13 +27,14 @@ import java.util.List;
  *       {@code target: self} — both the "whose [生息] ended" and the "whose HP is full" ends of the sentence were read on
  *       <b>Bailu herself</b>, so she collected 8 energy whenever <i>she</i> was full. Measured three ways before changing
  *       anything (see {@link #eidolon1PaysTheFullHpCarrierAndNothingWhenHurt} and its E0 neighbour).</li>
- *   <li><b>The talent's "1 time per battle" had never been written</b>, so every lethal blow healed again. Now
- *       {@code once_per_battle: true}; the Eidolon 6 "one more time" is registered (a boolean cannot say "2").</li>
+ *   <li><b>The talent's "1 time per battle" had never been written</b>, so every lethal blow healed again. The fix is a
+ *       counted allowance ({@code talent_heal_allowance_one} / {@code talent_heal_allowance_two_at_eidolon_six}); a
+ *       boolean could not say "2".</li>
  *   <li><b>Eidolon 4 rides {@code HEALED}</b>: {@code HEALED} now carries the cast category, so {@code from_category BPSKILL}
  *       is expressible on it. A skill's Restore and a rule HEAL both pass the category; a category-less HEALED does not stack.</li>
  * </ol>
  *
- * <p>The rest of her document is registered in {@code 1211.json}'s {@code _gaps}; nothing is left silent.
+ * <p>The rest of her document is recorded in {@code 1211.json}'s {@code _gaps}; nothing is left silent.
  *
  * <p><b>L3:</b> the two readings of the Eidolon 1 sentence now sit in one scenario test over its one {@code Fixture(1,
  * false, true)} board, each assertion inside {@code Assertions.assertAll} with the message that names its clause. The E0
@@ -130,26 +132,38 @@ public class BailuClauseCoverageTest {
     /**
      * Eidolon 4: 「战技提供的每1次治疗…造成的伤害提高10%，最多叠加3层，持续2回合」.
      *
-     * <p>Measured: one cast = +0.1, two = +0.2, three = +0.3, four = <b>still</b> +0.3 (the cap), and at E3 nothing at all.
+     * <p>A lone Bailu heals herself with all three skill heals (the primary heal plus the two random heals), so one
+     * cast produces three HEALED events and must give three stacks. A second cast is still at the 3-stack cap, and E3
+     * has no rule at all.
      */
     @Test
-    public void eidolon4StacksOncePerSkillCast() {
-        Fixture e4 = new Fixture(4, false, true);
-        double[] expected = {0.1, 0.2, 0.3, 0.30000000000000004};
-        for (int cast = 0; cast < expected.length; cast++) {
-            e4.woundAlly();
-            e4.castSkillOnAlly();
-            e4.battle.processRequests();
-            Assertions.assertEquals(expected[cast], e4.ally.getAttribute(AttributeType.ALL_DAMAGE_TYPE_BOOST).get(),
-                    1e-9, "cast " + (cast + 1) + ": one stack per heal, capped at 3");
-        }
+    public void eidolon4StacksPerSkillProvidedHeal() {
+        Character e4 = CharacterFactory.create(BAILU, 80, false, null, null, 4);
+        Battle battle = BattleFixture.started(List.of(e4), List.of(BattleFixture.dummy()), BattleFixture.seeded());
+        wound(battle, e4);
+        battle.castImmediate(e4.getSkills().get(SkillType.SKILL), e4, List.of(e4));
+        battle.processRequests();
+        Assertions.assertEquals(0.3, e4.getAttribute(AttributeType.ALL_DAMAGE_TYPE_BOOST).get(), 1e-9,
+                "one cast = primary heal + two random heals = three E4 stacks");
 
-        Fixture e3 = new Fixture(3, false, true);
-        e3.woundAlly();
-        e3.castSkillOnAlly();
-        e3.battle.processRequests();
-        Assertions.assertEquals(0.0, e3.ally.getAttribute(AttributeType.ALL_DAMAGE_TYPE_BOOST).get(), 1e-9,
+        wound(battle, e4);
+        battle.castImmediate(e4.getSkills().get(SkillType.SKILL), e4, List.of(e4));
+        battle.processRequests();
+        Assertions.assertEquals(0.3, e4.getAttribute(AttributeType.ALL_DAMAGE_TYPE_BOOST).get(), 1e-9,
+                "further skill heals are capped at 3 stacks");
+
+        Character e3 = CharacterFactory.create(BAILU, 80, false, null, null, 3);
+        Battle e3Battle = BattleFixture.started(List.of(e3), List.of(BattleFixture.dummy()), BattleFixture.seeded());
+        wound(e3Battle, e3);
+        e3Battle.castImmediate(e3.getSkills().get(SkillType.SKILL), e3, List.of(e3));
+        e3Battle.processRequests();
+        Assertions.assertEquals(0.0, e3.getAttribute(AttributeType.ALL_DAMAGE_TYPE_BOOST).get(), 1e-9,
                 "control: E3 ⇒ the clause is not live");
+    }
+
+    private static void wound(Battle battle, Character target) {
+        battle.applyTrueDamage(battle.enemies().getFirst(), target, DamageElement.ICE, target.getMaxHp() * 0.99);
+        battle.processRequests();
     }
 
     /**
@@ -169,6 +183,79 @@ public class BailuClauseCoverageTest {
         e4.battle.processRequests();
         Assertions.assertEquals(afterSkill, e4.ally.getAttribute(AttributeType.ALL_DAMAGE_TYPE_BOOST).get(), 1e-9,
                 "a HEALED event without from_category BPSKILL is not 战技-provided healing");
+    }
+
+    /**
+     * 战技: 「随机为我方单体进行 2 次治疗，每提供 1 次治疗，下一次治疗回复的生命值会降低 15%」.
+     *
+     * <p>All three allied units are Bailu at 1% HP, so every heal lands on somebody and none overheals: the total HP
+     * restored is independent of which random unit each of the two heals picked, and is the primary heal plus
+     * {@code factor} plus {@code factor^2}. The two random heals are separate HEAL effects, so the finite total
+     * distinguishes "two decays" from "one extra heal".
+     */
+    @Test
+    public void theSkillAddsTwoDecayingRandomHeals() {
+        Character owner = CharacterFactory.create(BAILU, 80);
+        Character other = CharacterFactory.create(BAILU, 80);
+        Character third = CharacterFactory.create(BAILU, 80);
+        List<Character> party = List.of(owner, other, third);
+        Battle battle = BattleFixture.started(party, List.of(BattleFixture.dummy()), BattleFixture.seeded());
+        for (Character member : party) {
+            battle.applyTrueDamage(battle.enemies().getFirst(), member, DamageElement.ICE,
+                    member.getMaxHp() * 0.99);
+        }
+        battle.processRequests();
+        double before = party.stream().mapToDouble(Character::getCurrentHp).sum();
+
+        battle.castImmediate(owner.getSkills().get(SkillType.SKILL), owner, List.of(other));
+        battle.processRequests();
+        double healed = party.stream().mapToDouble(Character::getCurrentHp).sum() - before;
+
+        var skill = owner.getSkills().get(SkillType.SKILL);
+        List<Double> params = skill.getData().getSkills().get(skill.getLevel() - 1);
+        double base = params.get(0) * owner.getMaxHp() + params.get(1);
+        double factor = 1 - params.get(2);
+        Assertions.assertEquals(base * (1 + factor + factor * factor), healed, 1e-6,
+                "the skill's primary heal plus two random heals, each 15% weaker than the previous one");
+    }
+
+    /**
+     * The two random heals are each a separate {@code random_ally} draw. With an RNG that always picks the last
+     * eligible unit, both heals land on the third party member: not the primary target and not the caster. The caster
+     * receives nothing, the primary target receives only the skill row's heal, and the third gets both decays.
+     */
+    @Test
+    public void theTwoRandomHealsCanBothPickTheLastEligibleAlly() {
+        Character owner = CharacterFactory.create(BAILU, 80);
+        Character primary = CharacterFactory.create(BAILU, 80);
+        Character third = CharacterFactory.create(BAILU, 80);
+        List<Character> party = List.of(owner, primary, third);
+        Battle battle = BattleFixture.started(party, List.of(BattleFixture.dummy()), new Random(0) {
+            @Override
+            public int nextInt(int bound) {
+                return bound - 1;
+            }
+        });
+        for (Character member : party) {
+            wound(battle, member);
+        }
+        double ownerBefore = owner.getCurrentHp();
+        double primaryBefore = primary.getCurrentHp();
+        double thirdBefore = third.getCurrentHp();
+
+        battle.castImmediate(owner.getSkills().get(SkillType.SKILL), owner, List.of(primary));
+        battle.processRequests();
+
+        var skill = owner.getSkills().get(SkillType.SKILL);
+        List<Double> params = skill.getData().getSkills().get(skill.getLevel() - 1);
+        double base = params.get(0) * owner.getMaxHp() + params.get(1);
+        double factor = 1 - params.get(2);
+        Assertions.assertEquals(0.0, owner.getCurrentHp() - ownerBefore, 1e-6,
+                "the caster is eligible but the forced roll picked the last ally");
+        Assertions.assertEquals(base, primary.getCurrentHp() - primaryBefore, 1e-6,
+                "the primary target receives only the skill row's heal");
+        Assertions.assertEquals(base * (factor + factor * factor), third.getCurrentHp() - thirdBefore, 1e-6,
+                "both random heals land on the last eligible ally, with the 15% decay");
     }
 
     /**

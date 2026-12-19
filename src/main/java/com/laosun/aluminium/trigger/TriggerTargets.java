@@ -119,6 +119,8 @@ public final class TriggerTargets {
             case "party_first" -> require(partyFirst(ctx), "party_first", ctx);
             case "random_ally_below_half_energy" ->
                     require(randomAllyBelowHalfEnergy(ctx), "random_ally_below_half_energy", ctx);
+            case TriggerVocabulary.TARGET_RANDOM_ALLY ->
+                    require(randomAlly(ctx), TriggerVocabulary.TARGET_RANDOM_ALLY, ctx);
             // The enemy that entered with the current wave: a commanded cast needs ONE aim, and `wave_monsters` is the set.
             // Fails loudly on an empty wave -- an aim that resolves to nobody is the silence this engine refuses.
             case "wave_monster" -> require(
@@ -783,6 +785,26 @@ public final class TriggerTargets {
             double max = character.getMaxEnergy();
             if (max > 0 && character.getCurrentEnergy() / max < 0.5) {
                 eligible.add(character);
+            }
+        }
+        return eligible.isEmpty() ? null
+                : eligible.get(battle.getRng().nextInt(eligible.size()));
+    }
+
+    /**
+     * "randomly heals an ally" (1211 Bailu's Skill): one living, targetable allied unit, chosen from our side with the
+     * battle's seeded RNG. Unlike {@link #randomAllyBelowHalfEnergy} the sentence names no "other" or energy filter,
+     * so the healer herself is eligible. The roster keeps battlefield order, so the same seed picks the same unit.
+     */
+    static CanHit randomAlly(TriggerContext ctx) {
+        BattlePort battle = ctx.battle();
+        if (battle == null) {
+            return null;
+        }
+        List<CanHit> eligible = new java.util.ArrayList<>();
+        for (CanHit ally : battle.allies()) {
+            if (ally != null && !ally.isDeath() && !ally.isUntargetable()) {
+                eligible.add(ally);
             }
         }
         return eligible.isEmpty() ? null

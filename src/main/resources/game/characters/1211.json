@@ -2,15 +2,15 @@
   "schema": 1,
   "character": 1211,
   "skill_levels": {"COMMON": 6, "SKILL": 10, "TALENT": 10, "ULTRA": 10},
-  "_status": "partial",
-  "_note": "（原 `level_convention` 规则的 `_note`，2026-12-02 随 `skill_levels` 迁移并入 `_gaps`：其中「本文件说明自己的数字来自哪一行」那部分已由 `skill_levels` 取代，其余是登记。）\nThe file stating which level its numbers come from (M-32). ⚠ It matters to the **engine's own** healing (her Skill and ultimate are `Restore` skills whose rows it reads): without it those heals would use the Lv1 rows. The rule above states its own magnitude (a 10% reduction and a 2-turn state) and is unaffected. ⚠ **Not classified yet in this file** — the rest of her document, each with its blocker: 战技「然后白露**随机**为我方单体进行 2 次治疗，每提供 1 次治疗，下一次治疗回复的生命值会降低 15%」 (a random target sequence with a decaying multiplier — no vocabulary for either half), 天赋「拥有【生息】的我方目标，在受到攻击后会回复…**该效果可以触发 2 次**」 (the heal itself is expressible, but the *count* is not: without it the heal would fire on every hit, which is a wrong number rather than a missing one — so the clause is registered whole), 天赋「当白露的队友受到**致命攻击**时…不会陷入无法战斗状态…单场战斗中可以触发 1 次」 (death prevention), 行迹 持明龙脉「【生息】效果的触发次数增加 1 次」 (rides on that count), and 星魂 1–6 / the 秘技 (not yet read clause by clause). ⚠ **普攻钉第 6 行，其余三槽第 10 行**：文档里每个角色的普攻都写「100% 攻击力」，而普攻表的**第 6 行**才是 1.0（第 10 行是 1.4）—— 逐角色比对，文档数值全部等于第 6 行（AGENT §0.2 第 29 条）。",
+  "_status": "implemented",
+  "_note": "2026-12-19 逐句核完：战技的主目标治疗由技能行 Restore 结算，两发随机递减治疗由 `skill_heals_two_random_allies_with_decay` 在 `SKILL_CAST` 上补；星魂 4 改挂携带施放类别的 `HEALED`。其余星魂、行迹、天赋、秘技与不建模项均见 `_gaps` 的 ⭐ 记录。`_gaps` 无未解阻塞；普攻钉第 6 行、其余三槽第 10 行（`skill_levels`）。",
   "_gaps": [
-    "⛔ 战技「然后白露随机为我方单体进行 2 次治疗，每提供 1 次治疗，下一次治疗回复的生命值会降低 15%」：缺「**随机目标序列** ＋ **逐次递减的倍率**」两样写法 —— 技能行只结算主目标那一次（11.70%+312，引擎自己读行 ✓），`HEAL` op 既没有随机选择器，也没有「第 N 次治疗 × (1−15%)^N」的链。读者：1211 战技（120702）。",
+    "⭐ **战技的两发随机递减治疗已落地（2026-12-19）**：新增规则 `skill_heals_two_random_allies_with_decay`——主目标那发仍由技能行 Restore 结算；在 `SKILL_CAST` 上补两发 `HEAL`，`value` 用 `SKILL:0 × 白露生命上限 + SKILL:1`，第一发乘 `(1 - SKILL:2)`，第二发再乘一次；`target: random_ally` 是新增选择器，从存活且可被选中的我方单位里抽取（含白露自己，每发独立抽）。判据 `BailuClauseCoverageTest#theSkillAddsTwoDecayingRandomHeals`（总治疗量与两次递减）与 `#theTwoRandomHealsCanBothPickTheLastEligibleAlly`（目标池与两发独立）；星魂 4 按每发叠层，判据 `#eidolon4StacksPerSkillProvidedHeal`。",
     "⭐ **天赋的【生息】回血已落地（2026-11-04）**：`TAKING_HIT` + `target has_state 生息` + `self_stacks:生息治疗额度 >= 1` → `HEAL { owner_max_hp × TALENT:0 + TALENT:1 }` + 扣一层。额度读**天赋行第 5 列**（`TALENT:4` = 2，全等级固定）。旧登记说「缺一个状态上带 N 次触发额度」**作废** —— 计数额度即可，不需要状态自带次数。判据 `BailuClauseCoverageTest.theInvigorationHealsTheHitAllyTwice`（前两次治、第三次不治、额度耗尽为 0）。",
     "⭐ **星魂 6 的「触发次数 +1」已落地（2026-11-04）**：天赋改用**额度计数**（`天赋治疗额度`）而不是 `once_per_battle` —— 两条同形规则按 `max_eidolon: 5` / `min_eidolon: 6` 各发 1 / 2 层，天赋本身 `self_stacks:天赋治疗额度 >= 1` + 治疗后悔一层 ⇒ E0–E5 一次、E6 两次。判据 `BailuClauseCoverageTest`（原「只触发一次」与新的「E6 触发两次」两端都钉）。",
     "⭐ **行迹 持明龙脉 已落地（2026-11-06）**：`trace_dragon_vein_adds_one_invigoration_trigger` —— `BATTLE_START` → `ADD_STACK 生息治疗额度 +1`（上限 3）。天赋那份额度读 `TALENT:4` = 2，这条 +1 ⇒ **3 次** ✓。判据 `BailuRegenTest.theDragonVeinAddsOneInvigorationTrigger`（读额度计数，而不是「打四下数回血」）。⚠ 与星魂 6 是**两份额度**：星魂 6 加**致命治疗**（`天赋治疗额度`），行迹加**【生息】**（`生息治疗额度`），互不占用。",
     "⭐ **行迹 岐黄精义 已落地（2026-11-06）**：`trace_materia_medica_lifts_the_overhealed_targets_max_hp` —— 新事件 **`OVERHEAL`** + `actor == self` → `MODIFY_ATTR HEALTH { percent: 0.1, turns: 2 }`。⭐ 两处「先数一遍」：① 溢出**必须**是新事件（`HEALED` 在 0 治疗时故意不发）；② 「生命上限」用 `HEALTH` 而不是 `HEALTH_PERCENT`（后者是建造期键）。判据 `BailuOverhealTraceTest`。",
-    "⭐ **`HEALED` 已携带施放类别（2026-12-19）**：`HEALED` 现在在 `fromCast` 里带施放类别（技能 Restore 与 `HEAL` op 都传），`from_category` 装载期接受 `HEALED`。星魂 4 已改挂 `HEALED` + `from_category BPSKILL` + `actor == self`；判据 `BailuClauseCoverageTest#eidolon4StacksOncePerSkillCast` 与无施放类别的对照 `aHealedEventWithoutASkillCategoryDoesNotStackEidolonFour`。还剩上一条「随机 2 次治疗 + 逐次 -15%」阻塞。"
+    "⭐ **`HEALED` 已携带施放类别（2026-12-19）**：`HEALED` 现在在 `fromCast` 里带施放类别（技能 Restore 与 `HEAL` op 都传），`from_category` 装载期接受 `HEALED`，`from_skill` 仍不接受（事件不带技能槽位）。星魂 4 已改挂 `HEALED` + `from_category BPSKILL` + `actor == self`；判据 `BailuClauseCoverageTest#eidolon4StacksPerSkillProvidedHeal` 与无施放类别的对照 `aHealedEventWithoutASkillCategoryDoesNotStackEidolonFour`。"
   ],
   "rules": [
     {
@@ -118,7 +118,7 @@
         }
       ],
       "source": "1211 白露 天赋：「当**白露的队友**受到致命攻击时，不会陷入**无法战斗状态**，**白露会立即为其提供治疗**，回复等同于**白露** 18.00% 生命上限 + 480 的生命值。该效果单场战斗中可以触发1次。」",
-      "_note": "⭐ 2026-10-02：⭐ **本条是 `LETHAL_DAMAGE` 的**第三位读者**** ✓，而且是**新形态** ✓：前两位（1104⾋1408）都是**自己救自己** ✓，而这里**治疗者与被害者是两个单位** ✓。❗ `scale: \"owner_max_hp\"` 正是原文的“等同于**白露**…” ✓（owner 是白露 ✓，`target` 是那个即将倒下的单位 ✓）。⚠ **“队友”排除她自己** ✓：已出货的 `1101.json` 就写着 `\"target != self\"` ✓ ⇒ `!=` 在 DSL 里 ✓。 ⚠ **按等级读**（AGENT §0.1.3）。 ⭐ 2026-11-04：改成**额度计数**（`天赋治疗额度`，见 `talent_heal_allowance_*` 两条）—— 于是星魂 6 的「触发次数 +1」写得出；本条因此去掉 `once_per_battle`，改为 `self_stacks:天赋治疗额度 >= 1` + 治疗后悔 `REMOVE_STACK 1` ✓。 ⭐ 2026-11-02 曾经：补 **`once_per_battle: true`** —— 原句末尾的「该效果**单场战斗中**可以触发 **1** 次」此前**没有落地**，于是每一次致命一击都会再治一次（实测：连打两次致命，第二次仍回血）。⚠ 星魂 6「触发次数增加 1 次」**不是**同一条规则能表达的数 —— `once_per_battle` 是布尔、没有「N 次」的写法 ⇒ 那半句仍登记在 `_gaps`（缺口见证：`BailuClauseCoverageTest.theLethalHealHappensOncePerBattle`）。"
+      "_note": "⭐ 2026-10-02：⭐ **本条是 `LETHAL_DAMAGE` 的**第三位读者**** ✓，而且是**新形态** ✓：前两位（1104⾋1408）都是**自己救自己** ✓，而这里**治疗者与被害者是两个单位** ✓。❗ `scale: \"owner_max_hp\"` 正是原文的“等同于**白露**…” ✓（owner 是白露 ✓，`target` 是那个即将倒下的单位 ✓）。⚠ **“队友”排除她自己** ✓：已出货的 `1101.json` 就写着 `\"target != self\"` ✓ ⇒ `!=` 在 DSL 里 ✓。 ⚠ **按等级读**（AGENT §0.1.3）。 ⭐ 2026-11-04：改成**额度计数**（`天赋治疗额度`，见 `talent_heal_allowance_*` 两条）—— 于是星魂 6 的「触发次数 +1」写得出；本条因此去掉 `once_per_battle`，改为 `self_stacks:天赋治疗额度 >= 1` + 治疗后悔 `REMOVE_STACK 1` ✓。 ⭐ 2026-11-02 曾经：补 **`once_per_battle: true`** —— 原句末尾的「该效果**单场战斗中**可以触发 **1** 次」此前**没有落地**，于是每一次致命一击都会再治一次（实测：连打两次致命，第二次仍回血）。⭐ 星魂 6「触发次数增加 1 次」已由 `talent_heal_allowance_two_at_eidolon_six` 的第二层额度实现；判据 `BailuClauseCoverageTest.eidolonSixAnswersASecondLethalBlow`。"
     },
     {
       "on": "HEALED",
@@ -139,7 +139,127 @@
         }
       ],
       "source": "1211 白露 星魂 4 肘后备急除外障: 「战技提供的每1次治疗会额外使受治疗者造成的伤害提高10%，最多叠加3层，持续2回合。」 param = [0.1, 3, 2]",
-      "_note": "「**战技**提供的**每 1 次治疗**…使**受治疗者**造成的伤害提高 **10%**，最多叠加 **3** 层，持续 **2** 回合」—— ① `MODIFY_ATTR ALL_DAMAGE_TYPE_BOOST` + **`max_stacks: 3`**（唯一支持层数的修饰 op，AGENT §0.2 第 43 条）+ `turns: 2` + **`target: target`**（被治疗者）；② **已改挂 `HEALED`**：引擎现在让 `HEALED` 携带施放类别（`Battle.fireHealed` / `SkillExecutor` 的 Restore 与 `HEAL` op 都传 `fromCast`），所以条件 `actor == self` + `from_category BPSKILL` 可以表达「**战技**提供的治疗」——每个被治疗者每实际回复一次就得到一层，不再依赖「战技一次只治一人」。判据 `BailuClauseCoverageTest#eidolon4StacksOncePerSkillCast` 与无施放类别的对照。"
+      "_note": "「**战技**提供的**每 1 次治疗**…使**受治疗者**造成的伤害提高 **10%**，最多叠加 **3** 层，持续 **2** 回合」—— ① `MODIFY_ATTR ALL_DAMAGE_TYPE_BOOST` + **`max_stacks: 3`**（唯一支持层数的修饰 op，AGENT §0.2 第 43 条）+ `turns: 2` + **`target: target`**（被治疗者）；② **已改挂 `HEALED`**：引擎现在让 `HEALED` 携带施放类别（`Battle.fireHealed` / `SkillExecutor` 的 Restore 与 `HEAL` op 都传 `fromCast`），所以条件 `actor == self` + `from_category BPSKILL` 可以表达「**战技**提供的治疗」——每个被治疗者每实际回复一次就得到一层，不再依赖「战技一次只治一人」。判据 `BailuClauseCoverageTest#eidolon4StacksPerSkillProvidedHeal` 与无施放类别的对照。"
+    },
+    {
+      "on": "SKILL_CAST",
+      "id": "skill_heals_two_random_allies_with_decay",
+      "when": [
+        "actor == self"
+      ],
+      "do": [
+        {
+          "op": "HEAL",
+          "target": "random_ally",
+          "value": {
+            "type": "mul",
+            "inputs": [
+              {
+                "type": "add",
+                "inputs": [
+                  {
+                    "type": "mul",
+                    "inputs": [
+                      {
+                        "type": "attr",
+                        "attribute": "HEALTH",
+                        "whose": "owner"
+                      },
+                      {
+                        "type": "skill_param",
+                        "skill": "SKILL",
+                        "index": 0
+                      }
+                    ]
+                  },
+                  {
+                    "type": "skill_param",
+                    "skill": "SKILL",
+                    "index": 1
+                  }
+                ]
+              },
+              {
+                "type": "sub",
+                "left": {
+                  "type": "const",
+                  "value": 1
+                },
+                "right": {
+                  "type": "skill_param",
+                  "skill": "SKILL",
+                  "index": 2
+                }
+              }
+            ]
+          }
+        },
+        {
+          "op": "HEAL",
+          "target": "random_ally",
+          "value": {
+            "type": "mul",
+            "inputs": [
+              {
+                "type": "add",
+                "inputs": [
+                  {
+                    "type": "mul",
+                    "inputs": [
+                      {
+                        "type": "attr",
+                        "attribute": "HEALTH",
+                        "whose": "owner"
+                      },
+                      {
+                        "type": "skill_param",
+                        "skill": "SKILL",
+                        "index": 0
+                      }
+                    ]
+                  },
+                  {
+                    "type": "skill_param",
+                    "skill": "SKILL",
+                    "index": 1
+                  }
+                ]
+              },
+              {
+                "type": "mul",
+                "inputs": [
+                  {
+                    "type": "sub",
+                    "left": {
+                      "type": "const",
+                      "value": 1
+                    },
+                    "right": {
+                      "type": "skill_param",
+                      "skill": "SKILL",
+                      "index": 2
+                    }
+                  },
+                  {
+                    "type": "sub",
+                    "left": {
+                      "type": "const",
+                      "value": 1
+                    },
+                    "right": {
+                      "type": "skill_param",
+                      "skill": "SKILL",
+                      "index": 2
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ],
+      "source": "1211 白露 战技 云吟乍涌坠珠露: 「然后白露随机为我方单体进行2次治疗，每提供1次治疗，下一次治疗回复的生命值会降低15%。」",
+      "_note": "「然后白露随机为我方单体进行2次治疗，每提供1次治疗，下一次治疗回复的生命值会降低15%」—— 主目标那一次仍由技能行 Restore 结算；本条在 SKILL_CAST 上补两发随机治疗：`HEAL` 的 `value` provider 用 `SKILL:0 × 白露生命上限 + SKILL:1` 得基础治疗量，第一发乘以 `(1 - SKILL:2)`，第二发再乘一次；`target: random_ally` 每发独立抽一名存活且可被选中的我方单位（含白露自己）。#4=2 是全等级常量，两个 HEAL 效果就是那 2 次；若参数表改变需同步。判据 `BailuClauseCoverageTest#theSkillAddsTwoDecayingRandomHeals`。"
     },
     {
       "on": "BATTLE_START",
@@ -158,7 +278,7 @@
         }
       ],
       "source": "1211 星魂 3: 等级加成（数据 skill_add_level: 121102=SKILL+2, 121104=TALENT+2）",
-      "_note": "「等级 +N」取自 eidolons.json 的 `skill_add_level` ✓；⚠ 只映射 1/2/3/4 号槽，8/9/10/12 是强化行、没有 `SkillType` ⇒ 未写（见缺口）。",
+      "_note": "「等级 +N」取自 eidolons.json 的 `skill_add_level` ✓：1211 的数据只列基础槽位（见 source），没有 8/9/10/12 强化行的加成；两类加成都已按数据落地。",
       "_status": "implemented"
     },
     {
@@ -178,7 +298,7 @@
         }
       ],
       "source": "1211 星魂 5: 等级加成（数据 skill_add_level: 121101=COMMON+1, 121103=ULTRA+2）",
-      "_note": "「等级 +N」取自 eidolons.json 的 `skill_add_level` ✓；⚠ 只映射 1/2/3/4 号槽，8/9/10/12 是强化行、没有 `SkillType` ⇒ 未写（见缺口）。",
+      "_note": "「等级 +N」取自 eidolons.json 的 `skill_add_level` ✓：1211 的数据只列基础槽位（见 source），没有 8/9/10/12 强化行的加成；两类加成都已按数据落地。",
       "_status": "implemented"
     },
     {
