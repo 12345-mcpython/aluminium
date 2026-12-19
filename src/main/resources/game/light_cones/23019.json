@@ -7,7 +7,7 @@
       "id": "cone23019_ult_damage",
       "when": ["actor == self", "from_category ULTRA"],
       "do": [
-        { "op": "MODIFY_ATTR", "attribute": "ALL_DAMAGE_TYPE_BOOST", "percent": 0.4, "turns": 3, "target": "all_allies" }
+        { "op": "MODIFY_ATTR", "attribute": "ALL_DAMAGE_TYPE_BOOST", "percent": 0.24, "turns": 3, "target": "all_allies" }
       ],
       "source": "光锥 23019：「装备者施放终结技后，使我方全体造成的伤容提高#2[i]%，持续#3[i]回合」",
       "_note": "⭐ 原文 ✓：`CAST_SETUP` + `from_category ULTRA` + `target: all_allies` ✓（与 1502 终结技穿透同形状 ✓）。"
@@ -26,10 +26,134 @@
       "on": "WAVE_START",
       "id": "cone23019_wave_energy",
       "do": [
-        { "op": "GAIN_ENERGY", "amount": 20, "target": "all_allies" }
+        { "op": "GAIN_ENERGY", "amount": 10, "target": "all_allies" }
       ],
       "source": "光锥 23019：「每个波次开始时，我方全体立即恢复#5[f1]点能量，同类技能无法重复生效。」",
       "_note": "⭐ 原文 ✓：`WAVE_START` ✓ + **`GAIN_ENERGY`** ✓（op 名实测存在 ✓）+ `target: all_allies` ✓。⚠ 仍登记 ✗：「同类技能无法重复生效」。"
+    }
+  ],
+  "2": [
+    {
+      "on": "CAST_SETUP",
+      "id": "cone23019_ult_damage",
+      "when": ["actor == self", "from_category ULTRA"],
+      "do": [
+        { "op": "MODIFY_ATTR", "attribute": "ALL_DAMAGE_TYPE_BOOST", "percent": 0.28, "turns": 3, "target": "all_allies" }
+      ],
+      "source": "光锥 23019 叠影 2: 「装备者施放终结技后，使我方全体造成的伤害提高#2[i]%，持续#3[i]回合」 param Lv2 #2 = 0.28",
+      "_note": "叠影 2：`CAST_SETUP` + `actor == self` + `from_category ULTRA` + `MODIFY_ATTR{ALL_DAMAGE_TYPE_BOOST, percent: 0.28, turns: 3, target: all_allies}`；数值取自 weapons.json 第 2 档 #2。"
+    },
+    {
+      "on": "CAST_SETUP",
+      "id": "cone23019_ult_skill_point",
+      "when": ["actor == self", "from_category ULTRA", "self_attr:BREAKING_EFFECT >= 1.5"],
+      "do": [
+        { "op": "GAIN_SKILL_POINT", "amount": 1, "target": "self" }
+      ],
+      "source": "光锥 23019: 「并且若装备者击破特攻大于等于#4[i]%，则恢复1个战技点。」",
+      "_note": "叠影 2：`CAST_SETUP` + `from_category ULTRA` + `self_attr:BREAKING_EFFECT >= 1.5` + `GAIN_SKILL_POINT{amount: 1, target: self}`；阈值 #4 = 1.5、恢复 1 点各档相同。"
+    },
+    {
+      "on": "WAVE_START",
+      "id": "cone23019_wave_energy",
+      "do": [
+        { "op": "GAIN_ENERGY", "amount": 12.5, "target": "all_allies" }
+      ],
+      "source": "光锥 23019 叠影 2: 「每个波次开始时，我方全体立即恢复#5[f1]点能量，同类技能无法重复生效。」 param Lv2 #5 = 12.5",
+      "_note": "叠影 2：`WAVE_START` + `GAIN_ENERGY{amount: 12.5, target: all_allies}`；数值取自 weapons.json 第 2 档 #5。"
+    }
+  ],
+  "3": [
+    {
+      "on": "CAST_SETUP",
+      "id": "cone23019_ult_damage",
+      "when": ["actor == self", "from_category ULTRA"],
+      "do": [
+        { "op": "MODIFY_ATTR", "attribute": "ALL_DAMAGE_TYPE_BOOST", "percent": 0.32, "turns": 3, "target": "all_allies" }
+      ],
+      "source": "光锥 23019 叠影 3: 「装备者施放终结技后，使我方全体造成的伤害提高#2[i]%，持续#3[i]回合」 param Lv3 #2 = 0.32",
+      "_note": "叠影 3：`CAST_SETUP` + `actor == self` + `from_category ULTRA` + `MODIFY_ATTR{ALL_DAMAGE_TYPE_BOOST, percent: 0.32, turns: 3, target: all_allies}`；数值取自 weapons.json 第 3 档 #2。"
+    },
+    {
+      "on": "CAST_SETUP",
+      "id": "cone23019_ult_skill_point",
+      "when": ["actor == self", "from_category ULTRA", "self_attr:BREAKING_EFFECT >= 1.5"],
+      "do": [
+        { "op": "GAIN_SKILL_POINT", "amount": 1, "target": "self" }
+      ],
+      "source": "光锥 23019: 「并且若装备者击破特攻大于等于#4[i]%，则恢复1个战技点。」",
+      "_note": "叠影 3：`CAST_SETUP` + `from_category ULTRA` + `self_attr:BREAKING_EFFECT >= 1.5` + `GAIN_SKILL_POINT{amount: 1, target: self}`；阈值 #4 = 1.5、恢复 1 点各档相同。"
+    },
+    {
+      "on": "WAVE_START",
+      "id": "cone23019_wave_energy",
+      "do": [
+        { "op": "GAIN_ENERGY", "amount": 15, "target": "all_allies" }
+      ],
+      "source": "光锥 23019 叠影 3: 「每个波次开始时，我方全体立即恢复#5[f1]点能量，同类技能无法重复生效。」 param Lv3 #5 = 15",
+      "_note": "叠影 3：`WAVE_START` + `GAIN_ENERGY{amount: 15, target: all_allies}`；数值取自 weapons.json 第 3 档 #5。"
+    }
+  ],
+  "4": [
+    {
+      "on": "CAST_SETUP",
+      "id": "cone23019_ult_damage",
+      "when": ["actor == self", "from_category ULTRA"],
+      "do": [
+        { "op": "MODIFY_ATTR", "attribute": "ALL_DAMAGE_TYPE_BOOST", "percent": 0.36, "turns": 3, "target": "all_allies" }
+      ],
+      "source": "光锥 23019 叠影 4: 「装备者施放终结技后，使我方全体造成的伤害提高#2[i]%，持续#3[i]回合」 param Lv4 #2 = 0.36",
+      "_note": "叠影 4：`CAST_SETUP` + `actor == self` + `from_category ULTRA` + `MODIFY_ATTR{ALL_DAMAGE_TYPE_BOOST, percent: 0.36, turns: 3, target: all_allies}`；数值取自 weapons.json 第 4 档 #2。"
+    },
+    {
+      "on": "CAST_SETUP",
+      "id": "cone23019_ult_skill_point",
+      "when": ["actor == self", "from_category ULTRA", "self_attr:BREAKING_EFFECT >= 1.5"],
+      "do": [
+        { "op": "GAIN_SKILL_POINT", "amount": 1, "target": "self" }
+      ],
+      "source": "光锥 23019: 「并且若装备者击破特攻大于等于#4[i]%，则恢复1个战技点。」",
+      "_note": "叠影 4：`CAST_SETUP` + `from_category ULTRA` + `self_attr:BREAKING_EFFECT >= 1.5` + `GAIN_SKILL_POINT{amount: 1, target: self}`；阈值 #4 = 1.5、恢复 1 点各档相同。"
+    },
+    {
+      "on": "WAVE_START",
+      "id": "cone23019_wave_energy",
+      "do": [
+        { "op": "GAIN_ENERGY", "amount": 17.5, "target": "all_allies" }
+      ],
+      "source": "光锥 23019 叠影 4: 「每个波次开始时，我方全体立即恢复#5[f1]点能量，同类技能无法重复生效。」 param Lv4 #5 = 17.5",
+      "_note": "叠影 4：`WAVE_START` + `GAIN_ENERGY{amount: 17.5, target: all_allies}`；数值取自 weapons.json 第 4 档 #5。"
+    }
+  ],
+  "5": [
+    {
+      "on": "CAST_SETUP",
+      "id": "cone23019_ult_damage",
+      "when": ["actor == self", "from_category ULTRA"],
+      "do": [
+        { "op": "MODIFY_ATTR", "attribute": "ALL_DAMAGE_TYPE_BOOST", "percent": 0.4, "turns": 3, "target": "all_allies" }
+      ],
+      "source": "光锥 23019 叠影 5: 「装备者施放终结技后，使我方全体造成的伤害提高#2[i]%，持续#3[i]回合」 param Lv5 #2 = 0.4",
+      "_note": "叠影 5：`CAST_SETUP` + `actor == self` + `from_category ULTRA` + `MODIFY_ATTR{ALL_DAMAGE_TYPE_BOOST, percent: 0.4, turns: 3, target: all_allies}`；数值取自 weapons.json 第 5 档 #2。"
+    },
+    {
+      "on": "CAST_SETUP",
+      "id": "cone23019_ult_skill_point",
+      "when": ["actor == self", "from_category ULTRA", "self_attr:BREAKING_EFFECT >= 1.5"],
+      "do": [
+        { "op": "GAIN_SKILL_POINT", "amount": 1, "target": "self" }
+      ],
+      "source": "光锥 23019: 「并且若装备者击破特攻大于等于#4[i]%，则恢复1个战技点。」",
+      "_note": "叠影 5：`CAST_SETUP` + `from_category ULTRA` + `self_attr:BREAKING_EFFECT >= 1.5` + `GAIN_SKILL_POINT{amount: 1, target: self}`；阈值 #4 = 1.5、恢复 1 点各档相同。"
+    },
+    {
+      "on": "WAVE_START",
+      "id": "cone23019_wave_energy",
+      "do": [
+        { "op": "GAIN_ENERGY", "amount": 20, "target": "all_allies" }
+      ],
+      "source": "光锥 23019 叠影 5: 「每个波次开始时，我方全体立即恢复#5[f1]点能量，同类技能无法重复生效。」 param Lv5 #5 = 20",
+      "_note": "叠影 5：`WAVE_START` + `GAIN_ENERGY{amount: 20, target: all_allies}`；数值取自 weapons.json 第 5 档 #5。"
     }
   ]
 }

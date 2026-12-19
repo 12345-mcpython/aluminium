@@ -39,13 +39,13 @@ public class PastSelfInMirrorTest {
                 + " ; energy op=" + energy.effects().getFirst().getOp()
                 + " amount=" + energy.effects().getFirst().getAmount()
                 + " target=" + energy.effects().getFirst().getTarget());
-        Assertions.assertEquals(0.4, dmg.effects().getFirst().getPercent(), 1e-9, "40% damage");
+        Assertions.assertEquals(0.24, dmg.effects().getFirst().getPercent(), 1e-9, "24% damage at rank 1");
         Assertions.assertEquals(3.0, dmg.effects().getFirst().getTurns(), 1e-9, "for three turns");
         Assertions.assertEquals("all_allies", dmg.effects().getFirst().getTarget(), "for the party");
         Assertions.assertEquals(1.0, sp.effects().getFirst().getAmount(), 1e-9, "one skill point");
         Assertions.assertEquals("self", sp.effects().getFirst().getTarget(), "for the wearer");
         Assertions.assertEquals("GAIN_SKILL_POINT", sp.effects().getFirst().getOp(), "a skill point");
-        Assertions.assertEquals(20.0, energy.effects().getFirst().getAmount(), 1e-9, "twenty energy");
+        Assertions.assertEquals(10.0, energy.effects().getFirst().getAmount(), 1e-9, "ten energy at rank 1");
         Assertions.assertEquals("all_allies", energy.effects().getFirst().getTarget(), "for the party");
         Assertions.assertEquals("GAIN_ENERGY", energy.effects().getFirst().getOp(), "energy");
     }

@@ -10,7 +10,7 @@
         { "op": "GAIN_SKILL_POINT", "amount": 1, "target": "self" }
       ],
       "source": "光锥 23063：「装备者施放终结技后，为我方恢复1点战技点。」",
-      "_note": "「装备者施放终结技后，为我方恢复 1 点战技点」—— `CAST_SETUP` ＋ `from_category ULTRA` ＋ `GAIN_SKILL_POINT(1)` ✓；「**进入战斗时**行动提前 **30%** 并获得【新声】2 回合；持有期间**我方全体**速度 +30%」—— `BATTLE_START` ＋ `ADVANCE{percent: 0.3}` ＋ `APPLY_BUFF{turns: 2}` ＋ `MODIFY_ATTR SPEED{percent: 0.3, target: all_allies, turns: 2}` ✓（3 档都是 0.3 ✓）。\n⚠⚠ **2026-10-19 逐句核时改的两个数**：`ADVANCE` 与 `SPEED` 原先都写 **0.4** ✗（#2/#3 是 30% ✗）⇒ 改 **0.3** ✓。"
+      "_note": "「装备者施放终结技后，为我方恢复 1 点战技点」—— `CAST_SETUP` + `from_category ULTRA` + `GAIN_SKILL_POINT(1)`；与各档无关。"
     },
     {
       "on": "BATTLE_START",
@@ -18,10 +18,102 @@
       "do": [
         { "op": "ADVANCE", "percent": 0.3, "target": "self" },
         { "op": "APPLY_BUFF", "buff": "char:23063/new_voice", "turns": 2, "target": "self" },
+        { "op": "MODIFY_ATTR", "attribute": "SPEED", "percent": 0.2, "turns": 2, "target": "all_allies" }
+      ],
+      "source": "光锥 23063 叠影 1: 「进入战斗时，使装备者的行动提前#2[i]%，并使装备者获得【新声】，持续#4[i]回合。装备者持有【新声】时，我方全体速度提高#3[i]%。」 param Lv1 #2 = 0.3, #3 = 0.2, #4 = 2",
+      "_note": "叠影 1：`BATTLE_START` + `ADVANCE{percent: 0.3}` + `APPLY_BUFF{新声, turns: 2}` + `MODIFY_ATTR SPEED{percent: 0.2, turns: 2, target: all_allies}`；#2 行动提前 0.3、#3 速度 0.2；数值取自 weapons.json 第 1 档。"
+    }
+  ],
+  "2": [
+    {
+      "on": "CAST_SETUP",
+      "id": "cone23063_ult_skill_point",
+      "when": ["actor == self", "from_category ULTRA"],
+      "do": [
+        { "op": "GAIN_SKILL_POINT", "amount": 1, "target": "self" }
+      ],
+      "source": "光锥 23063: 「装备者施放终结技后，为我方恢复1点战技点。」",
+      "_note": "叠影 2：`CAST_SETUP` + `actor == self` + `from_category ULTRA` + `GAIN_SKILL_POINT{amount: 1, target: self}`；五档相同。"
+    },
+    {
+      "on": "BATTLE_START",
+      "id": "cone23063_battle_advance",
+      "do": [
+        { "op": "ADVANCE", "percent": 0.325, "target": "self" },
+        { "op": "APPLY_BUFF", "buff": "char:23063/new_voice", "turns": 2, "target": "self" },
+        { "op": "MODIFY_ATTR", "attribute": "SPEED", "percent": 0.25, "turns": 2, "target": "all_allies" }
+      ],
+      "source": "光锥 23063 叠影 2: 「进入战斗时，使装备者的行动提前#2[i]%，并使装备者获得【新声】，持续#4[i]回合。装备者持有【新声】时，我方全体速度提高#3[i]%。」 param Lv2 #2 = 0.325, #3 = 0.25, #4 = 2",
+      "_note": "叠影 2：`BATTLE_START` + `ADVANCE{percent: 0.325}` + `APPLY_BUFF{新声, turns: 2}` + `MODIFY_ATTR SPEED{percent: 0.25, turns: 2, target: all_allies}`；#2 行动提前 0.325、#3 速度 0.25；数值取自 weapons.json 第 2 档。"
+    }
+  ],
+  "3": [
+    {
+      "on": "CAST_SETUP",
+      "id": "cone23063_ult_skill_point",
+      "when": ["actor == self", "from_category ULTRA"],
+      "do": [
+        { "op": "GAIN_SKILL_POINT", "amount": 1, "target": "self" }
+      ],
+      "source": "光锥 23063: 「装备者施放终结技后，为我方恢复1点战技点。」",
+      "_note": "叠影 3：`CAST_SETUP` + `actor == self` + `from_category ULTRA` + `GAIN_SKILL_POINT{amount: 1, target: self}`；五档相同。"
+    },
+    {
+      "on": "BATTLE_START",
+      "id": "cone23063_battle_advance",
+      "do": [
+        { "op": "ADVANCE", "percent": 0.35, "target": "self" },
+        { "op": "APPLY_BUFF", "buff": "char:23063/new_voice", "turns": 2, "target": "self" },
         { "op": "MODIFY_ATTR", "attribute": "SPEED", "percent": 0.3, "turns": 2, "target": "all_allies" }
       ],
-      "source": "光锥 23063：「进入战斗时，使装备者的行动提前#2[i]%，并使装备者获得【新声】，持续#4[i]回合。」",
-      "_note": "「装备者施放终结技后，为我方恢复 1 点战技点」—— `CAST_SETUP` ＋ `from_category ULTRA` ＋ `GAIN_SKILL_POINT(1)` ✓；「**进入战斗时**行动提前 **30%** 并获得【新声】2 回合；持有期间**我方全体**速度 +30%」—— `BATTLE_START` ＋ `ADVANCE{percent: 0.3}` ＋ `APPLY_BUFF{turns: 2}` ＋ `MODIFY_ATTR SPEED{percent: 0.3, target: all_allies, turns: 2}` ✓（3 档都是 0.3 ✓）。\n⚠⚠ **2026-10-19 逐句核时改的两个数**：`ADVANCE` 与 `SPEED` 原先都写 **0.4** ✗（#2/#3 是 30% ✗）⇒ 改 **0.3** ✓。"
+      "source": "光锥 23063 叠影 3: 「进入战斗时，使装备者的行动提前#2[i]%，并使装备者获得【新声】，持续#4[i]回合。装备者持有【新声】时，我方全体速度提高#3[i]%。」 param Lv3 #2 = 0.35, #3 = 0.3, #4 = 2",
+      "_note": "叠影 3：`BATTLE_START` + `ADVANCE{percent: 0.35}` + `APPLY_BUFF{新声, turns: 2}` + `MODIFY_ATTR SPEED{percent: 0.3, turns: 2, target: all_allies}`；#2 行动提前 0.35、#3 速度 0.3；数值取自 weapons.json 第 3 档。"
+    }
+  ],
+  "4": [
+    {
+      "on": "CAST_SETUP",
+      "id": "cone23063_ult_skill_point",
+      "when": ["actor == self", "from_category ULTRA"],
+      "do": [
+        { "op": "GAIN_SKILL_POINT", "amount": 1, "target": "self" }
+      ],
+      "source": "光锥 23063: 「装备者施放终结技后，为我方恢复1点战技点。」",
+      "_note": "叠影 4：`CAST_SETUP` + `actor == self` + `from_category ULTRA` + `GAIN_SKILL_POINT{amount: 1, target: self}`；五档相同。"
+    },
+    {
+      "on": "BATTLE_START",
+      "id": "cone23063_battle_advance",
+      "do": [
+        { "op": "ADVANCE", "percent": 0.375, "target": "self" },
+        { "op": "APPLY_BUFF", "buff": "char:23063/new_voice", "turns": 2, "target": "self" },
+        { "op": "MODIFY_ATTR", "attribute": "SPEED", "percent": 0.35, "turns": 2, "target": "all_allies" }
+      ],
+      "source": "光锥 23063 叠影 4: 「进入战斗时，使装备者的行动提前#2[i]%，并使装备者获得【新声】，持续#4[i]回合。装备者持有【新声】时，我方全体速度提高#3[i]%。」 param Lv4 #2 = 0.375, #3 = 0.35, #4 = 2",
+      "_note": "叠影 4：`BATTLE_START` + `ADVANCE{percent: 0.375}` + `APPLY_BUFF{新声, turns: 2}` + `MODIFY_ATTR SPEED{percent: 0.35, turns: 2, target: all_allies}`；#2 行动提前 0.375、#3 速度 0.35；数值取自 weapons.json 第 4 档。"
+    }
+  ],
+  "5": [
+    {
+      "on": "CAST_SETUP",
+      "id": "cone23063_ult_skill_point",
+      "when": ["actor == self", "from_category ULTRA"],
+      "do": [
+        { "op": "GAIN_SKILL_POINT", "amount": 1, "target": "self" }
+      ],
+      "source": "光锥 23063: 「装备者施放终结技后，为我方恢复1点战技点。」",
+      "_note": "叠影 5：`CAST_SETUP` + `actor == self` + `from_category ULTRA` + `GAIN_SKILL_POINT{amount: 1, target: self}`；五档相同。"
+    },
+    {
+      "on": "BATTLE_START",
+      "id": "cone23063_battle_advance",
+      "do": [
+        { "op": "ADVANCE", "percent": 0.4, "target": "self" },
+        { "op": "APPLY_BUFF", "buff": "char:23063/new_voice", "turns": 2, "target": "self" },
+        { "op": "MODIFY_ATTR", "attribute": "SPEED", "percent": 0.4, "turns": 2, "target": "all_allies" }
+      ],
+      "source": "光锥 23063 叠影 5: 「进入战斗时，使装备者的行动提前#2[i]%，并使装备者获得【新声】，持续#4[i]回合。装备者持有【新声】时，我方全体速度提高#3[i]%。」 param Lv5 #2 = 0.4, #3 = 0.4, #4 = 2",
+      "_note": "叠影 5：`BATTLE_START` + `ADVANCE{percent: 0.4}` + `APPLY_BUFF{新声, turns: 2}` + `MODIFY_ATTR SPEED{percent: 0.4, turns: 2, target: all_allies}`；#2 行动提前 0.4、#3 速度 0.4；数值取自 weapons.json 第 5 档。"
     }
   ]
 }

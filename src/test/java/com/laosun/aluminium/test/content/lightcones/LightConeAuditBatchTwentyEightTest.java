@@ -9,13 +9,15 @@ import org.junit.jupiter.api.Test;
 import java.util.List;
 
 import static com.laosun.aluminium.test.support.LightConeJson.rule;
+import static com.laosun.aluminium.test.support.LightConeJson.read;
 import static com.laosun.aluminium.test.support.LightConeJson.rules;
 
 /**
  * The twenty-eighth audit batch of light cones (23062-23064, 24000-24001).
  *
- * <p>Defects: 23062 and 24001 stated their stat shares twice; 23063 used 0.4 for two clauses that say 30%; 24000's per-attack
- * attack had no stack buffer. 23064's 【潮流】 is registered (the engine cannot remember the previous Elation skill).
+ * <p>Defects: 23062 and 24001 stated their stat shares twice; 23063 used 0.4 for both its clauses and then 0.3 for both
+ * while the speed clause is 20% at rank 1 and the two clauses have different per-rank values; 24000's per-attack attack
+ * had no stack buffer. 23064's 【潮流】 is registered (the engine cannot remember the previous Elation skill).
  */
 public class LightConeAuditBatchTwentyEightTest {
     private static final int WEARER = 1002;
@@ -46,16 +48,25 @@ public class LightConeAuditBatchTwentyEightTest {
     }
 
     /**
-     * 23063 你将起身歌唱: the advance and the party speed are both 30% (they used to say 40%).
+     * 23063 你将起身歌唱: the advance and the party speed take the data's own value at every rank -- 30/32.5/35/37.5/40%
+     * for the advance and 20/25/30/35/40% for the speed. Rank 1 used to state 30% for both.
      */
     @Test
-    public void coneTwoThreeSixThreeAdvanceAndSpeedAreThirty() {
-        JsonObject advance = effect(23063, "cone23063_battle_advance", 0);
-        JsonObject speed = effect(23063, "cone23063_battle_advance", 2);
-        System.out.println("[23063] 行动提前 " + advance.get("percent") + " ; 全队速度 " + speed.get("percent"));
-        Assertions.assertEquals(0.3, advance.get("percent").getAsDouble(), 1e-12, "「行动提前 30%」（原写 0.4 ✗）");
-        Assertions.assertEquals(0.3, speed.get("percent").getAsDouble(), 1e-12, "「我方全体速度提高 30%」（原写 0.4 ✗）");
-        Assertions.assertEquals("all_allies", speed.get("target").getAsString(), "「我方全体」");
+    public void coneTwoThreeSixThreeAdvanceAndSpeedFollowTheRank() {
+        double[] advances = {0.3, 0.325, 0.35, 0.375, 0.4};
+        double[] speeds = {0.2, 0.25, 0.3, 0.35, 0.4};
+        for (int rank = 1; rank <= 5; rank++) {
+            var effects = read(23063, String.valueOf(rank), "cone23063_battle_advance").getAsJsonArray("do");
+            JsonObject advance = effects.get(0).getAsJsonObject();
+            JsonObject speed = effects.get(2).getAsJsonObject();
+            System.out.println("[23063] 叠影 " + rank + " 行动提前 " + advance.get("percent")
+                    + " ; 全队速度 " + speed.get("percent"));
+            Assertions.assertEquals(advances[rank - 1], advance.get("percent").getAsDouble(), 1e-12,
+                    "「行动提前 #2」at rank " + rank);
+            Assertions.assertEquals(speeds[rank - 1], speed.get("percent").getAsDouble(), 1e-12,
+                    "「我方全体速度提高 #3」at rank " + rank);
+            Assertions.assertEquals("all_allies", speed.get("target").getAsString(), "「我方全体」");
+        }
 
         Fixture f = new Fixture(23063);
         int before = f.battle.getSkillPoints();

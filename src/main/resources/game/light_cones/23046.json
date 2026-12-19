@@ -10,8 +10,100 @@
         { "op": "ADD_STACK", "buff": "internal:23046/skill_layers", "amount": 1, "max_stacks": 4, "permanent": true, "target": "self" },
         { "op": "MODIFY_ATTR", "attribute": "ATTACK", "percent": 0.1, "per_stack": "internal:23046/skill_layers", "permanent": true, "target": "self" }
       ],
-      "source": "light cone 23046: \"After each use of the wearer's Skill, increases the wearer's ATK by #4%, stacking up to #5 = 4 times\" (tbgd Ability23046). This file carries the MAX-RANK numbers under one key, which is what its judge pins (0.2 = ParamList #4 at rank 5).",
+      "source": "光锥 23046 理想燃烧的地狱 叠影 1: 「装备者每次施放战技后，使装备者的攻击力提高#4[i]%，最多叠加#5[i]次。」 param Lv1 #4 = 0.1, #5 = 4",
       "_note": "「装备者**每次施放战技后**，攻击力提高 #4%，**最多叠加 4 次**」—— `CAST_SETUP` ＋ `from_category BPSKILL` ＋ `actor == self` ＋ ⭐ `ADD_STACK{max_stacks: 4}` ＋ `MODIFY_ATTR ATTACK{per_stack: 技能层}` ✓（10/12.5/15/17.5/20% ✓）。\n⚠⚠ **2026-10-19 逐句核时改的**：原先只有 `MODIFY_ATTR ... max_stacks: 4` ✗（没有层缓冲、同属性修饰互相替换 ⇒ 永远只 +10% ✗）。"
+    },
+    {
+      "on": "BATTLE_READY",
+      "id": "cone23046_atk_when_cap_is_six",
+      "when": ["skill_point_max >= 6"],
+      "do": [
+        { "op": "MODIFY_ATTR", "attribute": "ATTACK", "percent": 0.4, "permanent": true, "target": "self" }
+      ],
+      "source": "光锥 23046 理想燃烧的地狱 叠影 1: 「进入战斗时，若我方的战技点上限大于等于#2[i]点，使装备者的攻击力提高#3[i]%。」 param Lv1 #2 = 6, #3 = 0.4",
+      "_note": "「进入战斗时，若**我方的战技点上限 ≥ 6 点**，装备者攻击力提高 #3%」—— `BATTLE_READY` ＋ `skill_point_max >= 6` ＋ `MODIFY_ATTR ATTACK` ✓（40/50/60/70/80% ✓；`skill_point_max` 正是为这类句子加的变量 ✓）。"
+    }
+  ],
+  "2": [
+    {
+      "on": "CAST_SETUP",
+      "id": "cone23046_skill_stacks",
+      "when": ["actor == self", "from_category BPSKILL"],
+      "do": [
+        { "op": "ADD_STACK", "buff": "internal:23046/skill_layers", "amount": 1, "max_stacks": 4, "permanent": true, "target": "self" },
+        { "op": "MODIFY_ATTR", "attribute": "ATTACK", "percent": 0.125, "per_stack": "internal:23046/skill_layers", "permanent": true, "target": "self" }
+      ],
+      "source": "光锥 23046 理想燃烧的地狱 叠影 2: 「装备者每次施放战技后，使装备者的攻击力提高#4[i]%，最多叠加#5[i]次。」 param Lv2 #4 = 0.125, #5 = 4",
+      "_note": "叠影 2：`CAST_SETUP` + `from_category BPSKILL` + `actor == self` + `ADD_STACK{max_stacks: 4}` + `MODIFY_ATTR ATTACK{percent: 0.125, per_stack: internal:23046/skill_layers, permanent: true}`；每层 #4 = 0.125，最多 4 层；数值取自 weapons.json 第 2 档 #4。"
+    },
+    {
+      "on": "BATTLE_READY",
+      "id": "cone23046_atk_when_cap_is_six",
+      "when": ["skill_point_max >= 6"],
+      "do": [
+        { "op": "MODIFY_ATTR", "attribute": "ATTACK", "percent": 0.5, "permanent": true, "target": "self" }
+      ],
+      "source": "光锥 23046 理想燃烧的地狱 叠影 2: 「进入战斗时，若我方的战技点上限大于等于#2[i]点，使装备者的攻击力提高#3[i]%。」 param Lv2 #2 = 6, #3 = 0.5",
+      "_note": "叠影 2：`BATTLE_READY` + `skill_point_max >= 6` + `MODIFY_ATTR ATTACK{percent: 0.5, permanent: true}`；#3 = 0.5；数值取自 weapons.json 第 2 档 #3。"
+    }
+  ],
+  "3": [
+    {
+      "on": "CAST_SETUP",
+      "id": "cone23046_skill_stacks",
+      "when": ["actor == self", "from_category BPSKILL"],
+      "do": [
+        { "op": "ADD_STACK", "buff": "internal:23046/skill_layers", "amount": 1, "max_stacks": 4, "permanent": true, "target": "self" },
+        { "op": "MODIFY_ATTR", "attribute": "ATTACK", "percent": 0.15, "per_stack": "internal:23046/skill_layers", "permanent": true, "target": "self" }
+      ],
+      "source": "光锥 23046 理想燃烧的地狱 叠影 3: 「装备者每次施放战技后，使装备者的攻击力提高#4[i]%，最多叠加#5[i]次。」 param Lv3 #4 = 0.15, #5 = 4",
+      "_note": "叠影 3：`CAST_SETUP` + `from_category BPSKILL` + `actor == self` + `ADD_STACK{max_stacks: 4}` + `MODIFY_ATTR ATTACK{percent: 0.15, per_stack: internal:23046/skill_layers, permanent: true}`；每层 #4 = 0.15，最多 4 层；数值取自 weapons.json 第 3 档 #4。"
+    },
+    {
+      "on": "BATTLE_READY",
+      "id": "cone23046_atk_when_cap_is_six",
+      "when": ["skill_point_max >= 6"],
+      "do": [
+        { "op": "MODIFY_ATTR", "attribute": "ATTACK", "percent": 0.6, "permanent": true, "target": "self" }
+      ],
+      "source": "光锥 23046 理想燃烧的地狱 叠影 3: 「进入战斗时，若我方的战技点上限大于等于#2[i]点，使装备者的攻击力提高#3[i]%。」 param Lv3 #2 = 6, #3 = 0.6",
+      "_note": "叠影 3：`BATTLE_READY` + `skill_point_max >= 6` + `MODIFY_ATTR ATTACK{percent: 0.6, permanent: true}`；#3 = 0.6；数值取自 weapons.json 第 3 档 #3。"
+    }
+  ],
+  "4": [
+    {
+      "on": "CAST_SETUP",
+      "id": "cone23046_skill_stacks",
+      "when": ["actor == self", "from_category BPSKILL"],
+      "do": [
+        { "op": "ADD_STACK", "buff": "internal:23046/skill_layers", "amount": 1, "max_stacks": 4, "permanent": true, "target": "self" },
+        { "op": "MODIFY_ATTR", "attribute": "ATTACK", "percent": 0.175, "per_stack": "internal:23046/skill_layers", "permanent": true, "target": "self" }
+      ],
+      "source": "光锥 23046 理想燃烧的地狱 叠影 4: 「装备者每次施放战技后，使装备者的攻击力提高#4[i]%，最多叠加#5[i]次。」 param Lv4 #4 = 0.175, #5 = 4",
+      "_note": "叠影 4：`CAST_SETUP` + `from_category BPSKILL` + `actor == self` + `ADD_STACK{max_stacks: 4}` + `MODIFY_ATTR ATTACK{percent: 0.175, per_stack: internal:23046/skill_layers, permanent: true}`；每层 #4 = 0.175，最多 4 层；数值取自 weapons.json 第 4 档 #4。"
+    },
+    {
+      "on": "BATTLE_READY",
+      "id": "cone23046_atk_when_cap_is_six",
+      "when": ["skill_point_max >= 6"],
+      "do": [
+        { "op": "MODIFY_ATTR", "attribute": "ATTACK", "percent": 0.7, "permanent": true, "target": "self" }
+      ],
+      "source": "光锥 23046 理想燃烧的地狱 叠影 4: 「进入战斗时，若我方的战技点上限大于等于#2[i]点，使装备者的攻击力提高#3[i]%。」 param Lv4 #2 = 6, #3 = 0.7",
+      "_note": "叠影 4：`BATTLE_READY` + `skill_point_max >= 6` + `MODIFY_ATTR ATTACK{percent: 0.7, permanent: true}`；#3 = 0.7；数值取自 weapons.json 第 4 档 #3。"
+    }
+  ],
+  "5": [
+    {
+      "on": "CAST_SETUP",
+      "id": "cone23046_skill_stacks",
+      "when": ["actor == self", "from_category BPSKILL"],
+      "do": [
+        { "op": "ADD_STACK", "buff": "internal:23046/skill_layers", "amount": 1, "max_stacks": 4, "permanent": true, "target": "self" },
+        { "op": "MODIFY_ATTR", "attribute": "ATTACK", "percent": 0.2, "per_stack": "internal:23046/skill_layers", "permanent": true, "target": "self" }
+      ],
+      "source": "光锥 23046 理想燃烧的地狱 叠影 5: 「装备者每次施放战技后，使装备者的攻击力提高#4[i]%，最多叠加#5[i]次。」 param Lv5 #4 = 0.2, #5 = 4",
+      "_note": "叠影 5：`CAST_SETUP` + `from_category BPSKILL` + `actor == self` + `ADD_STACK{max_stacks: 4}` + `MODIFY_ATTR ATTACK{percent: 0.2, per_stack: internal:23046/skill_layers, permanent: true}`；每层 #4 = 0.2，最多 4 层；数值取自 weapons.json 第 5 档 #4。"
     },
     {
       "on": "BATTLE_READY",
@@ -20,8 +112,8 @@
       "do": [
         { "op": "MODIFY_ATTR", "attribute": "ATTACK", "percent": 0.8, "permanent": true, "target": "self" }
       ],
-      "source": "light cone 23046: \"When entering combat, if the allies' Skill Points limit is 6 or higher, increases the wearer's ATK by #3%\" (tbgd Ability23046, ParamList #2 = 6 at every rank, #3 = 0.8 at rank 5). It hangs off BATTLE_READY rather than BATTLE_START because the cap can be raised by another battle-start rule (Sparkle's talent), and BATTLE_START rules run in team order -- a gate on BATTLE_START fired or not depending on where she stood in the team.",
-      "_note": "「进入战斗时，若**我方的战技点上限 ≥ 6 点**，装备者攻击力提高 #3%」—— `BATTLE_READY` ＋ `skill_point_max >= 6` ＋ `MODIFY_ATTR ATTACK` ✓（40/50/60/70/80% ✓；`skill_point_max` 正是为这类句子加的变量 ✓）。"
+      "source": "光锥 23046 理想燃烧的地狱 叠影 5: 「进入战斗时，若我方的战技点上限大于等于#2[i]点，使装备者的攻击力提高#3[i]%。」 param Lv5 #2 = 6, #3 = 0.8",
+      "_note": "叠影 5：`BATTLE_READY` + `skill_point_max >= 6` + `MODIFY_ATTR ATTACK{percent: 0.8, permanent: true}`；#3 = 0.8；数值取自 weapons.json 第 5 档 #3。"
     }
   ]
 }

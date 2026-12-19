@@ -361,6 +361,12 @@ public class SameEffectTwiceGuardTest {
             Map.entry("light_cones/22009.json :: MODIFY_ATTR|CRIT_ATTACK|0.2|self|-|true", 2),
             Map.entry("light_cones/22009.json :: MODIFY_ATTR|CRIT_ATTACK|0.24|self|-|true", 2),
 
+            // 23029: the normal and the upgraded rule both state a damage-taken share at turns 2; the three middle
+            // values are shared between the two rules across ranks.
+            Map.entry("light_cones/23029.json :: MODIFY_DAMAGE_TAKEN||0.14|target|2|false", 2),
+            Map.entry("light_cones/23029.json :: MODIFY_DAMAGE_TAKEN||0.16|target|2|false", 2),
+            Map.entry("light_cones/23029.json :: MODIFY_DAMAGE_TAKEN||0.18|target|2|false", 2),
+
             // Relic sets: 15 shapes across 12 rule groups, reviewed when the scan was widened.
 
             // Two triggers for one stack: the attack of the wearer (ALLY_ATTACK), and being hurt (TAKING_HIT).

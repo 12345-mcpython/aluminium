@@ -48,7 +48,7 @@ public class RiseAndSingTest {
         var speed = effects.stream().filter(e -> "MODIFY_ATTR".equals(e.getOp()))
                 .findFirst().orElseThrow();
         System.out.println("[23063] speed percent=" + speed.getPercent() + " target=" + speed.getTarget());
-        Assertions.assertEquals(0.3, speed.getPercent(), 1e-9, "40% speed");
+        Assertions.assertEquals(0.2, speed.getPercent(), 1e-9, "20% speed at rank 1");
         Assertions.assertEquals(2.0, speed.getTurns(), 1e-9, "for the same two turns");
         var stateEffect = effects.stream().filter(e -> "APPLY_BUFF".equals(e.getOp()))
                 .findFirst().orElseThrow();
