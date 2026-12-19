@@ -262,6 +262,12 @@ public class Battle implements BattlePort {
             new WaveState();
     private final TriggerBus triggerBus =
             new TriggerBus(this, triggerFacts);
+    /**
+     * The cast category of the heal currently being settled, or {@code null}. Set only inside the
+     * {@link #heal(CanHit, CanHit, double, SkillCategory)} window; {@code HEALED} carries it so content can ask
+     * for "healing provided by a Skill".
+     */
+    private SkillCategory activeHealCast;
     private final DamageService damageService =
             new DamageService(this, triggerBus, damageMarks, energy,
                     observers, this::broadcastHpLoss, this::broadcastKill);
@@ -2778,7 +2784,27 @@ public class Battle implements BattlePort {
      * healing amount {@code <= 0})
      */
     public double heal(CanHit healer, CanHit target, double baseAmount) {
-        return sustain.heal(healer, target, baseAmount);
+        return heal(healer, target, baseAmount, null);
+    }
+
+    /**
+     * Perform one heal and announce its {@code HEALED} event with the cast category that produced it. A heal outside
+     * any cast, or one whose source is not a skill, passes {@code null}.
+     *
+     * @param healer    who healed
+     * @param target    who was healed
+     * @param baseAmount the base healing amount
+     * @param fromCast  the cast category, or {@code null}
+     * @return the HP actually restored
+     */
+    public double heal(CanHit healer, CanHit target, double baseAmount, SkillCategory fromCast) {
+        SkillCategory previous = activeHealCast;
+        activeHealCast = fromCast;
+        try {
+            return sustain.heal(healer, target, baseAmount);
+        } finally {
+            activeHealCast = previous;
+        }
     }
 
 
@@ -2795,7 +2821,7 @@ public class Battle implements BattlePort {
 
     private void onHealSettled(CanHit healer, CanHit target, double healed) {
         broadcastHeal(healer, target, healed);
-        fireForAlly(TriggerPayload.AllySubject.of(TriggerEvent.HEALED, healer, target, healed));
+        triggerBus.fireHealed(healer, target, healed, activeHealCast);
         for (HealObserver observer : observers.healObservers()) {
             observer.onHealSettled(healer, target, healed);
         }

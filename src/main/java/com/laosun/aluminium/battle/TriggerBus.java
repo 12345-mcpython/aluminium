@@ -170,6 +170,17 @@ public final class TriggerBus {
     }
 
     /**
+     * Announces a heal with the cast category that produced it. A heal on a non-ally target is not announced, as
+     * before; the category rides only when the healing came from a cast.
+     */
+    public int fireHealed(CanHit healer, CanHit target, double healed, SkillCategory fromCast) {
+        if (target == null || target.getCamp() != Camp.PLAYER) {
+            return 0;
+        }
+        return fire(TriggerEvent.HEALED, healer, target, 0, healed, null, fromCast, 0, 0, List.of());
+    }
+
+    /**
      * @param payload the plain firing data
      * @return how many rules fired
      */

@@ -339,10 +339,11 @@ public final class SkillExecutor {
             // The cast happens (its events fire, so the rule table does its work) and delivers nothing by itself.
             return;
         }
+        SkillCategory category = skill.getData() == null ? null : skill.getData().getCategory();
         for (CanHit target : targets) {
             double amount = effectAmount(skill, spec, user, target);
             if ("Restore".equals(spec.getEffect())) {
-                battle.heal(user, target, amount);
+                battle.heal(user, target, amount, category);
             } else {
                 // `user` is the provider, so a Shield skill is boosted by ITS owner's "raise the shield amount provided" - the same
                 // rule the SHIELD op follows (see Battle.grantShield).

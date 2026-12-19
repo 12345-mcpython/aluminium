@@ -6,8 +6,10 @@ import com.laosun.aluminium.buff.StateBuff;
 import com.laosun.aluminium.enums.AttributeType;
 import com.laosun.aluminium.enums.DamageElement;
 import com.laosun.aluminium.enums.SkillType;
+import com.laosun.aluminium.enums.TriggerEvent;
 import com.laosun.aluminium.entity.Character;
 import com.laosun.aluminium.test.support.BattleFixture;
+import com.laosun.aluminium.trigger.TriggerPayload;
 import com.laosun.aluminium.utils.CharacterFactory;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
@@ -26,8 +28,8 @@ import java.util.List;
  *       anything (see {@link #eidolon1PaysTheFullHpCarrierAndNothingWhenHurt} and its E0 neighbour).</li>
  *   <li><b>The talent's "1 time per battle" had never been written</b>, so every lethal blow healed again. Now
  *       {@code once_per_battle: true}; the Eidolon 6 "one more time" is registered (a boolean cannot say "2").</li>
- *   <li><b>Eidolon 4 cannot ride {@code HEALED}</b>: the loader refuses {@code from_category BPSKILL} there ("HEALED carries
- *       none"). It is written on {@code SKILL_CAST} instead — equivalent today, because a skill heals exactly one target.</li>
+ *   <li><b>Eidolon 4 rides {@code HEALED}</b>: {@code HEALED} now carries the cast category, so {@code from_category BPSKILL}
+ *       is expressible on it. A skill's Restore and a rule HEAL both pass the category; a category-less HEALED does not stack.</li>
  * </ol>
  *
  * <p>The rest of her document is registered in {@code 1211.json}'s {@code _gaps}; nothing is left silent.
@@ -135,15 +137,38 @@ public class BailuClauseCoverageTest {
         Fixture e4 = new Fixture(4, false, true);
         double[] expected = {0.1, 0.2, 0.3, 0.30000000000000004};
         for (int cast = 0; cast < expected.length; cast++) {
+            e4.woundAlly();
             e4.castSkillOnAlly();
+            e4.battle.processRequests();
             Assertions.assertEquals(expected[cast], e4.ally.getAttribute(AttributeType.ALL_DAMAGE_TYPE_BOOST).get(),
                     1e-9, "cast " + (cast + 1) + ": one stack per heal, capped at 3");
         }
 
         Fixture e3 = new Fixture(3, false, true);
+        e3.woundAlly();
         e3.castSkillOnAlly();
+        e3.battle.processRequests();
         Assertions.assertEquals(0.0, e3.ally.getAttribute(AttributeType.ALL_DAMAGE_TYPE_BOOST).get(), 1e-9,
                 "control: E3 ⇒ the clause is not live");
+    }
+
+    /**
+     * The E4 clause is 「战技提供的」healing: a HEALED event with no cast category must not add a stack. This is the
+     * negative half of moving the rule from SKILL_CAST to HEALED.
+     */
+    @Test
+    public void aHealedEventWithoutASkillCategoryDoesNotStackEidolonFour() {
+        Fixture e4 = new Fixture(4, false, true);
+        e4.woundAlly();
+        e4.castSkillOnAlly();
+        e4.battle.processRequests();
+        double afterSkill = e4.ally.getAttribute(AttributeType.ALL_DAMAGE_TYPE_BOOST).get();
+        Assertions.assertEquals(0.1, afterSkill, 1e-9, "precondition: the skill's primary heal gave one stack");
+
+        e4.battle.fire(TriggerPayload.Simple.of(TriggerEvent.HEALED, e4.bailu, e4.ally, 100, 0));
+        e4.battle.processRequests();
+        Assertions.assertEquals(afterSkill, e4.ally.getAttribute(AttributeType.ALL_DAMAGE_TYPE_BOOST).get(), 1e-9,
+                "a HEALED event without from_category BPSKILL is not 战技-provided healing");
     }
 
     /**
@@ -257,6 +282,11 @@ public class BailuClauseCoverageTest {
 
         private void castSkillOnAlly() {
             battle.castImmediate(bailu.getSkills().get(SkillType.SKILL), bailu, List.of(ally));
+        }
+
+        private void woundAlly() {
+            battle.applyTrueDamage(battle.enemies().getFirst(), ally, DamageElement.ICE, 500);
+            battle.processRequests();
         }
 
         private void strikeLethally() {

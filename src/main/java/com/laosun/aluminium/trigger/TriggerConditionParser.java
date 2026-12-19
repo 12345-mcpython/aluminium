@@ -657,11 +657,11 @@ final class TriggerConditionParser {
                                 + "know; the categories are the ones the skill data spells (source: " + spec.getSource() + ")");
             }
             TriggerEvent event = TriggerEvent.fromString(spec.getOn());
-            if (event == null || !CAST_CARRYING_EVENTS.contains(event)) {
+            if (event == null || !CATEGORY_CARRYING_EVENTS.contains(event)) {
                 throw new IllegalArgumentException(
                         "Condition '" + raw + "' asks the cast's category, but " + spec.getOn()
                                 + " carries none, so the condition could never hold; it works on "
-                                + String.join(" / ", CAST_CARRYING_EVENTS.stream().map(Enum::name).sorted().toList())
+                                + String.join(" / ", CATEGORY_CARRYING_EVENTS.stream().map(Enum::name).sorted().toList())
                                 + " (source: " + spec.getSource() + ")");
             }
             return new FromCategory(wanted, raw);
@@ -3271,6 +3271,14 @@ final class TriggerConditionParser {
                     // 触发暴击时」 (reader: 1002 Dan Heng) asks which slot produced the critting hit. Measured: this
                     // event had zero readers before that clause, so nothing was written against its absence.
                     TriggerEvent.CRIT_DEALT);
+
+    /**
+     * Events that carry a cast <b>category</b> for {@code from_category}. {@code HEALED} carries the category of the
+     * cast that caused the heal, but not its skill slot, so it is here and not in {@link #CAST_CARRYING_EVENTS}.
+     */
+    private static final Set<TriggerEvent> CATEGORY_CARRYING_EVENTS =
+            java.util.Set.copyOf(java.util.stream.Stream.concat(
+                    CAST_CARRYING_EVENTS.stream(), java.util.stream.Stream.of(TriggerEvent.HEALED)).toList());
 
     /*
      * The resource behind a {@code self_resource:<NAME>} variable, or {@code null} for anything else.

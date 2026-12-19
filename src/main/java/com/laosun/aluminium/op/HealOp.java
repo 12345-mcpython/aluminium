@@ -37,7 +37,8 @@ public final class HealOp implements OpHandler<MagnitudeArgs> {
     public void apply(OpContext ctx, MagnitudeArgs args) {
         for (CanHit target : ctx.targets()) {
             ctx.battle().heal(ctx.firing().owner(), target,
-                    TriggerInterpreter.grantAmount(args.magnitude(), target, ctx.firing()));
+                    TriggerInterpreter.grantAmount(args.magnitude(), target, ctx.firing()),
+                    ctx.firing().fromCast());
         }
     }
 }
