@@ -140,9 +140,11 @@
   `random_enemy_with_state`、`prefer`、`allies_of_path:`、`allies_with_path:`、`allies_with_cid:<cid>,<cid>`、`other_ally_state_count:<STATE>`（我方除规则主人外的角色状态数，召唤物不计）、`cid_in`（实体谓词：Character 的 id 在列表内）、`lowest_ally_hp_percent`、
   `target_toughness_percent`、`is_debuffed`、`any_ally has_state`、`self has_same_path_ally`、`!actor is_summon`（布尔可否定）、
   `is_panel_less_summon`（无面板召唤物；布尔可否定）、
-  `damage_is_main_target`、`damage_type_is`、`target_hp_percent_before`、`self_resource_before:<名>`、`self_hp`（**原始**当前生命值，配 `hp_percent` 用；「HP ≤ 1」这类句子只能用它）。
+  `damage_is_main_target`、`damage_is_joint_attack`（`DAMAGE { joint_attack: true }` / 数据技能识别出的连携攻击实例）、`damage_type_is`、
+  `summon_attr:<属性>` / `actor_attr:<属性>`（条件变量：读规则主人的忆灵 / 事件 actor 的属性，对象不存在判假）、
+  `target_hp_percent_before`、`self_resource_before:<名>`、`self_hp`（**原始**当前生命值，配 `hp_percent` 用；「HP ≤ 1」这类句子只能用它）。
   算术比较（`+` 连接变量项）的另一侧可以是数字字面量（如 `allies_with_path:记忆 + allies_with_cid:... >= 2`）。
-- 数值/缩放：`floor`、`chance_from`、`const:`、`summon_attr:`/`actor_attr:` 作 DAMAGE 基数、`base_terms`（可带 `resource` 项与
+- 数值/缩放：`floor`、`chance_from`、`const:`、`summon_attr:`/`actor_attr:` 作 DAMAGE 基数与条件变量、`base_terms`（可带 `resource` 项与
   `cap`）、`parts`（一发多基数；每段取 SingleAttack / AoEAttack / `Bounce`（每发重抽一个随机目标））、`blast`（主目标幅度溅射）、`DAMAGE.addSettledFlat` + `ADD_DAMAGE{after_zones:true}`
   （已结算实例上的绝对加算）、`RAISE_SKILL_MULTIPLIER`（按行份额的倍率，可带敌人数窗口）、`RAISE_RESOURCE_MAX`（抬声明上限，区别于抬溢出额度的
   `RAISE_RESOURCE_CAP`）、`per_stack_cap`、`per_stack_live`、`per_stack: target_debuff_count`（`MODIFY_DAMAGE_TAKEN` 上也生效）、
@@ -157,6 +159,9 @@
   我方单位，含规则主人；每发独立抽）、`other_hit_enemies`、`panel_less`
   召唤（含 `summon_speed`）、忆灵 spec 的 `health_link`（当前生命值百分比跟随主人；读 HP 时直接同步，不发治疗/伤害事件）、
   `out_of_bounds`（界外：双方主动选目标时跳过，映射到 `untargetable`；`Battle.targetableOpponents/targetableSide` 过滤）、
+  忆灵 spec 的 `target_preference`（自动行动优先攻击带这些状态的目标；`AutoPolicy` 只在有候选命中时收窄，无命中回落到普通抽签）、
+  `attack.skill_slot`（该忆灵攻击的份额按这个技能槽的当前等级读）、面板条目的 `percent_from` / `flat_from`（按主人技能行当前等级的
+  `index` 读 share/flat，读者 1402 的 TALENT:4/5）；`DAMAGE { joint_attack: true }` 给实例盖连携攻击章，
   `DISMISS_SUMMON`、`SUBLIMATED` 控制状态、`blocks: "skill,ultimate"`、
   `REPLACE_SKILL { remove: true }`、`DISPEL { kind: control }`、`MODIFY_DAMAGE_TAKEN { damage_type: BREAK }`、
   `scope_category`、`ADD_STACK amount_from_skill_param`、`SHIELD` 的 `add_to_shield` + `cap_*`、`BOOST_TOUGHNESS` 的
@@ -171,7 +176,7 @@
 
 ### 3.8 最新缺口六族（按机制排，不按角色）
 
-1. 召唤物/伙伴的“行动”：`panel_less` 已跑通，仍缺“攻击行”与“行动值独立”的建模。
+1. 召唤物/伙伴的“行动”：`panel_less` 已跑通；忆灵的 `attack` 块、`target_preference`（自动攻击优先状态）以及按等级读攻击/生命已落地（读者 1402），仍缺按条件选技能与通用的“行动值独立”建模。
 2. 条件语言可表达性：布尔可否定、全队量词已有；仍缺“当前回合属于谁”。
 3. 资源的上限/持续/计数：`RAISE_RESOURCE_MAX` 已落；仍缺“按资源值自动失效”的完整形态与 `CAST_COUNT` 一族。
 4. 伤害时序：先削韧再结算、致死转伤链、叠层顺序；引擎按实例结算，缺“一次行动的主目标”。

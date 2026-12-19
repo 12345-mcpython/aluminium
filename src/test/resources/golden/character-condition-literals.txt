@@ -262,8 +262,8 @@
 1401 BATTLE_START eidolon4_erudition_allies_are_faster | 
 1401 BATTLE_START eidolon6_ice_penetration | 
 1401 SKILL_CAST the_enhanced_skill_applies_one_insight | actor == self ;; from_skill_id == 9.0
-1402 DEALING_DAMAGE talent_fissure_thread_bonus | actor == self ;; self_summon_count >= 1.0 ;; target has_state char:1402/gap_thread
-1402 DEALING_DAMAGE talent_fissure_thread_applies_state | actor == self ;; self_summon_count >= 1.0
+1402 DAMAGE_SETTLED talent_fissure_thread_bonus | actor == self ;; damage_is_attack ;; self_summon_count >= 1.0 ;; target has_state char:1402/gap_thread
+1402 DEALING_DAMAGE talent_fissure_thread_applies_state | actor == self ;; self_summon_count >= 1.0 ;; damage_is_attack ;; damage_is_main_target
 1403 BATTLE_START trace_30_energy | 
 1403 ALLY_ATTACK trace_energy_per_target | actor != self ;; hit_count > 0.0
 1403 ULT_CAST talent_followup_on_other_ult | actor is_other_ally

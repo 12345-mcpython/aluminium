@@ -137,6 +137,17 @@ public class HardcodedSkillRowRatchetTest {
             Map.entry("1402 eidolon1_threaded_target_takes_more MODIFY_DAMAGE_TAKEN percent=0.15",
                     "an Eidolon parameter with no level axis (eidolons.json rank 1 param [0.15, 20]); the column it matched "
                             + "(ultra(3) #1 0.1/0.15/0.175) is a different clause: 至高之姿】状态下，阿格莱雅获得衣匠忆灵天赋的速度提高层数，每层使自身速度提高#1[f1]%，普通攻击"),
+            Map.entry("1402 eidolon1_technique_thread_takes_more MODIFY_DAMAGE_TAKEN percent=0.15",
+                    "the same rank-1 Eidolon parameter (eidolons.json rank 1 param [0.15, 20]); the column it matched "
+                            + "(ultra(3) #1 0.1/0.15/0.175) is a different clause: the technique's thread vulnerability"),
+            Map.entry("1402 eidolon6_her_joint_attack_thirty_percent BOOST_DAMAGE percent=0.3",
+                    "an Eidolon parameter with no level axis (eidolons.json rank 6 param [0.2, 0.1, 0.3, 0.6]); the column "
+                            + "it matched (talent(4) #1 0.12/0.3/0.39) is a different clause: the sixth Eidolon boosts 连携攻击 "
+                            + "伤害, not the talent's 30% additional damage"),
+            Map.entry("1402 eidolon6_garmentmaker_joint_attack_thirty_percent BOOST_DAMAGE percent=0.3",
+                    "an Eidolon parameter with no level axis (eidolons.json rank 6 param [0.2, 0.1, 0.3, 0.6]); the column "
+                            + "it matched (talent(4) #1 0.12/0.3/0.39) is a different clause: the sixth Eidolon boosts 连携攻击 "
+                            + "伤害, not the talent's 30% additional damage"),
             Map.entry("1404 bloodfeud_survives_a_lethal_blow_and_ends HEAL percent=0.5",
                     "the document states 【血仇】状态期间，万敌**受到致命攻击时不会陷入无法战斗状态，但会清空充能退出【血仇】状态**并回复等同于自身 **50%** 生命上限的生命值; the column "
                             + "it matched (skill(2) #2 0.25/0.5/0.625) is a different clause: "

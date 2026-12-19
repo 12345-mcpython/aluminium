@@ -88,6 +88,10 @@ public class SameEffectTwiceGuardTest {
             Map.entry("characters/1321.json :: MODIFY_ATTR|BREAKING_EFFECT|0.24|other_allies|3|false", 2),
             Map.entry("characters/1408.json :: MODIFY_ATTR|ATTACK|0.5|self|-|true", 2),
             Map.entry("characters/1408.json :: MODIFY_ATTR|CRIT_ATTACK|0.06|self|-|true", 6),
+            // 1402 阿格莱雅：星魂 2「当阿格莱雅或衣匠行动时，使阿格莱雅与衣匠造成的伤害无视目标 14% 防御，最多 3 层」。
+            // 「她行动」与「衣匠行动」是同一句话的两个触发点，而条件 DSL 没有析取 ⇒ 两条规则都要给阿格莱雅自己一层；
+            // 衣匠那一层也由两个触发点各给一次（她行动给 summon，衣匠行动给 actor）。属于 one effect, two triggers。
+            Map.entry("characters/1402.json :: MODIFY_ATTR|DEFENCE_IGNORE|0.14|self|-|true", 2),
             Map.entry("characters/1409.json :: MODIFY_ATTR|DAMAGE_PENETRATION|0.2|all_allies|-|true", 2),
             Map.entry("characters/1504.json :: MODIFY_ATTR|CRIT_ATTACK|0.8|self|-|true", 2),
             Map.entry("characters/1506.json :: MODIFY_DAMAGE_TAKEN||0.2|all_enemies|-|true", 2),

@@ -635,12 +635,37 @@ public class Damage {
     private boolean mainTarget;
 
     /**
+     * Whether this instance is part of a <b>joint attack</b> (连携攻击). The game tags these instances
+     * {@code DamageTag 3:40} - 1402's enhanced basic 「孤锋千吻」 carries it on both Aglaea's and the Garmentmaker's
+     * instances; the talent's additional damage does not. Read by {@code damage_is_joint_attack}.
+     */
+    private boolean jointAttack;
+
+    /**
      * Records whether this instance lands on the cast's designated target.
      *
      * @param value {@code true} for the centre of a Blast / the aimed target of a single-target cast
      */
     public void setMainTarget(boolean value) {
         this.mainTarget = value;
+    }
+
+    /**
+     * Marks this instance as part of a joint attack.
+     *
+     * @param value {@code true} when the game's {@code DamageTag 3:40} applies
+     */
+    public void setJointAttack(boolean value) {
+        this.jointAttack = value;
+    }
+
+    /**
+     * Whether this instance is part of a joint attack (see {@link #jointAttack}).
+     *
+     * @return {@code true} when the instance carries the game's joint-attack tag
+     */
+    public boolean isJointAttack() {
+        return jointAttack;
     }
 
     /**

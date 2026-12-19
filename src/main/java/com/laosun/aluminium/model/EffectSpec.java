@@ -94,6 +94,7 @@ public class EffectSpec implements Magnitude {
         copy.unbounded = this.unbounded;
         copy.fixed = this.fixed;
         copy.unboosted = this.unboosted;
+        copy.jointAttack = this.jointAttack;
         copy.afterZones = this.afterZones;
         copy.maxPerRound = this.maxPerRound;
         copy.payer = this.payer;
@@ -1046,6 +1047,15 @@ public class EffectSpec implements Magnitude {
      */
     @SerializedName("unboosted")
     private Boolean unboosted;
+
+    /**
+     * Whether the instance is a <b>joint attack</b> (连携攻击): multiple units attack in one action, as 1402 Aglaea
+     * and the Garmentmaker do with 「孤锋千吻」. The game tags those instances {@code DamageTag 3:40}; the rule
+     * {@code damage_is_joint_attack} reads this flag. Only the DAMAGE op sets it; the data-driven half of the
+     * enhanced basic is recognised by its skill key instead.
+     */
+    @SerializedName("joint_attack")
+    private Boolean jointAttack;
 
     /**
      * For {@code ADD_DAMAGE}: whether the amount is added <b>after every zone</b> instead of into the base layer.

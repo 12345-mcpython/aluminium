@@ -208,7 +208,10 @@ public final class Memosprites {
                                 + "entry wins would be an accident of order (" + source + ")");
             }
             requireUsableValue(entry, attribute, spec, source);
+            requireParamRef(entry.percentFrom(), "percent_from", spec, source);
+            requireParamRef(entry.flatFrom(), "flat_from", spec, source);
         }
+        validateTargetPreference(spec, source);
         requirePresent(seen, AttributeType.HEALTH, spec, source);
         requirePresent(seen, AttributeType.SPEED, spec, source);
         validateAttack(spec, seen, source);
@@ -244,6 +247,54 @@ public final class Memosprites {
                             + ", but an aggro weight must be positive -- 0 or less takes it out of the aggro table "
                             + "entirely, so an enemy would never target it (leave the field out to mean the "
                             + "engine's regular tier) (" + source + ")");
+        }
+    }
+
+    /**
+     * Checks the optional automatic-target preference (1402's 「优先攻击处于【间隙织线】状态的敌人」). A blank
+     * state name could never match anything and would turn a priority into a silent no-op.
+     */
+    private static void validateTargetPreference(MemospriteSpec spec, String source) {
+        if (spec.targetPreference() == null) {
+            return;
+        }
+        Set<String> seen = new HashSet<>();
+        for (String state : spec.targetPreference()) {
+            if (state == null || state.isBlank()) {
+                throw new IllegalArgumentException(
+                        "Memosprite '" + spec.name() + "' has a blank \"target_preference\" state name (" + source + ")");
+            }
+            if (!seen.add(state.trim())) {
+                throw new IllegalArgumentException(
+                        "Memosprite '" + spec.name() + "' repeats \"" + state + "\" in \"target_preference\" ("
+                                + source + ")");
+            }
+        }
+    }
+
+    /**
+     * A panel entry's optional reference to a summoner skill cell. Only the syntax is checked here; the summoner's
+     * actual level is read when the memosprite is built (SummonFactory.panelOf).
+     */
+    private static void requireParamRef(MemospriteSpec.ParamRef ref, String field, MemospriteSpec spec, String source) {
+        if (ref == null) {
+            return;
+        }
+        if (ref.skill() == null || ref.skill().isBlank()) {
+            throw new IllegalArgumentException(
+                    "Memosprite '" + spec.name() + "' has \"" + field + "\" with no \"skill\" (" + source + ")");
+        }
+        try {
+            com.laosun.aluminium.enums.SkillType.valueOf(ref.skill().trim().toUpperCase(java.util.Locale.ROOT));
+        } catch (IllegalArgumentException e) {
+            throw new IllegalArgumentException(
+                    "Memosprite '" + spec.name() + "' has \"" + field + "\" naming skill \"" + ref.skill()
+                            + "\"; use a character slot such as TALENT / SKILL / COMMON (" + source + ")");
+        }
+        if (ref.index() == null || ref.index() < 0) {
+            throw new IllegalArgumentException(
+                    "Memosprite '" + spec.name() + "' has \"" + field + "\" with no non-negative \"index\" ("
+                            + source + ")");
         }
     }
 
@@ -289,6 +340,20 @@ public final class Memosprites {
                             + ", but a share of its own " + base.name() + " must be a positive number "
                             + "(2.0 = 200%) (" + source + ")");
         }
+        if (attack.skillSlot() != null) {
+            if (attack.skillSlot() <= 0) {
+                throw new IllegalArgumentException(
+                        "Memosprite '" + spec.name() + "' attack has skill_slot " + attack.skillSlot()
+                                + "; data slots are positive numbers (" + source + ")");
+            }
+            boolean stated = spec.skills() != null
+                    && spec.skills().stream().anyMatch(row -> row != null && attack.skillSlot().equals(row.slot()));
+            if (!stated) {
+                throw new IllegalArgumentException(
+                        "Memosprite '" + spec.name() + "' attack reads skill_slot " + attack.skillSlot()
+                                + ", but its \"skills\" list never states that slot (" + source + ")");
+            }
+        }
         if (attack.hits() != null && attack.hits() < 1) {
             throw new IllegalArgumentException(
                     "Memosprite '" + spec.name() + "' attack has \"hits\": " + attack.hits()
@@ -330,21 +395,21 @@ public final class Memosprites {
 
     private static void requireUsableValue(MemospriteSpec.Panel entry, AttributeType attribute,
                                            MemospriteSpec spec, String source) {
-        boolean hasPercent = entry.percent() != null;
-        boolean hasFlat = entry.flat() != null;
+        boolean hasPercent = entry.percent() != null || entry.percentFrom() != null;
+        boolean hasFlat = entry.flat() != null || entry.flatFrom() != null;
         if (!hasPercent && !hasFlat) {
             throw new IllegalArgumentException(
                     "Memosprite '" + spec.name() + "' entry for " + attribute.name() + " states neither "
                             + "\"percent\" (a share of the summoner) nor \"flat\": there is no value to "
                             + "derive (" + source + ")");
         }
-        if (hasPercent && (!isFinite(entry.percent()) || entry.percent() <= 0)) {
+        if (entry.percent() != null && (!isFinite(entry.percent()) || entry.percent() <= 0)) {
             throw new IllegalArgumentException(
                     "Memosprite '" + spec.name() + "' gives " + attribute.name() + " \"percent\": "
                             + entry.percent() + ", but a share of the summoner must be a positive number "
                             + "(0.35 = 35%) (" + source + ")");
         }
-        if (hasFlat && (!isFinite(entry.flat()) || entry.flat() < 0)) {
+        if (entry.flat() != null && (!isFinite(entry.flat()) || entry.flat() < 0)) {
             throw new IllegalArgumentException(
                     "Memosprite '" + spec.name() + "' gives " + attribute.name() + " \"flat\": "
                             + entry.flat() + ", but a flat addition must be finite and not negative "
@@ -355,7 +420,8 @@ public final class Memosprites {
         // keep Speed OUT of the summoner sync -- an ability moves it. `by_ability` is how a file says that, so a zero can be
         // written down instead of being silently accepted (`positive` alone would hide it).
         if ((attribute == AttributeType.HEALTH || attribute == AttributeType.SPEED)
-                && !(positive(entry.percent()) || positive(entry.flat()))
+                && !(positive(entry.percent()) || positive(entry.flat())
+                        || entry.percentFrom() != null || entry.flatFrom() != null)
                 && !Boolean.TRUE.equals(entry.byAbility())) {
             throw new IllegalArgumentException(
                     "Memosprite '" + spec.name() + "' would give " + attribute.name() + " a value of zero "

@@ -249,8 +249,12 @@ public final class SummonFactory {
         AttributeBuilder panel = new AttributeBuilder();
         for (MemospriteSpec.Panel entry : spec.panel()) {
             AttributeType attribute = AttributeType.fromString(entry.attribute());
-            double share = entry.percent() == null ? 0 : entry.percent();
-            double flat = entry.flat() == null ? 0 : entry.flat();
+            double share = entry.percentFrom() != null
+                    ? parameterOf(master, entry.percentFrom(), spec)
+                    : (entry.percent() == null ? 0 : entry.percent());
+            double flat = entry.flatFrom() != null
+                    ? parameterOf(master, entry.flatFrom(), spec)
+                    : (entry.flat() == null ? 0 : entry.flat());
             double value;
             if (entry.source() != null && entry.source().startsWith("attr:")) {
                 // "equal to X% of the summoner's Max HP": a share of ANOTHER of the
@@ -281,6 +285,35 @@ public final class SummonFactory {
             }
         }
         return panel;
+    }
+
+    /**
+     * Reads one cell of the summoner's current skill row (the {@code Panel.percentFrom} / {@code Panel.flatFrom}
+     * references). Reader: 1402's memosprite Max HP is 66% of Aglaea's Max HP + 720 at Talent Lv10 and
+     * 70.4% + 828 at Talent Lv12, so E5's 「天赋等级+2」 must move the memosprite's panel.
+     */
+    private static double parameterOf(Character master, MemospriteSpec.ParamRef ref, MemospriteSpec spec) {
+        SkillType slot = SkillType.valueOf(ref.skill().trim().toUpperCase(java.util.Locale.ROOT));
+        var skill = master.getSkills().get(slot);
+        if (skill == null || skill.getData() == null || !skill.getData().isLoaded()) {
+            throw new IllegalStateException(
+                    "Memosprite '" + spec.name() + "' panel reads " + slot + ":" + ref.index()
+                            + " from its summoner, but that skill is not loaded on " + master.getName());
+        }
+        var rows = skill.getData().getSkills();
+        int row = master.skillLevel(skill) - 1;
+        if (row < 0 || row >= rows.size()) {
+            throw new IllegalStateException(
+                    "Memosprite '" + spec.name() + "' panel reads " + slot + " at level " + master.skillLevel(skill)
+                            + ", outside that skill's " + rows.size() + " parameter rows");
+        }
+        var values = rows.get(row);
+        if (ref.index() >= values.size()) {
+            throw new IllegalStateException(
+                    "Memosprite '" + spec.name() + "' panel reads " + slot + ":" + ref.index()
+                            + ", outside its parameter row (size " + values.size() + ")");
+        }
+        return values.get(ref.index());
     }
 
     /*
@@ -378,10 +411,14 @@ public final class SummonFactory {
             // "the document says 100".
             summon.setAggro((int) Math.round(spec.aggro()));
         }
-        if (spec.attack() != null) {
-            summon.setSkill(SkillType.COMMON, attackOf(spec));
-        }
         installSpecSkills(summon, spec, master);
+        // The attack reads the memosprite's current skill row, so its data skills must be installed first.
+        if (spec.attack() != null) {
+            summon.setSkill(SkillType.COMMON, attackOf(spec, master, summon));
+        }
+        if (spec.targetPreference() != null) {
+            summon.setPreferredTargetStates(java.util.List.copyOf(spec.targetPreference()));
+        }
         return summon;
     }
 
@@ -419,13 +456,16 @@ public final class SummonFactory {
             // "the document says 100".
             summon.setAggro((int) Math.round(spec.aggro()));
         }
-        if (spec.attack() != null) {
-            summon.setSkill(SkillType.COMMON, attackOf(spec, DamageType.NORMAL));
-        }
         // A memosprite skill is a `Skill`: each stated row becomes a real skill, addressed by (ServantID, slot) exactly
         // like a character's -- so `SkillEffects.forSkill`, `SkillExecutor.canDeliver` and every op that takes a skill work
         // on a memosprite's skill with no special case.
         installSpecSkills(summon, spec, master);
+        if (spec.attack() != null) {
+            summon.setSkill(SkillType.COMMON, attackOf(spec, master, summon, DamageType.NORMAL));
+        }
+        if (spec.targetPreference() != null) {
+            summon.setPreferredTargetStates(java.util.List.copyOf(spec.targetPreference()));
+        }
         return summon;
     }
 
@@ -446,15 +486,23 @@ public final class SummonFactory {
     /**
      * A memosprite's attack is memory damage; the two-argument form is what a servant uses.
      */
-    private static EnemySkill attackOf(MemospriteSpec spec) {
-        return attackOf(spec, DamageType.MEMORY);
+    private static EnemySkill attackOf(MemospriteSpec spec, Character master, Summon summon) {
+        return attackOf(spec, master, summon, DamageType.MEMORY);
     }
 
-    private static EnemySkill attackOf(MemospriteSpec spec, DamageType type) {
+    private static EnemySkill attackOf(MemospriteSpec spec, Character master, Summon summon, DamageType type) {
         MemospriteSpec.Attack attack = spec.attack();
+        double percent = attack.percent();
+        Double neighbour = attack.neighbourPercent();
+        if (attack.skillSlot() != null) {
+            percent = memospriteShare(spec, attack.skillSlot(), 0, master, summon);
+            if (neighbour != null) {
+                neighbour = memospriteShare(spec, attack.skillSlot(), 1, master, summon);
+            }
+        }
         return new EnemySkill(
                 DamageElement.fromString(attack.element()),
-                attack.percent(),
+                percent,
                 attack.hits() == null ? 1 : attack.hits(),
                 // Note: `type` is memosprite damage (忆灵伤害, GLOSSARY.md), and a memosprite's own skill is exactly that -- not NORMAL.
                 // The type is declared in the table (its javadoc notes only some constants are in use);
@@ -463,7 +511,41 @@ public final class SummonFactory {
                 SkillEffectType.fromString(attack.shape()),
                 AttributeType.fromString(attack.base()),
                 attack.stance() == null ? 0 : attack.stance(),
-                attack.neighbourPercent(),
+                neighbour,
                 attack.neighbourStance());
+    }
+
+    /**
+     * Reads a memosprite's attack share from its own skill row at the base level plus the summoner's
+     * {@code memospriteSkillLevelBonus} (星魂 5's 「忆灵技等级+1」 for 1402's attack). The master is passed explicitly:
+     * the factory runs before {@code SummonService} links it, so {@code summon.skillLevel} cannot see the raise yet.
+     */
+    private static double memospriteShare(MemospriteSpec spec, int dataSlot, int index,
+                                          Character master, Summon summon) {
+        var skill = summon.skillAt(dataSlot);
+        if (skill == null || skill.getData() == null || !skill.getData().isLoaded()) {
+            throw new IllegalStateException(
+                    "Memosprite '" + spec.name() + "' attack reads skill slot " + dataSlot
+                            + ", but that skill row is not loaded");
+        }
+        int baseLevel = spec.skills() == null ? skill.getLevel()
+                : spec.skills().stream()
+                .filter(row -> row != null && row.slot() != null && row.slot() == dataSlot)
+                .map(row -> row.level() == null ? 1 : row.level())
+                .findFirst().orElse(skill.getLevel());
+        int bonus = master == null ? 0 : master.memospriteSkillLevelBonus(dataSlot);
+        var rows = skill.getData().getSkills();
+        int row = Math.min(baseLevel + bonus, rows.size()) - 1;
+        if (row < 0) {
+            throw new IllegalStateException(
+                    "Memosprite '" + spec.name() + "' attack skill slot " + dataSlot + " has no parameter rows");
+        }
+        var values = rows.get(row);
+        if (index >= values.size()) {
+            throw new IllegalStateException(
+                    "Memosprite '" + spec.name() + "' attack reads skill slot " + dataSlot + ":" + index
+                            + ", outside its parameter row (size " + values.size() + ")");
+        }
+        return values.get(index);
     }
 }

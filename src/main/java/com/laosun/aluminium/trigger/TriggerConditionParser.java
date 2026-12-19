@@ -451,6 +451,18 @@ final class TriggerConditionParser {
             return new DamageIsAttack(raw);
         }
 
+        // `damage_is_joint_attack`: a bare keyword on the settled instance - "this instance is part of a joint attack".
+        if (text.trim().equalsIgnoreCase(DAMAGE_IS_JOINT_ATTACK)) {
+            TriggerEvent event = TriggerEvent.fromString(spec.getOn());
+            if (event == null || !DAMAGE_CARRYING_EVENTS.contains(event)) {
+                throw new IllegalArgumentException(
+                        "Condition '" + raw + "' asks whether the instance is a joint attack, but " + spec.getOn()
+                                + " carries no damage instance; it belongs on an event that settles one "
+                                + "(source: " + spec.getSource() + ")");
+            }
+            return new DamageIsJointAttack(raw);
+        }
+
         // The complement: the instance is additional damage. Positive in its own name, negative in what it tests -- see
         // DAMAGE_IS_ADDITIONAL for why that is the honest spelling and not a double negative.
         if (text.trim().equalsIgnoreCase(DAMAGE_IS_ADDITIONAL)) {
@@ -750,6 +762,7 @@ final class TriggerConditionParser {
                             + spec.getSource() + ")");
         }
         if (!NUMERIC_VARIABLES.contains(variable) && !variable.startsWith(SELF_ATTR_PREFIX)
+                && !variable.startsWith(SUMMON_ATTR_PREFIX) && !variable.startsWith(ACTOR_ATTR_PREFIX)
                 && !variable.startsWith(SELF_RESOURCE_PREFIX) && !variable.startsWith(SELF_RESOURCE_BEFORE_PREFIX) && !variable.startsWith(SELF_STACKS_PREFIX)
                 && !variable.startsWith(PARTY_RESOURCE_PREFIX) && !variable.startsWith(PARTY_RESOURCE_BEFORE_PREFIX)
                 && !variable.startsWith(TARGET_STACKS_PREFIX) && !variable.startsWith(ACTOR_STACKS_PREFIX)
@@ -764,6 +777,9 @@ final class TriggerConditionParser {
                             + ", plus \"self_attr:<ATTRIBUTE>\" for one of my own attribute values, e.g. "
                             + "\"self_attr:SPEED >= 145\", \"self_resource:<NAME>\" for how much of one "
                             + "of MY declared resources I hold, e.g. \"self_resource:充能 >= 3\", "
+                            + "\"summon_attr:<ATTRIBUTE>\" for my memosprite's attribute, "
+                            + "\"actor_attr:<ATTRIBUTE>\" for the event actor's attribute, e.g. "
+                            + "\"summon_attr:SPEED > 160\", "
                             + "\"self_stacks:<NAME>\" / \"target_stacks:<NAME>\" for how many times a named "
                             + "counter has been marked, e.g. \"target_stacks:承负 >= 2\", and "
                             + "\"enemy_state_count:<STATE>\" for how many living enemies are in that state, "
@@ -899,13 +915,16 @@ final class TriggerConditionParser {
      * @return the attribute, or {@code null} when the variable is a plain numeric name
      */
     private static AttributeType selfAttributeOf(String variable, String raw, TriggerSpec spec) {
-        if (!variable.startsWith(SELF_ATTR_PREFIX)) {
+        String prefix = variable.startsWith(SELF_ATTR_PREFIX) ? SELF_ATTR_PREFIX
+                : variable.startsWith(SUMMON_ATTR_PREFIX) ? SUMMON_ATTR_PREFIX
+                : variable.startsWith(ACTOR_ATTR_PREFIX) ? ACTOR_ATTR_PREFIX : null;
+        if (prefix == null) {
             return null;
         }
-        String name = variable.substring(SELF_ATTR_PREFIX.length()).trim();
+        String name = variable.substring(prefix.length()).trim();
         if (name.isEmpty()) {
             throw new IllegalArgumentException(
-                    "Condition '" + raw + "' writes \"" + SELF_ATTR_PREFIX + "\" with no attribute after it; "
+                    "Condition '" + raw + "' writes \"" + prefix + "\" with no attribute after it; "
                             + "give one, e.g. \"self_attr:SPEED >= 145\" (source: " + spec.getSource() + ")");
         }
         AttributeType type;
@@ -1130,6 +1149,7 @@ final class TriggerConditionParser {
             // The SAME closed check the single-variable form uses. Without it a term could name anything (my first
             // `self_energy` did not exist), resolve to NaN and make the whole comparison silently always false.
             if (!NUMERIC_VARIABLES.contains(variable) && !variable.startsWith(SELF_ATTR_PREFIX)
+                    && !variable.startsWith(SUMMON_ATTR_PREFIX) && !variable.startsWith(ACTOR_ATTR_PREFIX)
                     && !variable.startsWith(SELF_RESOURCE_PREFIX) && !variable.startsWith(SELF_RESOURCE_BEFORE_PREFIX) && !variable.startsWith(SELF_STACKS_PREFIX)
                 && !variable.startsWith(PARTY_RESOURCE_PREFIX) && !variable.startsWith(PARTY_RESOURCE_BEFORE_PREFIX)
                     && !variable.startsWith(TARGET_STACKS_PREFIX) && !variable.startsWith(ACTOR_STACKS_PREFIX)
@@ -1218,6 +1238,7 @@ final class TriggerConditionParser {
     private static boolean isNumericVariable(String token) {
         String name = token == null ? "" : token.trim();
         return NUMERIC_VARIABLES.contains(name) || name.startsWith(SELF_ATTR_PREFIX)
+                || name.startsWith(SUMMON_ATTR_PREFIX) || name.startsWith(ACTOR_ATTR_PREFIX)
                 || name.startsWith(SELF_RESOURCE_PREFIX) || name.startsWith(SELF_RESOURCE_BEFORE_PREFIX) || name.startsWith(SELF_STACKS_PREFIX)
                 || name.startsWith(PARTY_RESOURCE_PREFIX) || name.startsWith(PARTY_RESOURCE_BEFORE_PREFIX)
                 || name.startsWith(TARGET_STACKS_PREFIX) || name.startsWith(ACTOR_STACKS_PREFIX)
@@ -2305,6 +2326,28 @@ final class TriggerConditionParser {
     }
 
     /**
+     * {@code damage_is_joint_attack}: the settled instance carries the game's joint-attack tag ({@code DamageTag
+     * 3:40}) - see {@link #DAMAGE_IS_JOINT_ATTACK}.
+     */
+    static final class DamageIsJointAttack implements Condition {
+        private final String raw;
+
+        DamageIsJointAttack(String raw) {
+            this.raw = raw;
+        }
+
+        @Override
+        public boolean test(TriggerContext ctx) {
+            return ctx.damage() != null && ctx.damage().isJointAttack();
+        }
+
+        @Override
+        public String source() {
+            return raw;
+        }
+    }
+
+    /**
      * {@code from_category}: the causing cast's category, read straight from the event's context.
      */
     static final class FromCategory implements Condition {
@@ -3151,6 +3194,14 @@ final class TriggerConditionParser {
      * this is true exactly when the instance is an ordinary attack, and false for additional damage.
      */
     static final String DAMAGE_IS_ATTACK = "damage_is_attack";
+
+    /**
+     * The bare keyword {@code damage_is_joint_attack}: "the instance being settled is part of a joint attack".
+     * Reader: 1402 Aglaea (阿格莱雅)'s Eidolon 6 boosts the damage of 连携攻击 by 10%/30%/60% at 160/240/320 Speed.
+     * The flag is set by a DAMAGE rule's {@code joint_attack: true} (the Garmentmaker's half) or, for the data-driven
+     * half, recognised by {@code damage_skill_key == 8}.
+     */
+    static final String DAMAGE_IS_JOINT_ATTACK = "damage_is_joint_attack";
 
     /**
      * The bare keyword {@code damage_is_additional}: "the instance being settled is ADDITIONAL damage".

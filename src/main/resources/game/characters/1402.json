@@ -2,16 +2,14 @@
   "schema": 1,
   "character": 1402,
   "skill_levels": {"COMMON": 6, "SKILL": 10, "TALENT": 10, "ULTRA": 10},
-  "_status": "partial",
+  "_status": "implemented",
   "_gaps": [
-    "⭐ **2026-11-04 逐节核（本文件第一次真正逐节）**：旧 `_gaps` 只有一行「1415 忆灵技 12 其余四部分…」—— 那句话是**别处记账时贴错的**（1415 的【浪漫】之诗在本文件里其实**写全了**：标记 + 消耗回 70 能量 + 增伤 + 无视防御 + 两条随【至高之姿】结束时摘除，见 `memosprite_ode_of_romance_*` 五条与 `HyacineMemospritesTest`）。旧行同时**掩盖**了本角色自己的一大半从句：战技、终结技的「进入形态」和天赋的【间隙织线】有规则，**秘技、强化普攻、四个忆灵技能、三条行迹、星魂 1/2/4/6 与忆灵等级加成一句都没有规则**。下面六条就是这次逐节核的结果（判据 `AglaeaClauseCoverageTest` 把「每个小节 → 规则 id 或下面某条缺口」固定下来）。",
-    "⭐ **终结技【至高之姿】的「状态里做什么」（2026-11-06 盘点）**：① 「获得衣匠**忆灵天赋**的速度提高层数，每层使自身速度提高 15%」✅ **已落地**（`p1402_stance_speed_follows_the_layers`，`per_stack: summon_stacks:匠躯` + `per_stack_live`）；② 「普通攻击强化为【孤锋千吻】**且无法施放战技**」✅ **前半已落地**（`p1402_stance_enhances_her_basic`；后半「无法施放战技」—— 本库的 `blocks` 只认 `ultimate`/`skill`？见下条 ⚠）；③ 「衣匠免疫**控制类**负面状态」✅ **已落地**（`memosprite_immune_to_control`：`RESIST_DEBUFF { kind: control, percent: 1.0 }` 就是引擎里的免疫）；④ 「行动序列上出现倒计时（固定 100 速度）…**回合开始时使衣匠自毁**」✅ **已落地（2026-11-06）**：`ult_effect` 里加 `START_COUNTDOWN { speed: 100, buff: 至高之姿-倒计时 }`，另有一条 `COUNTDOWN_TURN` + `actor == countdown` → `DISMISS_SUMMON { target: summon }`（`countdown_makes_the_garmentmaker_perish`）。判据 `theCountdownDestroysTheGarmentmaker`（倒计时确实入列、它的回合让衣匠退场、【至高之姿】随之解除）。✅ ② 的后半「**无法施放战技**」也已落地（2026-11-06）：`ult_effect` 的 `APPLY_BUFF { buff: 至高之姿, blocks: 技能 }` —— `blocks` 的词表里本来就有 `skill`（`TriggerEffects.blocksOf` 的四个词之一），`SkillCastability` 按 `skill.getSkillSlot() == 2` 查它；判据 `theStanceBansHerSkillAndGivesItBack`（形态中战技被拒、衣匠真的离场后恢复 —— ⚠ 手发 `SUMMON_LEFT` **不会**摘掉锚定的状态，必须让它真的死）。",
-    "⭐ **秘技已落地（2026-11-04）**：`technique_meteoric_sunder` —— `self has_state 秘技` 门 + `SUMMON` + `GAIN_ENERGY{TECHNIQUE:1}` + `DAMAGE{100% 攻击力, Thunder, all_enemies}` + **规则级 `pick: random_enemy`**（先 `REMOVE_STATE` 全场、再给这一个 ⇒ 天赋那句「仅对最新被施加的目标生效」的唯一性）。判据 `AglaeaTechniqueTest`：同一场战斗「声明秘技 / 不声明」两侧对照 —— 衣匠在场、全体掉血、能量正好 **+30**、恰好**一个**敌人带【间隙织线】（对照组 0）。",
-    "⭐ **强化普攻已接上（2026-11-04）**：`p1402_stance_enhances_her_basic`（`ULT_CAST` → `REPLACE_SKILL { skill: COMMON, skill_id: 8, permanent: true }`）与 `p1402_memosprite_leaving_restores_her_basic`（`SUMMON_LEFT` + `actor == summon` → `remove: true`）。⚠ **两处更正**：① `skills.json` **早就有**槽 8/9（`孤锋千吻` Blast 2.8/1.26、`强化战技` Restore 0.5）—— 上一版说「没有槽 9/11，是数据缺口」是**读漏了**；② 「无法恢复战技点」**不需要开关**：槽 8 那一行的 `bp_add` 是 **0**（普攻是 1）✓。判据 `AglaeaStanceSkillSwapTest`（开大后普攻槽 = 8；`SUMMON_LEFT` 后回到 1）。 ⭐ **衣匠那一半也落地了（2026-11-04）**：先修**面板**——tbgd 的 `Config/ConfigCharacter/Servant/Servant_AglaeaServant_00_Config.json` 写着 `SyncPropertyExceptList = [Speed…]`（忆灵**同步召唤者除速度外的所有属性**）⇒ `memosprites/1402.json` 补 `ATTACK: 1.0 × 阿格莱雅`（旧注记说「没有忆灵属性表」是**错的**），判据 `theMemoSpriteFightsWithHerAttack`；再加 `p1402_garmentmaker_hits_the_same_target` / `..._the_neighbours`（`BASIC_ATTACK` + `from_skill_id == 8`，`attacker: summon` + `percent_from_skill_param: COMMON:2 / COMMON:3`）⇒ 主目标 + 两个相邻各一份，判据 `theGarmentmakerDealsItsOwnHalfOfTheJointAttack`（3 个实例都归忆灵）。",
-    "⭐ **忆灵技能 1 已落地（2026-11-05）**：`memosprites/1402.json` 新增 **`attack`** 块（`{element: Thunder, base: ATTACK, percent: 1.54, neighbour_percent: 0.924, shape: Blast, stance: 30, neighbour_stance: 15}` —— 取**忆灵技能 1 的 Lv10 行** 1.54/0.924，即文档 110%/66% 的 Lv10 值）；引擎为这句话新增 **`Attack.neighbour_percent` / `neighbour_stance`**，`EnemySkill` 按目标选份额（主目标 `multiplier`、相邻 `neighbourMultiplier`）—— 否则一个 `multiplier` 会把相邻也按 110% 打（没有症状的错数字）。判据 `theMemospriteBlastHitsTheNeighboursForLess`：**主目标损失 / 相邻损失 = 1.1/0.66**（同种怪物、每次都暴击 ⇒ 比值与防御/暴击区无关），两个相邻相等；破韧 30/15 也按目标分开。⭐ **忆灵技能 2 的叠层半已落地（2026-11-05）**：`p1402_memosprite_speed_stack_on_threaded_hit`（`SUMMON_ATTACK` + `actor is_my_summon` + `target has_state 间隙织线` → `MODIFY_ATTR SPEED {amount: 63.8, stackable, max_stacks: 6, permanent, target: summon}`）—— 数值是**字面值 63.8**（忆灵技能 2 的 **Lv10** 行；正文的 55 是 Lv6），因为 **`amount_from_summon_param` 不被 `MODIFY_ATTR` 读**（装载期只认 `percent`/`amount`，实测）。判据 `theMemospriteStacksSpeedOnlyOnAThreadedHit`（叠满 6 层 = +382.8，第 7 次不加，换一个没织线的目标不叠）。 ⛔ **仍开「行动策略」那一半**：**「衣匠行动时自动施放【刺纹之陷】、优先【间隙织线】目标」** —— 引擎的忆灵回合只有一条 `attack`，没有「按条件挑技能 / 挑目标」的写法；③ 飞驰之夏（被召唤时**行动提前 100%**）；④ 枯草之盈（衣匠**消失时**给阿格莱雅 **20 能量**）。⇒ ②是①的读者、也是【至高之姿】SPD 那一半的来源，所以它们是一组，缺的是一个**忆灵自己的规则表**（引擎的规则只挂在角色上）。⭐ **③④ 已落地（2026-11-04）**：`memosprite_speeding_summer_advances_itself`（`SUMMONED` + `when: actor == summon` + `ADVANCE target: summon` ⇒ 召唤物进队列**之后**才发事件，所以规则碰得到它的行动值）与 `memosprite_bloom_of_drying_grass_pays_energy`（`SUMMON_LEFT` + `GAIN_ENERGY 20`；⚠ 那一刻它已不在场上，所以**不能**用 `battle.summonOf`）。判据 `AglaeaMemospritesTest`：召唤后 `queue().peekNext()` 就是衣匠；它离场后她的能量**正好 +20**（⚠ 让**队友**补最后一刀 —— 由她自己击杀会额外拿 5 点击杀回能，实测 25）。",
-    "⭐ **行迹 短视之惩 已落地（2026-11-06）**：`p1402_trace_short_sighted_atk_for_her` / `..._for_the_garmentmaker` —— `ULT_CAST` → 两条 `MODIFY_ATTR ATTACK`（`scale: self_attr:SPEED` × 7.2 + `scale: summon_attr:SPEED` × 3.6，`while_state: 至高之姿`），判据 `theTraceRaisesBothAttackValues`。⚠ **快照**：份额在施放那一刻取值；⚠ 必须排在 `ult_effect` **之后**（`summon_attr:` 要读衣匠，而衣匠是大招召唤出来的）。 ⭐ **行迹 织运之竭 已落地（2026-11-06）**：三条规则 —— `p1402_eidolon_trace_keeps_one_layer_when_it_leaves`（`SUMMON_LEFT` + `actor_stacks:匠躯 >= 1` → `SET_STACKS { 织运之竭-保留 = 1 }`）、`..._clears_the_kept_layer`（`< 1` → 置 0，否则上一次留下的 1 层会永久贴着她）、`..._gives_the_layer_back`（`SUMMONED` + `self_stacks:织运之竭-保留 >= 1` → 给新衣匠一份 `匠躯`）。⭐ 条件用 **`actor_stacks:`** 而不是 `summon_stacks:` —— 衣匠消失的那一刻 `summonOf(owner)` 已经查不到它，只有事件的 `actor` 还指着它。判据 `theKeptLayerComesBackOnTheNextSummon`。 ⚠ 顺带把装载期守卫扩了一步：**`SET_STACKS` 也算「创建计数器」**（它确实会建一个 `StackBuff`），否则「本文件只 set 不 add 的计数器」会被误报。 ③ 飞驰之阳 ⭐ **已落地（2026-11-04）**：`trace_racing_sun_fills_half_the_energy` —— **`RAISE_ENERGY_TO`** 就是「设到上限的 N%」那个拼法（引擎原话：它是**下限不是加量**，所以「若不足」无需条件），判据 `AglaeaTracesTest`；⚠ 它与秘技的 30 点**会互相吞**（开战能量为 0 时，50% 的下限把秘技那 30 点盖掉 ⇒ 差值读 0 —— 这是行迹在正常工作，不是秘技没付钱，判据因此把起点设在 60%）。",
-    "⭐ **星魂 1 已落地（2026-11-04）**：`eidolon1_threaded_target_takes_more` —— **先摘后给**的命名修饰（`间隙织线易伤`）跟着【间隙织线】**转移**，另加 **`while_holder_state: 间隙织线`** 兜住「状态自然到期」那一侧（否则那 15% 会留在已经没状态的敌人身上，没有症状）；`eidolon1_threaded_attack_pays_energy` + `..._for_the_garmentmaker` —— 两条 `ATTACK_FINISHED`（**每次攻击一次**，不是每段），「阿格莱雅**或**衣匠」写成两条因为条件 DSL 没有析取。判据 `AglaeaEidolonOneTest`：E1/E0 同一发的**比值 = 1.15**、修饰随状态**转移**（旧持有者归零、新持有者为 1）、两条攻击各 **+20** 能量。",
-    "⭐ **星魂 2 已落地（2026-11-04）**：`eidolon2_a_layer_when_she_acts` / `..._when_the_memosprite_acts`（`TURN_START` + 各自的行动者，`MODIFY_ATTR DEFENCE_IGNORE {0.14, stackable, max_stacks: 3, permanent}`）+ `eidolon2_another_units_skill_clears_it`（`SKILL_CAST` + `actor is_other_ally` ⇒ `REMOVE_STATE` `all_allies` 同时摘掉她和衣匠那两份）。判据 `AglaeaEidolonTwoTest`：1/2/3 次行动 = 0.14/0.28/0.42、第 4 次不加、E1 恒 0；衣匠自己的回合只叠**它自己**那份；队友一次施法把两份都清零。⚠ **一处窄**：**敌方**施放技能不清除（引擎只把我方施法送给规则表）⇒ 已登记。⭐ **星魂 4 已落地（2026-11-05）**：`p1402_eidolon4_her_attack_also_stacks_it`（`ATTACK_FINISHED` + `actor == self` + `target has_state 间隙织线` → 给衣匠同一份 `匠躯` 层）+ `p1402_eidolon4_the_cap_rises_by_one`（同形规则、`max_stacks: 7` —— 上限没有条件写法，与 1218 星魂 6 同一个办法：**E4 再写一条只抬上限**）。判据 `theEidolonFourCapAndHerOwnAttacks`（E4 下她的攻击也叠层、能到第 7 层；E3 下她不叠）。⭐ **星魂 6 前半已落地（2026-11-06）**：`p1402_eidolon6_thunder_penetration_while_in_the_stance`（新增按元素的穿透常量 `DAMAGE_PENETRATION_THUNDER` + `AttributeType.penetrationFor`，`DamageService` 把它与全类型穿透相加），判据 `AglaeaEidolonSixTest`。⛔ **仍开：星魂 6 的后半句**： 【至高之姿】下双方雷属性**抗性穿透 +20%**，且速度高于 **160/240/320** 时**连携攻击**伤害 +10%/30%/60%（`DAMAGE_PENETRATION` 与阈值分段都有，但都依赖第 4 条那条「连携攻击」的归属）。⭐ **星魂 3/5 的忆灵等级加成已落地（2026-11-06）**：`RAISE_SKILL_LEVEL { memosprite: true, skill_id: 3/5/6 }`（星魂 3，「忆灵天赋等级+1」）与 `{ skill_id: 1 }`（星魂 5，「忆灵技等级+1」）。⭐ 这两条此前写不了，是因为忆灵技能被钉在参数表**最后一行**（10）；而文档给忆灵技能写的数字（110%/66%、55）正是**第 6 行** ⇒ 现在口径改成 6，+1 有地方可去。判据 `AglaeaEidolonLevelsTest.theMemospriteSkillLevelsRiseAtTheirEidolons`。"
+    "✅ **2026-12-19 逐节核完成**：`_status` 从 partial 转 implemented。此前 8 条记录里的阻塞标记（忆灵行动策略、星魂 6 后半句）以及若干过期的最末行/Lv10 口径已全部清理；当前 51 条规则覆盖文档的所有技能、忆灵、行迹与星魂小节。判据分布在 `AglaeaBaseKitTest`、`AglaeaMemospritesTest`、`AglaeaEidolonsTest` 与 `AglaeaMemospriteTest`。",
+    "✅ **【至高之姿】全部落地**：速度每层读 `ULTRA:0`（`p1402_stance_speed_follows_the_layers`，层数来自衣匠的 `char:1402/artisan_body`）；普通攻击替换为槽 8，战技被 `blocks: skill` 禁用；衣匠控制免疫；100 速度倒计时；重放终结技先摘旧倒计时再起新的（`REMOVE_COUNTDOWN` + `START_COUNTDOWN`）；倒计时回合移除衣匠并解除状态。",
+    "✅ **秘技、强化普攻与衣匠四技能全部落地**：秘技 100% 全体伤害 + 30 能量 + 随机织线（星魂 1 时开局即带 15% 易伤）；强化普攻为阿格莱雅数据行 + 衣匠连携两半（`joint_attack` 标记）；忆灵技能 1 的 110%/66% 与 30/15 削韧；忆灵技能 2 的速度叠层（E0-E3 上限 6，E4+ 上限 7，自动攻击与连携两半各一条）；忆灵技能 3 的召唤立即行动；技能 4 的离场回 20 能量。衣匠的面板生命读 `TALENT:4/5`、攻击份额读 `skill_slot: 1`，`target_preference` 让自动攻击优先织线目标。",
+    "✅ **三条行迹与六条星魂全部落地**：短视之惩的双攻击加成（`self_attr:SPEED` × 7.2 + `summon_attr:SPEED` × 3.6）、织运之竭的保留 1 层、飞驰之阳的 50% 能量下限；星魂 1 的 15% 易伤与 20 能量（连携时 40）、星魂 2 的双方共享层数、星魂 3/5 的等级加成、星魂 4 的上限 7 与她攻击也叠层、星魂 6 的 20% 雷穿透与连携攻击 10%/30%/60%（按各自当前速度）。",
+    "⭐ **已登记的口径/近似**：① 短视之惩的两份攻击修饰在 `ULT_CAST` 时取值（施放时快照；速度在姿态期间还会被星魂 4/忆灵技能 2 改变，但那时攻击修饰不重算）—— 未找到能在引擎里安全实时读取主人+忆灵双速度的 value provider；② 星魂 2 的清除只听我方角色（除主人外）的 `SKILL_CAST`；敌方与其他召唤物的施法不触发这条清除；③ 秘技的大地图移动/地图普攻与忆灵技能数据中的战技点回复/行动延后比元数据不建模（项目范围内所有忆灵一致）；④ 强化战技行 140209 由 `skill_effect` 覆盖，不单独安装（姿态内战技被禁用）；⑤ 星魂 1/4/6 的触发用逐发 `DAMAGE_SETTLED`，一次攻击里的衣匠连携与合作者交互按游戏攻略的「连携 = 两次攻击」实现。",
+    "⭐ **游戏配置补出的非文档行为**：`MAvatar_Aglaea_00_GoldenSword_Mark` 没有回合数且带 `RemoveWhenCasterDead`，因此【间隙织线】用 `permanent` 并在 Aglaea 死亡时清空（`talent_thread_ends_when_she_falls`）；天赋追加伤害是独立的 ADDITIONAL 实例（游戏 AttackType = Pursued），不是往原伤害里加平坦值。"
   ],
   "rules": [
     {
@@ -24,12 +22,12 @@
         {
           "op": "HEAL",
           "scale": "target_max_hp",
-          "percent": 0.5,
+          "percent_from_skill_param": "SKILL:0",
           "target": "summon"
         }
       ],
       "source": "1402 阿格莱雅 战技 高举吧，升华的名讳 (skill 140202, BPSkill/Summon) 第一句: 「为衣匠回复等同于其#1[i]%生命上限的生命值。」 param Lv10 = [0.5, 0, 5]",
-      "_note": "The 「衣匠已在场」 half: restore 50% of its Max HP. ⚠ That 0.5 is written here because HEAL's `scale` + `percent` take a literal and do not read a skill's parameter table. It is the Lv10 row the prose quotes (Lv1 would be 0.25) -- the same 「which row」 question `damage_level` answers for the ops that DO read a table, so it is registered with M-32. ⚠ `target: \"summon\"` fails loudly when there is no memosprite, which is why this rule needs `self_summon_count >= 1`; the next rule uses `== 0`, so the two halves are mutually exclusive by construction rather than by watching whether the summon actually happened (SUMMON is idempotent, so that is not observable afterwards).",
+      "_note": "「衣匠已在场」那一半：按 `target_max_hp` 回复；份额读 `SKILL:0`（Lv10 = 0.5，E3 的「战技等级+2」到 Lv12 时为 0.55）。`target: \"summon\"` 在没有忆灵时会报错，所以本条用 `self_summon_count >= 1` 守住；下一条用 `== 0`，两半互斥。",
       "id": "skill_effect"
     },
     {
@@ -71,8 +69,8 @@
           "target": "self"
         }
       ],
-      "source": "1402 阿格莱雅 终结技 (强化前): 「【至高之姿】状态下，阿格莱雅获得衣匠忆灵天赋的速度提高层数，每层使自身速度提高15.00%…」",
-      "_note": "「**获得衣匠忆灵天赋的速度提高层数，每层使自身速度提高 15%**」—— 层数在**衣匠身上**（忆灵技能 2 的 `匠躯`，`max_stacks: 6`）⇒ 用本会话新增的 **`per_stack: summon_stacks:匠躯`** ✓（`TriggerInterpreter.summonStacks` 读**规则主人的忆灵**；忆灵不在场时答 0）。⭐ **`per_stack_live: true`** 是关键：层数在【至高之姿】期间会一直涨，快照只在挂上那一刻对 ⇒ 份额在**每次读取时**重算（判据 `theStanceSpeedFollowsTheLayersLive`：挂上之后再叠层，速度**立刻**变，不需要重放大招）。⚠ 寿命用 **`while_state: \"至高之姿\"`**（门问**规则主人**自己 ✓，这个状态就挂在她身上）：状态随忆灵消失而解除，于是修饰在**她下一个回合边界**被摘掉 —— 与 1307 星魂 1 同一种**回合粒度**的近似。⚠ **不能**用 `ticks_on: \"summon\"`：它在**施放时**就要解析忆灵，而这条规则必须排在 `ult_effect`（召唤那条）**之前** —— 否则先 ADVANCE 再加 SPD，队列会按新的速度重算行动值，「立即行动」就没了（判据实测 147.06）。⚠ 15% 是**字面值**（大招行第 2 格 = 0.15 恒定 ✓）。"
+      "source": "1402 阿格莱雅 终结技: 「【至高之姿】状态下，阿格莱雅获得衣匠忆灵天赋的速度提高层数，每层使自身速度提高15.00%…」",
+      "_note": "「获得衣匠忆灵天赋的速度提高层数，每层使自身速度提高 15%」：层数在衣匠身上（`char:1402/artisan_body`，上限 6 / 星魂 4 后 7），用 `per_stack: summon_stacks:char:1402/artisan_body` + `per_stack_live: true` 在每次读取时重算。份额读 `ULTRA:0`（Lv10=0.15，E5 的「终结技等级+2」到 Lv12 时=0.16）。修饰用 `while_state: 至高之姿`；必须在 `ult_effect` 之前挂上，否则 ADVANCE 后刷新队列会吃掉「立即行动」的测试值。判据 `AglaeaMemospritesTest.theStanceSpeedFollowsTheLayersLive`。"
     },
     {
       "on": "ULT_CAST",
@@ -98,6 +96,10 @@
           "target": "self"
         },
         {
+          "op": "REMOVE_COUNTDOWN",
+          "buff": "char:1402/supreme_form_countdown"
+        },
+        {
           "op": "START_COUNTDOWN",
           "speed": 100,
           "buff": "char:1402/supreme_form_countdown"
@@ -108,8 +110,8 @@
           "target": "self"
         }
       ],
-      "source": "1402 阿格莱雅 终结技 残梦，由始至终 (skill 140203, Ultra/Enhance): 「召唤忆灵衣匠，若衣匠已在场，则使其生命值回复至上限。阿格莱雅进入【至高之姿】状态并使自身立即行动。」 param Lv10 = [0.15, 0, 0, 100, 0, 0]",
-      "_note": "Four things, in the order the text writes them: summon, restore, enter the stance, advance herself. ⚠ 「若衣匠已在场，则使其生命值回复至上限」 needs NO branch: SUMMON is idempotent per summoner (already out => nothing happens), and the HEAL that follows is a full-HP heal on a fresh one (clamped by its Max HP, i.e. no change) -- the two cases are observably identical, so one rule covers both. ⚠ 「回复至上限」 is written as 「heal by 100% of its Max HP」: Battle.heal clamps current HP at the maximum, so the two are the same result rather than an approximation. ⚠ The ORDER is not decoration: `target: \"summon\"` in the HEAL and the ADVANCE fails loudly when nothing is out, so SUMMON has to come first -- and there is a test for that. ⭐ **2026-10-02 收窄**：【至高之姿】**本身现在就写出来了** ✓ —— `APPLY_BUFF` + `permanent: true` + **`ticks_on: \"summon\"`** ✓：文档没有给它回合数 ✓（它由「行动序列上的倒计时」结束 ✓），而**收窄点就在那一行** ✓ —— `ticks_on: \"summon\"` 把它的**寿命锚在衣匠身上** ✓ ⇒ 「**衣匠消失时阿莱莱雅解除【至高之姿】状态**」由引擎既有的锚点清扫完成 ✓（`removeBuffsAnchoredTo` 判的就是 `ticksOn` ✓，`releaseBuffsAnchoredToTheDead` 已扫两个阵营 ✓）。⚠ **仍登记（这个状态的**内容**）**：SPD +15%/层（层数来自衣匠的忆灵天赋 ✗）、普攻被替换为【孤锋千吻】且无法施放战技（技能替换 ✗）、衣匠免疫控制类负面状态（召唤物的免疫 ✗）、以及那个 100 速度的倒计时使衣匠自毁（`START_COUNTDOWN`/`COUNTDOWN_TURN` 存在 ✓，但\"回合开始时使衣匠自毁\"需要一个\"让召唤物退场\"的写法 ✗）—— ⚠ 于是本条出货的是**状态的生命周期**（进入 + 随衣匠解除 ✓），状态里**做什么**仍逐条登记 ✓，而不是用 `permanent` 冒充 ✓。⚠ Also un-authored: 衣匠's OWN attack. Its 忆灵技能1 is a Blast for 「110% 攻击力」 of 雷, but no document gives 衣匠 an ATK (the panel states only HP and SPD), and scaling it off 阿格莱雅's ATK would be a guess -- so it is not written, and the loader would refuse it anyway (Memeprites.validateAttack rejects a base the panel never states).",
+      "source": "1402 阿格莱雅 终结技 共舞吧，命定的衣匠 (skill 140203, Ultra/Enhance): 「召唤忆灵衣匠，若衣匠已在场，则使其生命值回复至上限。阿格莱雅进入【至高之姿】状态并使自身立即行动。…行动序列上出现倒计时，倒计时固定拥有100速度，倒计时存在期间再次施放终结技将重置倒计时，回合开始时使衣匠自毁。衣匠消失时阿格莱雅解除【至高之姿】状态。」 param Lv10 = [0.15, 0, 0, 100, 0, 0]",
+      "_note": "五件事按文本顺序：召唤衣匠、若在场则回满、进入【至高之姿】、起/重置倒计时、自己立即行动。① `SUMMON` 幂等，随后 `HEAL` 100% Max HP 对刚召唤出来的满血衣匠是 no-op，对已在场的则是回满，两种情况可观测一致。② 至高之姿用 `permanent + ticks_on: summon` 锚在衣匠身上，衣匠离场时自动解除。③ 倒计时：`REMOVE_COUNTDOWN` 先摘旧的同名倒计时，再 `START_COUNTDOWN`，所以重复施放终结技是「重置」而不是叠出第二个；倒计时速度来自行的第 4 格（100）。`countdown_makes_the_garmentmaker_perish` 在它的回合移除衣匠。④ 本规则在 `ULT_CAST`（终结技伤害之后）触发；测试 `AglaeaMemospritesTest.theUltimateReplacesTheCountdown` / `theCountdownDestroysTheGarmentmaker`。",
       "id": "ult_effect"
     },
     {
@@ -166,6 +168,31 @@
       "_note": "「召唤忆灵衣匠…**恢复 30 点能量**…对**敌方全体**造成等同于阿格莱雅 **100%** 攻击力的雷属性伤害…随后使敌方**随机目标**陷入【间隙织线】」—— ① 门 `self has_state 秘技` ✓（`applyTechniqueStates` 在任何 `BATTLE_START` 规则之前打，1109 的同一写法）；② `SUMMON` ✓ 先于攻击（句子顺序）；③ 能量读**秘技行** `TECHNIQUE:1` = 30 ✓（不写字面值：秘技只有一级，但读行的写法与其余文件一致）；④ 伤害 `scale: self_attr:ATTACK` + `percent: 1` + **`element: Thunder`** ✓，`target: all_enemies` ✓（「敌方全体」）；⑤ 【间隙织线】**只给一个随机目标** ⇒ **规则级 `pick`** ✓（抽一次、两条效果共用同一个目标，1111 的写法）+ **先 `REMOVE_STATE` 全场再给** ✓（天赋那条「仅对最新被施加的目标生效」的唯一性，这一步就是它）。⚠ 100% 是字面值：秘技行 `#1` 恒为 1（只有一级）✓。"
     },
     {
+      "on": "BATTLE_START",
+      "id": "eidolon1_technique_thread_takes_more",
+      "min_eidolon": 1,
+      "when": [
+        "self has_state sys:technique"
+      ],
+      "do": [
+        {
+          "op": "REMOVE_STATE",
+          "buff": "char:1402/gap_thread_vulnerability",
+          "target": "all_enemies"
+        },
+        {
+          "op": "MODIFY_DAMAGE_TAKEN",
+          "percent": 0.15,
+          "permanent": true,
+          "while_holder_state": "char:1402/gap_thread",
+          "buff": "char:1402/gap_thread_vulnerability",
+          "target": "all_enemies"
+        }
+      ],
+      "source": "1402 阿格莱雅 星魂 1: 「处于【间隙织线】状态下的敌人受到的伤害提高15%…」；秘技 披星百裂: 「随后使敌方随机目标陷入【间隙织线】状态。」",
+      "_note": "秘技在 BATTLE_START 先造成伤害、再随机上【间隙织线】；易伤必须在状态挂上时就已经存在于目标上，否则队友先于阿格莱雅的那次伤害会吃不到 15%。本条在秘技规则之后把易伤挂到**所有敌人**上，`while_holder_state` 让只有当前织线持有者真正吃到 15%（其余人只是携带一个未生效的修饰）。普通攻击那条 `eidolon1_threaded_target_takes_more` 仍然只给已织线的主目标。它由星魂 1 门控；E0 的秘技不挂易伤。"
+    },
+    {
       "on": "ULT_CAST",
       "id": "p1402_stance_enhances_her_basic",
       "when": [
@@ -180,21 +207,27 @@
           "target": "self"
         }
       ],
-      "source": "1402 阿格莱雅 终结技 (强化前): 「…普通攻击强化为【孤锋千吻】…」 数据槽 8 = 140208（Normal / Blast；Lv10 参数 `[2.8, 1.26, 2.8, 1.26]`，`bp_add: 0` = 「无法恢复战技点」）",
+      "source": "1402 阿格莱雅 终结技: 「…普通攻击强化为【孤锋千吻】…」 数据槽 8 = 140208（Normal / Blast；Lv10 参数 `[2.8, 1.26, 2.8, 1.26]`，`bp_add: 0` = 「无法恢复战技点」）",
       "_note": "「普通攻击**强化为【孤锋千吻】**」—— `REPLACE_SKILL { skill: COMMON, skill_id: 8 }` ✓（**槽位号 8**，不是数据行 140208 —— 装载器按 `skills.json` 的内层键索引，1109/1111 同一课）。⭐ **2026-11-04 更正一处误判**：`skills.json` 里**早就有**槽 8/9（`孤锋千吻` Blast 2.8/1.26、`强化战技` Restore 0.5）—— 之前我在 §18 写的「`skills.json` 没有槽 9/11 ⇒ 数据缺口」是**读漏了**（用 `Substring` 截了一段就下结论）。⚠ 「无法恢复战技点」**不需要规则**：那一行的 `bp_add` 是 **0**（普攻是 1）✓。"
     },
     {
-      "on": "SUMMON_ATTACK",
+      "on": "DAMAGE_SETTLED",
       "id": "p1402_memosprite_speed_stack_on_threaded_hit",
       "when": [
         "actor is_my_summon",
+        "damage_is_attack",
         "target has_state char:1402/gap_thread"
       ],
       "do": [
         {
           "op": "MODIFY_ATTR",
           "attribute": "SPEED",
-          "amount": 55,
+          "value": {
+            "type": "summon_param",
+            "slot": 3,
+            "index": 0
+          },
+          "value_live": true,
           "stackable": true,
           "max_stacks": 6,
           "permanent": true,
@@ -202,22 +235,61 @@
           "target": "summon"
         }
       ],
-      "source": "1402 阿格莱雅 忆灵技能 2 泪水锻造的匠躯: 「攻击处于【间隙织线】状态的敌人后，使自身的速度提高55点，该效果最多叠加6层。」 忆灵技参数 Lv10 = [63.8, 3, 6]",
-      "_note": "「攻击处于【间隙织线】状态的敌人**后**，使**自身**的速度提高 **55** 点，最多叠加 **6** 层」—— 事件 `SUMMON_ATTACK` ✓（忆灵的攻击每次发一次，`actor` = 忆灵、`target` = 主目标 ✓）+ 条件 `target has_state 间隙织线` ✓ + `MODIFY_ATTR SPEED` 落在 **`target: summon`** 上 ✓（「使自身」= 衣匠自己）+ `stackable` / `max_stacks: 6` ✓。⚠ 数值是**字面值 63.8**（忆灵技能 2 的 **Lv10** 行；文档正文的 55 是 **Lv6**）：`amount_from_summon_param` 这个拼法**只被别的 op 读**，`MODIFY_ATTR` 的装载期校验只认 `percent` / `amount`（实测 2026-11-05：写了会在装载期报「neither」）⇒ 想读忆灵行得先让 `MODIFY_ATTR` 认这个字段（已记入 `_gaps`）。⚠ 仍开的一半：**「行动时自动施放【刺纹之陷】、优先【间隙织线】目标」**是忆灵的行动策略（引擎的忆灵回合只有 `attack` 一条），见 `_gaps`。"
+      "source": "1402 阿格莱雅 忆灵技能 2 泪水锻造的匠躯 (数据槽 3): 「攻击处于【间隙织线】状态的敌人后，使自身的速度提高55点，该效果最多叠加6层。」 忆灵技参数 Lv6 = [55, 3, 6]，Lv10 = [63.8, 3, 6]",
+      "_note": "衣匠自己的行动里自动施放【刺纹之陷】，命中处于【间隙织线】的敌人后叠速度：① `DAMAGE_SETTLED` + `damage_is_attack` + `once_per_attack`：每次自动攻击一发命中就能触发，多段攻击也只叠一层；`SUMMON_ATTACK` 的目标只是主目标，会漏掉被炸到的织线相邻位，所以改用逐发的 `DAMAGE_SETTLED`。② 数值读 `summon_param` 槽 3 第 0 格（Lv6=55；E3 的「忆灵天赋等级+1」到 Lv7 时=57.2），`value_live` 让它在每次属性读取时重算。③ 基础这条 `max_eidolon: 3`，星魂 4 起由 `p1402_eidolon4_the_cap_rises_by_one`（同形、上限 7）接替，避免两条同时叠层。衣匠的连携那一半由 `p1402_memosprite_speed_stack_on_joint_attack` 处理。判据 `AglaeaMemospritesTest.theMemospriteStacksSpeedOnlyOnAThreadedHit`。",
+      "once_per_attack": true,
+      "max_eidolon": 3
     },
     {
-      "on": "ATTACK_FINISHED",
-      "id": "p1402_eidolon4_her_attack_also_stacks_it",
-      "min_eidolon": 4,
+      "on": "DAMAGE_SETTLED",
+      "id": "p1402_memosprite_speed_stack_on_joint_attack",
+      "max_eidolon": 3,
+      "once_per_attack": true,
       "when": [
-        "actor == self",
+        "actor is_my_summon",
+        "damage_is_joint_attack",
         "target has_state char:1402/gap_thread"
       ],
       "do": [
         {
           "op": "MODIFY_ATTR",
           "attribute": "SPEED",
-          "amount": 55,
+          "value": {
+            "type": "summon_param",
+            "slot": 3,
+            "index": 0
+          },
+          "value_live": true,
+          "stackable": true,
+          "max_stacks": 6,
+          "permanent": true,
+          "buff": "char:1402/artisan_body",
+          "target": "summon"
+        }
+      ],
+      "source": "1402 阿格莱雅 忆灵技能 2: 「攻击处于【间隙织线】状态的敌人后，使自身的速度提高55点，最多叠加6层。」",
+      "_note": "衣匠在阿格莱雅的【孤锋千吻】里是「连携攻击」的一半，它也对织线敌人发动了攻击：`damage_is_joint_attack`（`p1402_garmentmaker_hits_*` 打的 `joint_attack: true`）让这一半同样叠一层。与自动攻击那条互斥（连携实例是 ADDITIONAL、不是 `damage_is_attack`）。判据 `AglaeaMemospritesTest.theMemospriteJointAttackStacksSpeed`。"
+    },
+    {
+      "on": "DAMAGE_SETTLED",
+      "id": "p1402_eidolon4_her_attack_also_stacks_it",
+      "min_eidolon": 4,
+      "when": [
+        "actor == self",
+        "damage_is_attack",
+        "self_summon_count >= 1",
+        "target has_state char:1402/gap_thread"
+      ],
+      "do": [
+        {
+          "op": "MODIFY_ATTR",
+          "attribute": "SPEED",
+          "value": {
+            "type": "summon_param",
+            "slot": 3,
+            "index": 0
+          },
+          "value_live": true,
           "stackable": true,
           "max_stacks": 7,
           "permanent": true,
@@ -226,21 +298,28 @@
         }
       ],
       "source": "1402 阿格莱雅 星魂 4 大理石内的闪烁: 「…阿格莱雅施放攻击后也能使衣匠获得忆灵天赋的速度提高效果。」 参数 = [1, 2]",
-      "_note": "「**阿格莱雅施放攻击后也能**使衣匠获得忆灵天赋的速度提高效果」—— 与忆灵技能 2 同形，只把**攻击者**换成她：`ATTACK_FINISHED` + `actor == self` ✓（每次攻击一次）+ 同一条件 `target has_state 间隙织线` ✓（句子省略了它，但「获得…效果」指的就是上一句那个效果）+ 同一个修饰名 `匠躯` ✓ ⇒ 层数由两种攻击共同累积。⚠ `max_stacks: 7` 不是笔误 —— 同一条星魂的前半「速度提高效果层数上限提高 **1** 层」把它从 6 抬到 7；见下一条（E4 的另一半）。"
+      "_note": "星魂 4 后半句「阿格莱雅施放攻击后也能使衣匠获得忆灵天赋的速度提高效果」：`DAMAGE_SETTLED` + `once_per_attack` + `damage_is_attack`，所以 Blast 的相邻位是织线目标也能触发（`ATTACK_FINISHED` 只带主目标）。`self_summon_count >= 1` 保证衣匠不在时不会解析 `target: summon` 而报错。数值同样随忆灵技能 3 的当前等级（`summon_param` 槽 3 第 0 格）；上限 7 是 E4 前半句。",
+      "once_per_attack": true
     },
     {
-      "on": "SUMMON_ATTACK",
+      "on": "DAMAGE_SETTLED",
       "id": "p1402_eidolon4_the_cap_rises_by_one",
       "min_eidolon": 4,
       "when": [
         "actor is_my_summon",
+        "damage_is_attack",
         "target has_state char:1402/gap_thread"
       ],
       "do": [
         {
           "op": "MODIFY_ATTR",
           "attribute": "SPEED",
-          "amount": 55,
+          "value": {
+            "type": "summon_param",
+            "slot": 3,
+            "index": 0
+          },
+          "value_live": true,
           "stackable": true,
           "max_stacks": 7,
           "permanent": true,
@@ -249,7 +328,38 @@
         }
       ],
       "source": "1402 阿格莱雅 星魂 4 大理石内的闪烁: 「忆灵天赋的速度提高效果层数上限提高1层。」 参数 = [1, 2]",
-      "_note": "「忆灵天赋的速度提高效果**层数上限提高 1 层**」—— 上限没有条件写法（`max_stacks` 是字面值）⇒ 与 1218 星魂 6 同一个办法：**在 E4 再写一条同形规则、只把 `max_stacks` 抬到 7** ✓。基础那条（上限 6）在 6 层时停手，这条接着给第 7 层 ✓。⚠ 两条**同名同属性** ⇒ 同一个 `stackGroupKey`，层数是共享的（判据 `theStanceSpeedFollowsTheLayersLive` 的第 4 层用它验证）。"
+      "_note": "星魂 4 前半句「忆灵天赋的速度提高效果层数上限提高 1 层」：从 E4 起用这条上限 7 的同形规则接替基础那条（基础那条已加 `max_eidolon: 3`），所以每个自动攻击仍只叠一层。同样改为逐发 `DAMAGE_SETTLED` + `once_per_attack`，避免织线在 Blast 相邻位时漏掉。",
+      "once_per_attack": true
+    },
+    {
+      "on": "DAMAGE_SETTLED",
+      "id": "p1402_eidolon4_the_cap_rises_by_one_on_joint_attack",
+      "min_eidolon": 4,
+      "once_per_attack": true,
+      "when": [
+        "actor is_my_summon",
+        "damage_is_joint_attack",
+        "target has_state char:1402/gap_thread"
+      ],
+      "do": [
+        {
+          "op": "MODIFY_ATTR",
+          "attribute": "SPEED",
+          "value": {
+            "type": "summon_param",
+            "slot": 3,
+            "index": 0
+          },
+          "value_live": true,
+          "stackable": true,
+          "max_stacks": 7,
+          "permanent": true,
+          "buff": "char:1402/artisan_body",
+          "target": "summon"
+        }
+      ],
+      "source": "1402 阿格莱雅 星魂 4: 「忆灵天赋的速度提高效果层数上限提高1层。」",
+      "_note": "E4 起衣匠的连携那一半也按上限 7 叠层；与自动攻击那条 E4 规则分别覆盖两种攻击实例，互斥。"
     },
     {
       "on": "SUMMON_LEFT",
@@ -265,7 +375,7 @@
           "target": "self"
         }
       ],
-      "source": "1402 阿格莱雅 终结技 (强化前): 「…衣匠消失时阿格莱雅解除【至高之姿】状态。」",
+      "source": "1402 阿格莱雅 终结技: 「…衣匠消失时阿格莱雅解除【至高之姿】状态。」",
       "_note": "【至高之姿】结束 ⇒ 普攻回到普通那一行 —— `REPLACE_SKILL { skill: COMMON, remove: true }` ✓（引擎自己的另一方向：摘掉交换，`SkillSwapBuff` 的 remove 会把**原来的**那一行放回）。⚠ 用 **`SUMMON_LEFT`** 而不是 `STATE_ENDED`：衣匠消失时，锚在它身上的【至高之姿】是被 `removeBuffsAnchoredTo` **直接摘掉**的（实测：那条路径**不发** `STATE_ENDED`）⇒ 用 `STATE_ENDED` 写的规则会**永远不触发**。"
     },
     {
@@ -281,11 +391,12 @@
           "scale": "self_attr:ATTACK",
           "percent_from_skill_param": "COMMON:2",
           "element": "Thunder",
-          "target": "target"
+          "target": "target",
+          "joint_attack": true
         }
       ],
-      "source": "1402 阿格莱雅 强化普攻 孤锋千吻 (强化前): 「阿格莱雅与衣匠向目标发起连携攻击，对目标分别造成等同于阿格莱雅200.00%攻击力以及衣匠200.00%攻击力的雷属性伤害…」 数据槽 8 的第 3 格 = 衣匠那一半（Lv10 = 2.8）",
-      "_note": "「**以及衣匠 200.00% 攻击力**的雷属性伤害」—— 她那一半由引擎自己的技能行结算（槽 8 的 `[0]`/`[1]` 两格 = 主目标/相邻），衣匠那一半是**本规则**：`attacker: \"summon\"` ✓（实例归忆灵）+ `scale: self_attr:ATTACK` ✓（`literalBase` 读**解析后的 attacker**=忆灵的面板，而忆灵的攻击力**同步自阿格莱雅** —— tbgd 的 `Servant_AglaeaServant_00_Config.json` 里 `SyncPropertyExceptList` 只有速度项，见 `memosprites/1402.json` 的注记）+ **`percent_from_skill_param: COMMON:2`** ✓（第 3 格；槽被 `REPLACE_SKILL` 换成 8 之后，`ownerSkillParamValue` 读的就是**槽里当前那个技能**的行 ✓）。⚠ 事件用 `BASIC_ATTACK`（**每次施放一次**，不是每段；8 段里她 4 段 + 它 4 段，本规则只补它那 2 个落点：主目标 + 相邻）⚠ `from_skill_id == 8` 把这条钉在**强化**普攻上（普通普攻是槽 1，不会误触发）✓。"
+      "source": "1402 阿格莱雅 强化普攻 孤锋千吻: 「阿格莱雅与衣匠向目标发起连携攻击，对目标分别造成等同于阿格莱雅200.00%攻击力以及衣匠200.00%攻击力的雷属性伤害…」 数据槽 8 的第 3 格 = 衣匠那一半（Lv10 = 2.8）",
+      "_note": "「**以及衣匠 200.00% 攻击力**的雷属性伤害」—— 她那一半由引擎自己的技能行结算（槽 8 的 `[0]`/`[1]` 两格 = 主目标/相邻），衣匠那一半是**本规则**：`attacker: \"summon\"` ✓（实例归忆灵）+ `scale: self_attr:ATTACK` ✓（`literalBase` 读**解析后的 attacker**=忆灵的面板，而忆灵的攻击力**同步自阿格莱雅** —— tbgd 的 `Servant_AglaeaServant_00_Config.json` 里 `SyncPropertyExceptList` 只有速度项，见 `memosprites/1402.json` 的注记）+ **`percent_from_skill_param: COMMON:2`** ✓（第 3 格；槽被 `REPLACE_SKILL` 换成 8 之后，`ownerSkillParamValue` 读的就是**槽里当前那个技能**的行 ✓）。⚠ 事件用 `BASIC_ATTACK`（**每次施放一次**，不是每段；8 段里她 4 段 + 它 4 段，本规则只补它那 2 个落点：主目标 + 相邻）⚠ `from_skill_id == 8` 把这条钉在**强化**普攻上（普通普攻是槽 1，不会误触发）✓。 星魂 6 的 `damage_is_joint_attack` 读的就是这里的 `joint_attack: true`（游戏配置的 `DamageTag 3:40`）；她自己的那一半由 `damage_skill_key == 8` 认。"
     },
     {
       "on": "BASIC_ATTACK",
@@ -300,11 +411,12 @@
           "scale": "self_attr:ATTACK",
           "percent_from_skill_param": "COMMON:3",
           "element": "Thunder",
-          "target": "adjacent_enemies"
+          "target": "adjacent_enemies",
+          "joint_attack": true
         }
       ],
       "source": "1402 阿格莱雅 强化普攻 孤锋千吻: 「…并对相邻目标分别造成等同于阿格莱雅90%攻击力以及衣匠90%攻击力的雷属性伤害…」 数据槽 8 的第 4 格 = 衣匠对相邻那一半（Lv10 = 1.26）",
-      "_note": "「并对**相邻目标**…以及**衣匠 90% 攻击力**」—— 与上一条同形，只换第 4 格（`COMMON:3`）与目标（`adjacent_enemies` ✓，1109 星魂 4 用过的选择器）。⚠ 两条**分开**而不是一条多目标：`adjacent_enemies` 与主目标是**两个落点、两种份额**。"
+      "_note": "「并对**相邻目标**…以及**衣匠 90% 攻击力**」—— 与上一条同形，只换第 4 格（`COMMON:3`）与目标（`adjacent_enemies` ✓，1109 星魂 4 用过的选择器）。⚠ 两条**分开**而不是一条多目标：`adjacent_enemies` 与主目标是**两个落点、两种份额**。 星魂 6 的 `damage_is_joint_attack` 读的就是这里的 `joint_attack: true`（游戏配置的 `DamageTag 3:40`）；她自己的那一半由 `damage_skill_key == 8` 认。"
     },
     {
       "on": "ULT_CAST",
@@ -377,7 +489,125 @@
         }
       ],
       "source": "1402 阿格莱雅 星魂 6 盈虚无常的金线: 「当阿格莱雅处于【至高之姿】状态时，自身与衣匠的雷属性抗性穿透提高20%…」 参数 = [0.2, 0.1, 0.3, 0.6]",
-      "_note": "「自身**与衣匠**的**雷**属性抗性**穿透**提高 **20%**」—— ① 这是**穿透**（攻击方），不是「抗性降低」（受害方）：本会话为它新增了按元素的穿透常量 **`DAMAGE_PENETRATION_THUNDER`**（`AttributeType.penetrationFor(element)`，与 1307 那组 `RESISTANCE_REDUCTION_*` 对称），`DamageService` 在唯一读抗性的地方把「全类型穿透 + 元素穿透」**相加**（一句话只加一种元素，不该顶掉原有的全类型穿透）；② 双方各一条：`target: self` 与 `target: summon`；③ 寿命 `while_state: 至高之姿` ✓，且必须排在 `ult_effect` **之后**（要读衣匠）。⛔ 星魂 6 的**后半句**（速度高于 160/240/320 时连携攻击伤害 +10%/30%/60%）**仍未写**：见 `_gaps`。"
+      "_note": "「自身与衣匠的雷属性抗性穿透提高 20%」：`MODIFY_ATTR DAMAGE_PENETRATION_THUNDER {0.2}` 分别给 Aglaea (`target: self`, buff `e6_thunder_pen`) 与衣匠 (`target: summon`, buff `e6_thunder_pen_garment`)；寿命 `while_state: 至高之姿`，必须排在 `ult_effect` 之后（要读衣匠）。后半句（速度高于 160/240/320 时连携攻击 +10%/30%/60%）由 `eidolon6_*_joint_attack_*` 六条规则负责。判据 `AglaeaEidolonsTest.theStanceGrantsThunderPenetrationToBothOfThem` / `theJointAttackBoostFollowsEachAttackersSpeed`。"
+    },
+    {
+      "on": "DEALING_DAMAGE",
+      "id": "eidolon6_her_joint_attack_ten_percent",
+      "min_eidolon": 6,
+      "when": [
+        "actor == self",
+        "damage_skill_key == 8",
+        "self has_state char:1402/supreme_posture",
+        "self_attr:SPEED > 160",
+        "self_attr:SPEED <= 240"
+      ],
+      "do": [
+        {
+          "op": "BOOST_DAMAGE",
+          "percent": 0.1
+        }
+      ],
+      "source": "1402 阿格莱雅 星魂 6 盈虚无常的金线: 「当阿格莱雅处于【至高之姿】状态时，自身与衣匠的雷属性抗性穿透提高20%，当阿格莱雅或衣匠的速度高于160/240/320点时，其造成的连携攻击伤害提高10%/30%/60%。」",
+      "_note": "星魂 6 后半句的 10% 档：阿格莱雅自己的那一半（强化普攻的数据行，槽 8）；速度 160 到 240按攻击者自己的当前速度在每一发伤害上判定，且必须仍在【至高之姿】里。用 `damage_skill_key == 8` 认她那一半；衣匠那半由 `damage_is_joint_attack` 认。 阈值是「高于」：240 点仍只给 10%，320 点仍只给 30%。"
+    },
+    {
+      "on": "DEALING_DAMAGE",
+      "id": "eidolon6_her_joint_attack_thirty_percent",
+      "min_eidolon": 6,
+      "when": [
+        "actor == self",
+        "damage_skill_key == 8",
+        "self has_state char:1402/supreme_posture",
+        "self_attr:SPEED > 240",
+        "self_attr:SPEED <= 320"
+      ],
+      "do": [
+        {
+          "op": "BOOST_DAMAGE",
+          "percent": 0.3
+        }
+      ],
+      "source": "1402 阿格莱雅 星魂 6 盈虚无常的金线: 「当阿格莱雅处于【至高之姿】状态时，自身与衣匠的雷属性抗性穿透提高20%，当阿格莱雅或衣匠的速度高于160/240/320点时，其造成的连携攻击伤害提高10%/30%/60%。」",
+      "_note": "星魂 6 后半句的 30% 档：阿格莱雅自己的那一半（强化普攻的数据行，槽 8）；速度 240 到 320按攻击者自己的当前速度在每一发伤害上判定，且必须仍在【至高之姿】里。用 `damage_skill_key == 8` 认她那一半；衣匠那半由 `damage_is_joint_attack` 认。 阈值是「高于」：240 点仍只给 10%，320 点仍只给 30%。"
+    },
+    {
+      "on": "DEALING_DAMAGE",
+      "id": "eidolon6_her_joint_attack_sixty_percent",
+      "min_eidolon": 6,
+      "when": [
+        "actor == self",
+        "damage_skill_key == 8",
+        "self has_state char:1402/supreme_posture",
+        "self_attr:SPEED > 320"
+      ],
+      "do": [
+        {
+          "op": "BOOST_DAMAGE",
+          "percent": 0.6
+        }
+      ],
+      "source": "1402 阿格莱雅 星魂 6 盈虚无常的金线: 「当阿格莱雅处于【至高之姿】状态时，自身与衣匠的雷属性抗性穿透提高20%，当阿格莱雅或衣匠的速度高于160/240/320点时，其造成的连携攻击伤害提高10%/30%/60%。」",
+      "_note": "星魂 6 后半句的 60% 档：阿格莱雅自己的那一半（强化普攻的数据行，槽 8）；速度 320 以上，按攻击者自己的当前速度在每一发伤害上判定，且必须仍在【至高之姿】里。用 `damage_skill_key == 8` 认她那一半；衣匠那半由 `damage_is_joint_attack` 认。"
+    },
+    {
+      "on": "DEALING_DAMAGE",
+      "id": "eidolon6_garmentmaker_joint_attack_ten_percent",
+      "min_eidolon": 6,
+      "when": [
+        "actor is_my_summon",
+        "damage_is_joint_attack",
+        "self has_state char:1402/supreme_posture",
+        "summon_attr:SPEED > 160",
+        "summon_attr:SPEED <= 240"
+      ],
+      "do": [
+        {
+          "op": "BOOST_DAMAGE",
+          "percent": 0.1
+        }
+      ],
+      "source": "1402 阿格莱雅 星魂 6 盈虚无常的金线: 「当阿格莱雅处于【至高之姿】状态时，自身与衣匠的雷属性抗性穿透提高20%，当阿格莱雅或衣匠的速度高于160/240/320点时，其造成的连携攻击伤害提高10%/30%/60%。」",
+      "_note": "星魂 6 后半句的 10% 档：衣匠那一半（tag 为连携攻击的追加实例）；速度 160 到 240按攻击者自己的当前速度在每一发伤害上判定，且必须仍在【至高之姿】里。用 `damage_is_joint_attack` 认衣匠的连携攻击实例（`p1402_garmentmaker_hits_*` 打的 `joint_attack: true`）；她的数据行用 `damage_skill_key == 8`，因为引擎没有给数据技能打 tag。 阈值是「高于」：240 点仍只给 10%，320 点仍只给 30%。"
+    },
+    {
+      "on": "DEALING_DAMAGE",
+      "id": "eidolon6_garmentmaker_joint_attack_thirty_percent",
+      "min_eidolon": 6,
+      "when": [
+        "actor is_my_summon",
+        "damage_is_joint_attack",
+        "self has_state char:1402/supreme_posture",
+        "summon_attr:SPEED > 240",
+        "summon_attr:SPEED <= 320"
+      ],
+      "do": [
+        {
+          "op": "BOOST_DAMAGE",
+          "percent": 0.3
+        }
+      ],
+      "source": "1402 阿格莱雅 星魂 6 盈虚无常的金线: 「当阿格莱雅处于【至高之姿】状态时，自身与衣匠的雷属性抗性穿透提高20%，当阿格莱雅或衣匠的速度高于160/240/320点时，其造成的连携攻击伤害提高10%/30%/60%。」",
+      "_note": "星魂 6 后半句的 30% 档：衣匠那一半（tag 为连携攻击的追加实例）；速度 240 到 320按攻击者自己的当前速度在每一发伤害上判定，且必须仍在【至高之姿】里。用 `damage_is_joint_attack` 认衣匠的连携攻击实例（`p1402_garmentmaker_hits_*` 打的 `joint_attack: true`）；她的数据行用 `damage_skill_key == 8`，因为引擎没有给数据技能打 tag。 阈值是「高于」：240 点仍只给 10%，320 点仍只给 30%。"
+    },
+    {
+      "on": "DEALING_DAMAGE",
+      "id": "eidolon6_garmentmaker_joint_attack_sixty_percent",
+      "min_eidolon": 6,
+      "when": [
+        "actor is_my_summon",
+        "damage_is_joint_attack",
+        "self has_state char:1402/supreme_posture",
+        "summon_attr:SPEED > 320"
+      ],
+      "do": [
+        {
+          "op": "BOOST_DAMAGE",
+          "percent": 0.6
+        }
+      ],
+      "source": "1402 阿格莱雅 星魂 6 盈虚无常的金线: 「当阿格莱雅处于【至高之姿】状态时，自身与衣匠的雷属性抗性穿透提高20%，当阿格莱雅或衣匠的速度高于160/240/320点时，其造成的连携攻击伤害提高10%/30%/60%。」",
+      "_note": "星魂 6 后半句的 60% 档：衣匠那一半（tag 为连携攻击的追加实例）；速度 320 以上，按攻击者自己的当前速度在每一发伤害上判定，且必须仍在【至高之姿】里。用 `damage_is_joint_attack` 认衣匠的连携攻击实例（`p1402_garmentmaker_hits_*` 打的 `joint_attack: true`）；她的数据行用 `damage_skill_key == 8`，因为引擎没有给数据技能打 tag。"
     },
     {
       "on": "ULT_CAST",
@@ -510,7 +740,7 @@
           "target": "summon"
         }
       ],
-      "source": "1402 阿格莱雅 终结技 残梦，由始至终 (强化前): 「…衣匠免疫控制类负面状态…」",
+      "source": "1402 阿格莱雅 终结技 残梦，由始至终: 「…衣匠免疫控制类负面状态…」",
       "_note": "「衣匠**免疫控制类负面状态**」—— `RESIST_DEBUFF { kind: \"control\", percent: 1.0 }` 就是引擎里**免疫**的写法（`ClassResistBuff` 的原话：`percent: 1.0` 是免疫、0.35 是「抵抗概率提高 35%」；1013 行迹用的是同一个 op）⇒ 挂在**衣匠**身上（`target: summon`）+ `permanent` ✓（只要它在场就免疫）。⭐ 事件用 `SUMMONED`：每次召唤出来的新衣匠都要带这个（旧的那个被锚点清扫时 buff 也没了）。判据 `theGarmentmakerShrugsOffControl`。"
     },
     {
@@ -546,30 +776,36 @@
       "_note": "「衣匠**消失时**，使阿格莱雅恢复 **20** 点能量」—— 事件 `SUMMON_LEFT` ✓（`DeathService.announceSummonsThatLeft` 每次消失发一次）；`actor == summon` ✓（**离开时**它已经不在场上，所以**不能**用 `battle.summonOf` —— `EntityPredicates` 的注释记录了这次实测）；能量给规则持有者 ⇒ `target: self` ✓。⚠ 20 是忆灵技能行的常量（每一级都是 20）⇒ 字面值 ✓，判据 `AglaeaMemospritesTest.theBloomPaysTwentyWhenItLeaves` 断言「消失后正好 +20」。"
     },
     {
-      "on": "DEALING_DAMAGE",
+      "on": "DAMAGE_SETTLED",
       "id": "talent_fissure_thread_bonus",
       "when": [
         "actor == self",
+        "damage_is_attack",
         "self_summon_count >= 1",
         "target has_state char:1402/gap_thread"
       ],
       "do": [
         {
-          "op": "ADD_DAMAGE",
+          "op": "DAMAGE",
           "scale": "self_attr:ATTACK",
-          "percent": 0.3,
-          "element": "Thunder"
+          "percent_from_skill_param": "TALENT:0",
+          "element": "Thunder",
+          "damage_type": "ADDITIONAL",
+          "target": "target"
         }
       ],
-      "source": "1402 阿格莱雅 天赋: 「衣匠在场时…攻击处于【间隙织线】状态下的敌人后，额外造成等同于阿格莱雅攻击力30%的雷属性附加伤害」",
-      "_note": "「**衣匠在场时**…攻击处于**【间隙织线】**状态下的敌人后，**额外造成等同于阿格莱雅攻击力 30% 的雷属性附加伤害**」—— ① `ADD_DAMAGE` ✓ + `scale: self_attr:ATTACK` ✓（形状照抄 **1001 星魂 4** ✓，它的注记写明这条落在**基数层** ✓ ⇒ 吃增伤/暴击/防御/抗性 ✓ = 正是\"额外附加伤害\"的意思 ✓）；② 「衣匠在场时」用 **`self_summon_count >= 1`** ✓（她开局就召唤衣匠 ✓）；③ 「处于【间隙织线】状态下」用 **`target has_state 间隙织线`** ✓（状态名**抄自文档** ✓）；④ 属性写 **`element: Thunder`** ✓（句子明写雷属性 ✓）。"
+      "source": "1402 阿格莱雅 天赋 金玫之指: 「…攻击处于【间隙织线】状态下的敌人后，额外造成等同于阿格莱雅攻击力30%的雷属性附加伤害。」",
+      "_note": "「攻击处于【间隙织线】状态下的敌人后，额外造成等同于阿格莱雅攻击力 30% 的雷属性附加伤害」：① 游戏能力在同一动作里先给目标上标记、再结算攻击，所以「上标记的那一击」也会触发追加伤害；本规则在 `DAMAGE_SETTLED` 上触发，`once_per_attack` 保证一次攻击只追加一次。② `DAMAGE` + `damage_type: ADDITIONAL` 是真实的附加伤害：不计为攻击、不递归触发施加状态、也不吃 E6 的连携攻击增伤；份额读 `TALENT:0`，E5 的「天赋等级+2」因此从 30% 涨到 33.6%。③ 目标只有最新被织线的那个。判据 `AglaeaBaseKitTest.theTalentAdditionalDamageIsASeparateNonAttackInstance` / `theTalentAdditionalDamageNeedsTheGarmentmaker` / `AglaeaEidolonsTest.theJointAttackDoesNotBoostTheTalentRider`。",
+      "once_per_attack": true
     },
     {
       "on": "DEALING_DAMAGE",
       "id": "talent_fissure_thread_applies_state",
       "when": [
         "actor == self",
-        "self_summon_count >= 1"
+        "self_summon_count >= 1",
+        "damage_is_attack",
+        "damage_is_main_target"
       ],
       "do": [
         {
@@ -580,12 +816,28 @@
         {
           "op": "APPLY_BUFF",
           "buff": "char:1402/gap_thread",
-          "turns": 3,
+          "permanent": true,
           "target": "target"
         }
       ],
       "source": "1402 阿格莱雅 天赋: 「衣匠在场时，阿格莱雅施放攻击时使目标陷入【间隙织线】状态」",
-      "_note": "「**衣匠在场时**，阿格莱雅**施放攻击时使目标陷入【间隙织线】状态**」—— ① `on: DEALING_DAMAGE` ✓（\"施放攻击\"涵盖普攻/战技/终结技 ✓）；② 「衣匠在场时」用 **`self_summon_count >= 1`** ✓；③ 状态名 **抄自文档** ✓，且**施加**用 `APPLY_BUFF` ✓、**检查**用 `has_state` ✓ —— 第 69/270 轮的测试**已实测**两者是同一机制 ✓（用 `APPLY_BUFF` 施加的状态，`has_state` 能匹配 ✓）⇒ 天赋的前后两半**可以互相衔接** ✓；⚠ ④ **登记**：「**【间隙织线】仅对最新被施加的目标生效**」✗ —— 这是一条**唯一性**规则 ✓（新目标被标记时旧目标失去 ✓），现有词汇里**没有**表达它的方式 ✗ ⇒ **登记而不近似** ✓。\n\n⭐ 2026-09-30 转正：「【间隙织线】**仅对最新被施加的目标生效**」—— ⚠ **不需要新能力** ✓：`REMOVE_STATE` 先把这个名字从**全体**摘掉，再 `APPLY_BUFF` 给新目标 ⇒ ⚠ **顺序即语义** ✓。⚠ `TriggerInterpreter:2515` 的注释原话：*REMOVE_STATE takes the named state off every resolved target -- the only-the-newest-one-holds-it half of 星期日的【蒙福者】*；⚠ 而 `1215` 的注记说得更直白：*the state goes off everybody, then onto the new target -- there is no only-one-holder flag, the removal IS that clause*。⚠ 摘不存在的状态**不是错** ✓（`:2518` ✓）—— 每次施放都会跑一遍。"
+      "_note": "「衣匠在场时，阿格莱雅施放攻击时使目标陷入【间隙织线】状态；仅对最新被施加的目标生效。」① `DEALING_DAMAGE` + `actor == self` + `self_summon_count >= 1` + `damage_is_attack`：换槽后的强化普攻、战技、终结技都是攻击；追加伤害/击破/持续伤害不是攻击，不能重新施加状态。② 先 `REMOVE_STATE all_enemies` 再 `APPLY_BUFF target`，顺序就是「仅最新目标」；`damage_is_main_target` 让 Blast 的织线只落在**指定目标**上（游戏配置的 AddModifier 目标就是 AbilityTargetEntity，不是相邻位）。③ 游戏配置 `MAvatar_Aglaea_00_GoldenSword_Mark` 没有回合数且带 `RemoveWhenCasterDead`，所以这里用 `permanent`，另由 `talent_thread_ends_when_she_falls` 在她倒下时清场。判据 `AglaeaBaseKitTest.withTheMemoSpriteOutTheAttackThreadsTheTarget` / `theThreadLeavesTheEnemiesWhenSheFalls`。"
+    },
+    {
+      "on": "DEATH",
+      "id": "talent_thread_ends_when_she_falls",
+      "when": [
+        "actor == self"
+      ],
+      "do": [
+        {
+          "op": "REMOVE_STATE",
+          "buff": "char:1402/gap_thread",
+          "target": "all_enemies"
+        }
+      ],
+      "source": "1402 阿格莱雅 天赋: 「衣匠在场时…使目标陷入【间隙织线】状态…【间隙织线】仅对最新被施加的目标生效。」；游戏配置 MAvatar_Aglaea_00_GoldenSword_Mark 带 RemoveWhenCasterDead。",
+      "_note": "游戏配置的【间隙织线】标记带 `RemoveWhenCasterDead`：阿格莱雅倒下时从所有敌人身上移除。若不移，E1 的 15% 易伤（`while_holder_state` 依赖这个状态）会在她死后继续给队友加成。判据 `AglaeaBaseKitTest.theThreadLeavesTheEnemiesWhenSheFalls`。"
     },
     {
       "on": "DEALING_DAMAGE",
@@ -593,7 +845,8 @@
       "min_eidolon": 1,
       "when": [
         "actor == self",
-        "self_summon_count >= 1"
+        "self_summon_count >= 1",
+        "target has_state char:1402/gap_thread"
       ],
       "do": [
         {
@@ -611,15 +864,16 @@
         }
       ],
       "source": "1402 阿格莱雅 星魂 1 飘曳金星的行列: 「处于【间隙织线】状态下的敌人受到的伤害提高15%，阿格莱雅或衣匠攻击该目标后额外恢复20点能量。」 参数 = [0.15, 20]",
-      "_note": "「处于【间隙织线】状态下的敌人**受到的伤害提高 15%**」—— 用**命名修饰 + 先摘后给**（AGENT 第 48 条）：`REMOVE_STATE 间隙织线易伤 target: all_enemies` 再 `MODIFY_DAMAGE_TAKEN{0.15, buff: 间隙织线易伤, target: target}` ⇒ 它**跟着【间隙织线】走**（状态只在一个敌人身上，所以易伤也只有一个）✓。⚠ 另加 **`while_holder_state: 间隙织线`**：状态是 `turns: 3` 的，自然到期时修饰要在**下一个回合边界**被摘掉，否则那 15% 会留在已经没状态的敌人身上（没有症状的错数字）。⚠ 顺序：本规则排在施加状态那条**之后**，所以同一事件里 `target` 已经带着状态。"
+      "_note": "「处于【间隙织线】状态下的敌人受到的伤害提高 15%」：命名修饰跟着【间隙织线】走（先 REMOVE_STATE 全场、再给 target），并加 `while_holder_state: 间隙织线` 兜住状态被解除后的残留。状态现在是 permanent（游戏配置 RemoveWhenCasterDead），所以她倒下时由 `talent_thread_ends_when_she_falls` 清掉，而不是靠回合数自然到期。本条只给**已经带着织线**的命中目标（`target has_state`）；秘技在战斗开始时先上状态的情况由 `eidolon1_technique_thread_takes_more` 给全场挂易伤。判据 `AglaeaEidolonsTest.theThreadedTargetTakesFifteenPercentMore`。"
     },
     {
-      "on": "ATTACK_FINISHED",
+      "on": "DAMAGE_SETTLED",
       "id": "eidolon1_threaded_attack_pays_energy",
       "min_eidolon": 1,
       "when": [
         "actor == self",
-        "target has_state char:1402/gap_thread"
+        "target has_state char:1402/gap_thread",
+        "damage_is_attack"
       ],
       "do": [
         {
@@ -629,15 +883,17 @@
         }
       ],
       "source": "1402 阿格莱雅 星魂 1: 「…阿格莱雅或衣匠攻击该目标后额外恢复20点能量。」 参数 = [0.15, 20]",
-      "_note": "「**阿格莱雅**…攻击该目标后**额外恢复 20 点能量**」—— 事件用 `ATTACK_FINISHED`（**每次攻击一次**，不是每段；`DEALING_DAMAGE` 会在多段技能里重复付钱 ✗）+ `target has_state 间隙织线` ✓。⚠ 与衣匠那一半**分成两条**（下一行）：同一条规则写不了「或」，条件 DSL 没有析取。"
+      "_note": "「阿格莱雅…攻击该目标后额外恢复 20 点能量」：`DAMAGE_SETTLED` + `once_per_attack` + `damage_is_attack`，逐发判定，所以 Blast 的相邻位是织线目标也能回能；一次攻击只回一次。连携攻击的阿格莱雅那一半是本条，衣匠那一半由 `eidolon1_joint_attack_pays_energy_for_the_garmentmaker` 再回一次，合计 40 点（游戏攻略也确认连携攻击享受 2 次 E1 回能）。",
+      "once_per_attack": true
     },
     {
-      "on": "ATTACK_FINISHED",
+      "on": "DAMAGE_SETTLED",
       "id": "eidolon1_threaded_attack_pays_energy_for_the_garmentmaker",
       "min_eidolon": 1,
       "when": [
         "actor is_my_summon",
-        "target has_state char:1402/gap_thread"
+        "target has_state char:1402/gap_thread",
+        "damage_is_attack"
       ],
       "do": [
         {
@@ -647,7 +903,28 @@
         }
       ],
       "source": "1402 阿格莱雅 星魂 1: 「…阿格莱雅**或衣匠**攻击该目标后额外恢复20点能量。」 参数 = [0.15, 20]",
-      "_note": "「阿格莱雅**或衣匠**攻击该目标后」的衣匠那一半 —— `actor is_my_summon` ✓（只收她自己的衣匠；队友昔涟的 `memosprite_ode_of_romance_*` 仍用宽的 `actor is_summon`）。能量给**规则持有者**（阿格莱雅）⇒ `target: self` ✓。"
+      "_note": "「阿格莱雅**或衣匠**攻击该目标后」的衣匠自己的攻击：`DAMAGE_SETTLED` + `once_per_attack` + `damage_is_attack`（衣匠自动攻击的伤害类型是 MEMORY，但 `countsAsAttack` 仍为 true）。连携攻击的衣匠那一半是另一条带 `damage_is_joint_attack` 的规则；两条互斥。",
+      "once_per_attack": true
+    },
+    {
+      "on": "DAMAGE_SETTLED",
+      "id": "eidolon1_joint_attack_pays_energy_for_the_garmentmaker",
+      "min_eidolon": 1,
+      "once_per_attack": true,
+      "when": [
+        "actor is_my_summon",
+        "target has_state char:1402/gap_thread",
+        "damage_is_joint_attack"
+      ],
+      "do": [
+        {
+          "op": "GAIN_ENERGY",
+          "amount": 20,
+          "target": "self"
+        }
+      ],
+      "source": "1402 阿格莱雅 星魂 1 飘曳金星的行列: 「处于【间隙织线】状态下的敌人受到的伤害提高15%，阿格莱雅或衣匠攻击该目标后额外恢复20点能量。」",
+      "_note": "连携攻击 = 阿格莱雅与衣匠各发动一次攻击；阿格莱雅那一半由 `eidolon1_threaded_attack_pays_energy` 回 20，衣匠这一半（`joint_attack: true` 的追加实例）由本条再回 20，合计 40。这是外部攻略确认过的行为，也是为什么不能只按 `ATTACK_FINISHED` 的一条规则计算。判据 `AglaeaEidolonsTest.theJointAttackPaysFortyEnergy`。"
     },
     {
       "on": "TURN_START",
@@ -669,7 +946,7 @@
         }
       ],
       "source": "1402 阿格莱雅 星魂 2 行舟命运的眼睑: 「当阿格莱雅或衣匠行动时，使阿格莱雅与衣匠造成的伤害无视目标14%的防御力，该效果最多叠加3层，持续至除自身与衣匠以外的任意单位主动施放技能时。」 参数 = [0.14, 3]",
-      "_note": "「**当阿格莱雅**…行动时…造成的伤害**无视目标 14% 的防御力**，最多叠加 **3 层**」—— `TURN_START` + `actor == self` ✓（「行动时」= 她的回合开始）+ `MODIFY_ATTR DEFENCE_IGNORE {0.14, stackable, max_stacks: 3, permanent}` ✓（形状照 1409 那条叠层修饰：`permanent` 因为它的寿命由**别人的施法**结束，不是回合数）。⚠ **只对她自己**这一半；衣匠那一半是下一条（`target: summon`）。"
+      "_note": "「当阿格莱雅…行动时」：她行动时给阿格莱雅自己一层（本条）与衣匠一层（`eidolon2_a_layer_for_the_memosprite_when_she_acts`，衣匠不在场时只有她自己）。「衣匠行动时」由 `eidolon2_a_layer_when_the_memosprite_acts` 同时给两人。两份修饰同名，一次队友施法就按名字全部清掉。"
     },
     {
       "on": "TURN_START",
@@ -687,11 +964,44 @@
           "stackable": true,
           "max_stacks": 3,
           "buff": "char:1402/eidolon2_pen",
-          "target": "summon"
+          "target": "self"
+        },
+        {
+          "op": "MODIFY_ATTR",
+          "attribute": "DEFENCE_IGNORE",
+          "percent": 0.14,
+          "permanent": true,
+          "stackable": true,
+          "max_stacks": 3,
+          "buff": "char:1402/eidolon2_pen",
+          "target": "actor"
         }
       ],
       "source": "1402 阿格莱雅 星魂 2: 「当阿格莱雅**或衣匠**行动时，使阿格莱雅与衣匠造成的伤害无视目标14%的防御力…」 参数 = [0.14, 3]",
-      "_note": "衣匠那一半 —— `actor is_my_summon`（事件本身就是它的回合开始 ⇒ 它一定在场，`target: summon` 不会解析失败）+ 同一个修饰名。⚠ 两份修饰**同名**是有意的：清理那一条按名字摘，`target: all_allies` 一次就能把她和衣匠的**都**摘掉（召唤物在 `battle.allies()` 里）。"
+      "_note": "衣匠行动时，游戏配置 `MAvatar_Aglaea_Rank02_Listen` 给 `Caster + CasterServant` 各加一层：本条同时给阿格莱雅（`target: self`）与行动中的衣匠（`target: actor`）。"
+    },
+    {
+      "on": "TURN_START",
+      "id": "eidolon2_a_layer_for_the_memosprite_when_she_acts",
+      "min_eidolon": 2,
+      "when": [
+        "actor == self",
+        "self_summon_count >= 1"
+      ],
+      "do": [
+        {
+          "op": "MODIFY_ATTR",
+          "attribute": "DEFENCE_IGNORE",
+          "percent": 0.14,
+          "permanent": true,
+          "stackable": true,
+          "max_stacks": 3,
+          "buff": "char:1402/eidolon2_pen",
+          "target": "summon"
+        }
+      ],
+      "source": "1402 阿格莱雅 星魂 2: 「当阿格莱雅或衣匠行动时，使阿格莱雅与衣匠造成的伤害无视目标14%的防御力，该效果最多叠加3层，持续至除自身与衣匠以外的任意单位主动施放技能时。」",
+      "_note": "她行动时，游戏配置给 `Caster + CasterServant` 各加一层：她自己那份在 `eidolon2_a_layer_when_she_acts`，衣匠那份由本条在衣匠在场时补。两份修饰同名，队友施放技能时由 `eidolon2_another_units_skill_clears_it` 用 `REMOVE_STATE all_allies` 一次清掉。"
     },
     {
       "on": "SKILL_CAST",
@@ -727,7 +1037,7 @@
         }
       ],
       "source": "1415 昔涟 忆灵技能 12 「献予「浪漫」之诗」：「**对阿格莱雅施放时，使阿格莱雅获得【浪漫】**」。",
-      "_note": "★ `from_skill_id == 14` 是该技能的**数据槽位**（数据项 SkillID 1141514 ⇒ 槽位 14），与已出货的第五句同形。⭐ **2026-11-04 更正**：旧注记说「其余四部分**未写**」——**已过时**，那四半在本文件里都在（`..._spends_itself_for_energy` 消耗回能、`..._raises_damage_and_pierces_defence` / `..._also_reaches_the_garmentmaker` 增伤与穿防、`..._ends_with_her_stance` / `..._stance_end_also_clears_the_garmentmaker` 随【至高之姿】摘除）。逐节核时正是这行过时注记让旧 `_gaps` 的「1415 忆灵技 12 其余四部分」看起来像真的。"
+      "_note": "1415 的【浪漫】之诗在本文件里写全了：标记、消耗回 70 能量、增伤、无视防御，以及随【至高之姿】结束时摘除（她的和衣匠的）。`from_skill_id == 14` 是数据槽位；判据 `HyacineMemospritesTest`。"
     },
     {
       "id": "memosprite_ode_of_romance_spends_itself_for_energy",
@@ -891,7 +1201,7 @@
         }
       ],
       "source": "1402 阿格莱雅 星魂 3 华珠凝滞的礼物: 「战技等级+2，最多不超过15级；普攻等级+1，最多不超过10级；忆灵天赋等级+1，最多不超过10级。」 数据行 技能等级+{'140202': 2, '140201': 1, '1140203': 1, '140208': 1, '140209': 2, '1140205': 1, '1140206': 1}",
-      "_note": "「战技等级 **+2**；普攻等级 **+1**」✓。⭐ **修正（2026-11-06）**：旧版本把数据行里的 **1140203** 映射成了 ULTRA +1 —— 1140203 是**忆灵**的第 2 个技能槽，不是终结技 ✗（装载期不报错，但那是个错数字）。⭐ 数据行的 **140208 / 140209**（强化普攻 / 强化战技）**不用单写**：替换技能**继承槽位的等级** ⇒ SKILL +2 也把槽 9 抬到 12、COMMON +1 也把槽 8 抬到 7 ✓。⛔ 1140203 / 1140205 / 1140206（忆灵天赋）**未写**：忆灵技能的行在 `skills.json[11402]` 里，而 `memosprites/1402.json` 把它的等级钉在 **10**（= 表的最后一行），再 +1 会越界 ⇒ 要先定忆灵技能的口径，见 `_gaps`。",
+      "_note": "「战技等级+2、普攻等级+1、忆灵天赋等级+1」：基础等级是 6/10（`skill_levels`）；忆灵技能的基础等级 6 现在可以从 `memosprites/1402.json` 的 `skills` 行读到。忆灵的三个槽位 3/5/6 由 `RAISE_SKILL_LEVEL memosprite` 抬到 7；实际数值通过 `summon_param` 读取（技能 2 的速度由 `p1402_memosprite_speed_stack_on_threaded_hit` 等读，技能 3/4 的 100% / 20 点本来就是常数）。替换槽 8/9 继承槽位的等级，不用单写。判据 `AglaeaEidolonsTest.theThirdEidolonRaisesTheSkillAndTheBasic` / `theMemospriteSkillLevelsRiseAtTheirEidolons`。 忆灵技能 3 的实际数值由 `summon_param` 读出，判据 `AglaeaMemospritesTest.theMemospriteSpeedStackFollowsTheThirdEidolon`。",
       "_status": "implemented"
     },
     {
@@ -917,7 +1227,7 @@
         }
       ],
       "source": "1402 阿格莱雅 星魂 5 漆黑苦难的织者: 「终结技等级+2，最多不超过15级；天赋等级+2，最多不超过15级；忆灵技等级+1，最多不超过10级。」 数据行 技能等级+{'140203': 2, '140204': 2, '1140201': 1}",
-      "_note": "「终结技 **+2**；天赋 **+2**」✓。⭐ **修正（2026-11-06）**：旧版本把数据行里的 **1140201** 映射成了 `COMMON +1` —— 1140201 是**忆灵**的第 1 个技能槽，不是普攻 ✗。⛔ 1140201（忆灵技）**未写**：忆灵技能的等级钉在表的最后一行 10，+1 会越界 ⇒ 见 `_gaps`。",
+      "_note": "「终结技等级+2、天赋等级+2、忆灵技等级+1」：忆灵技能 1（槽 1）的等级 6→7，`memosprites/1402.json` 的 `attack.skill_slot` 让攻击份额按当前等级从 1.1/0.66 变成 1.21/0.726；天赋等级 10→12 让 `memosprites` 的生命面板读 `TALENT:4/5`（0.704 / 828）并把天赋追加伤害的 `TALENT:0` 从 0.3 变成 0.336；终结技等级 10→12 让 `ULTRA:0` 从 0.15 变成 0.16。判据 `AglaeaEidolonsTest.theFifthEidolonRaisesTheUltimateAndTheTalent` / `theMemospritePanelAndAttackFollowTheTalentLevel`。 判据另见 `AglaeaEidolonsTest.theMemospritePanelAndAttackFollowTheTalentLevel` 与 `theTalentRiderGrowsAtTheFifthEidolon`。",
       "_status": "implemented"
     }
   ]

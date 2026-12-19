@@ -5,6 +5,7 @@ import com.laosun.aluminium.ai.TargetSelector;
 import com.laosun.aluminium.buff.TauntBuff;
 import com.laosun.aluminium.entity.Enemy;
 import com.laosun.aluminium.entity.CanHit;
+import com.laosun.aluminium.entity.Summon;
 import com.laosun.aluminium.enums.SkillEffectType;
 import com.laosun.aluminium.enums.SkillType;
 import com.laosun.aluminium.skill.Skill;
@@ -321,15 +322,43 @@ public final class AutoPolicy implements SkillPolicy {
         if (foes.isEmpty()) {
             return null;
         }
+        // Taunt is a rule, not a preference: it takes priority over both the weighted draw and the summon's own
+        // target preference.
+        for (CanHit candidate : foes) {
+            if (candidate.getBuffManager().hasBuff(TauntBuff.class)) {
+                return candidate;
+            }
+        }
+        List<CanHit> pool = preferredTargets(actor, foes);
+        if (pool.isEmpty()) {
+            pool = foes;
+        }
         if (targeting == Targeting.FIRST_ALIVE) {
-            for (CanHit candidate : foes) {
-                if (candidate.getBuffManager().hasBuff(TauntBuff.class)) {
-                    return candidate;
+            return pool.getFirst();
+        }
+        return TargetSelector.select(battle, pool, intent, battle.getRng());
+    }
+
+    /**
+     * The candidates an automatically acting summon prefers (1402's Garmentmaker prefers enemies under 【间隙织线】).
+     * A preference only narrows the draw when at least one candidate qualifies; an empty result means "use everybody",
+     * the same reading as rule effects' {@code prefer}.
+     */
+    private static List<CanHit> preferredTargets(CanHit actor, List<CanHit> foes) {
+        if (!(actor instanceof Summon summon) || summon.getPreferredTargetStates() == null
+                || summon.getPreferredTargetStates().isEmpty()) {
+            return List.of();
+        }
+        List<CanHit> preferred = new ArrayList<>();
+        for (CanHit candidate : foes) {
+            for (String state : summon.getPreferredTargetStates()) {
+                if (state != null && candidate.getBuffManager().hasState(state)) {
+                    preferred.add(candidate);
+                    break;
                 }
             }
-            return foes.getFirst();
         }
-        return TargetSelector.select(battle, foes, intent, battle.getRng());
+        return preferred;
     }
 
     /**

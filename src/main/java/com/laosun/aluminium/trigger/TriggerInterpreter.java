@@ -2267,8 +2267,11 @@ public final class TriggerInterpreter {
             // An ORDINARY instance: the public `applyDamage` settles it as the main instance of a hit, so the
             // victim is credited energy and the instance is an attack -- exactly what "deal Physical damage equal to ..." means, and what the
             // additional-damage path (KILL_ONLY, not-an-attack) could not express.
-            battle.applyDamage(victim, new Damage(attacker, victim, TriggerMagnitudes.elementOf(magnitude, skill, attacker),
-                    damageType == null ? DamageType.NORMAL : damageType, settledBase));
+            Damage ordinaryDamage = new Damage(attacker, victim,
+                    TriggerMagnitudes.elementOf(magnitude, skill, attacker),
+                    damageType == null ? DamageType.NORMAL : damageType, settledBase);
+            ordinaryDamage.setJointAttack(args.jointAttack());
+            battle.applyDamage(victim, ordinaryDamage);
             return;
         }
         // "天赋的追加攻击**无视弱点属性**削减敌方韧性" (1214's Eidolon 2 / Ultimate): a rule-driven instance never touched
@@ -2283,7 +2286,7 @@ public final class TriggerInterpreter {
                 args.critRate(), args.critDamage(), damageType, args.castCategory() == null
                         || args.castCategory().isBlank() ? null
                         : com.laosun.aluminium.enums.SkillCategory.fromString(args.castCategory().trim()),
-                Boolean.TRUE.equals(args.unboosted()));
+                Boolean.TRUE.equals(args.unboosted()), args.jointAttack());
     }
 
 

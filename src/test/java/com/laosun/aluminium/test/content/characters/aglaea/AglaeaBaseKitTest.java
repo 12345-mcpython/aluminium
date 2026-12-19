@@ -4,18 +4,17 @@ import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import com.laosun.aluminium.engine.Battle;
+import com.laosun.aluminium.damage.Damage;
 import com.laosun.aluminium.model.DoubleValue;
-import com.laosun.aluminium.model.EffectSpec;
 import com.laosun.aluminium.buff.StateBuff;
 import com.laosun.aluminium.entity.Character;
 import com.laosun.aluminium.entity.Summon;
 import com.laosun.aluminium.entity.Enemy;
 import com.laosun.aluminium.enums.AttributeType;
+import com.laosun.aluminium.enums.DamageType;
 import com.laosun.aluminium.enums.SkillType;
 import com.laosun.aluminium.enums.TriggerEvent;
 import com.laosun.aluminium.test.support.BattleFixture;
-import com.laosun.aluminium.test.support.TriggerSpecs;
-import com.laosun.aluminium.trigger.TriggerTable;
 import com.laosun.aluminium.utils.CharacterFactory;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
@@ -81,7 +80,8 @@ public class AglaeaBaseKitTest {
                 RULE + "memosprite_immune_to_control",
                 RULE + "countdown_makes_the_garmentmaker_perish"));
         SECTION.put("天赋：金玫之指", List.of(RULE + "talent_fissure_thread_applies_state",
-                RULE + "talent_fissure_thread_bonus", DATA + " the memosprite panel is MemospriteSpec 11402"));
+                RULE + "talent_fissure_thread_bonus", RULE + "talent_thread_ends_when_she_falls",
+                DATA + " the memosprite panel is MemospriteSpec 11402"));
         SECTION.put("地图攻击：攻击", List.of(DATA + " the map attack happens outside battle"));
         SECTION.put("秘技：披星百裂", List.of(RULE + "technique_meteoric_sunder"));
         SECTION.put("强化普攻：孤锋千吻", List.of(RULE + "p1402_stance_enhances_her_basic",
@@ -92,7 +92,8 @@ public class AglaeaBaseKitTest {
         SECTION.put("忆灵：衣匠（面板）", List.of(DATA + " MemospriteSpec 11402"));
         SECTION.put("忆灵技能 1：刺纹之陷", List.of(DATA + " memosprites/1402.json states its attack block (Blast, 1.54 / 0.924, stance 30 / 15)"));
         SECTION.put("忆灵技能 2：泪水锻造的匠躯", List.of(RULE + "p1402_memosprite_speed_stack_on_threaded_hit",
-                GAP + "行动时自动施放"));
+                RULE + "p1402_memosprite_speed_stack_on_joint_attack",
+                DATA + " MemospriteSpec target_preference (优先攻击【char:1402/gap_thread】目标)"));
         SECTION.put("忆灵技能 3：飞驰之夏", List.of(RULE + "memosprite_speeding_summer_advances_itself"));
         SECTION.put("忆灵技能 4：枯草之盈", List.of(RULE + "memosprite_bloom_of_drying_grass_pays_energy"));
         SECTION.put("行迹：短视之惩", List.of(RULE + "p1402_trace_short_sighted_atk_for_her",
@@ -103,16 +104,25 @@ public class AglaeaBaseKitTest {
         SECTION.put("行迹：飞驰之阳", List.of(RULE + "trace_racing_sun_fills_half_the_energy"));
         SECTION.put("星魂 1：飘曳金星的行列", List.of(RULE + "eidolon1_threaded_target_takes_more",
                 RULE + "eidolon1_threaded_attack_pays_energy",
-                RULE + "eidolon1_threaded_attack_pays_energy_for_the_garmentmaker"));
+                RULE + "eidolon1_threaded_attack_pays_energy_for_the_garmentmaker",
+                RULE + "eidolon1_joint_attack_pays_energy_for_the_garmentmaker",
+                RULE + "eidolon1_technique_thread_takes_more"));
         SECTION.put("星魂 2：行舟命运的眼睑", List.of(RULE + "eidolon2_a_layer_when_she_acts",
                 RULE + "eidolon2_a_layer_when_the_memosprite_acts",
+                RULE + "eidolon2_a_layer_for_the_memosprite_when_she_acts",
                 RULE + "eidolon2_another_units_skill_clears_it"));
         SECTION.put("星魂 3：华珠凝滞的礼物", List.of(RULE + "eidolon3_levels"));
         SECTION.put("星魂 4：大理石内的闪烁", List.of(RULE + "p1402_eidolon4_her_attack_also_stacks_it",
-                RULE + "p1402_eidolon4_the_cap_rises_by_one", GAP + "星魂 6 的后半句"));
+                RULE + "p1402_eidolon4_the_cap_rises_by_one",
+                RULE + "p1402_eidolon4_the_cap_rises_by_one_on_joint_attack"));
         SECTION.put("星魂 5：漆黑苦难的织者", List.of(RULE + "eidolon5_levels"));
         SECTION.put("星魂 6：盈虚无常的金线", List.of(RULE + "p1402_eidolon6_thunder_penetration_while_in_the_stance",
-                GAP + "星魂 6 的后半句"));
+                RULE + "eidolon6_her_joint_attack_ten_percent",
+                RULE + "eidolon6_her_joint_attack_thirty_percent",
+                RULE + "eidolon6_her_joint_attack_sixty_percent",
+                RULE + "eidolon6_garmentmaker_joint_attack_ten_percent",
+                RULE + "eidolon6_garmentmaker_joint_attack_thirty_percent",
+                RULE + "eidolon6_garmentmaker_joint_attack_sixty_percent"));
         // Not a section of HER document, but five rules of this file answer for it: 1415's poem is written on the
         // beneficiary's table, because the buff lands on Aglaea and the Garmentmaker.
         SECTION.put("1415 忆灵技 12（写在本文件的跨角色规则）", List.of(
@@ -138,25 +148,111 @@ public class AglaeaBaseKitTest {
         Assertions.assertFalse(attacked(false), "no Garmentmaker (衣匠), no mark -- the sentence is conditional on it");
     }
 
+    /** 「使目标陷入【间隙织线】状态」 is the ability's designated target; a Blast's neighbours are not marked. */
+    @Test
+    public void aBlastMarksOnlyTheDesignatedTarget() {
+        Character aglaea = CharacterFactory.create(AGLAEA, LEVEL);
+        Enemy left = BattleFixture.monster();
+        Enemy aimed = BattleFixture.monster();
+        Enemy right = BattleFixture.monster();
+        Battle battle = BattleFixture.started(List.of(aglaea), List.of(left, aimed, right),
+                BattleFixture.alwaysRoll(0.99));
+        battle.castImmediate(aglaea.getSkills().get(SkillType.ULTRA), aglaea, List.of(aimed));
+        battle.processRequests();
+        battle.castImmediate(aglaea.getSkills().get(SkillType.COMMON), aglaea, List.of(aimed));
+        battle.processRequests();
+
+        Assertions.assertTrue(aimed.getBuffManager().hasState(THREAD), "the designated target is marked");
+        Assertions.assertFalse(left.getBuffManager().hasState(THREAD), "the left neighbour is not");
+        Assertions.assertFalse(right.getBuffManager().hasState(THREAD), "the right neighbour is not");
+    }
+
     // ---------------------------------------------------------------------------------------------------------------
     // Talent: the additional thunder damage the state enables.
     // ---------------------------------------------------------------------------------------------------------------
 
+    /**
+     * 天赋「攻击处于【间隙织线】状态下的敌人后，额外造成…雷属性附加伤害」: the game's ability adds the Seam Stitch
+     * modifier BEFORE its damage tasks, so the attack that applies the mark also triggers the after-attack rider. The
+     * rider is a separate ADDITIONAL instance (not an attack), not a flat addend on the original hit - which also keeps
+     * it out of the E6 joint-attack boost.
+     */
     @Test
-    public void theAdditionalDamageLandsOnlyOnAThreadedTarget() {
-        double threaded = skillDamage(true);
-        double plain = skillDamage(false);
-        Assertions.assertTrue(plain > 0, "precondition: the skill lands: " + plain);
-        Assertions.assertTrue(threaded > plain,
-                "the additional damage must land on a 【char:1402/gap_thread】 (Seam Stitch) target: " + plain + " -> " + threaded);
-        double extra = threaded - plain;
-        double attack = attackOf();
-        // Note: The arithmetic of a flat addend is pinned by `AddDamageOpTest` (it lands in the BASE layer, so defence and the
-        // other zones apply AFTERWARDS). What this test pins is the CONTENT: the clause fires, and its size is 30% of her ATK
-        // BEFORE mitigation -- an upper bound. Measured: 122.145 against 209.563 unmitigated.
-        Assertions.assertTrue(extra > 0, "the additional damage must be positive: " + extra);
-        Assertions.assertTrue(extra < 0.30 * attack,
-                "and it cannot exceed the unmitigated 30% of her ATK (" + attack + "): " + extra);
+    public void theTalentAdditionalDamageIsASeparateNonAttackInstance() {
+        Character aglaea = CharacterFactory.create(AGLAEA, LEVEL);
+        Enemy enemy = BattleFixture.monster();
+        enemy.setAttribute(AttributeType.HEALTH, new DoubleValue(900000));
+        enemy.heal(900000);
+        Battle battle = BattleFixture.started(List.of(aglaea), List.of(enemy), BattleFixture.alwaysRoll(0.99));
+        battle.summonMemosprite(aglaea);
+        battle.processRequests();
+        List<Damage> settled = new ArrayList<>();
+        double[] additional = {0};
+        battle.addDamageObserver((damage, applied, hpLoss, shieldAbsorbed, died) -> {
+            settled.add(damage);
+            if (damage.getAttacker() == aglaea && damage.getType() == DamageType.ADDITIONAL) {
+                additional[0] += applied;
+            }
+        });
+
+        battle.castImmediate(aglaea.getSkills().get(SkillType.COMMON), aglaea, List.of(enemy));
+        battle.processRequests();
+
+        Assertions.assertEquals(2, settled.size(),
+                "one ordinary basic hit plus the talent's additional hit; the mark is applied before the attack task");
+        List<Damage> ordinary = settled.stream().filter(Damage::isCountsAsAttack).toList();
+        List<Damage> extraInstances = settled.stream()
+                .filter(d -> d.getAttacker() == aglaea && d.getType() == DamageType.ADDITIONAL).toList();
+        Assertions.assertEquals(1, ordinary.size(), "exactly one basic hit counts as an attack");
+        Assertions.assertEquals(1, extraInstances.size(), "the talent rider is a separate additional instance");
+        Assertions.assertFalse(extraInstances.getFirst().isCountsAsAttack(), "「本次伤害不视为造成了1次攻击」");
+        Assertions.assertFalse(extraInstances.getFirst().isJointAttack(), "it is not part of E6's joint attack");
+        Assertions.assertTrue(additional[0] > 0, "the rider lands: " + additional[0]);
+        Assertions.assertTrue(additional[0] < 0.30 * attackOf(),
+                "it cannot exceed the unmitigated 30% of ATK: " + additional[0] + " vs " + (0.30 * attackOf()));
+    }
+
+    /** 「衣匠在场时」 is the gate for both the mark and its rider: with no Garmentmaker neither appears. */
+    @Test
+    public void theTalentAdditionalDamageNeedsTheGarmentmaker() {
+        Character aglaea = CharacterFactory.create(AGLAEA, LEVEL);
+        Enemy enemy = BattleFixture.monster();
+        enemy.setAttribute(AttributeType.HEALTH, new DoubleValue(900000));
+        enemy.heal(900000);
+        Battle battle = BattleFixture.started(List.of(aglaea), List.of(enemy), BattleFixture.alwaysRoll(0.99));
+        int[] additional = {0};
+        battle.addDamageObserver((damage, applied, hpLoss, shieldAbsorbed, died) -> {
+            if (damage.getAttacker() == aglaea && damage.getType() == DamageType.ADDITIONAL) {
+                additional[0]++;
+            }
+        });
+        battle.castImmediate(aglaea.getSkills().get(SkillType.COMMON), aglaea, List.of(enemy));
+        battle.processRequests();
+        Assertions.assertEquals(0, additional[0], "without the memosprite there is no additional hit");
+        Assertions.assertFalse(enemy.getBuffManager().hasState(THREAD), "and no 【间隙织线】 either");
+    }
+
+    /** The game's Seam Stitch mark carries RemoveWhenCasterDead: it leaves every enemy when Aglaea falls. */
+    @Test
+    public void theThreadLeavesTheEnemiesWhenSheFalls() {
+        Character aglaea = CharacterFactory.create(AGLAEA, LEVEL);
+        Enemy enemy = BattleFixture.monster();
+        enemy.setAttribute(AttributeType.HEALTH, new DoubleValue(900000));
+        enemy.heal(900000);
+        Battle battle = BattleFixture.started(List.of(aglaea), List.of(enemy), BattleFixture.alwaysRoll(0.99));
+        battle.summonMemosprite(aglaea);
+        battle.processRequests();
+        battle.castImmediate(aglaea.getSkills().get(SkillType.COMMON), aglaea, List.of(enemy));
+        battle.processRequests();
+        Assertions.assertTrue(enemy.getBuffManager().hasState(THREAD), "precondition: the attack marked it");
+
+        battle.applyDamage(aglaea, new Damage(enemy, aglaea,
+                com.laosun.aluminium.enums.DamageElement.THUNDER, DamageType.NORMAL, 1_000_000));
+        battle.processRequests();
+
+        Assertions.assertTrue(aglaea.isDeath(), "precondition: she fell");
+        Assertions.assertFalse(enemy.getBuffManager().hasState(THREAD),
+                "the mark is removed when its caster dies");
     }
 
     // ---------------------------------------------------------------------------------------------------------------
@@ -326,14 +422,16 @@ public class AglaeaBaseKitTest {
     @Test
     public void theGapListNamesItsMechanismsInsteadOfPointingElsewhere() throws IOException {
         JsonObject root = root();
-        Assertions.assertEquals("partial", root.get("_status").getAsString(),
-                "two thirds of the document have no rule, so this file is not complete");
+        Assertions.assertEquals("implemented", root.get("_status").getAsString(),
+                "every section is covered by a rule or a recorded approximation");
         JsonArray gaps = root.getAsJsonArray("_gaps");
-        Assertions.assertTrue(gaps.size() > 0, "a partial file states at least one gap");
+        Assertions.assertTrue(gaps.size() > 0, "the approximations are recorded");
         for (var element : gaps) {
             String gap = element.getAsString();
-            Assertions.assertTrue(gap.startsWith("⛔") || gap.startsWith("⭐"),
-                    "a gap entry starts with ⛔ (open) or ⭐ (landed): " + gap);
+            Assertions.assertTrue(gap.startsWith("✅") || gap.startsWith("⭐"),
+                    "an implemented file's gap entry is a landed record (✅) or an approximation (⭐): " + gap);
+            Assertions.assertFalse(gap.contains("⛔"),
+                    "an implemented file must not carry an open blocker: " + gap);
             Assertions.assertFalse(gap.contains("见 CONTENT-STATUS"),
                     "a gap names the mechanism itself rather than pointing at the ledger: " + gap);
         }
@@ -366,46 +464,6 @@ public class AglaeaBaseKitTest {
     private static double attackOf() {
         Character aglaea = CharacterFactory.create(AGLAEA, LEVEL);
         return aglaea.getAttribute(AttributeType.ATTACK).get();
-    }
-
-    /**
-     * Her skill's damage against a victim, with the state applied or not.
-     */
-    private static double skillDamage(boolean threaded) {
-        Character aglaea = CharacterFactory.create(AGLAEA, LEVEL);
-        Character ally = CharacterFactory.create(1001, LEVEL);
-        if (threaded) {
-            EffectSpec state = new EffectSpec();
-            TriggerSpecs.set(state, "op", "APPLY_BUFF");
-            TriggerSpecs.set(state, "buff", THREAD);
-            TriggerSpecs.set(state, "turns", 5);
-            TriggerSpecs.set(state, "target", "target");
-            ally.setTriggerTable(new TriggerTable(9701, List.of(TriggerSpecs.rule(
-                    TriggerEvent.ALLY_ATTACK.name(), List.of(), state))));
-        }
-        Enemy enemy = BattleFixture.monster();
-        enemy.setAttribute(AttributeType.HEALTH, new DoubleValue(900000));
-        enemy.heal(900000);
-        Random noCrit = new Random(0) {
-            @Override
-            public double nextDouble() {
-                return 0.99;
-            }
-        };
-        Battle battle = BattleFixture.started(List.of(aglaea, ally), List.of(enemy), noCrit);
-        // "while the Garmentmaker (衣匠) is on the field" -- held fixed, and it is also the condition the rule needs.
-        battle.summonMemosprite(aglaea);
-        if (threaded) {
-            battle.fire(com.laosun.aluminium.trigger.TriggerPayload.Simple.of(TriggerEvent.ALLY_ATTACK, ally, enemy, 1, 0));
-        }
-        double before = enemy.getCurrentHp();
-        // Note: COMMON, not SKILL: her Skill heals/summons the Garmentmaker (衣匠) (no damage at all), so her attack is the basic one.
-        battle.castImmediate(aglaea.getSkills().get(SkillType.COMMON), aglaea, List.of(enemy));
-        double dealt = before - enemy.getCurrentHp();
-        Assertions.assertFalse(enemy.isDeath(), "the judged hit must not kill the victim");
-        Assertions.assertTrue(dealt > 0 && dealt < 0.5 * before,
-                "a real measurement, not the whole bar: " + dealt + " of " + before);
-        return dealt;
     }
 
     /** What one battle looks like after BATTLE_START, with or without the technique declared. */

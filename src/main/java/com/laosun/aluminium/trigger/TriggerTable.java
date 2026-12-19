@@ -2138,6 +2138,14 @@ public class TriggerTable {
                         variable.substring(SelectorPrefix.OTHER_ALLY_STATE_COUNT_PREFIX.length()).trim());
             }
             if (attribute != null) {
+                if (variable.startsWith(SelectorPrefix.SUMMON_ATTR_PREFIX)) {
+                    CanHit summon = ctx.battle() == null || ctx.owner() == null
+                            ? null : ctx.battle().summonOf(ctx.owner());
+                    return summon == null ? Double.NaN : summon.getAttribute(attribute).get();
+                }
+                if (variable.startsWith(SelectorPrefix.ACTOR_ATTR_PREFIX)) {
+                    return ctx.actor() == null ? Double.NaN : ctx.actor().getAttribute(attribute).get();
+                }
                 return ownerAttribute(ctx.owner(), attribute);
             }
             if (resource != null) {

@@ -171,6 +171,12 @@ public class Summon extends CanHit {
     private boolean panelLess;
 
     /**
+     * States this summon's automatic target selection prefers, in order (1402's Garmentmaker prefers enemies under
+     * 「间隙织线」). Empty means the ordinary aggro-weighted draw. Set from {@code MemospriteSpec.target_preference}.
+     */
+    private java.util.List<String> preferredTargetStates = java.util.List.of();
+
+    /**
      * A summon's 「%生命上限」 damage reads the <b>summoner's</b> Max HP, not its own.
      *
      * <p><b>Why this is not the servant's own sheet.</b> Three sources agree, and they were checked in this order:

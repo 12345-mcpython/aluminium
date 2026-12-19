@@ -52,6 +52,7 @@ public final class DamageOp implements OpHandler<DamageArgs> {
                 effect.getCritDamage(),
                 effect.getCastCategory(),
                 Boolean.TRUE.equals(effect.getUnboosted()),
+                Boolean.TRUE.equals(effect.getJointAttack()),
                 effect.getCountedLaughs(),
                 Boolean.TRUE.equals(effect.getSplit()),
                 Boolean.TRUE.equals(effect.getPerTarget()),

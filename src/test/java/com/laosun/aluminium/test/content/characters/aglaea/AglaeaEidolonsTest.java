@@ -7,6 +7,7 @@ import com.laosun.aluminium.damage.Damage;
 import com.laosun.aluminium.entity.Character;
 import com.laosun.aluminium.entity.Summon;
 import com.laosun.aluminium.entity.Enemy;
+import com.laosun.aluminium.entity.StubEnemy;
 import com.laosun.aluminium.enums.AttributeType;
 import com.laosun.aluminium.enums.DamageElement;
 import com.laosun.aluminium.enums.DamageType;
@@ -140,6 +141,20 @@ public class AglaeaEidolonsTest {
                 "and so does the Garmentmaker's attack");
     }
 
+    /**
+     * The technique marks a random enemy at battle start; E1's 15% vulnerability must be there before any later
+     * Aglaea attack, otherwise a teammate acting first would miss it. The target is the same for both runs, so the
+     * ratio is the 15% alone.
+     */
+    @Test
+    public void theTechniqueThreadCarriesTheEidolonOneVulnerability() {
+        double e0 = techniqueAllyHit(0);
+        double e1 = techniqueAllyHit(1);
+        Assertions.assertTrue(e0 > 0, "precondition: the ally's hit lands");
+        Assertions.assertEquals(1.15, e1 / e0, 1e-6,
+                "E1 is active before Aglaea's first attack because the technique itself applied the mark");
+    }
+
     // ---------------------------------------------------------------------------------------------------------------
     // 星魂 2: a layer per action, up to three, cleared by another ally's cast.
     // ---------------------------------------------------------------------------------------------------------------
@@ -153,24 +168,44 @@ public class AglaeaEidolonsTest {
         Assertions.assertEquals(0.0, defenceIgnoreAfter(1, 3), 1e-9, "and nothing at all below E2");
     }
 
-    /** 「衣匠行动时」 half: the memosprite's own turn start stacks HER copy, not Aglaea's. */
+    /**
+     * 「当阿格莱雅或衣匠行动时，使阿格莱雅与衣匠造成的伤害无视目标 14% 的防御力」: each action adds one layer
+     * to BOTH copies (the game's Rank02 listener adds the modifier to Caster + CasterServant), capped at three.
+     */
     @Test
-    public void theMemospriteStacksItsOwnCopy() {
+    public void eitherActionStacksBothCopies() {
         Character aglaea = CharacterFactory.create(AGLAEA, LEVEL, false, null, null, 2);
         Enemy enemy = BattleFixture.monster();
         Battle battle = BattleFixture.started(List.of(aglaea), List.of(enemy), BattleFixture.alwaysRoll(0.0));
         Summon garmentmaker = battle.summonMemosprite(aglaea);
         battle.processRequests();
-        double hersBefore = aglaea.getAttribute(AttributeType.DEFENCE_IGNORE).get();
 
         battle.fire(com.laosun.aluminium.trigger.TriggerPayload.Simple.of(
                 TriggerEvent.TURN_START, garmentmaker, garmentmaker, 0, 0));
         battle.processRequests();
 
+        Assertions.assertEquals(0.14, aglaea.getAttribute(AttributeType.DEFENCE_IGNORE).get(), 1e-9,
+                "「衣匠…行动时」 — her copy also gets a layer");
         Assertions.assertEquals(0.14, garmentmaker.getAttribute(AttributeType.DEFENCE_IGNORE).get(), 1e-9,
-                "「衣匠…行动时」 — the memosprite gets its own layer");
-        Assertions.assertEquals(hersBefore, aglaea.getAttribute(AttributeType.DEFENCE_IGNORE).get(), 1e-9,
-                "and her copy is untouched by the memosprite's action");
+                "and so does the memosprite's");
+
+        battle.fire(com.laosun.aluminium.trigger.TriggerPayload.Simple.of(
+                TriggerEvent.TURN_START, aglaea, aglaea, 0, 0));
+        battle.processRequests();
+        Assertions.assertEquals(0.28, aglaea.getAttribute(AttributeType.DEFENCE_IGNORE).get(), 1e-9,
+                "「阿格莱雅…行动时」 — both copies move together");
+        Assertions.assertEquals(0.28, garmentmaker.getAttribute(AttributeType.DEFENCE_IGNORE).get(), 1e-9);
+
+        for (int i = 0; i < 4; i++) {
+            battle.fire(com.laosun.aluminium.trigger.TriggerPayload.Simple.of(
+                    TriggerEvent.TURN_START, i % 2 == 0 ? aglaea : garmentmaker,
+                    i % 2 == 0 ? aglaea : garmentmaker, 0, 0));
+        }
+        battle.processRequests();
+        Assertions.assertEquals(0.42, aglaea.getAttribute(AttributeType.DEFENCE_IGNORE).get(), 1e-9,
+                "「最多叠加 3 层」");
+        Assertions.assertEquals(0.42, garmentmaker.getAttribute(AttributeType.DEFENCE_IGNORE).get(), 1e-9,
+                "both copies are capped together");
     }
 
     /** 「持续至除自身与衣匠以外的任意单位主动施放技能时」 — a teammate's cast clears BOTH copies. */
@@ -182,12 +217,11 @@ public class AglaeaEidolonsTest {
         Battle battle = BattleFixture.started(List.of(aglaea, ally), List.of(enemy), BattleFixture.alwaysRoll(0.0));
         Summon garmentmaker = battle.summonMemosprite(aglaea);
         battle.processRequests();
-        for (int i = 0; i < 2; i++) {
-            battle.fire(com.laosun.aluminium.trigger.TriggerPayload.Simple.of(
-                    TriggerEvent.TURN_START, aglaea, aglaea, 0, 0));
-            battle.fire(com.laosun.aluminium.trigger.TriggerPayload.Simple.of(
-                    TriggerEvent.TURN_START, garmentmaker, garmentmaker, 0, 0));
-        }
+        battle.fire(com.laosun.aluminium.trigger.TriggerPayload.Simple.of(
+                TriggerEvent.TURN_START, aglaea, aglaea, 0, 0));
+        battle.fire(com.laosun.aluminium.trigger.TriggerPayload.Simple.of(
+                TriggerEvent.TURN_START, garmentmaker, garmentmaker, 0, 0));
+        battle.processRequests();
         Assertions.assertEquals(0.28, aglaea.getAttribute(AttributeType.DEFENCE_IGNORE).get(), 1e-9,
                 "precondition: her copy is stacked");
         Assertions.assertEquals(0.28, garmentmaker.getAttribute(AttributeType.DEFENCE_IGNORE).get(), 1e-9,
@@ -243,6 +277,104 @@ public class AglaeaEidolonsTest {
                 "thunder: " + plainThunder + " -> " + penetratedThunder);
         Assertions.assertEquals(plainPhysical, penetratedPhysical, EPS,
                 "physical must not move: the sentence names 雷, so the modifier sits on DAMAGE_PENETRATION_THUNDER only");
+    }
+
+    /**
+     * 星魂 6: 「当阿格莱雅或衣匠的速度高于 160/240/320 点时，其造成的连携攻击伤害提高 10%/30%/60%」. Each attacker
+     * reads its OWN current speed; the tier is the highest threshold strictly exceeded (160 is still only the 10% tier's
+     * lower bound, 240 still 10%, 320 still 30%).
+     */
+    @Test
+    public void theJointAttackBoostFollowsEachAttackersSpeed() {
+        JointRun base = aglaeaSpeedRun(150);
+        for (double[] tier : new double[][]{{160, 0}, {161, 0.1}, {240, 0.1}, {241, 0.3}, {320, 0.3}, {321, 0.6}}) {
+            JointRun run = aglaeaSpeedRun(tier[0]);
+            double expected = base.herJoint * (1 + base.herBoost + tier[1]) / (1 + base.herBoost);
+            Assertions.assertEquals(expected, run.herJoint, 1e-6 * Math.max(1, expected),
+                    "Aglaea's speed " + tier[0] + ": the joint half gets +" + tier[1]);
+        }
+
+        MemoJointRun memoBase = memoJointAtSpeed(150);
+        for (double[] tier : new double[][]{{160, 0}, {161, 0.1}, {240, 0.1}, {241, 0.3}, {320, 0.3}, {321, 0.6}}) {
+            MemoJointRun run = memoJointAtSpeed(tier[0]);
+            double expected = memoBase.damage * (1 + memoBase.boost + tier[1]) / (1 + memoBase.boost);
+            Assertions.assertEquals(expected, run.damage, 1e-6 * Math.max(1, expected),
+                    "Garmentmaker's speed " + tier[0] + ": its joint half gets +" + tier[1]);
+        }
+    }
+
+    /** The talent's 附加伤害 is not a 连携攻击, so the E6 speed tiers must leave it alone. */
+    @Test
+    public void theJointAttackDoesNotBoostTheTalentRider() {
+        JointRun slow = aglaeaSpeedRun(150);
+        JointRun fast = aglaeaSpeedRun(321);
+        Assertions.assertEquals(slow.rider, fast.rider, 1e-6 * Math.max(1, slow.rider),
+                "the talent's additional instance is not tagged joint, so E6 does not boost it");
+    }
+
+    /** The Garmentmaker's own 忆灵技能 1 is not part of the joint attack and must not get the E6 boost either. */
+    @Test
+    public void theE6JointBoostStaysOffTheMemospriteOwnAttack() {
+        double slow = memospriteOwnAttack(150);
+        double fast = memospriteOwnAttack(321);
+        Assertions.assertEquals(slow, fast, 1e-6 * Math.max(1, slow),
+                "its automatic 【刺纹之陷】 is not a 连携攻击 damage instance");
+    }
+
+    /**
+     * 星魂 1: the joint attack is two attacks (Aglaea's and the Garmentmaker's), so its 20-energy clause fires twice;
+     * E0 has no clause, so the difference is 40.
+     */
+    @Test
+    public void theJointAttackPaysFortyEnergy() {
+        Assertions.assertEquals(40.0, energyAfterEnhancedBasic(1) - energyAfterEnhancedBasic(0), 1e-9,
+                "连携攻击 = 2 次攻击 ⇒ 2 × 20 能量");
+    }
+
+    /** 战技's 50% Max HP heal reads the current skill row; E3's 「战技等级+2」 makes it 55%. */
+    @Test
+    public void theSkillHealsMoreAtTheThirdEidolon() {
+        double e0 = skillHealAt(0);
+        double e3 = skillHealAt(3);
+        Assertions.assertTrue(e0 > 0, "precondition: the heal lands");
+        Assertions.assertEquals(0.55 / 0.5, e3 / e0, 1e-6,
+                "Lv12's 0.55 share vs Lv10's 0.5");
+    }
+
+    /**
+     * 星魂 5: 「天赋等级+2」 raises the memosprite's HP panel (TALENT:4/5) and the talent rider (TALENT:0); 「忆灵技
+     * 等级+1」 raises the Garmentmaker's attack row (slot 1).
+     */
+    @Test
+    public void theMemospritePanelAndAttackFollowTheTalentLevel() {
+        Character e4 = CharacterFactory.create(AGLAEA, LEVEL, false, null, null, 4);
+        Battle b4 = BattleFixture.started(List.of(e4), List.of(BattleFixture.monster()), BattleFixture.seeded());
+        Summon m4 = b4.summonMemosprite(e4);
+        b4.processRequests();
+        Character e5 = CharacterFactory.create(AGLAEA, LEVEL, false, null, null, 5);
+        Battle b5 = BattleFixture.started(List.of(e5), List.of(BattleFixture.monster()), BattleFixture.seeded());
+        Summon m5 = b5.summonMemosprite(e5);
+        b5.processRequests();
+
+        Assertions.assertEquals(0.66 * e4.getMaxHp() + 720, m4.getMaxHp(), 1e-6,
+                "Talent Lv10: 66% Max HP + 720");
+        Assertions.assertEquals(0.704 * e5.getMaxHp() + 828, m5.getMaxHp(), 1e-6,
+                "Talent Lv12 (E5's +2): 70.4% Max HP + 828");
+        double attack4 = memospriteAttackDamage(4);
+        double attack5 = memospriteAttackDamage(5);
+        Assertions.assertTrue(attack4 > 0, "precondition: the Garmentmaker attacks");
+        Assertions.assertEquals(1.21 / 1.1, attack5 / attack4, 1e-6,
+                "E5's 忆灵技+1 raises slot 1's share from 1.1/0.66 to 1.21/0.726");
+    }
+
+    /** E5 raises the Talent to Lv12; the talent rider's 30% cell becomes 33.6%, while E4's stays 30%. */
+    @Test
+    public void theTalentRiderGrowsAtTheFifthEidolon() {
+        double atE4 = talentRiderDamage(4);
+        double atE5 = talentRiderDamage(5);
+        Assertions.assertTrue(atE4 > 0, "precondition: the rider lands");
+        Assertions.assertEquals(0.336 / 0.3, atE5 / atE4, 1e-6,
+                "TALENT:0 is 0.3 at Lv10 and 0.336 at Lv12");
     }
 
     // ---------------------------------------------------------------------------------------------------------------
@@ -328,6 +460,8 @@ public class AglaeaEidolonsTest {
     private static double energyAfterAttack(int eidolon, boolean byGarmentmaker) {
         Character aglaea = CharacterFactory.create(AGLAEA, LEVEL, false, null, null, eidolon);
         Enemy enemy = BattleFixture.monster();
+        enemy.setAttribute(AttributeType.HEALTH, new com.laosun.aluminium.model.DoubleValue(100_000));
+        enemy.heal(100_000);
         Character ally = CharacterFactory.create(1001, LEVEL);
         // An outside rule stamps 【间隙织线】, so the Eidolon's clause is the only difference between the two runs.
         EffectSpec thread = new EffectSpec();
@@ -338,13 +472,18 @@ public class AglaeaEidolonsTest {
         ally.setTriggerTable(new TriggerTable(9702, List.of(TriggerSpecs.rule(
                 TriggerEvent.ALLY_ATTACK.name(), List.of(), thread))));
         Battle battle = BattleFixture.started(List.of(aglaea, ally), List.of(enemy), BattleFixture.alwaysRoll(0.0));
-        battle.summonMemosprite(aglaea);
+        Summon garmentmaker = battle.summonMemosprite(aglaea);
+        battle.processRequests();
         battle.fire(com.laosun.aluminium.trigger.TriggerPayload.Simple.of(TriggerEvent.ALLY_ATTACK, ally, enemy, 1, 0));
         Assertions.assertTrue(enemy.getBuffManager().hasState(THREAD), "precondition: the victim is threaded");
 
         double before = aglaea.getCurrentEnergy();
-        battle.fire(com.laosun.aluminium.trigger.TriggerPayload.Simple.of(TriggerEvent.ATTACK_FINISHED,
-                byGarmentmaker ? battle.summonOf(aglaea) : aglaea, enemy, 1, 0));
+        if (byGarmentmaker) {
+            garmentmaker.getSkills().get(SkillType.COMMON).execute(battle, garmentmaker, List.of(enemy));
+        } else {
+            battle.castImmediate(aglaea.getSkills().get(SkillType.COMMON), aglaea, List.of(enemy));
+        }
+        battle.processRequests();
         return aglaea.getCurrentEnergy() - before;
     }
 
@@ -383,6 +522,204 @@ public class AglaeaEidolonsTest {
             battle.processRequests();
         }
         return aglaea.getAttribute(AttributeType.DEFENCE_IGNORE).get();
+    }
+
+    private record JointRun(double herJoint, double memoJoint, double rider, double herBoost, double memoBoost) {
+    }
+
+    private record MemoJointRun(double damage, double boost) {
+    }
+
+    /** One fixed damage hit by a teammate on the enemy the technique threaded at battle start. */
+    private static double techniqueAllyHit(int eidolon) {
+        Character aglaea = CharacterFactory.create(AGLAEA, LEVEL, false, null, null, eidolon);
+        aglaea.getBuffManager().addBuff(new com.laosun.aluminium.buff.StateBuff("sys:technique", 1));
+        Character ally = CharacterFactory.create(1001, LEVEL);
+        Enemy first = BattleFixture.monster();
+        Enemy second = BattleFixture.monster();
+        for (Enemy enemy : List.of(first, second)) {
+            enemy.setAttribute(AttributeType.HEALTH, new com.laosun.aluminium.model.DoubleValue(100_000));
+            enemy.heal(100_000);
+        }
+        Battle battle = BattleFixture.started(List.of(aglaea, ally), List.of(first, second),
+                BattleFixture.alwaysRoll(0.99));
+        Enemy threaded = battle.enemyUnits().stream()
+                .filter(enemy -> enemy.getBuffManager().hasState(THREAD))
+                .findFirst().orElseThrow(() -> new AssertionError("the technique marked no enemy"));
+        double before = threaded.getCurrentHp();
+        battle.applyDamage(threaded, new Damage(ally, threaded, DamageElement.THUNDER, DamageType.NORMAL, 1000));
+        battle.processRequests();
+        return before - threaded.getCurrentHp();
+    }
+
+    private static Enemy e6Enemy() {
+        return StubEnemy.named("e6-dummy")
+                .withHealth(10_000_000)
+                .withDefence(0)
+                .withToughness(100)
+                .build();
+    }
+
+    /**
+     * Sets a unit's speed exactly by adding the difference as a PURE SPEED modifier. Used after the Ultimate so the
+     * 短视之惩 attack snapshot has already been taken at the base speed.
+     */
+    private static void setSpeed(Battle battle, com.laosun.aluminium.entity.CanHit unit, double speed) {
+        double current = unit.getAttribute(AttributeType.SPEED).get();
+        unit.getBuffManager().addBuff(com.laosun.aluminium.buff.StatModifierBuff.of(
+                AttributeType.SPEED, "pure", speed - current, "buff", 5, false));
+        battle.processRequests();
+        Assertions.assertEquals(speed, unit.getAttribute(AttributeType.SPEED).get(), 1e-6,
+                "precondition: the speed fixture lands exactly on " + speed);
+    }
+
+    /** The full enhanced basic after an E6 Ultimate, with each speed-controlled attacker's joint half measured. */
+    private static JointRun aglaeaSpeedRun(double herSpeed) {
+        Character aglaea = CharacterFactory.create(AGLAEA, LEVEL, false, null, null, 6);
+        Enemy enemy = e6Enemy();
+        Battle battle = BattleFixture.started(List.of(aglaea), List.of(enemy), BattleFixture.alwaysRoll(0.99));
+        battle.castImmediate(aglaea.getSkills().get(SkillType.ULTRA), aglaea, List.of(enemy));
+        battle.processRequests();
+        Summon garmentmaker = battle.summonOf(aglaea);
+        Assertions.assertNotNull(garmentmaker, "precondition: the Ultimate summoned it");
+        setSpeed(battle, aglaea, herSpeed);
+        setSpeed(battle, garmentmaker, 150);
+
+        double[] herJoint = {0};
+        double[] memoJoint = {0};
+        double[] rider = {0};
+        battle.addDamageObserver((damage, applied, hpLoss, shieldAbsorbed, died) -> {
+            if (damage.getAttacker() == aglaea && damage.getSkillKey() == 8) {
+                herJoint[0] += applied;
+            }
+            if (damage.getAttacker() == garmentmaker && damage.isJointAttack()) {
+                memoJoint[0] += applied;
+            }
+            if (damage.getAttacker() == aglaea && damage.getType() == DamageType.ADDITIONAL) {
+                rider[0] += applied;
+            }
+        });
+        battle.castImmediate(aglaea.getSkills().get(SkillType.COMMON), aglaea, List.of(enemy));
+        battle.processRequests();
+
+        double herBoost = aglaea.getAttribute(AttributeType.THUNDER_DAMAGE_BOOST).get()
+                + aglaea.getAttribute(AttributeType.ALL_DAMAGE_TYPE_BOOST).get()
+                + aglaea.getAttribute(AttributeType.BASIC_ATTACK_DAMAGE_BOOST).get();
+        double memoBoost = garmentmaker.getAttribute(AttributeType.THUNDER_DAMAGE_BOOST).get()
+                + garmentmaker.getAttribute(AttributeType.ALL_DAMAGE_TYPE_BOOST).get()
+                + garmentmaker.getAttribute(AttributeType.FOLLOW_UP_DAMAGE_BOOST).get();
+        return new JointRun(herJoint[0], memoJoint[0], rider[0], herBoost, memoBoost);
+    }
+
+    /**
+     * Only the Garmentmaker's half is driven, so no Aglaea attack (and no E4 speed stack from her attack) can move the
+     * memosprite's speed between the fixture and its damage.
+     */
+    private static MemoJointRun memoJointAtSpeed(double memoSpeed) {
+        Character aglaea = CharacterFactory.create(AGLAEA, LEVEL, false, null, null, 6);
+        Enemy enemy = e6Enemy();
+        Battle battle = BattleFixture.started(List.of(aglaea), List.of(enemy), BattleFixture.alwaysRoll(0.99));
+        battle.castImmediate(aglaea.getSkills().get(SkillType.ULTRA), aglaea, List.of(enemy));
+        battle.processRequests();
+        Summon garmentmaker = battle.summonOf(aglaea);
+        setSpeed(battle, aglaea, 150);
+        setSpeed(battle, garmentmaker, memoSpeed);
+
+        double[] damage = {0};
+        battle.addDamageObserver((d, applied, hpLoss, shieldAbsorbed, died) -> {
+            if (d.getAttacker() == garmentmaker && d.isJointAttack()) {
+                damage[0] += applied;
+            }
+        });
+        battle.fire(com.laosun.aluminium.trigger.TriggerPayload.Cast.of(TriggerEvent.BASIC_ATTACK,
+                aglaea, enemy, 1, 0, SkillCategory.NORMAL, 8, 0, List.of(enemy)));
+        battle.processRequests();
+        double boost = garmentmaker.getAttribute(AttributeType.THUNDER_DAMAGE_BOOST).get()
+                + garmentmaker.getAttribute(AttributeType.ALL_DAMAGE_TYPE_BOOST).get()
+                + garmentmaker.getAttribute(AttributeType.FOLLOW_UP_DAMAGE_BOOST).get();
+        return new MemoJointRun(damage[0], boost);
+    }
+
+    /** The Garmentmaker's automatic attack (not its joint half), measured at two speeds. */
+    private static double memospriteOwnAttack(double memoSpeed) {
+        Character aglaea = CharacterFactory.create(AGLAEA, LEVEL, false, null, null, 6);
+        Enemy enemy = e6Enemy();
+        Battle battle = BattleFixture.started(List.of(aglaea), List.of(enemy), BattleFixture.alwaysRoll(0.99));
+        battle.castImmediate(aglaea.getSkills().get(SkillType.ULTRA), aglaea, List.of(enemy));
+        battle.processRequests();
+        Summon garmentmaker = battle.summonOf(aglaea);
+        setSpeed(battle, aglaea, 150);
+        setSpeed(battle, garmentmaker, memoSpeed);
+        double[] damage = {0};
+        battle.addDamageObserver((d, applied, hpLoss, shieldAbsorbed, died) -> {
+            if (d.getAttacker() == garmentmaker) {
+                damage[0] += applied;
+            }
+        });
+        garmentmaker.getSkills().get(SkillType.COMMON).execute(battle, garmentmaker, List.of(enemy));
+        battle.processRequests();
+        return damage[0];
+    }
+
+    /** Energy gained by her enhanced basic on a fresh target, at the given Eidolon rank. */
+    private static double energyAfterEnhancedBasic(int eidolon) {
+        Character aglaea = CharacterFactory.create(AGLAEA, LEVEL, false, null, null, eidolon);
+        Enemy enemy = e6Enemy();
+        Battle battle = BattleFixture.started(List.of(aglaea), List.of(enemy), BattleFixture.alwaysRoll(0.0));
+        battle.castImmediate(aglaea.getSkills().get(SkillType.ULTRA), aglaea, List.of(enemy));
+        battle.processRequests();
+        aglaea.setCurrentEnergy(10);
+        double before = aglaea.getCurrentEnergy();
+        battle.castImmediate(aglaea.getSkills().get(SkillType.COMMON), aglaea, List.of(enemy));
+        battle.processRequests();
+        return aglaea.getCurrentEnergy() - before;
+    }
+
+    /** How much the skill's heal restores to an 80%-damaged Garmentmaker at the given Eidolon rank. */
+    private static double skillHealAt(int eidolon) {
+        Character aglaea = CharacterFactory.create(AGLAEA, LEVEL, false, null, null, eidolon);
+        Battle battle = BattleFixture.started(List.of(aglaea), List.of(BattleFixture.monster()),
+                BattleFixture.seeded());
+        Summon garmentmaker = battle.summonMemosprite(aglaea);
+        battle.processRequests();
+        garmentmaker.takeDamage(garmentmaker.getMaxHp() * 0.8);
+        double before = garmentmaker.getCurrentHp();
+        battle.fire(com.laosun.aluminium.trigger.TriggerPayload.Simple.of(
+                TriggerEvent.SKILL_CAST, aglaea, null, 0, 0));
+        return garmentmaker.getCurrentHp() - before;
+    }
+
+    /** The main-target damage of one Garmentmaker 【刺纹之陷】 at the given Eidolon rank. */
+    private static double memospriteAttackDamage(int eidolon) {
+        Character aglaea = CharacterFactory.create(AGLAEA, LEVEL, false, null, null, eidolon);
+        Enemy enemy = StubEnemy.named("garment-attack-dummy")
+                .withHealth(10_000_000).withDefence(0).withToughness(100).build();
+        Battle battle = BattleFixture.started(List.of(aglaea), List.of(enemy), BattleFixture.alwaysRoll(0.99));
+        Summon garmentmaker = battle.summonMemosprite(aglaea);
+        battle.processRequests();
+        double before = enemy.getCurrentHp();
+        garmentmaker.getSkills().get(SkillType.COMMON).execute(battle, garmentmaker, List.of(enemy));
+        battle.processRequests();
+        return before - enemy.getCurrentHp();
+    }
+
+    /** The talent's additional instance (by Aglaea) on one ordinary basic attack. */
+    private static double talentRiderDamage(int eidolon) {
+        Character aglaea = CharacterFactory.create(AGLAEA, LEVEL, false, null, null, eidolon);
+        Enemy enemy = StubEnemy.named("talent-rider-dummy")
+                .withHealth(10_000_000).withDefence(0).withToughness(100).build();
+        Battle battle = BattleFixture.started(List.of(aglaea), List.of(enemy), BattleFixture.alwaysRoll(0.99));
+        battle.summonMemosprite(aglaea);
+        battle.processRequests();
+        double[] rider = {0};
+        battle.addDamageObserver((d, applied, hpLoss, shieldAbsorbed, died) -> {
+            if (d.getAttacker() == aglaea && d.getType() == DamageType.ADDITIONAL) {
+                rider[0] += applied;
+            }
+        });
+        battle.castImmediate(aglaea.getSkills().get(SkillType.COMMON), aglaea, List.of(enemy));
+        battle.processRequests();
+        return rider[0];
     }
 
     /**

@@ -191,7 +191,9 @@ public class AglaeaMemospriteTest {
         EffectSpec heal = present.getFirst().effects().getFirst();
         Assertions.assertEquals("HEAL", heal.getOp());
         Assertions.assertEquals("target_max_hp", heal.getScale());
-        Assertions.assertEquals(0.5, heal.getPercent(), EPS, "skill 140202's #1 at Lv10 (the prose's row)");
+        Assertions.assertEquals("SKILL:0", heal.getPercentFromSkillParam(),
+                "skill 140202's #1 is read at the skill's current level (50% at Lv10, 55% after E3's +2)");
+        Assertions.assertNull(heal.getPercent(), "the literal share was replaced by the row read");
         Assertions.assertEquals("summon", heal.getTarget());
 
         Battle empty = battle();
@@ -215,7 +217,7 @@ public class AglaeaMemospriteTest {
         TriggerTable.CompiledRule summoning = ultimate.stream()
                 .filter(rule -> rule.effects().stream().anyMatch(effect -> "SUMMON".equals(effect.getOp())))
                 .findFirst().orElseThrow();
-        Assertions.assertEquals(List.of("SUMMON", "HEAL", "APPLY_BUFF", "START_COUNTDOWN", "ADVANCE"),
+        Assertions.assertEquals(List.of("SUMMON", "HEAL", "APPLY_BUFF", "REMOVE_COUNTDOWN", "START_COUNTDOWN", "ADVANCE"),
                 summoning.effects().stream().map(EffectSpec::getOp).toList(),
                 "the order the sentence writes them -- SUMMON must come first (the other three aim at the summon, "
                         + "and the stance is ANCHORED to it, which needs it to exist), the stance \"Aglaea enters that stance\" (「阿格莱雅进入"

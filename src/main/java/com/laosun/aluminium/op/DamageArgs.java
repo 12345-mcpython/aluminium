@@ -31,6 +31,7 @@ import java.util.List;
  * @param critDamage      a fixed crit damage override, or {@code null}
  * @param castCategory    the category the instance is stamped with, or {@code null}
  * @param unboosted       whether the instance skips the boost zone
+ * @param jointAttack     whether the instance carries the game's joint-attack tag (连携攻击)
  * @param countedLaughs   a fixed Elation laugh count, or {@code null}
  * @param split           whether the magnitude is the TOTAL, divided among the victims
  * @param perTarget       whether the event's hit count multiplies the magnitude
@@ -52,6 +53,7 @@ public record DamageArgs(String attacker,
                   Double critDamage,
                   String castCategory,
                   boolean unboosted,
+                  boolean jointAttack,
                   Double countedLaughs,
                   boolean split,
                   boolean perTarget,

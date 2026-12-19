@@ -3661,7 +3661,22 @@ public class Battle implements BattlePort {
     public double applyAdditionalDamage(CanHit attacker, CanHit target, DamageElement element, double base,
                                         Double fixedCritRate, Double fixedCritDamage, DamageType type,
                                         com.laosun.aluminium.enums.SkillCategory castCategory, boolean unboosted) {
+        return applyAdditionalDamage(attacker, target, element, base, fixedCritRate, fixedCritDamage, type,
+                castCategory, unboosted, false);
+    }
+
+    /**
+     * The same, with the instance optionally carrying the game's joint-attack tag (1402's Garmentmaker's half of
+     * 「孤锋千吻」).
+     *
+     * @param jointAttack {@code true} when the instance is part of a joint attack (连携攻击)
+     */
+    public double applyAdditionalDamage(CanHit attacker, CanHit target, DamageElement element, double base,
+                                        Double fixedCritRate, Double fixedCritDamage, DamageType type,
+                                        com.laosun.aluminium.enums.SkillCategory castCategory, boolean unboosted,
+                                        boolean jointAttack) {
         Damage extra = new Damage(attacker, target, element, type == null ? DamageType.ADDITIONAL : type, base, castCategory);
+        extra.setJointAttack(jointAttack);
         if (unboosted) {
             // 「该伤害不受加成影响」 (light cone 23013's rider): the share is stated, so it takes no boost zone.
             extra.skipsBoostZone();

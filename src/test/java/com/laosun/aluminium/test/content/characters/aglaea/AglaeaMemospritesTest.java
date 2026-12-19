@@ -1,6 +1,7 @@
 package com.laosun.aluminium.test.content.characters.aglaea;
 
 import com.laosun.aluminium.engine.Battle;
+import com.laosun.aluminium.battle.AutoPolicy;
 import com.laosun.aluminium.damage.Damage;
 import com.laosun.aluminium.entity.Enemy;
 import com.laosun.aluminium.entity.Character;
@@ -158,9 +159,139 @@ public class AglaeaMemospritesTest {
     }
 
     private static void fireSummonAttack(Battle battle, Summon summon, Enemy victim) {
-        battle.fire(com.laosun.aluminium.trigger.TriggerPayload.Simple.of(
-                com.laosun.aluminium.enums.TriggerEvent.SUMMON_ATTACK, summon, victim, 1, 0));
+        summon.getSkills().get(com.laosun.aluminium.enums.SkillType.COMMON)
+                .execute(battle, summon, List.of(victim));
         battle.processRequests();
+    }
+
+    /**
+     * 忆灵技能 2「行动时自动施放【刺纹之陷】，优先攻击处于【间隙织线】状态下的敌人」: the auto-policy's target choice
+     * reads the stored {@code target_preference} and picks the threaded enemy even when it is not the weighted roll's
+     * first candidate.
+     */
+    @Test
+    public void theMemospritePrefersTheThreadedEnemy() {
+        Character aglaea = CharacterFactory.create(AGLAEA, LEVEL);
+        Enemy left = BattleFixture.monster();
+        Enemy aimed = BattleFixture.monster();
+        Enemy right = BattleFixture.monster();
+        Battle battle = BattleFixture.started(List.of(aglaea), List.of(left, aimed, right), BattleFixture.seeded());
+        Summon garmentmaker = battle.summonMemosprite(aglaea);
+        battle.processRequests();
+        aimed.getBuffManager().addBuff(new com.laosun.aluminium.buff.StateBuff("char:1402/gap_thread", 5));
+
+        var decision = new AutoPolicy().choose(battle, garmentmaker);
+        Assertions.assertNotNull(decision, "the memosprite has an action");
+        Assertions.assertSame(aimed, decision.targets().getFirst(),
+                "「优先攻击处于【间隙织线】状态下的敌人」 — the preferred target is the main target");
+        Assertions.assertSame(garmentmaker.getSkills().get(com.laosun.aluminium.enums.SkillType.COMMON),
+                decision.skill(), "the automatic cast is 【刺纹之陷】 (its COMMON attack)");
+    }
+
+    /**
+     * 「倒计时存在期间再次施放终结技将重置倒计时」: the old countdown is removed before the new one is placed, so the
+     * action order holds ONE countdown and its full action value is restored.
+     */
+    @Test
+    public void theUltimateReplacesTheCountdown() {
+        Character aglaea = CharacterFactory.create(AGLAEA, LEVEL);
+        Enemy enemy = BattleFixture.monster();
+        Battle battle = BattleFixture.started(List.of(aglaea), List.of(enemy), BattleFixture.alwaysRoll(0.0));
+        battle.castImmediate(aglaea.getSkills().get(com.laosun.aluminium.enums.SkillType.ULTRA),
+                aglaea, List.of(enemy));
+        battle.processRequests();
+        Assertions.assertEquals(1, battle.countdownsOf(aglaea).size());
+        var first = battle.countdownsOf(aglaea).getFirst();
+        double fullTime = battle.queue().nextActionTimeOf(first);
+        battle.queue().advanceActionByPercent(first, 0.5);
+        Assertions.assertTrue(battle.queue().nextActionTimeOf(first) < fullTime,
+                "precondition: the first countdown was pulled closer");
+
+        battle.castImmediate(aglaea.getSkills().get(com.laosun.aluminium.enums.SkillType.ULTRA),
+                aglaea, List.of(enemy));
+        battle.processRequests();
+
+        Assertions.assertEquals(1, battle.countdownsOf(aglaea).size(),
+                "「重置倒计时」 — still exactly one countdown, not a second one");
+        var second = battle.countdownsOf(aglaea).getFirst();
+        Assertions.assertNotSame(first, second, "a fresh countdown replaces the old one");
+        Assertions.assertEquals(fullTime, battle.queue().nextActionTimeOf(second), 1e-6,
+                "its action value is back at the full cycle");
+    }
+
+    /** 星魂 3 also raises the memosprite's talent row, so the speed stack reads 57.2 (Lv7) instead of 55 (Lv6). */
+    @Test
+    public void theMemospriteSpeedStackFollowsTheThirdEidolon() {
+        Character aglaea = CharacterFactory.create(AGLAEA, LEVEL, false, null, null, 3);
+        Enemy enemy = BattleFixture.monster();
+        enemy.setAttribute(com.laosun.aluminium.enums.AttributeType.HEALTH,
+                new com.laosun.aluminium.model.DoubleValue(100_000));
+        enemy.heal(100_000);
+        Battle battle = BattleFixture.started(List.of(aglaea), List.of(enemy), BattleFixture.alwaysRoll(0.0));
+        Summon garmentmaker = battle.summonMemosprite(aglaea);
+        battle.processRequests();
+        double before = garmentmaker.getAttribute(com.laosun.aluminium.enums.AttributeType.SPEED).get();
+        enemy.getBuffManager().addBuff(new com.laosun.aluminium.buff.StateBuff("char:1402/gap_thread", 5));
+
+        fireSummonAttack(battle, garmentmaker, enemy);
+
+        Assertions.assertEquals(57.2,
+                garmentmaker.getAttribute(com.laosun.aluminium.enums.AttributeType.SPEED).get() - before, 1e-6,
+                "忆灵技能 3 (slot 3) is Lv7 at E3, whose first cell is 57.2");
+    }
+
+    /** 星魂 4's cap raise replaces the base rule, so one memosprite hit still adds exactly one layer (up to 7). */
+    @Test
+    public void theEidolonFourCapIsOneLayerPerMemospriteAttack() {
+        Assertions.assertEquals(6, memospriteStacksAfter(3, 7), "E3 caps the memosprite's own speed stacks at 6");
+        Assertions.assertEquals(1, memospriteStacksAfter(4, 1), "E4 does not double-add on the first attack");
+        Assertions.assertEquals(7, memospriteStacksAfter(4, 8), "E4 raises the single-layer cap to 7");
+    }
+
+    /**
+     * The Garmentmaker's half of 【孤锋千吻】 is a 连携攻击 and therefore also stacks its own 【匠躯】. At E4 Aglaea's
+     * own half also grants a layer, so one joint attack yields two.
+     */
+    @Test
+    public void theMemospriteJointAttackStacksSpeed() {
+        Assertions.assertEquals(1, stacksAfterJointAttack(0),
+                "E0: only the Garmentmaker's joint half stacks (Aglaea's half grants nothing before E4)");
+        Assertions.assertEquals(2, stacksAfterJointAttack(4),
+                "E4: Aglaea's half AND the Garmentmaker's joint half each grant one");
+    }
+
+    private static int memospriteStacksAfter(int eidolon, int attacks) {
+        Character aglaea = CharacterFactory.create(AGLAEA, LEVEL, false, null, null, eidolon);
+        Enemy enemy = BattleFixture.monster();
+        enemy.setAttribute(com.laosun.aluminium.enums.AttributeType.HEALTH,
+                new com.laosun.aluminium.model.DoubleValue(100_000));
+        enemy.heal(100_000);
+        Battle battle = BattleFixture.started(List.of(aglaea), List.of(enemy), BattleFixture.alwaysRoll(0.0));
+        Summon garmentmaker = battle.summonMemosprite(aglaea);
+        battle.processRequests();
+        for (int i = 0; i < attacks; i++) {
+            enemy.getBuffManager().addBuff(new com.laosun.aluminium.buff.StateBuff("char:1402/gap_thread", 5));
+            fireSummonAttack(battle, garmentmaker, enemy);
+        }
+        return garmentmaker.getBuffManager().stacksOf("char:1402/artisan_body");
+    }
+
+    private static int stacksAfterJointAttack(int eidolon) {
+        Character aglaea = CharacterFactory.create(AGLAEA, LEVEL, false, null, null, eidolon);
+        Enemy enemy = BattleFixture.monster();
+        enemy.setAttribute(com.laosun.aluminium.enums.AttributeType.HEALTH,
+                new com.laosun.aluminium.model.DoubleValue(100_000));
+        enemy.heal(100_000);
+        Battle battle = BattleFixture.started(List.of(aglaea), List.of(enemy), BattleFixture.alwaysRoll(0.0));
+        battle.castImmediate(aglaea.getSkills().get(com.laosun.aluminium.enums.SkillType.ULTRA),
+                aglaea, List.of(enemy));
+        battle.processRequests();
+        Summon garmentmaker = battle.summonOf(aglaea);
+        Assertions.assertNotNull(garmentmaker, "precondition: the Ultimate summoned it");
+        battle.castImmediate(aglaea.getSkills().get(com.laosun.aluminium.enums.SkillType.COMMON),
+                aglaea, List.of(enemy));
+        battle.processRequests();
+        return garmentmaker.getBuffManager().stacksOf("char:1402/artisan_body");
     }
 
     /**
@@ -207,13 +338,16 @@ public class AglaeaMemospritesTest {
     private static int layersAfterHerAttack(int eidolon) {
         Character aglaea = CharacterFactory.create(AGLAEA, LEVEL, false, null, null, eidolon);
         Enemy enemy = BattleFixture.monster();
+        enemy.setAttribute(com.laosun.aluminium.enums.AttributeType.HEALTH,
+                new com.laosun.aluminium.model.DoubleValue(100_000));
+        enemy.heal(100_000);
         Battle battle = BattleFixture.started(List.of(aglaea), List.of(enemy), BattleFixture.alwaysRoll(0.0));
         Summon garmentmaker = battle.summonMemosprite(aglaea);
         battle.processRequests();
         for (int hit = 0; hit < 9; hit++) {
             enemy.getBuffManager().addBuff(new com.laosun.aluminium.buff.StateBuff("char:1402/gap_thread", 5));
-            battle.fire(com.laosun.aluminium.trigger.TriggerPayload.Simple.of(
-                    com.laosun.aluminium.enums.TriggerEvent.ATTACK_FINISHED, aglaea, enemy, 1, 0));
+            battle.castImmediate(aglaea.getSkills().get(com.laosun.aluminium.enums.SkillType.COMMON),
+                    aglaea, List.of(enemy));
             battle.processRequests();
         }
         return garmentmaker.getBuffManager().stacksOf("char:1402/artisan_body");

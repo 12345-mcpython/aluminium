@@ -55,6 +55,8 @@ import java.util.List;
  *                   an independent HP bar
  * @param outOfBounds whether this memosprite is Out-of-Bounds (界外): our side and the enemy cannot actively select
  *                    it as a target while it is on the field
+ * @param targetPreference states an automatically acting memosprite prefers as targets (1402's 「优先攻击处于
+ *                         【间隙织线】状态的敌人」), or {@code null}/empty for the ordinary aggro draw
  */
 public record MemospriteSpec(@SerializedName("name") String name,
                              @SerializedName("source") String source,
@@ -71,7 +73,8 @@ public record MemospriteSpec(@SerializedName("name") String name,
                              */
                              @SerializedName("resources") List<com.laosun.aluminium.model.ResourceSpec> resources,
                              @SerializedName("health_link") Boolean healthLink,
-                             @SerializedName("out_of_bounds") Boolean outOfBounds) {
+                             @SerializedName("out_of_bounds") Boolean outOfBounds,
+                             @SerializedName("target_preference") List<String> targetPreference) {
 
     /**
      * One Memosprite skill (忆灵技能) of this memosprite, as the game states it: a SLOT and the level its row is read at.
@@ -86,25 +89,36 @@ public record MemospriteSpec(@SerializedName("name") String name,
     }
 
     /**
+     * A parameter of one skill row of the summoner, used by a panel entry whose numbers move with that skill's
+     * level. Reader: 1402's memosprite Max HP is the TALENT row's percent and flat cells at the current talent
+     * level, so E5's 「天赋等级+2」 moves the memosprite's Max HP.
+     *
+     * @param skill a {@link com.laosun.aluminium.enums.SkillType} name of the summoner
+     * @param index the 0-based parameter index in that row
+     */
+    public record ParamRef(@SerializedName("skill") String skill, @SerializedName("index") Integer index) {
+    }
+
+    /**
      * A spec with a panel and <b>no attack</b> - the ordinary case, since a document states an attack for
      * only some memosprites.
      */
     public MemospriteSpec(String name, String source, String note, List<Panel> panel) {
-        this(name, source, note, panel, null, null, null, null, null);
+        this(name, source, note, panel, null, null, null, null, null, null, null, null);
     }
 
     /**
      * The same, with an attack and no aggro - the shape most specs have.
      */
     public MemospriteSpec(String name, String source, String note, List<Panel> panel, Attack attack) {
-        this(name, source, note, panel, attack, null, null, null, null);
+        this(name, source, note, panel, attack, null, null, null, null, null, null, null);
     }
 
     /**
      * The original six, before the servant id and its skill rows existed -- kept so every existing caller still compiles.
      */
     public MemospriteSpec(String name, String source, String note, List<Panel> panel, Attack attack, Double aggro) {
-        this(name, source, note, panel, attack, aggro, null, null, null);
+        this(name, source, note, panel, attack, aggro, null, null, null, null, null, null);
     }
 
     /**
@@ -112,7 +126,7 @@ public record MemospriteSpec(@SerializedName("name") String name,
      */
     public MemospriteSpec(String name, String source, String note, List<Panel> panel, Attack attack, Double aggro,
                           Integer servantId, List<SkillRow> skills, List<ResourceSpec> resources) {
-        this(name, source, note, panel, attack, aggro, servantId, skills, resources, null);
+        this(name, source, note, panel, attack, aggro, servantId, skills, resources, null, null, null);
     }
 
     /**
@@ -120,7 +134,16 @@ public record MemospriteSpec(@SerializedName("name") String name,
      */
     public MemospriteSpec(String name, String source, String note, List<Panel> panel, Attack attack, Double aggro,
                           Integer servantId, List<SkillRow> skills, List<ResourceSpec> resources, Boolean healthLink) {
-        this(name, source, note, panel, attack, aggro, servantId, skills, resources, healthLink, null);
+        this(name, source, note, panel, attack, aggro, servantId, skills, resources, healthLink, null, null);
+    }
+
+    /**
+     * The full pre-target-preference shape, kept for callers that build a spec with the Out-of-Bounds flag.
+     */
+    public MemospriteSpec(String name, String source, String note, List<Panel> panel, Attack attack, Double aggro,
+                          Integer servantId, List<SkillRow> skills, List<ResourceSpec> resources, Boolean healthLink,
+                          Boolean outOfBounds) {
+        this(name, source, note, panel, attack, aggro, servantId, skills, resources, healthLink, outOfBounds, null);
     }
 
     /**
@@ -136,25 +159,29 @@ public record MemospriteSpec(@SerializedName("name") String name,
      * @param flat      a flat addition after the share, or {@code null} for none
      * @param source    {@code "resource:<name>"} to derive from a battle-level RESOURCE instead of an attribute, or
      *                  {@code null} for the attribute behaviour every shipped panel uses
+     * @param percentFrom optional summoner-skill parameter supplying the share instead of the literal {@code percent}
+     * @param flatFrom    optional summoner-skill parameter supplying the flat term instead of the literal {@code flat}
      */
     public record Panel(@SerializedName("attribute") String attribute,
                         @SerializedName("percent") Double percent,
                         @SerializedName("flat") Double flat,
                         @SerializedName("source") String source,
-                        @SerializedName("by_ability") Boolean byAbility) {
+                        @SerializedName("by_ability") Boolean byAbility,
+                        @SerializedName("percent_from") ParamRef percentFrom,
+                        @SerializedName("flat_from") ParamRef flatFrom) {
 
         /**
          * The attribute-derived panel, which is every panel with no {@code source}.
          */
         public Panel(String attribute, Double percent, Double flat) {
-            this(attribute, percent, flat, null, null);
+            this(attribute, percent, flat, null, null, null, null);
         }
 
         /**
          * The resource-derived panel, with nothing said about abilities.
          */
         public Panel(String attribute, Double percent, Double flat, String source) {
-            this(attribute, percent, flat, source, null);
+            this(attribute, percent, flat, source, null, null, null);
         }
     }
 
@@ -193,6 +220,8 @@ public record MemospriteSpec(@SerializedName("name") String name,
      *                would over-hit every neighbour.
      * @param neighbourStance  the toughness the neighbours lose, or {@code null} for the same as the main target.
      *                Reader: the same sentence's 破韧值 单体 30 / 扩散 15.
+     * @param skillSlot the memosprite data slot whose current-level row supplies the two shares, or {@code null} to
+     *                  keep the literal {@code percent} / {@code neighbour_percent} fixed
      */
     public record Attack(@SerializedName("element") String element,
                          @SerializedName("base") String base,
@@ -201,20 +230,21 @@ public record MemospriteSpec(@SerializedName("name") String name,
                          @SerializedName("shape") String shape,
                          @SerializedName("stance") Double stance,
                          @SerializedName("neighbour_percent") Double neighbourPercent,
-                         @SerializedName("neighbour_stance") Double neighbourStance) {
+                         @SerializedName("neighbour_stance") Double neighbourStance,
+                         @SerializedName("skill_slot") Integer skillSlot) {
 
         /**
          * The same without a toughness value -- an attack that does not touch the bar, the default.
          */
         public Attack(String element, String base, Double percent, Integer hits, String shape) {
-            this(element, base, percent, hits, shape, null, null, null);
+            this(element, base, percent, hits, shape, null, null, null, null);
         }
 
         /**
          * The same with only the main target's toughness value.
          */
         public Attack(String element, String base, Double percent, Integer hits, String shape, Double stance) {
-            this(element, base, percent, hits, shape, stance, null, null);
+            this(element, base, percent, hits, shape, stance, null, null, null);
         }
     }
 }

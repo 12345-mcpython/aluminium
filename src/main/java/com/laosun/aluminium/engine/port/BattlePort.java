@@ -76,6 +76,7 @@ public interface BattlePort {
     public Countdown startCountdown(CanHit owner, String name, double speed);
     public Countdown startCountdown(String name, double speed);
     public double applyAdditionalDamage(CanHit attacker, CanHit target, DamageElement element, double base, Double fixedCritRate, Double fixedCritDamage, DamageType type, SkillCategory castCategory, boolean unboosted);
+    public double applyAdditionalDamage(CanHit attacker, CanHit target, DamageElement element, double base, Double fixedCritRate, Double fixedCritDamage, DamageType type, SkillCategory castCategory, boolean unboosted, boolean jointAttack);
     public double applyAdditionalDamage(CanHit attacker, CanHit target, DamageElement element, double base, Double fixedCritRate, Double fixedCritDamage, DamageType type, SkillCategory castCategory);
     public double applyAdditionalDamage(CanHit attacker, CanHit target, DamageElement element, double base, Double fixedCritRate, Double fixedCritDamage, DamageType type);
     public double applyAdditionalDamage(CanHit attacker, CanHit target, DamageElement element, double base, Double fixedCritRate, Double fixedCritDamage);

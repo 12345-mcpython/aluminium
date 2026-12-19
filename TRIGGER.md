@@ -258,6 +258,7 @@ _note  _source  _status  _gaps  _divergences  _changelog  _literal_reason  _comm
 | `damage_did_not_crit` | 这一发**没有暴击**（只在 `DAMAGE_SETTLED` 上，掷骰已发生）|
 | `damage_is_additional` | 这一发是不是追加伤害 |
 | `damage_is_main_target` | 这一发是不是打在**指定目标**上（Blast 的**中心**为真、相邻为假；随机/弹射为假）|
+| `damage_is_joint_attack` | 这一发是不是**连携攻击**的一部分（`DAMAGE { joint_attack: true }`；数据技能那一半由 `damage_skill_key` 认，读者 1402 星魂 6）|
 | `damage_type_is <类型>` | 这一发的伤害类型（`NORMAL` / `ADDITIONAL` / `TALENT` / `DOT` …；规则自己用 `damage_type` 盖的章也算） |
 | `damage_has_no_cast` | 这一发没有施放来源 |
 | `damage_element_is_self` | 这一发的属性 = 我自己的属性 |
@@ -302,6 +303,7 @@ _note  _source  _status  _gaps  _divergences  _changelog  _literal_reason  _comm
 | 前缀 | 例 |
 |---|---|
 | `self_attr:` | `self_attr:ATTACK >= 1000` |
+| `summon_attr:` / `actor_attr:` | `summon_attr:SPEED > 160`（规则主人的忆灵）/ `actor_attr:SPEED >= 100`（事件发起者）；对象不在场或事件没有 actor 时判假 |
 | `self_stacks:` / `actor_stacks:` / `target_stacks:` | `self_stacks:白花之刻 >= 2` |
 | `self_resource:` / `self_resource_before:` / `summon_resource:` | `self_resource:充能 >= 3` / `self_resource_before:热意 < 20`（**这一次变化之前**的值；只在 `RESOURCE_CHANGED` 且资源同名时可读，否则判假） |
 | `party_resource:` / `party_resource_before:` | 全队计数器（如 `party_resource:elation:punchline >= 40`）/ 它**在这次变化之前**的值（阈值跨越用，读者 1511 天赋「我方笑点首次达到 40 点」） |
@@ -519,6 +521,13 @@ SUPER_BREAK              TAUNT                    TICK_DOT                 WAIVE
 | `"ignore_weakness": true` | 即使元素**不是**目标的弱点也照削（正文「无视弱点属性」） |
 
 ⚠ 不写 `stance` ⇒ 行为与过去完全一致（不削韧）。⚠ `ignore_weakness` 只影响**削不削**，不影响伤害与击破元素。
+
+#### 5.3.1a′ `DAMAGE` 的连携攻击章：`joint_attack`
+
+`{ "op": "DAMAGE", ..., "joint_attack": true }` 给这一实例盖上**连携攻击**章，给 `damage_is_joint_attack` 读。
+规则自己生成的那一半（1402 衣匠在【孤锋千吻】里的 200%/90%）需要显式写；**数据技能结算的那一半**
+（阿格莱雅自己的槽 8 行）由 `damage_skill_key == 8` 认，因为引擎没有给数据技能打这个章。
+它是一枚伤害章，不是增伤区：要给它加伤害的规则仍写 `BOOST_DAMAGE` / `MODIFY_DAMAGE_TAKEN`，并按读者自己的条件收窄。
 
 #### 5.3.1b `IGNORE_WEAKNESS`：让**这一次施放**无视弱点（2026-10-31）
 
