@@ -403,7 +403,7 @@ _note  _source  _status  _gaps  _divergences  _changelog  _literal_reason  _comm
 
 ## 5. 效果
 
-### 5.1 引擎能执行的 op（wired 闭集，共 67 个）
+### 5.1 引擎能执行的 op（wired 闭集，共 68 个）
 
 ```
 ABSORB_DAMAGE            ADD_DAMAGE               ADD_ELEMENTAL_WEAKNESS   ADD_STACK
@@ -422,10 +422,11 @@ REMOVE_STATE             REPLACE_SKILL            RESERVE_MAX_HP           RESET
 RESET_RULE_CHANCE        RESET_TRIGGER_LIMIT      RESIST_DEBUFF            RETURN
 SET_STACKS               SHARE_DAMAGE             SHIELD                   SPEND_RESOURCE
 SPEND_STEPS              START_COUNTDOWN          SUMMON                   SUMMON_SERVANT
-SUPER_BREAK              TAUNT                    TICK_DOT
+SUPER_BREAK              TAUNT                    TICK_DOT                 WAIVE_SKILL_COST
 ```
 
 - **`DEPART` / `RETURN`**：「**离场**」与它精确的反向 - `DEPART` 把目标设为**不可被选为目标**（`CanHit.setUntargetable`）并从**行动序列**移除（`Queue.removeCombatant`）；`RETURN` 把两件事都撤回（`Queue.addCombatant`，按引擎「中途加入」的规则**排一整周期之后**）。读者：1223 貊泽 天赋「场上存在【猎物】时进入【离场】状态」。⚠ 这正是 §6 那条：**一次性动作**必须成对写，读时活门（`while_state`）管不了它。
+- **`WAIVE_SKILL_COST`**：`{ "skill_id": 9 }` 让指定**数据行**的战斗内战技点价格归零，在施放前生效；施放后再退点既不能让零战技点的施放发生，也会留下一次不该有的花费事件。读者：1310 星魂 1。
 - `REDUCE_TOUGHNESS` 是**声明了但还没实现**的 op；写它会装载期报错并说明原因。
 - **`SHARE_DAMAGE`**（只在 `DEALING_DAMAGE` 上）：`{"percent": 0.65, "target": "self"}` 表示「这一发的 65% **由目标承担**」—— 本发只保留 35%，并按**同元素/同攻击者/同 65% 基数**给 `target` 另开一发（走它自己的防御/抗性区，结算在当次之后）。读者：1208 符玄【穷观阵】。
 - `REPLACE_SKILL` 有两个方向：**装上**（`skill` + `skill_id` + 一个寿命）与 **`"remove": true`**（把该槽位的替换取下、恢复原来的行；不带 `skill_id`、不带寿命）。重复装上**同一**替换是 no-op（否则第二个会把强化行记成「原始」，卸下时反而装回去）。读者：1111 卢卡「≥2 层时强化 / <2 层时恢复」

@@ -34,7 +34,7 @@ public final class NumberProviders {
      * place to be registered.
      */
     static final Set<String> TYPES = Set.of(
-            "const", "skill_param", "cast_param", "summon_param", "resource", "attr", "stacks",
+            "const", "skill_param", "cast_param", "summon_param", "resource", "attr", "hp_percent", "stacks",
             // "目标每有 1 个负面效果" (1006 Eidolon 1): a debuff COUNT as a number.
             "debuffs",
             // "场上每有 1 个敌方目标" (1312 Eidolon 1): a head COUNT.
@@ -95,6 +95,10 @@ public final class NumberProviders {
             // which is what "how far the effect-hit rate is above 80%" needs (an attribute, not a counter).
             case "floor" -> Math.floor(resolve(requireOperand(provider.getInput(), "floor", "input"), effect, ctx));
             case "attr" -> attributeOf(provider, ctx);
+            // 「生命值越低受到的伤害越低」 (1310 Firefly (流萤)'s talent): the owner's current HP as a
+            // fraction of Max HP, so a rule can compose the reduction curve from the same live reading
+            // the condition language calls `hp_percent`.
+            case "hp_percent" -> hpPercentOf(provider, ctx);
             case "stacks" -> stacksOf(provider, ctx);
             // "目标每有 1 个负面效果" (1006 Eidolon 1): a COUNT of debuffs, so a rule can pay one point per debuff.
             // A provider rather than a scale because GAIN_ENERGY reads every `scale` as a share of max energy;
@@ -207,6 +211,13 @@ public final class NumberProviders {
                 if (provider.getWhose() != null && !provider.getWhose().equals("owner")
                         && !provider.getWhose().equals("target")) {
                     throw new IllegalArgumentException("\"" + field + "\" of type \"attr\" names whose \""
+                            + provider.getWhose() + "\"; it is owner or target" + where);
+                }
+            }
+            case "hp_percent" -> {
+                if (provider.getWhose() != null && !provider.getWhose().equals("owner")
+                        && !provider.getWhose().equals("target")) {
+                    throw new IllegalArgumentException("\"" + field + "\" of type \"hp_percent\" names whose \""
                             + provider.getWhose() + "\"; it is owner or target" + where);
                 }
             }
@@ -395,6 +406,37 @@ public final class NumberProviders {
             throw new IllegalStateException("an \"attr\" provider names whose \"" + whose + "\"; it is owner or target");
         }
         return provider.getAbove() == null ? value : Math.max(0, value - provider.getAbove());
+    }
+
+    /**
+     * A unit's <b>current HP percentage</b>: {@code {"type": "hp_percent"}} reads the rule owner,
+     * {@code "whose": "target"} reads the event's target.
+     *
+     * <p>The provider is the number form of the condition variable {@code hp_percent}; both read
+     * {@code currentHp / maxHp}, so a condition and a magnitude composed from it cannot disagree about
+     * whose bar is meant or what unit it is in. A unit with no positive Max HP is loud: a share of an
+     * empty bar is not a number.
+     */
+    private static double hpPercentOf(NumberProvider provider, TriggerContext ctx) {
+        String whose = provider.getWhose() == null ? "owner" : provider.getWhose();
+        CanHit unit;
+        if ("owner".equals(whose)) {
+            unit = ctx.owner();
+        } else if ("target".equals(whose)) {
+            unit = ctx.target();
+        } else {
+            throw new IllegalStateException("an \"hp_percent\" provider names whose \"" + whose
+                    + "\"; it is owner or target");
+        }
+        if (unit == null) {
+            throw new IllegalStateException("an \"hp_percent\" provider with whose \"" + whose
+                    + "\" has no such unit in this event");
+        }
+        if (unit.getMaxHp() <= 0) {
+            throw new IllegalStateException("an \"hp_percent\" provider reads " + unit.getName()
+                    + ", whose Max HP is " + unit.getMaxHp());
+        }
+        return unit.getCurrentHp() / unit.getMaxHp();
     }
 
     /**

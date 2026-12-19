@@ -270,6 +270,11 @@ public final class TriggerEffects {
             if (Boolean.TRUE.equals(args.coexist())) {
                 buff.setKeepsSiblings(true);
             }
+            if (Boolean.TRUE.equals(lifetime.getValueLive()) && buff instanceof com.laosun.aluminium.buff.StatModifierBuff liveValue) {
+                // Re-read the whole value expression on every attribute computation: a derived stat such as
+                // 1310's "Break Effect follows current ATK" has no event that would re-attach a frozen modifier.
+                liveValue.makeLive(() -> TriggerMagnitudes.valueOf(spec, ctx));
+            }
             if (Boolean.TRUE.equals(spec.getPerStackLive())) {
                 // "raise X% for each 1 stack held ..." as a SUSTAINED aura (reader family: fourteen documents). The share is
                 // asked for on every read, so the aura follows the count -- a snapshot would only be right at the instant it
@@ -1228,12 +1233,23 @@ public final class TriggerEffects {
         if (source == null || source.getStance() <= 0) {
             return;                                   // nothing to convert: an instance that reduces no toughness
         }
-        double converted = source.getStance() * TriggerMagnitudes.shareOf(args.magnitude(), ctx.firing());
+        CanHit attacker = ctx.firing().actor() != null ? ctx.firing().actor() : ctx.firing().owner();
+        if (attacker == null) {
+            return;
+        }
+        double stance = source.getStance()
+                * (1 + attacker.getBuffManager().toughnessBoost())
+                * (1 + attacker.getAttribute(AttributeType.WEAKNESS_BREAK_EFFICIENCY).get());
+        double share = TriggerMagnitudes.shareOf(args.magnitude(), ctx.firing());
+        double base = com.laosun.aluminium.damage.BreakDamageCalculator.breakBaseOf(attacker)
+                * (1 + attacker.getAttribute(AttributeType.BREAKING_EFFECT).get())
+                * stance * share;
         for (CanHit target : ctx.targets()) {
             if (target == null || target.isDeath()) {
                 continue;
             }
-            ctx.battle().applyAdditionalDamage(ctx.firing().owner(), target, source.getElement(), converted);
+            ctx.battle().applyAdditionalDamage(attacker, target, source.getElement(), base,
+                    null, null, DamageType.SUPER_BREAK, source.getCastCategory());
         }
     }
 

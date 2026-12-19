@@ -927,6 +927,46 @@
       "key": "char:1310/complete_combustion_countdown"
     },
     {
+      "name": "char:1310/countdown_delays",
+      "owner": "1310",
+      "kind": "char",
+      "used_by": [
+        "1310"
+      ],
+      "zh": "完全燃烧倒计时延后次数",
+      "key": "char:1310/countdown_delays"
+    },
+    {
+      "name": "char:1310/eidolon4_effect_resistance",
+      "owner": "1310",
+      "kind": "char",
+      "used_by": [
+        "1310"
+      ],
+      "zh": "星魂4燃烧效果抵抗",
+      "key": "char:1310/eidolon4_effect_resistance"
+    },
+    {
+      "name": "char:1310/talent_combustion_effect_resistance",
+      "owner": "1310",
+      "kind": "char",
+      "used_by": [
+        "1310"
+      ],
+      "zh": "天赋燃烧效果抵抗",
+      "key": "char:1310/talent_combustion_effect_resistance"
+    },
+    {
+      "name": "char:1310/trace_alpha_break_effect",
+      "owner": "1310",
+      "kind": "char",
+      "used_by": [
+        "1310"
+      ],
+      "zh": "行迹α击破特攻",
+      "key": "char:1310/trace_alpha_break_effect"
+    },
+    {
       "name": "char:1312/next_skill_refund",
       "owner": "1312",
       "kind": "char",

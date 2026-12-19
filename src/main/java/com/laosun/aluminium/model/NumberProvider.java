@@ -35,7 +35,7 @@ public final class NumberProvider {
 
     /**
      * One of the closed set in {@code NumberProviders}: {@code const} / {@code skill_param} / {@code cast_param} /
-     * {@code summon_param} / {@code resource} / {@code attr} / {@code add} / {@code sub} / {@code mul} / {@code div} /
+     * {@code summon_param} / {@code resource} / {@code attr} / {@code hp_percent} / {@code add} / {@code sub} / {@code mul} / {@code div} /
      * {@code min} / {@code max} / {@code negate} / {@code abs} / {@code avg}.
      */
     @SerializedName("type")

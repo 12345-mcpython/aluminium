@@ -1123,6 +1123,23 @@ public abstract class CanHit implements BattleEvent, MoveEvent, DamageEvent, Att
     }
 
     /**
+     * Waives the skill-point cost of one data slot for this battle.
+     *
+     * @param dataSlot the skill's data slot
+     */
+    public void waiveSkillPointCost(int dataSlot) {
+        skillBonuses.waiveCost(dataSlot);
+    }
+
+    /**
+     * @param skill the skill about to be settled
+     * @return whether this unit's current battle waives that skill's skill-point cost
+     */
+    public boolean waivesSkillPointCost(Skill skill) {
+        return skill != null && skillBonuses.waivesCost(skill.getSkillSlot());
+    }
+
+    /**
      * Raises one of a <b>memosprite</b>'s own skills by {@code delta}, addressed by its <b>data slot</b>.
      *
      * <p>The memosprite half of {@link #raiseSkillLevel}: 「忆灵技等级+1」 names a data slot (1 / 3 / 5 …), not a

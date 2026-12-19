@@ -309,17 +309,6 @@ public class HardcodedSkillRowRatchetTest {
                     "the document states …终结技期间可无视弱点属性削减敌方韧性，并使敌方全体全属性抗性降低20%，持续至终结技结束。 and that number IS talent(4) #2 "
                             + "0.1/0.2/0.25, whose clause reads 激活终结技。终结技期间可无视弱点属性削减敌方韧性，并使敌方全体全属性抗性降低#2[i]%，持续至终结 — the literal "
                             + "freezes a row that moves with the level (max_level 15): read it, or record why not"),
-            Map.entry("1310 combustion_breaks_faster MODIFY_DAMAGE_TAKEN percent=0.2",
-                    "the document states …且施放强化普攻、强化战技时自身弱点击破效率提高50%、使敌方目标受到装甲「萨姆 — its _note records: 提高 **20%**」= "
-                            + "`MODIFY_DAMAGE_TAKEN { percent: 0.2, damage_type: BREAK, target: all_enemies }` and that number IS "
-                            + "ultra(3) #1 0.1/0.2/0.25, whose clause reads 身弱点击破效率提高#2[i]%、使敌方目标受到装甲「萨姆」造成的击破伤害提高#1[f1]%，持续至本 — the "
-                            + "literal freezes a row that moves with the level (max_level 15): read it, or record why not"),
-            Map.entry("1310 ult_enters_complete_combustion MODIFY_ATTR amount=60.0",
-                    "the document states 1310 流萤 终结技 火萤Ⅳ型-完全燃烧: "
-                            + "「进入「完全燃烧」状态，自身行动提前100%并获得强化普攻和强化战技。「完全燃烧」状态下速度提高60点…行动序列上出现「完全燃烧」倒计时，倒计时回合开始时装甲「萨姆」解除「完全燃烧」状态，倒计时固定拥有70速度。「 "
-                            + "and that number IS ultra(3) #3 30/60/75, whose clause reads "
-                            + "态，自身行动提前100%并获得强化普攻和强化战技。「完全燃烧」状态下速度提高#3[i]点，且施放强化 — the literal freezes a row that moves with the level "
-                            + "(max_level 15): read it, or record why not"),
             Map.entry("1314 collector_attack_deals_extra DAMAGE percent=0.25",
                     "the document states 【收债人】施放攻击后，对每个击中的敌方目标造成1次等同于翡翠25%攻击力的量子属性附加伤害 and that number IS skill(2) #3 "
                             + "0.15/0.25/0.3, whose clause reads 4[i]回合。 【收债人】施放攻击后，对每个击中的敌方目标造成1次等同于翡翠#3[i]%攻击力的量子 — the literal "

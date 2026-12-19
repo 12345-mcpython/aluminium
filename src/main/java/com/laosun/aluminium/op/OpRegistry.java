@@ -104,6 +104,7 @@ public final class OpRegistry {
             new AbsorbDamageOp(),
             new DamageOp(),
             new ConsumeHpOp(),
+            new WaiveSkillCostOp(),
             new SummonOp());
 
     /** {@link #HANDLERS} indexed by op, built once. */

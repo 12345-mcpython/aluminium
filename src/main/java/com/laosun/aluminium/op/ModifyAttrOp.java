@@ -89,6 +89,25 @@ public final class ModifyAttrOp implements OpHandler<ModifyAttrArgs> {
                                 + "(source: " + rule.getSource() + ")");
             }
         }
+        if (Boolean.TRUE.equals(effect.getValueLive())) {
+            if (Boolean.TRUE.equals(effect.getInstance())) {
+                throw new IllegalArgumentException(
+                        "Op " + op + " states \"value_live\" on an instance-scoped modifier; a live stat modifier "
+                                + "stays on the unit and is not a one-hit value (source: " + rule.getSource() + ")");
+            }
+            if (effect.getPerStack() != null && !effect.getPerStack().isBlank()) {
+                throw new IllegalArgumentException(
+                        "Op " + op + " states both \"value_live\" and \"per_stack\": use per_stack_live for a "
+                                + "counter-scaled aura, or a live value that already reads the counter "
+                                + "(source: " + rule.getSource() + ")");
+            }
+            if (effect.getCapScale() != null || effect.getCapPercent() != null || effect.getCapAmount() != null) {
+                throw new IllegalArgumentException(
+                        "Op " + op + " states \"value_live\" together with a ceiling; the live value is re-read as "
+                                + "the whole magnitude, so a ceiling would be silently skipped "
+                                + "(source: " + rule.getSource() + ")");
+            }
+        }
         boolean derivedModifier = effect.getScale() != null && !effect.getScale().isBlank();
         if (effect.getRatio() != null || effect.getValue() != null) {
             // Validated above / centrally: one absolute fraction, or one whole magnitude expression.

@@ -201,6 +201,18 @@ public final class TriggerValidator {
             NumberProviders.validate(effect.getValue(), "value", op, spec);
             rejectValueWithLegacyMagnitude(effect, op, spec);
         }
+        if (Boolean.TRUE.equals(effect.getValueLive())) {
+            if (!"MODIFY_ATTR".equals(op)) {
+                throw new IllegalArgumentException(
+                        "Op " + op + " states \"value_live\", which only MODIFY_ATTR reads: a live magnitude has to "
+                                + "be a stat modifier (source: " + spec.getSource() + ")");
+            }
+            if (effect.getValue() == null) {
+                throw new IllegalArgumentException(
+                        "Op " + op + " states \"value_live\" without \"value\": there is no expression to re-read "
+                                + "(source: " + spec.getSource() + ")");
+            }
+        }
         requireBlocksOnlyOnStates(effect, op, spec);
         requireCountsAsOnNamedBuffs(effect, op, spec);
         requireTargetSelector(effect, op, spec);

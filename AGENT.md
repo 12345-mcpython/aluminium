@@ -146,7 +146,7 @@
   `cap`）、`parts`（一发多基数；每段取 SingleAttack / AoEAttack / `Bounce`（每发重抽一个随机目标））、`blast`（主目标幅度溅射）、`DAMAGE.addSettledFlat` + `ADD_DAMAGE{after_zones:true}`
   （已结算实例上的绝对加算）、`RAISE_SKILL_MULTIPLIER`（按行份额的倍率，可带敌人数窗口）、`RAISE_RESOURCE_MAX`（抬声明上限，区别于抬溢出额度的
   `RAISE_RESOURCE_CAP`）、`per_stack_cap`、`per_stack_live`、`per_stack: target_debuff_count`（`MODIFY_DAMAGE_TAKEN` 上也生效）、
-  `while_resource` + `while_resource_min`；`MODIFY_RULE effect_percent_scale` 同时乘 `percent_from` number-provider 份额
+  `while_resource` + `while_resource_min`、`hp_percent`（number-provider，读规则主人或目标当前生命比例）、`value_live`（`MODIFY_ATTR` 的 `value` provider 在每次属性读取时重算）；`MODIFY_RULE effect_percent_scale` 同时乘 `percent_from` number-provider 份额
   （与字面 `percent`、行份额同一个乘口径）。
 - 事件/寿命：`STACK_GAINED`、`OVERHEAL`、`SUMMON_LEFT`、`WEAKNESS_ADDED`、`HEALED`（携带 `fromCast`，可写
   `from_category`；`from_skill` 仍不可写，因为事件不带技能槽位）、`next_skill:<槽位>`（下一次指定技能）、
@@ -162,6 +162,8 @@
   `scope_category`、`ADD_STACK amount_from_skill_param`、`SHIELD` 的 `add_to_shield` + `cap_*`、`BOOST_TOUGHNESS` 的
   `per_stack`、`VulnerabilityBuff.stackCap` / `setPerDebuffStackCap`、`ADD_ELEMENTAL_WEAKNESS { resistance_down }`
   （植入时按**真插进去的元素**减抗，且「原有弱点」时不触发）。
+  `WAIVE_SKILL_COST { skill_id }` 按数据槽免除战技点，在施放前生效（`CastService` 结算技能点之前）；`SUPER_BREAK`
+  取事件 actor 的攻击者面板，以 `SUPER_BREAK` 伤害类型结算。
 - 多模式终结技：角色文件顶层 `ultra_modes`（槽号列表，如 `[8, 9]`）；`CanHit.ultraModes()` 按终结技当前有效等级
   解析这些行；`SkillPolicy` 返回其中任一行即玩家选择，`Battle.castUltra(user, targets, mode)` / `CastService` 走终结技
   能量与可施放门；`AutoPolicy` 默认取第一行；声明了 `ultra_modes` 的角色若返回未声明的 Ultra 行会被拒绝而不是当成

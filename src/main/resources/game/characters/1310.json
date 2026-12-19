@@ -2,43 +2,44 @@
   "schema": 1,
   "character": 1310,
   "skill_levels": {"COMMON": 6, "SKILL": 10, "TALENT": 10, "ULTRA": 10},
-  "_status": "partial",
-  "_note": "（原 `level_convention` 规则的 `_note`，2026-12-02 随 `skill_levels` 迁移并入 `_gaps`：其中「本文件说明自己的数字来自哪一行」那部分已由 `skill_levels` 取代，其余是登记。）\n本文件说明自己的数字来自哪一行（M-32）。⚠⚠ **登记（本轮的核心判断：寿命又一次不是回合数）**：① **天赋的减伤** ✗ —— 「**生命值越低受到的伤害越低**，生命值**小于等于 20%** 时减伤效果达到最大值，**最多降低 40%**」✗ —— ⭐⭐ 第 215 轮刚刚**确认**了 `hp_percent <= 0.2` 这样的阈值条件**存在** ✓（`TriggerTable` 的注释与 `Numeric.test` 都证实 ✓），所以\"**≤20% 时减伤 40%**\"这一半**在形式上完全可以写** ✓；**没写的原因是寿命** ✗：这个减免要**随她的血量升降而存在或消失** ✓，而 `turns` 只能写回合数 ✗ ⇒ 写成 `permanent` 会**在她被治疗回满后仍然留着 40% 减伤** ✗（**没有症状的错误** ✗）⇒ **按第 209/211 轮同一条理由登记** ✓（\"**寿命不是回合数**\" ✓）；② 「「完全燃烧」状态下减伤效果**维持最大值**，**效果抵抗提高 30%**」✗（跨状态条件 ✗ + **效果抵抗** ✗）；③ 「战斗开始时**若能量不足 50%** 则使其**恢复至 50%**」✗ —— ⭐ 这是一个**阈值** ✓，但引擎**没有\"当前能量百分比\"这个变量** ✗ （`self_max_energy` 读的是**上限** ✗）⇒ 条件**无从表达** ✗；④ 「当**能量恢复至上限**时**解除自身所有负面效果**」✗（`ENERGY_GAINED` ✓ 事件在 ✓、`DISPEL` ✓ op 在 ✓，但\"**是否已到上限**\"这个条件 ✗ 同样缺变量 ✗）；⑤ **秘技**「每个波次开始时为敌方全体**添加火属性弱点**，持续 2 回合」✗（**弱点植入** ✗ + **按波次** ✗；后半的 200% 全体火伤由技能数据结算 ✓）；⑥ **强化普攻/强化战技** ✗（回复 20%/25% 生命上限 ✗ + 添加火属性弱点 ✗ + **按击破特攻缩放**（`0.20×击破特攻+200.00%` ✓ 形状可写 ✓）+ **最多计算 360% 击破特攻** ✗）；⑦ **行迹**段落**为空** ✓（文档未列 ✓）⇒ 无可写 ✓；⑧ **星魂**未读 ✗。 ⚠ **普攻钉第 6 行，其余三槽第 10 行**：文档里每个角色的普攻都写「100% 攻击力」，而普攻表的**第 6 行**才是 1.0（第 10 行是 1.4）—— 逐角色比对，文档数值全部等于第 6 行（AGENT §0.2 第 29 条）。",
+  "_status": "implemented",
+  "_note": "2026-12-19 逐句核完并标记完全实现：当前（强化后）版本已落地，补齐天赋的连续减伤/完全燃烧效果抵抗、强化普攻/强化战技的治疗与火弱点、行迹 α/β/γ、星魂 1 的防御无视与免战技点、星魂 2 的当前版每回合 1 次、星魂 6 的额外弱点击破效率，以及秘技的 200% 群体火伤。`_gaps` 仅保留落地记录，无阻塞。",
   "_gaps": [
-    "✅ **战技的三句已落地（2026-12-03）**：`CONSUME_HP { scale: owner_max_hp, percent: 0.4 }` + `GAIN_ENERGY { scale: target_max_energy, percent: 0.6, target: self }` + `ADVANCE 0.25`（「不足时降至 1 点」由 `consumeHp` 的下限保证）；判据 `FireflyTest.theSkillPaysFortyPercentOfMaxHpAndReturnsSixtyPercentOfTheEnergyCap`。⭐ 原登记说「缺自伤 / 按能量上限回能 / 钳到 1 点」—— 三个能力都早就有，是**过期结论**。",
-    "✅ **终结技的【完全燃烧】已落地（2026-11-11）**：`ult_enters_complete_combustion`（`APPLY_BUFF 完全燃烧 { blocks: \"ultimate\" }` + 两个 `REPLACE_SKILL`（COMPON→8 / SKILL→9）+ `MODIFY_ATTR SPEED amount: 60` + `START_COUNTDOWN 完全燃烧倒计时 speed: 70`）、`the_countdown_ends_combustion`（`REMOVE_STATE` + 两条 `REPLACE_SKILL { remove: true }`）、`combustion_breaks_faster`（`CAST_SETUP` → `WEAKNESS_BREAK_EFFICIENCY 0.5` + **`until: cast_end`** = 「持续至本次攻击结束」）。判据 `FireflyCombustionTest`（7 例）。⚠ **一个读时活门的边界**：+60 速度可以靠 `while_state` 跟着状态走（下一个回合边界重算 ✓），但 `REPLACE_SKILL` 是**一次性动作**、没人重算 ⇒ 必须显式 `remove`。✅ **同句的「击破伤害提高 20%」也已落地（2026-11-11）**：`MODIFY_DAMAGE_TAKEN { percent: 0.2, damage_type: BREAK, target: all_enemies }` + `until: cast_end` ✓ —— ⚠ 旧登记「`MODIFY_DAMAGE_TAKEN` 只能按属性收窄」**过期**（它本来就有 `damage_type` 挡位）。「自身行动提前 100%」早在 `ult_action_advance` ✓。",
-    "⛔ 天赋：生命越低减伤最多 40%（寿命随血量，不是回合）；完全燃烧时效果抵抗 +30% 未写",
-    "✅ **强化战技的混合基数已落地（2026-11-09）**：火萤Ⅳ型-死星过载 的行是 `[2, 1, 0.25, 2, 0.2, 0.1, 3.6]` —— 主目标 = **#5×击破特攻 + #1% 攻击力**、相邻 = **#6×击破特攻 + #2% 攻击力**。用 `SkillEffectSpec.base_terms` 写成两项（击破特攻那项 `main: 4 / adjacent: 5`，攻击力那项 `main: 0 / adjacent: 1`），各项在**结算之前**相加 ⇒ 一个实例、一次暴击。⭐ **「最多计算 #7 = 360% 击破特攻」也落地了**：`base_terms` 的每一项可以带 **`cap`**（指向行里的某一格），引擎在**乘之前**把该属性夹到那一格 —— 击破特攻项写的是 `cap: 6`（= #7）。判据 `SamDeathstarBaseTest` 钉住两项的列号、封顶格与「攻击力那项**不**封顶」。⚠ 原注记说「这条技能目前**还打不到**（【完全燃烧】的换槽未写）」—— **那是过期的**：`ult_enters_complete_combustion` 的两个 `REPLACE_SKILL` 早就在，`FireflyCombustionTest.theUltimateEntersCompleteCombustion` 直接断言终结技后 SKILL 槽 = 数据槽 9。判据仍只读策展表，是因为它钉的是**读法**（列号 / 封顶格 / 攻击力那项不封顶），不是「能不能放」。",
-    "✅ **星魂已读，2 / 3 / 4 / 5 / 6 全部落地（2026-11-11）**：2 = 两条（`eidolon2_a_kill_in_combustion_earns_a_turn` 在 `KILL`、`eidolon2_a_break_in_combustion_earns_a_turn` 在 `BREAK`，各 `EXTRA_TURN` + `cooldown: 1`）；3/5 = 等级（早就在）；4 = `eidolon4_combustion_raises_effect_resistance`（`EFFECT_RESISTANCE 0.5` + `while_state`）；6 = `eidolon6_combustion_fire_penetration`（`DAMAGE_PENETRATION_FIRE 0.2` + `while_state`）—— 星魂 6 后半的「弱点击破效率 50%」是**同一条**（参数表只有 0.2 一个数）⇒ 不重复写。判据 `FireflyCombustionTest`。⛔ **仍未写**：星魂 2 的**强化后**版本（「每回合可触发 1 次，萨姆回合开始时重置」）—— 引擎有 `once_per_turn`，但没有「按回合重置」的显式写法；两版是同一句的两种版本 ⇒ 取「强化前」那版（`cooldown: 1`）。"
+    "✅ **战技与秘技已落地**：`skill_action_advance` 用技能行的 `SKILL:1/2/3` 支付 40% 生命、恢复 60% 能量、提前 25%；秘技在 `WAVE_START` 为敌方全体添加 2 回合火弱点并用 `TECHNIQUE:1` 造成 200% 攻击力的全体火伤。秘技的大地图移动/5 秒层与地图普攻按项目惯例 ⭐ 不建模。判据 `FireflyTest` / `ContentWeaknessClausesTest`。",
+    "✅ **终结技与【完全燃烧】已落地**：`ult_enters_complete_combustion`（状态、强化槽、+60 速度读 `ULTRA:2`、70 速度倒计时、禁终结技）、`ult_action_advance`、`the_countdown_ends_combustion`、`combustion_breaks_faster`（+50% 弱点击破效率、+20% 击破伤害读 `ULTRA:1/0`，`from_self`，`until: cast_end`）。星魂 6 额外 +50% 弱点击破效率由 `eidolon6_enhanced_casts_break_faster` 与之 `coexist`。判据 `FireflyCombustionTest`。",
+    "✅ **天赋已落地**：`talent_damage_reduction_in_combustion` / `talent_damage_reduction_scales_with_hp` 用条件 `hp_percent` 与数值 provider `hp_percent` 复现 40% 减伤、20% 阈值与完全燃烧满减伤（数值读 `TALENT:0/2`）；`talent_combustion_raises_effect_resistance` 与星魂 4 的 +50% 以 `coexist` 相加；开战能量下限与满能量解除负面由 `talent_energy_floor_at_battle_start` / `talent_dispel_when_energy_full` 负责。判据 `FireflyTest` / `FireflyCombustionTest`。",
+    "✅ **强化普攻/强化战技已落地**：`enhanced_basic_heals`（`COMMON:1` 的 20%）、`enhanced_skill_heals`（固定 25%）、`enhanced_skill_adds_fire_weakness`（主目标 + 相邻，2 回合）以及 `skill_effects.json` 槽 9 的 `base_terms`（击破特攻×ATK、360% 封顶）；星魂 1 的 15% 防御无视与免战技点由 `eidolon1_enhanced_skill_ignores_defence` / `eidolon1_enhanced_skill_costs_no_skill_point` 落地。判据 `FireflyCombustionTest` / `SamDeathstarBaseTest`。",
+    "✅ **行迹与星魂已落地**：α（完全燃烧 +25% 击破特攻、强化攻击击破时倒计时延后 10%，每次状态最多 3 次，资源 `char:1310/countdown_delays`）、β（150%/300% 阈值对应 100%/150% 超击破）、γ（ATK 超过 1800 后每 10 点 +0.8% 击破特攻，`value_live`）；E1 防御无视/免战技点、E2 当前版每回合 1 次、E3/E5 等级加成、E4 效果抵抗、E6 火属性穿透与额外弱点击破效率均已入规则。判据 `FireflyTest` / `FireflyCombustionTest` / `SamDeathstarBaseTest`。"
   ],
   "rules": [
     {
       "on": "SKILL_CAST",
       "id": "skill_action_advance",
       "when": [
-        "actor == self"
+        "actor == self",
+        "from_skill_id == 2"
       ],
       "do": [
         {
           "op": "CONSUME_HP",
           "scale": "owner_max_hp",
-          "percent": 0.4,
+          "percent_from_skill_param": "SKILL:1",
           "target": "self"
         },
         {
           "op": "GAIN_ENERGY",
           "scale": "target_max_energy",
-          "percent": 0.6,
+          "percent_from_skill_param": "SKILL:2",
           "target": "self"
         },
         {
           "op": "ADVANCE",
-          "percent": 0.25,
+          "percent_from_skill_param": "SKILL:3",
           "target": "self"
         }
       ],
       "source": "1310 流萤 战技 指令-天火轰击 (131002, BPSkill/SingleAttack): 「消耗等同于自身生命上限40%的生命值固定恢复等同于自身60%能量上限的能量，对指定敌方单体造成等同于装甲「萨姆」200%攻击力的火属性伤害。若当前生命值不足，施放战技时装甲「萨姆」的当前生命值降至1点。使自身下一次行动提前25%。」",
-      "_note": "「消耗等同于自身生命上限 **40%** 的生命值」= `CONSUME_HP { scale: owner_max_hp, percent: 0.4, target: self }` ✓（与 1205 地狱变同一个写法 ✓）；「固定恢复等同于自身 **60%** 能量上限的能量」= `GAIN_ENERGY { scale: target_max_energy, percent: 0.6, target: self }` ✓（`GAIN_ENERGY` 认 `target_max_energy` 这个刻度 ✓，target 是 self ⇒ 读**自己的**能量上限 ✓）；「若当前生命值不足…降至 **1 点**」由 `consumeHp` 的下限保证 ✓（实测不会低于 1 ✓，同 1205 的注记）；「使自身**下一次行动提前 25%**」= `ADVANCE percent: 0.25, target: self` ✓。⚠ 数值 40% / 60% 取自**文档正文**（这一行在 `skills.json` 里**没有 `param_list`** ⇒ 只能写字面量 ✓，同 25% ✓）。⭐ 原登记说这三句「未写（缺自伤 / 按能量上限回能 / 钳到 1 点）」 —— 全部是**过期**结论：三个能力早就有（`CONSUME_HP`、`GAIN_ENERGY` 的 `target_max_energy`、`consumeHp` 的下限）✓。判据 `FireflyTest.theSkillPaysFortyPercentOfMaxHpAndReturnsSixtyPercentOfTheEnergyCap`。"
+      "_note": "「消耗等同于自身生命上限40%的生命值」= `CONSUME_HP { scale: owner_max_hp, percent_from_skill_param: SKILL:1 }`；「固定恢复等同于自身60%能量上限的能量」= `GAIN_ENERGY { scale: target_max_energy, percent_from_skill_param: SKILL:2 }`；「使自身下一次行动提前25%」= `ADVANCE { percent_from_skill_param: SKILL:3 }`。三个数都读战技当前等级的参数行（Lv10 = 0.4 / 0.6 / 0.25，E3 抬到 Lv12 时为 0.4 / 0.62 / 0.25）。`from_skill_id == 2` 只让普通战技承担这套生命/能量/行动提前效果；完全燃烧期间换上的强化战技（槽 9）没有这些代价。「生命不足时降至1点」由 `consumeHp` 的下限保证。判据 `FireflyTest.theSkillPaysFortyPercentOfMaxHpAndReturnsSixtyPercentOfTheEnergyCap` / `theSkillLeavesThreeQuartersOfTheWait`。"
     },
     {
       "on": "ULT_CAST",
@@ -71,10 +72,10 @@
         {
           "op": "MODIFY_ATTR",
           "attribute": "SPEED",
-          "amount": 60,
           "while_state": "char:1310/complete_combustion",
           "permanent": true,
-          "target": "self"
+          "target": "self",
+          "amount_from_skill_param": "ULTRA:2"
         },
         {
           "op": "START_COUNTDOWN",
@@ -83,7 +84,7 @@
         }
       ],
       "source": "1310 流萤 终结技 火萤Ⅳ型-完全燃烧: 「进入「完全燃烧」状态，自身行动提前100%并获得强化普攻和强化战技。「完全燃烧」状态下速度提高60点…行动序列上出现「完全燃烧」倒计时，倒计时回合开始时装甲「萨姆」解除「完全燃烧」状态，倒计时固定拥有70速度。「完全燃烧」状态下装甲「萨姆」无法施放终结技。」 参数 Lv10 = [0.1, 0.5, 30, 70]",
-      "_note": "一条规则五件事，**四件挂在同一个活门上**（`while_state: 完全燃烧`）：\n\n① `APPLY_BUFF 完全燃烧 { blocks: \"ultimate\", permanent: true }` —— 「**无法施放终结技**」= `blocks` 的第三个词 ✓（它与 `skill` / `energy_gain` 同一个闭集，1317 的【结印】用过 `skill,ultimate` ✓）；\n② `REPLACE_SKILL COMMON → 8`、`SKILL → 9` —— 「获得**强化普攻和强化战技**」（8/9 是她自己的强化行，数据 `skill_add_level` 里 131008/131009 就是这两行 ✓）；\n③ `MODIFY_ATTR SPEED amount: 60` —— 「速度提高 **60 点**」= **固定点数**（`amount`），不是百分比 ✗；\n④ `START_COUNTDOWN { speed: 70 }` —— 「行动序列上出现倒计时…固定拥有 **70** 速度」✓（= 1317/1205 那一族的倒计时 idiom ✓）。\n\n⚠ 「自身行动提前 100%」不在这条里：`ult_action_advance` 早有它 ✓（同一次施放，两条规则各管一半）。⚠ ② 换槽**没有** `while_state`：它是**一次性动作**（装上那刻改槽），读时活门管不了它（实测：状态摘掉后槽仍停在 8 ✗）⇒ 倒计时那条要显式 `REPLACE_SKILL { remove: true }`；③ 的 +60 速度**有** `while_state` ✓（属性修饰在下一个回合边界被重算并摘掉 ✓）。",
+      "_note": "终结技一条五件事：`APPLY_BUFF 完全燃烧 { blocks: \"ultimate\", permanent: true }`、两条 `REPLACE_SKILL`（COMMON→8、SKILL→9）、`MODIFY_ATTR SPEED { amount_from_skill_param: ULTRA:2 }` 与 `START_COUNTDOWN { speed: 70 }`。速度读终结技行的 #3（Lv10=60，E5 抬到 Lv12=66），倒计时速度 70 是行的 #4 常量。换槽是一次性动作，由倒计时结束规则显式还原；速度由 `while_state` 跟随状态。判据 `FireflyCombustionTest.theUltimateEntersCompleteCombustion` / `theCountdownEndsTheStateAndEverythingRidingOnIt`。",
       "_status": "implemented"
     },
     {
@@ -100,7 +101,7 @@
         }
       ],
       "source": "1310 流萤 终结技 火萤Ⅳ型-完全燃烧 (131003, Ultra/Enhance): 「进入「完全燃烧」状态，自身行动提前100%并获得强化普攻和强化战技。…」",
-      "_note": "「**自身行动提前 100%**」—— `ADVANCE percent: 1.0` ✓（100% ✓ 写成 **1.0** ✓ —— `percent` 是**分数** ✓，与第 215 轮确认的 `hp_percent` 同一约定 ✓）。⚠ **登记**：① 「进入「完全燃烧」**状态**，并获得**强化普攻和强化战技**」✗（**按状态替换技能** ✗）；② 「「完全燃烧」状态下**速度提高 60 点**」✗ —— ⭐ **形状可写** ✓（`MODIFY_ATTR SPEED **amount: 60**` ✓，定值加值 ✓），但**寿命由倒计时决定** ✗（见下 ✓）；③ 「行动序列上出现「完全燃烧」**倒计时**…倒计时固定拥有 70 速度」✗（**倒计时单位** ✗ —— 引擎有 `COUNTDOWN_TURN` 事件 ✓ 与 `countdown` 身份词 ✓，但**造一个倒计时** ✗）；④ 「「完全燃烧」状态下**无法施放终结技**」✗（禁用技能 ✗）。"
+      "_note": "「自身行动提前100%」= `ADVANCE { percent: 1, target: self }`（同一个 `ULT_CAST`）。进入状态、强化槽、速度、倒计时与禁终结技由 `ult_enters_complete_combustion` 负责；倒计时结束由 `the_countdown_ends_combustion` 负责。判据 `FireflyTest.theUltimateRemovesTheWaitEntirely`。"
     },
     {
       "on": "ENERGY_GAINED",
@@ -117,7 +118,7 @@
         }
       ],
       "source": "流萤 天赋 茧式源火中枢（E:\\turnbasedgamedata\\aluminium_texts\\1310_流萤.md:166，2026-09-30 读）: 「当能量恢复至上限时解除自身所有负面效果。」",
-      "_note": "⭐ 槽位已用权威文本核实 ✓：该句在**天赋**段内 ✓（同段还有「生命值越低受伤越低」「完全燃烧时效果抵抗 +30%」「战斗开始时若能量不足 50% 则恢复至 50%」✓）⇒ ⚠ **属于基础天赋，无星魂/行迹门槛** ✓ ⇒ 不加 `min_eidolon` ✓。⭐ 条件用本段新增的 **`self_energy_percent`** ✓（⚠ 该变量此前不存在 ✓，五处出货注记都把它列为阻碍 ✓：光锥 21017 第二句 ✓、1310 的 ③④ ✓、1215 星魂 2 ✓、21021 的筛选 ✓）；⚠ 事件 `ENERGY_GAINED` ✓（⚠ `1505` 在用 ✓）＋ `actor == self` ✓ 限定\"是**她**回能\"✓。⚠⚠ **`amount: 99` 是表达手法，不是原句数值** ✗：原句说「解除自身**所有**负面效果」✓，而 `DISPEL` 的语义是\"移除**至多 `amount` 个**负面效果\"✗（`TriggerInterpreter:74` ✓）⇒ ⚠ 引擎**没有\"所有\"这个拼法** ✗ ⇒ ⭐ 取一个真实战斗中不可能达到的数量来表达\"所有\" ✓，⚠ 并在此**如实写明** ✓（⭐ 与 `1505` 用 `Integer.MAX_VALUE` 表示\"永不满\"完全同一手法 ✓）。⚠ **同段的另一句仍未写** ✗：「战斗开始时若能量不足 50% 则使其**恢复至 50%**」✗ —— ⚠ 条件已可写 ✓（`self_energy_percent < 0.5` ✓），⚠ 但效果缺的是\"**把能量设为上限的 X%**\"这个 op ✗：⚠ 写成\"加 50% 上限\"会在能量 30% 时冲到 80% ✗（⚠ 没有症状的错误 ✓）⇒ 保持登记 ✓。"
+      "_note": "「当能量恢复至上限时解除自身所有负面效果」= `ENERGY_GAINED` + `actor == self` + `self_energy_percent >= 1.0` → `DISPEL { amount: 99, target: self }`（`DISPEL` 没有表示“全部”的拼法，99 在真实战斗里足够覆盖全部；与 1505 用大数表示“永不满”同法）。开战能量下限是同段另一句，由 `talent_energy_floor_at_battle_start` 负责。判据 `FireflyTest.onlyAFullEnergyBarMatches` / `theRuleStatesItsGuardAndItsEffect`。"
     },
     {
       "on": "WAVE_START",
@@ -131,10 +132,17 @@
           "element": "Fire",
           "target": "all_enemies",
           "turns": 2
+        },
+        {
+          "op": "DAMAGE",
+          "skill": "TECHNIQUE",
+          "damage_param": 1,
+          "element": "Fire",
+          "target": "all_enemies"
         }
       ],
       "source": "1310 流萤 秘技: 「每个波次开始时为敌方全体添加火属性弱点，持续 2 回合。」",
-      "_note": "⭐ 弱点植入的**波次那半已出货** ✓（2026-09-30 ✓）：⚠ 原登记写 **弱点植入 ✗ ＋ 按波次 ✗** ✓ ⇒ ⚠ 现在两者都有 ✓ —— ⚠ `WAVE_START` ✓（⚠ `23059` 的注记用过它 ✓）＋ ⚠ `ADD_ELEMENTAL_WEAKNESS` ＋ ⚠ `element: Fire` ＋ ⚠ `target: all_enemies` ✗。⛔ **仍登记的是时长** ✗：⚠ 文档写 **持续 2 回合** ✗，⚠ 而 `Enemy.stanceWeak` 是**无寿命的集合** ✓ ⇒ ⚠ 加上的弱点不会自己消失 ✓（⚠ 差异已写明 ✓）。⚠ 本条**只写秘技那一句** ✓；⚠ 强化普攻与强化战技里的**火弱点** ⚠ 各自要自己的事件与目标 ✗ ⇒ ⚠ 仍登记 ✓。⚠ 引擎与判据：⚠ `Enemy.addWeakness` ✓／`ADD_ELEMENTAL_WEAKNESS` ✓／`WeaknessOpTest` ✓。\n\n⭐ 2026-09-30 更新：「持续 2 回合」现在可写了 ✓ —— 弱点可以过期（95ff510，按**目标自己的回合**递减）。"
+      "_note": "`WAVE_START` + `self has_state sys:technique` → `ADD_ELEMENTAL_WEAKNESS { element: Fire, turns: 2, target: all_enemies }`，然后 `DAMAGE { skill: TECHNIQUE, damage_param: 1, element: Fire, target: all_enemies }`（200% 攻击力，读秘技行）。弱点时长为行的 #3 常量（2），伤害为行的 #2（2.0）。秘技的大地图移动/5 秒层不建模，登记为 ⭐；判据 `ContentWeaknessClausesTest.theTechniqueClauseAppliesToEveryEnemy` / `FireflyTest`。"
     },
     {
       "id": "talent_energy_floor_at_battle_start",
@@ -166,7 +174,7 @@
         }
       ],
       "source": "1310 星魂 3: 等级加成（数据 skill_add_level: 131001=COMMON+1, 131002=SKILL+2）",
-      "_note": "「等级 +N」取自 eidolons.json 的 `skill_add_level` ✓；⚠ 只映射 1/2/3/4 号槽，8/9/10/12 是强化行、没有 `SkillType` ⇒ 未写（见缺口）。",
+      "_note": "「战技等级+2，最多不超过15级；普攻等级+1，最多不超过10级」= `RAISE_SKILL_LEVEL COMMON +1` / `SKILL +2`。等级键是 `SkillType` 槽（不是数据行），`REPLACE_SKILL` 把槽换成 8/9 之后，强化行仍用同一个槽的等级加成读取，所以无需再写 8/9 的规则。判据 `FireflyCombustionTest.theThirdAndFifthEidolonsRaiseTheEnhancedRows`。",
       "_status": "implemented"
     },
     {
@@ -186,7 +194,62 @@
         }
       ],
       "source": "1310 星魂 5: 等级加成（数据 skill_add_level: 131003=ULTRA+2, 131004=TALENT+2）",
-      "_note": "「等级 +N」取自 eidolons.json 的 `skill_add_level` ✓；⚠ 只映射 1/2/3/4 号槽，8/9/10/12 是强化行、没有 `SkillType` ⇒ 未写（见缺口）。",
+      "_note": "「终结技等级+2，最多不超过15级；天赋等级+2，最多不超过15级」= `RAISE_SKILL_LEVEL ULTRA +2` / `TALENT +2`。判据 `FireflyCombustionTest.theThirdAndFifthEidolonsRaiseTheEnhancedRows`。",
+      "_status": "implemented"
+    },
+    {
+      "on": "BATTLE_START",
+      "id": "trace_gamma_attack_into_break_effect",
+      "do": [
+        {
+          "op": "MODIFY_ATTR",
+          "attribute": "BREAKING_EFFECT",
+          "value": {
+            "type": "mul",
+            "inputs": [
+              {
+                "type": "floor",
+                "input": {
+                  "type": "div",
+                  "left": {
+                    "type": "attr",
+                    "attribute": "ATTACK",
+                    "above": 1800
+                  },
+                  "right": {
+                    "type": "const",
+                    "value": 10
+                  }
+                }
+              },
+              {
+                "type": "const",
+                "value": 0.008
+              }
+            ]
+          },
+          "value_live": true,
+          "permanent": true,
+          "coexist": true,
+          "target": "self"
+        }
+      ],
+      "source": "1310 流萤 行迹 γ模组-过载核心: 「若装甲「萨姆」的攻击力高于1800点，每超过10点攻击力可使自身击破特攻提高0.80%。」",
+      "_note": "「若攻击力高于1800点，每超过10点使自身击破特攻提高0.80%」= `BATTLE_START` → `MODIFY_ATTR BREAKING_EFFECT { value: floor((ATK - 1800)/10) × 0.008, value_live: true, permanent: true, coexist: true, target: self }`。`attr` provider 的 `above: 1800` 截出超出部分，`floor` 取整档；`value_live` 让击破特攻随当前攻击力重算（没有属性变化事件时也能跟着增益走）。判据 `FireflyTest.theTalentConvertsAttackIntoBreakEffect`。",
+      "_status": "implemented"
+    },
+    {
+      "on": "BATTLE_START",
+      "id": "eidolon1_enhanced_skill_costs_no_skill_point",
+      "min_eidolon": 1,
+      "do": [
+        {
+          "op": "WAIVE_SKILL_COST",
+          "skill_id": 9
+        }
+      ],
+      "source": "1310 流萤 星魂 1 我曾安眠，赤染之茧: 「施放强化战技时无视目标15%的防御，且强化战技不消耗战技点。」",
+      "_note": "星魂 1 后半「强化战技不消耗战技点」= `BATTLE_START` + `min_eidolon: 1` → `WAIVE_SKILL_COST { skill_id: 9 }`。`skill_id` 是数据槽而不是 SkillType：强化战技是槽 9，普通战技槽 2 不受影响。判据 `FireflyCombustionTest.theFirstEidolonWaivesTheSkillPoint`。",
       "_status": "implemented"
     },
     {
@@ -222,6 +285,7 @@
       "on": "CAST_SETUP",
       "id": "combustion_breaks_faster",
       "when": [
+        "actor == self",
         "self has_state char:1310/complete_combustion"
       ],
       "do": [
@@ -230,18 +294,105 @@
           "attribute": "WEAKNESS_BREAK_EFFICIENCY",
           "percent_from_skill_param": "ULTRA:1",
           "until": "cast_end",
+          "coexist": true,
           "target": "self"
         },
         {
           "op": "MODIFY_DAMAGE_TAKEN",
-          "percent": 0.2,
+          "percent_from_skill_param": "ULTRA:0",
           "damage_type": "BREAK",
+          "from_self": true,
           "until": "cast_end",
           "target": "all_enemies"
         }
       ],
       "source": "1310 流萤 终结技: 「…且施放强化普攻、强化战技时自身弱点击破效率提高50%、使敌方目标受到装甲「萨姆」造成的击破伤害提高20.00%，持续至本次攻击结束。」 参数 Lv10 = [0.1, 0.5, 30, 70] → #2 = 0.5",
-      "_note": "两句都落地。① 「**施放**强化普攻、强化战技**时**自身**弱点击破效率提高 50%**」= `MODIFY_ATTR WEAKNESS_BREAK_EFFICIENCY`（按等级读 `ULTRA:1`）；② 「使敌方目标受到装甲「萨姆」造成的**击破伤害**提高 **20%**」= `MODIFY_DAMAGE_TAKEN { percent: 0.2, damage_type: BREAK, target: all_enemies }` ✓ —— ⚠ 旧登记「`MODIFY_DAMAGE_TAKEN` 只按属性收窄」**过期**：它本来就有一个 **`damage_type`** 挡位（`TriggerVocabulary.DAMAGE_TYPE_READERS` 里就有它，读者是「击破伤害提高」那一族）✓。③ 两者都带 **`until: cast_end`** = 「持续至本次攻击结束」✓（这一发的结算事件走完就摘 ✓）。⚠ 不必写 `from_skill_id == 8/9`：完全燃烧期间那两槽本来就是强化行 ✓。",
+      "_note": "①「施放强化普攻、强化战技时自身弱点击破效率提高50%」= `MODIFY_ATTR WEAKNESS_BREAK_EFFICIENCY { percent_from_skill_param: ULTRA:1, until: cast_end }`；②「使敌方目标受到装甲「萨姆」造成的击破伤害提高20%」= `MODIFY_DAMAGE_TAKEN { percent_from_skill_param: ULTRA:0, damage_type: BREAK, from_self: true, until: cast_end, target: all_enemies }`。`actor == self` 与 `self has_state 完全燃烧` 把窗口钉在萨姆自己的强化攻击上；`from_self` 把易伤限定为萨姆造成的击破伤害；两项都读终结技行（Lv10 = 0.5 / 0.2；E5 抬级后随之变化）。星魂 6 的额外 +50% 弱点击破效率由 `eidolon6_enhanced_casts_break_faster` 以 `coexist` 与这里相加。判据 `FireflyCombustionTest.anEnhancedCastBreaksFasterOnlyForThatCast` / `anEnhancedCastRaisesBreakDamageTakenOnly` / `theSixthEidolonAddsAnotherFiftyWeaknessBreakEfficiency`。",
+      "_status": "implemented"
+    },
+    {
+      "on": "CAST_SETUP",
+      "id": "eidolon6_enhanced_casts_break_faster",
+      "min_eidolon": 6,
+      "when": [
+        "actor == self",
+        "self has_state char:1310/complete_combustion"
+      ],
+      "do": [
+        {
+          "op": "MODIFY_ATTR",
+          "attribute": "WEAKNESS_BREAK_EFFICIENCY",
+          "percent": 0.5,
+          "until": "cast_end",
+          "coexist": true,
+          "target": "self"
+        }
+      ],
+      "source": "1310 流萤 星魂 6 绽放在终竟的明天: 「「完全燃烧」状态下装甲「萨姆」的火属性抗性穿透提高20%。施放强化普攻、强化战技时弱点击破效率提高50%。」",
+      "_note": "星魂 6 后半「施放强化普攻、强化战技时弱点击破效率提高50%」= `CAST_SETUP` + `min_eidolon: 6` + `actor == self` + `self has_state 完全燃烧` → `MODIFY_ATTR WEAKNESS_BREAK_EFFICIENCY { percent: 0.5, until: cast_end, coexist: true, target: self }`。50% 取星魂参数 #2；与终结技的 50% (`combustion_breaks_faster`) 相加为 100%。判据 `FireflyCombustionTest.theSixthEidolonAddsAnotherFiftyWeaknessBreakEfficiency`。",
+      "_status": "implemented"
+    },
+    {
+      "on": "CAST_SETUP",
+      "id": "enhanced_basic_heals",
+      "when": [
+        "actor == self",
+        "from_skill_id == 8"
+      ],
+      "do": [
+        {
+          "op": "HEAL",
+          "scale": "owner_max_hp",
+          "percent_from_skill_param": "COMMON:1",
+          "target": "self"
+        }
+      ],
+      "source": "1310 流萤 强化普攻 火萤Ⅳ型-底火斩击: 「回复等同于自身20%生命上限的生命值。对指定敌方单体造成等同于装甲「萨姆」200%攻击力的火属性伤害。」",
+      "_note": "「回复等同于自身20%生命上限的生命值」= `CAST_SETUP` + `from_skill_id == 8` → `HEAL { scale: owner_max_hp, percent_from_skill_param: COMMON:1, target: self }`。`COMMON:1` 是强化普攻行的 #2（当前槽等级 COMMON，E3 后也随槽升级）。伤害由技能行结算，不写规则。判据 `FireflyCombustionTest.theEnhancedBasicHeals`。",
+      "_status": "implemented"
+    },
+    {
+      "on": "CAST_SETUP",
+      "id": "enhanced_skill_heals",
+      "when": [
+        "actor == self",
+        "from_skill_id == 9"
+      ],
+      "do": [
+        {
+          "op": "HEAL",
+          "scale": "owner_max_hp",
+          "percent": 0.25,
+          "target": "self"
+        }
+      ],
+      "source": "1310 流萤 强化战技 火萤Ⅳ型-死星过载: 「回复等同于自身25%生命上限的生命值。为指定敌方单体及其相邻目标添加火属性弱点，持续2回合。…」",
+      "_note": "「回复等同于自身25%生命上限的生命值」= `CAST_SETUP` + `from_skill_id == 9` → `HEAL { scale: owner_max_hp, percent: 0.25, target: self }`。25% 是当前强化战技文案的固定值（强化行该列为 0），故写字面量。判据 `FireflyCombustionTest.theEnhancedSkillHealsAndAddsWeaknessToItsTargets`。",
+      "_status": "implemented"
+    },
+    {
+      "on": "CAST_SETUP",
+      "id": "enhanced_skill_adds_fire_weakness",
+      "when": [
+        "actor == self",
+        "from_skill_id == 9"
+      ],
+      "do": [
+        {
+          "op": "ADD_ELEMENTAL_WEAKNESS",
+          "element": "Fire",
+          "turns": 2,
+          "target": "target"
+        },
+        {
+          "op": "ADD_ELEMENTAL_WEAKNESS",
+          "element": "Fire",
+          "turns": 2,
+          "target": "adjacent_enemies"
+        }
+      ],
+      "source": "1310 流萤 强化战技 火萤Ⅳ型-死星过载: 「为指定敌方单体及其相邻目标添加火属性弱点，持续2回合。对该目标造成…」",
+      "_note": "当前版强化战技「为指定敌方单体及其相邻目标添加火属性弱点，持续2回合」= `CAST_SETUP` + `from_skill_id == 9` → 两条 `ADD_ELEMENTAL_WEAKNESS { element: Fire, turns: 2, target: target / adjacent_enemies }`；在伤害之前落下，使本次攻击就按新弱点结算，也符合文案顺序。判据 `FireflyCombustionTest.theEnhancedSkillHealsAndAddsWeaknessToItsTargets`。",
       "_status": "implemented"
     },
     {
@@ -253,16 +404,23 @@
       ],
       "do": [
         {
+          "op": "REMOVE_STATE",
+          "buff": "char:1310/eidolon4_effect_resistance",
+          "target": "self"
+        },
+        {
           "op": "MODIFY_ATTR",
           "attribute": "EFFECT_RESISTANCE",
           "percent": 0.5,
           "while_state": "char:1310/complete_combustion",
           "permanent": true,
+          "coexist": true,
+          "buff": "char:1310/eidolon4_effect_resistance",
           "target": "self"
         }
       ],
       "source": "1310 流萤 星魂 4 我会看见，飞萤之火: 「「完全燃烧」状态下，装甲「萨姆」的效果抵抗提高50%。」 参数 = [0.5]",
-      "_note": "「**完全燃烧**状态下，效果抵抗提高 **50%**」—— `MODIFY_ATTR EFFECT_RESISTANCE 0.5` + **`while_state: 完全燃烧`** + `permanent: true` ✓（状态在→在、状态走→走 ✓）。⚠ 挂在**同一次终结技**上（就是进入状态那一次），与状态本身同时装 ✓ —— 不用等状态出现再装（`while_state` 是**读时**的活门 ✓）。",
+      "_note": "「「完全燃烧」状态下，装甲「萨姆」的效果抵抗提高50%」= `MODIFY_ATTR EFFECT_RESISTANCE { percent: 0.5, while_state: 完全燃烧, permanent: true, coexist: true, buff: char:1310/eidolon4_effect_resistance }`；先 `REMOVE_STATE` 同名旧修饰避免重复施放叠加。天赋的 +30% 由 `talent_combustion_raises_effect_resistance` 同名门与 `coexist` 与其相加。判据 `FireflyCombustionTest.theFourthEidolonResistsMoreInCombustion` / `theTalentAndEidolonStackTheirEffectResistance`。",
       "_status": "implemented"
     },
     {
@@ -283,32 +441,268 @@
         }
       ],
       "source": "1310 流萤 星魂 6 绽放在终竟的明天: 「「完全燃烧」状态下装甲「萨姆」的火属性抗性穿透提高20%。施放强化普攻、强化战技时弱点击破效率提高50%。」 参数 = [0.2]",
-      "_note": "前半 ✅：「完全燃烧状态下**火属性抗性穿透**提高 **20%**」= `MODIFY_ATTR DAMAGE_PENETRATION_FIRE 0.2` + `while_state: 完全燃烧` ✓（**按属性**的穿透 ✓，不是全属性 ✗）。⚠ 后半「施放强化普攻、强化战技时**弱点击破效率**提高 **50%**」**不需要另写**：终结技那条（`combustion_breaks_faster`）本来就是同一个 50%，而星魂 6 的参数表**只有 0.2 一个数**（没有第二个 0.5）⇒ 这一句是**同一条的复述**而不是叠加 ✓（写成第二条会变成 +100% ✗）。",
+      "_note": "前半「「完全燃烧」状态下火属性抗性穿透提高20%」= `MODIFY_ATTR DAMAGE_PENETRATION_FIRE 0.2` + `while_state: 完全燃烧`；后半「施放强化普攻、强化战技时弱点击破效率提高50%」是另一条 `eidolon6_enhanced_casts_break_faster`（星魂 6 参数 #2 = 0.5），与终结技的 50% `coexist` 相加，总 100%。判据 `FireflyCombustionTest.theSixthEidolonPiercesMoreWithFire` / `theSixthEidolonAddsAnotherFiftyWeaknessBreakEfficiency`。",
       "_status": "implemented"
     },
     {
-      "on": "KILL",
-      "id": "eidolon2_a_kill_in_combustion_earns_a_turn",
-      "min_eidolon": 2,
+      "on": "ULT_CAST",
+      "id": "talent_combustion_raises_effect_resistance",
       "when": [
-        "actor == self",
-        "self has_state char:1310/complete_combustion"
+        "actor == self"
       ],
       "do": [
         {
-          "op": "EXTRA_TURN",
+          "op": "REMOVE_STATE",
+          "buff": "char:1310/talent_combustion_effect_resistance",
+          "target": "self"
+        },
+        {
+          "op": "MODIFY_ATTR",
+          "attribute": "EFFECT_RESISTANCE",
+          "percent_from_skill_param": "TALENT:3",
+          "while_state": "char:1310/complete_combustion",
+          "permanent": true,
+          "coexist": true,
+          "buff": "char:1310/talent_combustion_effect_resistance",
           "target": "self"
         }
       ],
-      "cooldown": 1,
-      "source": "1310 流萤 星魂 2 自破碎的天空坠落: 「「完全燃烧」状态下施放强化普攻、强化战技消灭敌方目标或使目标陷入弱点击破状态时，装甲「萨姆」立即获得1个额外回合。该效果在1回合后可再次触发。」",
-      "_note": "「**消灭**敌方目标…时，立即获得 **1 个额外回合**，该效果在 **1 回合**后可再次触发」—— `KILL`（**击杀者**侧的事件 ✓）+ `actor == self` + `self has_state 完全燃烧` + `EXTRA_TURN` + **`cooldown: 1`** ✓（「1 回合后可再次触发」= 规则级冷却，1002 天赋同法 ✓）。⚠ 同句还有第二个触发点「或使目标陷入**弱点击破**状态」⇒ 另一条 `BREAK` 规则（下一条）。⚠ 文档给了**强化前/强化后**两版：强化前 =「1 回合后可再次触发」、强化后 =「**每回合**可触发 1 次，萨姆回合开始时重置」—— 本档写的是**强化前**那版（`cooldown: 1`）；「每回合 1 次」需要 `once_per_turn` 与「回合开始时清零」，引擎有 `once_per_turn` 但没有「按回合重置」的显式写法，且两版是同一句话的两种版本（不是叠加）⇒ 取一版，另一版登记。",
+      "source": "1310 流萤 天赋 茧式源火中枢: 「「完全燃烧」状态下减伤效果维持最大值，效果抵抗提高30%。」",
+      "_note": "「「完全燃烧」状态下…效果抵抗提高30%」= `ULT_CAST` → `REMOVE_STATE` 旧同名 + `MODIFY_ATTR EFFECT_RESISTANCE { percent_from_skill_param: TALENT:3, while_state: 完全燃烧, permanent: true, coexist: true, buff: char:1310/talent_combustion_effect_resistance, target: self }`。`TALENT:3` 是当前天赋等级（Lv10=0.3；E5 后 0.34）。与星魂 4 的 +50% 用 `coexist` 相加。判据 `FireflyCombustionTest.theTalentAndEidolonStackTheirEffectResistance`。",
+      "_status": "implemented"
+    },
+    {
+      "on": "ULT_CAST",
+      "id": "trace_alpha_combustion_break_effect",
+      "when": [
+        "actor == self"
+      ],
+      "do": [
+        {
+          "op": "REMOVE_STATE",
+          "buff": "char:1310/trace_alpha_break_effect",
+          "target": "self"
+        },
+        {
+          "op": "MODIFY_ATTR",
+          "attribute": "BREAKING_EFFECT",
+          "percent": 0.25,
+          "while_state": "char:1310/complete_combustion",
+          "permanent": true,
+          "coexist": true,
+          "buff": "char:1310/trace_alpha_break_effect",
+          "target": "self"
+        }
+      ],
+      "source": "1310 流萤 行迹 α模组-偏时迸发（强化后）: 「「完全燃烧」状态下，装甲「萨姆」的击破特攻提高25%…」",
+      "_note": "强化后行迹 α：「「完全燃烧」状态下，装甲「萨姆」的击破特攻提高25%」= `ULT_CAST` → `REMOVE_STATE` 旧同名 + `MODIFY_ATTR BREAKING_EFFECT { percent: 0.25, while_state: 完全燃烧, permanent: true, coexist: true, buff: char:1310/trace_alpha_break_effect, target: self }`。与 γ 的击破特攻转换及装备来源用 `coexist` 相加；状态结束时随 `while_state` 离开。判据 `FireflyCombustionTest.theTraceAlphaRaisesBreakEffectAndResetsTheDelayCount`。",
+      "_status": "implemented"
+    },
+    {
+      "on": "ULT_CAST",
+      "id": "trace_alpha_resets_countdown_delay_count",
+      "when": [
+        "actor == self"
+      ],
+      "do": [
+        {
+          "op": "SPEND_RESOURCE",
+          "resource": "char:1310/countdown_delays",
+          "spendAll": true
+        }
+      ],
+      "source": "1310 流萤 行迹 α模组-偏时迸发（强化后）: 「…该效果在每次「完全燃烧」状态期间最多触发3次。」",
+      "_note": "「每次「完全燃烧」状态期间最多触发3次」的计数在每次进入状态时清零：`ULT_CAST` + `actor == self` → `SPEND_RESOURCE { resource: char:1310/countdown_delays, spendAll: true }`。判据同上。",
       "_status": "implemented"
     },
     {
       "on": "BREAK",
-      "id": "eidolon2_a_break_in_combustion_earns_a_turn",
+      "id": "trace_alpha_break_delays_countdown",
+      "when": [
+        "actor == self",
+        "self has_state char:1310/complete_combustion",
+        "self_resource:char:1310/countdown_delays < 3"
+      ],
+      "do": [
+        {
+          "op": "DELAY",
+          "percent": 0.1,
+          "target": "countdown"
+        },
+        {
+          "op": "GAIN_RESOURCE",
+          "resource": "char:1310/countdown_delays",
+          "amount": 1
+        }
+      ],
+      "source": "1310 流萤 行迹 α模组-偏时迸发（强化后）: 「…施放强化普攻、强化战技使目标陷入弱点击破状态时，「完全燃烧」倒计时行动延后10%，该效果在每次「完全燃烧」状态期间最多触发3次。」",
+      "_note": "强化后行迹 α 后半：「施放强化普攻、强化战技使目标陷入弱点击破状态时，「完全燃烧」倒计时行动延后10%，每次状态最多3次」= `BREAK` + `actor == self` + `self has_state 完全燃烧` + `self_resource:char:1310/countdown_delays < 3` → `DELAY { percent: 0.1, target: countdown }` + `GAIN_RESOURCE 1`。倒计时选择器指向规则主人放置的倒计时；每回合状态内上限由资源 max 3 与计数器承担。判据 `FireflyCombustionTest.theTraceAlphaRaisesBreakEffectAndResetsTheDelayCount`。",
+      "_status": "implemented"
+    },
+    {
+      "on": "DEALING_DAMAGE",
+      "id": "eidolon1_enhanced_skill_ignores_defence",
+      "min_eidolon": 1,
+      "when": [
+        "actor == self",
+        "from_skill_id == 9"
+      ],
+      "do": [
+        {
+          "op": "MODIFY_ATTR",
+          "attribute": "DEFENCE_IGNORE",
+          "percent": 0.15,
+          "instance": true,
+          "permanent": true,
+          "target": "self"
+        }
+      ],
+      "source": "1310 流萤 星魂 1 我曾安眠，赤染之茧: 「施放强化战技时无视目标15%的防御，且强化战技不消耗战技点。」",
+      "_note": "星魂 1 前半「施放强化战技时无视目标15%的防御」= `DEALING_DAMAGE` + `min_eidolon: 1` + `actor == self` + `from_skill_id == 9` → `MODIFY_ATTR DEFENCE_IGNORE { percent: 0.15, instance: true, permanent: true, target: self }`。挂在实例上，只给这一发强化战技；判据 `FireflyCombustionTest.theFirstEidolonIgnoresTargetDefence`。",
+      "_status": "implemented"
+    },
+    {
+      "on": "DEALING_DAMAGE",
+      "id": "talent_damage_reduction_in_combustion",
+      "when": [
+        "target == self",
+        "self has_state char:1310/complete_combustion"
+      ],
+      "do": [
+        {
+          "op": "MODIFY_DAMAGE_TAKEN",
+          "value": {
+            "type": "negate",
+            "input": {
+              "type": "skill_param",
+              "skill": "TALENT",
+              "index": 0
+            }
+          },
+          "instance": true,
+          "target": "self"
+        }
+      ],
+      "source": "1310 流萤 天赋 茧式源火中枢: 「生命值越低受到的伤害越低，生命值小于等于20%时减伤效果达到最大值，最多降低40%。「完全燃烧」状态下减伤效果维持最大值…」",
+      "_note": "「「完全燃烧」状态下减伤效果维持最大值」：`DEALING_DAMAGE` + `target == self` + `self has_state 完全燃烧` → `MODIFY_DAMAGE_TAKEN { instance: true, value: negate(TALENT:0) }`。`TALENT:0` 是当前天赋等级的减伤上限（Lv10=0.4；E5 抬到 Lv12=0.44）。判据 `FireflyCombustionTest.theTalentCapsDamageReductionInCombustion`。",
+      "_status": "implemented"
+    },
+    {
+      "on": "DEALING_DAMAGE",
+      "id": "talent_damage_reduction_scales_with_hp",
+      "when": [
+        "target == self",
+        "!self has_state char:1310/complete_combustion"
+      ],
+      "do": [
+        {
+          "op": "MODIFY_DAMAGE_TAKEN",
+          "value": {
+            "type": "negate",
+            "input": {
+              "type": "mul",
+              "inputs": [
+                {
+                  "type": "skill_param",
+                  "skill": "TALENT",
+                  "index": 0
+                },
+                {
+                  "type": "min",
+                  "inputs": [
+                    {
+                      "type": "const",
+                      "value": 1
+                    },
+                    {
+                      "type": "div",
+                      "left": {
+                        "type": "sub",
+                        "left": {
+                          "type": "const",
+                          "value": 1
+                        },
+                        "right": {
+                          "type": "hp_percent"
+                        }
+                      },
+                      "right": {
+                        "type": "sub",
+                        "left": {
+                          "type": "const",
+                          "value": 1
+                        },
+                        "right": {
+                          "type": "skill_param",
+                          "skill": "TALENT",
+                          "index": 2
+                        }
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          },
+          "instance": true,
+          "target": "self"
+        }
+      ],
+      "source": "1310 流萤 天赋 茧式源火中枢: 「生命值越低受到的伤害越低，生命值小于等于20%时减伤效果达到最大值，最多降低40%。」",
+      "_note": "「生命值越低受到的伤害越低；HP ≤ 20% 时达到最大，最多降低 40%」：`DEALING_DAMAGE` + `target == self` + `!self has_state 完全燃烧` → `MODIFY_DAMAGE_TAKEN { instance: true, value: negate(TALENT:0 × min(1, (1 - hp_percent) / (1 - TALENT:2))) }`。条件 `hp_percent` 与数值 provider `hp_percent` 读同一个当前生命比例；20% 阈值取 `TALENT:2`（常数 0.2）；完全燃烧时的满值由前一条规则接手。判据 `FireflyTest.theTalentReducesDamageAsHpFalls`。",
+      "_status": "implemented"
+    },
+    {
+      "on": "DEALING_DAMAGE",
+      "id": "trace_beta_super_break_at_150",
+      "when": [
+        "actor == self",
+        "self has_state char:1310/complete_combustion",
+        "target has_state break:weakness",
+        "damage_is_attack",
+        "self_attr:BREAKING_EFFECT >= 1.5",
+        "self_attr:BREAKING_EFFECT < 3.0"
+      ],
+      "do": [
+        {
+          "op": "SUPER_BREAK",
+          "percent": 1.0,
+          "target": "target"
+        }
+      ],
+      "source": "1310 流萤 行迹 β模组-自限装甲（强化后）: 「「完全燃烧」状态下，当装甲「萨姆」的击破特攻大于等于150%/300%时，攻击处于弱点击破状态下的敌方目标后，会将本次攻击的削韧值转化为1次100%/150%的超击破伤害。」",
+      "_note": "强化后行迹 β 的门槛/倍率两档：150% ≤ 击破特攻 < 300% 时 100%，300% 以上时 150%。本条是低档：`DEALING_DAMAGE` + `actor == self` + `self has_state 完全燃烧` + `target has_state break:weakness` + `damage_is_attack` + `self_attr:BREAKING_EFFECT >= 1.5` + `< 3.0` → `SUPER_BREAK { percent: 1.0, target: target }`。`SUPER_BREAK` 按本次攻击的削韧值与攻击者击破特攻结算为 `SUPER_BREAK` 伤害类型（不暴击、不吃增伤）。判据 `FireflyCombustionTest.theTraceBetaSuperBreaksAtTheTwoThresholds`。",
+      "_status": "implemented"
+    },
+    {
+      "on": "DEALING_DAMAGE",
+      "id": "trace_beta_super_break_at_300",
+      "when": [
+        "actor == self",
+        "self has_state char:1310/complete_combustion",
+        "target has_state break:weakness",
+        "damage_is_attack",
+        "self_attr:BREAKING_EFFECT >= 3.0"
+      ],
+      "do": [
+        {
+          "op": "SUPER_BREAK",
+          "percent": 1.5,
+          "target": "target"
+        }
+      ],
+      "source": "1310 流萤 行迹 β模组-自限装甲（强化后）: 「…击破特攻大于等于150%/300%时，…转化为1次100%/150%的超击破伤害。」",
+      "_note": "强化后行迹 β 高档：条件同上但 `self_attr:BREAKING_EFFECT >= 3.0`，`SUPER_BREAK { percent: 1.5 }`。与低档互斥（低档带 `< 3.0`）。判据 `FireflyCombustionTest.theTraceBetaSuperBreaksAtTheTwoThresholds`。",
+      "_status": "implemented"
+    },
+    {
+      "on": "KILL",
+      "id": "eidolon2_a_kill_or_break_in_combustion_earns_a_turn",
+      "on_any": [
+        "BREAK"
+      ],
       "min_eidolon": 2,
+      "per_turn": 1,
       "when": [
         "actor == self",
         "self has_state char:1310/complete_combustion"
@@ -319,10 +713,17 @@
           "target": "self"
         }
       ],
-      "cooldown": 1,
-      "source": "1310 流萤 星魂 2: 「…消灭敌方目标**或使目标陷入弱点击破状态**时，装甲「萨姆」立即获得1个额外回合…」",
-      "_note": "「**或使目标陷入弱点击破状态**时」= `BREAK` 事件（引擎有 `BREAK` 与 `KILL` 两个事件 ✓ —— 前者是**破韧**那一刻、后者是**击杀**）。与上一条同形、同冷却 ✓。⚠ 两条**互不排斥**：一次攻击既可能击杀也可能破韧（不同敌人），各自按事件触发 ✓；冷却按规则各算 ⇒ 同一回合里「击杀 A + 破韧 B」会各自给回合 —— 句子把两个触发点并列，这是字面读法，已登记。",
+      "source": "1310 流萤 星魂 2 自破碎的天空坠落（强化后）: 「「完全燃烧」状态下施放强化普攻、强化战技消灭敌方目标或使目标陷入弱点击破状态时，装甲「萨姆」立即获得1个额外回合。该效果每回合可触发1次，装甲「萨姆」回合开始时重置可触发次数。」",
+      "_note": "当前强化版星魂 2：「完全燃烧」状态下施放强化普攻/强化战技消灭目标或使其陷入弱点击破时，立即获得 1 个额外回合；每回合 1 次，萨姆回合开始时重置。用一条规则同时听 `KILL` 与 `BREAK`（`on_any`），`per_turn: 1` 让两个触发点共享同一个每回合计数（`per_turn` 在规则主人回合开始时清零），`actor == self` + `self has_state 完全燃烧` 限定来源与状态。判据 `FireflyCombustionTest.theSecondEidolonTriggersOncePerTurnAndResets`。",
       "_status": "implemented"
+    }
+  ],
+  "resources": [
+    {
+      "id": "char:1310/countdown_delays",
+      "max": 3,
+      "source": "1310 流萤 行迹 α模组-偏时迸发（强化后）: 「…该效果在每次「完全燃烧」状态期间最多触发3次。」",
+      "note": "每次【完全燃烧】期间已触发的倒计时延后次数；`ULT_CAST` 用 `SPEND_RESOURCE { spendAll: true }` 清零，每次强化攻击击破目标 +1，达到 3 后不再延后。初始 0。"
     }
   ]
 }

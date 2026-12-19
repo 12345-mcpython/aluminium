@@ -47,7 +47,7 @@ public class TriggerOperatorVocabularyTest {
             "SPEND_RESOURCE",
             "SPEND_STEPS", "START_COUNTDOWN", "SUMMON", "SUMMON_SERVANT", "SUPER_BREAK", "TAUNT",
             "SHARE_DAMAGE", "SET_STACKS",
-            "TICK_DOT");
+            "TICK_DOT", "WAIVE_SKILL_COST");
 
     /**
      * Declared in the roadmap, not yet performed. A rule naming one is refused with the reason.

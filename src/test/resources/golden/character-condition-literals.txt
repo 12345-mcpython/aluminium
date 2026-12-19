@@ -213,16 +213,16 @@
 1309 BATTLE_START eidolon2_the_talent_pays_one_more_energy | 
 1309 ULT_CAST eidolon2_party_speed_while_concerto | actor == self
 1309 ULT_CAST eidolon4_party_effect_resistance_while_concerto | actor == self
-1310 SKILL_CAST skill_action_advance | actor == self
+1310 SKILL_CAST skill_action_advance | actor == self ;; from_skill_id == 2.0
 1310 ULT_CAST ult_action_advance | actor == self
 1310 WAVE_START technique_adds_fire_weakness | self has_state sys:technique
 1310 ULT_CAST ult_enters_complete_combustion | actor == self
 1310 COUNTDOWN_TURN the_countdown_ends_combustion | actor == countdown
-1310 CAST_SETUP combustion_breaks_faster | self has_state char:1310/complete_combustion
+1310 CAST_SETUP combustion_breaks_faster | actor == self ;; self has_state char:1310/complete_combustion
 1310 ULT_CAST eidolon4_combustion_raises_effect_resistance | actor == self
 1310 ULT_CAST eidolon6_combustion_fire_penetration | actor == self
-1310 KILL eidolon2_a_kill_in_combustion_earns_a_turn | actor == self ;; self has_state char:1310/complete_combustion
-1310 BREAK eidolon2_a_break_in_combustion_earns_a_turn | actor == self ;; self has_state char:1310/complete_combustion
+1310 KILL eidolon2_a_kill_or_break_in_combustion_earns_a_turn | actor == self ;; self has_state char:1310/complete_combustion
+1310 BREAK eidolon2_a_kill_or_break_in_combustion_earns_a_turn | actor == self ;; self has_state char:1310/complete_combustion
 1312 SKILL_POINT_SPENT talent_energy_on_skill_point_spent | 
 1312 DEALING_DAMAGE ult_freeze_per_segment | actor == self ;; from_skill ULTRA ;; hit_index > 0.0
 1312 DEALING_DAMAGE trace_the_first_segment_freezes_almost_surely | actor == self ;; from_skill ULTRA ;; hit_index == 0.0

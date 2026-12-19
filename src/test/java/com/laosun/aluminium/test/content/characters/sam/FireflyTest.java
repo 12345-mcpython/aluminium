@@ -7,6 +7,11 @@ import com.laosun.aluminium.enums.TriggerEvent;
 import com.laosun.aluminium.entity.Character;
 import com.laosun.aluminium.entity.Enemy;
 import com.laosun.aluminium.entity.EnemyFactory;
+import com.laosun.aluminium.entity.StubEnemy;
+import com.laosun.aluminium.enums.DamageElement;
+import com.laosun.aluminium.enums.SkillType;
+import com.laosun.aluminium.enums.AttributeType;
+import com.laosun.aluminium.model.DoubleValue;
 import com.laosun.aluminium.test.support.BattleFixture;
 import com.laosun.aluminium.trigger.TriggerTable;
 import com.laosun.aluminium.utils.CharacterFactory;
@@ -37,7 +42,7 @@ public class FireflyTest {
         double before = remaining(battle, firefly);
         Assertions.assertTrue(before > 0, "the fixture must have a wait to skip: " + before);
 
-        battle.fire(com.laosun.aluminium.trigger.TriggerPayload.Simple.of(TriggerEvent.SKILL_CAST, firefly, enemy, 0, 0));
+        fireSkillCast(battle, firefly, enemy);
         double after = remaining(battle, firefly);
 
         Assertions.assertEquals(0.75, after / before, 1e-6,
@@ -64,8 +69,7 @@ public class FireflyTest {
         firefly.setCurrentEnergy(0);
         double energyBefore = firefly.getCurrentEnergy();
 
-        battle.fire(com.laosun.aluminium.trigger.TriggerPayload.Simple.of(
-                com.laosun.aluminium.enums.TriggerEvent.SKILL_CAST, firefly, enemy, 0, 0));
+        fireSkillCast(battle, firefly, enemy);
         battle.processRequests();
         double hpAfter = firefly.getCurrentHp();
         double energyAfter = firefly.getCurrentEnergy();
@@ -78,8 +82,7 @@ public class FireflyTest {
         // 「若当前生命值不足…降至 1 点」: a second cast from 1 HP must leave her at 1, not dead.
         firefly.takeDamage(firefly.getCurrentHp() - 1);
         Assertions.assertEquals(1, firefly.getCurrentHp(), 1e-6, "precondition: one point of HP left");
-        battle.fire(com.laosun.aluminium.trigger.TriggerPayload.Simple.of(
-                com.laosun.aluminium.enums.TriggerEvent.SKILL_CAST, firefly, enemy, 0, 0));
+        fireSkillCast(battle, firefly, enemy);
         battle.processRequests();
         Assertions.assertEquals(1, firefly.getCurrentHp(), 1e-6,
                 "「若当前生命值不足，施放战技时当前生命值降至 1 点」 - the cost floors at one");
@@ -146,6 +149,86 @@ public class FireflyTest {
     }
 
     @Test
+    public void theTalentReducesDamageAsHpFalls() {
+        double full = incomingLoss(1.0, false);
+        double atSixty = incomingLoss(0.6, false);
+        double atTwenty = incomingLoss(0.2, false);
+
+        Assertions.assertEquals(0.8, atSixty / full, 1e-6,
+                "at 60% HP the linear talent gives 20% reduction (40% x (1-0.6)/(1-0.2))");
+        Assertions.assertEquals(0.6, atTwenty / full, 1e-6,
+                "at 20% HP the talent reaches its 40% maximum");
+    }
+
+    @Test
+    public void theTalentConvertsAttackIntoBreakEffect() {
+        Character firefly = CharacterFactory.create(FIREFLY, LEVEL);
+        Battle battle = BattleFixture.started(List.of(firefly),
+                List.of(EnemyFactory.create(1002011, 100, 1)), BattleFixture.seeded());
+        battle.processRequests();
+
+        Assertions.assertTrue(firefly.getAttribute(AttributeType.ATTACK).get() < 1800,
+                "precondition: the bare character is below the 1800 ATK threshold");
+        double before = firefly.getAttribute(AttributeType.BREAKING_EFFECT).get();
+
+        firefly.getAttribute(AttributeType.ATTACK).addModifier(DoubleValue.Modifier.pure(100));
+        Assertions.assertEquals(before, firefly.getAttribute(AttributeType.BREAKING_EFFECT).get(), 1e-9,
+                "still below 1800: no Break Effect from the trace");
+
+        double targetAtk = 1835;
+        firefly.getAttribute(AttributeType.ATTACK).addModifier(DoubleValue.Modifier.pure(
+                targetAtk - firefly.getAttribute(AttributeType.ATTACK).get()));
+        double after = firefly.getAttribute(AttributeType.BREAKING_EFFECT).get();
+
+        Assertions.assertEquals(3 * 0.008, after - before, 1e-9,
+                "1835 ATK is 3 whole 10-point steps above 1800, so Break Effect gains 3 x 0.8%");
+    }
+
+    @Test
+    public void theTechniqueAddsFireWeaknessAndDealsDamageAtWaveStart() {
+        Character firefly = CharacterFactory.create(FIREFLY, LEVEL);
+        Enemy first = StubEnemy.named("technique-one").withHealth(1_000_000).withDefence(0)
+                .withToughness(1000).weakTo(DamageElement.ICE).build();
+        Enemy second = StubEnemy.named("technique-two").withHealth(1_000_000).withDefence(0)
+                .withToughness(1000).weakTo(DamageElement.ICE).build();
+        Battle battle = new Battle(List.of(firefly), List.of(first, second), BattleFixture.alwaysRoll(1.0));
+        battle.markTechniqueUsed(firefly);
+        double attack = firefly.getAttribute(AttributeType.ATTACK).get();
+        double fireDamage = 2.0 * attack * (1 - com.laosun.aluminium.content.Constant.TOUGHNESS_DAMAGE_REDUCTION);
+
+        battle.startBattle();
+
+        Assertions.assertAll("technique: every enemy gets Fire Weakness and 200% ATK Fire DMG",
+                () -> Assertions.assertTrue(first.isWeakTo(DamageElement.FIRE), "first enemy has Fire Weakness"),
+                () -> Assertions.assertTrue(second.isWeakTo(DamageElement.FIRE), "second enemy has Fire Weakness"),
+                () -> Assertions.assertEquals(fireDamage, 1_000_000 - first.getCurrentHp(), 1e-6,
+                        "first enemy takes 200% ATK Fire DMG"),
+                () -> Assertions.assertEquals(fireDamage, 1_000_000 - second.getCurrentHp(), 1e-6,
+                        "second enemy takes 200% ATK Fire DMG"));
+    }
+
+    /**
+     * Incoming damage loss at one HP fraction, with an optional Ultimate first.
+     */
+    private static double incomingLoss(double hpFraction, boolean combustion) {
+        Character firefly = CharacterFactory.create(FIREFLY, LEVEL);
+        Enemy enemy = BattleFixture.monster();
+        Battle battle = BattleFixture.started(List.of(firefly), List.of(enemy), BattleFixture.alwaysRoll(1.0));
+        battle.processRequests();
+        if (combustion) {
+            battle.castImmediate(firefly.getSkills().get(SkillType.ULTRA), firefly, List.of(enemy));
+        }
+        double wanted = firefly.getMaxHp() * hpFraction;
+        if (wanted < firefly.getCurrentHp()) {
+            firefly.takeDamage(firefly.getCurrentHp() - wanted);
+        }
+        double before = firefly.getCurrentHp();
+        battle.applyDamage(firefly, new com.laosun.aluminium.damage.Damage(enemy, firefly,
+                DamageElement.PHYSICAL, com.laosun.aluminium.enums.DamageType.NORMAL, 100));
+        return before - firefly.getCurrentHp();
+    }
+
+    @Test
     public void onlyAFullEnergyBarMatches() {
         var rules = new Battle[1];
         Character c = wearer(rules);
@@ -164,6 +247,11 @@ public class FireflyTest {
     /**
      * The owner's remaining wait, read off the queue's public snapshot.
      */
+    private static void fireSkillCast(Battle battle, Character firefly, Enemy enemy) {
+        battle.fire(com.laosun.aluminium.trigger.TriggerPayload.Cast.of(TriggerEvent.SKILL_CAST,
+                firefly, enemy, 0, 0, com.laosun.aluminium.enums.SkillCategory.BPSKILL, 2, 0, List.of(enemy)));
+    }
+
     private static double remaining(Battle battle, Character unit) {
         for (Signal signal : battle.queue().snapshot()) {
             if (signal.getCanHit() == unit) {

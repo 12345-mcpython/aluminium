@@ -9,6 +9,7 @@ import com.laosun.aluminium.entity.Character;
 import com.laosun.aluminium.test.support.BattleFixture;
 import com.laosun.aluminium.test.support.TriggerSpecs;
 import com.laosun.aluminium.trigger.TriggerTable;
+import com.laosun.aluminium.trigger.NumberProviders;
 import com.laosun.aluminium.utils.CharacterFactory;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
@@ -91,6 +92,22 @@ public class NumberProviderSourcesTest {
     }
 
     /**
+     * {@code hp_percent} reads the rule owner's current HP as a fraction of its maximum.
+     */
+    @Test
+    public void anHpPercentProviderReadsTheOwnersCurrentHealthShare() {
+        Character owner = CharacterFactory.create(OWNER, LEVEL);
+        owner.takeDamage(owner.getMaxHp() * 0.75);
+        TriggerTable.TriggerContext ctx =
+                new TriggerTable.TriggerContext(owner, owner, null, 0, 0, null, null);
+
+        double share = NumberProviders.resolve(provider("hp_percent", p -> { }), new EffectSpec(), ctx);
+
+        Assertions.assertEquals(0.25, share, 1e-9,
+                "a unit at a quarter of its Max HP reads 0.25, the same unit the condition `hp_percent` uses");
+    }
+
+    /**
      * {@code uniform} stays inside its interval, and a seeded battle reproduces its draw.
      */
     @Test
@@ -143,6 +160,7 @@ public class NumberProviderSourcesTest {
         assertRefused(provider("stacks", p -> { }), "buff");
         assertRefused(provider("uniform", p -> p.setMin(constant(1))), "max");
         assertRefused(provider("weighted_list", p -> p.setDistribution(List.of())), "distribution");
+        assertRefused(provider("hp_percent", p -> p.setWhose("bogus")), "whose");
     }
 
     // --- fixtures ---------------------------------------------------------------------------------------------------

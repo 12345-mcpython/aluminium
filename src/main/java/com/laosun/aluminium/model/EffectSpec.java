@@ -118,6 +118,7 @@ public class EffectSpec implements Magnitude {
         copy.requireState = this.requireState;
         copy.percentFrom = NumberProviders.copyOf(this.percentFrom);
         copy.value = NumberProviders.copyOf(this.value);
+        copy.valueLive = this.valueLive;
         copy.percentPerAllyState = this.percentPerAllyState;
         copy.allyState = this.allyState;
         copy.allyStateCap = this.allyStateCap;
@@ -1536,6 +1537,18 @@ public class EffectSpec implements Magnitude {
      */
     @SerializedName("value")
     private NumberProvider value;
+
+    /**
+     * Whether a {@link #value} expression is <b>live</b>: re-evaluated on every attribute read instead of frozen when
+     * the rule fires.
+     *
+     * <p>Reader: 1310 Firefly (流萤)'s trace, whose Break Effect follows her current ATK - a sentence with no event that
+     * would let a frozen modifier be re-attached when ATK changes. Only {@code MODIFY_ATTR} reads this flag; the value
+     * must be a context-free provider (for example {@code attr}, {@code const}, arithmetic over them), because there is
+     * no firing event to supply a target or a cast.
+     */
+    @SerializedName("value_live")
+    private Boolean valueLive;
 
     /**
      * The <b>number provider</b> form of the share: {@code {"type": "skill_param", "skill": "SKILL", "index": 1}}.

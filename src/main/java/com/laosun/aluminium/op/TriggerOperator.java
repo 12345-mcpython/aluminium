@@ -169,6 +169,15 @@ public enum TriggerOperator {
     SUPER_BREAK(true),
     TAUNT(true),
     TICK_DOT(true),
+    /**
+     * 「强化战技不消耗战技点」 (1310 Firefly (流萤)'s Eidolon 1): waive the skill-point cost of one DATA slot for this
+     * character. The cost is settled before the cast, so a refund after the fact would neither let a cast from zero
+     * points happen nor avoid the spend event.
+     *
+     * <p>Reads {@code skill_id} (the data slot, e.g. 9), not a {@code SkillType}: the enhanced Skill is a row of its
+     * own, and the normal Skill shares its {@code SkillType}.
+     */
+    WAIVE_SKILL_COST(true),
 
     /**
      * "a share of the damage the ally takes is borne by me": the instance being settled keeps only its own share

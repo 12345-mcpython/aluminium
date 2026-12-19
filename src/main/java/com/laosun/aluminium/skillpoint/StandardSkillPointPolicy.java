@@ -151,6 +151,9 @@ public class StandardSkillPointPolicy implements SkillPointPolicy {
                 yield true;
             }
             case BPSKILL -> {
+                if (user.waivesSkillPointCost(skill)) {
+                    yield true;                 // the skill costs no point: nothing to spend and no spend event
+                }
                 if (spend()) {
                     listener.onSpent(user, 1);
                     yield true;

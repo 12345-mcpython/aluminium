@@ -6,13 +6,15 @@ import com.laosun.aluminium.model.EffectSpec;
 import com.laosun.aluminium.model.TriggerSpec;
 import com.laosun.aluminium.enums.DamageElement;
 import com.laosun.aluminium.enums.SkillType;
+import com.laosun.aluminium.enums.AttributeType;
 import com.laosun.aluminium.entity.Character;
 import com.laosun.aluminium.entity.Enemy;
-import com.laosun.aluminium.entity.EnemyFactory;
+import com.laosun.aluminium.entity.StubEnemy;
 import com.laosun.aluminium.trigger.TriggerTable;
 import com.laosun.aluminium.test.support.BattleFixture;
 import com.laosun.aluminium.test.support.TriggerSpecs;
 import com.laosun.aluminium.utils.CharacterFactory;
+import com.laosun.aluminium.model.DoubleValue;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 
@@ -86,6 +88,32 @@ public class SuperBreakTest {
     }
 
     /**
+     * The conversion uses the attack's actor (not the rule owner's panel) and the real super-break formula; it is
+     * also a SUPER_BREAK instance, so the damage-boost zone does not double it.
+     */
+    @Test
+    public void theConvertedHitUsesTheAttackerAndTheRealSuperBreakFormula() {
+        ActorRun plain = actorRun(true, false);
+        ActorRun plainNoRule = actorRun(false, false);
+        ActorRun boosted = actorRun(true, true);
+        ActorRun boostedNoRule = actorRun(false, true);
+        double extraPlain = plain.loss - plainNoRule.loss;
+        double extraBoosted = boosted.loss - boostedNoRule.loss;
+
+        double breakBase = com.laosun.aluminium.damage.BreakDamageCalculator.breakBaseOf(plain.actor);
+        double stance = plain.actor.getSkills().get(SkillType.COMMON).getData().getStanceList().single();
+        double breakEffect = plain.actor.getAttribute(AttributeType.BREAKING_EFFECT).get();
+        double efficiency = plain.actor.getAttribute(AttributeType.WEAKNESS_BREAK_EFFICIENCY).get();
+        double expected = breakBase * (1 + breakEffect) * stance * (1 + efficiency);
+
+        Assertions.assertEquals(expected, extraPlain, 1e-6,
+                "the converted instance is breakBase x (1 + BE) x toughness reduction x conversion share, "
+                        + "read from the ATTACKER (1002), not from the rule owner (1003)");
+        Assertions.assertEquals(extraPlain, extraBoosted, 1e-6,
+                "a SUPER_BREAK instance ignores the damage-boost zone (ALL_DAMAGE_TYPE_BOOST)");
+    }
+
+    /**
      * Note: The op is refused anywhere but DEALING_DAMAGE: it reads the instance being settled.
      */
     @Test
@@ -140,18 +168,14 @@ public class SuperBreakTest {
         // Max HP), which made the test fail the moment anything raised that damage -- e.g. a 20% resistance reduction,
         // measured (the fixture's hero is 1321, whose aura reduces enemies' resistance). Picking the
         // element-weak candidate with the LARGEST Max HP is what makes the fixture say what it means.
-        Enemy enemy = null;
-        for (int id = 1002010; id < 1002100; id++) {
-            try {
-                Enemy candidate = EnemyFactory.create(id, 90, 1);
-                if (candidate.isWeakTo(element) && (enemy == null || candidate.getMaxHp() > enemy.getMaxHp())) {
-                    enemy = candidate;
-                }
-            } catch (RuntimeException ignored) {
-                // not in the data
-            }
-        }
-        Assertions.assertNotNull(enemy, "no enemy weak to " + element + " in the probed range");
+        // A super-break hit now carries the real break formula, so the fixture must survive it: a real
+        // monster would die and clamp the two readings the scaling case compares.
+        Enemy enemy = StubEnemy.named("super-break-dummy")
+                .withHealth(10_000_000)
+                .withDefence(0)
+                .withToughness(100)
+                .weakTo(element)
+                .build();
         Battle battle = BattleFixture.started(List.of(hero, CharacterFactory.create(ALLY, LEVEL)), List.of(enemy), fixed());
         return new Char(hero, enemy, battle);
     }
@@ -164,6 +188,35 @@ public class SuperBreakTest {
             DamageElement element = hero.getSkills().get(SkillType.COMMON).getData().getElement();
             battle.reduceToughness(hero, enemy, element, 999);
         }
+    }
+
+    private record ActorRun(Character actor, Enemy enemy, Battle battle, double loss) {
+    }
+
+    /**
+     * One ally attacks from another character's table: the owner is 1003, the attacker is 1002 with +100% Break Effect.
+     */
+    private static ActorRun actorRun(boolean withRule, boolean boosted) {
+        Character owner = CharacterFactory.create(1003, LEVEL);
+        Character actor = CharacterFactory.create(1002, LEVEL);
+        actor.getAttribute(AttributeType.BREAKING_EFFECT).addModifier(DoubleValue.Modifier.pure(1.0));
+        if (boosted) {
+            actor.getAttribute(AttributeType.ALL_DAMAGE_TYPE_BOOST).addModifier(DoubleValue.Modifier.pure(1.0));
+        }
+        DamageElement element = actor.getSkills().get(SkillType.COMMON).getData().getElement();
+        Enemy enemy = StubEnemy.named("super-break-actor-dummy")
+                .withHealth(10_000_000)
+                .withDefence(0)
+                .withToughness(100)
+                .weakTo(element)
+                .build();
+        owner.setTriggerTable(new TriggerTable(1003, withRule ? List.of(rule(1.0)) : List.of()));
+        actor.setTriggerTable(new TriggerTable(1002, List.of()));
+        Battle battle = BattleFixture.started(List.of(owner, actor), List.of(enemy), BattleFixture.alwaysRoll(1.0));
+        battle.reduceToughness(actor, enemy, element, 999);
+        double before = enemy.getCurrentHp();
+        battle.castImmediate(actor.getSkills().get(SkillType.COMMON), actor, List.of(enemy));
+        return new ActorRun(actor, enemy, battle, before - enemy.getCurrentHp());
     }
 
     private static Random fixed() {

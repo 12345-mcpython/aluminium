@@ -3,8 +3,10 @@ package com.laosun.aluminium.state;
 import com.laosun.aluminium.enums.SkillType;
 
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 /**
  * Per-battle skill raises: level by slot, level by memosprite data slot, and extra hit segments.
@@ -17,6 +19,7 @@ public final class SkillBonuses {
 
     private final Map<SkillType, Integer> levels = new HashMap<>();
     private final Map<Integer, Integer> memospriteLevels = new HashMap<>();
+    private final Set<Integer> freeSkillSlots = new HashSet<>();
 
     /**
      * One 「弹射次数增加 N」 clause on a data slot, with an optional enemy-count window.
@@ -87,6 +90,25 @@ public final class SkillBonuses {
     }
 
     /**
+     * Waives the skill-point cost of one data slot for this battle.
+     *
+     * @param dataSlot the skill's data slot
+     */
+    public void waiveCost(int dataSlot) {
+        if (dataSlot > 0) {
+            freeSkillSlots.add(dataSlot);
+        }
+    }
+
+    /**
+     * @param dataSlot the skill's data slot
+     * @return whether that slot costs no skill points this battle
+     */
+    public boolean waivesCost(int dataSlot) {
+        return freeSkillSlots.contains(dataSlot);
+    }
+
+    /**
      * @param dataSlot the memosprite data slot
      * @return the level raise
      */
@@ -114,6 +136,7 @@ public final class SkillBonuses {
     public void clearForNewBattle() {
         levels.clear();
         memospriteLevels.clear();
+        freeSkillSlots.clear();
         hitBonus.clear();
         multipliers.clear();
     }
