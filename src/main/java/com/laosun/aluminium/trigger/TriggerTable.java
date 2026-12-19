@@ -94,6 +94,16 @@ public class TriggerTable {
     private final Map<com.laosun.aluminium.enums.SkillType, Integer> skillLevels;
 
     /**
+     * Data slots declared as the selectable attack modes of this character's Ultimate ({@code ultra_modes} in the
+     * character file), in declaration order. Empty for an ordinary single-row Ultimate.
+     *
+     * <p>The rows live outside the primary skill map, so the table carries the slot list the character's assembly
+     * point needs to resolve them at the Ultimate's current level.
+     */
+    @Getter
+    private final List<Integer> ultraModes;
+
+    /**
      * Builds a table from raw specs, validating everything.
      *
      * @param cid   the owning character id (informational; the engine never branches on it)
@@ -128,7 +138,22 @@ public class TriggerTable {
      */
     public TriggerTable(int cid, List<TriggerSpec> specs, List<ResourceSpec> resources,
             Map<com.laosun.aluminium.enums.SkillType, Integer> skillLevels) {
+        this(cid, specs, resources, skillLevels, List.of());
+    }
+
+    /**
+     * The same, with the character's declared alternate Ultimate modes.
+     *
+     * @param cid         the owning character id
+     * @param specs       the raw rules, may be {@code null}
+     * @param resources   the declared resources, may be {@code null} (= none)
+     * @param skillLevels the slot → base level map, may be {@code null} (= none declared)
+     * @param ultraModes  data slots of the Ultimate's selectable modes, may be {@code null} (= none)
+     */
+    public TriggerTable(int cid, List<TriggerSpec> specs, List<ResourceSpec> resources,
+            Map<com.laosun.aluminium.enums.SkillType, Integer> skillLevels, List<Integer> ultraModes) {
         this.skillLevels = skillLevels == null ? Map.of() : Map.copyOf(skillLevels);
+        this.ultraModes = ultraModes == null ? List.of() : List.copyOf(ultraModes);
         this.cid = cid;
         this.resources = resources == null ? List.of() : List.copyOf(resources);
         Set<String> declaredIds = new HashSet<>();
@@ -549,7 +574,13 @@ public class TriggerTable {
             }
             declarations.add(declared);
         }
-        TriggerTable merged = new TriggerTable(cid, List.of(), declarations);
+        if (!ultraModes.isEmpty() && !other.ultraModes.isEmpty() && !ultraModes.equals(other.ultraModes)) {
+            throw new IllegalArgumentException(
+                    "Cannot merge two trigger tables that each declare ultra_modes (cid " + cid
+                            + "): one Ultimate, one mode list");
+        }
+        List<Integer> mergedModes = !ultraModes.isEmpty() ? ultraModes : other.ultraModes;
+        TriggerTable merged = new TriggerTable(cid, List.of(), declarations, Map.of(), mergedModes);
         copyRulesInto(merged);
         other.copyRulesInto(merged);
         merged.referencedResources.addAll(referencedResources);
@@ -558,13 +589,13 @@ public class TriggerTable {
     }
 
     /**
-     * Whether this table carries nothing at all - no rules and no resource declarations.
+     * Whether this table carries nothing at all - no rules, no resource declarations, no Ultra modes.
      *
      * <p>Distinct from {@link #isEmpty()} on purpose: that one answers "no rules", which is what the fire path
      * and the diagnostics want, while a merge has to treat declarations as content too.
      */
     private boolean hasNothing() {
-        return isEmpty() && resources.isEmpty();
+        return isEmpty() && resources.isEmpty() && ultraModes.isEmpty();
     }
 
     /**

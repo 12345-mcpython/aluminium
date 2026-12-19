@@ -161,6 +161,10 @@
   `scope_category`、`ADD_STACK amount_from_skill_param`、`SHIELD` 的 `add_to_shield` + `cap_*`、`BOOST_TOUGHNESS` 的
   `per_stack`、`VulnerabilityBuff.stackCap` / `setPerDebuffStackCap`、`ADD_ELEMENTAL_WEAKNESS { resistance_down }`
   （植入时按**真插进去的元素**减抗，且「原有弱点」时不触发）。
+- 多模式终结技：角色文件顶层 `ultra_modes`（槽号列表，如 `[8, 9]`）；`CanHit.ultraModes()` 按终结技当前有效等级
+  解析这些行；`SkillPolicy` 返回其中任一行即玩家选择，`Battle.castUltra(user, targets, mode)` / `CastService` 走终结技
+  能量与可施放门；`AutoPolicy` 默认取第一行；声明了 `ultra_modes` 的角色若返回未声明的 Ultra 行会被拒绝而不是当成
+  普通技能。读者：8001/8002。
 
 ### 3.8 最新缺口六族（按机制排，不按角色）
 

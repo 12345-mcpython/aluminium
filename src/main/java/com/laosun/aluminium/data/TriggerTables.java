@@ -150,7 +150,7 @@ public final class TriggerTables {
      * next to {@code rules} rather than inside one - see {@link #skillLevels(int)}.
      */
     private static final Set<String> OBJECT_KEYS =
-            withAnnotations("resources", "rules", "schema", "character", "skill_levels");
+            withAnnotations("resources", "rules", "schema", "character", "skill_levels", "ultra_modes");
 
     private static Set<String> withAnnotations(String... keys) {
         Set<String> all = new java.util.TreeSet<>(List.of(keys));
@@ -300,6 +300,50 @@ public final class TriggerTables {
         return Map.copyOf(levels);
     }
 
+    /**
+     * Reads {@code "ultra_modes"} ({@code [8, 9]}): the data slots of a mode-select Ultimate's attack rows, in the
+     * order the player sees them. The shape is checked here; that the rows exist, are Ultra attacks, and do not
+     * include the primary slot is checked when the character is assembled (where the skill table is in hand).
+     */
+    private static List<Integer> ultraModesOf(JsonObject object, int cid) {
+        JsonElement declared = object.get("ultra_modes");
+        if (declared == null || declared.isJsonNull()) {
+            return List.of();
+        }
+        if (!declared.isJsonArray()) {
+            throw new IllegalArgumentException(
+                    "\"ultra_modes\" must be an array of skill slots, e.g. [8, 9] (cid " + cid + ")");
+        }
+        java.util.ArrayList<Integer> slots = new java.util.ArrayList<>();
+        for (JsonElement element : declared.getAsJsonArray()) {
+            if (!element.isJsonPrimitive() || !element.getAsJsonPrimitive().isNumber()) {
+                throw new IllegalArgumentException(
+                        "\"ultra_modes\" must contain only integer skill slots (cid " + cid + ")");
+            }
+            double raw = element.getAsDouble();
+            int slot = element.getAsInt();
+            if (raw != slot) {
+                throw new IllegalArgumentException(
+                        "\"ultra_modes\" contains a non-integer skill slot " + raw + " (cid " + cid + ")");
+            }
+            if (slot < 1) {
+                throw new IllegalArgumentException(
+                        "\"ultra_modes\" contains slot " + slot + "; a skill slot is at least 1 (cid " + cid + ")");
+            }
+            if (slots.contains(slot)) {
+                throw new IllegalArgumentException(
+                        "\"ultra_modes\" names slot " + slot + " twice (cid " + cid + ")");
+            }
+            slots.add(slot);
+        }
+        if (slots.isEmpty()) {
+            throw new IllegalArgumentException(
+                    "\"ultra_modes\" is declared but lists no slots; remove the field or name the mode rows (cid "
+                            + cid + ")");
+        }
+        return List.copyOf(slots);
+    }
+
     public static void clearCache() {
         synchronized (CACHE) {
             CACHE.clear();
@@ -355,6 +399,7 @@ public final class TriggerTables {
             List<TriggerSpec> specs;
             List<ResourceSpec> resources = List.of();
             Map<SkillType, Integer> levels = Map.of();
+            List<Integer> ultraModes = List.of();
             try (Reader reader = new InputStreamReader(stream, StandardCharsets.UTF_8)) {
                 // Gson's parser is lenient, which is what lets a source file carry comments (and a trailing comma):
                 // the annotation lives next to the rule it explains instead of in a second file that can drift.
@@ -377,6 +422,7 @@ public final class TriggerTables {
                     }
                     requireFileHeader(object, cid);
                     levels = skillLevelsOf(object, cid);
+                    ultraModes = ultraModesOf(object, cid);
                     requireStatusObject(object, "status annotations in file " + cid);
                     JsonElement rules = object.get("rules");
                     if (rules == null || rules.isJsonNull()) {
@@ -416,7 +462,7 @@ public final class TriggerTables {
             }
             // Construction validates every rule (unknown event, unwired event, malformed condition,
             // unknown op); a bad file therefore fails here rather than at battle time.
-            return new TriggerTable(cid, specs, resources, levels);
+            return new TriggerTable(cid, specs, resources, levels, ultraModes);
         } catch (java.io.IOException e) {
             throw new IllegalStateException("Failed to read trigger table for cid " + cid, e);
         } catch (RuntimeException e) {

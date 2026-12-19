@@ -4,7 +4,6 @@ import com.laosun.aluminium.engine.Battle;
 import com.laosun.aluminium.engine.Signal;
 import com.laosun.aluminium.entity.Enemy;
 import com.laosun.aluminium.entity.CanHit;
-import com.laosun.aluminium.enums.SkillType;
 import com.laosun.aluminium.skill.Skill;
 
 import java.util.Objects;
@@ -240,9 +239,8 @@ public final class TurnLoop {
         if (decision.targets().isEmpty()) {
             return;
         }
-        Skill ultra = actor.getSkills().get(SkillType.ULTRA);
-        if (decision.skill() == ultra) {
-            battle.castUltra(actor, decision.targets());
+        if (battle.isUltimateSkill(actor, decision.skill())) {
+            battle.castUltra(actor, decision.targets(), decision.skill());
             return;
         }
         battle.performAction(decision.skill(), decision.targets());

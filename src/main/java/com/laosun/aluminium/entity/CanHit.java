@@ -107,6 +107,16 @@ public abstract class CanHit implements BattleEvent, MoveEvent, DamageEvent, Att
         this.skills.copyFrom(skills);
     }
 
+    /**
+     * The selectable attack modes of this unit's Ultimate, in the order its content declares them; empty for an
+     * ordinary Ultimate. A summon or enemy has none.
+     *
+     * @return the mode skills, never {@code null}
+     */
+    public List<Skill> ultraModes() {
+        return List.of();
+    }
+
     private boolean untargetable;
 
     private final HealthState health = new HealthState();

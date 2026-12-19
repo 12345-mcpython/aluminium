@@ -82,6 +82,25 @@ public class Character extends CanHit {
     private TriggerTable triggerTable = TriggerTable.EMPTY;
 
     /**
+     * The Ultimate attack rows the character file declares in {@code ultra_modes}, constructed at the Ultimate's
+     * current level. The primary ULTRA row is a mode selector rather than the attack itself for these characters;
+     * the player (a {@link com.laosun.aluminium.battle.SkillPolicy}) chooses one of these rows.
+     */
+    @Override
+    public List<Skill> ultraModes() {
+        Skill base = getSkills().get(SkillType.ULTRA);
+        if (base == null || getTriggerTable() == null) {
+            return List.of();
+        }
+        List<Integer> slots = getTriggerTable().getUltraModes();
+        if (slots.isEmpty()) {
+            return List.of();
+        }
+        int level = skillLevel(base);
+        return slots.stream().map(slot -> base.atSlot(slot, level)).toList();
+    }
+
+    /**
      * The relic suit equipped on this character.
      */
     private RelicSuit relicSuit;
@@ -535,8 +554,53 @@ public class Character extends CanHit {
             // has the empty table, which is normal (the trigger interpreter treats it as a no-op and
             // Battle never has to null-check).
             character.setTriggerTable(triggerTable);
+            validateUltraModes(character);
             character.setEidolonRank(eidolonRank);
             return character;
+        }
+
+        /**
+         * Refuses an {@code ultra_modes} declaration whose rows are not Ultra attacks (or include the primary
+         * Ultimate slot): a declaration that names the wrong row would turn the player's mode choice into a
+         * silent wrong cast.
+         */
+        private static void validateUltraModes(Character character) {
+            List<Integer> slots = character.getTriggerTable().getUltraModes();
+            if (slots.isEmpty()) {
+                return;
+            }
+            Skill base = character.getSkills().get(SkillType.ULTRA);
+            if (base == null || base.getData() == null || !base.getData().isLoaded()
+                    || !isUltraAttack(base)) {
+                throw new IllegalArgumentException(
+                        "ultra_modes is declared but the character has no loaded Ultra row for its primary Ultimate"
+                                + " (cid " + character.getCid() + ")");
+            }
+            for (int slot : slots) {
+                if (slot == base.getSkillSlot()) {
+                    throw new IllegalArgumentException(
+                            "ultra_modes names the primary Ultimate slot " + slot + " (cid " + character.getCid()
+                                    + ")");
+                }
+                Skill mode;
+                try {
+                    mode = base.atSlot(slot);
+                } catch (RuntimeException unsupported) {
+                    throw new IllegalArgumentException(
+                            "ultra_modes names slot " + slot + ", but the primary Ultimate cannot resolve that row"
+                                    + " (cid " + character.getCid() + ")", unsupported);
+                }
+                if (mode == null || mode.getData() == null || !mode.getData().isLoaded() || !isUltraAttack(mode)) {
+                    throw new IllegalArgumentException(
+                            "ultra_modes names slot " + slot + ", which is not a loaded Ultra attack row (cid "
+                                    + character.getCid() + ")");
+                }
+            }
+        }
+
+        private static boolean isUltraAttack(Skill skill) {
+            return skill != null && skill.getData() != null
+                    && "Ultra".equalsIgnoreCase(skill.getData().getSkillType());
         }
 
         private CharacterData validateAndGet(int cid) {

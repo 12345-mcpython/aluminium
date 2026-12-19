@@ -148,7 +148,8 @@ public final class AutoPolicy implements SkillPolicy {
         }
         CanHit main = mainTarget(battle, actor, foes, TargetSelector.Intent.SINGLE);
 
-        Skill ultra = actor.getSkills().get(SkillType.ULTRA);
+        List<Skill> ultraModes = actor.ultraModes();
+        Skill ultra = ultraModes.isEmpty() ? actor.getSkills().get(SkillType.ULTRA) : ultraModes.getFirst();
         if (ultra != null && battle.isUltraReady(actor) && main != null) {
             return Decision.of(ultra, aimedAt(battle, actor, ultra, main), "ultimate is ready");
         }

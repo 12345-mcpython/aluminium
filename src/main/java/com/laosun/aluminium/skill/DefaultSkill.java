@@ -62,6 +62,11 @@ public class DefaultSkill extends Skill {
     }
 
     @Override
+    public Skill atSlot(int slot, int level) {
+        return new DefaultSkill(cid, slot, level, skills);
+    }
+
+    @Override
     public int getCid() {
         return cid;
     }

@@ -1444,6 +1444,31 @@ public class Battle implements BattlePort {
     }
 
     /**
+     * Casts a chosen Ultimate row. A mode-select Ultimate (declared by the character's {@code ultra_modes}) uses
+     * the selected attack row; the caller gets those rows from {@link CanHit#ultraModes()}.
+     *
+     * @param user    the caster
+     * @param targets its targets
+     * @param skill   the chosen Ultimate row
+     * @return whether it was cast
+     */
+    public boolean castUltra(CanHit user, List<? extends CanHit> targets, Skill skill) {
+        return ultimates.cast(user, targets, skill);
+    }
+
+    /**
+     * Whether the row belongs to this unit's Ultimate path; the turn loop uses this to route a policy-chosen mode
+     * through the Ultimate gate instead of the ordinary action path.
+     *
+     * @param user  the prospective caster
+     * @param skill the candidate skill
+     * @return whether it is a primary or declared-mode Ultimate row for this unit
+     */
+    public boolean isUltimateSkill(CanHit user, Skill skill) {
+        return ultimates.isUltimateSkill(user, skill);
+    }
+
+    /**
      * The energy the ultimate now settling consumed ({@code 0} when none is in flight).
      */
     public double getLastUltEnergySpent() {

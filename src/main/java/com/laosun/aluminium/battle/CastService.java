@@ -56,7 +56,22 @@ public final class CastService {
         if (!com.laosun.aluminium.trigger.SkillCastability.allows(skill, user, battle)) {
             return false;
         }
-        if (skill == user.getSkills().get(SkillType.ULTRA)) {
+        if (ultimates.isUltimateSkill(user, skill)) {
+            Skill base = user.getSkills().get(SkillType.ULTRA);
+            if (base == null) {
+                return false;
+            }
+            Skill castSkill = ultimates.resolveCastSkill(user, skill);
+            if (castSkill == null) {
+                return false;
+            }
+            if (!com.laosun.aluminium.trigger.SkillCastability.allows(base, user, battle)) {
+                return false;
+            }
+            if (castSkill != skill
+                    && !com.laosun.aluminium.trigger.SkillCastability.allows(castSkill, user, battle)) {
+                return false;
+            }
             if (!ultimates.isReady(user)) {
                 return false;
             }
@@ -64,12 +79,12 @@ public final class CastService {
             if (extraTurnActor != null && extraTurnActor != user) {
                 return false;
             }
-            if (!skillPoints.onSkillCast(skill, user)) {
+            if (!skillPoints.onSkillCast(castSkill, user)) {
                 return false;
             }
-            requests.add(skill, user, target);
-            battle.markSingleUseSpent(skill);
-            return ultimates.settle(user, skill);
+            requests.add(castSkill, user, target);
+            battle.markSingleUseSpent(castSkill);
+            return ultimates.settle(user, castSkill);
         }
         if (!skillPoints.onSkillCast(skill, user)) {
             return false;

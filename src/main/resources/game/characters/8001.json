@@ -2,12 +2,13 @@
   "schema": 1,
   "character": 8001,
   "skill_levels": {"COMMON": 6, "SKILL": 10, "TALENT": 10, "ULTRA": 10},
-  "_status": "partial",
-  "_note": "（原 `level_convention` 规则的 `_note`，2026-12-02 随 `skill_levels` 迁移并入 `_gaps`：其中「本文件说明自己的数字来自哪一行」那部分已由 `skill_levels` 取代，其余是登记。）\n本文件说明自己的数字来自哪一行（M-32）。⚠ **登记**：① 终结技「**在两种攻击模式中选择其一**」✗ —— 需要\"**二选一**\"的双形态 （引擎有 `REPLACE_SKILL` ✓ 与强化攻击数据 ✓，但\"由玩家选择分支\"不是数据能表达的 ✗）；② 秘技「立即为我方全体回复等同于**各自生命上限 15%** 的生命值」✗ —— 形状其实**可写** ✓（`HEAL` + `scale: target_max_hp` + `percent: 0.15` + `target: all_allies` ✓，\"各自生命上限\"正是 `target_max_hp` ✓），**缺的只是\"用过秘技\"这个门槛** ✗；③ 战技与终结技的**伤害**不写规则 ✓（由技能数据结算 ✓，含扩散两侧的第二个倍率 ✓，第 169 轮已修 ✓）；④ 星魂未读 ✗。 ⚠ **普攻钉第 6 行，其余三槽第 10 行**：文档里每个角色的普攻都写「100% 攻击力」，而普攻表的**第 6 行**才是 1.0（第 10 行是 1.4）—— 逐角色比对，文档数值全部等于第 6 行（AGENT §0.2 第 29 条）。",
+  "ultra_modes": [8, 9],
+  "_status": "implemented",
+  "_note": "2026-12-19 逐句核完：终结技「在两种攻击模式中选择其一」由 `ultra_modes: [8, 9]` + 引擎的 `CanHit.ultraModes()`/`SkillPolicy` 承接（8001/8002 共用同一套数据行）；星魂、行迹、天赋与秘技均已落地。`_gaps` 无未解阻塞；普攻钉第 6 行、其余三槽第 10 行（`skill_levels`）。",
   "_gaps": [
-    "⛔ 终结技「在两种攻击模式中选择其一」：二选一双形态未写",
-    "⭐ **行迹已全部落地（2026-11-06）**：蓄势 = `trace_momentum_starts_with_energy`（`BATTLE_START` → `GAIN_ENERGY 15`）、坚韧 = `trace_tough_defence_per_stack`（原有）、斗志 = `trace_fighting_spirit_lifts_the_aimed_damage`（`DEALING_DAMAGE` + `from_skill_id == 2` → `BOOST_DAMAGE 0.25`，只覆盖战技那一半）。⚠ ⚠ 两份文档的措辞不同：8001 写「**立即**恢复」、8002 写「**立刻**恢复」—— QuotedSourceExistsTest 逐字核对，引文必须按各自文档抄。",
-    "⭐ **基础 kit 已核（2026-11-06）**：普攻 100%、战技 125%（Blast）、终结技两形态 450% / 270%+162% —— **伤害全部由技能行结算**，无需规则；真正没写的是**终结技的二选一形态**（见下一条）与强化终结技的形态切换。"
+    "⭐ **终结技二选一已落地（2026-12-19）**：槽 3（Ultra/Enhance）是选择器，攻击行 8 = 全胜•再见安打（SingleAttack 450%）、9 = 全胜•安息全垒打（Blast 270%+162%）；角色文件以 `ultra_modes: [8, 9]` 声明。引擎 `CanHit.ultraModes()` 按终结技当前有效等级构造两行，`SkillPolicy` 可选任一行，`Battle.castUltra(user, targets, mode)`/`CastService` 都走终结技能量与可施放门；`AutoPolicy` 默认第一行。判据 `TrailblazerUltimateModesTest`（声明/能量门/两模式伤害比与斗志主目标加成/E5 等级跟随/默认策略/策略选安息全垒打）。",
+    "⭐ **行迹全部落地（2026-12-19 更新）**：蓄势 = `trace_momentum_starts_with_energy`；坚韧 = `trace_tough_defence_per_stack`；斗志两半 = `trace_fighting_spirit_lifts_the_aimed_damage`（战技、`from_skill_id == 2`）＋ `trace_fighting_spirit_boosts_the_blast_ultimate`（终结技【全胜•安息全垒打】、`from_skill_id == 9`、只对指定目标）。⚠ 两份文档措辞不同：8001 写「**立即**恢复」、8002 写「**立刻**恢复」—— 引文逐字按各自文档（`QuotedSourceExistsTest`）。",
+    "⭐ **基础 kit 已核（2026-12-19 更新）**：普攻 100%、战技 125%（Blast）、终结技两形态 450% / 270%+162% —— 伤害全部由技能数据结算；终结技的两模式由 `ultra_modes: [8, 9]` 声明并由引擎选择，强化终结技就是槽 8/9 的两行，无额外形态切换。见上一条。"
   ],
   "rules": [
     {
@@ -45,7 +46,7 @@
         }
       ],
       "source": "8001 开拓者•毁灭 秘技 不灭三振 (800107, Maze/Heal): 「使用秘技后立即为我方全体回复等同于各自生命上限15%的生命值。」",
-      "_note": "「**使用秘技后**立即为我方全体回复等同于**各自生命上限 15%** 的生命值」—— ① **门槛**用 `self has_state 秘技` ✓ —— 引擎自第 178 轮起重用\"引擎状态\"的手法 ✓：`Battle.markTechniqueUsed(unit)` 在开战前登记 ✓，`startBattle()` 在**任何 `BATTLE_START` 规则之前**给这些单位加一个永久 `StateBuff(\"秘技\")` ✓ ⇒ 内容侧**不需要学任何新词** ✓（`has_state` 本来就能问到任何 `StateBuff` 名 ✓）；② 「**各自**生命上限 15%」正是 `scale: target_max_hp` ✓（按**被治疗者自己**的上限 ✓，不是施放者的 ✓）；③ `all_allies` ✓（\"我方全体\" ✓）。⚠ **登记**：本条只覆盖**治疗** ✓；秘技的其它效果（若该角色文档还有）与其它角色的秘技从句仍未写 ✓。 ⚠ 条件**只能留 self has_state 秘技** ✓ —— 装载器拒绝了 actor == self ✗（原话：「BATTLE_START 不带 actor 也不带 target」✓）；规则本来就是按**主人**求值的 ✓。"
+      "_note": "「**使用秘技后**立即为我方全体回复等同于**各自生命上限 15%** 的生命值」—— ① **门槛**用 `self has_state 秘技` ✓ —— 引擎自第 178 轮起重用\"引擎状态\"的手法 ✓：`Battle.markTechniqueUsed(unit)` 在开战前登记 ✓，`startBattle()` 在**任何 `BATTLE_START` 规则之前**给这些单位加一个永久 `StateBuff(\"秘技\")` ✓ ⇒ 内容侧**不需要学任何新词** ✓（`has_state` 本来就能问到任何 `StateBuff` 名 ✓）；② 「**各自**生命上限 15%」正是 `scale: target_max_hp` ✓（按**被治疗者自己**的上限 ✓，不是施放者的 ✓）；③ `all_allies` ✓（\"我方全体\" ✓）。⚠ 条件**只能留 self has_state 秘技** ✓ —— 装载器拒绝了 actor == self ✗（原话：「BATTLE_START 不带 actor 也不带 target」✓）；规则本来就是按**主人**求值的 ✓。"
     },
     {
       "on": "BREAK",
@@ -65,7 +66,7 @@
         }
       ],
       "source": "8001/8002 开拓者•毁灭 行迹 坚韧: 「天赋的效果每层同时使开拓者的防御力提高10%」（与本文件天赋同层数：同名可叠修饰，上限同为 2）",
-      "_note": "「**天赋的效果每层**同时使开拓者的**防御力提高 10%**」—— ① 计数器就是本文件既有的天赋层数 ✓（`牵制盗垒` ✓，由 `talent_atk_on_break` 在 `BREAK` 上叠 ✓，**上限 2 层** ✓）⇒ `MODIFY_ATTR DEFENCE scale: self_stacks:牵制盗垒 percent: 0.1` ✓；② 挂在与\"加层\"**同一个事件**上 ✓（`BREAK` + `actor == self` ✓，与天赋同 ✓）⇒ 每次层数变化都重算 ✓；③ **本条自身不可叠** ✓（默认 cap 1 ✓）⇒ 值 = `0.1 × 层数` ✓，**不是**把份额再加一遍 ✓ —— ⚠ 这与本文件天赋的写法**不同** ✗（天赋用的是\"同名可叠修饰\" ✓）：两种写法在这里**不能混用** ✗，因为按层**缩放**的修饰一旦自己也会叠 ✓ 就会把层数平方 ✓。⚠ **登记（同文件）**：终结技「**在两种攻击模式中选择其一**」✗（玩家分支不是数据能表达的 ✗）、星魂未读 ✗。\n⚠ **2026-09-29 改法与能力边界（实测）** ✓：本条**不能**用 `scale: self_stacks:<天赋层>` ✗ —— 实测它把防御只推动了 **0.1**（`percent` 在**派生**算式里是\"**层数 × percent，单位取属性自身的单位**\" ✓）⇒ 对**比率型**属性（如暴击伤害 ✓）完全正确 ✓，对**平值**属性（防御/速度/攻击 ✓）就错了 ✗（\"每层 +10%\" 是**基数的份额** ✓）。⇒ 改用**本文件天赋已经在用的 idiom** ✓：**同名可叠修饰** （`max_stacks` + `buff` ✓）⇒ 每层各加一份份额 ✓，上限与天赋同为 **2** ✓、事件同为 `BREAK` ✓ ⇒ 两者天然同步 ✓。⚠ 判据也钉成**绝对增量**（`0.10 × baseValue` ✓），因为它身上另有一份约 +2.5% 的既有防御加成 ✓（比值会读成 1.1252 ✗）。"
+      "_note": "「**天赋的效果每层**同时使开拓者的**防御力提高 10%**」—— ① 计数器就是本文件既有的天赋层数 ✓（`牵制盗垒` ✓，由 `talent_atk_on_break` 在 `BREAK` 上叠 ✓，**上限 2 层** ✓）⇒ `MODIFY_ATTR DEFENCE scale: self_stacks:牵制盗垒 percent: 0.1` ✓；② 挂在与\"加层\"**同一个事件**上 ✓（`BREAK` + `actor == self` ✓，与天赋同 ✓）⇒ 每次层数变化都重算 ✓；③ **本条自身不可叠** ✓（默认 cap 1 ✓）⇒ 值 = `0.1 × 层数` ✓，**不是**把份额再加一遍 ✓ —— ⚠ 这与本文件天赋的写法**不同** ✗（天赋用的是\"同名可叠修饰\" ✓）：两种写法在这里**不能混用** ✗，因为按层**缩放**的修饰一旦自己也会叠 ✓ 就会把层数平方 ✓。⚠ **2026-09-29 改法与能力边界（实测）** ✓：本条**不能**用 `scale: self_stacks:<天赋层>` ✗ —— 实测它把防御只推动了 **0.1**（`percent` 在**派生**算式里是\"**层数 × percent，单位取属性自身的单位**\" ✓）⇒ 对**比率型**属性（如暴击伤害 ✓）完全正确 ✓，对**平值**属性（防御/速度/攻击 ✓）就错了 ✗（\"每层 +10%\" 是**基数的份额** ✓）。⇒ 改用**本文件天赋已经在用的 idiom** ✓：**同名可叠修饰** （`max_stacks` + `buff` ✓）⇒ 每层各加一份份额 ✓，上限与天赋同为 **2** ✓、事件同为 `BREAK` ✓ ⇒ 两者天然同步 ✓。⚠ 判据也钉成**绝对增量**（`0.10 × baseValue` ✓），因为它身上另有一份约 +2.5% 的既有防御加成 ✓（比值会读成 1.1252 ✗）。"
     },
     {
       "on": "ALLY_ATTACK",
@@ -162,7 +163,7 @@
         }
       ],
       "source": "8001 星魂 5: 「终结技等级+2…普攻等级+1…」",
-      "_note": "取自 skill_add_level ✓（数据里另有槽 8/9 的 +2，属强化形态，未接）。",
+      "_note": "取自 skill_add_level ✓；槽 8/9 的模式行不另写 `RAISE_SKILL_LEVEL`：它们按终结技的当前有效等级解析，所以 E5 的 ULTRA+2 同样作用于两行（数据里的 800108/800109 +2 即此归属）。",
       "_status": "implemented"
     },
     {
@@ -201,7 +202,7 @@
     },
     {
       "on": "DEALING_DAMAGE",
-      "_note": "「**施放战技**或终结技【全胜•安息全垒打】时，对指定敌方目标造成的伤害提高 **25%**」—— 战技那一半用 `DEALING_DAMAGE` + `from_skill_id == 2`（装载槽位 2 = 战技）→ `BOOST_DAMAGE 0.25` ✓；他的战技是 Blast，而这一发伤害实例正是**被指定的那个目标** ⇒ 与本句的「对指定敌方目标」吻合 ✓。⛔ 终结技【全胜•安息全垒打】那一半：需要**终结技的两种形态**（见 `_gaps` 的二选一），形态选定后才能给它一个独立的槽位号。",
+      "_note": "「**施放战技**或终结技【全胜•安息全垒打】时，对指定敌方目标造成的伤害提高 **25%**」—— 战技那一半用 `DEALING_DAMAGE` + `from_skill_id == 2`（装载槽位 2 = 战技）→ `BOOST_DAMAGE 0.25` ✓；他的战技是 Blast，而这一发伤害实例正是**被指定的那个目标** ⇒ 与本句的「对指定敌方目标」吻合 ✓。⭐ 终结技【全胜•安息全垒打】那一半见下一条 `trace_fighting_spirit_boosts_the_blast_ultimate`（槽位 9、指定目标）。",
       "when": [
         "actor == self",
         "from_skill_id == 2"
@@ -214,6 +215,23 @@
         }
       ],
       "id": "trace_fighting_spirit_lifts_the_aimed_damage"
+    },
+    {
+      "on": "DEALING_DAMAGE",
+      "id": "trace_fighting_spirit_boosts_the_blast_ultimate",
+      "when": [
+        "actor == self",
+        "from_skill_id == 9",
+        "damage_is_main_target"
+      ],
+      "do": [
+        {
+          "op": "BOOST_DAMAGE",
+          "percent": 0.25
+        }
+      ],
+      "source": "8001 开拓者•毁灭 行迹 斗志 (8001103): 「施放战技或终结技【全胜•安息全垒打】时，对指定敌方目标造成的伤害提高25%。」",
+      "_note": "「施放战技或终结技【全胜•安息全垒打】时，对**指定敌方目标**造成的伤害提高 **25%**」—— 终结技那一半：`from_skill_id == 9`（`ultra_modes` 的第二行 = 【全胜•安息全垒打】）+ `damage_is_main_target`（Blast 的相邻目标不吃）+ `BOOST_DAMAGE 0.25`；战技那一半仍是上一条（槽位 2）。判据 `TrailblazerUltimateModesTest#theBlastModeAndTheMainTargetTraceUseTheirOwnRows`。"
     }
   ]
 }

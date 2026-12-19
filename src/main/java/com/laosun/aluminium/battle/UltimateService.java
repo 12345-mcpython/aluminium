@@ -3,6 +3,7 @@ package com.laosun.aluminium.battle;
 import com.laosun.aluminium.engine.Battle;
 import com.laosun.aluminium.energy.EnergyGain;
 import com.laosun.aluminium.entity.CanHit;
+import com.laosun.aluminium.entity.Character;
 import com.laosun.aluminium.enums.SkillType;
 import com.laosun.aluminium.skill.Skill;
 
@@ -71,6 +72,20 @@ public final class UltimateService {
      * @return whether it was cast
      */
     public boolean cast(CanHit user, List<? extends CanHit> targets) {
+        return cast(user, targets, null);
+    }
+
+    /**
+     * Casts the unit's ultimate, using {@code requested} as the attack row. A mode-select Ultimate resolves to
+     * its first declared mode when the primary selector row (or nothing) was requested; the caller chooses a
+     * different mode by passing the Skill returned by {@link CanHit#ultraModes()}.
+     *
+     * @param user      the caster
+     * @param targets   its targets
+     * @param requested the requested Ultimate row, or {@code null} for the default
+     * @return whether it was cast
+     */
+    public boolean cast(CanHit user, List<? extends CanHit> targets, Skill requested) {
         if (user == null || user.isDeath() || !isReady(user)) {
             return false;
         }
@@ -78,7 +93,11 @@ public final class UltimateService {
         if (extraTurnActor != null && extraTurnActor != user) {
             return false;
         }
-        Skill ultra = user.getSkills().get(SkillType.ULTRA);
+        Skill base = user.getSkills().get(SkillType.ULTRA);
+        if (base == null) {
+            return false;
+        }
+        Skill ultra = resolveCastSkill(user, requested);
         if (ultra == null) {
             return false;
         }
@@ -86,13 +105,71 @@ public final class UltimateService {
         // `requestSkill` only enqueues, and the refusal happens later in `CastService.useSkill`, by which time `settle`
         // has already zeroed the energy. Measured 2026-11-04: without this check a banned Ultimate spent the bar and did
         // nothing, and the call still answered `true`.
-        if (!com.laosun.aluminium.trigger.SkillCastability.allows(ultra, user, battle)) {
+        if (!com.laosun.aluminium.trigger.SkillCastability.allows(base, user, battle)) {
+            return false;
+        }
+        if (ultra != base && !com.laosun.aluminium.trigger.SkillCastability.allows(ultra, user, battle)) {
             return false;
         }
         if (!battle.requestSkill(ultra, user, targets)) {
             return false;
         }
         return settle(user, ultra);
+    }
+
+    /**
+     * Whether {@code skill} is one of this unit's Ultimate rows. The routing test used by the turn loop and the cast
+     * gate: for a character that declares modes, an undeclared Ultra row is still gated and then refused rather than
+     * cast for free; every other unit keeps the primary-{@code ULTRA}-identity rule, so existing characters with
+     * extra Ultra data rows are untouched.
+     *
+     * @param user  the prospective caster
+     * @param skill the candidate row
+     * @return whether the row belongs to this unit's Ultimate path
+     */
+    public boolean isUltimateSkill(CanHit user, Skill skill) {
+        if (user == null || skill == null || skill.getData() == null) {
+            return false;
+        }
+        Skill base = user.getSkills().get(SkillType.ULTRA);
+        if (skill == base) {
+            return true;
+        }
+        List<Skill> modes = user.ultraModes();
+        for (Skill mode : modes) {
+            if (mode.getCid() == skill.getCid() && mode.getSkillSlot() == skill.getSkillSlot()) {
+                return true;
+            }
+        }
+        return user instanceof Character && !modes.isEmpty()
+                && "Ultra".equalsIgnoreCase(skill.getData().getSkillType());
+    }
+
+    /**
+     * Resolves which row an Ultimate request executes: the primary row, a declared mode, or the first mode when
+     * the caller chose none. A row outside this unit's Ultimate rows is refused rather than executed.
+     */
+    Skill resolveCastSkill(CanHit user, Skill requested) {
+        if (user == null) {
+            return null;
+        }
+        Skill base = user.getSkills().get(SkillType.ULTRA);
+        if (base == null) {
+            return null;
+        }
+        List<Skill> modes = user.ultraModes();
+        if (modes.isEmpty()) {
+            return requested == null || requested == base ? base : null;
+        }
+        if (requested == null || requested == base) {
+            return modes.getFirst();
+        }
+        for (Skill mode : modes) {
+            if (mode.getCid() == requested.getCid() && mode.getSkillSlot() == requested.getSkillSlot()) {
+                return mode;
+            }
+        }
+        return null;
     }
 
     /**
