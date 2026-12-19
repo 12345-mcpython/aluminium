@@ -22,7 +22,8 @@ public class TrueSelfOdeExtraIceTest {
         double none = damageWith(0);
         double many = damageWith(40);
         System.out.println("[extra_ice] the dance costs the enemy " + none + " at zero points and " + many + " at forty");
-        Assertions.assertTrue(many > none, "forty extra hits at 0.3% of its Max HP must outweigh the crit-roll shift");
+        Assertions.assertTrue(many > none,
+                "forty extra hits at the cast row's share of its Max HP must outweigh the crit-roll shift");
     }
 
     private static double damageWith(int points) {

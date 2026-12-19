@@ -65,11 +65,11 @@ public class EidolonClauseInNonEidolonRuleGuardTest {
             // list: the base stack is E0's sentence and the extra one is a `min_eidolon: 1` twin on the SAME event, so a
             // separate rule would be the same rule written twice (and `ContentDuplicateGuardTest` says so).
             Map.entry("1213.json :: talent_righteous_heart", 1),
-            // 1415's E6 counts the times 【献予「真我」之诗】 itself fires Minuet. The count has to be taken inside the
-            // story-spend rule at the moment it executes; a separate RESOURCE_CHANGED rule would see the story counter
-            // already spent to zero. The gated effect only records the count - the E6 riders live in their own
-            // min_eidolon: 6 rules.
-            Map.entry("1415.json :: true_self_ode_spends_three_story", 1));
+            // 1415's story-spend rule is the one place that knows a true-self Minuet is about to be cast. E1 must bracket
+            // that exact cast with +12/-12 temporary bounces and pay its 6 Recollection inside it; E6 must count the
+            // trigger after the story counter has been spent. A separate rule would either race the spend or fire for
+            // every Minuet. The two rider sets themselves live in min_eidolon-gated rules.
+            Map.entry("1415.json :: true_self_ode_spends_three_story", 4));
 
     @Test
     public void noStarSoulClauseHidesInAPlainRule() throws IOException {

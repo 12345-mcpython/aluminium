@@ -6,6 +6,11 @@
   "_note": "（原 `level_convention` 规则的 `_note`，2026-12-02 随 `skill_levels` 迁移并入 `_gaps`：其中「本文件说明自己的数字来自哪一行」那部分已由 `skill_levels` 取代，其余是登记。）\n本文件说明自己的数字来自哪一行（M-32）。⚠⚠ **登记（本角色的核心是\"忆灵 + 结界\"）**：① **终结技**「**召唤忆灵德谬歌**，使其**立即获得 1 个额外回合**并**激活全体队友的终结技**，随后进入【往昔的涟漪】状态，普攻**强化为**【向着爱与明天♪】且**仅能使用该普攻**，昔涟和德谬歌的**暴击率提高 50%**，展开战技的结界并使**战技的结界没有持续时间**。**单场战斗中只能施放 1 次**。德谬歌初始拥有**等同于昔涟 100% 生命上限的生命上限**」✗ —— **召唤忆灵** ✗（引擎有 `SUMMON` ✓，但需要一份**声明完整的忆灵文件** ✓，其**面板这里是\"等于她的生命上限\"** ✗ —— 第 221 轮【新蕊】那类 ✓，**面板依赖另一个单位** ✗）+ **激活全体队友的终结技** ✗ + **技能替换** ✗ + **战技结界无限期** ✗ + **单场 1 次** ✗；② **天赋的其余部分** ✗ —— 「【追忆】达到 24 点时可**激活终结技并解除自身所有负面效果**」✗（⭐ 阈值形式**是有的** ✓ `self_resource:追忆 >= 24` ✓，但它**解锁一次施放并附带 DISPEL** ✗ ⇒ 写不出来 ✓）与「处于【往昔的涟漪】状态时在【追忆】达到 **12 点**时可激活终结技」✗（**两个不同阈值** ✗）；③ **秘技**✗（未读，文档列在**结界/大地图**一段 ✓）；④ **行迹**段落**为空** ✓（文档未列 ✓）⇒ 无可写 ✓；⑤ **星魂**未读 ✗。 ⚠ **普攻钉第 6 行，其余三槽第 10 行**：文档里每个角色的普攻都写「100% 攻击力」，而普攻表的**第 6 行**才是 1.0（第 10 行是 1.4）—— 逐角色比对，文档数值全部等于第 6 行（AGENT §0.2 第 29 条）。",
   "resources": [
     {
+      "id": "char:1415/ego_bounce_stacks",
+      "max": 24,
+      "source": "1415 昔涟 星魂 4 请笑着，写就下一页:「德谬歌每施放1次【花与箭的舞曲】后，本场战斗中触发忆灵技【献予「真我」之诗】的弹射伤害倍率提高6%，最多可叠加24层。」 参数 = [0.06, 24]"
+    },
+    {
       "id": "char:1415/true_self_triggers",
       "max": 2147483647,
       "source": "1415 昔涟 星魂 6 记忆，化作涟漪片片♪: 「德谬歌每次触发忆灵技【献予「真我」之诗】施放【花与箭的舞曲】时，根据本场战斗中已触发的次数获得以下效果」—— 本资源数的是这个“本场战斗中已触发的次数”。"
@@ -574,10 +579,31 @@
           "target": "summon"
         },
         {
+          "op": "GAIN_RESOURCE",
+          "resource": "char:1415/memosprite_extra_hit",
+          "amount": 12,
+          "target": "summon",
+          "min_eidolon": 1
+        },
+        {
           "op": "CAST_SKILL",
           "skill": "SKILL",
           "skill_id": 1,
           "target": "summon"
+        },
+        {
+          "op": "SPEND_RESOURCE",
+          "resource": "char:1415/memosprite_extra_hit",
+          "amount": 12,
+          "target": "summon",
+          "min_eidolon": 1
+        },
+        {
+          "op": "GAIN_RESOURCE",
+          "resource": "char:1415/remembrance",
+          "amount": 6,
+          "target": "self",
+          "min_eidolon": 1
         },
         {
           "op": "GAIN_RESOURCE",
@@ -588,7 +614,7 @@
         }
       ],
       "source": "1415 昔涟 忆灵技能 26 「献予「真我」之诗」（SkillID 1141526）：「**当【故事】达到 3 点时，德谬歌消耗全部【故事】立即获得 1 个额外回合自动施放【花与箭的舞曲】**」。",
-      "_note": "⭐ **2026-10-02**：⭐ **新词汇 `summon_resource:`**—— 实测 `fireResourceChanged` 是 `CanHit holder = ctx.owner()`（**规则主人**），而【故事】在**忆灵**身上 ⇒ 条件必须从主人**伸到它的召唤物**。⭐ 「立即获得 1 个额外回合」用 **`INSERT_ACTION`**：本忆灵的速度**据数据就是 0**，而 `Queue.addCombatant` 的注释写明这种单位**不会出现在行动条上、也不会轮到它**（“skipped rather than refused”）⇒ 所以「**立即**…」的语义是“**立即行动**”（`INSERT_ACTION` 的自述：“makes X act now”），而不是排程意义的额外回合。⭐ 「花与箭的舞曲」= `SkillID 1141501`（忆灵槽位 1）。 ⭐ 星魂 6 时，本条末尾的 `GAIN_RESOURCE char:1415/true_self_triggers +1`（`min_eidolon: 6`）记下本场战斗中「献予「真我」之诗」触发 Minuet 的次数；判据 `CyreneEidolonSixTest#theFirstTriggerLowersEnemyDefenceAndLaterTriggersAdvanceTheParty`。"
+      "_note": "⭐ **2026-10-02**：⭐ **新词汇 `summon_resource:`**—— 实测 `fireResourceChanged` 是 `CanHit holder = ctx.owner()`（**规则主人**），而【故事】在**忆灵**身上 ⇒ 条件必须从主人**伸到它的召唤物**。⭐ 「立即获得 1 个额外回合」用 **`INSERT_ACTION`**：本忆灵的速度**据数据就是 0**，而 `Queue.addCombatant` 的注释写明这种单位**不会出现在行动条上、也不会轮到它**（“skipped rather than refused”）⇒ 所以「**立即**…」的语义是“**立即行动**”（`INSERT_ACTION` 的自述：“makes X act now”），而不是排程意义的额外回合。⭐ 「花与箭的舞曲」= `SkillID 1141501`（忆灵槽位 1）。 ⭐ 星魂 6 时，本条末尾的 `GAIN_RESOURCE char:1415/true_self_triggers +1`（`min_eidolon: 6`）记下本场战斗中「献予「真我」之诗」触发 Minuet 的次数；判据 `CyreneEidolonSixTest#theFirstTriggerLowersEnemyDefenceAndLaterTriggersAdvanceTheParty`。 ⭐ 星魂 1 时，CAST 前 `GAIN_RESOURCE char:1415/memosprite_extra_hit 12`、CAST 后 `SPEND_RESOURCE char:1415/memosprite_extra_hit 12`（均 `min_eidolon: 1`）把本次攻击的弹射次数临时 +12，并 `GAIN_RESOURCE char:1415/remembrance 6`；判据 `CyreneEidolonOneAndFourTest#theFirstEidolonAddsTwelveBouncesAndSixRecollection`。"
     },
     {
       "id": "talent_grants_future_at_battle_start",
@@ -709,14 +735,44 @@
         {
           "op": "DAMAGE",
           "scale": "actor_max_hp",
-          "percent": 0.003,
+          "percent_from": {
+            "type": "mul",
+            "inputs": [
+              {
+                "type": "cast_param",
+                "index": 0
+              },
+              {
+                "type": "add",
+                "inputs": [
+                  {
+                    "type": "const",
+                    "value": 1
+                  },
+                  {
+                    "type": "mul",
+                    "inputs": [
+                      {
+                        "type": "const",
+                        "value": 0.06
+                      },
+                      {
+                        "type": "resource",
+                        "resource": "char:1415/ego_bounce_stacks"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
           "element": "Ice",
           "times_from": "resource:char:1415/memosprite_extra_hit",
           "target": "random_enemy"
         }
       ],
-      "source": "1415 昔涟 忆灵技能 26 「献予「真我」之诗」（SkillID 1141526，`SkillCY14`，参数 `[0.3, 3]`）：「…德谬歌施放【花与箭的舞曲】时**额外**对敌方随机单体造成 1 次同等于德谬歌 **0.3%生命上限**的冰属性伤害」。",
-      "_note": "⭐ **2026-10-02**：数值用 **level-10 行的 `#1` = 0.3%**（槽位 26 的参数表在 level 1 是 `[0.3, 3]`；本库的 `level_convention` 对昔涟系列统一用 Lv10 行）。**两处新引擎件**：① `times_from: \"resource:<名字>\"`（重复次数读**事件的 actor**）；② `actor_max_hp`（“**施放者**的生命上限”；而 `owner_max_hp` 读的是规则主人昔涟）。⭐ 【花与箭的舞曲】= `SkillID 1141501`，即忆灵的 **`COMMON`** 槽（数据槽位 1）。"
+      "source": "1415 昔涟 忆灵技能 26 「献予「真我」之诗」（SkillID 1141526，`SkillCY14`）：「…德谬歌施放【花与箭的舞曲】时**额外**对敌方随机单体造成 1 次等同于德谬歌 **60%生命上限**的冰属性伤害」（文档的 60% 对应 COMMON Lv6；本库按施放者的当前技能行读取 `cast_param #1`，Lv10 的 84% 也会自动取出）。",
+      "_note": "⭐ 旧版本写死 `percent: 0.003`（把 Lv1 的 0.3 当成 0.3%），与文档的 60% 不符；现在改为 `percent_from` 表达式：`cast_param #1 × (1 + 0.06 × char:1415/ego_bounce_stacks)`。`cast_param` 读本次 Minuet 施放者的技能行：COMMON Lv6 = 0.6，E3 的忆灵技能升级也会自动跟随。`percent_from` 中的 `resource` 读规则主人（昔涟）的层数；E4 规则 `eidolon4_minuet_raises_the_bounce_multiplier` 在每次 Minuet 攻击结束后把层数 +1（封顶 24），所以本次攻击读的是上一次施放后的层数。另两处引擎件仍是：① `times_from: resource:char:1415/memosprite_extra_hit`（E1 的本次 +12 通过临时增减该计数实现）；② `actor_max_hp`（施放者德谬歌的生命上限）。判据 `CyreneEidolonOneAndFourTest#theFourthEidolonScalesTheBounceMultiplier` 与 `#theFirstEidolonAddsTwelveBouncesAndSixRecollection`。"
     },
     {
       "id": "ult_enters_the_ripple_and_sharpens",
@@ -1261,6 +1317,23 @@
       ],
       "source": "1415 昔涟 行迹 岁月的旅人 (1415102): 「战斗开始时，我方队伍中存在1名/2名/3名除昔涟外的**黄金裔**角色或「记忆」命途角色时，昔涟在战斗开始时获得**2**/**3**/**6**点【追忆】。」",
       "_note": "「存在 **3 名**除昔涟外的黄金裔或「记忆」命途角色时，昔涟获得 **6 点【追忆】**」—— 左边 = 合格人数 + 1，`>=4`；四名及以上也停在 6（没有更高档）。判据 `CyreneBaseKitTest#theYearsTravelerPaysTwoThreeThenSixAtTheThreeTiers`。"
+    },
+    {
+      "on": "ATTACK_FINISHED",
+      "id": "eidolon4_minuet_raises_the_bounce_multiplier",
+      "_status": "implemented",
+      "min_eidolon": 4,
+      "when": ["actor is_my_summon", "from_skill_id == 1"],
+      "do": [
+        {
+          "op": "GAIN_RESOURCE",
+          "resource": "char:1415/ego_bounce_stacks",
+          "amount": 1,
+          "target": "self"
+        }
+      ],
+      "source": "1415 昔涟 星魂 4 请笑着，写就下一页:「德谬歌每施放1次【花与箭的舞曲】后，本场战斗中触发忆灵技【献予「真我」之诗】的弹射伤害倍率提高6%，最多可叠加24层。」 参数 = [0.06, 24]",
+      "_note": "「每施放1次 Minuet 后，本场战斗中触发 Ode 的弹射伤害倍率提高6%，最多叠加24层」—— 本规则只在 `ATTACK_FINISHED` 且 `actor is_my_summon`、`from_skill_id == 1`（Minuet 的数据槽位）时给 `char:1415/ego_bounce_stacks` 加1；资源上限 `max: 24` 自己封顶。倍率本身在 `true_self_ode_extra_ice_hit` 的 `percent_from` 里读：`cast_param #1 × (1 + 0.06 × 层数)`。栈是在攻击结束后才加，所以本次攻击用旧层数，下一次开始才享受新的一层。判据 `CyreneEidolonOneAndFourTest#theFourthEidolonStacksAfterEveryMinuetCast` 与 `#theFourthEidolonScalesTheBounceMultiplier`。"
     }
   ],
   "_gaps": [

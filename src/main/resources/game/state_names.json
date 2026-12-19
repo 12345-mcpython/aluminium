@@ -1763,6 +1763,16 @@
       "key": "char:1415/true_self_triggers"
     },
     {
+      "name": "char:1415/ego_bounce_stacks",
+      "owner": "1415",
+      "kind": "char",
+      "used_by": [
+        "1415"
+      ],
+      "zh": "真我之诗的弹射伤害倍率层数",
+      "key": "char:1415/ego_bounce_stacks"
+    },
+    {
       "name": "char:1502/barrier",
       "owner": "1502",
       "kind": "char",
