@@ -158,14 +158,15 @@ public class CyreneCombatTest {
      *
      * <p>1415 昔涟's memosprite 德谬歌: 「德谬歌初始拥有等同于昔涟 100% 生命上限的生命上限」 (141503, params [1, 24, 0.5, 12]).
      *
-     * <p>The panel lives in {@code memosprites/1415.json} as {@code {"attribute": "HEALTH", "percent": 1.0}}; this case
-     * measures the result rather than the declaration, because "100% of the summoner's Max HP" is the kind of share that
-     * looks right either way.
+ * <p>The panel lives in {@code memosprites/1415.json} as {@code {"attribute": "HEALTH", "percent": 1.0}}; this case
+ * measures the result rather than the declaration, because "100% of the summoner's Max HP" is the kind of share that
+ * looks right either way. The on-field skill-3 aura raises each side's own Max HP, so the live values can differ; the
+ * initial panel is therefore checked through the memosprite's {@code baseValue()} against her pre-ultimate Max HP.
      */
 
     /**
-     * The ultimate on ONE board: +50 points of crit rate to her and to 德谬歌, and the memosprite's panel reading 100% of
-     * her Max HP.
+     * The ultimate on ONE board: +50 points of crit rate to her and to 德谬歌, and the memosprite's initial panel base
+     * reading 100% of her pre-ultimate Max HP.
      */
     @Test
     public void theUltimateRaisesTheCritRateAndPanelsTheMemosprite() {
@@ -174,6 +175,7 @@ public class CyreneCombatTest {
         Battle battle = BattleFixture.started(List.of(cyrene, ally), List.of(BattleFixture.monster()), BattleFixture.seeded());
         battle.processRequests();
         double before = cyrene.getAttribute(AttributeType.CRIT_CHANCE).get();
+        double herHealthBefore = cyrene.getMaxHp();
         SkillExecutor.execute(battle, cyrene.getSkills().get(SkillType.ULTRA), cyrene,
                 List.of(battle.enemies().get(0)));
         battle.processRequests();
@@ -187,10 +189,15 @@ public class CyreneCombatTest {
                         "「暴击率提高 50%」 (before=" + before + ", after=" + after + ")"),
                 () -> Assertions.assertEquals(0.5, demiurge.getAttribute(AttributeType.CRIT_CHANCE).get(),
                         "and 德谬歌 gets the same +50 points"),
-                // The panel case stated the same guard on the same memosprite, and it is kept with it.
+                // The panel case stated the same guard on the same memosprite, and it is kept with it. Its initial
+                // panel is her pre-aura Max HP; the live +24% shares are separate (see CyreneMemospriteHealthTest).
                 () -> Assertions.assertNotNull(demiurge, "precondition: 德谬歌 is on the field"),
-                () -> Assertions.assertEquals(hers, demiurge.getMaxHp(), Math.max(1e-6, hers * 1e-9),
-                        "「等同于昔涟 100% 生命上限」 (hers=" + hers + ", its=" + demiurge.getMaxHp() + ")"));
+                () -> Assertions.assertEquals(herHealthBefore,
+                        demiurge.getAttribute(AttributeType.HEALTH).baseValue(),
+                        Math.max(1e-6, herHealthBefore * 1e-9),
+                        "initial panel base = 「等同于昔涟 100% 生命上限」 (pre-aura=" + herHealthBefore
+                                + ", its base=" + demiurge.getAttribute(AttributeType.HEALTH).baseValue()
+                                + ", hers now=" + hers + ", its now=" + demiurge.getMaxHp() + ")"));
     }
 
     // ---------------------------------------------------------------------------------------------------------------

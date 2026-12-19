@@ -34,7 +34,7 @@ public final class NumberProviders {
      * place to be registered.
      */
     static final Set<String> TYPES = Set.of(
-            "const", "skill_param", "cast_param", "summon_param", "resource", "attr", "base_attr", "stacks",
+            "const", "skill_param", "cast_param", "summon_param", "resource", "attr", "stacks",
             // "目标每有 1 个负面效果" (1006 Eidolon 1): a debuff COUNT as a number.
             "debuffs",
             // "场上每有 1 个敌方目标" (1312 Eidolon 1): a head COUNT.
@@ -95,7 +95,6 @@ public final class NumberProviders {
             // which is what "how far the effect-hit rate is above 80%" needs (an attribute, not a counter).
             case "floor" -> Math.floor(resolve(requireOperand(provider.getInput(), "floor", "input"), effect, ctx));
             case "attr" -> attributeOf(provider, ctx);
-            case "base_attr" -> baseAttributeOf(provider, ctx);
             case "stacks" -> stacksOf(provider, ctx);
             // "目标每有 1 个负面效果" (1006 Eidolon 1): a COUNT of debuffs, so a rule can pay one point per debuff.
             // A provider rather than a scale because GAIN_ENERGY reads every `scale` as a share of max energy;
@@ -200,16 +199,14 @@ public final class NumberProviders {
             }
             case "negate", "abs", "floor" -> validate(requireOperand(provider.getInput(), provider.getType(), "input"),
                     field, op, spec);
-            case "attr", "base_attr" -> {
+            case "attr" -> {
                 if (provider.getAttribute() == null || provider.getAttribute().isBlank()) {
-                    throw new IllegalArgumentException("\"" + field + "\" of type \"" + provider.getType()
-                            + "\" needs \"attribute\" "
+                    throw new IllegalArgumentException("\"" + field + "\" of type \"attr\" needs \"attribute\" "
                             + "(e.g. ATTACK / DEFENCE / SPEED)" + where);
                 }
                 if (provider.getWhose() != null && !provider.getWhose().equals("owner")
                         && !provider.getWhose().equals("target")) {
-                    throw new IllegalArgumentException("\"" + field + "\" of type \"" + provider.getType()
-                            + "\" names whose \""
+                    throw new IllegalArgumentException("\"" + field + "\" of type \"attr\" names whose \""
                             + provider.getWhose() + "\"; it is owner or target" + where);
                 }
             }
@@ -398,42 +395,6 @@ public final class NumberProviders {
             throw new IllegalStateException("an \"attr\" provider names whose \"" + whose + "\"; it is owner or target");
         }
         return provider.getAbove() == null ? value : Math.max(0, value - provider.getAbove());
-    }
-
-    /**
-     * The <b>base</b> value of one attribute, before any modifiers:
-     * {@code {"type": "base_attr", "attribute": "HEALTH", "whose": "owner"}}.
-     *
-     * <p>Reader: 1415's memosprite-presence health aura must add the same absolute Max-HP amount to Cyrene and to
-     * Demiurge. The memosprite's panel was copied from Cyrene's current Max HP (which already includes her own HP%
-     * modifiers), so applying a percentage to each unit's base would make the two linked bars diverge. Reading
-     * Cyrene's base through this provider lets the flat arm mirror the percentage arm exactly.
-     */
-    private static double baseAttributeOf(NumberProvider provider, TriggerContext ctx) {
-        if (provider.getAttribute() == null || provider.getAttribute().isBlank()) {
-            throw new IllegalStateException("a \"base_attr\" provider needs \"attribute\"");
-        }
-        String whose = provider.getWhose() == null ? "owner" : provider.getWhose();
-        CanHit unit;
-        if ("owner".equals(whose)) {
-            unit = ctx.owner();
-        } else if ("target".equals(whose)) {
-            unit = ctx.target();
-        } else {
-            throw new IllegalStateException("a \"base_attr\" provider names whose \"" + whose
-                    + "\"; it is owner or target");
-        }
-        if (unit == null) {
-            throw new IllegalStateException("a \"base_attr\" provider with whose \"" + whose
-                    + "\" needs the event to carry that unit, and this one carries none");
-        }
-        com.laosun.aluminium.model.DoubleValue attribute = unit.getAttribute(
-                com.laosun.aluminium.enums.AttributeType.fromString(provider.getAttribute().trim()));
-        if (attribute == null) {
-            throw new IllegalStateException("the \"base_attr\" provider reads " + provider.getAttribute()
-                    + " from " + unit.getName() + ", which has no resolved value for it");
-        }
-        return attribute.baseValue();
     }
 
     /**

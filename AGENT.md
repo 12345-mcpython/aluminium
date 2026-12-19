@@ -142,7 +142,7 @@
   `is_panel_less_summon`（无面板召唤物；布尔可否定）、
   `damage_is_main_target`、`damage_type_is`、`target_hp_percent_before`、`self_resource_before:<名>`、`self_hp`（**原始**当前生命值，配 `hp_percent` 用；「HP ≤ 1」这类句子只能用它）。
   算术比较（`+` 连接变量项）的另一侧可以是数字字面量（如 `allies_with_path:记忆 + allies_with_cid:... >= 2`）。
-- 数值/缩放：`floor`、`chance_from`、`const:`、`base_attr`（NumberProvider 读属性基础值，不含修饰）、`summon_attr:`/`actor_attr:` 作 DAMAGE 基数、`base_terms`（可带 `resource` 项与
+- 数值/缩放：`floor`、`chance_from`、`const:`、`summon_attr:`/`actor_attr:` 作 DAMAGE 基数、`base_terms`（可带 `resource` 项与
   `cap`）、`parts`（一发多基数；每段取 SingleAttack / AoEAttack / `Bounce`（每发重抽一个随机目标））、`blast`（主目标幅度溅射）、`DAMAGE.addSettledFlat` + `ADD_DAMAGE{after_zones:true}`
   （已结算实例上的绝对加算）、`RAISE_SKILL_MULTIPLIER`（按行份额的倍率，可带敌人数窗口）、`RAISE_RESOURCE_MAX`（抬声明上限，区别于抬溢出额度的
   `RAISE_RESOURCE_CAP`）、`per_stack_cap`、`per_stack_live`、`per_stack: target_debuff_count`（`MODIFY_DAMAGE_TAKEN` 上也生效）、

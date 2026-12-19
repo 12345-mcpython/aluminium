@@ -569,7 +569,6 @@ SUPER_BREAK              TAUNT                    TICK_DOT
 | `sub` / `div` | `left` + `right` | 二元运算 |
 | `negate` / `abs` / `floor` | `input` | 相反数 / 绝对值 / **向下取整**（「每超过 15%」这种**整台阶**计数用它，读者 1218 行迹 举炊） |
 | `attr` | `attribute`（+ `whose` / `above`） | 单位属性；`whose: target` 读事件目标，`above` 只算超出部分 |
-| `base_attr` | `attribute`（+ `whose`） | 单位属性的**基础值**（不含修饰）；读者 1415 忆灵技能 3 的「双方生命上限 +24%」——让忆灵加上与昔涟相同的**绝对**生命值，保持两条血条相等 |
 | `stacks` | `buff`（+ `whose`：`owner` / `target` / **`highest_enemy`**） | 层数（`highest_enemy` = 敌方中该状态层数的**最大值**） |
 | `original_damage` | — | 触发这一发本身的伤害 |
 | `settled_damage_this_event` | — | 本次触发已结算的总伤害 |

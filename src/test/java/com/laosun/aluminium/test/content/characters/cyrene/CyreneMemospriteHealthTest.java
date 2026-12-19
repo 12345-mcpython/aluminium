@@ -40,8 +40,8 @@ public class CyreneMemospriteHealthTest {
                 Math.max(1e-6, before * 1e-9), "precondition: the memosprite panel starts at Cyrene's current Max HP");
         Assertions.assertEquals(before + 0.24 * base, cyrene.getMaxHp(), Math.max(1e-6, before * 1e-9),
                 "昔涟's Max HP rises by the memosprite's skill-3 #1 of her base");
-        Assertions.assertEquals(before + 0.24 * base, demiurge.getMaxHp(), Math.max(1e-6, before * 1e-9),
-                "德谬歌 gets the same absolute rise, so the two linked HP bars stay equal");
+        Assertions.assertEquals(before * 1.24, demiurge.getMaxHp(), Math.max(1e-6, before * 1e-9),
+                "德谬歌 rises by the same #1 of its own (copied) base, which can leave the two Max HP values apart");
     }
 
     @Test
@@ -61,7 +61,7 @@ public class CyreneMemospriteHealthTest {
                 "precondition: Eidolon 5 raises memosprite skill 3 from Lv6 to Lv7");
         Assertions.assertEquals(before + 0.264 * base, cyrene.getMaxHp(), Math.max(1e-6, before * 1e-9),
                 "the aura reads the raised row: #1 = 0.264 at Lv7");
-        Assertions.assertEquals(before + 0.264 * base, demiurge.getMaxHp(), Math.max(1e-6, before * 1e-9),
-                "and 德谬歌 gets the same raised absolute amount");
+        Assertions.assertEquals(before * (1 + 0.264), demiurge.getMaxHp(), Math.max(1e-6, before * 1e-9),
+                "and 德谬歌 applies the raised row to its own Max HP");
     }
 }

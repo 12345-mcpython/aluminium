@@ -63,18 +63,23 @@ public class CyreneEidolonOneAndFourTest {
 
     @Test
     public void theFourthEidolonScalesTheBounceMultiplier() {
-        double base = minuetDamage(4, 0, 0);
-        double oneBounce = minuetDamage(4, 1, 0);
-        double oneStack = minuetDamage(4, 1, 1);
+        MinuetRun baseRun = minuetRun(4, 0, 0);
+        MinuetRun oneBounceRun = minuetRun(4, 1, 0);
+        MinuetRun oneStackRun = minuetRun(4, 1, 1);
+        double base = baseRun.damage;
+        double oneBounce = oneBounceRun.damage;
+        double oneStack = oneStackRun.damage;
         double bounce = oneBounce - base;
 
         System.out.println("[cyrene E4] base " + base + " ; one bounce " + bounce
                 + " ; one stack adds " + (oneStack - oneBounce));
         Assertions.assertTrue(bounce > 0, "precondition: one extra hit adds damage");
-        Assertions.assertEquals(1.2 * base, bounce, Math.max(1e-6, base * 1e-6),
+        Assertions.assertEquals(1.2 * base * (oneBounceRun.demiurgeMaxHp / baseRun.cyreneMaxHp), bounce,
+                Math.max(1e-6, base * 1e-6),
                 "the bounce uses the cast row's share (60% at COMMON Lv6), not the old 0.3% literal; its damage is "
                         + "Cyrene's, so her 20% party boost applies, while the late-summoned memosprite's Minuet hit "
-                        + "does not carry that battle-start buff");
+                        + "does not carry that battle-start buff. Its base reads its own Max HP, while the Minuet row "
+                        + "reads the summoner's Max HP (Summon.damageBase), so the two Max HP values enter the ratio");
         Assertions.assertEquals(0.06 * bounce, oneStack - oneBounce, Math.max(1e-6, bounce * 1e-6),
                 "「弹射伤害倍率提高6%」 at one stack");
     }
@@ -140,8 +145,8 @@ public class CyreneEidolonOneAndFourTest {
         return cyrene.getResources().value(STACKS);
     }
 
-    /** The damage of one manual Minuet cast with a chosen number of teammate bounces and E4 stacks. */
-    private static double minuetDamage(int eidolon, int extraHits, int stacks) {
+    /** The damage and both live Max HP values of one manual Minuet cast with chosen bounces and E4 stacks. */
+    private static MinuetRun minuetRun(int eidolon, int extraHits, int stacks) {
         Character cyrene = CharacterFactory.create(CYRENE, LEVEL, false, null, null, eidolon);
         Enemy enemy = bigTarget();
         Battle battle = BattleFixture.started(List.of(cyrene), List.of(enemy), BattleFixture.alwaysRoll(0.99));
@@ -156,10 +161,12 @@ public class CyreneEidolonOneAndFourTest {
         }
         Skill dance = demiurge.skillAt(MINUET_SLOT);
         Assertions.assertNotNull(dance, "precondition: Minuet is data slot 1");
+        double cyreneMaxHp = cyrene.getMaxHp();
+        double demiurgeMaxHp = demiurge.getMaxHp();
         double before = enemy.getCurrentHp();
         SkillExecutor.execute(battle, dance, demiurge, List.of(enemy));
         battle.processRequests();
-        return before - enemy.getCurrentHp();
+        return new MinuetRun(before - enemy.getCurrentHp(), cyreneMaxHp, demiurgeMaxHp);
     }
 
     private static Enemy bigTarget() {
@@ -167,5 +174,8 @@ public class CyreneEidolonOneAndFourTest {
     }
 
     private record StoryRun(int hits, int recollectionDelta, int bouncesBefore, int bouncesAfter) {
+    }
+
+    private record MinuetRun(double damage, double cyreneMaxHp, double demiurgeMaxHp) {
     }
 }
