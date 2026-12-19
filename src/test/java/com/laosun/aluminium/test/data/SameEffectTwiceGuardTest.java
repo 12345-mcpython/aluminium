@@ -352,6 +352,15 @@ public class SameEffectTwiceGuardTest {
             Map.entry("light_cones/23054.json :: MODIFY_ATTR|CRIT_ATTACK|0.6|all_allies|3|false", 2),
             Map.entry("light_cones/23054.json :: MODIFY_ATTR|ENERGY_REGENERATION_RATE|0.2|self|3|false", 2),
 
+            // 22009: the Aha extra share is the same CRIT_ATTACK value as the two-Elation window at every tier; the
+            // three- and four-window rules also meet at one value across ranks. Both modifiers must coexist.
+            Map.entry("light_cones/22009.json :: MODIFY_ATTR|CRIT_ATTACK|0.12|self|-|true", 2),
+            Map.entry("light_cones/22009.json :: MODIFY_ATTR|CRIT_ATTACK|0.14|self|-|true", 2),
+            Map.entry("light_cones/22009.json :: MODIFY_ATTR|CRIT_ATTACK|0.16|self|-|true", 2),
+            Map.entry("light_cones/22009.json :: MODIFY_ATTR|CRIT_ATTACK|0.18|self|-|true", 3),
+            Map.entry("light_cones/22009.json :: MODIFY_ATTR|CRIT_ATTACK|0.2|self|-|true", 2),
+            Map.entry("light_cones/22009.json :: MODIFY_ATTR|CRIT_ATTACK|0.24|self|-|true", 2),
+
             // Relic sets: 15 shapes across 12 rule groups, reviewed when the scan was widened.
 
             // Two triggers for one stack: the attack of the wearer (ALLY_ATTACK), and being hurt (TAKING_HIT).
