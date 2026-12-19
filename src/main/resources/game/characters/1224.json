@@ -6,7 +6,7 @@
   "_note": "（原 `level_convention` 规则的 `_note`，2026-12-02 随 `skill_levels` 迁移并入 `_gaps`：其中「本文件说明自己的数字来自哪一行」那部分已由 `skill_levels` 取代，其余是登记。）\n本文件说明自己的数字来自哪一行（M-32）。⚠ **登记**：① **终结技**「使下一次强化普攻的**初始段数增加 2 段**，**额外造成伤害的固定概率提高 20%**」✗（改写\"另一条规则/技能\"的参数 ✗ —— 与 8006 的 `MODIFY_RULE` 同类 ✓，但这里要改的是**段数**与**固定概率** ✗）；② **强化普攻**「初始造成 **3 段**伤害，每段 80% 攻击力；每造成最后 1 段后有 **60% 固定概率**再造成 1 段，**最多额外 3 段**；能量不随段数提高；无法恢复战技点」✗（**逐段 + 概率续段** ✗ + 两处\"不随段数提高\" ✗）；③ **行迹**段落**为空** ✓（文档未列 ✓）⇒ 无可写 ✓；④ **星魂**未读 ✗。 ⚠ **普攻钉第 6 行，其余三槽第 10 行**：文档里每个角色的普攻都写「100% 攻击力」，而普攻表的**第 6 行**才是 1.0（第 10 行是 1.4）—— 逐角色比对，文档数值全部等于第 6 行（AGENT §0.2 第 29 条）。",
   "_gaps": [
     "✅ **战技的两个条件都已落地（2026-11-09 订正）**：① 「**除自身以外**」—— 用**逐效果 `target_when`「目标 != 自己」** 挡（`APPLY_BUFF` 与那条 `MODIFY_ATTR` 各挂一份，因为它们是一个效果一个效果应用的）；② 「**仅最新施放目标**被视为【师父】」—— 一直是 `REMOVE_STATE 师父`（全体）+ `APPLY_BUFF` 的顺序语义 ✓（`NewestHolderOnlyTest` 连同对照组证明过 ✓），本条原来的 ⛔ 是**过期**的。",
-    "✅ **天赋的充能状态机已落地（2026-11-10）**：两条规则 —— `talent_seven_charges_empower_her`（`RESOURCE_CHANGED` + `resource_changed:充能` + `self_resource:充能 >= 7` → `ADVANCE 100%` + `APPLY_BUFF 强化 {blocks: skill}` + `MODIFY_ATTR ALL_DAMAGE_TYPE_BOOST 0.8 {while_state: 强化}` + `REPLACE_SKILL slot 8`）与 `talent_the_enhanced_basic_spends_seven`（`BASIC_ATTACK` + `from_skill_id == 8` → `SPEND_RESOURCE 7` + `REMOVE_STATE 强化` + 还原普攻槽）。⚠ **近似**：中间掉到 6 也不会自动解除（引擎没有「按资源值自动失效」的写法），已写在规则注记里。⛔ 仍开：终结技的段数/固定概率、强化普攻的三段概率、星魂。",
+    "✅ **天赋的充能状态机已落地（2026-11-10）**：两条规则 —— `talent_seven_charges_empower_her`（`RESOURCE_CHANGED` + `resource_changed:充能` + `self_resource:充能 >= 7` → `ADVANCE 100%` + `APPLY_BUFF 强化 {blocks: skill}` + `MODIFY_ATTR ALL_DAMAGE_TYPE_BOOST 0.8 {while_state: 强化}` + `REPLACE_SKILL slot 8`）与 `talent_the_enhanced_basic_spends_seven`（`BASIC_ATTACK` + `from_skill_id == 8` → `SPEND_RESOURCE 7` + `REMOVE_STATE 强化` + 还原普攻槽）。✅ **「按资源值自动失效」**：`talent_the_empowerment_ends_below_seven` 在 `RESOURCE_CHANGED` 上、充能 <7 时撤掉 `empower` 与普攻替换（增伤本身仍由 `while_resource` 门把守）。⛔ 仍开：终结技的段数/固定概率、强化普攻的三段概率、星魂。",
     "⭐ 天赋：攻击与终结技各回 1 点，但终结技也会发 ALLY_ATTACK ⇒ 一次终结技可能回 2 点（与文档读法不同）",
     "✅ **「下一次强化普攻 +2 段」已落地（2026-11-10）**：**成对规则** —— `ult_lends_two_hits_to_the_next_enhanced_basic`（`ULT_CAST` → `RAISE_SKILL_HITS { skill_id: 8, amount: 2 }`）与 `basic_takes_the_two_hits_back`（`BASIC_ATTACK` + `from_skill_id == 8` → `amount: -2`）。⭐ 依据是 `CanHit.raiseSkillHits` 自己的注释：**A NEGATIVE delta takes them back, which is how a rule states a duration** ⇒ 「下一次」不需要新字段。⛔ **仍未写**：「额外造成伤害的**固定概率提高 20%**」—— 那是**强化普攻的概率参数**，`MODIFY_RULE` 只改**规则**、不改**技能行**。",
     "⛔ 强化普攻：3 段 80%、60% 固定概率续段最多 3 段、能量不随段数、不恢复战技点未写",
@@ -17,7 +17,7 @@
       "id": "char:1224/charge",
       "max": 10,
       "source": "1224 三月七 天赋 师父，我悟了！ (122404, Enhance): 「【师父】施放攻击或终结技后，三月七每次获得最多1点充能。充能大于等于7点时，三月七立即行动，造成的伤害提高80%，普攻得到强化且无法施放战技。施放强化普攻后，消耗7点充能。充能上限10点。」",
-      "note": "上限 **10** 是**文档原话** ✓（「充能**上限 10 点**」✓）。⚠ 文档**没说初始值** ✗ ⇒ 保持声明的默认 **0** ✓（不编 ✓）。⚠ 本文件只声明容量 ✓ 与三处**固定**获取（普攻 +1 ✓、师父攻击 +1 ✓、师父终结技 +1 ✓）；「充能 ≥7 时的状态机」✗ 与「施放强化普攻后消耗 7 点」✗ 都登记在 `level_convention` 里 ✓。"
+      "note": "上限 **10** 是**文档原话** ✓（「充能**上限 10 点**」✓）。⚠ 文档**没说初始值** ✗ ⇒ 保持声明的默认 **0** ✓（不编 ✓）。⚠ 本文件只声明容量 ✓ 与三处**固定**获取（普攻 +1 ✓、师父攻击 +1 ✓、师父终结技 +1 ✓）；「充能 ≥7 时的状态机」由 `talent_seven_charges_empower_her` 实现 ✓、「施放强化普攻后消耗 7 点」由 `talent_the_enhanced_basic_spends_seven` 实现 ✓、掉到 6 或以下由 `talent_the_empowerment_ends_below_seven` 撤掉 ✓。"
     }
   ],
   "rules": [
@@ -206,7 +206,7 @@
         }
       ],
       "source": "1224 三月七 天赋 师父，我悟了！: 「充能大于等于7点时，三月七立即行动，造成的伤害提高80%，普攻得到强化且无法施放战技。」",
-      "_note": "「**充能大于等于 7 点时**，三月七**立即行动**，造成的**伤害提高 80%**，**普攻得到强化**且**无法施放战技**」—— 四件事一条规则，各自一个 op：① `ADVANCE percent: 1`（「立即行动」= 行动提前 100%，1101 的布洛妮娅同写法 ✓）；② 状态 `强化` 带 **`blocks: \"skill\"`**（引擎的 `blocks` 词表里就有 `skill` ✓，1506 用的是 `ultimate` ✓）；③ `MODIFY_ATTR ALL_DAMAGE_TYPE_BOOST 0.8` + **`while_state: 强化`**（增伤跟着这个状态走 ✓，状态一摘就失效 ✓）；④ `REPLACE_SKILL` 把普攻槽换成 8（强化普攻的数据行 ✓）。⚠ 门要**两个**：`resource_changed:充能`（只在充能变化时看）+ `self_resource:充能 >= 7`（阈值）。⭐ **2026-11-10**：增伤现在挂 **`while_resource: 充能` + `while_resource_min: 7`**（本轮给 `AbstractBuff` 加的**资源阈值门**，`EffectSpec.while_resource`）⇒ 「掉到 6 点就自动失效」**不再是近似** ✓；消耗 7 点仍由 `talent_the_enhanced_basic_spends_seven` 处理 ✓。",
+      "_note": "「**充能大于等于 7 点时**，三月七**立即行动**，造成的**伤害提高 80%**，**普攻得到强化**且**无法施放战技**」—— 四件事一条规则，各自一个 op：① `ADVANCE percent: 1`（「立即行动」= 行动提前 100%，1101 的布洛妮娅同写法 ✓）；② 状态 `强化` 带 **`blocks: \"skill\"`**（引擎的 `blocks` 词表里就有 `skill` ✓，1506 用的是 `ultimate` ✓）；③ `MODIFY_ATTR ALL_DAMAGE_TYPE_BOOST 0.8` + **`while_state: 强化`**（增伤跟着这个状态走 ✓，状态一摘就失效 ✓）；④ `REPLACE_SKILL` 把普攻槽换成 8（强化普攻的数据行 ✓）。⚠ 门要**两个**：`resource_changed:充能`（只在充能变化时看）+ `self_resource:充能 >= 7`（阈值）。⭐ **2026-11-10**：增伤现在挂 **`while_resource: 充能` + `while_resource_min: 7`**（本轮给 `AbstractBuff` 加的**资源阈值门**，`EffectSpec.while_resource`）⇒ 「掉到 6 点就自动失效」**不再是近似** ✓；消耗 7 点仍由 `talent_the_enhanced_basic_spends_seven` 处理 ✓；掉到 6 或以下时状态与普攻替换由 `talent_the_empowerment_ends_below_seven` 撤掉 ✓。",
       "_status": "implemented"
     },
     {
@@ -236,6 +236,31 @@
       ],
       "source": "1224 三月七 天赋 师父，我悟了！: 「施放强化普攻后，消耗7点充能。」",
       "_note": "「**施放强化普攻后，消耗 7 点充能**」—— ① `BASIC_ATTACK` + `actor == self` + **`from_skill_id == 8`**（只有**强化**普攻算 ✓；少了这一条普通普攻也会扣 7 点 ✗）；② `SPEND_RESOURCE 充能 7` ✓；③ 摘掉 `强化` 状态（禁战技 + 增伤随之失效 ✓）并把普攻槽**还原**（`REPLACE_SKILL { remove: true }` ✓，1014 同写法 ✓）。",
+      "_status": "implemented"
+    },
+    {
+      "on": "RESOURCE_CHANGED",
+      "id": "talent_the_empowerment_ends_below_seven",
+      "when": [
+        "resource_changed:char:1224/charge",
+        "self_resource:char:1224/charge < 7",
+        "self has_state char:1224/empower"
+      ],
+      "do": [
+        {
+          "op": "REMOVE_STATE",
+          "buff": "char:1224/empower",
+          "target": "self"
+        },
+        {
+          "op": "REPLACE_SKILL",
+          "skill": "COMMON",
+          "remove": true,
+          "target": "self"
+        }
+      ],
+      "source": "1224 三月七 天赋 师父，我悟了！: 「充能大于等于7点时，三月七立即行动，造成的伤害提高80%，普攻得到强化且无法施放战技。」",
+      "_note": "「充能大于等于 7 点时…普攻得到强化且无法施放战技」的反向门槛：充能掉回 6 或以下时，在 `RESOURCE_CHANGED` 上撤掉 `char:1224/empower`（`blocks: skill` 随之解除）并把普攻槽还原；`talent_the_enhanced_basic_spends_seven` 仍是强化普攻的实际消耗。增伤本身由 `while_resource` 门把守（回合边界退休）。判据 `March7thHuntTest#theEmpowermentEndsWhenTheChargeFallsBelowSeven`。",
       "_status": "implemented"
     },
     {

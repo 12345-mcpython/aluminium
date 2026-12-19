@@ -111,6 +111,39 @@ public class March7thHuntTest {
     }
 
     /**
+     * 「充能大于等于 7 点时…普攻得到强化且无法施放战技」 reverses when the charge falls below 7: the
+     * RESOURCE_CHANGED rule removes the Empowered state and puts the Common slot's original basic back.
+     *
+     * <p>Unlike the damage-boost test above, this one fires the real RESOURCE_CHANGED payload; the gate is not the
+     * buff-tick sweep but a rule on the resource change itself.
+     */
+    @Test
+    public void theEmpowermentEndsWhenTheChargeFallsBelowSeven() {
+        Character march = CharacterFactory.create(MARCH, LEVEL);
+        Character ally = CharacterFactory.create(ALLY, LEVEL);
+        Enemy enemy = BattleFixture.monster();
+        Battle battle = BattleFixture.started(List.of(march, ally), List.of(enemy), fixed());
+        for (int i = 0; i < 7; i++) {
+            battle.fire(com.laosun.aluminium.trigger.TriggerPayload.Simple.of(
+                    TriggerEvent.BASIC_ATTACK, march, enemy, 0, 0));
+        }
+        Assertions.assertTrue(march.getBuffManager().hasState("char:1224/empower"),
+                "precondition: 7 charges empower her");
+        Assertions.assertEquals(8, march.getSkills().get(SkillType.COMMON).getSkillSlot(),
+                "precondition: the Common slot is the enhanced basic");
+
+        march.getResources().get("char:1224/charge").setValue(6);
+        battle.fire(com.laosun.aluminium.trigger.TriggerPayload.ResourceChanged.of(
+                TriggerEvent.RESOURCE_CHANGED, march, "char:1224/charge", -1));
+
+        Assertions.assertAll("「充能大于等于7点时…普攻得到强化且无法施放战技」 ends below 7",
+                () -> Assertions.assertFalse(march.getBuffManager().hasState("char:1224/empower"),
+                        "the Empowered state is removed when the charge falls below 7"),
+                () -> Assertions.assertEquals(1, march.getSkills().get(SkillType.COMMON).getSkillSlot(),
+                        "and the Common slot returns to the normal basic"));
+    }
+
+    /**
      * The declared resource's value, read through the combatant's own manager.
      */
     private static int chargeOf(Character march) {
