@@ -95,6 +95,7 @@ public class TriggerConditionKeywordOrderTest {
             new Family("STATE_ENDED_KEYWORD", "target state_ended ctrl:frozen", "StateEnded", null, null),
             new Family("STACK_ADDED_KEYWORD", "self stack_added char:1205/charge", "StackAdded", null, null),
             new Family("HAS_STATE", "actor has_state dot:burn", "HasState", null, null),
+            new Family("HAS_CID", "any_ally has_cid 1511", "AnyAllyHasCid", null, null),
             new Family("HAS_ADDED_WEAKNESS", "target has_added_weakness", "HasAddedWeakness", null, null),
             new Family("HAS_WEAKNESS", "target has_weakness Fire", "HasWeakness", null, null),
             new Family("HAS_SKILL", "target has_skill ELATION_SKILL", "HasSkill", null, null),

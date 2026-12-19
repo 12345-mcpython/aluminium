@@ -155,6 +155,40 @@ final class TriggerConditionParser {
                     spec);
         }
 
+        // `has_cid`: "any_ally has_cid 1511" - is a living party member that character? (reader: light cone 22009's
+        // 「星神★阿哈在场时」). Only the PARTY question is added: a single unit's cid is already askable through the
+        // entity predicate, while no condition could ask the party before this.
+        Matcher hasCid = HAS_CID.matcher(text);
+        if (hasCid.find()) {
+            String subject = normalize(text.substring(0, hasCid.start()));
+            if (!ANY_ALLY_SUBJECT.equals(subject)) {
+                throw new IllegalArgumentException(
+                        "Condition '" + raw + "' writes has_cid with the subject '" + subject + "'; has_cid is a "
+                                + "PARTY question, so write \"any_ally has_cid <cid>\", e.g. \"any_ally has_cid 1511\" "
+                                + "(for one unit use an entity predicate with \"cid\") (source: " + spec.getSource() + ")");
+            }
+            String cidText = text.substring(hasCid.end()).trim();
+            if (cidText.isEmpty()) {
+                throw new IllegalArgumentException(
+                        "Condition '" + raw + "' names no character id after has_cid; write \"any_ally has_cid 1511\" "
+                                + "(source: " + spec.getSource() + ")");
+            }
+            int cid;
+            try {
+                cid = Integer.parseInt(cidText);
+            } catch (NumberFormatException notANumber) {
+                throw new IllegalArgumentException(
+                        "Condition '" + raw + "' names \"" + cidText + "\" after has_cid, which is not a character id "
+                                + "(source: " + spec.getSource() + ")");
+            }
+            if (cid <= 0) {
+                throw new IllegalArgumentException(
+                        "Condition '" + raw + "' names the character id " + cid + " after has_cid, which is not a "
+                                + "positive id (source: " + spec.getSource() + ")");
+            }
+            return new AnyAllyHasCid(cid, raw);
+        }
+
         Matcher addedWeakness = HAS_ADDED_WEAKNESS.matcher(text);
         if (addedWeakness.find()) {
             String subject = normalize(text.substring(0, addedWeakness.start()));
@@ -1850,6 +1884,53 @@ final class TriggerConditionParser {
     }
 
     /**
+     * {@code any_ally has_cid 1511}: some living PARTY member is that character.
+     *
+     * <p>Reader: light cone 22009's 「星神★阿哈在场时…」. Like {@link AnyAllyHasState} this answers a QUESTION about
+     * the party, and it counts the rule's owner too: 阿哈 wearing the cone is 「在场」 as much as an ally is.
+     */
+    static final class AnyAllyHasCid implements PartyCondition {
+
+        private final int cid;
+        private final String raw;
+
+        AnyAllyHasCid(int cid, String raw) {
+            this.cid = cid;
+            this.raw = raw;
+        }
+
+        @Override
+        public boolean test(TriggerContext ctx) {
+            BattlePort battle = ctx.battle();
+            if (battle == null) {
+                return false;
+            }
+            for (Character ally : battle.characters()) {
+                if (ally != null && !ally.isDeath() && ally.getCid() == cid) {
+                    return true;
+                }
+            }
+            return false;
+        }
+
+        /** The OWNER, so the negated form may be used: `!any_ally has_cid 1511` = nobody on the party is Aha. */
+        @Override
+        public CanHit partyOf(TriggerContext ctx) {
+            return ctx.owner();
+        }
+
+        @Override
+        public String source() {
+            return raw;
+        }
+
+        @Override
+        public String toString() {
+            return raw;
+        }
+    }
+
+    /**
      * {@code any_enemy has_state <name>}: some living enemy on the field carries that state.
      *
      * <p>Why a condition and not a selector: the sentence asks a QUESTION - "若指定的敌方目标处于裂伤，造成的伤害提高 15%" -
@@ -2675,6 +2756,13 @@ final class TriggerConditionParser {
      */
     private static final Pattern HAS_STATE =
             Pattern.compile("(?<![\\w])has_state(?![\\w])", Pattern.CASE_INSENSITIVE);
+
+    /**
+     * The keyword of the party-identity question: {@code any_ally has_cid 1511} (reader: light cone 22009's
+     * 「星神★阿哈在场时」). Read like {@link #HAS_STATE}: the keyword has to stand alone.
+     */
+    private static final Pattern HAS_CID =
+            Pattern.compile("(?<![\\w])has_cid(?![\\w])", Pattern.CASE_INSENSITIVE);
 
     static final Set<String> STATE_SUBJECTS = Set.of("self", "actor", "target");
 
