@@ -50,8 +50,9 @@ public class UltElationBranchTest {
         int targetBefore = scene.target.getResources().value(GIFT);
         int casterBefore = scene.caster.getResources().value(GIFT);
         cast(scene);
-        Assertions.assertEquals(10, scene.target.getResources().value(GIFT) - targetBefore,
-                "the TARGET gains ten -- read as a delta, because her own technique already granted twenty");
+        Assertions.assertEquals(15, scene.target.getResources().value(GIFT) - targetBefore,
+                "the TARGET gains the ultimate's ten, plus the five her OWN Elation row pays for the cast it commanded "
+                        + "-- read as a delta, because her own technique already granted twenty");
         Assertions.assertEquals(casterBefore, scene.caster.getResources().value(GIFT),
                 "and not the caster's own copy");
     }

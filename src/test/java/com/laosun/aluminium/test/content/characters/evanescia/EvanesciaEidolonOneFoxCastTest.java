@@ -37,8 +37,8 @@ public class EvanesciaEidolonOneFoxCastTest {
 
         Assertions.assertTrue(enemy.getCurrentHp() < before,
                 "「额外触发一次欢愉技」 - her Elation skill settles on the enemy the fox attacked");
-        Assertions.assertEquals(giftsBefore + 10, evanescia.getResources().value(GIFT),
-                "「欢愉技会使自身额外获得 10 点【好活当赏】」 - on HER, not on the fox");
+        Assertions.assertEquals(giftsBefore + 15, evanescia.getResources().value(GIFT),
+                "the Eidolon's 10 on HER (not on the fox) plus the Elation skill's own 5 - the cast it commands pays both");
     }
 
     @Test
