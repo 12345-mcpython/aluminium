@@ -209,6 +209,34 @@ public class TopazUltimateTest {
                 "somebody already carries it, so the clause does nothing - the mark does not move");
     }
 
+    /**
+     * 「我方目标回合开始或行动时」 includes another ally's memosprite but not the panel-less Numby: the mark renews
+     * on the former and stays absent on the latter.
+     */
+    @Test
+    public void anotherAllysMemospriteRenewsTheMarkWhileNumbysTurnDoesNot() {
+        Character topaz = CharacterFactory.create(TOPAZ, LEVEL);
+        Character aglaea = CharacterFactory.create(1402, LEVEL);
+        Enemy only = BattleFixture.monster();
+        only.setMaxStance(10_000);
+        Battle battle = BattleFixture.started(List.of(topaz, aglaea), List.of(only), BattleFixture.alwaysRoll(0.0));
+        battle.processRequests();
+        Assertions.assertFalse(holdsMark(only), "control: nothing is marked before a target turn");
+
+        Summon numby = battle.summonsOf(topaz).getFirst();
+        battle.fire(TriggerPayload.Simple.of(TriggerEvent.TURN_START, numby, numby, 0, 0));
+        battle.processRequests();
+        Assertions.assertFalse(holdsMark(only),
+                "Numby is a panel-less summon, not 「我方目标」: its turn must not renew the missing mark");
+
+        Summon garmentmaker = battle.summonMemosprite(aglaea);
+        Assertions.assertNotNull(garmentmaker, "precondition: another ally's memosprite is out");
+        battle.fire(TriggerPayload.Simple.of(TriggerEvent.TURN_START, garmentmaker, garmentmaker, 0, 0));
+        battle.processRequests();
+        Assertions.assertTrue(holdsMark(only),
+                "another ally's memosprite is 「我方目标」: its turn renews the mark");
+    }
+
     private static boolean holdsMark(Enemy enemy) {
         return enemy.getBuffManager().hasState(MARK);
     }
