@@ -46,7 +46,10 @@ public class ContentDuplicateGuardTest {
                     "skill", "skill_id",
                     // Toughness: 「让这一发削 N 点、且无视弱点」 is a DIFFERENT sentence from the same damage without it --
                     // measured on 1214, whose Eidolon-2 follow-up is otherwise identical to the plain one.
-                    "stance", "ignoreWeakness");
+                    "stance", "ignoreWeakness",
+                    // Per-ally state scaling changes WHAT the damage counts: 1415's base zone rider and its Eidolon-2 layer
+                    // share every other operand, and only these fields keep the two sentences apart.
+                    "percent_per_ally_state", "ally_state_cap", "ally_state", "ally_states");
 
     @Test
     public void noFileStatesTheSameRuleTwice() throws IOException {

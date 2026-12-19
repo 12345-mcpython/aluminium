@@ -448,9 +448,29 @@ public class CyreneCombatTest {
      */
     @Test
     public void theZonePaysSixPercentPerMarkedAlly() {
+        for (int marked = 0; marked <= 4; marked++) {
+            double capped = Math.min(4, marked);
+            Assertions.assertEquals(0.24 + 0.06 * capped, zoneRiderShare(2, marked), 1e-9,
+                    marked + " marked allies at E2 pays " + (0.24 + 0.06 * capped) + " of the hit");
+        }
+    }
+
+    /**
+     * The control: before Eidolon 2 the marks do not raise the rider. The E2 bonus must not leak into E0.
+     */
+    @Test
+    public void theZoneRiderStaysAtTwentyFourPercentBeforeEidolonTwo() {
+        for (int marked = 0; marked <= 4; marked++) {
+            Assertions.assertEquals(0.24, zoneRiderShare(0, marked), 1e-9,
+                    marked + " marked allies at E0 still pays the base 24%");
+        }
+    }
+
+    /** The zone true rider's ratio on a board with the given Eidolon rank and marked allies. */
+    private static double zoneRiderShare(int eidolonRank, int markedAllies) {
         com.laosun.aluminium.entity.Character striker =
                 com.laosun.aluminium.utils.CharacterFactory.create(1001, 80);
-        Character cyrene = CharacterFactory.create(CYRENE, 80);
+        Character cyrene = CharacterFactory.create(CYRENE, 80, false, null, null, eidolonRank);
         List<com.laosun.aluminium.entity.Character> allies = new ArrayList<>(List.of(striker, cyrene));
         for (int cid : new int[]{1409, 1413}) {
             allies.add(CharacterFactory.create(cid, 80));
@@ -461,29 +481,20 @@ public class CyreneCombatTest {
         Assertions.assertNotNull(battle.summonMemosprite(cyrene), "precondition: 德谬歌 is on the field");
         // The zone has to be up - the rider is gated on 「结界」 (1415's skill deploys it).
         cyrene.getBuffManager().addBuff(new com.laosun.aluminium.buff.StateBuff("char:1415/barrier", 99));
-
-        for (int marked = 0; marked <= 4; marked++) {
-            if (marked > 0) {
-                allies.get(marked - 1).getBuffManager()
-                        .addBuff(new com.laosun.aluminium.buff.StateBuff("char:1409/ode_to_sky", 99));
-            }
-            Assertions.assertTrue(allies.get(Math.max(0, marked - 1)).getBuffManager()
-                            .hasState("char:1409/ode_to_sky") == (marked > 0),
-                    "the mark is visible to hasState at marked=" + marked);
-            List<Damage> settled = new ArrayList<>();
-            battle.addDamageObserver((damage, applied, hpLoss, shieldAbsorbed, died) -> settled.add(damage));
-            battle.castImmediate(striker.getSkills().get(com.laosun.aluminium.enums.SkillType.COMMON),
-                    striker, List.of(target));
-
-            double normal = settled.stream().filter(d -> d.getType() == DamageType.NORMAL)
-                    .mapToDouble(Damage::toValue).findFirst()
-                    .orElseThrow(() -> new AssertionError("the attack settled nothing"));
-            double zone = settled.stream().filter(d -> d.getType() == DamageType.TRUE)
-                    .mapToDouble(Damage::toValue).findFirst()
-                    .orElseThrow(() -> new AssertionError("the zone settled no true damage; instances were " + settled.size()));
-            double capped = Math.min(4, marked);
-            Assertions.assertEquals(0.24 + 0.06 * capped, zone / normal, 1e-9,
-                    marked + " marked allies pays " + (0.24 + 0.06 * capped) + " of the hit");
+        for (int i = 0; i < markedAllies; i++) {
+            allies.get(i).getBuffManager()
+                    .addBuff(new com.laosun.aluminium.buff.StateBuff("char:1409/ode_to_sky", 99));
         }
+        List<Damage> settled = new ArrayList<>();
+        battle.addDamageObserver((damage, applied, hpLoss, shieldAbsorbed, died) -> settled.add(damage));
+        battle.castImmediate(striker.getSkills().get(com.laosun.aluminium.enums.SkillType.COMMON),
+                striker, List.of(target));
+        double normal = settled.stream().filter(d -> d.getType() == DamageType.NORMAL)
+                .mapToDouble(Damage::toValue).findFirst()
+                .orElseThrow(() -> new AssertionError("the attack settled nothing"));
+        double zone = settled.stream().filter(d -> d.getType() == DamageType.TRUE)
+                .mapToDouble(Damage::toValue).findFirst()
+                .orElseThrow(() -> new AssertionError("the zone settled no true damage; instances were " + settled.size()));
+        return zone / normal;
     }
 }

@@ -343,6 +343,12 @@ public class HardcodedSkillRowRatchetTest {
                     "the document states 结界持续期间，我方全体目标每造成1次伤害，都会再额外造成1次等同于原伤害24%的真实伤害。 and that number IS skill(2) #1 "
                             + "0.12/0.24/0.3, whose clause reads 1。结界持续期间，我方全体目标每造成1次伤害，都会再额外造成1次等同于原伤害#1[i]%的真实伤害。 — the literal "
                             + "freezes a row that moves with the level (max_level 15): read it, or record why not"),
+            Map.entry("1415 eidolon2_zone_pays_six_per_marked_ally DAMAGE percent=0.24",
+                    "the document states 星魂 2「每有1名不同的我方角色获得德谬歌忆灵技的增益效果，我方目标通过战技的结界造成的真实伤害倍率提高6%，最多提高24%」。 "
+                            + "The base 24% is the same skill(2) #1 0.12/0.24/0.3 as zone_true_damage_rider. It has to stay a literal "
+                            + "because percent_per_ally_state is folded in by TriggerInterpreter only when the effect's literal percent is "
+                            + "present (percent + perAlly x count); replacing it with percent_from_skill_param would silently drop the "
+                            + "per-ally share. Registered UNRESOLVED until the per-ally term can take a row-read base."),
             Map.entry("1502 skill_opens_the_zone MODIFY_ATTR percent=0.2",
                     "the document states 展开结界，持续3回合，自身每回合开始时结界持续回合数减1。 — its _note records: : "
                             + "「self_attr:ELATION_DAMAGE_BOOST」, percent: 0.2, turns: 3, target: 「all_allies」 }` ✓（`self_a and that "

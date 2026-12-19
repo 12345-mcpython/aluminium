@@ -76,6 +76,22 @@ public class CyreneBaseKitTest {
     }
 
     /**
+     * Eidolon 2: 「进入战斗时，额外获得12点【追忆】」.
+     */
+    @Test
+    public void theSecondEidolonAddsTwelveRecollectionAtBattleStart() {
+        Character atZero = CharacterFactory.create(CYRENE, LEVEL);
+        Character atTwo = CharacterFactory.create(CYRENE, LEVEL, false, null, null, 2);
+        Battle zero = BattleFixture.started(List.of(atZero), List.of(BattleFixture.monster()), fixed());
+        Battle two = BattleFixture.started(List.of(atTwo), List.of(BattleFixture.monster()), fixed());
+        zero.processRequests();
+        two.processRequests();
+
+        Assertions.assertEquals(0, recollectionOf(atZero), "precondition: without the Eidolon she starts at zero");
+        Assertions.assertEquals(12, recollectionOf(atTwo), "「进入战斗时，额外获得 12 点【追忆】」");
+    }
+
+    /**
      * Note: The party boost, which the document conditions on nothing at all: an ally gains it, an enemy does not.
      */
     @Test
