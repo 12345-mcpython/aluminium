@@ -8,6 +8,8 @@ import com.laosun.aluminium.utils.CharacterFactory;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 
+import static com.laosun.aluminium.test.support.LightConeJson.read;
+
 /**
  * Light cone 21061, from the shipped file (discipline 232).
  */
@@ -23,8 +25,8 @@ public class HolidayThermaeEscapadeTest {
     }
 
     /**
-     * Note: The +32% lives on `DEALING_DAMAGE`, i.e. it applies INSIDE a damage instance (measured: reading the attribute outside
-     * one shows only the cone stat line, 0.16). So the sentence is pinned by the spec half below, which reads the shipped file.
+     * The damage share is the cone's own property (16..32% across the five ranks); this test reads the rank-1 stat
+     * line. The rule file therefore holds only the vulnerability, which the next test pins.
      */
     @Test
     public void theConeStatLineIsTheOnlyThingVisibleOutsideADamageInstance() {
@@ -50,5 +52,18 @@ public class HolidayThermaeEscapadeTest {
         Assertions.assertEquals(0.1, hit.effects().getFirst().getPercent(), 1e-9, "10% vulnerability at rank 1");
         Assertions.assertEquals(2, hit.effects().getFirst().getTurns(), "for two turns");
         Assertions.assertEquals("target", hit.effects().getFirst().getTarget(), "on the enemy it hit");
+    }
+
+    /** The vulnerability share is the one number in the rule, and it comes from weapons.json at all five ranks. */
+    @Test
+    public void everyRankCarriesTheWeaponDataVulnerability() {
+        double[] expected = {0.1, 0.115, 0.13, 0.145, 0.16};
+        for (int rank = 1; rank <= 5; rank++) {
+            var effect = read(WEAPON_ID, String.valueOf(rank), "cone21061_vulnerability")
+                    .getAsJsonArray("do").get(0).getAsJsonObject();
+            System.out.println("[21061] 叠影 " + rank + " 易伤 " + effect.get("percent"));
+            Assertions.assertEquals(expected[rank - 1], effect.get("percent").getAsDouble(), 1e-12,
+                    "weapons.json rank " + rank + " #3");
+        }
     }
 }

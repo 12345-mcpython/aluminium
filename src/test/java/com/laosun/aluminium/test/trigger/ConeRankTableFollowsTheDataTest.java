@@ -157,6 +157,40 @@ public class ConeRankTableFollowsTheDataTest {
         Assertions.assertEquals(KNOWN, seenKnown, "a KNOWN entry no longer matches an offense - delete it");
     }
 
+    /**
+     * Every light cone file states all five ranks (or one flat {@code rules} array that applies to every rank).
+     *
+     * <p>This is the other half of the flat-value scan above: a file that stopped after the "1" row was skipped there
+     * because every family had fewer than five rank entries, and the loader's lowest-row fallback then silently read
+     * rank 1 at every superimposition.
+     */
+    @Test
+    public void everyConeFileCarriesAllFiveRanks() throws IOException {
+        List<String> offenses = new ArrayList<>();
+        int cones = 0;
+        try (var files = Files.list(CONES)) {
+            for (Path file : files.filter(ConeRankTableFollowsTheDataTest::isConeFile).sorted().toList()) {
+                JsonObject cone = read(file).getAsJsonObject();
+                cones++;
+                JsonElement flat = cone.get("rules");
+                if (flat != null && flat.isJsonArray() && !flat.getAsJsonArray().isEmpty()) {
+                    continue;
+                }
+                for (String rank : RANKS) {
+                    JsonElement rows = cone.get(rank);
+                    if (rows == null || !rows.isJsonArray() || rows.getAsJsonArray().isEmpty()) {
+                        offenses.add(file.getFileName().toString() + " has no rules at rank " + rank);
+                    }
+                }
+            }
+        }
+        Assertions.assertTrue(cones >= FEWEST_CONES,
+                "the scan must see the cone files (read " + cones + ")");
+        System.out.println("[cone-ranks] complete rank tables checked=" + cones + " missing=" + offenses.size());
+        Assertions.assertEquals(List.of(), offenses,
+                "a cone that stops before rank 5 silently reads its lowest rank at every superimposition: " + offenses);
+    }
+
     @Test
     public void theScanSeesTheConesItNames() throws IOException {
         try (var files = Files.list(CONES)) {

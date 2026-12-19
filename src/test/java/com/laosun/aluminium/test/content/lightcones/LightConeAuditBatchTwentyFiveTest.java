@@ -11,6 +11,7 @@ import org.junit.jupiter.api.Test;
 import java.util.List;
 
 import static com.laosun.aluminium.test.support.LightConeJson.rule;
+import static com.laosun.aluminium.test.support.LightConeJson.read;
 import static com.laosun.aluminium.test.support.LightConeJson.rules;
 import static com.laosun.aluminium.test.support.LightConeJson.effect;
 
@@ -88,6 +89,25 @@ public class LightConeAuditBatchTwentyFiveTest {
         JsonArray gate = rule(23046, "cone23046_atk_when_cap_is_six").getAsJsonArray("when");
         System.out.println("[23046] 战技点上限那条: when=" + gate);
         Assertions.assertTrue(gate.toString().contains("skill_point_max >= 6"), "「战技点上限 ≥ 6」");
+    }
+
+    /** The per-skill attack share and the skill-point-cap attack share both follow the five-rank data. */
+    @Test
+    public void theSkillStackAndCapAttackFollowTheRank() {
+        double[] stacks = {0.1, 0.125, 0.15, 0.175, 0.2};
+        double[] caps = {0.4, 0.5, 0.6, 0.7, 0.8};
+        for (int rank = 1; rank <= 5; rank++) {
+            var stack = read(23046, String.valueOf(rank), "cone23046_skill_stacks")
+                    .getAsJsonArray("do").get(1).getAsJsonObject();
+            var cap = read(23046, String.valueOf(rank), "cone23046_atk_when_cap_is_six")
+                    .getAsJsonArray("do").get(0).getAsJsonObject();
+            System.out.println("[23046] 叠影 " + rank + " 每层攻击 " + stack.get("percent")
+                    + " ; 上限攻击 " + cap.get("percent"));
+            Assertions.assertEquals(stacks[rank - 1], stack.get("percent").getAsDouble(), 1e-12,
+                    "weapons.json rank " + rank + " #4");
+            Assertions.assertEquals(caps[rank - 1], cap.get("percent").getAsDouble(), 1e-12,
+                    "weapons.json rank " + rank + " #3");
+        }
     }
 
     /**

@@ -8,6 +8,7 @@ import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 
 import static com.laosun.aluminium.test.support.LightConeJson.rule;
+import static com.laosun.aluminium.test.support.LightConeJson.read;
 
 /**
  * The twentieth audit batch of light cones (23016-23020).
@@ -99,6 +100,25 @@ public class LightConeAuditBatchTwentyTest {
         System.out.println("[23019] 战技点那条: when=" + gate.getAsJsonArray("when"));
         Assertions.assertTrue(gate.getAsJsonArray("when").toString().contains("BREAKING_EFFECT >= 1.5"),
                 "「若装备者击破特攻 ≥ 150%」");
+    }
+
+    /** The ultimate boost and the wave-start energy follow the five-rank table from weapons.json. */
+    @Test
+    public void theUltimateBoostAndWaveEnergyFollowTheRank() {
+        double[] boosts = {0.24, 0.28, 0.32, 0.36, 0.4};
+        double[] energies = {10, 12.5, 15, 17.5, 20};
+        for (int rank = 1; rank <= 5; rank++) {
+            var boost = read(23019, String.valueOf(rank), "cone23019_ult_damage")
+                    .getAsJsonArray("do").get(0).getAsJsonObject();
+            var energy = read(23019, String.valueOf(rank), "cone23019_wave_energy")
+                    .getAsJsonArray("do").get(0).getAsJsonObject();
+            System.out.println("[23019] 叠影 " + rank + " 终结技增伤 " + boost.get("percent")
+                    + " ; 波次能量 " + energy.get("amount"));
+            Assertions.assertEquals(boosts[rank - 1], boost.get("percent").getAsDouble(), 1e-12,
+                    "weapons.json rank " + rank + " #2");
+            Assertions.assertEquals(energies[rank - 1], energy.get("amount").getAsDouble(), 1e-12,
+                    "weapons.json rank " + rank + " #5");
+        }
     }
 
     /**

@@ -23,6 +23,9 @@ import java.util.List;
  * Skill-target clause: {@code SKILL_CAST} + {@code target is_ally} + {@code target != self} → {@code cooldown: 1} →
  * gain {@code elation:punchline} 10 and {@code DEFENCE_IGNORE 0.16} on every ally for the battle.
  *
+ * <p>All five ranks are stated: the property speed is 12/14/16/18/20, the punchline grant 10/12/14/16/18 and the
+ * defence ignore 16/18/20/22/24%.
+ *
  * <p>「其他」 is the {@code target != self} term, and 「每间隔 1 回合最多触发 1 次」 is the rule-level {@code cooldown} -
  * both are pinned below by a second cast that changes nothing.
  */
@@ -35,16 +38,19 @@ public class Cone23065FirstEchoTest {
     private static final int ALLY = 1001;
     private static final String PUNCHLINE = "elation:punchline";
 
-    /** 「使装备者的基础速度提高 12 点」 is the cone's data-side ability property, not a rule. */
+    /** 「使装备者的基础速度提高 12..20 点」 is the cone's data-side ability property, not a rule. */
     @Test
     public void theBaseSpeedIsTheConesOwnProperty() {
         double bare = CharacterFactory.create(WEARER, LEVEL)
                 .getAttribute(AttributeType.SPEED).get();
-        double wearing = CharacterFactory.create(WEARER, LEVEL, true, Weapon.build(CONE, LEVEL, false, 1))
-                .getAttribute(AttributeType.SPEED).get();
-
-        Assertions.assertEquals(12.0, wearing - bare, 1e-6,
-                "ability_property speed=12: " + bare + " -> " + wearing);
+        double[] expected = {12, 14, 16, 18, 20};
+        for (int rank = 1; rank <= 5; rank++) {
+            double wearing = CharacterFactory.create(WEARER, LEVEL, true,
+                            Weapon.build(CONE, LEVEL, false, rank))
+                    .getAttribute(AttributeType.SPEED).get();
+            Assertions.assertEquals(expected[rank - 1], wearing - bare, 1e-6,
+                    "ability_property speed at rank " + rank + ": " + bare + " -> " + wearing);
+        }
     }
 
     /** 「对我方其他单体施放战技时，获得 10 个笑点…随后使我方全体…无视 16% 防御力」. */
@@ -82,6 +88,23 @@ public class Cone23065FirstEchoTest {
         Assertions.assertEquals(0.0, run.wearerDefenceIgnore(), 1e-9, "and nothing is ignored");
     }
 
+    /** The punchline grant and the defence ignore take the five-rank table from weapons.json. */
+    @Test
+    public void theClauseScalesWithTheRank() {
+        double[] punchline = {10, 12, 14, 16, 18};
+        double[] ignore = {0.16, 0.18, 0.2, 0.22, 0.24};
+        for (int rank = 1; rank <= 5; rank++) {
+            Run run = new Run(rank);
+            run.castSkillOnAlly();
+            System.out.println("[23065] 叠影 " + rank + " 笑点 " + run.punchline()
+                    + " ; 无视防御 " + run.wearerDefenceIgnore());
+            Assertions.assertEquals(punchline[rank - 1], run.punchline(), 1e-9,
+                    "「获得 #2 个笑点」at rank " + rank);
+            Assertions.assertEquals(ignore[rank - 1], run.wearerDefenceIgnore(), 1e-9,
+                    "「无视 #4% 防御力」at rank " + rank);
+        }
+    }
+
     // ==================================================================
 
     private static final class Run {
@@ -91,7 +114,11 @@ public class Cone23065FirstEchoTest {
         private final Battle battle;
 
         private Run() {
-            wearer = CharacterFactory.create(WEARER, LEVEL, true, Weapon.build(CONE, LEVEL, false, 1));
+            this(1);
+        }
+
+        private Run(int rank) {
+            wearer = CharacterFactory.create(WEARER, LEVEL, true, Weapon.build(CONE, LEVEL, false, rank));
             ally = CharacterFactory.create(ALLY, LEVEL);
             enemy = BattleFixture.monster();
             battle = BattleFixture.started(new ArrayList<>(List.of(wearer, ally)),

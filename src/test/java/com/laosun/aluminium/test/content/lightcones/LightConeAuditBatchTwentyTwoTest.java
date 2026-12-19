@@ -10,6 +10,7 @@ import org.junit.jupiter.api.Test;
 import java.util.List;
 
 import static com.laosun.aluminium.test.support.LightConeJson.rule;
+import static com.laosun.aluminium.test.support.LightConeJson.read;
 import static com.laosun.aluminium.test.support.LightConeJson.rules;
 
 /**
@@ -97,6 +98,32 @@ public class LightConeAuditBatchTwentyTwoTest {
         Assertions.assertEquals(2, rule.getAsJsonArray("do").get(1).getAsJsonObject().get("turns").getAsInt(),
                 "「持续 2 回合」");
         Assertions.assertTrue(rule.get("on_any").toString().contains("SKILL_CAST"), "「普攻、战技、终结技」");
+    }
+
+    /** The armour-break chance, its vulnerability share and the upgrade's extra share all follow the five-rank data. */
+    @Test
+    public void theArmourBreakChanceAndSharesFollowTheRank() {
+        double[] chances = {0.6, 0.7, 0.8, 0.9, 1.0};
+        double[] shares = {0.1, 0.12, 0.14, 0.16, 0.18};
+        double[] upgradedShares = {0.14, 0.16, 0.18, 0.2, 0.22};
+        for (int rank = 1; rank <= 5; rank++) {
+            var normal = read(23029, String.valueOf(rank), "cone23029_armor_break_normal").getAsJsonArray("do");
+            var upgrades = read(23029, String.valueOf(rank), "cone23029_armor_break_upgrades").getAsJsonArray("do");
+            var apply = normal.get(0).getAsJsonObject();
+            var vulnerability = normal.get(1).getAsJsonObject();
+            var upgraded = upgrades.get(2).getAsJsonObject();
+            System.out.println("[23029] 叠影 " + rank + " 基础概率 " + apply.get("base_chance")
+                    + " ; 【卸甲】易伤 " + vulnerability.get("percent")
+                    + " ; 【穷寇】额外易伤 " + upgraded.get("percent"));
+            Assertions.assertEquals(chances[rank - 1], apply.get("base_chance").getAsDouble(), 1e-12,
+                    "weapons.json rank " + rank + " #2");
+            Assertions.assertEquals(chances[rank - 1], vulnerability.get("base_chance").getAsDouble(), 1e-12,
+                    "the chance also rides on the vulnerability effect");
+            Assertions.assertEquals(shares[rank - 1], vulnerability.get("percent").getAsDouble(), 1e-12,
+                    "weapons.json rank " + rank + " #3");
+            Assertions.assertEquals(upgradedShares[rank - 1], upgraded.get("percent").getAsDouble(), 1e-12,
+                    "weapons.json rank " + rank + " #6");
+        }
     }
 
     /**
