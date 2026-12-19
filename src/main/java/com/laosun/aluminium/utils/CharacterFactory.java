@@ -198,10 +198,11 @@ public final class CharacterFactory {
                     "eidolonRank must be 0-" + Constant.EIDOLON_MAX_RANK + " (0 = no Eidolons), got "
                             + eidolonRank);
         }
+        boolean enhancedSkills = data.triggerTables().of(cid).isEnhancedSkills();
         Character.Builder builder = Character.builder().cid(cid).level(level).eidolonRank(eidolonRank)
                 .characterDataProvider(data.characters()::get)
                 .skillTraces(data.skillTraces())
-                .skills(data.skills());
+                .skills(data.skillsFor(cid, enhancedSkills));
         if (promoted) {
             builder = builder.isPromote();
         }

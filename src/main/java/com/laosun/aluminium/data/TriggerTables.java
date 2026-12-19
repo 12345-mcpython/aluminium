@@ -150,7 +150,8 @@ public final class TriggerTables {
      * next to {@code rules} rather than inside one - see {@link #skillLevels(int)}.
      */
     private static final Set<String> OBJECT_KEYS =
-            withAnnotations("resources", "rules", "schema", "character", "skill_levels", "ultra_modes");
+            withAnnotations("resources", "rules", "schema", "character", "skill_levels", "ultra_modes",
+                    "enhanced_skills");
 
     private static Set<String> withAnnotations(String... keys) {
         Set<String> all = new java.util.TreeSet<>(List.of(keys));
@@ -301,6 +302,22 @@ public final class TriggerTables {
     }
 
     /**
+     * Reads {@code "enhanced_skills": true}: the character's content is written against the current
+     * (强化后) skill rows. Absent means the base rows; a non-boolean is refused rather than read as false.
+     */
+    private static boolean enhancedSkillsOf(JsonObject object, int cid) {
+        JsonElement declared = object.get("enhanced_skills");
+        if (declared == null || declared.isJsonNull()) {
+            return false;
+        }
+        if (!declared.isJsonPrimitive() || !declared.getAsJsonPrimitive().isBoolean()) {
+            throw new IllegalArgumentException(
+                    "\"enhanced_skills\" must be true or false (cid " + cid + ")");
+        }
+        return declared.getAsBoolean();
+    }
+
+    /**
      * Reads {@code "ultra_modes"} ({@code [8, 9]}): the data slots of a mode-select Ultimate's attack rows, in the
      * order the player sees them. The shape is checked here; that the rows exist, are Ultra attacks, and do not
      * include the primary slot is checked when the character is assembled (where the skill table is in hand).
@@ -400,6 +417,7 @@ public final class TriggerTables {
             List<ResourceSpec> resources = List.of();
             Map<SkillType, Integer> levels = Map.of();
             List<Integer> ultraModes = List.of();
+            boolean enhancedSkills = false;
             try (Reader reader = new InputStreamReader(stream, StandardCharsets.UTF_8)) {
                 // Gson's parser is lenient, which is what lets a source file carry comments (and a trailing comma):
                 // the annotation lives next to the rule it explains instead of in a second file that can drift.
@@ -423,6 +441,7 @@ public final class TriggerTables {
                     requireFileHeader(object, cid);
                     levels = skillLevelsOf(object, cid);
                     ultraModes = ultraModesOf(object, cid);
+                    enhancedSkills = enhancedSkillsOf(object, cid);
                     requireStatusObject(object, "status annotations in file " + cid);
                     JsonElement rules = object.get("rules");
                     if (rules == null || rules.isJsonNull()) {
@@ -462,7 +481,7 @@ public final class TriggerTables {
             }
             // Construction validates every rule (unknown event, unwired event, malformed condition,
             // unknown op); a bad file therefore fails here rather than at battle time.
-            return new TriggerTable(cid, specs, resources, levels, ultraModes);
+            return new TriggerTable(cid, specs, resources, levels, ultraModes, enhancedSkills);
         } catch (java.io.IOException e) {
             throw new IllegalStateException("Failed to read trigger table for cid " + cid, e);
         } catch (RuntimeException e) {

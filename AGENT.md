@@ -142,6 +142,7 @@
   `is_panel_less_summon`（无面板召唤物；布尔可否定）、
   `damage_is_main_target`、`damage_is_joint_attack`（`DAMAGE { joint_attack: true }` / 数据技能识别出的连携攻击实例）、`damage_type_is`、
   `summon_attr:<属性>` / `actor_attr:<属性>`（条件变量：读规则主人的忆灵 / 事件 actor 的属性，对象不存在判假）、
+  `lowest_hit_enemy_hp_percent`（**本次攻击命中的敌方**里最低的当前生命比例；被击杀的命中目标读 0，读者 1102 的自动战技）、
   `target_hp_percent_before`、`self_resource_before:<名>`、`self_hp`（**原始**当前生命值，配 `hp_percent` 用；「HP ≤ 1」这类句子只能用它）。
   算术比较（`+` 连接变量项）的另一侧可以是数字字面量（如 `allies_with_path:记忆 + allies_with_cid:... >= 2`）。
 - 数值/缩放：`floor`、`chance_from`、`const:`、`summon_attr:`/`actor_attr:` 作 DAMAGE 基数与条件变量、`base_terms`（可带 `resource` 项与
@@ -156,7 +157,8 @@
   `while_stacks` / `while_hp_percent` / `while_holder_hp_percent` / `while_summon_count` / `while_resource`；
   `SUMMON_ATTACK` 也由**规则发的** `DAMAGE { attacker: summon / actor }` 发出（一次攻击一次，挂在它上面的增伤 rider 不再发第二次），且携带**命中集合**（`target: all_hit_enemies` 可用）。
 - 动作/目标：`attacker: "summon"` / `"actor"` / `"holder_of:<状态>"`、`target_summon`、`random_ally`（存活且可被选中的
-  我方单位，含规则主人；每发独立抽）、`other_hit_enemies`、`panel_less`
+  我方单位，含规则主人；每发独立抽）、`other_hit_enemies`、
+  `lowest_hp_attack_hit_below_half_else_lowest_hp_enemy`（本次攻击命中集合中仍存活且 ≤50% 的当前生命最低者；没有则回落全场最低生命的存活敌人，读者 1102）、`panel_less`
   召唤（含 `summon_speed`）、忆灵 spec 的 `health_link`（当前生命值百分比跟随主人；读 HP 时直接同步，不发治疗/伤害事件）、
   `out_of_bounds`（界外：双方主动选目标时跳过，映射到 `untargetable`；`Battle.targetableOpponents/targetableSide` 过滤）、
   忆灵 spec 的 `target_preference`（自动行动优先攻击带这些状态的目标；`AutoPolicy` 只在有候选命中时收窄，无命中回落到普通抽签）、
@@ -173,6 +175,9 @@
   解析这些行；`SkillPolicy` 返回其中任一行即玩家选择，`Battle.castUltra(user, targets, mode)` / `CastService` 走终结技
   能量与可施放门；`AutoPolicy` 默认取第一行；声明了 `ultra_modes` 的角色若返回未声明的 Ultra 行会被拒绝而不是当成
   普通技能。读者：8001/8002。
+- 当前（强化后）技能行：角色文件顶层 `enhanced_skills: true` 让 `CharacterFactory` 用 `enhanced_skills.json` 的
+  **当前**技能行替换该角色的基座行（1102 首个迁移读者；战技 360%、终结技 720%）；未声明者继续用 `skills.json`，
+  用 `GameData.skillsFor(cid, true)` 问一个没有强化行的角色会装载期报错。不要默认全局切换——文档里仍有角色按旧版写。
 
 ### 3.8 最新缺口六族（按机制排，不按角色）
 

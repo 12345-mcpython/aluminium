@@ -66,8 +66,8 @@ public class TalentTest {
 
         Assertions.assertEquals(1, TriggerTables.of(CLARA).ruleCount(TriggerEvent.HP_LOST),
                 "Clara counters on HP_LOST");
-        Assertions.assertEquals(2, TriggerTables.of(SEELE).ruleCount(TriggerEvent.KILL),
-                "Seele acts on KILL: the talent and Eidolon 4 entry");
+        Assertions.assertEquals(6, TriggerTables.of(SEELE).ruleCount(TriggerEvent.KILL),
+                "Seele acts on KILL: the three 再现 rows (basic/skill/ultimate), the E6 marked kill, the 夜行 trace and Eidolon 4");
     }
 
     /**

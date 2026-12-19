@@ -104,6 +104,14 @@ public class TriggerTable {
     private final List<Integer> ultraModes;
 
     /**
+     * Whether this character's content is written against the current (强化后) skill rows. The flag is a
+     * content decision, not a data fact: characters migrated to their current version opt in, and everyone
+     * else keeps the base rows.
+     */
+    @Getter
+    private final boolean enhancedSkills;
+
+    /**
      * Builds a table from raw specs, validating everything.
      *
      * @param cid   the owning character id (informational; the engine never branches on it)
@@ -152,6 +160,16 @@ public class TriggerTable {
      */
     public TriggerTable(int cid, List<TriggerSpec> specs, List<ResourceSpec> resources,
             Map<com.laosun.aluminium.enums.SkillType, Integer> skillLevels, List<Integer> ultraModes) {
+        this(cid, specs, resources, skillLevels, ultraModes, false);
+    }
+
+    /**
+     * The same, with the current-version skill-row flag.
+     */
+    public TriggerTable(int cid, List<TriggerSpec> specs, List<ResourceSpec> resources,
+            Map<com.laosun.aluminium.enums.SkillType, Integer> skillLevels, List<Integer> ultraModes,
+            boolean enhancedSkills) {
+        this.enhancedSkills = enhancedSkills;
         this.skillLevels = skillLevels == null ? Map.of() : Map.copyOf(skillLevels);
         this.ultraModes = ultraModes == null ? List.of() : List.copyOf(ultraModes);
         this.cid = cid;
@@ -581,7 +599,8 @@ public class TriggerTable {
                             + "): one Ultimate, one mode list");
         }
         List<Integer> mergedModes = !ultraModes.isEmpty() ? ultraModes : other.ultraModes;
-        TriggerTable merged = new TriggerTable(cid, List.of(), declarations, Map.of(), mergedModes);
+        TriggerTable merged = new TriggerTable(cid, List.of(), declarations, Map.of(), mergedModes,
+                enhancedSkills || other.enhancedSkills);
         copyRulesInto(merged);
         other.copyRulesInto(merged);
         merged.referencedResources.addAll(referencedResources);
@@ -596,7 +615,7 @@ public class TriggerTable {
      * and the diagnostics want, while a merge has to treat declarations as content too.
      */
     private boolean hasNothing() {
-        return isEmpty() && resources.isEmpty() && ultraModes.isEmpty();
+        return isEmpty() && resources.isEmpty() && ultraModes.isEmpty() && !enhancedSkills;
     }
 
     /**
@@ -2327,6 +2346,11 @@ public class TriggerTable {
                 // the party's living CHARACTERS. "There is somebody at or below N%" is exactly "the minimum is at or below N%",
                 // so one scalar answers the sentence - and it spells "everybody is above N%" with the same operator.
                 case "lowest_ally_hp_percent" -> lowestAllyHpPercent(ctx);
+                // 「我方目标攻击后，被攻击目标当前生命值百分比小于等于 50%」 (1102 Seele's current Skill):
+                // the lowest HP share among the enemies THIS ATTACK HIT. The hit set, not the event's
+                // aimed target, is what the game's listener scans; a dead hit target reads 0 and still
+                // satisfies the line, leaving the target selector to fall back to the lowest-HP enemy.
+                case "lowest_hit_enemy_hp_percent" -> lowestHitEnemyHpPercent(ctx);
                 // "若装备者的能量上限大于等于…" -- not an attribute (`CanHit.getMaxEnergy()` is a field, and the
                 // attribute table has no slot for it), which is exactly why it needed a variable of its own.
                 case "self_max_energy" -> ctx.owner() == null ? Double.NaN : ctx.owner().getMaxEnergy();
@@ -2462,6 +2486,32 @@ public class TriggerTable {
                 return Double.NaN;
             }
             return ctx.battle().allies().stream().filter(ally -> ally != null && !ally.isDeath()).count();
+        }
+
+        /**
+         * The lowest current HP share among the enemies the attack behind this context hit. Unlike
+         * {@link #highestHitTarget}'s candidate pool, dead hit targets are included: a killed target is at 0%
+         * and is exactly the case the Skill's fallback clause follows.
+         */
+        private static double lowestHitEnemyHpPercent(TriggerContext ctx) {
+            if (ctx.battle() == null) {
+                return Double.NaN;
+            }
+            java.util.List<? extends CanHit> opponents = ctx.battle().getOpponents(ctx.owner());
+            java.util.Set<CanHit> pool = !ctx.attackHitTargets().isEmpty()
+                    ? new java.util.LinkedHashSet<>(ctx.attackHitTargets())
+                    : (ctx.damage() == null ? java.util.Set.of() : ctx.damage().hitTargets());
+            double lowest = Double.NaN;
+            for (CanHit hit : pool) {
+                if (hit == null || !opponents.contains(hit)) {
+                    continue;
+                }
+                double share = hpPercent(hit);
+                if (!Double.isNaN(share) && (Double.isNaN(lowest) || share < lowest)) {
+                    lowest = share;
+                }
+            }
+            return lowest;
         }
 
         /**

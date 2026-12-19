@@ -15,7 +15,8 @@ import org.junit.jupiter.api.Test;
 import java.util.List;
 
 /**
- * "若当前生命值百分比小于等于50%，则被敌方目标攻击的概率降低" - one sentence, three characters.
+ * "若当前生命值百分比小于等于50%，则被敌方目标攻击的概率降低" - one sentence, two characters.
+ * (Seele's current-version 夜行 no longer carries this effect; it was replaced by the kill-stacking buff.)
  *
  * <p>The gate is a STATE, not an event, so it is spelled the way the engine already spells state-scoped modifiers: apply
  * it when HP crosses below (HP_LOST) and take it off when HP comes back (HEALED). That pair is the engine's equivalent
@@ -26,7 +27,7 @@ import java.util.List;
  */
 public class LowHpAggroTraceTest {
     private static final double EPS = 1e-9;
-    private static final int[] OWNERS = {1002, 1102, 1206};
+    private static final int[] OWNERS = {1002, 1206};
     private static final int ALLY = 1210;
     private static final int LEVEL = 80;
 

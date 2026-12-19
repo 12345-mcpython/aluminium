@@ -126,6 +126,10 @@ public final class TriggerVocabulary {
                     // "the enemy target with the highest HP", over ALL opponents - the `random_enemy` half of the same pair, for a
                     // clause whose event carries no hit set. Reader: 1506's 【超超超大剑】.
                     "highest_hp_enemy",
+                    // The same fallback over the attack's HIT SET: the living hit enemy at or below the
+                    // half-HP line with the lowest current HP, or - when every qualifying hit enemy died -
+                    // the lowest-HP living enemy overall. Reader: 1102 Seele's automatic Skill.
+                    "lowest_hp_attack_hit_below_half_else_lowest_hp_enemy",
                     // "raise the CRIT DMG of all of our memosprites" (reader: 1413 Evernight (长夜月)'s skill "白昼悄然离去").
                     // `summon` says only "the owner's OWN summon", so a clause that speaks of the whole side needs its own name.
                     "all_summons",

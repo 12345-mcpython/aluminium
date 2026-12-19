@@ -15,8 +15,8 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * 1102 希儿's technique: 「主动攻击敌人进入战斗时，希儿立即进入增幅状态」, whose numbers are the Talent's
- * (「造成的伤害提高 80%，持续 1 回合」).
+ * 1102 希儿's technique: 「主动攻击敌人进入战斗时，希儿立即进入增幅状态」, whose numbers are the current Talent's
+ * (「造成的伤害提高 80%，持续 3 回合」).
  */
 public class SeeleTechniqueTest {
 

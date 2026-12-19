@@ -15,7 +15,7 @@ import java.util.List;
 /**
  * 1102 希儿: the Skill's speed buff and the Eidolon that lets it stack.
  *
- * <p><b>What was missing.</b> 「使希儿的速度提高 25%，持续 2 回合」 had no rule at all — and the gap that mentioned it said
+ * <p><b>What was missing.</b> 「使希儿的速度提高 25%，持续 3 回合」 had no rule at all — and the gap that mentioned it said
  * 「把现有的速度 buff 改成可叠」, presupposing a buff that did not exist. So the base clause was absent and the Eidolon had
  * nothing to raise; both are here now.
  *
@@ -28,7 +28,7 @@ public class SeeleClauseCoverageTest {
     private static final int SEELE = 1102;
 
     /**
-     * 战技: 「速度提高 25%，持续 2 回合」 — one layer, whether she casts once or twice — and 星魂 2: 「战技的加速效果可以叠加，
+     * 战技: 「速度提高 25%，持续 3 回合」 — one layer, whether she casts once or twice — and 星魂 2: 「战技的加速效果可以叠加，
      * 最多叠加 2 层」, whose second cast adds a second layer. The E0 board is the control for the stacking clause.
      */
     @Test
@@ -47,7 +47,7 @@ public class SeeleClauseCoverageTest {
         e2.castSkill();
         double e2AfterTwo = e2.seele.getAttribute(AttributeType.SPEED).get();
 
-        Assertions.assertAll("战技「使希儿的速度提高 25%，持续 2 回合」: E0 one layer, no stack; 星魂 2 two layers",
+        Assertions.assertAll("战技「使希儿的速度提高 25%，持续 3 回合」: E0 one layer, no stack; 星魂 2 two layers",
                 () -> Assertions.assertTrue(e0AfterOne > e0Base,
                         "「使希儿的速度提高 25%」 (" + e0Base + " -> " + e0AfterOne + ")"),
                 () -> Assertions.assertEquals(e0AfterOne, e0AfterTwo, 1e-9, "at E0 the buff does not stack"),
@@ -58,7 +58,7 @@ public class SeeleClauseCoverageTest {
     }
 
     /**
-     * 星魂 6: the Ultimate marks its target, and the mark turns every later ATTACK into one extra Quantum instance.
+     * 星魂 6: the Ultimate marks its target, and the mark turns every later ATTACK into one extra true-damage instance.
      *
      * <p>The marking half is measured through the state; the rider through a damage observer, because it is a settled instance rather
      * than a number on the sheet.
@@ -66,7 +66,7 @@ public class SeeleClauseCoverageTest {
     @Test
     public void eidolon6MarksTheTargetAndTheMarkAddsARider() {
         Assertions.assertTrue(markedByTheUltimate(), "「施放终结技攻击后…陷入【char:1102/chaos_butterfly】」");
-        Assertions.assertTrue(riderFiresOnANormalAttack(), "「受到攻击后，额外受到 1 次…量子附加伤害」");
+        Assertions.assertTrue(riderFiresOnANormalAttack(), "「受到攻击后，额外受到 1 次…真实伤害」");
     }
 
     private static boolean markedByTheUltimate() {

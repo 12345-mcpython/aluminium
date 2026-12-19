@@ -40,8 +40,6 @@
 1013 DEALING_DAMAGE eidolon4_the_talent_followup_hits_harder | actor == self ;; damage_type_is TALENT
 1101 ULT_CAST ult_party_attack | actor == self
 1101 ULT_CAST ult_party_crit_damage | actor == self
-1102 HP_LOST trace_low_hp_aggro_down | target == self ;; hp_percent <= 0.5
-1102 HEALED trace_low_hp_aggro_down_cleanup | target == self ;; hp_percent > 0.5
 1103 ATTACK_FINISHED skill_shock | actor == self ;; from_skill SKILL
 1104 SKILL_CAST skill_daunting_smite | actor == self
 1104 ULT_CAST ult_enduring_bulwark | actor == self

@@ -1,90 +1,31 @@
 {
   "schema": 1,
   "character": 1102,
-  "skill_levels": {"COMMON": 6, "SKILL": 10, "TALENT": 10, "ULTRA": 10},
-  "_status": "partial",
+  "skill_levels": {
+    "COMMON": 6,
+    "SKILL": 10,
+    "TALENT": 10,
+    "ULTRA": 10
+  },
+  "enhanced_skills": true,
+  "_status": "implemented",
   "_gaps": [
-    "⭐ **不建模（大地图）**：秘技的「隐身状态下不会被敌人发现」是**大地图**效果 —— 本库只建模战斗内结算，秘技层记得在 `_note` 里。",
-    "⭐ **星魂 2 / 星魂 6 前两句已落地（2026-11-04）**：战技加速可叠 2 层（`MODIFY_RULE effect_max_stacks`）；【乱蝶】= `ULT_CAST` 挂 1 回合状态 + `damage_is_attack` 挡自我递归的量子追伤（`ULTRA:0 × 0.15`），外加 `DEATH` 时 `REMOVE_STATE 乱蝶`。判据 `SeeleClauseCoverageTest`（4 例）。",
-    "⭐ ⚠ **行迹 割裂 是近似**：「增幅状态下量子抗性穿透 +20%」写成 `ULT_CAST` 期间的 `DAMAGE_PENETRATION +20%`（`until: cast_end`）—— ① 与【增幅】的真实条件不同；② `DAMAGE_PENETRATION` 是**全属性**穿透，而文档说的是**量子**（元素作用域缺口，同 1015 星魂 2）。",
-    "⛔ **星魂 6 的两句仍开**：① 「被我方**其他目标**触发【乱蝶】消灭时**不触发**希儿的天赋」—— 需要「这一发不算天赋触发」的标记；② 行迹的**强化后**三段（夜行/割裂/涟漪各有强化后版本）整体未建模。"
+    "✅ **当前（强化后）版本已逐句核完并落地**：`_status` 从 partial 转为 implemented；21 条规则覆盖战技、天赋、终结技、秘技、三条行迹与六条星魂。`enhanced_skills: true` 让本角色读到当前（强化后）的技能行（战技 360%、终结技 720%、天赋 80%/3 回合）；判据在 `SeeleCurrentKitTest`、`SeeleEidolonTest`、`SeeleTechniqueTest`、`SeeleClauseCoverageTest`。",
+    "✅ **角色加强的两句都已落地**：① 「我方目标攻击后…自动对其施放1次战技」= `skill_autocasts_on_a_wounded_target`（`ALLY_ATTACK` + `lowest_hit_enemy_hp_percent <= 0.5` + `CAST_SKILL` + `per_turn: 1` + 临时 `blocks: energy_gain`；目标由 `lowest_hp_attack_hit_below_half_else_lowest_hp_enemy` 在本次攻击的命中集合里选，符合条件的目标都不复存在时回落到当前生命值最低的存活敌人）；② 夜行强化「消灭敌方目标时使自身造成的伤害提高50%，最多3层，持续3回合」= `trace_nightshade_damage_on_kill`。",
+    "✅ **星魂 1/6 的强化后版本**：星魂 1 增加无视 20% 防御；星魂 6 改为 3 回合、30% **真实伤害**，并且【乱蝶】目标被任意单位消灭也触发天赋。星魂 1 的暴击率/防御无视与星魂 6 的 30%/3 回合取自文档的强化后文字与 `enhanced_ranks.json` 的参数。",
+    "⭐ **已登记的口径/近似**：① 自动战技用 `CAST_SKILL` 立即结算，不是游戏里行动条上的 `TurnInsertAction{ControlSkill02, AutoCast}` 插入动作（不在行动条上占独立插入动作，时序按立即追打造型）；② 星魂 6 的 30% 用当前终结技行的份额 × 30%（`ULTRA:0 × 0.3`），不是结算后的「本次终结技伤害」；③ 星魂 6 的追加真实伤害挂在 `DAMAGE_SETTLED` + `once_per_attack`，落在本次攻击第一个结算实例之后，而不是整次攻击的 `OnAfterBeingAttacked` 之后；④ 额外回合来源用 `internal:1102/resurgence_pending` 计数 + `EXTRA_TURN_STARTED/ENDED` 识别，引擎的行动队列不携带来源，同一时刻另有插入动作时可能误标；⑤ 行迹 割裂按当前强化行 `11102102` 的 0.25 实现，而文档的强化后摘要行仍显示 20%。",
+    "⭐ **不建模（大地图）**：秘技的「隐身状态下不会被敌人发现」是大地图效果——本库只建模战斗内结算；隐身状态本身仍由 `sys:technique` 记住，在 `_note` 中说明。"
+  ],
+  "resources": [
+    {
+      "id": "internal:1102/resurgence_pending",
+      "max": 99,
+      "initial": 0,
+      "source": "1102 希儿 天赋 再现（强化后）: 「立即获得1个额外回合…若希儿在因天赋【再现】获得的额外回合中消灭敌方目标，此天赋不会生效。」",
+      "note": "待结算的【再现】额外回合数：每次天赋授予额外回合时 +1；EXTRA_TURN_STARTED 时消耗 1，用来识别额外回合来源。"
+    }
   ],
   "rules": [
-    {
-      "on": "KILL",
-      "when": [
-        "actor == self"
-      ],
-      "do": [
-        {
-          "op": "EXTRA_TURN"
-        }
-      ],
-      "source": "1102 希儿 talent 再现 (Resurgence)",
-      "_note": "Doc: 「消灭敌方目标后，希儿立即获得1个额外回合。」 Modelled with the existing EXTRA_TURN op -- no new engine capability needed, only the KILL event plus the 'actor == self' condition (the killer is me). The talent slot's own data is Enhance/Unknown with stance 0, i.e. it carries no attack, which is exactly why this rule grants a turn instead of dealing damage.",
-      "id": "on_kill_effect"
-    },
-    {
-      "on": "HP_LOST",
-      "id": "trace_low_hp_aggro_down",
-      "when": [
-        "target == self",
-        "hp_percent <= 0.5"
-      ],
-      "do": [
-        {
-          "op": "MODIFY_ATTR",
-          "attribute": "AGGRO_ADDED_RATIO",
-          "percent": -0.5,
-          "permanent": true,
-          "buff": "char:1102/nightwalk",
-          "target": "self"
-        }
-      ],
-      "source": "1102 行迹 夜行 (1102101): 「若当前生命值百分比小于等于50%，则被敌方目标攻击的概率降低。」param = [0.5, 0.5]（门槛、比率）",
-      "_note": "「若当前生命值百分比**小于等于 50%**，则被敌方目标攻击的概率**降低**」—— ⭐ **一句话，两位角色同形**，数值与门槛都在上游 ✓。① `ExcelOutput/AvatarSkillTreeConfig.json` 该点（`PointID 1102101`、`PointTriggerKey PointB1`）的 `ParamList = [{\"Value\": 0.5}, {\"Value\": 0.5}]` ✓：第一个 0.5 是文档点名的**门槛** ✓、第二个是**比率** ✓（两个值相等 ⇒ 顺序之争不影响数字 ✓，这一点如实写明 ✓）。② 上游挂的是 `MAvatar_Seele_00_SkillTree_AggroDown` （其能力文件 Avatar_Seele_SkillTree01 写在 Avatar_Seele_00_Ability.json 里），它写的属性是 **`AggroAddedRatio`** ✓，而全局 `M_SkillTree_AggroDown` 把它写成 **0 − 参数** ✓ ⇒ 值 = **−0.5** ⇒ 引擎读作 `权重 × (1 + (−0.5))` = **×0.5** ✓。③ ⭐ **触发时机是查出来的，不是猜的**：丹恒的 `MAvatar_DanHeng_00_LowHP_AggroDown` 在 **`OnStack` 与 `OnHPChange`** 两个回调上都挂了同一个 `ByCompareHPRatio` **LessEqual** 谓词 ✓ ⇒ 游戏是**只要生命值变化就重判** ✓；引擎里与它等价的是 **`HP_LOST`（掉到门槛下就挂）+ `HEALED`（回到门槛上就摘）** 这一对 ✓ —— 因为生命值只可能通过这两件事改变 ✓，所以这不是近似，而是同一次重判 ✓。④ 因此**两条规则**：挂（`MODIFY_ATTR` + 具名 `buff: 夜行` + `permanent`）与摘（`REMOVE_STATE` 同名的 `buff`）✓。⚠ 具名是必要的：`REMOVE_STATE` 按**名字**摘 ✓；不带名字的修饰摘不掉 ✗。⚠ 重复挂不会叠加 ✓（同名 buff 上限 1 ✓，测试里专门用\"再掉一次血\"钉住这一点 ✓）。⚠ **登记的两处差异**：① 若生命值**不经治疗**而回到门槛之上（例如生命上限被提高 ✗），这条摘除规则不会触发 ✗；② 战斗开始时若已低于 50%（这三位都不会 ✗，他们不消耗自身生命 ✗）⇒ 也不会挂上 ✗。"
-    },
-    {
-      "on": "HEALED",
-      "id": "trace_low_hp_aggro_down_cleanup",
-      "when": [
-        "target == self",
-        "hp_percent > 0.5"
-      ],
-      "do": [
-        {
-          "op": "REMOVE_STATE",
-          "buff": "char:1102/nightwalk",
-          "target": "self"
-        }
-      ],
-      "source": "1102 行迹 夜行 (1102101): 「若当前生命值百分比小于等于50%，则被敌方目标攻击的概率降低。」param = [0.5, 0.5]（门槛、比率）（回到门槛之上的收尾，由 ③ 的 OnHPChange 重判推出）",
-      "_note": "上一条规则的收尾 ✓：`REMOVE_STATE` 按**名字**摘掉 `夜行` 那个具名修饰 ✓，`target: self` 因为修饰挂在自己身上 ✓。⚠ 条件是 `hp_percent > 0.5` ✓（`hp_percent` 读的是**规则主人自己**的生命值 ✓，是分数 0–1 ⇒ 写 `0.5` 而不是 `50` ✓）；⚠ 摘一个不存在的东西**不是错误** ✓（每次治疗都会触发这条 ✓）。"
-    },
-    {
-      "on": "BATTLE_START",
-      "id": "technique_enters_amplified_state",
-      "when": [
-        "self has_state sys:technique"
-      ],
-      "do": [
-        {
-          "op": "MODIFY_ATTR",
-          "attribute": "ALL_DAMAGE_TYPE_BOOST",
-          "turns": 1,
-          "target": "self",
-          "percent_from_skill_param": "TALENT:0"
-        },
-        {
-          "op": "APPLY_BUFF",
-          "buff": "char:1102/amplify",
-          "turns": 1,
-          "target": "self"
-        }
-      ],
-      "source": "1102 希儿 秘技 幻蝶: 「主动攻击敌人进入战斗时，希儿立即进入增幅状态。」+ 天赋 再现 Lv10 = [0.8, 1]（伤害 +80% / 1 回合）",
-      "_note": "「主动攻击敌人进入战斗时，希儿**立即进入增幅状态**」—— 增幅的数值取自**天赋**那一行（Lv10 = [0.8, 1]：「造成的伤害提高 80%，持续 1 回合」✓，不是旧登记写的 40%/2 回合 ✗）；实现用 **ALL_DAMAGE_TYPE_BOOST**（BattleDamage 把攻击者的该属性加进增伤区 ✓，与罗刹星魂 4 同一通道），1 回合 ✓。 ⚠ **按等级读**（AGENT §0.1.3）。"
-    },
     {
       "on": "BATTLE_START",
       "id": "eidolon3_levels",
@@ -101,9 +42,8 @@
           "amount": 2
         }
       ],
-      "source": "1102 希儿 星魂 3 缭乱: 「战技等级+2，最多不超过15级；天赋等级+2，最多不超过15级。」 data: skill_add_level = {110202: 2, 110204: 2}",
-      "_note": "「战技 **+2**、天赋 **+2**」—— 取自 eidolons.json 的 skill_add_level ✓。",
-      "_status": "implemented"
+      "source": "1102 希儿 星魂 3 缭乱: 「战技等级+2，最多不超过15级；天赋等级+2，最多不超过15级。」",
+      "_note": "「战技 **+2**、天赋 **+2**」—— 取自 `eidolons.json` / `enhanced_ranks.json` 的 `skill_add_level`。当前版本的技能行按 `enhanced_skills: true` 读取，等级加成仍按 `SkillType` 槽作用，所以强化行和普通行一起被抬高。"
     },
     {
       "on": "BATTLE_START",
@@ -121,49 +61,9 @@
           "amount": 1
         }
       ],
-      "source": "1102 希儿 星魂 5 锋锐: 「终结技等级+2，最多不超过15级；普攻等级+1，最多不超过10级。」 data: skill_add_level = {110203: 2, 110201: 1}",
-      "_note": "「终结技 **+2**、普攻 **+1**」—— 取自 eidolons.json 的 skill_add_level ✓。",
-      "_status": "implemented"
+      "source": "1102 希儿 星魂 5 锋锐: 「终结技等级+2，最多不超过15级；普攻等级+1，最多不超过10级。」",
+      "_note": "「终结技 **+2**、普攻 **+1**」—— 取自 `skill_add_level`；和 `eidolon3_levels` 一样作用在当前强化行的 `SkillType` 槽上。"
     },
-    {
-      "on": "DEALING_DAMAGE",
-      "id": "eidolon1_crit_against_the_wounded",
-      "when": [
-        "actor == self",
-        "target_hp_percent <= 0.8"
-      ],
-      "min_eidolon": 1,
-      "do": [
-        {
-          "op": "MODIFY_ATTR",
-          "attribute": "CRIT_CHANCE",
-          "percent": 0.15,
-          "instance": true,
-          "turns": 1,
-          "target": "self"
-        }
-      ],
-      "source": "1102 希儿 星魂 1 斩尽: 「对当前生命值百分比小于等于80%的敌方目标造成伤害时，暴击率提高15%。」 param = [0.8, 0.15]",
-      "_note": "「对生命 ≤ **80%** 的敌方目标造成伤害时，**暴击率提高 15%**」—— ① `DEALING_DAMAGE` + `actor == self` ✓；② 门槛 **`target_hp_percent <= 0.8`** ✓；③ 只对这一发 ⇒ **`instance: true`** ✓（`CRIT_CHANCE` 的实例通道 ✓）。"
-    },
-    {
-      "on": "KILL",
-      "id": "eidolon4_energy_on_kill",
-      "when": [
-        "actor == self"
-      ],
-      "min_eidolon": 4,
-      "do": [
-        {
-          "op": "GAIN_ENERGY",
-          "amount": 15,
-          "target": "self"
-        }
-      ],
-      "source": "1102 希儿 星魂 4 掠影: 「希儿消灭敌方目标时，自身恢复15点能量。」 param = [15]",
-      "_note": "「希儿**消灭**敌方目标时，自身恢复 **15** 点能量」—— ① 事件 `KILL` ✓（`actor` = 击杀者 ✓）+ `actor == self` ✓；② `GAIN_ENERGY 15` ✓ 目标 `self` ✓。"
-    }
-    ,
     {
       "on": "SKILL_CAST",
       "id": "skill_raises_her_speed",
@@ -174,85 +74,319 @@
         {
           "op": "MODIFY_ATTR",
           "attribute": "SPEED",
-          "percent": 0.25,
-          "turns": 2,
-          "buff": "char:1102/haste",
+          "target": "self",
+          "percent_from_skill_param": "SKILL:1",
+          "turns": 3,
           "max_stacks": 1,
+          "buff": "char:1102/haste"
+        }
+      ],
+      "source": "1102 希儿 战技 归刃（强化后）: 「使希儿的速度提高25%，并对指定敌方单体造成等同于希儿360%攻击力的量子属性伤害，速度提高效果持续3回合。」",
+      "_note": "当前强化后战技行的速度份额是 `SKILL:1` = 0.25（Lv1 到 Lv15 不变），持续回合是 `SKILL:2` = 3。规则只写速度 buff；技能自身的 360% 伤害由当前行 `1110202` 结算，不再写第二条伤害。`buff: char:1102/haste` 让星魂 2 能按名字把层数上限从 1 提到 2；`turns: 3` 是强化后的持续时间。判据 `SeeleCurrentKitTest.theSkillSpeedBuffLastsThreeTurns` / `SeeleClauseCoverageTest.theSkillSpeedBuffStacksOnlyAtEidolonTwo`。"
+    },
+    {
+      "on": "ALLY_ATTACK",
+      "id": "skill_autocasts_on_a_wounded_target",
+      "per_turn": 1,
+      "when": [
+        "lowest_hit_enemy_hp_percent <= 0.5",
+        "enemy_count >= 1",
+        "!self has_state internal:1102/auto_skill"
+      ],
+      "do": [
+        {
+          "op": "APPLY_BUFF",
+          "buff": "internal:1102/auto_skill",
+          "target": "self",
+          "permanent": true,
+          "blocks": "energy_gain"
+        },
+        {
+          "op": "CAST_SKILL",
+          "skill": "SKILL",
+          "target": "self",
+          "cast_target": "lowest_hp_attack_hit_below_half_else_lowest_hp_enemy"
+        },
+        {
+          "op": "REMOVE_STATE",
+          "buff": "internal:1102/auto_skill",
           "target": "self"
         }
       ],
-      "source": "1102 希儿 战技 归刃 (110202, BPSkill/SingleAttack): 「强化前：使希儿的速度提高25%，…速度提高效果持续2回合。」 参数 Lv10 = [0.25, 2.2]",
-      "_note": "「使希儿的速度提高 **25%**，…持续 **2 回合**」—— ⭐ **2026-11-03 补**：整句原先**没有规则**（`_gaps` 里说「把现有的速度 buff 改成可叠」，但**那个 buff 根本不存在** ⇒ 缺口的前提本身是错的）。`MODIFY_ATTR SPEED percent: 0.25` ＋ `turns: 2` ＋ **`buff: 加速`**（具名，好让星魂 2 能按名字提上限）＋ **`max_stacks: 1`**（⚠ 引擎硬要求：`MODIFY_RULE` + `effect_max_stacks` 在加载期会拒绝「被点名的规则没有上限可提」，见 1206 行迹 破敌 的同一条注记）。⚠ `percent` 作用在 **SPEED 的基础值**上（第 197 轮的约定）⇒ 25% 是基础速度的 25%，不是当前速度的。"
+      "source": "1102 希儿 战技 归刃（强化后）: 「我方目标攻击后，被攻击目标当前生命值百分比小于等于50%，则希儿自动对其施放1次战技，此次战技不消耗战技点且不恢复能量，该效果每个回合最多触发1次，希儿回合开始时重置可触发次数。若不存在可攻击的目标，则攻击生命值最低的敌方单体目标。」",
+      "_note": "① 触发是 `ALLY_ATTACK`（本角色自己也属于「我方目标」；不写 `actor != self`）。② 条件用 `lowest_hit_enemy_hp_percent <= 0.5`：扫描**这次攻击命中的敌方集合**（包括被击杀后读作 0% 的目标），而不是只看事件的主目标；这正是游戏里 `ParamEntityAttackTargetList` 的读法。`!self has_state internal:1102/auto_skill` 是自动战技自己的回入闸：`CAST_SKILL` 会再发一次 `ALLY_ATTACK`，而 `per_turn` 的计数在规则效果跑完后才记，没有这个状态会在同一层里无限递归；状态在 CAST_SKILL 前落下、之后摘掉。③ 目标由 `lowest_hp_attack_hit_below_half_else_lowest_hp_enemy` 选：先取命中集合中仍存活且 ≤50% 的敌人里当前生命值最低者；如果符合条件的目标都已死亡，则回落到当前生命值最低的存活敌人。④ `CAST_SKILL { skill: SKILL }` 不经过战技点；它仍会走战技行，所以强化后的战技伤害和速度 buff 都照常生效。⑤ 「不恢复能量」用一条临时的 `blocks: energy_gain` 状态包住这次施放；它只抑制 `grantSkillEnergy` 的战技自身回能，击杀回能等其他来源仍按各自的规则结算（正好对应游戏里把 `SPBase` 置 0 的 `Skill02InsertMuteSp`）。⑥ `per_turn: 1` 是规则主人（希儿）的回合计数，所以重置点就是「希儿回合开始时」——不是攻击者的回合。判据 `SeeleCurrentKitTest.theAutoCastHappensOncePerTurnAndNeedsNoSkillPointOrEnergy` / `theAutoCastFallsBackToTheLowestHpEnemyWhenItsTargetDies`。⭐ 近似：游戏把自动战技作为 `TurnInsertAction{ControlSkill02, AutoCast}` 插入；这里用 `CAST_SKILL` 立即结算，时序按立即追打造型，不在行动条上占一个独立插入动作。"
     },
     {
-      "on": "BATTLE_START",
-      "id": "eidolon2_speed_buff_stacks_twice",
-      "min_eidolon": 2,
+      "on": "KILL",
+      "id": "talent_resurgence_on_a_basic_kill",
+      "when": [
+        "from_skill COMMON",
+        "actor == self",
+        "!target has_state char:1102/chaos_butterfly",
+        "!self has_state internal:1102/resurgence_turn"
+      ],
       "do": [
         {
-          "op": "MODIFY_RULE",
-          "rule": "skill_raises_her_speed",
-          "effect_max_stacks": 1
+          "op": "APPLY_BUFF",
+          "buff": "char:1102/amplify",
+          "target": "self",
+          "turns": 3
+        },
+        {
+          "op": "MODIFY_ATTR",
+          "attribute": "ALL_DAMAGE_TYPE_BOOST",
+          "target": "self",
+          "percent_from_skill_param": "TALENT:0",
+          "permanent": true,
+          "while_state": "char:1102/amplify"
+        },
+        {
+          "op": "EXTRA_TURN",
+          "target": "self"
+        },
+        {
+          "op": "GAIN_RESOURCE",
+          "resource": "internal:1102/resurgence_pending",
+          "amount": 1,
+          "target": "self"
         }
       ],
-      "source": "1102 希儿 星魂 2 蝶舞: 「战技的加速效果可以叠加，最多叠加2层。」",
-      "_note": "「战技的**加速效果可以叠加，最多叠加 2 层**」—— `MODIFY_RULE { rule: skill_raises_her_speed, effect_max_stacks: 1 }` ✓（把上限从 **1** 提到 **2**；⚠ **不改**基础值本身 ✗：1 层是文档的基准，星魂只在这场战斗里 +1 层）。⚠ 目标规则必须**具名**（`buff: 加速`）**且写了显式 `max_stacks`** ✓，否则加载期报 `there is no cap to raise` ✓。"
-    }
-    ,
+      "source": "1102 希儿 天赋 再现（强化后）: 「施放普攻、战技、终结技消灭敌方目标时立即获得1个额外回合并进入增幅状态，增幅状态下希儿造成的伤害提高80%，持续3回合。若希儿在因天赋【再现】获得的额外回合中消灭敌方目标，此天赋不会生效。」",
+      "_note": "同一句在 DSL 里没有「普攻或战技或终结技」的析取，而 `KILL` 事件只带施放类别、不带伤害实例（`damage_is_attack` 在 KILL 上不可读）。因此按三个施放类别拆成三条同形规则：本条负责普攻（`from_skill COMMON`，即 `Normal`），另两条负责战技和终结技；三条都排除带【乱蝶】的目标（那一半由星魂 6 的规则负责）以及【再现】额外回合（`!self has_state internal:1102/resurgence_turn`）。进入增幅用 `APPLY_BUFF char:1102/amplify { turns: 3 }`，并在同一条规则里重新落一条带 `while_state` 的 `ALL_DAMAGE_TYPE_BOOST` 修饰（80% 读 `TALENT:0`）。额外回合由 `EXTRA_TURN` 授予；同时把 `internal:1102/resurgence_pending` 加 1，供 `EXTRA_TURN_STARTED` 识别这次额外回合来自【再现】。判据 `SeeleCurrentKitTest.aKillGrantsAnExtraTurnAndAmplification` / `aKillInsideTheResurgenceExtraTurnDoesNotTriggerItAgain`。⭐ 引擎的行动队列不记录额外回合来源；`resurgence_pending` 加 `EXTRA_TURN_STARTED/ENDED` 是同一来源在内容侧的近似。"
+    },
     {
-      "on": "ULT_CAST",
-      "id": "eidolon6_ult_marks_the_target",
+      "on": "KILL",
+      "id": "talent_resurgence_on_a_skill_kill",
+      "when": [
+        "from_skill SKILL",
+        "actor == self",
+        "!target has_state char:1102/chaos_butterfly",
+        "!self has_state internal:1102/resurgence_turn"
+      ],
+      "do": [
+        {
+          "op": "APPLY_BUFF",
+          "buff": "char:1102/amplify",
+          "target": "self",
+          "turns": 3
+        },
+        {
+          "op": "MODIFY_ATTR",
+          "attribute": "ALL_DAMAGE_TYPE_BOOST",
+          "target": "self",
+          "percent_from_skill_param": "TALENT:0",
+          "permanent": true,
+          "while_state": "char:1102/amplify"
+        },
+        {
+          "op": "EXTRA_TURN",
+          "target": "self"
+        },
+        {
+          "op": "GAIN_RESOURCE",
+          "resource": "internal:1102/resurgence_pending",
+          "amount": 1,
+          "target": "self"
+        }
+      ],
+      "source": "1102 希儿 天赋 再现（强化后）: 「施放普攻、战技、终结技消灭敌方目标时立即获得1个额外回合并进入增幅状态，增幅状态下希儿造成的伤害提高80%，持续3回合。若希儿在因天赋【再现】获得的额外回合中消灭敌方目标，此天赋不会生效。」",
+      "_note": "与 `talent_resurgence_on_a_basic_kill` 同句、同效果；本条负责战技（`from_skill SKILL`，即 `BPSkill`）。`KILL` 的 `from_skill` 读的是造成击杀的实例的施放类别；战技战技的多段命中也只会在真正击杀的那一发发一次 KILL。"
+    },
+    {
+      "on": "KILL",
+      "id": "talent_resurgence_on_an_ultimate_kill",
+      "when": [
+        "from_skill ULTRA",
+        "actor == self",
+        "!target has_state char:1102/chaos_butterfly",
+        "!self has_state internal:1102/resurgence_turn"
+      ],
+      "do": [
+        {
+          "op": "APPLY_BUFF",
+          "buff": "char:1102/amplify",
+          "target": "self",
+          "turns": 3
+        },
+        {
+          "op": "MODIFY_ATTR",
+          "attribute": "ALL_DAMAGE_TYPE_BOOST",
+          "target": "self",
+          "percent_from_skill_param": "TALENT:0",
+          "permanent": true,
+          "while_state": "char:1102/amplify"
+        },
+        {
+          "op": "EXTRA_TURN",
+          "target": "self"
+        },
+        {
+          "op": "GAIN_RESOURCE",
+          "resource": "internal:1102/resurgence_pending",
+          "amount": 1,
+          "target": "self"
+        }
+      ],
+      "source": "1102 希儿 天赋 再现（强化后）: 「施放普攻、战技、终结技消灭敌方目标时立即获得1个额外回合并进入增幅状态，增幅状态下希儿造成的伤害提高80%，持续3回合。若希儿在因天赋【再现】获得的额外回合中消灭敌方目标，此天赋不会生效。」",
+      "_note": "与 `talent_resurgence_on_a_basic_kill` 同句、同效果；本条负责终结技（`from_skill ULTRA`）。终结技自身的「立即进入增幅状态」在 `CAST_SETUP` 上更早落下，所以终结技那一发自己也吃得到 80% 增伤；本条是击杀后的额外回合与刷新。"
+    },
+    {
+      "on": "KILL",
+      "id": "eidolon6_a_marked_kill_also_triggers_resurgence",
       "min_eidolon": 6,
-      "_status": "implemented",
+      "when": [
+        "target has_state char:1102/chaos_butterfly",
+        "!self has_state internal:1102/resurgence_turn"
+      ],
+      "do": [
+        {
+          "op": "APPLY_BUFF",
+          "buff": "char:1102/amplify",
+          "target": "self",
+          "turns": 3
+        },
+        {
+          "op": "MODIFY_ATTR",
+          "attribute": "ALL_DAMAGE_TYPE_BOOST",
+          "target": "self",
+          "percent_from_skill_param": "TALENT:0",
+          "permanent": true,
+          "while_state": "char:1102/amplify"
+        },
+        {
+          "op": "EXTRA_TURN",
+          "target": "self"
+        },
+        {
+          "op": "GAIN_RESOURCE",
+          "resource": "internal:1102/resurgence_pending",
+          "amount": 1,
+          "target": "self"
+        }
+      ],
+      "source": "1102 希儿 星魂 6 离析（强化后）: 「处于【乱蝶】状态下的敌人被任意单位消灭时，也会触发希儿的天赋。」",
+      "_note": "强化后星魂 6 把「其他目标触发消灭不触发天赋」改成了「任意单位消灭也触发」；本条负责被【乱蝶】标记的敌人被击杀的情况，不限制击杀者是谁。它与三条基础天赋规则通过 `target has_state` 互斥：带标记的击杀只走本条，不带标记的击杀走基础三条，因此一次击杀不会重复授予额外回合。（⭐ 这条规则的 `!self has_state internal:1102/resurgence_turn` 与基础三条共用；如果希儿的【再现】额外回合期间有别的单位通过插入动作击杀带标记敌人，这里也会被抑制——游戏正文只禁止「希儿在额外回合中消灭」。行动队列不区分额外回合来源，这是同一处近似的一部分。）"
+    },
+    {
+      "on": "EXTRA_TURN_STARTED",
+      "id": "talent_extra_turn_starts",
+      "when": [
+        "actor == self",
+        "self_resource:internal:1102/resurgence_pending >= 1"
+      ],
+      "do": [
+        {
+          "op": "SPEND_RESOURCE",
+          "resource": "internal:1102/resurgence_pending",
+          "amount": 1,
+          "target": "self"
+        },
+        {
+          "op": "APPLY_BUFF",
+          "buff": "internal:1102/resurgence_turn",
+          "target": "self",
+          "permanent": true
+        }
+      ],
+      "source": "1102 希儿 天赋 再现（强化后）: 「立即获得1个额外回合…若希儿在因天赋【再现】获得的额外回合中消灭敌方目标，此天赋不会生效。」",
+      "_note": "`EXTRA_TURN_STARTED` 由引擎在额外回合真正交出时发出；若这次额外回合是我们授予的（`resurgence_pending > 0`），给希儿挂上 `internal:1102/resurgence_turn` 并消耗一个待结算计数，使这次额外回合内再次击杀不会再次生效。⭐ 引擎的额外回合事件不携带「来源」；`resurgence_pending` 在内容侧按「授予次数」计数。同一时刻如果另有插入动作先开始，这个标记会落到先开始的那次行动上；行动队列没有来源字段可以区分。"
+    },
+    {
+      "on": "EXTRA_TURN_ENDED",
+      "id": "talent_extra_turn_ends",
       "when": [
         "actor == self"
       ],
       "do": [
         {
-          "op": "APPLY_BUFF",
-          "buff": "char:1102/chaos_butterfly",
-          "turns": 1,
-          "target": "target"
+          "op": "REMOVE_STATE",
+          "buff": "internal:1102/resurgence_turn",
+          "target": "self"
         }
       ],
-      "source": "1102 希儿 星魂 6 离析: 「强化前：施放终结技攻击后使受到攻击的敌方单体陷入【乱蝶】状态，持续1回合。」 参数 = [0.15, 1]",
-      "_note": "「施放终结技**攻击后**使受到攻击的敌方单体陷入【乱蝶】，持续 **1 回合**」—— `ULT_CAST` + `APPLY_BUFF { turns: 1, target: target }` ✓（`ULT_CAST` 发在结算之后 ⇒ 正是「攻击后」✓）。"
+      "source": "1102 希儿 天赋 再现（强化后）: 「若希儿在因天赋【再现】获得的额外回合中消灭敌方目标，此天赋不会生效。」",
+      "_note": "额外回合结束（`EXTRA_TURN_ENDED`）时摘掉 `internal:1102/resurgence_turn`；随后普通回合或下一次额外回合按新的`EXTRA_TURN_STARTED` 与 `resurgence_pending` 重新判定。"
     },
     {
-      "on": "DEALING_DAMAGE",
-      "id": "eidolon6_the_mark_adds_a_quantum_rider",
-      "min_eidolon": 6,
-      "_status": "implemented",
+      "on": "BATTLE_START",
+      "id": "technique_enters_amplification_and_strikes",
       "when": [
-        "target has_state char:1102/chaos_butterfly",
-        "damage_is_attack"
+        "self has_state sys:technique"
       ],
       "do": [
         {
+          "op": "APPLY_BUFF",
+          "buff": "char:1102/amplify",
+          "target": "self",
+          "turns": 3
+        },
+        {
+          "op": "MODIFY_ATTR",
+          "attribute": "ALL_DAMAGE_TYPE_BOOST",
+          "target": "self",
+          "percent_from_skill_param": "TALENT:0",
+          "permanent": true,
+          "while_state": "char:1102/amplify"
+        },
+        {
           "op": "DAMAGE",
           "scale": "self_attr:ATTACK",
+          "percent_from_skill_param": "SKILL:0",
           "element": "Quantum",
-          "target": "target",
-          "percent_from": {
-            "type": "mul",
-            "inputs": [
-              {
-                "type": "skill_param",
-                "skill": "ULTRA",
-                "index": 0
-              },
-              {
-                "type": "const",
-                "value": 0.15
-              }
-            ]
-          }
+          "crit_rate": 1.0,
+          "target": "random_enemy"
         }
       ],
-      "source": "1102 希儿 星魂 6: 「【乱蝶】状态下的敌方目标受到攻击后，额外受到1次等同于希儿终结技伤害15%的量子属性附加伤害。」 参数 = [0.15, 1]",
-      "_note": "「【乱蝶】下的敌方目标**受到攻击后**，额外受到 1 次**等同于希儿终结技伤害 15%** 的量子附加伤害」—— ① 事件 `DEALING_DAMAGE` + `target has_state 乱蝶` ✓（被打的就是带标记的）；② **`damage_is_attack` 不可省** ✓：这一发附加伤害自己也会发 `DEALING_DAMAGE`，而它是附加伤害（不算攻击）⇒ 不满足该条件 ⇒ **不会自我递归** ✓（与 1109/1004 的护栏同一招）；③ 数值 = **终结技行的份额 × 0.15** ✓（`skill_param ULTRA:0` × 0.15；近似之处：文档说的是「终结技**伤害**的 15%」，这里用**那一行的份额**，暴击/加成不进这一层）。⚠ 另两句仍登记：「被我方其他目标触发消灭时**不触发希儿天赋**」（需要「这一发不算天赋触发」的标记）与「希儿倒下时解除」（`DEATH` + `REMOVE_STATE` 可写，但与本条同属强化前/后的形态问题）。"
-    }
-    ,
+      "source": "1102 希儿 秘技 幻身（强化后）: 「使用秘技后进入持续20秒的隐身状态。隐身状态下不会被敌人发现，主动攻击敌人进入战斗时，希儿立即进入增幅状态且对随机敌方目标造成1次等同于希儿战技伤害倍率的量子属性伤害，该伤害必定暴击。」",
+      "_note": "① 门 `self has_state sys:technique` 是引擎在开战前打的秘技标记。② 先 `APPLY_BUFF char:1102/amplify { turns: 3 }`，再结算伤害：游戏里增幅是在同一 `OnEnterBattle` 的 -80 优先级落下、秘技伤害在 -60，所以这一发也吃 80% 增伤。③ 伤害读当前战技行的伤害份额 `SKILL:0`（强化后 Lv10 = 3.6），不是写死 220%；`crit_rate: 1.0` 对应「必定暴击」。④ 伤害目标是 `random_enemy`，与文档「随机敌方目标」一致。⭐ 隐身本身是大地图效果，不建模；见 `_gaps`。判据 `SeeleCurrentKitTest.theTechniqueHitIsGuaranteedCrit`。"
+    },
+    {
+      "on": "CAST_SETUP",
+      "id": "ultimate_enters_amplification",
+      "when": [
+        "actor == self",
+        "from_category ULTRA"
+      ],
+      "do": [
+        {
+          "op": "APPLY_BUFF",
+          "buff": "char:1102/amplify",
+          "target": "self",
+          "turns": 3
+        },
+        {
+          "op": "MODIFY_ATTR",
+          "attribute": "ALL_DAMAGE_TYPE_BOOST",
+          "target": "self",
+          "percent_from_skill_param": "TALENT:0",
+          "permanent": true,
+          "while_state": "char:1102/amplify"
+        }
+      ],
+      "source": "1102 希儿 终结技 乱蝶（强化后）: 「立即进入增幅状态，并对指定敌方单体造成等同于希儿720%攻击力的量子属性伤害。」",
+      "_note": "文字的顺序是先「立即进入增幅状态」再造成伤害，而 `ULT_CAST` 在伤害之后才发；所以本条挂 `CAST_SETUP` + `from_category ULTRA`。这样终结技本身也吃到增幅的 80% 增伤和行迹 割裂的量子穿透；如果挂在 `ULT_CAST`，终结技那一发就吃不到。当前终结技的 720% 由强化后行 `1110203` 结算，不在规则里复写。判据 `SeeleCurrentKitTest.theUltimateIsAmplifiedBeforeItsOwnDamage`。"
+    },
+    {
+      "on": "KILL",
+      "id": "trace_nightshade_damage_on_kill",
+      "when": [
+        "actor == self"
+      ],
+      "do": [
+        {
+          "op": "MODIFY_ATTR",
+          "attribute": "ALL_DAMAGE_TYPE_BOOST",
+          "target": "self",
+          "percent": 0.5,
+          "turns": 3,
+          "max_stacks": 3,
+          "coexist": true,
+          "buff": "char:1102/nightwalk"
+        }
+      ],
+      "source": "1102 希儿 行迹 夜行（强化后）: 「消灭敌方目标时，使自身造成的伤害提高50%，该效果最多叠加3层，持续3回合。」",
+      "_note": "强化后夜行把旧版「HP≤50% 时降低被攻击概率」整条替换成击杀叠伤：`KILL` + `actor == self`，`MODIFY_ATTR ALL_DAMAGE_TYPE_BOOST { percent: 0.5, max_stacks: 3, turns: 3 }`。50%/3 层/3 回合取自当前强化行 `11102101` 的参数 `[0.5, 3, 3]`（文档的强化后行与之相同）。它与天赋增幅的 80% 同在 `ALL_DAMAGE_TYPE_BOOST`，所以 `coexist: true`；`buff: char:1102/nightwalk` 是旧版也用的具名修改器。旧的 `trace_low_hp_aggro_down` / `_cleanup` 已删除：当前版本不再有那条效果。判据 `SeeleCurrentKitTest.theNightshadeTraceStacksOnKills`。"
+    },
     {
       "on": "BASIC_ATTACK",
       "id": "trace_ripple_advances_after_a_basic",
@@ -266,34 +400,143 @@
           "target": "self"
         }
       ],
-      "source": "1102 希儿 行迹 涟漪 (1102103): 「施放普攻后，希儿的下一次行动提前20%。」",
-      "_note": "「施放**普攻后**，希儿的**下一次行动提前 20%**」—— `BASIC_ATTACK` + `ADVANCE 0.2` ✓（`ADVANCE` 是「行动提前」的既有 op ✓，作用在自身 ✓）。"
+      "source": "1102 希儿 行迹 涟漪: 「施放普攻后，希儿的下一次行动提前20%。」",
+      "_note": "「施放普攻后，希儿的**下一次行动提前 20%**」—— `BASIC_ATTACK` + `ADVANCE 0.2` ✓（`ADVANCE` 是「行动提前」的既有 op，作用在自身；强化后行 `11102103` 的这一格仍是 0.2）。"
     },
     {
-      "on": "ULT_CAST",
-      "id": "trace_splitting_penetration_in_amplified_form",
+      "on": "BATTLE_START",
+      "id": "trace_lacerate_quantum_penetration",
+      "do": [
+        {
+          "op": "MODIFY_ATTR",
+          "attribute": "DAMAGE_PENETRATION_QUANTUM",
+          "target": "self",
+          "percent": 0.25,
+          "permanent": true,
+          "while_state": "char:1102/amplify",
+          "coexist": true
+        }
+      ],
+      "source": "1102 希儿 行迹 割裂: 「增幅状态下希儿的量子属性抗性穿透提高20%。」",
+      "_note": "「增幅状态下」用项目的 `while_state` 寿命门槛：`MODIFY_ATTR DAMAGE_PENETRATION_QUANTUM { percent: 0.25, while_state: char:1102/amplify, coexist: true }`。门槛按回合边界扫（TRIGGER.md 的「晚一拍」说明：修饰在回合边界才被 `gateBroken` 摘掉），所以战斗开始到第一个回合边界之间可能晚一步；属性是量子专用 `DAMAGE_PENETRATION_QUANTUM`，不是全属性穿透。⚠ 数值按当前强化行 `11102102` 的 0.25；文档的「强化后」摘要行仍写 20%（生成器的描述模板相同，没把强化的数字单列），这一点已在 `_gaps` 登记。判据 `SeeleCurrentKitTest.theLacerateTraceIsQuantumOnlyAndFollowsAmplification`。"
+    },
+    {
+      "on": "BATTLE_START",
+      "id": "eidolon2_speed_buff_stacks_twice",
+      "min_eidolon": 2,
+      "do": [
+        {
+          "op": "MODIFY_RULE",
+          "rule": "skill_raises_her_speed",
+          "effect_max_stacks": 1
+        }
+      ],
+      "source": "1102 希儿 星魂 2 蝶舞: 「战技的加速效果可以叠加，最多叠加2层。」",
+      "_note": "「战技的**加速效果可以叠加，最多叠加 2 层**」—— `MODIFY_RULE { rule: skill_raises_her_speed, effect_max_stacks: 1 }`（把上限从 1 提到 2；不改基础值本身）。目标规则必须具名（`buff: char:1102/haste`）且写显式 `max_stacks`。判据 `SeeleClauseCoverageTest.theSkillSpeedBuffStacksOnlyAtEidolonTwo`。"
+    },
+    {
+      "on": "DEALING_DAMAGE",
+      "id": "eidolon1_crit_and_defence_ignore_against_the_wounded",
+      "min_eidolon": 1,
+      "when": [
+        "actor == self",
+        "target_hp_percent <= 0.8"
+      ],
+      "do": [
+        {
+          "op": "MODIFY_ATTR",
+          "attribute": "CRIT_CHANCE",
+          "target": "self",
+          "percent": 0.15,
+          "permanent": true,
+          "instance": true
+        },
+        {
+          "op": "MODIFY_ATTR",
+          "attribute": "DEFENCE_IGNORE",
+          "target": "self",
+          "percent": 0.2,
+          "permanent": true,
+          "instance": true
+        }
+      ],
+      "source": "1102 希儿 星魂 1 斩尽（强化后）: 「对当前生命值百分比小于等于80%的敌方目标造成伤害时，暴击率提高15%且无视目标20%的防御力。」",
+      "_note": "强化后星魂 1 是旧版的「暴击率 +15%」再加「无视目标 20% 防御」：本规则在 `DEALING_DAMAGE` 上给这一发两个实例修饰，`CRIT_CHANCE 0.15` 与 `DEFENCE_IGNORE 0.2` 都标 `instance: true`、`permanent: true`。门槛用 `target_hp_percent <= 0.8`（伤害前的当前生命百分比）。判据 `SeeleCurrentKitTest.theFirstEidolonAddsDefenceIgnoreOnlyOnAWoundedTarget`。"
+    },
+    {
+      "on": "KILL",
+      "id": "eidolon4_energy_on_kill",
+      "min_eidolon": 4,
       "when": [
         "actor == self"
       ],
       "do": [
         {
-          "op": "MODIFY_ATTR",
-          "attribute": "DAMAGE_PENETRATION",
-          "percent": 0.2,
-          "until": [
-            "cast_end"
-          ],
+          "op": "GAIN_ENERGY",
+          "amount": 15,
           "target": "self"
         }
       ],
-      "source": "1102 希儿 行迹 割裂 (1102102): 「增幅状态下希儿的量子属性抗性穿透提高20%。」",
-      "_note": "「**增幅状态下**希儿的量子抗性**穿透**提高 **20%**」—— ⚠ **近似**：本文件把【增幅】建模成 `technique_enters_amplified_state` 给的 `增幅` 状态 + 伤害加成，而**穿透**是**属性**（不是状态的效果）⇒ 写成「终结技期间 +20% 穿透」（`DURATION` 未写 ⇒ 目前是**永久**，见 `_gaps`）。⚠ 另：文档说的是「**量子属性**抗性穿透」，而 `DAMAGE_PENETRATION` 是**全属性**穿透 —— 与 1015 星魂 2 同一个元素作用域缺口。"
+      "source": "1102 希儿 星魂 4 掠影: 「希儿消灭敌方目标时，自身恢复15点能量。」",
+      "_note": "「希儿**消灭**敌方目标时，自身恢复 **15** 点能量」—— `KILL` + `actor == self`；`GAIN_ENERGY 15`。判据 `SeeleEidolonTest.eidolonFourRestoresEnergyOnAKill`。"
+    },
+    {
+      "on": "ULT_CAST",
+      "id": "eidolon6_ult_marks_the_target",
+      "min_eidolon": 6,
+      "when": [
+        "actor == self"
+      ],
+      "do": [
+        {
+          "op": "APPLY_BUFF",
+          "buff": "char:1102/chaos_butterfly",
+          "target": "target",
+          "turns": 3
+        }
+      ],
+      "source": "1102 希儿 星魂 6 离析（强化后）: 「施放终结技后使目标陷入【乱蝶】状态，持续3回合。」",
+      "_note": "「施放终结技后使目标陷入【乱蝶】，持续 **3 回合**」—— `ULT_CAST`（伤害之后）+ `APPLY_BUFF char:1102/chaos_butterfly { turns: 3, target: target }`。强化后从旧版的 1 回合改成 3 回合；判据 `SeeleCurrentKitTest.theMarkLastsThreeTurns`。"
+    },
+    {
+      "on": "DAMAGE_SETTLED",
+      "id": "eidolon6_the_mark_adds_a_true_damage_rider",
+      "min_eidolon": 6,
+      "once_per_attack": true,
+      "when": [
+        "target has_state char:1102/chaos_butterfly",
+        "damage_is_attack"
+      ],
+      "do": [
+        {
+          "op": "DAMAGE",
+          "scale": "self_attr:ATTACK",
+          "element": "Quantum",
+          "damage_type": "TRUE",
+          "percent_from": {
+            "type": "mul",
+            "inputs": [
+              {
+                "type": "skill_param",
+                "skill": "ULTRA",
+                "index": 0
+              },
+              {
+                "type": "const",
+                "value": 0.3
+              }
+            ]
+          },
+          "target": "target"
+        }
+      ],
+      "source": "1102 希儿 星魂 6 离析（强化后）: 「【乱蝶】状态下的敌方目标受到攻击后，额外受到1次等同于希儿本次终结技伤害30%的真实伤害。」",
+      "_note": "强化后是 **30% 真实伤害**（旧版 15% 量子附加）：`DAMAGE_SETTLED` + `target has_state char:1102/chaos_butterfly` + `damage_is_attack`，`once_per_attack` 让一次多段攻击只追加一次；伤害类型 `TRUE`、元素 Quantum、基数 `ULTRA:0 × 0.3`。真实伤害本身不是攻击，下一发不会再触发本规则（`damage_is_attack` 也挡住递归）。⭐ 数值近似：`ULTRA:0 × 0.3` 读的是当前终结技行的伤害份额（强化后 Lv10 = 7.2 × 0.3），不是结算后的「本次终结技伤害」；触发点是本次攻击第一个结算实例之后的 `DAMAGE_SETTLED`，不是整次攻击的 `OnAfterBeingAttacked` 结尾——这两点都在 `_gaps` 登记。判据 `SeeleCurrentKitTest.theMarkRiderIsTrueDamageAndFiresOncePerAttack`。"
     },
     {
       "on": "DEATH",
       "id": "eidolon6_the_mark_ends_when_she_falls",
       "min_eidolon": 6,
-      "_status": "implemented",
       "when": [
         "actor == self"
       ],
@@ -304,8 +547,8 @@
           "target": "all_enemies"
         }
       ],
-      "source": "1102 希儿 星魂 6: 「当希儿陷入无法战斗状态时，敌方目标的【乱蝶】状态被解除。」",
-      "_note": "「当希儿**陷入无法战斗状态**时，敌方目标的【乱蝶】**被解除**」—— `DEATH` + `actor == self`（`DEATH` 的 actor 就是倒下的那个 ✓）→ `REMOVE_STATE 乱蝶` 对 `all_enemies`（标记可能在她死前挂过几个目标 ✓）。"
+      "source": "1102 希儿 星魂 6 离析: 「当希儿陷入无法战斗状态时，敌方目标的【乱蝶】状态被解除。」",
+      "_note": "「当希儿**陷入无法战斗状态**时，敌方目标的【乱蝶】**被解除**」—— `DEATH` + `actor == self`（`DEATH` 的 actor 就是倒下的那个）→ `REMOVE_STATE char:1102/chaos_butterfly` 对 `all_enemies`。"
     }
   ]
 }

@@ -196,9 +196,7 @@
       "name": "char:1102/nightwalk",
       "owner": "1102",
       "kind": "char",
-      "used_by": [
-        "1102"
-      ],
+      "used_by": [],
       "zh": "夜行",
       "key": "char:1102/nightwalk"
     },
@@ -4021,6 +4019,36 @@
       "key": "sys:ultimate_counts_as_follow_up",
       "en": "Ultimate Counts As Follow-Up",
       "zh": "终结技视为追加攻击"
+    },
+    {
+      "name": "internal:1102/auto_skill",
+      "owner": "1102",
+      "kind": "internal",
+      "used_by": [
+        "1102"
+      ],
+      "zh": "自动战技（不回能）",
+      "key": "internal:1102/auto_skill"
+    },
+    {
+      "name": "internal:1102/resurgence_pending",
+      "owner": "1102",
+      "kind": "internal",
+      "used_by": [
+        "1102"
+      ],
+      "zh": "待结算的再现额外回合",
+      "key": "internal:1102/resurgence_pending"
+    },
+    {
+      "name": "internal:1102/resurgence_turn",
+      "owner": "1102",
+      "kind": "internal",
+      "used_by": [
+        "1102"
+      ],
+      "zh": "再现额外回合",
+      "key": "internal:1102/resurgence_turn"
     }
   ]
 }

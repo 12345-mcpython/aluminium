@@ -132,6 +132,12 @@ public final class TriggerTargets {
                     require(randomHitEnemy(ctx), TriggerVocabulary.TARGET_RANDOM_HIT_ENEMY, ctx);
             // Among the units this attack hit, the one with the highest CURRENT HP.
             case "highest_hp_attack_hit" -> require(highestHitTarget(ctx), "highest_hp_attack_hit", ctx);
+            // Seele (1102) current Skill: among the attack's hit enemies that are alive and at or below
+            // half HP, the one with the lowest CURRENT HP; if every qualifying hit enemy died (or no hit
+            // enemy is alive below half), fall back to the living enemy with the lowest current HP.
+            case "lowest_hp_attack_hit_below_half_else_lowest_hp_enemy" ->
+                    require(lowestHalfHitTargetElseLowestHp(ctx),
+                            "lowest_hp_attack_hit_below_half_else_lowest_hp_enemy", ctx);
             // The fallback: "if the target is defeated ..., launch it at a random single enemy". The preferred target
             // is the trigger's own, and CanHit has a real "defeated" flag orthogonal to invulnerability (CanHit:88-90),
             // so a dead preferred target -- and only that -- falls through to the battle's seeded random opponent.
@@ -844,6 +850,39 @@ public final class TriggerTargets {
     }
 
     /**
+     * The lowest-CURRENT-HP hit enemy that is still alive and at or below half HP; otherwise the
+     * lowest-CURRENT-HP living enemy overall. Seele's current Skill's automatic cast: 「被攻击目标当前生命值
+     * 百分比小于等于 50%…若不存在可攻击的目标，则攻击生命值最低的敌方单体目标」.
+     *
+     * <p>The half line is stated here rather than read from the Skill row because this selector is the
+     * content's fixed rule: the row's fourth cell is 0.5 at every level. The rule that uses it states the
+     * matching condition <b>lowest_hit_enemy_hp_percent <= 0.5</b>, so the rule fires only when some hit
+     * enemy really crossed the line.
+     */
+    static CanHit lowestHalfHitTargetElseLowestHp(TriggerContext ctx) {
+        if (ctx.battle() == null) {
+            return null;
+        }
+        java.util.List<? extends CanHit> opponents = ctx.battle().getOpponents(ctx.owner());
+        java.util.Set<CanHit> pool = !ctx.attackHitTargets().isEmpty()
+                ? new java.util.LinkedHashSet<>(ctx.attackHitTargets())
+                : (ctx.damage() == null ? java.util.Set.of() : ctx.damage().hitTargets());
+        CanHit lowest = null;
+        for (CanHit hit : pool) {
+            if (hit == null || hit.isDeath() || !opponents.contains(hit) || !ctx.passesTargetFilter(hit)) {
+                continue;
+            }
+            if (hit.getMaxHp() <= 0 || hit.getCurrentHp() / hit.getMaxHp() > 0.5) {
+                continue;
+            }
+            if (lowest == null || hit.getCurrentHp() < lowest.getCurrentHp()) {
+                lowest = hit;
+            }
+        }
+        return lowest != null ? lowest : lowestHpEnemy(ctx);
+    }
+
+    /**
      * The enemy with the highest CURRENT HP, over <b>all</b> of the owner's opponents.
      *
      * <p>Reader: 1506 Silver Wolf LV.999's 【超超超大剑】 - 「对生命值最高的敌方目标额外造成等同于本次总伤害值 20% 的真实伤害」. Its
@@ -865,6 +904,27 @@ public final class TriggerTargets {
             }
         }
         return highest;
+    }
+
+    /**
+     * The enemy with the lowest CURRENT HP, over all the owner's opponents. The fallback of
+     * {@code target_else_lowest_hp_enemy} ("若不存在可攻击的目标，则攻击生命值最低的敌方单体目标").
+     * Dead enemies are skipped, and a target filter is honored exactly as the highest-HP selector does.
+     */
+    static CanHit lowestHpEnemy(TriggerContext ctx) {
+        if (ctx.battle() == null) {
+            return null;
+        }
+        CanHit lowest = null;
+        for (CanHit enemy : ctx.battle().getOpponents(ctx.owner())) {
+            if (enemy == null || enemy.isDeath() || !ctx.passesTargetFilter(enemy)) {
+                continue;
+            }
+            if (lowest == null || enemy.getCurrentHp() < lowest.getCurrentHp()) {
+                lowest = enemy;
+            }
+        }
+        return lowest;
     }
 
     /**

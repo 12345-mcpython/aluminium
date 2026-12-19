@@ -2863,6 +2863,12 @@ final class TriggerConditionParser {
                     // among the party's living characters. `hp_percent` reads the owner and `target_hp_percent` the event's
                     // target; a sentence about "anybody on the team" needs a third subject - the party as a whole.
                     "lowest_ally_hp_percent",
+                    // 「我方目标攻击后，被攻击目标当前生命值百分比小于等于 50%」 (1102 Seele's current Skill):
+                    // the lowest HP share among the ENEMIES THIS ATTACK HIT, so the trigger still holds when
+                    // the qualifying target is a Blast neighbour rather than the aimed unit. A killed target
+                    // reads 0% and still satisfies the line (the follow-up then falls back to the lowest-HP
+                    // living enemy).
+                    "lowest_hit_enemy_hp_percent",
                     // 「与上一次施放的欢愉技不同」 (light cone 23064): the slot of the previous Elation-damage cast, recorded
                     // by SkillExecutor after each such cast. `from_skill_id` is the CURRENT one, so the comparison is
                     // `from_skill_id != last_elation_skill_id`.

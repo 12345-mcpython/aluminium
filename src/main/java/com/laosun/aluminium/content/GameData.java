@@ -53,6 +53,11 @@ public final class GameData {
     private final Map<Integer, CharacterData> characters;
     private final Map<Integer, List<SkillTraceData>> skillTraces;
     private final Map<Integer, Map<Integer, Skill>> skills;
+    /**
+     * The current (强化后) skill rows, keyed like {@link #skills}. Only the characters with an enhanced
+     * version are present; a character opts in through the {@code enhanced_skills} flag in its content.
+     */
+    private final Map<Integer, Map<Integer, Skill>> enhancedSkills;
     private final Map<Integer, MonsterTemplate> monsterTemplates;
     private final Map<Integer, Map<Integer, HardLevelGroup>> hardLevelGroups;
     private final Map<Integer, MonsterConfig> monsterConfigs;
@@ -84,6 +89,9 @@ public final class GameData {
                 new TypeToken<Map<Integer, List<SkillTraceData>>>() {
                 }.getType()));
         skills = frozen(JSONReader.fromJSON("skills.json",
+                new TypeToken<Map<Integer, Map<Integer, Skill>>>() {
+                }.getType()));
+        enhancedSkills = frozen(JSONReader.fromJSON("enhanced_skills.json",
                 new TypeToken<Map<Integer, Map<Integer, Skill>>>() {
                 }.getType()));
         monsterTemplates = frozen(JSONReader.fromJSON("monster_template_config.json",
@@ -225,6 +233,7 @@ public final class GameData {
         this.characters = characters == null ? base.characters : frozen(characters);
         this.skillTraces = skillTraces == null ? base.skillTraces : frozen(skillTraces);
         this.skills = skills == null ? base.skills : frozen(skills);
+        enhancedSkills = base.enhancedSkills;
         monsterTemplates = base.monsterTemplates;
         hardLevelGroups = base.hardLevelGroups;
         this.monsterConfigs = monsterConfigs == null ? base.monsterConfigs : frozen(monsterConfigs);
@@ -307,6 +316,41 @@ public final class GameData {
      */
     public Map<Integer, Map<Integer, Skill>> skills() {
         return skills;
+    }
+
+    /**
+     * @return the current (强化后) skill rows by character id and slot
+     */
+    public Map<Integer, Map<Integer, Skill>> enhancedSkills() {
+        return enhancedSkills;
+    }
+
+    /**
+     * The skill table a character should be built with: the base table, or - when its content opts in - the
+     * same table with that character's rows replaced by the current (强化后) rows.
+     *
+     * <p>The opt-in lives in the character content ({@code enhanced_skills: true}), not in this data pack:
+     * an enhanced character whose clauses are still written against the old version must keep the old rows
+     * until it is migrated. The current-version rows are a fact of the data, but <i>using</i> them is a
+     * content decision, like choosing the document's current section.
+     *
+     * @param cid      character id
+     * @param enhanced whether the character's content declares {@code enhanced_skills}
+     * @return the table to hand to {@code Character.Builder#skills}
+     * @throws IllegalArgumentException when {@code enhanced} is true but the data has no enhanced rows for cid
+     */
+    public Map<Integer, Map<Integer, Skill>> skillsFor(int cid, boolean enhanced) {
+        if (!enhanced) {
+            return skills;
+        }
+        Map<Integer, Skill> rows = enhancedSkills.get(cid);
+        if (rows == null || rows.isEmpty()) {
+            throw new IllegalArgumentException("character " + cid
+                    + " declares enhanced_skills, but enhanced_skills.json carries no rows for it");
+        }
+        Map<Integer, Map<Integer, Skill>> merged = new LinkedHashMap<>(skills);
+        merged.put(cid, rows);
+        return Map.copyOf(merged);
     }
 
     /**

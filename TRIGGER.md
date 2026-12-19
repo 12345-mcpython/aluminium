@@ -274,6 +274,7 @@ _note  _source  _status  _gaps  _divergences  _changelog  _literal_reason  _comm
 |---|---|
 | `hp_percent` | 自己当前生命百分比 |
 | `lowest_ally_hp_percent` | **队伍中生命百分比最低的那个角色**（只数角色，不含召唤物）—— 「队伍中**有** HP% ≤ N 的角色」就写成 `lowest_ally_hp_percent <= N`（读者 1222 行迹 遗爇）|
+| `lowest_hit_enemy_hp_percent` | **本次攻击命中的敌方**里最低的当前生命百分比（被击杀的命中目标读 0%；读不到命中集合时为 NaN）—— 读者的 1102 自动战技就靠它判断「命中集合中有人 ≤50%」，而不是只看主目标 |
 | `target_hp_percent` / `actor_hp_percent` | 目标 / 事件发起者的生命百分比 |
 | `target_hp_percent_before` | 掉血【之前】的目标生命百分比；只在会掉血的事件上有意义 |
 | `self_hp` | 规则拥有者的**原始当前生命值**（不是百分比）；`hp_percent` 在「HP ≤ 1」这类句子上读不出来 |
@@ -444,7 +445,7 @@ SUPER_BREAK              TAUNT                    TICK_DOT                 WAIVE
 | 分类 | 选择器 |
 |---|---|
 | 自己人 | `self` `target` `attacker` `actor` `all_allies` `party` `other_allies` `next_ally` `party_first` `lowest_hp_ally` `random_ally_below_half_energy` `other_map_attackers` `highest_break_effect_ally` `allies_with_summons` |
-| 敌人 | `all_enemies` `random_enemy` `random_hit_enemy` `highest_hp_enemy` `target_else_random_enemy` `random_adjacent_enemy` `adjacent_enemies` |
+| 敌人 | `all_enemies` `random_enemy` `random_hit_enemy` `highest_hp_enemy` `target_else_random_enemy` `random_adjacent_enemy` `adjacent_enemies` `lowest_hp_attack_hit_below_half_else_lowest_hp_enemy` |
 | 召唤物 | `summon`（规则主人自己的忆灵）`all_summons` `target_and_summon`（被指定者**与其**召唤物）`target_summon`（**只有**被指定者的召唤物；没有则空集）`target_master`（**被指定者的主人**；被指定者不是忆灵则空集）|
 | 按标记找人 | `holder_of:<状态>` `lowest_stacks_enemy:<状态>`（敌方中该状态层数**最低**的一个，平手按名册顺序） |
 | 按命途 / id | `allies_of_path:<命途>` `allies_of_path_except:<命途>:<名单>` `ally_cid:<id>` |
@@ -455,6 +456,10 @@ SUPER_BREAK              TAUNT                    TICK_DOT                 WAIVE
 ⚠ `other_map_attackers` 是**除装备者外**、本场之前用**地图攻击**开战的队友（`Battle.declareMapAttack` 的记录）；没有就是空集。`highest_break_effect_ally` 是**除装备者外**击破特攻最高的存活队友（并列取名册顺序）；没有别的队友就是空集（不报错）。`allies_with_summons` 是**拥有至少一个忆灵**的存活队友（读者：23051）。
 
 ⚠ 选择器是闭集；拼错的 `target` 装载期拒绝（曾经会静默当成 `self`，那是没有症状的错误）。
+
+`lowest_hp_attack_hit_below_half_else_lowest_hp_enemy` 是 1102 自动战技的**命中集合**选择器：在本次攻击
+实际命中的存活敌人里取 ≤50% 当前生命最低者；如果符合条件的目标都已死亡，才回落到全场当前生命最低的存活敌人。
+它和数值变量 `lowest_hit_enemy_hp_percent` 一起用（条件先确认这次命中确实跨过 50%，否则选择器不会被调用）。
 
 #### 5.2b `target_when`（过滤）与 `prefer`（优先）
 
@@ -664,7 +669,7 @@ SUPER_BREAK              TAUNT                    TICK_DOT                 WAIVE
 - `while_summon_count`：**规则主人**场上**活着的召唤物** ≥ 该值时（读者 1222 星魂 6「【浮元】**在场时**，使敌方全体全属性抗性降低 20%」）—— 修饰挂在**敌人**身上，门槛问的是主人有没有召唤物；这四问（状态 / 层数 / 生命 / **在场实体**）彼此都替代不了。只被 `MODIFY_ATTR` 挂载，值必须 ≥ 1（0 在装载期拒绝：那是永不开的门槛）。
 
 
-它们都在**回合边界**被扫（`AbstractBuff.gateBroken`，按**修饰所在单位**的边界），所以状态/层数/召唤物在两次边界之间变化时，修饰**晚一拍**才跟上。⚠ `while_stacks` 与 `while_stacks_min` 必须成对，缺一个会在装载期报错。
+它们都在**回合边界**被扫（`AbstractBuff.gateBroken`，按**修饰所在单位**的边界），所以状态/层数/召唤物在两次边界之间变化时，修饰**晚一拍**才跟上。因此不要在一个状态落下之前就挂上依赖它的 `while_state` 修饰（会提前生效到下一个边界）；1102 的增幅修饰与状态在同一个事件里一起落下。⚠ `while_stacks` 与 `while_stacks_min` 必须成对，缺一个会在装载期报错。
 ⚠ `element` 与 `damage_type` 是两个问题：前者是火/冰/雷，后者是 DoT/击破/追加；可以同时出现。
 ⚠ `scope_element` 只被 `MODIFY_DAMAGE_TAKEN` 读，是另一个字段，不是复用 `element`。
 ⚠ 实例路径的 `MODIFY_DAMAGE_TAKEN` 也收**负** `percent`：负 = 这一发**减伤**（进 Reduction 区），正 = 易伤（读者：光锥 24002）。
