@@ -18,6 +18,7 @@ import com.laosun.aluminium.entity.CanHit;
 import com.laosun.aluminium.enums.*;
 import com.laosun.aluminium.trigger.TriggerPayload;
 
+import java.util.ArrayList;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Set;
@@ -39,6 +40,9 @@ import static java.lang.IO.println;
  *   <li>{@code BLAST} to the main target plus its battlefield neighbours (left / right)</li>
  *   <li>{@code BOUNCE} to N hits (N = the second skill param), re-targeting a living enemy each hit</li>
  * </ul>
+ *
+ * <p>Out-of-Bounds targets (1415 skill 3's 界外: our side and the enemy cannot actively select them) are removed from the
+ * caller's selection before the cast; self-targets stay legal.
  *
  * <p>Non-damaging effects (heal / shield / buff / control / summon) return immediately and
  * are dispatched in later phases - importantly, their params are <i>not</i> damage
@@ -71,6 +75,27 @@ public final class SkillExecutor {
      * @param targets the caller's selection; only the first entry (main target) is used
      */
     public static void execute(Battle battle, Skill skill, CanHit user, List<? extends CanHit> targets) {
+        // 「我方与敌方无法主动选中界外单位」 (1415's skill 3): an Out-of-Bounds target is skipped by the skill's target
+        // selection, exactly as targetableEnemies() skips an untargetable enemy. A unit targeting itself is not an
+        // active selection of another unit, so self-targets stay legal.
+        if (targets != null) {
+            boolean excluded = false;
+            for (CanHit target : targets) {
+                if (target != null && target != user && target.isUntargetable()) {
+                    excluded = true;
+                    break;
+                }
+            }
+            if (excluded) {
+                List<CanHit> kept = new ArrayList<>();
+                for (CanHit target : targets) {
+                    if (target != null && (target == user || !target.isUntargetable())) {
+                        kept.add(target);
+                    }
+                }
+                targets = kept;
+            }
+        }
         Set<CanHit> hitTargets = new LinkedHashSet<>();   // targets actually hit (including those that died on the spot)
         // The pre-cast hook, and the only moment at which a rule can still change what this cast
         // does. It fires before the damage is expanded because "this cast's damage is not mine to deal" is a fact

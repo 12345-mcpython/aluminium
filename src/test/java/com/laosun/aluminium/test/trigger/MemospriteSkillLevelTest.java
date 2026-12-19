@@ -332,6 +332,6 @@ public class MemospriteSkillLevelTest {
                 .map(row -> row.slot() == slot ? new MemospriteSpec.SkillRow(slot, level) : row)
                 .toList();
         return new MemospriteSpec(spec.name(), spec.source(), spec.note(), spec.panel(), spec.attack(),
-                spec.aggro(), spec.servantId(), rows, spec.resources(), spec.healthLink());
+                spec.aggro(), spec.servantId(), rows, spec.resources(), spec.healthLink(), spec.outOfBounds());
     }
 }

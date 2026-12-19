@@ -3680,6 +3680,23 @@ public class Battle implements BattlePort {
         return battlefield.targetableEnemies();
     }
 
+    /**
+     * The opposing camp's alive units that are legal targets for this unit's side.
+     *
+     * <p>This is the camp-independent half of the targetability rule: a player-side target (1415's Out-of-Bounds
+     * Demiurge) must be skipped by an enemy exactly as an untargetable enemy is skipped by our attacks.
+     */
+    public List<CanHit> targetableOpponents(CanHit self) {
+        return battlefield.targetableOpponents(self);
+    }
+
+    /**
+     * This unit's own camp's alive and targetable units - the friendly side's legal target set.
+     */
+    public List<CanHit> targetableSide(CanHit self) {
+        return battlefield.targetableSide(self);
+    }
+
 
     /**
      * Forgets the previous wave's monsters. Called by {@code WaveManager.nextWave} BEFORE the new spawn, because the order measured there

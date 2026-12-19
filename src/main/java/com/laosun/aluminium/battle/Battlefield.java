@@ -52,10 +52,32 @@ public final class Battlefield {
      * @return the enemy camp's living units, in roster order
      */
     public List<CanHit> targetableEnemies() {
+        return targetable(battle.enemies());
+    }
+
+    /**
+     * The opposing camp's alive, targetable units. The mirror of {@link #targetableEnemies()} for units whose camp is
+     * not always the enemy camp: the Out-of-Bounds rule (「我方与敌方无法主动选中界外单位」, 1415 skill 3) applies to both
+     * sides' active target selection, so the enemy selecting among our units must skip an untargetable player-side unit
+     * exactly as our attacks skip an untargetable enemy.
+     */
+    public List<CanHit> targetableOpponents(CanHit self) {
+        return targetable(opponents(self));
+    }
+
+    /**
+     * This unit's own camp's alive, targetable units. Used by the selection of a friendly target (healing, buffs) and by
+     * effects that explicitly ask for an on-side candidate.
+     */
+    public List<CanHit> targetableSide(CanHit self) {
+        return targetable(side(self));
+    }
+
+    private static List<CanHit> targetable(List<? extends CanHit> units) {
         List<CanHit> targets = new ArrayList<>();
-        for (CanHit enemy : battle.enemies()) {
-            if (!enemy.isDeath() && !enemy.isUntargetable()) {
-                targets.add(enemy);
+        for (CanHit unit : units) {
+            if (unit != null && !unit.isDeath() && !unit.isUntargetable()) {
+                targets.add(unit);
             }
         }
         return targets;

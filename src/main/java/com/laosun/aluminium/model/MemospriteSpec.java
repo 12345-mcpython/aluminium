@@ -37,6 +37,11 @@ import java.util.List;
  * damage instance and fires no {@code HEALED} / {@code HP_LOST} event (1415 Cyrene (昔涟)'s 德谬歌 (Demiurge), skill 3
  * 「昔涟的生命值百分比变化时，德谬歌的生命值百分比也会相应变化」).
  *
+ * <p><b>Out-of-Bounds.</b> {@code out_of_bounds: true} is 1415 skill 3's 「界外」: while the memosprite is on the field,
+ * our side and the enemy cannot actively select it. The engine attaches the existing {@code untargetable} flag to the
+ * summon, so active target selection (auto-policy opponent/side lists, explicit skill target selection and enemy AOE
+ * expansion) skips it. Rules that explicitly name the memosprite are not active selection and still apply.
+ *
  * @param name   the memosprite's name as the text writes it (e.g. the Garmentmaker (衣匠))
  * @param source where the panel numbers come from - the document and rule, with the placeholders and the
  *               parameter list, so a number can be traced back
@@ -48,6 +53,8 @@ import java.util.List;
  *               means "no document says", not "it is an ordinary unit"
  * @param healthLink whether the memosprite's current-HP percentage follows its summoner's, or {@code null}/false for
  *                   an independent HP bar
+ * @param outOfBounds whether this memosprite is Out-of-Bounds (界外): our side and the enemy cannot actively select
+ *                    it as a target while it is on the field
  */
 public record MemospriteSpec(@SerializedName("name") String name,
                              @SerializedName("source") String source,
@@ -63,7 +70,8 @@ public record MemospriteSpec(@SerializedName("name") String name,
                               * <p>Without a declaration site, a `GAIN_RESOURCE` aimed at a summon is accepted by the loader and then silently grants nothing -- measured.
                              */
                              @SerializedName("resources") List<com.laosun.aluminium.model.ResourceSpec> resources,
-                             @SerializedName("health_link") Boolean healthLink) {
+                             @SerializedName("health_link") Boolean healthLink,
+                             @SerializedName("out_of_bounds") Boolean outOfBounds) {
 
     /**
      * One Memosprite skill (忆灵技能) of this memosprite, as the game states it: a SLOT and the level its row is read at.
@@ -105,6 +113,14 @@ public record MemospriteSpec(@SerializedName("name") String name,
     public MemospriteSpec(String name, String source, String note, List<Panel> panel, Attack attack, Double aggro,
                           Integer servantId, List<SkillRow> skills, List<ResourceSpec> resources) {
         this(name, source, note, panel, attack, aggro, servantId, skills, resources, null);
+    }
+
+    /**
+     * The full health-link shape, kept for callers that build a spec without the Out-of-Bounds flag.
+     */
+    public MemospriteSpec(String name, String source, String note, List<Panel> panel, Attack attack, Double aggro,
+                          Integer servantId, List<SkillRow> skills, List<ResourceSpec> resources, Boolean healthLink) {
+        this(name, source, note, panel, attack, aggro, servantId, skills, resources, healthLink, null);
     }
 
     /**

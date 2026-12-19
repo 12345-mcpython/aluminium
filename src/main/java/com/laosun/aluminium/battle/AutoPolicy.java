@@ -271,7 +271,7 @@ public final class AutoPolicy implements SkillPolicy {
      * @return {@code true} when the cast is worth its point
      */
     private boolean needsProtection(Battle battle, CanHit actor, SkillEffectType.Category category) {
-        for (CanHit ally : battle.getSideOf(actor)) {
+        for (CanHit ally : battle.targetableSide(actor)) {
             if (ally == null || ally.isDeath() || ally.getMaxHp() <= 0) {
                 continue;
             }
@@ -296,7 +296,7 @@ public final class AutoPolicy implements SkillPolicy {
      */
     private List<CanHit> livingOpponents(Battle battle, CanHit actor) {
         List<CanHit> out = new ArrayList<>();
-        for (CanHit unit : battle.getOpponents(actor)) {
+        for (CanHit unit : battle.targetableOpponents(actor)) {
             if (unit != null && !unit.isDeath()) {
                 out.add(unit);
             }
@@ -374,7 +374,7 @@ public final class AutoPolicy implements SkillPolicy {
     private CanHit worstHurt(Battle battle, CanHit actor) {
         CanHit worst = null;
         double lowest = Double.MAX_VALUE;
-        for (CanHit ally : battle.getSideOf(actor)) {
+        for (CanHit ally : battle.targetableSide(actor)) {
             if (ally == null || ally.isDeath() || ally.getMaxHp() <= 0) {
                 continue;
             }

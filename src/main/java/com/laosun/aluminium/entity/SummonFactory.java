@@ -369,6 +369,7 @@ public final class SummonFactory {
         AttributeBuilder panel = panelOf(master, spec, resourceValue);
         Summon summon = new Summon(spec.name(), Camp.PLAYER, panel.build());
         summon.setHealthLink(Boolean.TRUE.equals(spec.healthLink()));
+        summon.setUntargetable(Boolean.TRUE.equals(spec.outOfBounds()));
         summon.setLevel(master.getLevel());
         declareResources(summon, spec);
         if (spec.aggro() != null) {
@@ -409,6 +410,7 @@ public final class SummonFactory {
         AttributeBuilder panel = panelOf(master, spec, resourceValue);
         Summon summon = new Summon(spec.name(), Camp.PLAYER, panel.build());
         summon.setHealthLink(Boolean.TRUE.equals(spec.healthLink()));
+        summon.setUntargetable(Boolean.TRUE.equals(spec.outOfBounds()));
         summon.setLevel(master.getLevel());
         declareResources(summon, spec);
         if (spec.aggro() != null) {

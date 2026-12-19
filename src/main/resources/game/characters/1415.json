@@ -2,8 +2,8 @@
   "schema": 1,
   "character": 1415,
   "skill_levels": {"COMMON": 6, "SKILL": 10, "TALENT": 10, "ULTRA": 10},
-  "_status": "partial",
-  "_note": "本文件说明自己的数字来自哪一行（M-32）。`skill_levels`：COMMON 6（普攻），SKILL/TALENT/ULTRA 10。\n本角色（忆灵 + 结界）的规则主体已落地：终结技（召唤德谬歌/立即额外回合/激活队友终结技/进入往昔的涟漪/强化普攻/暴击率/永久结界/单场一次）与强化终结技、天赋的追忆阈值与未来循环及溢出、战技结界与真伤骑手、秘技展开结界、三条行迹、六个星魂、忆灵技能 1（花与箭的舞曲）与真我弹射、忆灵技能 2 的非黄金裔增伤分支与黄金裔专属 Ode 路由、忆灵技能 3 的生命上限光环、生命值百分比联动与持续效果减 1；黄金裔的专属 Ode 技能由目标侧规则实现。每个条款的写法、出处与判据见对应规则。\n仍开：忆灵技能 3 的「界外」语义。见 `_gaps`。",
+  "_status": "implemented",
+  "_note": "本文件说明自己的数字来自哪一行（M-32）。`skill_levels`：COMMON 6（普攻），SKILL/TALENT/ULTRA 10。\n本角色（忆灵 + 结界）的规则主体已落地：终结技（召唤德谬歌/立即额外回合/激活队友终结技/进入往昔的涟漪/强化普攻/暴击率/永久结界/单场一次）与强化终结技、天赋的追忆阈值与未来循环及溢出、战技结界与真伤骑手、秘技展开结界、三条行迹、六个星魂、忆灵技能 1（花与箭的舞曲）与真我弹射、忆灵技能 2 的非黄金裔增伤分支与黄金裔专属 Ode 路由、忆灵技能 3 的生命上限光环、生命值百分比联动、界外（`out_of_bounds`：双方无法主动选中）与持续效果减 1；黄金裔的专属 Ode 技能由目标侧规则实现。每个条款的写法、出处与判据见对应规则。\n所有条款均已落地；`_gaps` 为空。",
   "resources": [
     {
       "id": "char:1415/ego_bounce_stacks",
@@ -614,7 +614,7 @@
           "min_eidolon": 6
         }
       ],
-      "source": "1415 昔涟 忆灵技能 26 「献予「真我」之诗」（SkillID 1141526）：「**当【故事】达到 3 点时，德谬歌消耗全部【故事】立即获得 1 个额外回合自动施放【花与箭的舞曲】**」。",
+      "source": "1415 昔涟 忆灵技能 26 「献予「真我」之诗」（SkillID 1141526）：「**当【故事】达到 3 点时，德谬歌消耗全部【故事】立即获得 1 个额外回合自动施放【花与箭的舞曲】**」。 + 1415 昔涟 星魂 1 空白，在诗篇的起点：「德谬歌触发忆灵技【献予「真我」之诗】施放【花与箭的舞曲】时获得 6 点【追忆】并使本次攻击的弹射次数额外增加 12 次。」",
       "_note": "⭐ **2026-10-02**：⭐ **新词汇 `summon_resource:`**—— 实测 `fireResourceChanged` 是 `CanHit holder = ctx.owner()`（**规则主人**），而【故事】在**忆灵**身上 ⇒ 条件必须从主人**伸到它的召唤物**。⭐ 「立即获得 1 个额外回合」用 **`INSERT_ACTION`**：本忆灵的速度**据数据就是 0**，而 `Queue.addCombatant` 的注释写明这种单位**不会出现在行动条上、也不会轮到它**（“skipped rather than refused”）⇒ 所以「**立即**…」的语义是“**立即行动**”（`INSERT_ACTION` 的自述：“makes X act now”），而不是排程意义的额外回合。⭐ 「花与箭的舞曲」= `SkillID 1141501`（忆灵槽位 1）。 ⭐ 星魂 6 时，本条末尾的 `GAIN_RESOURCE char:1415/true_self_triggers +1`（`min_eidolon: 6`）记下本场战斗中「献予「真我」之诗」触发 Minuet 的次数；判据 `CyreneEidolonSixTest#theFirstTriggerLowersEnemyDefenceAndLaterTriggersAdvanceTheParty`。 ⭐ 星魂 1 时，CAST 前 `GAIN_RESOURCE char:1415/memosprite_extra_hit 12`、CAST 后 `SPEND_RESOURCE char:1415/memosprite_extra_hit 12`（均 `min_eidolon: 1`）把本次攻击的弹射次数临时 +12，并 `GAIN_RESOURCE char:1415/remembrance 6`；判据 `CyreneEidolonOneAndFourTest#theFirstEidolonAddsTwelveBouncesAndSixRecollection`。"
     },
     {
@@ -1874,7 +1874,5 @@
       "_note": "技能 2 的**黄金裔分支**：在通用技能 2 的 `CAST_SETUP` 上把同一发施放路由到开拓者•记忆的【创世】之诗（Ode to Genesis，数据槽位 13）：`CAST_SKILL { skill_id: 13, target: summon, cast_target: target }`。`CAST_SKILL` 的 `target` 是施放者（规则主人的忆灵德谬歌），`cast_target` 才是被指定的黄金裔；这样目标侧规则（`from_skill_id == 13`，target == self）会照常触发，且 Ode 的参数仍从它自己的数据行读取。基础技能 2 的 `from_skill_id == 2` 仍会经过非黄金裔分支，但被 `not cid_in` 挡掉。判据 `CyreneSupportOdeTest#everyGoldenHeirGetsTheirOwnOdeSlot`。"
     }
   ],
-  "_gaps": [
-    "⛔ **忆灵技能 3 的「界外」**：「德谬歌的速度保持为 0，并且不会出现在行动序列上，在场时为界外」；速度 0/不进行动序列由 `memosprites/1415.json` 的 `SPEED flat 0, by_ability` 面板表达，但「界外」的目标性/区域语义尚未建模，需确认其精确规则（是否等同不可选中、以及作用于哪些目标选择）后再实现。"
-  ]
+  "_gaps": []
 }

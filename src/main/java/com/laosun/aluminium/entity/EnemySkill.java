@@ -176,7 +176,7 @@ public class EnemySkill extends Skill {
             return;
         }
         CanHit victim = target.getFirst();
-        if (victim == null || victim.isDeath()) {
+        if (victim == null || victim.isDeath() || victim.isUntargetable()) {
             return;
         }
         Set<CanHit> hitTargets = new LinkedHashSet<>();
@@ -223,13 +223,15 @@ public class EnemySkill extends Skill {
         // and that is the one guard a test can reach. An earlier version filtered here too, and mutation
         // testing showed the outer filter changed no observable outcome (removing it left every test green),
         // i.e. it was an untestable second guard for the same fact. One guard, exercised.
+        // Note: Out-of-Bounds / untargetable units are skipped: they cannot be actively selected by either side
+        // (1415 skill 3's definition of 界外). Dead units are still left to strike(), as before.
         // Note: The OPPOSING CAMP of the user, not `battle.allies` (the friendly half). An enemy AOE
         // has to reach a player-side summon too, and a memosprite's AOE has to reach the enemy
         // camp. Hard-coding `allies` made every AOE one-sided: it read right while only enemies cast
         // this skill, and silently hit nothing the moment our own summon did.
         List<CanHit> team = new ArrayList<>();
         for (CanHit unit : battle.getOpponents(user)) {
-            if (unit != null) {
+            if (unit != null && !unit.isUntargetable()) {
                 team.add(unit);
             }
         }

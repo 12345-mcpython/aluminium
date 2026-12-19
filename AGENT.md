@@ -153,6 +153,7 @@
   `SUMMON_ATTACK` 也由**规则发的** `DAMAGE { attacker: summon / actor }` 发出（一次攻击一次，挂在它上面的增伤 rider 不再发第二次），且携带**命中集合**（`target: all_hit_enemies` 可用）。
 - 动作/目标：`attacker: "summon"` / `"actor"` / `"holder_of:<状态>"`、`target_summon`、`other_hit_enemies`、`panel_less`
   召唤（含 `summon_speed`）、忆灵 spec 的 `health_link`（当前生命值百分比跟随主人；读 HP 时直接同步，不发治疗/伤害事件）、
+  `out_of_bounds`（界外：双方主动选目标时跳过，映射到 `untargetable`；`Battle.targetableOpponents/targetableSide` 过滤）、
   `DISMISS_SUMMON`、`SUBLIMATED` 控制状态、`blocks: "skill,ultimate"`、
   `REPLACE_SKILL { remove: true }`、`DISPEL { kind: control }`、`MODIFY_DAMAGE_TAKEN { damage_type: BREAK }`、
   `scope_category`、`ADD_STACK amount_from_skill_param`、`SHIELD` 的 `add_to_shield` + `cap_*`、`BOOST_TOUGHNESS` 的

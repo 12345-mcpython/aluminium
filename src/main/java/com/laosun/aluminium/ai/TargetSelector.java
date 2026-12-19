@@ -22,10 +22,10 @@ import java.util.Random;
  *       be hit than the usual 100.</li>
  * </ol>
  *
- * <p><b>What counts as the candidate set</b>: the caller MUST pass "the living opponents". Do not
- * filter by faction here yourself - the single outlet in the engine for "who can be selected as a
- * target" is {@code Battle.targetableEnemies()} (for the enemy side) plus the caller's own filtered
- * friendly list; selecting a corpse is exactly where corpse-hitting comes from.
+ * <p><b>What counts as the candidate set</b>: the caller MUST pass a targetable candidate list. Do not filter by
+ * faction here yourself - the engine's filtered sets are {@code Battle.targetableOpponents(actor)} for attacks (and
+ * {@code targetableSide(actor)} for friendly selection); each excludes the dead and Out-of-Bounds units. Selecting a
+ * corpse is exactly where corpse-hitting comes from.
  */
 public final class TargetSelector {
 
