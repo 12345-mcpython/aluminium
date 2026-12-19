@@ -1753,6 +1753,16 @@
       "key": "char:1415/story"
     },
     {
+      "name": "char:1415/this_ode_to_all_lives",
+      "owner": "1415",
+      "kind": "char",
+      "used_by": [
+        "1415"
+      ],
+      "zh": "此诗，献予一切生命",
+      "key": "char:1415/this_ode_to_all_lives"
+    },
+    {
       "name": "char:1415/true_self_triggers",
       "owner": "1415",
       "kind": "char",

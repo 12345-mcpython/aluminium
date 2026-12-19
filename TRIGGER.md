@@ -341,6 +341,7 @@ _note  _source  _status  _gaps  _divergences  _changelog  _literal_reason  _comm
 | `shield_from` | `self`/`actor`/`target` | 盾是谁给的 |
 | `hp` / `max_hp` / `energy` / `shield` / `level` / `cid` / `speed` | 数字（= ≥）或 `{"min"/"max"}` | 绝对量；两端都是闭区间 |
 | `eidolon` | 同上 | 星魂数 |
+| `cid_in` | 整数数组（任一成员） | 角色 id 列表；只对 Character 生效（召唤物不算）。用 `not` 包住可表达「不在这些角色中」（读者 1415 技能 2 的黄金裔排除） |
 | `skill_level` | `{"name": "SKILL", "min"?: n, "max"?: n}` | 某个槽位的等级 |
 | `hp_pct` / `shield_pct` | 同上 | 百分比 |
 | `state_turns` | `{"name": "充能", "min"?: n, "max"?: n}` | 剩余回合 |

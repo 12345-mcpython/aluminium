@@ -3,7 +3,7 @@
   "character": 1415,
   "skill_levels": {"COMMON": 6, "SKILL": 10, "TALENT": 10, "ULTRA": 10},
   "_status": "partial",
-  "_note": "本文件说明自己的数字来自哪一行（M-32）。`skill_levels`：COMMON 6（普攻），SKILL/TALENT/ULTRA 10。\n本角色（忆灵 + 结界）的规则主体已落地：终结技（召唤德谬歌/立即额外回合/激活队友终结技/进入往昔的涟漪/强化普攻/暴击率/永久结界/单场一次）与强化终结技、天赋的追忆阈值与未来循环及溢出、战技结界与真伤骑手、秘技展开结界、三条行迹、六个星魂、忆灵技能 1（花与箭的舞曲）与真我弹射、忆灵技能 3 的生命上限光环与持续效果减 1；黄金裔的专属 Ode 技能由目标侧规则实现。每个条款的写法、出处与判据见对应规则。\n仍开：忆灵技能 2「此诗，献予一切生命」的通用交付与非黄金裔分支；忆灵技能 3 的「生命值百分比同步」与「界外」语义。见 `_gaps`。",
+  "_note": "本文件说明自己的数字来自哪一行（M-32）。`skill_levels`：COMMON 6（普攻），SKILL/TALENT/ULTRA 10。\n本角色（忆灵 + 结界）的规则主体已落地：终结技（召唤德谬歌/立即额外回合/激活队友终结技/进入往昔的涟漪/强化普攻/暴击率/永久结界/单场一次）与强化终结技、天赋的追忆阈值与未来循环及溢出、战技结界与真伤骑手、秘技展开结界、三条行迹、六个星魂、忆灵技能 1（花与箭的舞曲）与真我弹射、忆灵技能 2 的非黄金裔增伤分支、忆灵技能 3 的生命上限光环与持续效果减 1；黄金裔的专属 Ode 技能由目标侧规则实现。每个条款的写法、出处与判据见对应规则。\n仍开：忆灵技能 2 对黄金裔的通用施放路由（专属 Ode 效果目前由目标侧技能实现）；忆灵技能 3 的「生命值百分比同步」与「界外」语义。见 `_gaps`。",
   "resources": [
     {
       "id": "char:1415/ego_bounce_stacks",
@@ -1392,10 +1392,69 @@
       ],
       "source": "1415 昔涟 忆灵技能 3 等待，在所有的过去 (1141503): 「德谬歌在场时，昔涟与德谬歌的生命上限提高24%。」",
       "_note": "「**德谬歌在场时，昔涟与德谬歌的生命上限提高 24%**」—— `SUMMONED` + `actor is_my_summon` 给 `self` 和 `summon` 各挂一条 `MODIFY_ATTR HEALTH`，两条的 `percent_from` 都读忆灵技能 3 的 `#1`（`summon_param:3:0`）：COMMON Lv6 = 0.24，E5 把忆灵技能 3 升到 Lv7 后自动变成 0.264。⚠ 德谬歌的生命上限是**它自己的**：`Summon.damageBase` 的注记引 `ServantConfig.SyncPropertyExceptList` 写明它的 `MaxHP` 不在同步列表里（死龙、德谬歌都保留自己的 MaxHP）；`memosprites/1415.json` 的 `HEALTH percent: 1.0` 只决定它初始面板是昔涟当时生命上限的 100%，之后双方各自按自己的 base 吃百分比修饰。因此本条对两条各自写 `percent`（不强制同值），两条当前生命上限会随各自的基础值和其它 HP% 修饰而可能不同。`while_summon_count: 1` 是「德谬歌在场时」的活门槛，写法与 1222 的浮元光环同形；`permanent: true` 让它在离场由门槛摘除前不计时。德谬歌的初始 100% 生命面板在 `memosprites/1415.json` 里，先于本条；它的初始 100% 由 `CyreneCombatTest` 对 `baseValue()` 检查。⚠ 本条只做生命上限；同一技能的「生命值百分比同步」仍未实现。判据 `CyreneMemospriteHealthTest#thePresenceRaisesBothHealthCapsByTheSkillRow` 与 `#theFifthEidolonRaisesTheSkillRowAndTheAura`。"
+    },
+    {
+      "on": "CAST_SETUP",
+      "id": "support_ode_buffs_a_non_chrysos_ally",
+      "_status": "implemented",
+      "when": [
+        "actor is_my_summon",
+        "from_skill_id == 2",
+        "target is_ally",
+        "!target is_summon",
+        {
+          "type": "not",
+          "term": {
+            "type": "entity",
+            "entity": "target",
+            "json": {
+              "cid_in": [1402, 1403, 1404, 1405, 1406, 1407, 1408, 1409, 1410, 1412, 1413, 1414, 1415, 8007, 8008]
+            }
+          }
+        }
+      ],
+      "do": [
+        {
+          "op": "REMOVE_STATE",
+          "buff": "char:1415/this_ode_to_all_lives",
+          "target": "target"
+        },
+        {
+          "op": "REMOVE_STATE",
+          "buff": "char:1415/this_ode_to_all_lives",
+          "target": "target_summon"
+        },
+        {
+          "op": "MODIFY_ATTR",
+          "attribute": "ALL_DAMAGE_TYPE_BOOST",
+          "percent_from": {
+            "type": "cast_param",
+            "index": 1
+          },
+          "turns": 2,
+          "coexist": true,
+          "buff": "char:1415/this_ode_to_all_lives",
+          "target": "target"
+        },
+        {
+          "op": "MODIFY_ATTR",
+          "attribute": "ALL_DAMAGE_TYPE_BOOST",
+          "percent_from": {
+            "type": "cast_param",
+            "index": 1
+          },
+          "turns": 2,
+          "coexist": true,
+          "buff": "char:1415/this_ode_to_all_lives",
+          "target": "target_summon"
+        }
+      ],
+      "source": "1415 昔涟 忆灵技能 2「此诗，献予一切生命」（SkillID 1141502，数据槽位 2）：「对指定我方单体角色施加增益效果。当该角色为黄金裔时，使其获得特殊效果。当该角色不是黄金裔时，使其造成的伤害提高40%，持续2回合，该效果对其忆灵也生效。」",
+      "_note": "「**当该角色不是黄金裔时，使其造成的伤害提高 40%，持续 2 回合，该效果对其忆灵也生效**」—— ① 目标不是黄金裔由 `!target is_summon` + `target is_ally` + `not(entity target.cid_in [...])` 判定；`not` 包住的是 `PartyCondition`，缺目标时先判否、不会被翻成通过。列表是 14 名黄金裔的 cid（开拓者的两版 8007/8008 都列入；1401 等非黄金裔不在内）。② 份额读**施放行的 #2**（`cast_param` index 1；COMMON Lv6 = 0.40，E3 升到 Lv7 时自动读 0.44），不是字面量。③ 持续时间 2 来自行 #3（全等级都是 2）。④ 同一条规则同时挂 `target` 与 `target_summon`；没有忆灵时后者为空（1313 周日星魂 1 的先例），所以「对其忆灵也生效」不需要第二条规则。⑤ 黄金裔的专属效果由目标侧 Ode 规则落地；**通用技能 2 对黄金裔目标的自动选中**仍未核实，见 `_gaps`。⑥ 昔涟天赋在开战时已给队友挂上 20% 的同属性增伤；默认的非叠加 `MODIFY_ATTR` 会把那条当作同一种修饰**替换**掉（实测只增加 +0.2 而不是 +0.4），所以这里用 `buff: char:1415/this_ode_to_all_lives` + `coexist: true` 让它与别的来源并存；再为了重复施放是**刷新**而不是叠出第二个 40%，先 `REMOVE_STATE` 掉同名旧修饰再重新挂。判据 `CyreneSupportOdeTest#theNonChrysosHeirGetsTheDamageBoostAndSoDoesItsMemosprite`、`#aChrysosHeirIsNotGivenTheNonChrysosHeirBoost` 与 `#theShareFollowsTheRaisedSkillRow`。"
     }
   ],
   "_gaps": [
-    "⛔ **忆灵技能 2「此诗，献予一切生命」（SkillID 1141502，数据槽位 2）**：本文件没有 `11415/2` 的 `skill_effects` 条目，也没有可执行规则。非黄金裔分支「造成的伤害提高 40%，持续 2 回合，该效果对其忆灵也生效」尚未实现；黄金裔的「特殊效果」目前由各黄金裔的专属 Ode 技能（目标侧规则按 `from_skill_id` 落地）实现，但**通用技能 2 施放时如何选中/应用对应的专属效果**尚未核实。需先确认游戏数据中技能 2 与各 Ode 技能的对应关系，再补通用分支，避免近似路由。",
+    "⛔ **忆灵技能 2「此诗，献予一切生命」的黄金裔通用施放路由（SkillID 1141502，数据槽位 2）**：非黄金裔分支已通过 `skill_effects` 的 `11415/2` 与规则 `support_ode_buffs_a_non_chrysos_ally` 落地（+40%，2 回合，对目标及其忆灵）；但黄金裔的「特殊效果」目前由各黄金裔的专属 Ode 技能（目标侧规则按 `from_skill_id` 落地）单独施放，**通用技能 2 在目标为黄金裔时如何选中/应用对应专属效果**尚未核实。需先确认游戏数据中技能 2 与各 Ode 技能的对应关系，再决定是否补齐自动路由，避免近似。",
     "⛔ **忆灵技能 3「等待，在所有的过去」的生命值百分比同步**：「昔涟的生命值百分比变化时，德谬歌的生命值百分比也会相应变化」尚未实现；当前只落地了生命上限 +24%（`memosprite_presence_raises_health_caps`）与德谬歌施放后持续效果减 1，没有引擎侧的 HP% 联动。",
     "⛔ **忆灵技能 3 的「界外」**：「德谬歌的速度保持为 0，并且不会出现在行动序列上，在场时为界外」；速度 0/不进行动序列由 `memosprites/1415.json` 的 `SPEED flat 0, by_ability` 面板表达，但「界外」的目标性/区域语义尚未建模，需确认其精确规则（是否等同不可选中、以及作用于哪些目标选择）后再实现。"
   ]

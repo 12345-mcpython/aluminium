@@ -37,6 +37,7 @@ import java.util.TreeSet;
  *   <li><b>{"min": n} / {"max": n} / both</b> - a range, both ends inclusive, either end may be omitted;</li>
  *   <li><b>string</b> or <b>list of strings</b> - for the closed-set questions ({@code path}, {@code element},
  *       {@code state}); a list means "any of";</li>
+ *   <li><b>list of numbers</b> - for {@code cid_in}: the unit's character id is a member of the list;</li>
  *   <li><b>{"name": "...", "min"?: n, "max"?: n}</b> - for the questions that need a name ({@code attribute},
  *       {@code stacks}).</li>
  * </ul>
@@ -55,7 +56,7 @@ public final class EntityPredicates {
             "is_ally", "is_enemy", "is_dead", "is_summon", "is_my_summon", "is_panel_less_summon",
             "same_as", "summon_count", "enemy_count", "resource", "energy_pct", "debuff_count", "master_state",
             "hp", "hp_pct", "max_hp", "energy", "shield", "shield_pct", "has_shield", "shield_from",
-            "level", "cid", "speed", "eidolon", "skill_level", "state_turns",
+            "level", "cid", "cid_in", "speed", "eidolon", "skill_level", "state_turns",
             "attribute", "attribute_reduced", "stacks", "state", "path", "element", "camp", "team");
 
     private EntityPredicates() {
@@ -93,6 +94,7 @@ public final class EntityPredicates {
                 case "hp", "hp_pct", "max_hp", "energy", "shield", "shield_pct", "level", "cid", "speed", "eidolon",
                         "summon_count", "enemy_count", "energy_pct", "debuff_count" ->
                         requireRange(key, entry.getValue(), where);
+                case "cid_in" -> requireCidList(key, entry.getValue(), where);
                 case "resource" -> requireNamedRange(key, entry.getValue(), where);
                 case "camp" -> requireCamp(entry.getValue(), where);
                 case "team" -> requireTeam(entry.getValue(), where);
@@ -312,6 +314,7 @@ public final class EntityPredicates {
                 yield provider != null && unit.getShieldProvider() == provider;
             }
             case "cid" -> unit instanceof Character character && inRange(character.getCid(), value);
+            case "cid_in" -> unit instanceof Character character && cidListContains(value, character.getCid());
             case "state" -> anyOf(value, state -> unit.getBuffManager().hasState(state));
             case "path" -> anyOf(value, name -> isOfPath(unit, name));
             case "element" -> anyOf(value, name -> unit instanceof Character character
@@ -440,6 +443,32 @@ public final class EntityPredicates {
             return false;
         }
         return true;
+    }
+
+    /** Whether a character id is a member of the {@code cid_in} array. */
+    private static boolean cidListContains(JsonElement value, int cid) {
+        for (JsonElement element : value.getAsJsonArray()) {
+            if (element.getAsInt() == cid) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /** The loader half of {@code cid_in}: a non-empty list of integral character ids. */
+    private static void requireCidList(String key, JsonElement value, String where) {
+        if (value.isJsonArray() && !value.getAsJsonArray().isEmpty()) {
+            for (JsonElement element : value.getAsJsonArray()) {
+                if (!element.isJsonPrimitive() || !element.getAsJsonPrimitive().isNumber()
+                        || element.getAsDouble() != Math.rint(element.getAsDouble())) {
+                    throw new IllegalArgumentException("the sub-predicate \"" + key
+                            + "\" takes a non-empty list of integer character ids; the list holds " + element + where);
+                }
+            }
+            return;
+        }
+        throw new IllegalArgumentException("the sub-predicate \"" + key
+                + "\" takes a non-empty list of integer character ids, got " + value + where);
     }
 
     /**
