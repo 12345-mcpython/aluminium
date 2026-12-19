@@ -1483,6 +1483,16 @@
       "key": "char:1412/charge"
     },
     {
+      "name": "char:1412/coup_copy",
+      "owner": "1412",
+      "kind": "char",
+      "used_by": [
+        "1412"
+      ],
+      "zh": "奇袭复制中",
+      "key": "char:1412/coup_copy"
+    },
+    {
       "name": "char:1412/dominate",
       "owner": "1412",
       "kind": "char",

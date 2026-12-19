@@ -3,9 +3,9 @@
   "character": 1412,
   "skill_levels": {"COMMON": 6, "SKILL": 10, "TALENT": 10, "ULTRA": 10},
   "_status": "partial",
-  "_note": "（原 `level_convention` 规则的 `_note`，2026-12-02 随 `skill_levels` 迁移并入 `_gaps`：其中「本文件说明自己的数字来自哪一行」那部分已由 `skill_levels` 取代，其余是登记。）\n本文件说明自己的数字来自哪一行（M-32）。⚠ **登记**：① 「【军功】**仅对最新被施加的目标生效**，**目标改变时**使刻律德菈**充能重置为 0 点**」✗（\"只保留最新一个\"的不变量 ✗ + **改目标即重置资源** ✗ —— 后者是本文件写法**唯一**与文档不同之处 ✓，已在上面的注释里写明 ✓）；② **秘技**「使用秘技后获得【军功】，切换行动角色时【军功】**转移**至当前行动角色。下一次战斗开始时**自动对持有【军功】的角色施放 1 次战技**，此次战技**不消耗战技点**」（自动施放/免战技点已由 `technique_autocasts_skill_on_the_merit_holder` 落地 ✓；大地图转移未建模 ⭐）；③ **行迹**段落**为空** ✓（文档未列 ✓）⇒ 无可写 ✓；④ **星魂 1**（无视防御 16%/20% ✗ + 施放战技时为目标回能 2 点 ✓ 形状可写 ✓ 但依赖【爵位】✗）、**星魂 2**（【军功】持有者伤害 +40% ✗ 与\"场上有队友持有【军功】\"时她自己 +160% ✗ —— 后者是**按场上条件**缩放 ✗）⇒ 一并登记 ✓。 ⚠ **普攻钉第 6 行，其余三槽第 10 行**：文档里每个角色的普攻都写「100% 攻击力」，而普攻表的**第 6 行**才是 1.0（第 10 行是 1.4）—— 逐角色比对，文档数值全部等于第 6 行（AGENT §0.2 第 29 条）。",
+  "_note": "（原 `level_convention` 规则的 `_note`，2026-12-02 随 `skill_levels` 迁移并入 `_gaps`：其中「本文件说明自己的数字来自哪一行」那部分已由 `skill_levels` 取代，其余是登记。）\n本文件说明自己的数字来自哪一行（M-32）。⚠ **登记**：① 「【军功】**仅对最新被施加的目标生效**，**目标改变时**使刻律德菈**充能重置为 0 点**」—— 「只保留最新一个」由授予规则先摘后安实现 ✓；「改目标即重置资源」由 `skill_resets_charge_when_the_merit_target_changes` 实现 ✓（先清零，本发战技再 +1；顺序与上游 `Skill02_Target` 的 `OnDestroy` / `Others_Phase02` 一致，判据 `CerydraTest#theMeritTargetChangeResetsChargeBeforeTheSkillGainsOne`）；② **秘技**「使用秘技后获得【军功】，切换行动角色时【军功】**转移**至当前行动角色。下一次战斗开始时**自动对持有【军功】的角色施放 1 次战技**，此次战技**不消耗战技点**」（自动施放/免战技点已由 `technique_autocasts_skill_on_the_merit_holder` 落地 ✓；大地图转移未建模 ⭐）；③ **行迹**段落**为空** ✓（文档未列 ✓）⇒ 无可写 ✓；④ **星魂 1**（无视防御 16%/20% ✗ + 施放战技时为目标回能 2 点 ✓ 形状可写 ✓ 但依赖【爵位】✗）、**星魂 2**（【军功】持有者伤害 +40% ✗ 与\"场上有队友持有【军功】\"时她自己 +160% ✗ —— 后者是**按场上条件**缩放 ✗）⇒ 一并登记 ✓。 ⚠ **普攻钉第 6 行，其余三槽第 10 行**：文档里每个角色的普攻都写「100% 攻击力」，而普攻表的**第 6 行**才是 1.0（第 10 行是 1.4）—— 逐角色比对，文档数值全部等于第 6 行（AGENT §0.2 第 29 条）。",
   "_gaps": [
-    "⭐ 已实现且**有判据**：等级口径、战技授予【军功】（仅最新持有者）、天赋三段、终结技充能、**终结技「无人持有时授给队伍第一位」**、星魂 1、爵位升级、爵位战技的穿透与暴击伤害、奇袭及其结束、忆灵加成与两个读数器、星魂 3/5、秘技的「开场获得【军功】」、秘技的开战自动施放战技（免战技点）、星魂 2 的两半、星魂 6 的两段穿透、星魂 4 的终结技倍率、星魂 6 的附加伤害 ×4、天赋附加伤害的 20 次触发与终结技重置。⛔ 其余仍开：秘技的「切换转移」（大地图行为，不在战斗引擎内）与「目标改变时使充能重置为 0 点」（文件头登记，未写）。✅ **这条「附加伤害为 0」的告警作废（2026-11-11）**：`talent_additional_damage_after_marked_attack` 自己的注记里就有实测 —— 队友一次普攻让目标掉 **3127.06**，同一击**不触发**它时只有 **2619.25**，差 **507.8** ≈ 她的攻击力 732.7 × 0.6 × 区加成 1.155 ✓ ⇒ 附加伤害**在工作**。旧的「E5 与 E6 总掉血都是 3127.06 ⇒ 伤害为 0」是**读数错**：3127.06 里**已经包含**那 507.8，「两侧相等」说明的是**星魂没有再加成**，而不是这条伤害没落地。⚠ 教训见 §254。✅ 20 次计数与终结技重置已落地（`talent_additional_damage_after_marked_attack` 的 <20 门 + `talent_resets_the_additional_damage_count_on_ultimate`）。⚠ **读法登记**：终结技的「第一位」用 `next_ally` 而非 `party_first` —— 后者会选中刻律德菈自己，实测会把 `OdeToLawChargeTest` 的充能从 6 推到 8；两个人的例子见 `CerydraUltimateSelectionTest`。⚠ 时机：两条 `any_ally has_state` 挂 `TURN_START`。"
+    "⭐ 已实现且**有判据**：等级口径、战技授予【军功】（仅最新持有者，目标改变时充能清零后本发 +1）、天赋三段、终结技充能、**终结技「无人持有时授给队伍第一位」**、星魂 1、爵位升级、爵位战技的穿透与暴击伤害、奇袭及其结束、忆灵加成与两个读数器、星魂 3/5、秘技的「开场获得【军功】」、秘技的开战自动施放战技（免战技点）、星魂 2 的两半、星魂 6 的两段穿透、星魂 4 的终结技倍率、星魂 6 的附加伤害 ×4、天赋附加伤害的 20 次触发与终结技重置。⛔ 其余仍开：秘技的「切换转移」（大地图行为，不在战斗引擎内）。✅ **这条「附加伤害为 0」的告警作废（2026-11-11）**：`talent_additional_damage_after_marked_attack` 自己的注记里就有实测 —— 队友一次普攻让目标掉 **3127.06**，同一击**不触发**它时只有 **2619.25**，差 **507.8** ≈ 她的攻击力 732.7 × 0.6 × 区加成 1.155 ✓ ⇒ 附加伤害**在工作**。旧的「E5 与 E6 总掉血都是 3127.06 ⇒ 伤害为 0」是**读数错**：3127.06 里**已经包含**那 507.8，「两侧相等」说明的是**星魂没有再加成**，而不是这条伤害没落地。⚠ 教训见 §254。✅ 20 次计数与终结技重置已落地（`talent_additional_damage_after_marked_attack` 的 <20 门 + `talent_resets_the_additional_damage_count_on_ultimate`）。⚠ **读法登记**：终结技的「第一位」用 `next_ally` 而非 `party_first` —— 后者会选中刻律德菈自己，实测会把 `OdeToLawChargeTest` 的充能从 6 推到 8；两个人的例子见 `CerydraUltimateSelectionTest`。⚠ 时机：两条 `any_ally has_state` 挂 `TURN_START`。"
   ],
   "resources": [
     {
@@ -22,6 +22,26 @@
     }
   ],
   "rules": [
+    {
+      "on": "SKILL_CAST",
+      "id": "skill_resets_charge_when_the_merit_target_changes",
+      "when": [
+        "actor == self",
+        "target is_ally",
+        "!target has_state char:1412/merit",
+        "!self has_state char:1412/coup_copy"
+      ],
+      "do": [
+        {
+          "op": "SPEND_RESOURCE",
+          "resource": "char:1412/charge",
+          "spendAll": true
+        }
+      ],
+      "source": "1412 刻律德菈 天赋 荣光属于凯撒: 「【军功】仅对最新被施加的目标生效，目标改变时使刻律德菈充能重置为0点。」",
+      "_note": "「目标改变时使刻律德菈充能重置为0点」—— 换目标时，新目标此刻**还没有**【军功】；`skill_grants_military_merit` 随后才把旧标摘掉、给新目标安上并 +1。⚠ 本条必须排在它**前面**：如果先跑授予规则，`target has_state` 就永远为真，重置永远不触发。✅ 顺序与上游一致：`Avatar_Cerydra_00_Ability.json` 的 `MAvatar_Cerydra_00_Skill02_Target` 用 `Stacking: RetainGlobalLatest`，旧标被销毁时 `OnDestroy` 把施放者 `DV_CurrentPoint` 清零；`Avatar_Cerydra_00_Skill02_Others_Phase02` 在目标没有标时先 `AddModifier`（触发旧标销毁 ⇒ 清零），之后 `Avatar_Cerydra_00_Template_MaxPointHandle` 才 +1 ⇒ **换目标后的充能是 1 点**；同目标不打断旧标，旧值 +1。判据 `CerydraTest#theMeritTargetChangeResetsChargeBeforeTheSkillGainsOne`。⚠ 只认**我方**目标（`target is_ally`）：技能文本是「指定我方单体」；`OdeToLawChargeTest` 用敌方目标触发奇袭，那种施放不是换军功目标。另，奇袭的**被命令复制**（`coup_de_main` 的 `CAST_SKILL`）不是玩家重新选定的军功目标；`coup_de_main` 在复制期间挂 `char:1412/coup_copy`，本条据此跳过它。",
+      "_status": "implemented"
+    },
     {
       "on": "SKILL_CAST",
       "id": "skill_grants_military_merit",
@@ -280,17 +300,29 @@
       "id": "coup_de_main",
       "when": [
         "actor has_state char:1412/peerage",
-        "from_category BPSKILL"
+        "from_category BPSKILL",
+        "!self has_state char:1412/coup_copy"
       ],
       "do": [
+        {
+          "op": "APPLY_BUFF",
+          "buff": "char:1412/coup_copy",
+          "permanent": true,
+          "target": "self"
+        },
         {
           "op": "CAST_SKILL",
           "skill": "SKILL",
           "target": "attacker"
+        },
+        {
+          "op": "REMOVE_STATE",
+          "buff": "char:1412/coup_copy",
+          "target": "self"
         }
       ],
       "source": "1412 刻律德菈（文档 `:67`/`:68`）：「…对敌方目标施放战技时触发**奇袭**」＋定义「**奇袭**：复制一次即将施放的技能并**提前施放**，随后施放原技能」",
-      "_note": "⭐ 2026-10-02：`CAST_SETUP`（引擎自述的**前置钩子** ✓）＋`CAST_SKILL`（“**使其立即施放 1 次**” ✓）。⚠ 防递归在**引擎侧** ✓（`castSkill` 看施放栈：`currentCast().outer() != null` ⇒ 跳过 ✓）—— 因为条件 DSL 的 `!` **只能否定队伍条件** ✗，内容侧写不出来 ✗。"
+      "_note": "⭐ 2026-10-02：`CAST_SETUP`（引擎自述的**前置钩子** ✓）＋`CAST_SKILL`（“**使其立即施放 1 次**” ✓）。⚠ 复制期间在 1412 身上挂一个内部状态 `char:1412/coup_copy`（`APPLY_BUFF` 在 `CAST_SKILL` 前、`REMOVE_STATE` 在它后）：`SkillExecutor` 的 `SKILL_CAST` 在**这次命令施放内部**照常触发，`skill_resets_charge_when_the_merit_target_changes` 必须能认出「这是奇袭的复制，不是玩家换了军功目标」；没有这个标记，复制若用默认的己方目标（`CAST_SKILL` 的非伤害技能会找己方）会被当成换目标，把 6 点充能先清零，`OdeToLawChargeTest` 的 `6 + 1 + 1 - 6 + 1` 会走成奇袭结束时充能不够 6、爵位摘不掉。同一标记还让复制内部的 `coup_de_main` 不再进入：被命令的施放会再发 `CAST_SETUP`；不加 `!self has_state char:1412/coup_copy`，内层会先挂标记、再在 `CAST_SKILL` 被引擎防递归跳过后立刻摘掉它（实测 `marker=false`）。⚠ 防递归在**引擎侧** ✓（`castSkill` 看施放栈：`currentCast().outer() != null` ⇒ 跳过 ✓）—— 因为条件 DSL 的 `!` **只能否定队伍条件** ✗，内容侧写不出来 ✗。"
     },
     {
       "on": "INSERTED_CAST_END",

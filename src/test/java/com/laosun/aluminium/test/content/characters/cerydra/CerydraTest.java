@@ -81,6 +81,52 @@ public class CerydraTest {
                 () -> Assertions.assertTrue(marked > 0, "with the mark, the additional damage lands: " + marked));
     }
 
+    /**
+     * 1412 刻律德菈's talent:「【军功】仅对最新被施加的目标生效，目标改变时使刻律德菈充能重置为0点」.
+     *
+     * <p>The upstream marker is one-per-caster (`Stacking: RetainGlobalLatest`); placing it on a new target destroys
+     * the old target's marker, whose `OnDestroy` zeroes the caster's charge. The Skill phase adds the marker before its
+     * MaxPointHandle pays +1, so a target switch ends on 1 point -- not on the old total. Casting on the same target
+     * keeps the marker and adds one on top.
+     */
+    @Test
+    public void theMeritTargetChangeResetsChargeBeforeTheSkillGainsOne() {
+        Character cerydra = CharacterFactory.create(CERYDRA, LEVEL);
+        Character first = CharacterFactory.create(ALLY, LEVEL);
+        Character second = CharacterFactory.create(ALLY, LEVEL);
+        Enemy enemy = BattleFixture.monster();
+        Battle battle = BattleFixture.started(List.of(cerydra, first, second), List.of(enemy), fixed());
+        battle.castImmediate(cerydra.getSkills().get(SkillType.SKILL), cerydra, List.of(first));
+        // Two attacks by the marked ally feed two more points: the old total is now 3.
+        battle.fire(TriggerPayload.Simple.of(TriggerEvent.ALLY_ATTACK, first, enemy, 0, 0));
+        battle.fire(TriggerPayload.Simple.of(TriggerEvent.ALLY_ATTACK, first, enemy, 0, 0));
+        Assertions.assertEquals(3, cerydra.getResources().value("char:1412/charge"),
+                "precondition: the marked ally's attacks build the old total to 3");
+
+        battle.castImmediate(cerydra.getSkills().get(SkillType.SKILL), cerydra, List.of(second));
+
+        Assertions.assertAll("「目标改变时使刻律德菈充能重置为0点」",
+                () -> Assertions.assertTrue(second.getBuffManager().hasState("char:1412/merit"),
+                        "the new target holds Military Merit"),
+                () -> Assertions.assertFalse(first.getBuffManager().hasState("char:1412/merit"),
+                        "the old target lost it"),
+                () -> Assertions.assertEquals(1, cerydra.getResources().value("char:1412/charge"),
+                        "the reset zeroes the old total, then the Skill itself adds 1"));
+
+        Character cerydraSame = CharacterFactory.create(CERYDRA, LEVEL);
+        Character sameTarget = CharacterFactory.create(ALLY, LEVEL);
+        Battle sameBattle = BattleFixture.started(List.of(cerydraSame, sameTarget),
+                List.of(BattleFixture.monster()), fixed());
+        sameBattle.castImmediate(cerydraSame.getSkills().get(SkillType.SKILL), cerydraSame, List.of(sameTarget));
+        sameBattle.fire(TriggerPayload.Simple.of(TriggerEvent.ALLY_ATTACK, sameTarget,
+                sameBattle.enemies().getFirst(), 0, 0));
+        sameBattle.fire(TriggerPayload.Simple.of(TriggerEvent.ALLY_ATTACK, sameTarget,
+                sameBattle.enemies().getFirst(), 0, 0));
+        sameBattle.castImmediate(cerydraSame.getSkills().get(SkillType.SKILL), cerydraSame, List.of(sameTarget));
+        Assertions.assertEquals(4, cerydraSame.getResources().value("char:1412/charge"),
+                "the same target is not a change: 3 + 1");
+    }
+
     // ==================================================================
     // The technique: 【军功】 on entry
     // ==================================================================
