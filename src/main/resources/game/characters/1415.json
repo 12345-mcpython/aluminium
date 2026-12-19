@@ -386,6 +386,7 @@
       "id": "ult_summons_demiurge",
       "_status": "implemented",
       "when": [
+        "from_skill_id == 3",
         {
           "type": "entity",
           "entity": "actor",
@@ -415,7 +416,7 @@
         }
       ],
       "source": "1415 昔涟 忆灵技能 15 献予「律法」之诗 / Ode to Law (141505, effect 10000023): 「整场生效，对刻律德菈施放后，持有【军功】的角色暴击伤害提高 30%，**奇袭结束后**，使刻律德菈获得 **1** 点充能。」",
-      "_note": "「**奇袭结束后，使刻律德菈获得 1 点充能**」⇒ `INSERTED_CAST_END` ⇒ `GAIN_RESOURCE{充能, 1, target: target}` ✓。⚠ **为何 `target` 就是刻律德菈** ✓：游戏里「奇袭」由【爵位】持有者施放战技时触发 ✓，而 `1412` 的 `coup_de_main` 写的是 `CAST_SKILL{skill: SKILL, **target: \"attacker\"**}` ✓ —— 即被命令的那次施放**瞄准的就是触发它的那位** ✓，而本件（第 66 件）正好让该时刻的 `target` 携带它 ✓✓。⚠ 条件 `actor has_state 爵位` ✓ 保证只在奇袭真正发生时结算 ✓。⚠ 登记：同句的**暴击伤害 +30%**（针对持有【军功】者 ✗）与「对刻律德菈施放后**整场生效**」的持续性 ✗ 尚未写 ✓。 ⚠ **条件已删（同日实测 ✓）**：事件本身就是条件 ✓（只有被命令的施放结束才会触发 ✓），而 `1412` 自己的订阅者**在同一事件上摘掉【爵位】** ✗ ⇒ 两条规则的**先后顺序**会决定条件是否成立 ✗ ⇒ 删掉条件只是去掉这个**不确定性** ✓，不减弱句子的意思 ✓。 ⚠ **条件已删（同日实测 ✓）**：事件本身就是条件 ✓（只有被命令的施放结束才会触发 ✓），而 `1412` 自己的订阅者**在同一事件上摘掉【爵位】** ✗ ⇒ 两条规则的**先后顺序**会决定条件是否成立 ✗ ⇒ 删掉条件只是去掉这个**不确定性** ✓，不减弱句子的意思 ✓。"
+      "_note": "「**奇袭结束后，使刻律德菈获得 1 点充能**」⇒ `INSERTED_CAST_END` ⇒ `GAIN_RESOURCE{充能, 1, target: target}` ✓。⚠ **为何 `target` 就是刻律德菈** ✓：游戏里「奇袭」由【爵位】持有者施放战技时触发 ✓，而 `1412` 的 `coup_de_main` 写的是 `CAST_SKILL{skill: SKILL, **target: \"attacker\"**}` ✓ —— 即被命令的那次施放**瞄准的就是触发它的那位** ✓，而本件（第 66 件）正好让该时刻的 `target` 携带它 ✓✓。⚠ 条件 `actor has_state 爵位` ✓ 保证只在奇袭真正发生时结算 ✓。⚠ 登记：同句的**暴击伤害 +30%**（针对持有【军功】者 ✗）与「对刻律德菈施放后**整场生效**」的持续性 ✗ 尚未写 ✓。 ⚠ **条件已删（同日实测 ✓）**：事件本身就是条件 ✓（只有被命令的施放结束才会触发 ✓），而 `1412` 自己的订阅者**在同一事件上摘掉【爵位】** ✗ ⇒ 两条规则的**先后顺序**会决定条件是否成立 ✗ ⇒ 删掉条件只是去掉这个**不确定性** ✓，不减弱句子的意思 ✓。 ⚠ **条件已删（同日实测 ✓）**：事件本身就是条件 ✓（只有被命令的施放结束才会触发 ✓），而 `1412` 自己的订阅者**在同一事件上摘掉【爵位】** ✗ ⇒ 两条规则的**先后顺序**会决定条件是否成立 ✗ ⇒ 删掉条件只是去掉这个**不确定性** ✓，不减弱句子的意思 ✓。 ⭐ 2026-12-19：本条只认基础终结技（`from_skill_id == 3`）；强化终结技（数据槽 14）不重新召唤，只走 `enhanced_ultimate_gives_demiurge_an_extra_turn`。"
     },
     {
       "id": "summoned_clears_every_control",
@@ -779,6 +780,7 @@
       "_status": "implemented",
       "on": "ULT_CAST",
       "when": [
+        "from_skill_id == 3",
         {
           "type": "entity",
           "entity": "actor",
@@ -841,10 +843,17 @@
             "skill": "ULTRA",
             "index": 2
           }
+        },
+        {
+          "op": "REPLACE_SKILL",
+          "skill": "ULTRA",
+          "skill_id": 14,
+          "target": "self",
+          "permanent": true
         }
       ],
       "source": "1415 昔涟 终结技 诗的「◦」誓约的「∞」 (141503/141504)：「召唤忆灵德谬歌，使其立即获得 1 个额外回合并激活全体队友的终结技，随后**进入【往昔的涟漪】状态**，获得强化普攻。昔涟和德谬歌的**暴击率提高**，展开战技的结界并使其没有持续时间」。",
-      "_note": "⭐ **2026-10-02：审计发现整个终结技只有 `SUMMON` 一条**（`ult_summons_demiurge`），而原话还包含本条的**进入【往昔的涟漪】**与**暴击率提高**。⭐ 【往昔的涟漪】正是槽位 26 那一档（「叙述【追忆】达到 12 点时可激活终结技」）的前提。✅ 同句的「使德谬歌**立即获得 1 个额外回合**」已落地：`INSERT_ACTION { target: summon }` —— 德谬歌速度被钉在 0、不在行动队列里，`EXTRA_TURN` 给不了她额外回合；插入动作才是这句话的写法（能力见 `InsertedActionTest`；判据 `CyreneCombatTest#theUltimateGivesDemiurgeItsExtraTurnImmediately`）。⚠ 同一次终结技里【故事】达到 3 点还会再给德谬歌一个额外回合（`true_self_ode_spends_three_story`）；同一角色的多个插入回合现在会叠加（`Queue.insertedTurnsOwed`），不再把第二个当作重复（判据 `InsertedActionTest`）。另外两句（激活全体队友的终结技 / 结界没有持续时间）见下文。  ⭐ **2026-10-02**：本条还落了原句的「激活**全体队友**的终结技」—— 给其他队友 `APPLY_BUFF{终结技已激活}`，而 `Battle.isUltraReady` 认这个状态（引擎侧新增）。  ⭐ **2026-10-02**：本条还落了原句的「**获得强化普攻**…普攻强化为【向着爱与明天♪】且仅能使用该普攻」（`REPLACE_SKILL{skill: COMMON, skill_id: 8}`；⭐ 数据测得：强化普攻 = `SkillID 141508`，槽位 8）。  ⭐ **2026-10-02**：本条还落了原句的「**展开战技的结界并使其没有持续时间**」—— 按 `AbstractBuff` 自己的说法，“没有时长”就是 **`permanent`**（“永不计时”）；同时它也就是句子里的“**展开**结界”。 || 2026-10-18：「**昔涟和德谬歌**的暴击率提高 50%」的**忆灵那一半**补上了 ✓ —— `target: summon` + **`amount: 0.5`**（忆灵的 `CRIT_CHANCE` 基础是 0 ⇒ 写 `percent` 会被当\"基础的百分比\"、得到 0 ✗；实测：不写这条时德谬歌暴击率 0.0 ✓）。她本人那条 `percent: 0.5` 是对的（`CRIT_CHANCE` 的 base 是 1.0 ⇒ 份额与点数同值 ✓，判据实测 +0.5 ✓）。 ⚠ 2026-10-29：暴击率那条从字面量 0.5 改成 percent_from skill_param ULTRA:2（读行 ✓ —— 字面量在等级/星魂变化后会少算且无症状）。"
+      "_note": "⭐ **2026-10-02：审计发现整个终结技只有 `SUMMON` 一条**（`ult_summons_demiurge`），而原话还包含本条的**进入【往昔的涟漪】**与**暴击率提高**。⭐ 【往昔的涟漪】正是槽位 26 那一档（「叙述【追忆】达到 12 点时可激活终结技」）的前提。✅ 同句的「使德谬歌**立即获得 1 个额外回合**」已落地：`INSERT_ACTION { target: summon }` —— 德谬歌速度被钉在 0、不在行动队列里，`EXTRA_TURN` 给不了她额外回合；插入动作才是这句话的写法（能力见 `InsertedActionTest`；判据 `CyreneCombatTest#theUltimateGivesDemiurgeItsExtraTurnImmediately`）。⚠ 同一次终结技里【故事】达到 3 点还会再给德谬歌一个额外回合（`true_self_ode_spends_three_story`）；同一角色的多个插入回合现在会叠加（`Queue.insertedTurnsOwed`），不再把第二个当作重复（判据 `InsertedActionTest`）。另外两句（激活全体队友的终结技 / 结界没有持续时间）见下文。  ⭐ **2026-10-02**：本条还落了原句的「激活**全体队友**的终结技」—— 给其他队友 `APPLY_BUFF{终结技已激活}`，而 `Battle.isUltraReady` 认这个状态（引擎侧新增）。  ⭐ **2026-10-02**：本条还落了原句的「**获得强化普攻**…普攻强化为【向着爱与明天♪】且仅能使用该普攻」（`REPLACE_SKILL{skill: COMMON, skill_id: 8}`；⭐ 数据测得：强化普攻 = `SkillID 141508`，槽位 8）。  ⭐ **2026-10-02**：本条还落了原句的「**展开战技的结界并使其没有持续时间**」—— 按 `AbstractBuff` 自己的说法，“没有时长”就是 **`permanent`**（“永不计时”）；同时它也就是句子里的“**展开**结界”。 || 2026-10-18：「**昔涟和德谬歌**的暴击率提高 50%」的**忆灵那一半**补上了 ✓ —— `target: summon` + **`amount: 0.5`**（忆灵的 `CRIT_CHANCE` 基础是 0 ⇒ 写 `percent` 会被当\"基础的百分比\"、得到 0 ✗；实测：不写这条时德谬歌暴击率 0.0 ✓）。她本人那条 `percent: 0.5` 是对的（`CRIT_CHANCE` 的 base 是 1.0 ⇒ 份额与点数同值 ✓，判据实测 +0.5 ✓）。 ⚠ 2026-10-29：暴击率那条从字面量 0.5 改成 percent_from skill_param ULTRA:2（读行 ✓ —— 字面量在等级/星魂变化后会少算且无症状）。 ⭐ 2026-12-19：本条只认基础终结技（`from_skill_id == 3`）；它在末尾把 ULTRA 换成数据槽 14 的强化终结技【一如初见的重逢】。强化行的唯一效果由 `enhanced_ultimate_gives_demiurge_an_extra_turn` 落地；判据 `CyreneEnhancedUltimateTest`。"
     },
     {
       "id": "talent_cleanses_in_the_ripple_at_twelve",
@@ -1334,6 +1343,20 @@
       ],
       "source": "1415 昔涟 星魂 4 请笑着，写就下一页:「德谬歌每施放1次【花与箭的舞曲】后，本场战斗中触发忆灵技【献予「真我」之诗】的弹射伤害倍率提高6%，最多可叠加24层。」 参数 = [0.06, 24]",
       "_note": "「每施放1次 Minuet 后，本场战斗中触发 Ode 的弹射伤害倍率提高6%，最多叠加24层」—— 本规则只在 `ATTACK_FINISHED` 且 `actor is_my_summon`、`from_skill_id == 1`（Minuet 的数据槽位）时给 `char:1415/ego_bounce_stacks` 加1；资源上限 `max: 24` 自己封顶。倍率本身在 `true_self_ode_extra_ice_hit` 的 `percent_from` 里读：`cast_param #1 × (1 + 0.06 × 层数)`。栈是在攻击结束后才加，所以本次攻击用旧层数，下一次开始才享受新的一层。判据 `CyreneEidolonOneAndFourTest#theFourthEidolonStacksAfterEveryMinuetCast` 与 `#theFourthEidolonScalesTheBounceMultiplier`。"
+    },
+    {
+      "on": "ULT_CAST",
+      "id": "enhanced_ultimate_gives_demiurge_an_extra_turn",
+      "_status": "implemented",
+      "when": ["actor == self", "from_skill_id == 14"],
+      "do": [
+        {
+          "op": "INSERT_ACTION",
+          "target": "summon"
+        }
+      ],
+      "source": "1415 昔涟 强化终结技 一如初见的重逢 (141514): 「使德谬歌立即获得 1 个额外回合。」",
+      "_note": "基础终结技（槽 3）在 `ult_enters_the_ripple_and_sharpens` 末尾 `REPLACE_SKILL ULTRA → skill_id 14` 装上这行强化终结技；强化行只认 `from_skill_id == 14`，只给德谬歌 1 个插入行动（`INSERT_ACTION`），不会重跑基础行的召唤、涟漪、强化普攻、共鸣或结界。判据 `CyreneEnhancedUltimateTest#theBaseUltimateInstallsTheEnhancedUltimate` 与 `#theEnhancedUltimateGivesDemiurgeItsExtraTurn`。"
     }
   ],
   "_gaps": [
