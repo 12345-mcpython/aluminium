@@ -14,7 +14,8 @@ import java.util.List;
  * Light cone 23023: all three clauses.
  *
  * <p>DEF +40..64%; when the wearer grants a shield to an ally, the wearer's CRIT DAMAGE rises 40..64% for 2 turns; when
- * a follow-up attack hits, the enemies that were hit take 10..16% more damage for 2 turns.
+ * a follow-up attack hits, the enemies that were hit take 10..16% more damage for 2 turns, with a 100..160% base
+ * chance.
  *
  * <p>Note: The tier axis is the SUPERIMPOSITION RANK (exact rank, no accumulation), so every tier is read at its own rank.
  */
@@ -25,6 +26,7 @@ public class InherentlyUnjustDestinyTest {
     private static final double[] DEF = {0.40, 0.46, 0.52, 0.58, 0.64};
     private static final double[] CRIT = {0.40, 0.46, 0.52, 0.58, 0.64};
     private static final double[] VULN = {0.10, 0.115, 0.13, 0.145, 0.16};
+    private static final double[] CHANCE = {1.0, 1.15, 1.3, 1.45, 1.6};
 
     private Character wearer(int rank) {
         return CharacterFactory.create(WEARER, LEVEL, true, Weapon.build(CONE, LEVEL, false, rank));
@@ -62,6 +64,8 @@ public class InherentlyUnjustDestinyTest {
             var vuln = follow.getFirst().effects().getFirst();
             Assertions.assertEquals("MODIFY_DAMAGE_TAKEN", vuln.getOp());
             Assertions.assertEquals(VULN[rank - 1], vuln.getPercent(), 1e-9, "rank " + rank + ": the vulnerability");
+            Assertions.assertEquals(CHANCE[rank - 1], vuln.getBaseChance(), 1e-9,
+                    "rank " + rank + ": the base chance #4");
             Assertions.assertEquals(2, vuln.getTurns(), "rank " + rank + ": two turns");
             Assertions.assertEquals("target", vuln.getTarget(),
                     "rank " + rank + ": the enemy that was hit -- FOLLOW_UP fires once per victim");

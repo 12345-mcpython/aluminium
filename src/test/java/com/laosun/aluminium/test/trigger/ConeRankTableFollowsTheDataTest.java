@@ -37,9 +37,9 @@ import java.util.TreeMap;
  * {@code Weapon.build(cone, level, false, 1)} - rank 1 - so ranks 2 to 5 had no judge at all.
  *
  * <p><b>How a shape is judged.</b> A family is one rule id plus one slot of its {@code do} array, collected across
- * every rank the data has a row for. When all ranks state the same percent, that percent is looked up in rank 1's
- * {@code skill_value} at scale 1, 1/100 and 100 - the data stores some parameters as a percentage and some as a
- * fraction - and a match whose last-rank value differs is an offense.
+ * every rank the data has a row for, once for {@code percent} and once for {@code base_chance}. When all ranks state
+ * the same value, that value is looked up in rank 1's {@code skill_value} at scale 1, 1/100 and 100 - the data stores
+ * some parameters as a percentage and some as a fraction - and a match whose last-rank value differs is an offense.
  */
 public class ConeRankTableFollowsTheDataTest {
 
@@ -104,12 +104,18 @@ public class ConeRankTableFollowsTheDataTest {
                             if (!effectElement.isJsonObject()) {
                                 continue;
                             }
-                            JsonElement percent = effectElement.getAsJsonObject().get("percent");
-                            if (percent == null || percent.isJsonNull()) {
-                                continue;
+                            JsonObject effect = effectElement.getAsJsonObject();
+                            JsonElement percent = effect.get("percent");
+                            if (percent != null && !percent.isJsonNull()) {
+                                byFamily.computeIfAbsent(ruleId + " :: " + slot, k -> new LinkedHashMap<>())
+                                        .put(rank, percent.getAsDouble());
                             }
-                            byFamily.computeIfAbsent(ruleId + " :: " + slot, k -> new LinkedHashMap<>())
-                                    .put(rank, percent.getAsDouble());
+                            JsonElement baseChance = effect.get("base_chance");
+                            if (baseChance != null && !baseChance.isJsonNull()) {
+                                byFamily.computeIfAbsent(ruleId + " :: " + slot + " :: base_chance",
+                                                k -> new LinkedHashMap<>())
+                                        .put(rank, baseChance.getAsDouble());
+                            }
                         }
                     }
                 }
