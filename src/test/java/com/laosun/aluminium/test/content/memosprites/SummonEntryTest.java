@@ -161,8 +161,10 @@ public class SummonEntryTest {
         List<TriggerTable.CompiledRule> rules = TriggerTables.of(OWNER).matching(TriggerEvent.SUMMONED,
                 new TriggerTable.TriggerContext(owner, battle.summonMemosprite(owner), null, 0, 0, null, battle));
 
-        Assertions.assertEquals(3, rules.size(),
-                "memosprite skill 3 (act immediately), memosprite skill 2's control immunity (RESIST_DEBUFF) and the same sentence's 「increased probability of being attacked」 (AGGRO_ADDED_RATIO, 2026-09-29) all take effect when summoned");
+        Assertions.assertEquals(4, rules.size(),
+                "memosprite skill 3 (act immediately), memosprite skill 2's control immunity (RESIST_DEBUFF), "
+                        + "「increased probability of being attacked」 (AGGRO_ADDED_RATIO), and the +50% on-field "
+                        + "damage aura for Evernight and Evey all take effect when summoned");
         TriggerTable.CompiledRule arrival = rules.stream()
                 .filter(rule -> "ADVANCE".equals(rule.effects().getFirst().getOp()))
                 .findFirst()

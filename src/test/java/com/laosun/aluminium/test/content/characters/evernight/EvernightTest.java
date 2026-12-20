@@ -154,16 +154,17 @@ public class EvernightTest {
      * <p>The whole memosprite chain is exercised here: the damage TYPE (`DamageType.MEMORY`), the scoped boost granted to the MASTER
      * (its table is consulted when its memosprite strikes -- measured), and the `enemy_count` condition.
      *
-     * <p>Note: Judged with the same memosprite hit at FOUR and at ONE enemy: the content grants +0.20 and +0.50, so the ratio must be
-     * 1.50/1.20 = 1.25 exactly -- round 65 measured this zone to hold no other contributions.
+     * <p>Note: Judged with the same memosprite hit at FOUR and at ONE enemy. The field aura (Evey on the field) adds
+     * +0.50 to the same additive DMG-boost zone as Eidolon 1's +0.20/+0.50. Thus the measured ratio is
+     * (1 + 0.50 + 0.50) / (1 + 0.50 + 0.20) = 20/17, not the bare 1.50/1.20.
      */
     @Test
     public void fewerEnemiesMeansMoreMemospriteDamage() {
         double four = memospriteDamage(4);
         double one = memospriteDamage(1);
         Assertions.assertTrue(four > 0 && one > 0, "precondition: the memosprite (忆灵) landed both hits");
-        Assertions.assertEquals(1.50 / 1.20, one / four, 1e-9,
-                "120% at four enemies and 150% at one: " + four + " vs " + one);
+        Assertions.assertEquals((1 + 0.50 + 0.50) / (1 + 0.50 + 0.20), one / four, 1e-9,
+                "120% at four enemies and 150% at one, beside Evey's +50% field aura: " + four + " vs " + one);
     }
 
     /** The enemy-count memosprite boost is Eidolon 1, not an unconditional talent. */
@@ -171,8 +172,9 @@ public class EvernightTest {
     public void enemyCountScalingIsEidolonOneOnly() {
         Assertions.assertEquals(1.0, memospriteDamage(1, 0) / memospriteDamage(4, 0), 1e-9,
                 "at E0 one enemy and four enemies deal the same memosprite damage");
-        Assertions.assertEquals(1.50 / 1.20, memospriteDamage(1, 1) / memospriteDamage(4, 1), 1e-9,
-                "at E1 the 120%/125%/130%/150% table applies");
+        Assertions.assertEquals((1 + 0.50 + 0.50) / (1 + 0.50 + 0.20),
+                memospriteDamage(1, 1) / memospriteDamage(4, 1), 1e-9,
+                "at E1 the 120%/125%/130%/150% table applies beside Evey's +50% field aura");
     }
 
     /** Eidolon 2 first clause: Evernight and 长夜 both gain +40% CRIT DMG. */

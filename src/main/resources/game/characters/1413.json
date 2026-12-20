@@ -1710,6 +1710,62 @@
       ],
       "source": "1413 长夜月 终结技 晚安，全世界无眠: 「…长夜月回合开始时，若无剩余充能，退出【至暗之谜】状态。」",
       "_note": "「长夜月回合开始时，若无剩余充能，退出【至暗之谜】状态」= TURN_START + actor==self + 持有状态 + 充能<1 → 对 self/all_enemies/all_summons 各 REMOVE_STATE 同名，摘掉状态、易伤、两处增伤与控制免疫。充能为 0 后状态并不立即结束，要等她自己的下一个回合开始；有剩余充能则什么都不做。判据 `EvernightDarkestRiddleChargeTest`。"
+    },
+    {
+      "on": "SUMMONED",
+      "id": "memosprite_field_raises_damage_for_both",
+      "when": [
+        "actor == summon"
+      ],
+      "do": [
+        {
+          "op": "REMOVE_STATE",
+          "buff": "char:1413/evey_on_field_damage_boost",
+          "target": "self"
+        },
+        {
+          "op": "MODIFY_ATTR",
+          "attribute": "ALL_DAMAGE_TYPE_BOOST",
+          "percent": 0.5,
+          "permanent": true,
+          "coexist": true,
+          "buff": "char:1413/evey_on_field_damage_boost",
+          "target": "self"
+        },
+        {
+          "op": "MODIFY_ATTR",
+          "attribute": "ALL_DAMAGE_TYPE_BOOST",
+          "percent": 0.5,
+          "permanent": true,
+          "coexist": true,
+          "buff": "char:1413/evey_on_field_damage_boost",
+          "target": "summon"
+        }
+      ],
+      "source": "1413 长夜月 忆灵技能2 孤独，浮游，漆黑: 「「长夜」在场时，长夜月和「长夜」造成的伤害提高50%。」",
+      "_note": "忆灵技能2 的最后一句「「长夜」在场时，长夜月和「长夜」造成的伤害提高50%」：长夜到达（SUMMONED + actor==summon）时，先摘掉自己残留的同名光环，再给长夜月与长夜各挂 0.5 `ALL_DAMAGE_TYPE_BOOST`，`permanent + coexist` 且带同名 buff。+50% 只在这只忆灵在场期间有效。判据 `EvernightFieldAuraTest`。"
+    },
+    {
+      "on": "SUMMON_LEFT",
+      "id": "memosprite_field_damage_boost_ends_when_she_leaves",
+      "when": [
+        "actor == summon",
+        "self has_state char:1413/evey_on_field_damage_boost"
+      ],
+      "do": [
+        {
+          "op": "REMOVE_STATE",
+          "buff": "char:1413/evey_on_field_damage_boost",
+          "target": "self"
+        },
+        {
+          "op": "REMOVE_STATE",
+          "buff": "char:1413/evey_on_field_damage_boost",
+          "target": "actor"
+        }
+      ],
+      "source": "1413 长夜月 忆灵技能2 孤独，浮游，漆黑: 「「长夜」在场时，长夜月和「长夜」造成的伤害提高50%。」",
+      "_note": "「长夜在场时」的结束侧：长夜消失（SUMMON_LEFT + actor==summon）时，从长夜月自身与离场的长夜（事件 actor，即使已倒下也能摘）各摘掉同名 +50% 光环；再被战技/终结技召唤时由 `memosprite_field_raises_damage_for_both` 重挂。判据 `EvernightFieldAuraTest`。"
     }
   ],
   "resources": [
@@ -1768,6 +1824,7 @@
     "⭐ **天赋的忆质≥16净化与免控已落地（2026-12-20）**：`talent_memory_at_sixteen_cleanses_and_guards_control`（RESOURCE_CHANGED myriad_essence >=16且无guard → DISPEL kind control + RESIST_DEBUFF control 1.0 permanent 具名 `char:1413/memory_control_guard`）；`talent_memory_below_sixteen_ends_control_guard`（<16且持有guard → REMOVE_STATE）。判据 `EvernightRiddleImmunityTest.memoryAtSixteenCleansesAndGuardsControl`。仍未写：≥16时若长夜在场使其立即行动（及梦技后才可再次触发）。",
     "⭐ **天赋忆质≥16时令长夜立即行动已落地（2026-12-20）**：`talent_sixteen_memory_makes_evey_act_at_once`（RESOURCE_CHANGED myriad_essence >=16、self_summon_count>=1、未持有 `internal:1413/memory_action_spent` → APPLY_BUFF permanent 标记 + ADVANCE percent1 target summon）；`talent_dream_restores_evey_immediate_action_chance`（ATTACK_FINISHED actor==summon from_skill_id==7 → REMOVE_STATE 标记，梦技后才可再触发）。判据 `EvernightRiddleImmunityTest.sixteenMemoryMakesEveyActAgainOnlyAfterDream`。",
     "⭐ **天赋的每次攻击每目标最多一次已落地（2026-12-20）**：`talent_hp_cost_raises_her_crit_damage` 加 `per_attack: 1`（原文「该效果每个目标每次受到攻击最多触发1次」）；同一次战技消耗生命产生的多个 HP_CONSUMED 只触发一次暴伤与+2忆质。判据 `EvernightSkillMemoryTest.skillGrantsTwoMemoryAndTwelveMoreOnlyInDarkestRiddle`（E0 无状态总获得 5、有至暗17；E2 11/25）。",
-    "⭐ **天赋的受伤掉血、双方暴伤与梦技的生命支付已修正（2026-12-20）**：① 「长夜月或忆灵「长夜」每次生命降低时」补上实际受伤通道：`talent_evernight_hp_loss_raises_both_crit_damage`（HP_LOST + target==self）与 `talent_evey_hp_loss_raises_both_crit_damage`（HP_LOST + target is_my_summon，致命一击先标死也能触发）；与已付血通道 `talent_hp_cost_raises_her_crit_damage`、`talent_evey_hp_cost_raises_both_crit_damage` 一起覆盖 Evernight/长夜 × HP_LOST/HP_CONSUMED，并都以 `per_attack: 1` 限制每个目标每次攻击一次。② 「使自身和忆灵「长夜」的暴击伤害提高」此前只给长夜月自己：四个分支均改为同时给自身与长夜（长夜不在场时不强求 summon），+60% 带 `coexist: true`，不再被战技/行迹的暴伤覆盖。③ 梦技「消耗全部【忆质】和生命值」的生命支付按游戏能力 `LoseHPByRatio TargetType:Caster, RatioType:CurrentHP` 改为 `CONSUME_HP target_current_hp 1 target:summon`（长夜自己的生命），不再错误扣长夜月；`memosprite_dream_dump_spends_everything` 现触发长夜失去生命→天赋给长夜月+2忆质。④ `skill_summons_and_heals_evey_if_present` 移到文件第一条 SKILL_CAST 规则：长夜离场后施放战技重新召唤她时，当次战技的 HP 消耗天赋 +60%、天黑黑 +15%、天亮了 +5%与战技暴伤都立即吃到。判据 `EvernightTalentHpLossTest`、`EvernightDreamDumpTest.theCastSpendsEverythingAndTakesTheServantWithIt`；因长夜现在真实保有天赋 +60%，`EvernightRiddleImmunityTest.skillCritDamageDurationTicksOnHerTurns` 与 `EvernightTest.herClearSkyTraceTiersByRemembranceCount` 的读数已同步。"
+    "⭐ **天赋的受伤掉血、双方暴伤与梦技的生命支付已修正（2026-12-20）**：① 「长夜月或忆灵「长夜」每次生命降低时」补上实际受伤通道：`talent_evernight_hp_loss_raises_both_crit_damage`（HP_LOST + target==self）与 `talent_evey_hp_loss_raises_both_crit_damage`（HP_LOST + target is_my_summon，致命一击先标死也能触发）；与已付血通道 `talent_hp_cost_raises_her_crit_damage`、`talent_evey_hp_cost_raises_both_crit_damage` 一起覆盖 Evernight/长夜 × HP_LOST/HP_CONSUMED，并都以 `per_attack: 1` 限制每个目标每次攻击一次。② 「使自身和忆灵「长夜」的暴击伤害提高」此前只给长夜月自己：四个分支均改为同时给自身与长夜（长夜不在场时不强求 summon），+60% 带 `coexist: true`，不再被战技/行迹的暴伤覆盖。③ 梦技「消耗全部【忆质】和生命值」的生命支付按游戏能力 `LoseHPByRatio TargetType:Caster, RatioType:CurrentHP` 改为 `CONSUME_HP target_current_hp 1 target:summon`（长夜自己的生命），不再错误扣长夜月；`memosprite_dream_dump_spends_everything` 现触发长夜失去生命→天赋给长夜月+2忆质。④ `skill_summons_and_heals_evey_if_present` 移到文件第一条 SKILL_CAST 规则：长夜离场后施放战技重新召唤她时，当次战技的 HP 消耗天赋 +60%、天黑黑 +15%、天亮了 +5%与战技暴伤都立即吃到。判据 `EvernightTalentHpLossTest`、`EvernightDreamDumpTest.theCastSpendsEverythingAndTakesTheServantWithIt`；因长夜现在真实保有天赋 +60%，`EvernightRiddleImmunityTest.skillCritDamageDurationTicksOnHerTurns` 与 `EvernightTest.herClearSkyTraceTiersByRemembranceCount` 的读数已同步。",
+    "⭐ **忆灵技能2的在场增伤光环已落地（2026-12-20）**：补上「「长夜」在场时，长夜月和「长夜」造成的伤害提高50%」两条规则——`memosprite_field_raises_damage_for_both`（SUMMONED + actor==summon → 给长夜月与长夜各挂 0.5 `ALL_DAMAGE_TYPE_BOOST`，permanent + coexist + 同名 `char:1413/evey_on_field_damage_boost`）与 `memosprite_field_damage_boost_ends_when_she_leaves`（SUMMON_LEFT + actor==summon → 从长夜月与离场长夜摘掉同名）。新召唤或再次召唤的长夜都会重挂，+50% 只在她实际在场时生效。命名光环已在 state_names 注册。判据 `EvernightFieldAuraTest`（在场两方各得光环、离场双方失去、重召唤回来）。因这 +50% 与 E1 的 +20%/+50% 同在加算增伤区，`EvernightTest.fewerEnemiesMeansMoreMemospriteDamage` 与 `enemyCountScalingIsEidolonOneOnly` 的 E1 比值读数同步改为 20/17；`SummonEntryTest` 的 SUMMONED 规则计数同步更新；`ArcadiaDamageTest.theMemoSpriteIsBoostedToo` 的遗器12%比值在恒定+50%光环下改为 (1+0.50+0.12)/(1+0.50)，并重录了受影响的 demo 基线（长夜一击 267→400，仅此两处）。"
   ]
 }

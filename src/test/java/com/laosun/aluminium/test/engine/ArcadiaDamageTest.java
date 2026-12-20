@@ -49,8 +49,10 @@ public class ArcadiaDamageTest {
         double threeTargets = memospriteDamage(2);
         double ratio = threeTargets / fourTargets;
         Assertions.assertTrue(fourTargets > 0, "precondition: the memosprite landed both hits");
-        // 1413's enemy-count 120%/125%/130%/150% table is her Eidolon 1, so at E0 the relic's +12% is the whole ratio.
-        Assertions.assertEquals(1.12, ratio, 1e-9,
+        // 1413's enemy-count table is her Eidolon 1, so at E0 the relic's +12% is the only changing boost. Evey's
+        // field passive adds a constant +50% to this same additive zone in both arms, so the measured ratio is
+        // (1 + 0.50 + 0.12) / (1 + 0.50) rather than the bare 1.12.
+        Assertions.assertEquals((1 + 0.50 + 0.12) / (1 + 0.50), ratio, 1e-9,
                 "the memosprite's own boost reached its damage: " + fourTargets + " vs " + threeTargets
                         + " (ratio " + ratio + ")");
     }
@@ -81,9 +83,9 @@ public class ArcadiaDamageTest {
         Summon memosprite = battle.summonMemosprite(master);
         Assertions.assertNotNull(memosprite, "precondition: the memosprite is out");
         driveTurn(battle, master);
-        Assertions.assertEquals(allies == 2 ? 0.12 : 0.0,
+        Assertions.assertEquals(0.50 + (allies == 2 ? 0.12 : 0.0),
                 memosprite.getAttribute(AttributeType.ALL_DAMAGE_TYPE_BOOST).get(), 1e-9,
-                "the memosprite carries its own half (needs the settle): "
+                "Evey's +50% field aura plus, with three targets, the relic's own +12%: "
                         + memosprite.getAttribute(AttributeType.ALL_DAMAGE_TYPE_BOOST).get());
         double before = victim.getCurrentHp();
         battle.castImmediate(memosprite.getSkills().get(SkillType.COMMON), memosprite, List.of(victim));

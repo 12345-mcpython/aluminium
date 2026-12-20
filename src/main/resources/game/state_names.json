@@ -1783,6 +1783,16 @@
       "key": "char:1413/darkest_riddle_charge"
     },
     {
+      "name": "char:1413/evey_on_field_damage_boost",
+      "owner": "1413",
+      "kind": "char",
+      "used_by": [
+        "1413"
+      ],
+      "zh": "长夜在场时长夜月与长夜增伤50%光环",
+      "key": "char:1413/evey_on_field_damage_boost"
+    },
+    {
       "name": "char:1413/long_night_dream_boost",
       "owner": "1413",
       "kind": "char",
