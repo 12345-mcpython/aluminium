@@ -342,7 +342,14 @@ public enum AttributeType {
      * base-multiplier and final-boost zones skip it. This one is read only in {@code SkillExecutor.hit} for a real
      * {@code ELATION_DAMAGE} row, and multiplies the already fully-priced Elation instance as its own final factor.
      */
-    @SerializedName("elation_skill_damage_boost") ELATION_SKILL_DAMAGE_BOOST("elation_skill_damage_boost");
+    @SerializedName("elation_skill_damage_boost") ELATION_SKILL_DAMAGE_BOOST("elation_skill_damage_boost"),
+    /**
+     * Multiplier for a skill row that keeps its ordinary ATK/row base but settles as ELATION through
+     * {@code SkillEffectSpec.damage_as_elation}. Reader: 1506 enhanced basic's hidden-score ramp
+     * 「每拥有60点隐藏分，强化普攻期间造成的伤害提高原伤害的15%，最多2层」 - the ordinary all-damage boost cannot
+     * reach ELATION instances by design, so this converted-row-specific factor is applied at settlement.
+     */
+    @SerializedName("elation_converted_damage_boost") ELATION_CONVERTED_DAMAGE_BOOST("elation_converted_damage_boost");
 
     /**
      * The per-element penetration constant for {@code element}, or the all-type {@link #DAMAGE_PENETRATION} when the

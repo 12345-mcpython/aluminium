@@ -1086,6 +1086,12 @@ public final class SkillExecutor {
             settledBase *= 1 + user.getAttribute(
                     com.laosun.aluminium.enums.AttributeType.ELATION_SKILL_DAMAGE_BOOST).get();
         }
+        if (typeOverride == DamageType.ELATION) {
+            // A Normal-category row explicitly converted to Elation: only its own stated multiplicative effects use
+            // this channel (1506 hidden-score ramp). Keep it separate from native Elation-skill boosts.
+            settledBase *= 1 + user.getAttribute(
+                    com.laosun.aluminium.enums.AttributeType.ELATION_CONVERTED_DAMAGE_BOOST).get();
+        }
         Damage damage = new Damage(user, target, element, damageType, settledBase,
                 data == null ? SkillCategory.UNSPECIFIED : data.getCategory());
         if (elationFollowUp) {
