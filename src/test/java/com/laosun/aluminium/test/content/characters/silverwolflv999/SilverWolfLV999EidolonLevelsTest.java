@@ -269,7 +269,7 @@ public class SilverWolfLV999EidolonLevelsTest {
     @Test
     public void theRampIsFourLinearTermsGatedOnTheEnhancedBasic() {
         TriggerTable table = CharacterFactory.create(WOLF, 80).getTriggerTable();
-        var rule = table.rulesFor(TriggerEvent.DEALING_DAMAGE).stream()
+        var rule = table.rulesFor(TriggerEvent.CAST_SETUP).stream()
                 .filter(r -> r.id().equals(RAMP_RULE)).findFirst().orElseThrow();
         var effects = rule.effects().stream()
                 .filter(effect -> "MODIFY_ATTR".equals(effect.getOp())).toList();
@@ -324,6 +324,8 @@ public class SilverWolfLV999EidolonLevelsTest {
         var spec = (com.laosun.aluminium.model.EffectSpec) effect;
         Assertions.assertEquals("self_attr_above:" + resource + ":" + threshold, spec.getScale(), why);
         Assertions.assertEquals(percent, spec.getPercent(), 1e-9, why);
+        Assertions.assertEquals(1, spec.getMaxPoints(),
+                "self_attr_above returns raw excess points, not an indicator: clamp each term's points to 1 (" + why + ")");
         Assertions.assertEquals(Boolean.TRUE, spec.getCoexist(),
                 "同属性同目标的两个修正器会被判同类而互相驱逐，所以每一项都要 coexist");
     }

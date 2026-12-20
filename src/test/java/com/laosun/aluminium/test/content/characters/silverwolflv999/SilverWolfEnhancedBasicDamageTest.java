@@ -73,4 +73,38 @@ public class SilverWolfEnhancedBasicDamageTest {
         Assertions.assertEquals(hits.get(100).getSkillBaseValue(), hits.get(101).getSkillBaseValue(), 1e-9,
                 "both living enemies receive the same final-hit share");
     }
+
+    @Test
+    public void hiddenScoreRampActuallyMultipliesTheConvertedElationInstances() {
+        double plain = firstEnhancedBase(0);
+        double oneLayer = firstEnhancedBase(60);
+        double twoLayers = firstEnhancedBase(180);
+        Assertions.assertEquals(1.15, oneLayer / plain, 1e-9,
+                "after at least60 hidden score (including the ultimate's initial20), the converted Elation hit is x1.15");
+        Assertions.assertEquals(1.30, twoLayers / plain, 1e-9,
+                "at180 hidden score the two-layer plateau is x1.30");
+    }
+
+    private static double firstEnhancedBase(int hiddenBeforeUltimate) {
+        Character wolf = CharacterFactory.create(1506, 80);
+        Battle battle = BattleFixture.started(new ArrayList<>(List.of(wolf)),
+                new ArrayList<>(List.of(BattleFixture.dummy())), BattleFixture.seeded());
+        if (hiddenBeforeUltimate > 0) {
+            wolf.getResources().gain("char:1506/hidden_score", hiddenBeforeUltimate);
+        }
+        wolf.setCurrentEnergy(wolf.getMaxEnergy());
+        battle.castImmediate(wolf.getSkills().get(SkillType.ULTRA), wolf, List.of());
+        battle.processRequests();
+        List<com.laosun.aluminium.damage.Damage> hits = new ArrayList<>();
+        battle.addDamageObserver((d, a, l, s, died) -> {
+            if (d.getAttacker() == wolf && hits.isEmpty()) {
+                hits.add(d);
+            }
+        });
+        battle.castImmediate(wolf.getSkills().get(SkillType.COMMON), wolf,
+                List.of(battle.enemyUnits().getFirst()));
+        battle.processRequests();
+        Assertions.assertFalse(hits.isEmpty(), "the enhanced basic dealt its first converted Elation hit");
+        return hits.getFirst().getSkillBaseValue();
+    }
 }

@@ -605,7 +605,7 @@
       "_note": "⭐⭐ **两半都不需要新引擎词汇** ✓ —— 第一半是 `self_attr_above:隐藏分:0` × `0.004` ✓（每点 +0.4% ✓，**不夹上界** ✓：暴击率超过 1.0 在引擎里就是「必定暴击」✓，而**上界正是第二半要读的量** ✓ ⇒ 夹住它反而会让第二半永远读到 0 ✗）。⭐ 第二半把它写成**暴击率的溢出** ✓：`self_attr_above:CRIT_CHANCE:1.0` × `2` ✓ —— ⚠ 换算：每点【隐藏分】给 0.004 暴击率 ✓，而「每**溢出 1%** 暴击率 ⇒ +2% 暴击伤害」✓ ⇒ 每点 = 0.008 暴击伤害 ✓ = 正文的 0.8% ✓✓（`percent: 2` × 0.004 = 0.008 ✓）。⚠ **两条必须按文件顺序** ✓：第二条读的 `CRIT_CHANCE` 是**第一条刚写进去的**那个值 ✓ ⇒ 顺序反了就永远读不到溢出 ✓（判据里两个读数分别钉住 ✓）。⚠ 事件用 `RESOURCE_CHANGED` ✓：每次【隐藏分】变化都要重算 ✓（与 `p1506_laughs_to_hidden` 同一事件 ✓），⚠⚠ **重算必须靠「先移除自己」** ✓ —— **实测**：`coexist: true` 的语义是 `setKeepsSiblings` ✓（**与同属性的兄弟修饰器共存** ✗），**不是**「替换自己上一次的贡献」✗ ⇒ 少了那两条 `REMOVE_STATE`（按**名字** ✓、`kind: own` ✓）时，每次【隐藏分】变化都会**再叠一层** ✗（实测：夹具「每点触发一次」时 100 点读出 **20.44** ✓，正好是 `0.004 × (1+2+…+100)` ✓）。⚠ 而 `coexist: true` **仍要保留** ✓：移除的是**自己** ✓，保留它才能让**别的来源**（光锥／遗器／队友）挂在同一属性上的修饰器不被顶掉 ✓。 ⚠ **按等级读**（AGENT §0.1.3）。 ⚠ **保留字面值**：这些场景的测试夹具**不启动战斗**（口径不生效 ⇒ 读行会读到第 1 行），见 AGENT §0.2 第 28 条。"
     },
     {
-      "on": "DEALING_DAMAGE",
+      "on": "CAST_SETUP",
       "id": "p1506_enhanced_basic_hidden_ramp",
       "when": [
         "actor == self",
@@ -638,47 +638,51 @@
         },
         {
           "op": "MODIFY_ATTR",
-          "attribute": "ALL_DAMAGE_TYPE_BOOST",
+          "attribute": "ELATION_CONVERTED_DAMAGE_BOOST",
           "buff": "internal:1506/trace_hidden_1",
           "scale": "self_attr_above:char:1506/hidden_score:60",
           "percent": 0.15,
           "permanent": true,
           "coexist": true,
-          "target": "self"
+          "target": "self",
+          "max_points": 1
         },
         {
           "op": "MODIFY_ATTR",
-          "attribute": "ALL_DAMAGE_TYPE_BOOST",
+          "attribute": "ELATION_CONVERTED_DAMAGE_BOOST",
           "buff": "internal:1506/trace_hidden_2",
           "scale": "self_attr_above:char:1506/hidden_score:120",
           "percent": -0.075,
           "permanent": true,
           "coexist": true,
-          "target": "self"
+          "target": "self",
+          "max_points": 1
         },
         {
           "op": "MODIFY_ATTR",
-          "attribute": "ALL_DAMAGE_TYPE_BOOST",
+          "attribute": "ELATION_CONVERTED_DAMAGE_BOOST",
           "buff": "internal:1506/trace_hidden_3",
           "scale": "self_attr_above:char:1506/hidden_score:120",
           "percent": 0.075,
           "permanent": true,
           "coexist": true,
-          "target": "self"
+          "target": "self",
+          "max_points": 1
         },
         {
           "op": "MODIFY_ATTR",
-          "attribute": "ALL_DAMAGE_TYPE_BOOST",
+          "attribute": "ELATION_CONVERTED_DAMAGE_BOOST",
           "buff": "internal:1506/trace_hidden_4",
           "scale": "self_attr_above:char:1506/hidden_score:180",
           "percent": 0.15,
           "permanent": true,
           "coexist": true,
-          "target": "self"
+          "target": "self",
+          "max_points": 1
         }
       ],
       "source": "1506 银狼LV.999 强化普攻 奖励关：「狼尊时刻」: 「每拥有 60 点【隐藏分】，强化普攻期间造成的伤害提高原伤害的15%，最多叠加 2 层」—— #6 = 60、#8 = 0.15、#7 = 2。",
-      "_note": "⭐⭐ **分段函数用四个线性项拼出来** ✓ —— `min(floor(隐藏分/60), 2) × 15%` **不是线性的** ✓，而词汇表里**只有线性** ✓ ⇒ 四个阈值项相加 ✓ 恰好复现它 ✓：⚠ <60 无 ✓；60–119 得 **0.15** ✓；120–179 得 `−0.075 + 0.075 = 0.15` ✓（**平台**：120 那个 `+0.075` 恰好抵消仍在跑的 `+0.075` ✓）；≥180 得 `−0.075 + 0.075 + 0.15 = 0.30` ✓（**封顶**：180 那个 `+0.15` 之后**再没有项** ✓）。⚠ 每一项都是 `self_attr_above:<资源>:<阈值>` ✓ —— **阈值拼法是既有的** ✓，而 `self_resource:` 是它接受的读数之一 ✓。⚠ 载体用 `ALL_DAMAGE_TYPE_BOOST` ✓（**按伤害实例读** ✓ ⇒ 只落在那次强化普攻上 ✓），门用 `from_skill_id == 8.0` ✓（**强化普攻自己的槽位** ✓）—— ⚠ 与退出【无敌玩家】那条**不同** ✓：那条挂在 `ATTACK_FINISHED` 上 ✗ 而**该事件不携带槽位** ✓；这条挂在**伤害路径**上 ✓，槽位在那里是有的 ✓。⚠ 四个项**必须都带 `coexist`** ✓ —— 同属性同目标的两个修正器会被判同类而互相驱逐 ✓（速度行迹那条踩过 ✓）。✅ 2026-12-21：①「强化普攻的技能伤害改为相同倍率的欢愉伤害」已由 `skill_effects.json`1506/8 `damage_as_elation:true` + curated 100-part弹射落地；实际一cast=100个ELATION实例且每段走欢愉公式。⛔ 仍余：②「**每弹射一定段数**，暂停弹射并触发 1 次【头号补给盲盒】，**总计可触发 3 次**」（需按段序号阈值插入盲盒）；③ 「若对场上所有敌方造成了致命伤害则结束本次技能，当存在可攻击的敌方目标后**获得 1 个额外回合并基于剩余弹射段数和盲盒次数再次施放**」 ✗（需要「还有剩余段数就再施放一次」＋「额外回合的插入点」✓）；④ 「**每回合首次**触发该效果时，使自身所有增益效果延长 1 回合」 ✗（需要「本次施放是这一回合的第一次」这个标记 ✓，机制本身是现成的 `EXTEND_BUFF kind: all` ✓，星魂 2 已在用 ✓）。⚠ 同句的「每拥有 60 点【隐藏分】…最多 2 层」**就是上面这条** ✓（已出货 ✓）、「最后一击…由敌方全体均分」由技能行承担 ✓、「**强化普攻无法恢复战技点**」由**数据**承担 ✓（`skills.json` 槽 8 的 `bp_add` = 0 ✓，实测 ✓）。"
+      "_note": "⭐⭐ **分段函数用四个线性项拼出来** ✓ —— `min(floor(隐藏分/60), 2) × 15%` **不是线性的** ✓，而词汇表里**只有线性** ✓ ⇒ 四个阈值项相加 ✓ 恰好复现它 ✓：⚠ <60 无 ✓；60–119 得 **0.15** ✓；120–179 得 `−0.075 + 0.075 = 0.15` ✓（**平台**：120 那个 `+0.075` 恰好抵消仍在跑的 `+0.075` ✓）；≥180 得 `−0.075 + 0.075 + 0.15 = 0.30` ✓（**封顶**：180 那个 `+0.15` 之后**再没有项** ✓）。⚠ 每一项都是 `self_attr_above:<资源>:<阈值>` ✓ —— **阈值拼法是既有的** ✓，而 `self_resource:` 是它接受的读数之一 ✓。⚠ 载体用 `ELATION_CONVERTED_DAMAGE_BOOST` ✓（**按伤害实例读** ✓ ⇒ 只落在那次强化普攻上 ✓），门用 `from_skill_id == 8.0` ✓（**强化普攻自己的槽位** ✓）—— ⚠ 与退出【无敌玩家】那条**不同** ✓：那条挂在 `ATTACK_FINISHED` 上 ✗ 而**该事件不携带槽位** ✓；这条挂在**伤害路径**上 ✓，槽位在那里是有的 ✓。⚠ 四个项**必须都带 `coexist`** ✓ —— 同属性同目标的两个修正器会被判同类而互相驱逐 ✓（速度行迹那条踩过 ✓）。✅ 2026-12-21：①「强化普攻的技能伤害改为相同倍率的欢愉伤害」已由 `skill_effects.json`1506/8 `damage_as_elation:true` + curated 100-part弹射落地；实际一cast=100个ELATION实例且每段走欢愉公式。⚠ 同轮修正载体：ELATION伤害不吃普通ALL_DAMAGE_TYPE_BOOST，故四层改挂 `ELATION_CONVERTED_DAMAGE_BOOST`，SkillExecutor.hit 对 typeOverride=ELATION 的实际实例乘(1+该属性)，隐藏分60/120/180实际分别×1.15/×1.15/×1.30。⛔ 仍余：②「**每弹射一定段数**，暂停弹射并触发 1 次【头号补给盲盒】，**总计可触发 3 次**」（需按段序号阈值插入盲盒）；③ 「若对场上所有敌方造成了致命伤害则结束本次技能，当存在可攻击的敌方目标后**获得 1 个额外回合并基于剩余弹射段数和盲盒次数再次施放**」 ✗（需要「还有剩余段数就再施放一次」＋「额外回合的插入点」✓）；④ 「**每回合首次**触发该效果时，使自身所有增益效果延长 1 回合」 ✗（需要「本次施放是这一回合的第一次」这个标记 ✓，机制本身是现成的 `EXTEND_BUFF kind: all` ✓，星魂 2 已在用 ✓）。⚠ 同句的「每拥有 60 点【隐藏分】…最多 2 层」**就是上面这条** ✓（已出货 ✓）、「最后一击…由敌方全体均分」由技能行承担 ✓、「**强化普攻无法恢复战技点**」由**数据**承担 ✓（`skills.json` 槽 8 的 `bp_add` = 0 ✓，实测 ✓）。 ✅ 2026-12-21 时序修正：本条从 DEALING_DAMAGE 移到 CAST_SETUP（from_skill_id==8 在施放前即带槽位），在首个伤害实例构造前重新挂四层，这样 SkillExecutor.hit 在造 Damage 时已读到 ELATION_CONVERTED_DAMAGE_BOOST；若仍挂DEALING_DAMAGE，属性要到实例基值已写好之后才出现，实测比例1.0。判据隐藏分ramp实际伤害测试及结构测试改从CAST_SETUP取规则。 ✅ 同轮修正数值：self_attr_above 返回的是超过阈值后的原始点数（score80 excess20×0.15曾变+3.0），不是0/1指示；每项加 max_points:1 将点数夹成1，得到60-119=+.15,120-179=.15-.075+.075=.15,≥180=.30。判据实际伤害比已验证。"
     },
     {
       "on": "ULT_CAST",
