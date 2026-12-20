@@ -1323,6 +1323,38 @@
       ],
       "source": "1413 长夜月 忆灵技能4「与你，再见，无期」: 「…加速效果无法叠加，长夜月下个回合开始时移除。」",
       "_note": "长夜月自己的 `TURN_START` 摘掉 named buff（只在持有它时触发，守卫避免缺状态REMOVE中断）；顺手清掉本次消耗快照，避免以后非梦技离场误用旧值。判据 `EvernightFarewellSpeedTest`。"
+    },
+    {
+      "on": "SKILL_CAST",
+      "id": "skill_grants_memory_and_extra_in_darkest_riddle",
+      "when": [
+        {
+          "type": "entity",
+          "entity": "actor",
+          "json": {
+            "same_as": "self"
+          }
+        }
+      ],
+      "do": [
+        {
+          "op": "GAIN_RESOURCE",
+          "resource": "char:1413/myriad_essence",
+          "amount": 2,
+          "target": "self"
+        },
+        {
+          "op": "GAIN_RESOURCE",
+          "resource": "char:1413/myriad_essence",
+          "amount": 12,
+          "target": "self",
+          "when": [
+            "self has_state char:1413/darkest_riddle"
+          ]
+        }
+      ],
+      "source": "1413 长夜月 战技 白昼悄然离去 (141302): 「施放时，获得2点【忆质】，若处于【至暗之谜】状态，额外获得12点【忆质】。」",
+      "_note": "`SKILL_CAST` + actor==self（规则主人自己的战技）→ 基础 `GAIN_RESOURCE myriad_essence 2`；效果级 `when: [self has_state char:1413/darkest_riddle]` 时再 `GAIN_RESOURCE 12`。星魂2的每次正向获得+2由既有 `eidolon2_memory_gains_are_two_larger` 在 RESOURCE_CHANGED 上自动叠加。判据 `EvernightSkillMemoryTest.skillGrantsTwoMemoryAndTwelveMoreOnlyInDarkestRiddle`。"
     }
   ],
   "resources": [
@@ -1367,6 +1399,7 @@
     "⭐ **星魂2 第二句已落地（2026-12-20）**：`eidolon2_memory_gains_are_two_larger`（RESOURCE_CHANGED + `resource_changed:char:1413/myriad_essence` + `event_amount > 0` + min_eidolon2 + `!self has_state internal:1413/e2_memory_gain_guard` → APPLY_BUFF guard → GAIN_RESOURCE myriad_essence 2 → REMOVE_STATE guard；guard 防止额外gain递归）。判据 `EvernightTest.herSecondEidolonRaisesEveryMemoryGainByTwo`（E0开局1，E2开局3）。state_names 已登记 `internal:1413/e2_memory_gain_guard`。星魂2 仍余「施放终结技时额外获得2点至暗之谜充能」未写。",
     "⭐ **星魂4 已落地（2026-12-20，TURN_START aura实现）**：`eidolon4_all_memosprites_raise_break_efficiency` 与 `eidolon4_evey_raises_break_efficiency_further`（TURN_START + min4；每次对尚未持有 named buff 标记的忆灵加一次 WEAKNESS_BREAK_EFFICIENCY：all_summons +0.25、summon 再+0.25；target_when 防重复叠）。判据 `EvernightTest.herFourthEidolonRaisesMemospriteBreakEfficiency`。⚠ 实现取舍：SUMMONED 仅送到召唤者自己的表，Evernight收不到别人的召唤；故采用任意单位 TURN_START 补齐当前所有忆灵（新到场忆灵最迟下个任意单位回合开始获得），已如实登记。",
     "⭐ **星魂2 第三句 已落地（近似，2026-12-20）**：`eidolon2_ult_adds_two_darkest_riddle_charges_via_turns`（BATTLE_START+min2 → `MODIFY_RULE ult_summons_and_darkens effect_turns:2`，把终结技的【至暗之谜】/易伤/增伤 turns 3→5）。判据 `EvernightTest.herSecondEidolonGivesTwoExtraDarkestRiddleCharges`（E0状态剩3、E2剩5）。⚠ 引擎没有独立「充能」资源，现有实现本就把充能近似成 turns（且没有梦技消耗1点）；故本句沿用同一近似，仅长度+2。精确充能计数待做；其余未完成面照旧。",
-    "⭐ **忆灵技能4「与你，再见，无期」的消失加速已落地（2026-12-20）**：`farewell_snapshots_dream_spent_memory`（ATTACK_FINISHED actor==summon from_skill_id==7，在梦技消耗前快照 `char:1413/myriad_essence` 到 `internal:1413/farewell_spent`）；`memosprite_farewell_raises_her_speed`（SUMMON_LEFT actor==summon → MODIFY_ATTR SPEED percent_from = 0.10 + min(spent,40)/100，named buff `char:1413/farewell_speed_boost` permanent，同名替换不叠加）；`farewell_speed_boost_ends_at_her_turn_start`（actor==self 且持有该 buff → REMOVE_STATE + 清空快照）。判据 `EvernightFarewellSpeedTest`（非梦技离场只+10%；梦技消耗20点→+30%；消耗45→封顶+50%；再次施加不叠；长夜月下个TURN_START回基础速度）。"
+    "⭐ **忆灵技能4「与你，再见，无期」的消失加速已落地（2026-12-20）**：`farewell_snapshots_dream_spent_memory`（ATTACK_FINISHED actor==summon from_skill_id==7，在梦技消耗前快照 `char:1413/myriad_essence` 到 `internal:1413/farewell_spent`）；`memosprite_farewell_raises_her_speed`（SUMMON_LEFT actor==summon → MODIFY_ATTR SPEED percent_from = 0.10 + min(spent,40)/100，named buff `char:1413/farewell_speed_boost` permanent，同名替换不叠加）；`farewell_speed_boost_ends_at_her_turn_start`（actor==self 且持有该 buff → REMOVE_STATE + 清空快照）。判据 `EvernightFarewellSpeedTest`（非梦技离场只+10%；梦技消耗20点→+30%；消耗45→封顶+50%；再次施加不叠；长夜月下个TURN_START回基础速度）。",
+    "⭐ **战技的获得忆质已落地（2026-12-20）**：`skill_grants_memory_and_extra_in_darkest_riddle`（SKILL_CAST actor==self → +2 忆质；效果级 when self 持有 `char:1413/darkest_riddle` 再 +12）。星魂2的获得+2由既有 `eidolon2_memory_gains_are_two_larger` 照常触发。判据 `EvernightSkillMemoryTest.skillGrantsTwoMemoryAndTwelveMoreOnlyInDarkestRiddle`（无状态+2、有状态+14；E2各次获得再+2）。"
   ]
 }
