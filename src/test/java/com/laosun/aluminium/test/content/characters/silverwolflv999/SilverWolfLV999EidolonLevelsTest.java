@@ -36,22 +36,20 @@ import java.util.Random;
  * engine reads - not because the rule is missing, but because there is no room above the cap. The rules are shipped;
  * this case therefore pins the convention's RESULT and says plainly that the Eidolon increments are invisible here.
  *
- * <h2>欢愉技·强化 (崩坏级伤害演示, slot 21) - a gap witness</h2>
+ * <h2>欢愉技·强化 (崩坏级伤害演示, slot 21) - a curated row</h2>
  *
  * Character 1506 (Silver Wolf LV.999), 欢愉技·强化 (崩坏级伤害演示, slot 21): 「造成 <b>6</b> 次伤害，每次对敌方随机单体造成
- * <b>90%</b> 的虚数属性欢愉伤害」 - and her own row puts those two numbers in the opposite order to the rows the engine reads.
+ * <b>112.5%</b> 的虚数属性欢愉伤害」 - and her own row puts those two numbers in the opposite order to the rows the
+ * automatic Elation reading assumes.
  *
- * <p>⚠⚠ <b>This is a GAP WITNESS, not a pass.</b> {@code SkillExecutor}'s Elation-damage branch reads a row as
- * {@code [hits, per-hit share, final share]}, which is 8009/8010's layout ({@code [8, 0.1, 0.3]}). Her row is
- * {@code [1.125, 6.0]} - share first, count second - so the branch takes {@code round(1.125) = 1} for the count and
- * {@code 6.0} for the per-hit share: <b>one instance of 600%</b> instead of six of 112.5%. Both are shares of the
- * Elation level-table base, so the misreading overpays by 1.125 times the text's six hits on the same fixture.
+ * <p>{@code SkillExecutor}'s automatic Elation-damage branch reads a row as {@code [hits, per-hit share, final share]},
+ * which is 8009/8010's layout ({@code [8, 0.1, 0.3]}). Her row is {@code [1.125, 6.0]} - share first, count second -
+ * so that reading takes {@code round(1.125) = 1} for the count and {@code 6.0} for the per-hit share: one instance of
+ * 600% instead of six of 112.5%. Her row is therefore curated in {@code skill_effects.json} as six random
+ * single-target parts at the first column's share.
  *
- * <p>Why a witness rather than a fix: the count is not identifiable from the row alone - 1513's slot 20 is a THIRD layout
- * ({@code [0.3, 10, 0.09]}, an AoE share then count then per-hit share) and is registered as such in its own file, while
- * 8009/8010's rows are read correctly today. Making the branch guess would break the rows that work. The capability this
- * needs - "which column is the count", or the layout written into {@code skill_effects.json} - is registered in AGENT.md
- * §4.3; when it lands, THIS case is what goes red and points at the file to update.
+ * <p>This case pins both halves: the two literal columns of her row, and the six-hit reading the curated entry
+ * produces on a durable enemy (the standard monster's whole health bar is smaller than the six-hit total).
  *
  * <h2>Eidolon 2's milestone ledger, and her CRIT talent</h2>
  *
@@ -100,10 +98,9 @@ public class SilverWolfLV999EidolonLevelsTest {
     private static final int STEP = 120;
     private static final String WAVE_RULE = "p1506_technique_box_each_wave";
     /**
-     * The reading the engine produces today, measured with a source that never crits (so the number is the row's, not a
-     * roll's). The text's six hits would settle 6 x 112.5% instead of 1 x 600%, i.e. 1.125 times less, on the same fixture.
+     * Six hits at 112.5% of the Elation level-table base, after this fixture's zones, with a source that never crits.
      */
-    private static final double TODAY_ONE_INSTANCE_OF_SIX_HUNDRED = 16498.2960225;
+    private static final double SIX_HITS_AT_ONE_HUNDRED_TWELVE_AND_A_HALF_PERCENT = 19182.229991007596;
 
     /**
      * The convention puts each slot at the last row of its own table: 15 for the 15-row skills, 10 for the Basic.
@@ -315,22 +312,21 @@ public class SilverWolfLV999EidolonLevelsTest {
     }
 
     // ==================================================================
-    // 欢愉技·强化 (slot 21) - the gap witness that was SilverWolfElationTest
+    // 欢愉技·强化 (slot 21) - a curated Elation row
     // ==================================================================
 
     /**
-     * Her row is {@code [share, count]}, the engine reads the first column as a count - and the same battle measures the
-     * consequence: one 600% instance rather than six 112.5% ones.
-     *
-     * <p>The row and the cast are the same fixture (her alone, against one non-critting monster), so the layout that is
-     * mis-read and the number it produces are one scenario: the second is only explainable by the first.
+     * Her row is {@code [share, count]} and the curated reading settles what the sentence says: six random
+     * single-target instances, each at 112.5% of the Elation base.
      */
     @Test
-    public void theSlot21RowIsShareFirstAndSettlesOneBigInstance() {
+    public void theSlot21RowIsShareFirstAndSettlesSixInstancesAtItsShare() {
         // Note: Through a started battle, because her level comes from her own data (`skill_levels`) plus the per-battle raises (a table read at level
         // 1 would answer [0.45, 6.0] and hide which column is which - measured).
-        Battle battle = BattleFixture.started(List.of(CharacterFactory.create(WOLF, 80)), List.of(BattleFixture.monster()),
-                new NoCrit());
+        var durable = BattleFixture.monster();
+        durable.setAttribute(AttributeType.HEALTH, new com.laosun.aluminium.model.DoubleValue(5_000_000));
+        durable.heal(5_000_000);
+        Battle battle = BattleFixture.started(List.of(CharacterFactory.create(WOLF, 80)), List.of(durable), new NoCrit());
         battle.processRequests();
         Character wolf = battle.characters().getFirst();
         var skill = wolf.getSkills().get(SkillType.ELATION_EXTRA);
@@ -340,23 +336,25 @@ public class SilverWolfLV999EidolonLevelsTest {
         double shareColumn = row.getFirst();
         double countColumn = row.get(1);
         System.out.println("[1506] slot 21 at her level " + level + " reads " + row
-                + " ; the engine takes round(row[0]) = " + Math.round(shareColumn) + " for the count"
-                + " and row[1] = " + countColumn + " for the per-hit share");
+                + " ; the curated row reads six hits at the first column's share " + shareColumn);
         var enemy = battle.enemyUnits().getFirst();
+        int[] elationInstances = {0};
+        battle.addDamageObserver((damage, applied, hp, shield, died) -> {
+            if (damage.getType() == com.laosun.aluminium.enums.DamageType.ELATION) {
+                elationInstances[0]++;
+            }
+        });
         double before = enemy.getCurrentHp();
         battle.castImmediate(skill, wolf, List.of(enemy));
         battle.processRequests();
         double dealt = before - enemy.getCurrentHp();
-        System.out.println("[1506] 崩坏级伤害演示 settled " + dealt + " (today's reading; six hits would be "
-                + (dealt * 6.75 / 6.0) + ")");
+        System.out.println("[1506] 崩坏级伤害演示 settled " + dealt + " over " + elationInstances[0] + " ELATION instances");
         Assertions.assertAll(
                 () -> Assertions.assertEquals(1.125, shareColumn, 1e-9, "第一列是**份额**（Lv15 的 112.5%）"),
                 () -> Assertions.assertEquals(6.0, countColumn, 1e-9, "第二列才是**次数**（正文的 6）"),
-                () -> Assertions.assertEquals(6, (int) Math.round(countColumn), "「造成 6 次伤害」说的是第二列"),
-                () -> Assertions.assertEquals(1, (int) Math.round(shareColumn),
-                        "而欢愉行分支把第一列当次数 ⇒ 今天只结算 1 次（这就是缺口）"),
-                () -> Assertions.assertEquals(TODAY_ONE_INSTANCE_OF_SIX_HUNDRED, dealt, 1e-6,
-                        "今天的读数 = 1 次 × 600%：这是被登记的缺口，不是期望的行为"));
+                () -> Assertions.assertEquals(6, elationInstances[0], "「造成 6 次伤害」: six settled ELATION instances"),
+                () -> Assertions.assertEquals(SIX_HITS_AT_ONE_HUNDRED_TWELVE_AND_A_HALF_PERCENT, dealt, 1e-6,
+                        "six hits x 112.5% of the Elation base, not one 600% instance"));
     }
 
     /**

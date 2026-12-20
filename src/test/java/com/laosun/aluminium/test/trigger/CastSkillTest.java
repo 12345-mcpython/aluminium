@@ -202,13 +202,17 @@ public class CastSkillTest {
         owner.setTriggerTable(new TriggerTable(OWNER, rules));
 
         Character caster = CharacterFactory.create(ELATION_CASTER, LEVEL);
-        Enemy enemy = BattleFixture.monster();
+        // No Fire weakness: the Elation row's many hits would otherwise break the standard monster, and the break
+        // damage (not an Elation instance) would dilute the vulnerability ratio this case reads.
+        Enemy enemy = BattleFixture.enemy(803201006, LEVEL);
         // One Elation hit can remove the standard monster's whole health bar; the vulnerability ratio needs both arms
         // to settle a full hit.
         enemy.setAttribute(com.laosun.aluminium.enums.AttributeType.HEALTH,
                 new com.laosun.aluminium.model.DoubleValue(5_000_000));
         enemy.heal(5_000_000);
-        Battle battle = BattleFixture.started(List.of(owner, caster), List.of(enemy), BattleFixture.seeded());
+        // The commanded Elation cast now settles many instances; pin crit off so both arms differ by the vulnerability
+        // alone.
+        Battle battle = BattleFixture.started(List.of(owner, caster), List.of(enemy), BattleFixture.alwaysRoll(1.0));
         double before = enemy.getCurrentHp();
         battle.fire(com.laosun.aluminium.trigger.TriggerPayload.Simple.of(TriggerEvent.ULT_CAST, owner, caster, 0, 0));
         return before - enemy.getCurrentHp();

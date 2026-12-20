@@ -223,9 +223,11 @@ public class SilverWolfLootBoxTest {
      * The wolf with her zone and 【无敌玩家】 up, and TWO enemies so a box's own damage is unmistakable.
      */
     private static Battle boxBattle(ChanceRng rng) {
+        Enemy first = durableEnemy();
+        Enemy second = durableEnemy();
         Battle battle = BattleFixture.started(
                 List.of(CharacterFactory.create(WOLF, 80), CharacterFactory.create(ALLY, 80)),
-                List.of(BattleFixture.monster(), BattleFixture.monster()), rng);
+                List.of(first, second), rng);
         battle.processRequests();
         Character wolf = battle.characters().getFirst();
         wolf.getResources().gain(GIFT, 1);
@@ -233,6 +235,18 @@ public class SilverWolfLootBoxTest {
         battle.castUltra(wolf, List.of(battle.enemyUnits().getFirst()));
         battle.processRequests();
         return battle;
+    }
+
+    /**
+     * The box's fixture needs its enemies alive through the three box firings and the enhanced Elation cast that
+     * follows; a standard monster dies somewhere in that sequence once the cast settles its six real hits.
+     */
+    private static Enemy durableEnemy() {
+        Enemy enemy = BattleFixture.monster();
+        enemy.setAttribute(com.laosun.aluminium.enums.AttributeType.HEALTH,
+                new com.laosun.aluminium.model.DoubleValue(5_000_000));
+        enemy.heal(5_000_000);
+        return enemy;
     }
 
     /**
