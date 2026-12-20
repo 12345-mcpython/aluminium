@@ -298,7 +298,7 @@ _note  _source  _status  _gaps  _divergences  _changelog  _literal_reason  _comm
 | `enemy_count` / `ally_count` | 场上敌我数量 |
 | `map_attacker_count` | 除装备者外、本场「开战」的队友数（地图攻击的发起者）|
 | `last_elation_skill_id` | 自己上一次**施放完成的欢愉技**的槽位（0 = 还没施放过）；与 `from_skill_id` 比较可写「与上一次不同」|
-| `self_cid` | 自己的角色 id（光锥里写「某角色装备时」的门）|
+| `self_cid` / `actor_cid` | 自己的 / 事件发起者的角色 id（光锥里写「某角色装备时」的门；`actor_cid` 让一个角色的规则只响应指定角色发动的事件，读者1505槽29：阿哈 `ULT_CAST` 开启升格）|
 | `skill_point_max` / `skill_point` | 战技点上限 / 当前战技点 |
 | `eidolon` | 星魂等级 |
 | `from_skill_id` / `damage_skill_key` | 技能 id / key |
@@ -320,6 +320,7 @@ _note  _source  _status  _gaps  _divergences  _changelog  _literal_reason  _comm
 | `party_resource:` / `party_resource_before:` | 全队计数器（如 `party_resource:elation:punchline >= 40`）/ 它**在这次变化之前**的值（阈值跨越用，读者 1511 天赋「我方笑点首次达到 40 点」） |
 | `allies_with_path:` | 按命途数我方 |
 | `allies_with_cid:` | `allies_with_cid:1403,1404 >= 2`（我方拥有这些 cid 之一的人物数；名单在装载期校验；读者 1415 行迹 岁月的旅人） |
+| `ally_eidolon:` | `ally_eidolon:1511 >= 2`（我方存活角色中该 cid 的最高星魂；无人时0；读者1505槽29：阿哈2魂解锁Lv2） |
 | `enemy_state_count:` | `enemy_state_count:冻结 >= 1` |
 | `other_ally_state_count:` | `other_ally_state_count:sys:technique >= 1`（我方**除规则主人外**、处于该状态的角色数；召唤物不计；读者 1224 秘技的队友秘技计数） |
 
@@ -461,11 +462,11 @@ WAIVE_SKILL_COST
 - **`SHARE_DAMAGE`**（只在 `DEALING_DAMAGE` 上）：`{"percent": 0.65, "target": "self"}` 表示「这一发的 65% **由目标承担**」—— 本发只保留 35%，并按**同元素/同攻击者/同 65% 基数**给 `target` 另开一发（走它自己的防御/抗性区，结算在当次之后）。读者：1208 符玄【穷观阵】。
 - `REPLACE_SKILL` 有两个方向：**装上**（`skill` + `skill_id` + 一个寿命）与 **`"remove": true`**（把该槽位的替换取下、恢复原来的行；不带 `skill_id`、不带寿命）。重复装上**同一**替换是 no-op（否则第二个会把强化行记成「原始」，卸下时反而装回去）。替换技能沿用**当前槽位的技能表**（`Skill.atSlot`）——`enhanced_skills` 角色的强化普攻读当前行；构造裸 `DefaultSkill` 会退回基座行。读者：1111 卢卡「≥2 层时强化 / <2 层时恢复」、1205 强化普攻。
 - **`RAISE_SKILL_MULTIPLIER`**：把**某个槽位的技能行份额**乘上去（`{ "skill": "ULTRA", "percent": 2.4 }` ⇒ 那一行的倍率 ×3.4）—— 句子的形状是「终结技的**伤害倍率**提高 240%」，它既不是增伤区（`BOOST_DAMAGE` 会与元素/全属性增伤**相加**，实测落在错的区里）也不是规则（`MODIFY_RULE` 只改规则，而这一发伤害来自**技能行**）⇒ 只有**结算处**能乘。可选 `min_enemies` / `max_enemies` 是**敌方数量窗口**，在**读行份额的那一刻**求值 ⇒ 「3+/2/1 名时分别提高 140%/250%/400%」用三条**互斥窗口**写。读者：1412 星魂 4、1401 星魂 6 后半。
-- **`RAISE_ENERGY_BANK` / `DRAW_ENERGY_BANK`**：能量条的**溢出池**。`RAISE_ENERGY_BANK { amount }` 把「最多积攒 N 点溢出能量」的**额度**抬 N（池子默认 0 ⇒ 其它单位的溢出照旧丢弃）；`DRAW_ENERGY_BANK` 把池里的量倒回能量条并清空（**没有** `amount` —— 量就是池里剩多少；倒回不越过上限，且**不**乘回能效率，「恢复相应的能量值」是那个数本身）。⚠ 为什么不是「把上限调大」：那会让**下一次**终结技开场就充好，而句子说的是这一发放完**倒回去**。读者：1014 Saber 行迹 湖之祝福（120 / 星魂 6 的 200）＋ `ULT_CAST` 上的 `DRAW_ENERGY_BANK`。
+- **`RAISE_ENERGY_BANK` / `DRAW_ENERGY_BANK`**：能量条的**溢出池**。`RAISE_ENERGY_BANK { amount | value }` 把「最多积攒 N 点溢出能量」的**额度**设为 N（池子默认 0 ⇒ 其它单位的溢出照旧丢弃；`amount: 0` 清额度并把已存超出新额度的部分裁掉，读者1505槽29升格窗口关闭）；`DRAW_ENERGY_BANK` 把池里的量倒回能量条并清空（**没有** `amount` —— 量就是池里剩多少；倒回不越过上限，且**不**乘回能效率，「恢复相应的能量值」是那个数本身）。⚠ 为什么不是「把上限调大」：那会让**下一次**终结技开场就充好，而句子说的是这一发放完**倒回去**。读者：1014 Saber 行迹 湖之祝福（120 / 星魂 6 的 200）＋ `ULT_CAST` 上的 `DRAW_ENERGY_BANK`。
 - **`RAISE_RESOURCE_MAX`**：把角色**声明**的资源上限抬高（`{ "resource": "热意", "amount": 20 }`）—— 与 **`RAISE_RESOURCE_CAP`** 不同：后者抬的是**溢出额度**（`max + maxOverflow` 那一层）。读者：1513 星魂 2「【热意】上限提高至 50 点」。
 - **`RAISE_ELATION_GIFT_TURNS`**：「X 的【好活当赏】持续时间增加 N 回合」（`{ "turns": 1 }`）—— 只改**一个单位**收到的礼物，且在**开场**声明（那时礼物还不存在，所以不是 `EXTEND_BUFF`）。⚠ 礼物有**两层**（状态 + 冻结笑点计数），引擎两处读**同一个**加成；只加一处会让状态与它的计数活成不同寿命。读者：1505 星魂 6、1513 天赋。
 - **`ADD_DAMAGE`**（只在 `DEALING_DAMAGE` 上）：加的是一个**数值**（不是百分比）。默认进**基数层**（「伤害**值**提高」⇒ 会被暴击/增伤/防御/抗性放大）；**`"after_zones": true`** 改成在所有区**之后**加（「伤害**额外提高**，提高数值等同于…」⇒ 不暴击、不被任何区放大）。读者：1001 星魂 4（基数层）、1205 星魂 1 / 星魂 6（`after_zones`）。
-- **`MULTIPLY_DAMAGE`**（只在 `DEALING_DAMAGE` 上）：把这一发的**伤害倍率本身**乘上去（`BaseDamageMultiRatio` 那层，`1 + percent` 或 `value`）；与 `BOOST_DAMAGE`（进加算增伤桶）不同，`BOOST_DAMAGE percent: 1.0` 会被已有增伤加算稀释。读者：1008 星魂 6「对相邻目标的伤害倍率提高到与主目标相同」= `value: ULTRA:0 ÷ ULTRA:1 − 1`。
+- **`MULTIPLY_DAMAGE`**（只在 `DEALING_DAMAGE` 上）：把这一发的**伤害倍率本身**乘上去（`BaseDamageMultiRatio` 那层，`1 + percent` 或 `value`）；与 `BOOST_DAMAGE`（进加算增伤桶）不同，`BOOST_DAMAGE percent: 1.0` 会被已有增伤加算稀释。读者：1008 星魂 6「对相邻目标的伤害倍率提高到与主目标相同」= `value: ULTRA:0 ÷ ULTRA:1 − 1`；1505槽29「下一次终结技的伤害倍率及本次终结技通过天赋造成的欢愉伤害倍率提高原倍率的150%」——显式逐实例乘区也作用于已折入公式的 ELATION 实例（普通 `BOOST_DAMAGE` / 全属性增伤仍跳过 ELATION）。
 - **`BREAK_DAMAGE`**：按 `BreakDamageCalculator.build` 结算一发**击破伤害**（不是 ATK 份额的 `DAMAGE`）；`value`/`percent` 是「标准 30 点击破」的份额（`1.2` = 120%），`element` 必填，伤害用**规则主人**的等级 / 击破特攻。读者：1303 阮•梅 天赋「120% 冰属性击破伤害」与星魂 6 的 +200 个百分点、终结技【残梅绽】50%。
 - **`EXTEND_BREAK`**：给敌人的当前弱点击破状态加 `turns` 回合。读者：1303【残梅绽】在 `BREAK_RECOVERING` 上 `turns: 1`，之后正常倒计时 ⇒ 多跳过一回合。
 - **`GAIN_RANDOM_RESOURCE`**：`resource_options` 里等概率随机选一个未满资源加 `amount`（不给满的）；`same_option: true` 则只选一个选项，把 `amount` 全加给它。读者：1201 青雀三花色琼玉牌（每次抽牌独立随机 / 终结技四张同花色）。
@@ -615,7 +616,7 @@ WAIVE_SKILL_COST
 | `type` | 字段 | 读什么 |
 |---|---|---|
 | `const` | `value` | 字面量 |
-| `skill_param` | `skill` + `index`，或 `slot` + `index` | 规则主人自己某个命名槽位、当前等级那一行的第 index 项；`slot` 是任意角色数据槽（如1408的槽5变身天赋，按角色等级惯例+数据槽升级读取） |
+| `skill_param` | `skill` + `index`，或 `slot` + `index` | 规则主人自己某个命名槽位、当前等级那一行的第 index 项；`slot` 是任意角色数据槽（如1408的槽5变身天赋，按角色等级惯例+数据槽升级读取）；`slot` 形式可选 `base_level` 指定该无名数据槽的基础等级（系列技能槽29为1，否则按角色常驻技能最高等级约定；`RAISE_SKILL_LEVEL.skill_id` 仍在其上叠加，读者1505槽29） |
 | `cast_param` | `index` | 产生这次事件的技能当前等级那一行 |
 | `summon_param` | `slot` + `index` | 规则主人忆灵某个数据槽位 |
 | `resource` | `resource`（+ `basis_points`） | 规则主人的资源 |

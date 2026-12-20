@@ -138,7 +138,7 @@
 
 - 条件/选择器：`target_buff_count`、`adjacent_enemies`、`lowest_stacks_enemy:<状态>`、`highest_stacks_enemy:<状态>`、
   `random_enemy_with_state`、`prefer`、`allies_of_path:`、`allies_with_path:`、`allies_with_cid:<cid>,<cid>`、`other_ally_state_count:<STATE>`（我方除规则主人外的角色状态数，召唤物不计）、`cid_in`（实体谓词：Character 的 id 在列表内）、`lowest_ally_hp_percent`、
-  `target_toughness_percent`、`is_debuffed`、`is_controlled`（只认控制类 `ControlBuff`，可否定；读者 1413 梦技施放门槛）、`any_ally has_state`、`self has_same_path_ally`、`!actor is_summon`（布尔可否定）、
+  `target_toughness_percent`、`is_debuffed`、`is_controlled`（只认控制类 `ControlBuff`，可否定；读者 1413 梦技施放门槛）、`any_ally has_state`、`actor_cid`（事件发起者的角色 id）、`ally_eidolon:<cid>`（我方该角色的最高星魂）、`self has_same_path_ally`、`!actor is_summon`（布尔可否定）、
   `is_panel_less_summon`（无面板召唤物；布尔可否定）、
   `damage_is_main_target`、`damage_is_joint_attack`（`DAMAGE { joint_attack: true }` / 数据技能识别出的连携攻击实例）、`damage_type_is`、
   `summon_attr:<属性>` / `actor_attr:<属性>`（条件变量：读规则主人的忆灵 / 事件 actor 的属性，对象不存在判假）、
@@ -157,7 +157,7 @@
   并列入 `skill_effects_rules.json`（读者 1501/1502/1505/1506/1511/1513，判据 `ElationDamageRowCuratedTest`）。
   效果级 `when`（与规则同一 DSL、对该效果单独判定；读者 1513 E6 的 `SPEND_RESOURCE`，判据 `EffectWhenGuardTest`）与数值变量
   `aha_moment_already_open`（本次施放开启阿哈时刻前是否已有该状态，1/0/NaN）。
-  `damage_is_adjacent_target`（只对 BLAST 的两侧实例为真）、`MULTIPLY_DAMAGE`（`DEALING_DAMAGE` 上乘 `BaseDamageMultiRatio` 层，不是 `BOOST_DAMAGE` 的加算增伤桶）与
+  `damage_is_adjacent_target`（只对 BLAST 的两侧实例为真）、`MULTIPLY_DAMAGE`（`DEALING_DAMAGE` 上乘 `BaseDamageMultiRatio` 层，不是 `BOOST_DAMAGE` 的加算增伤桶；显式逐实例也乘 ELATION，普通增伤桶仍跳过 ELATION，读者1505槽29）与
   `sys:immune_to_all_damage_except_dot`（持有者的非 DOT 入伤在 `DamageService.assemble` 归零）；读者 1008 星魂 6 / 行迹 抗御，判据 `ArlanTest`。
   `enemy_with_state_else_first_enemy`（配 `require_state`；`CAST_SKILL.cast_target` 用，持有标记的敌人优先，无存活持有者时回落名册第一个存活敌人；读者 1404 终结技标记的下一次【弑神登神】）。
   `BREAK_DAMAGE`（按 `BreakDamageCalculator.build` 用规则主人的等级 / 击破特攻结算；`value` 是标准 30 点击破的份额）、
@@ -192,7 +192,7 @@
   `DAMAGE` 的 `stack_cost_buff` + `stack_cost_per_hit`（无 `times`/`times_from` 时按当前层数和存活目标逐发续打，每发真正命中前才扣层）+ `stack_cost_record`（清零后累加实际扣层，供后续返还读）；读者 1504 强化天赋逐发耗 4 层【婪酣】、击杀转标续打（判据 `StackCostDamageTest`、`AshveilChainTest`）。
   `DAMAGE` 的 `times_from: "target_stacks:<计数器>"`：对每个候选目标分别按它自己的层数重复结算（不与 split/stack_cost 同用）；读者 1410 海瑟音结界报复 DoT（判据 `TargetStacksDamageTest`、`HysilensBarrierRetaliationTest`）。
   `RAISE_SKILL_LEVEL { skill_id }`（不带 `memosprite`）可提升角色自己没有 `SkillType` 命名的数据槽位（1506 E3 的强化普攻与盲盒子技能8/10/12/18）；`CanHit.skillLevel` 对 Character 同时读该 per-battle 数据槽等级，命中同一行时优先数据槽、不与 SkillType raise 相加（判据 `SilverWolfLV999EidolonLevelsTest`）。
-  `NumberProvider { type:"skill_param", slot:<角色数据槽>, index }` 是上述任意数据槽的读取端（与具名 `skill` 二选一）；无 SkillType 的槽从角色通常基础等级起算并应用数据槽 `RAISE_SKILL_LEVEL.skill_id`，已命名槽仍走原等级路径。读者1408 `ult_transformation` 的槽5 ATK/HEALTH 0.8/2.7（E5后0.88/2.97，实际增量×1.1，判据 `PhainonEidolonsTest.eidolonFiveUsesRaisedSlotFiveRowForTheTransformationBlock`）。
+  `NumberProvider { type:"skill_param", slot:<角色数据槽>, index }` 是上述任意数据槽的读取端（与具名 `skill` 二选一）；无 SkillType 的槽从角色通常基础等级起算并应用数据槽 `RAISE_SKILL_LEVEL.skill_id`，已命名槽仍走原等级路径；可选 `base_level` 指定未命名槽的基础等级（1505槽29=Lv1，阿哈2魂由 `RAISE_SKILL_LEVEL.skill_id:29` +1 到Lv2）。读者1408 `ult_transformation` 的槽5 ATK/HEALTH 0.8/2.7（E5后0.88/2.97，实际增量×1.1，判据 `PhainonEidolonsTest.eidolonFiveUsesRaisedSlotFiveRowForTheTransformationBlock`）。
   `AttributeType.ELATION_SKILL_DAMAGE_BOOST`：仅对 `SkillExecutor` 结算的真实 `ElationDamage` 技能行在欢愉公式之后再乘 `(1+属性)`，不触碰其他欢愉实例；`DamageType.ELATION` 不吃普通增伤/基础倍率/终伤桶，E4的「原伤害150%」需此独立槽（1502，判据 `YaoGuangEidolonFourTest`）。
   `DAMAGE { elation_boost_from_owner_if_higher: true }`：规则主人结算的欢愉实例，比较**触发事件 actor（攻击者）**与规则主人的 `ELATION_DAMAGE_BOOST`，取较高者的欢愉度因子；实例仍由规则主人造成，增笑/笑点等其余项不改。读者 1502 天赋「若攻击者欢愉度低于爻光，则使用爻光欢愉度计算」（判据 `YaoGuangHigherElationTalentTest`）。
   `skill_point_spent_this_cast` 数值变量（1=本次请求真实支付过战技点，0=未支付如普攻/被waive的战技，施放外NaN）：`Battle.onSkillPointSpent` 记录正数支付，`beginCast` 带入 PendingCast。读者 1502 天赋实际消耗战技点额外触发一次（判据 `YaoGuangSpentSkillPointTalentTest`）。
