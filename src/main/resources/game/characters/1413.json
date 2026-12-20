@@ -1060,6 +1060,23 @@
       ],
       "source": "1413 长夜月 行迹 天亮了，雨落了 (1413103): 「队伍中「记忆」命途角色数量等于1/2/3/4或以上时，长夜月的战技持续期间额外使我方全体忆灵暴击伤害提高5%/15%/50%/65%。」",
       "_note": "行迹 天亮了，雨落了：「队伍中「记忆」命途角色数量等于 **4**或以上时，长夜月的战技持续期间**额外**使我方全体忆灵暴击伤害提高 **65%**」= SKILL_CAST + actor==self + allies_with_path:remembrance >= 4 → `MODIFY_ATTR CRIT_ATTACK 0.65 turns2 coexist target:all_summons`（与既有战技暴伤加成并存，期限同为2回合=战技持续期间）。判据 `EvernightTest.herClearSkyTraceTiersByRemembranceCount`。"
+    },
+    {
+      "on": "BATTLE_START",
+      "id": "eidolon6_all_allies_gain_resistance_penetration",
+      "min_eidolon": 6,
+      "do": [
+        {
+          "op": "MODIFY_ATTR",
+          "attribute": "DAMAGE_PENETRATION",
+          "percent": 0.2,
+          "permanent": true,
+          "coexist": true,
+          "target": "all_allies"
+        }
+      ],
+      "source": "1413 长夜月 星魂 6 就这样，一直: 「长夜月在场时，我方全体目标的全属性抗性穿透提高20%。忆灵「长夜」施放【迷梦，流失，如露】后，长夜月获得本次攻击消耗【忆质】数量的30%。」",
+      "_note": "星魂6 第一句「长夜月在场时，**我方全体目标的全属性抗性穿透提高20%**」= BATTLE_START + min_eidolon6 → `MODIFY_ATTR DAMAGE_PENETRATION 0.2 permanent coexist target:all_allies`（抗性穿透是攻击侧属性；全队，不只是自己/忆灵）。判据 `EvernightTest.herSixthEidolonPiercesForTheWholeParty`。仍开：第二句忆灵施放迷梦后按本次消耗的30%回复忆质。"
     }
   ],
   "resources": [
@@ -1086,6 +1103,7 @@
     "⭐ **行迹 烛火起，烛火熄 已落地（2026-12-20）**：`trace_candle_light_battle_start_gains_energy_and_memory`（BATTLE_START → GAIN_ENERGY70 + myriad_essence1）；`trace_candle_light_her_skill_gains_energy_and_memory`（SKILL_CAST actor==self → +5能量+1忆质）；`trace_candle_light_memosprite_skill_gains_energy_and_memory`（**SUMMON_ATTACK** + actor is_summon → +5能量+1忆质；Servant类技能不发SKILL_CAST，改为SUMMON_ATTACK才覆盖实际忆灵技能；这是「我方忆灵」=任意友方忆灵，OwnSummonGateTest 的 DELIBERATE_ANY_SUMMON_RULES 已加此规则并注明理由）。判据 `EvernightTest.herCandleLightTracePaysAtBattleStartAndOnSkills`。波及的基线已更新：`herMemospriteSkillGrantsOneMemoryPerCast` 起始1、每次+2（梦技+1 + 行迹忆质+1；2次后5）；`anotherCharactersMemospriteGrantsNothing` 现在=2（起始1+行迹1，旧梦技回点规则仍不误给）；`EvernightDreamDumpTest` 余3；`TimeOdeMemoryTest` with=2/without=1；`SummonOpTest` 1413 BATTLE_START规则数5→6；`EvernightServantSegmentsTest` 改 alwaysRoll(1.0) 防暴击并把开局1忆质置0后仍测六段纯份额。仍为 partial：其余技能从句与星魂未逐节列出。",
     "⭐ **星魂1 的敌方数量忆灵增伤现已有门（2026-12-20）**：四条 `talent_memosprite_damage_enemy_count_4/3/2/1`（+20/25/30/50%）其实原文在星魂1「长夜月在场时，场上敌方目标数量等于4或以上/3/2/1名时，我方忆灵造成的伤害为原伤害的120%/125%/130%/150%」——之前漏了 `min_eidolon:1`，E0 也吃。现已加 `min_eidolon:1`。判据 `EvernightTest.fewerEnemiesMeansMoreMemospriteDamage`（改为E1），新增 `enemyCountScalingIsEidolonOneOnly`（E0 一敌/四敌比值1，E1 300/240=1.25）；`ArcadiaDamageTest.theMemoSpriteIsBoostedToo` 的 E0 ratio 从1.08改为精确1.12（唯一剩余的遗器+12%）。",
     "⭐ **星魂2 第一句已落地（2026-12-20）**：`eidolon2_evening_and_evey_crit_damage_up`（BATTLE_START + min_eidolon2 → self 与 summon 各 CRIT_ATTACK +0.4 permanent coexist）。判据 `EvernightTest.herSecondEidolonRaisesCritDamageForBoth`。仍开（未写）星魂2其余两句：「每当长夜月获得【忆质】时，获得的数量+2」（会递归改所有获得资源的事件）、「施放终结技时额外获得2点【至暗之谜】充能」。其它未完成面同旧记录。",
-    "⭐ **行迹 天亮了，雨落了 已落地（2026-12-20）**：四条 `trace_clear_sky_remembrance_count_1/2/3/4_raises_memosprite_crit`（SKILL_CAST+actor==self；`allies_with_path:remembrance` 恰好1/2/3/≥4 → `MODIFY_ATTR CRIT_ATTACK 0.05/0.15/0.50/0.65 turns2 coexist target:all_summons`，战技持续期间叠加）。判据 `EvernightTest.herClearSkyTraceTiersByRemembranceCount`（队伍用记忆命途角色个数1→4实测额外暴伤；基础战技暴伤份额另计）。"
+    "⭐ **行迹 天亮了，雨落了 已落地（2026-12-20）**：四条 `trace_clear_sky_remembrance_count_1/2/3/4_raises_memosprite_crit`（SKILL_CAST+actor==self；`allies_with_path:remembrance` 恰好1/2/3/≥4 → `MODIFY_ATTR CRIT_ATTACK 0.05/0.15/0.50/0.65 turns2 coexist target:all_summons`，战技持续期间叠加）。判据 `EvernightTest.herClearSkyTraceTiersByRemembranceCount`（队伍用记忆命途角色个数1→4实测额外暴伤；基础战技暴伤份额另计）。",
+    "⭐ **星魂6 第一句已落地（2026-12-20）**：`eidolon6_all_allies_gain_resistance_penetration`（BATTLE_START + min_eidolon6 → all_allies `MODIFY_ATTR DAMAGE_PENETRATION 0.2 permanent coexist`）。判据 `EvernightTest.herSixthEidolonPiercesForTheWholeParty`（长夜月与队友都+0.2；E0无）。仍开第二句：忆灵施放【迷梦，流失，如露】后，长夜月获得本次攻击消耗【忆质】数量的30%（需记录本次消耗量）。"
   ]
 }

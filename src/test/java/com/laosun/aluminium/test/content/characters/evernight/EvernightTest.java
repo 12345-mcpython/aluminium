@@ -233,6 +233,30 @@ public class EvernightTest {
         return gained - baseSkillShare - 0.15;
     }
 
+    /** Eidolon 6 first clause: Evernight and every ally get +20% all-type RES penetration while she is on the field. */
+    @Test
+    public void herSixthEidolonPiercesForTheWholeParty() {
+        Character e0 = CharacterFactory.create(EVERNIGHT, LEVEL);
+        Character ally0 = CharacterFactory.create(ALLY, LEVEL);
+        Battle base = BattleFixture.started(List.of(e0, ally0), List.of(BattleFixture.monster()),
+                BattleFixture.seeded());
+        base.processRequests();
+        double self0 = e0.getAttribute(AttributeType.DAMAGE_PENETRATION).get();
+        double allyBase = ally0.getAttribute(AttributeType.DAMAGE_PENETRATION).get();
+
+        Character e6 = CharacterFactory.create(EVERNIGHT, LEVEL);
+        e6.setEidolonRank(6);
+        Character ally6 = CharacterFactory.create(ALLY, LEVEL);
+        Battle battle = BattleFixture.started(List.of(e6, ally6), List.of(BattleFixture.monster()),
+                BattleFixture.seeded());
+        battle.processRequests();
+        Assertions.assertEquals(self0 + 0.20, e6.getAttribute(AttributeType.DAMAGE_PENETRATION).get(), 1e-9,
+                "Evernight herself gains 20% all-type RES penetration");
+        Assertions.assertEquals(allyBase + 0.20,
+                ally6.getAttribute(AttributeType.DAMAGE_PENETRATION).get(), 1e-9,
+                "every ally also gains 20% all-type RES penetration");
+    }
+
     /**
      * 1413 长夜月's ultimate deals its damage <b>through her memosprite</b> 「长夜」.
      *
