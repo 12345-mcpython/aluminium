@@ -12,7 +12,7 @@
   "_gaps": [
     "✅ **终结技的嘲讽两半已落地（2026-12-03）**：被指定目标 = `ult_heal_charge_and_taunt` 里的 `TAUNT target: target`，邻居 = `ult_taunts_the_neighbours`（`target: adjacent_enemies`）；判据 `Mydei1404Test.theUltimateTauntsTheTargetAndItsNeighbours`。⭐ 原登记说「没有写法」—— `adjacent_enemies` 就是那个选择器。",
     "✅ **天赋「每损失1%生命值积攒1点充能」已落地（2026-12-20）**：`talent_charges_one_per_percent_hp_lost`（HP_LOST + target==self + `!self has_state internal:1404/lethal_guard` → GAIN_RESOURCE `internal:1404/talent_charge` value `floor(min(event_amount/owner HEALTH*100, 200))`）；`bloodfeud_survives_a_lethal_blow_and_ends` 末尾 APPLY_BUFF `internal:1404/lethal_guard` turns1，后续 `talent_clear_lethal_guard_after_hp_lost`（HP_LOST，同事件排在gain之后）清掉 guard，于是致命攻击先清空后 HP_LOST 不再反加。判据 `Mydei1404Test.talentChargesFromHpLostButNotAfterTheLethalBlow`（损失25%→25点；致命后仍0且guard清除），既有 `aLethalBlowEndsItAndHeSurvives` 继续通过。`internal:1404/lethal_guard` 已加入 state_names（owner1404 used_by1404）。⚠ HP_LOST 的主体字段是 `target` 不是 `actor`（实测 actor==self 不触发，已改 target==self）。",
-    "⛔ 【血仇】「防御力保持为 0」未写（需要钉住/乘法修饰）",
+    "✅ **【血仇】「防御力保持为0」已落地（2026-12-20）**：`talent_enters_bloodfeud_at_a_hundred` 与 `eidolon6_enters_bloodfeud_at_once` 在进入血仇时都追加 `MODIFY_ATTR DEFENCE percent:-1.0 permanent buff:char:1404/blood_feud target:self`（与生命上限+50%同一个状态tag；退出REMOVE_STATE blood_feud时一并失效）。判据 `Mydei1404Test.bloodfeudPinsDefenceToZero`（进血仇后 DEF=0；致命退出后恢复原值）。SameEffectTwiceGuardTest 的基线表为1404的两个进入触发点登记了合法的 one effect two triggers。",
     "✅ **「受到致命攻击时不会倒下、清空充能、退出【血仇】、回复 50% 生命上限」已落地**：`bloodfeud_survives_a_lethal_blow_and_ends`（`LETHAL_DAMAGE` + `self has_state 血仇` → `SPEND_RESOURCE spendAll` + `REMOVE_STATE 血仇` + `HEAL 50%` 上限），判据 `Mydei1404Test.aLethalBlowEndsItAndHeSurvives` / `withoutBloodfeudTheBlowKills`。⭐ 原登记说过期了：这条早就写完并有两条判据（一条正、一条反）。",
     "⛔ 150 点【弑神登神】优先攻击终结技标记目标 / 1415 忆灵技 8 免费施放未写。**星魂已读（2026-11-11）**：2 前半 = `eidolon2_the_bloodfeud_pierces_fifteen_percent`（`DEALING_DAMAGE` + `self has_state 血仇` + `MODIFY_ATTR DEFENCE_IGNORE 0.15` + `instance: true`）；4 = `eidolon4_the_bloodfeud_crits_harder`（同形，`CRIT_ATTACK 0.3`）+ `eidolon4_a_hit_heals_ten_percent`（`TAKING_HIT` → `HEAL 10% 生命上限`）；6 前半 = `eidolon6_enters_bloodfeud_at_once`（`APPLY_BUFF 血仇` + 状态自己的 `生命上限 +50%`）；3/5 = 等级（早就在）。判据 `Mydei1404Test`。⛔ **仍未写**：① 星魂 1「【弑神登神】主目标**伤害倍率 +30%**，且**变成对敌方全体**造成等同主目标倍率的虚数伤害」—— 倍率与目标形状都来自**技能行**（`MODIFY_RULE` 改不了行）；② 星魂 2 后半「接受治疗后 **40%** 治疗数值转化为充能，累计不超过 **40** 点，任意单位行动后重置」—— 要一个**每次行动重置的累计器** ✗；③ ✅ 星魂 6 后半「【弑神登神】所需充能**降低至 100 点**」**已落地（2026-12-03）**：`bloodfeud_godslayer_at_a_hundred_eidolon6` 是基础那条的 E6 变体（门槛与 `SPEND_RESOURCE` 都是 100，基础那条加 `max_eidolon: 5` 互斥），判据 `Mydei1404Test.theSixthEidolonLowersTheGodslayerCostToOneHundred`。",
     "⭐ 以上 2026-12-20 新增两条 HP_LOST 规则（计入规则数）；本轮未解决其它 gap：#2【血仇】防御保持0、#3 星魂1、#4 星魂2后半/150点优先目标/1415忆灵技8免费施放。",
@@ -173,10 +173,18 @@
           "permanent": true,
           "buff": "char:1404/blood_feud",
           "target": "self"
+        },
+        {
+          "op": "MODIFY_ATTR",
+          "attribute": "DEFENCE",
+          "percent": -1.0,
+          "permanent": true,
+          "buff": "char:1404/blood_feud",
+          "target": "self"
         }
       ],
       "source": "1404 万敌 天赋 以血还血 (140404)：「**充能达到 100 时消耗 100 点充能进入【血仇】状态**并回复等同于万敌 **15%** 生命上限的生命值，同时**行动提前 100%**」",
-      "_note": "⭐ 2026-10-02：**进入【血仇】** ✓（阈值 100 ✓／消耗 100 ✓／治疗 15% ✓／行动提前 100% ✓）。⚠ **仍登记**：状态内的属性块（生命上限提高、**防御力保持为 0** ✗）与「每损失 1% 生命积攒 1 点充能」✗（比值无效果层拼法 ✗）。\n⭐ 2026-10-02：**状态内的生命上限** ✓（`HEALTH +50%` ✓ ⾋ `buff: \"血仇\"` 绑定 ✓）—— ⚠ **“防御力保持为 0”仍登记** ✗（那是**钉住**，需要**乘法**修饰 ✗）。 ⭐ **2026-10-02 补上 `!self has_state 血仇`** ✓：❗ 实测——没有它时，这条在**已在【血仇】中**仍会再次消耗 100 点 ✗ ⇒ 充能**永远攒不到 150** ✗（而同一条天赋里的下一句正需要 150 ✓）。⚠ 否定的写法：`!` 前缀早就被解析 ✓（只允许否定 `PartyCondition` ✓，而 `has_state` 读的就是单位的增益 ✓）。"
+      "_note": "⭐ 2026-10-02：**进入【血仇】** ✓（阈值 100 ✓／消耗 100 ✓／治疗 15% ✓／行动提前 100% ✓）。⚠ **仍登记**：状态内的属性块（生命上限提高、**防御力保持为 0** ✗）与「每损失 1% 生命积攒 1 点充能」✗（比值无效果层拼法 ✗）。\n⭐ 2026-10-02：**状态内的生命上限** ✓（`HEALTH +50%` ✓ ⾋ `buff: \"血仇\"` 绑定 ✓）—— ⚠ **“防御力保持为 0”仍登记** ✗（那是**钉住**，需要**乘法**修饰 ✗）。 ⭐ **2026-10-02 补上 `!self has_state 血仇`** ✓：❗ 实测——没有它时，这条在**已在【血仇】中**仍会再次消耗 100 点 ✗ ⇒ 充能**永远攒不到 150** ✗（而同一条天赋里的下一句正需要 150 ✓）。⚠ 否定的写法：`!` 前缀早就被解析 ✓（只允许否定 `PartyCondition` ✓，而 `has_state` 读的就是单位的增益 ✓）。 ⭐ 2026-12-20：补【血仇】「防御力保持为0」= 进入血仇时追加 `MODIFY_ATTR DEFENCE percent:-1.0 permanent buff:char:1404/blood_feud target:self`（与生命上限+50%同一个状态tag，退出REMOVE_STATE blood_feud时一并失效）。判据 `Mydei1404Test.bloodfeudPinsDefenceToZero`。"
     },
     {
       "on": "LETHAL_DAMAGE",
@@ -530,10 +538,18 @@
           "permanent": true,
           "buff": "char:1404/blood_feud",
           "target": "self"
+        },
+        {
+          "op": "MODIFY_ATTR",
+          "attribute": "DEFENCE",
+          "percent": -1.0,
+          "permanent": true,
+          "buff": "char:1404/blood_feud",
+          "target": "self"
         }
       ],
       "source": "1404 万敌 星魂 6 往日攀陟沉积的血山: 「进入战斗时立刻进入【血仇】状态且【弑神登神】所需的充能值降低至100点。」",
-      "_note": "「**进入战斗时立刻进入【血仇】状态**」—— `BATTLE_START` + `APPLY_BUFF 血仇` + **状态自己的那条生命上限修饰**（`MODIFY_ATTR HEALTH` + `buff: 血仇`，与天赋进状态那一条**逐字同形** ✓：进入【血仇】就是「状态 + 它的 +50% 生命上限」两件事，只写状态会让 E6 的【血仇】比天赋的弱一半 ✗）。⚠ 天赋那条有 `!self has_state 血仇` 的门 ✓ ⇒ 开场已在【血仇】时不会被再进一次、也不会重复加生命上限 ✓。⛔ **同句后半未写**：「【弑神登神】所需的充能值**降低至 100 点**」—— 那个 150 是**规则条件里的字面量**（`self_resource:天赋充能 >= 150` + `SPEND_RESOURCE 150`），`MODIFY_RULE` 只改 amount / duration / chance，改不了**条件里的阈值** ✗。",
+      "_note": "「**进入战斗时立刻进入【血仇】状态**」—— `BATTLE_START` + `APPLY_BUFF 血仇` + **状态自己的那条生命上限修饰**（`MODIFY_ATTR HEALTH` + `buff: 血仇`，与天赋进状态那一条**逐字同形** ✓：进入【血仇】就是「状态 + 它的 +50% 生命上限」两件事，只写状态会让 E6 的【血仇】比天赋的弱一半 ✗）。⚠ 天赋那条有 `!self has_state 血仇` 的门 ✓ ⇒ 开场已在【血仇】时不会被再进一次、也不会重复加生命上限 ✓。⛔ **同句后半未写**：「【弑神登神】所需的充能值**降低至 100 点**」—— 那个 150 是**规则条件里的字面量**（`self_resource:天赋充能 >= 150` + `SPEND_RESOURCE 150`），`MODIFY_RULE` 只改 amount / duration / chance，改不了**条件里的阈值** ✗。 ⭐ 2026-12-20：补【血仇】「防御力保持为0」= 进入血仇时追加 `MODIFY_ATTR DEFENCE percent:-1.0 permanent buff:char:1404/blood_feud target:self`（与生命上限+50%同一个状态tag，退出REMOVE_STATE blood_feud时一并失效）。判据 `Mydei1404Test.bloodfeudPinsDefenceToZero`。",
       "_status": "implemented"
     },
     {

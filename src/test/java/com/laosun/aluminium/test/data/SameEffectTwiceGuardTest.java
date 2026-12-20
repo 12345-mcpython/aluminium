@@ -92,6 +92,9 @@ public class SameEffectTwiceGuardTest {
             // 「她行动」与「衣匠行动」是同一句话的两个触发点，而条件 DSL 没有析取 ⇒ 两条规则都要给阿格莱雅自己一层；
             // 衣匠那一层也由两个触发点各给一次（她行动给 summon，衣匠行动给 actor）。属于 one effect, two triggers。
             Map.entry("characters/1402.json :: MODIFY_ATTR|DEFENCE_IGNORE|0.14|self|-|true", 2),
+            // 1404 万敌：【血仇】的「防御力保持为0」要在两条不同的进入规则里各挂一次
+            // （充满100自动进入 / E6战斗开始立即进入），one effect, two triggers.
+            Map.entry("characters/1404.json :: MODIFY_ATTR|DEFENCE|-1.0|self|-|true", 2),
             Map.entry("characters/1409.json :: MODIFY_ATTR|DAMAGE_PENETRATION|0.2|all_allies|-|true", 2),
             // 1410 海瑟音：行迹「征服的剑旗」在战斗开始时展开与终结技相同的结界，所以两条减益要在
             // 开场与终结技两个触发点各给一次（one effect, two triggers）。

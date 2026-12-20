@@ -77,6 +77,26 @@ public class Mydei1404Test {
     private static final String STATE = "char:1404/blood_feud";
     private static final String CHARGE = "internal:1404/talent_charge";
 
+    /** 天赋: 「【血仇】状态下…防御力保持为0」 while the state is active, restored when it ends. */
+    @Test
+    public void bloodfeudPinsDefenceToZero() {
+        Character him = CharacterFactory.create(MYDEI, 80, false, null, null, 0);
+        Battle battle = BattleFixture.started(List.of(him), List.of(BattleFixture.monster()),
+                BattleFixture.seeded());
+        battle.processRequests();
+        double defence = him.getAttribute(AttributeType.DEFENCE).get();
+        Assertions.assertTrue(defence > 0, "precondition: normal defence");
+        chargeToAHundred(battle, him);
+        Assertions.assertTrue(him.getBuffManager().hasState(STATE), "precondition: entered Bloodfeud");
+        Assertions.assertEquals(0.0, him.getAttribute(AttributeType.DEFENCE).get(), 1e-9,
+                "防御力保持为0 while 血仇 is active");
+        battle.applyTrueDamage(battle.enemies().getFirst(), him, DamageElement.ICE, him.getCurrentHp() * 2.0);
+        battle.processRequests();
+        Assertions.assertFalse(him.getBuffManager().hasState(STATE), "the lethal blow exits Bloodfeud");
+        Assertions.assertEquals(defence, him.getAttribute(AttributeType.DEFENCE).get(), 1e-9,
+                "leaving 血仇 removes the Defence pin together with the state");
+    }
+
     // ==================================================================
     // The technique: 80% of his Max HP, gated on the technique state.
 
