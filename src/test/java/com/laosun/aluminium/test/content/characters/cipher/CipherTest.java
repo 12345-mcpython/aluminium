@@ -347,6 +347,27 @@ public class CipherTest {
                 "12% of the 501 actual HP loss; the rest of the 10000 settled hit is overflow and is not recorded");
     }
 
+    /** Technique: its opening AoE triples the record gained from that damage (12% base + 200% more = 36%). */
+    @Test
+    public void herTechniqueOpeningDamageTriplesTheRecordGain() {
+        Character cipher = CharacterFactory.create(CIPHER, LEVEL);
+        Enemy enemy = BattleFixture.dummy();
+        Battle battle = new Battle(List.of(cipher), List.of(enemy), BattleFixture.seeded());
+        List<Double> losses = new ArrayList<>();
+        battle.addDamageObserver((damage, applied, hpLoss, shieldAbsorbed, died) -> {
+            if (damage.getAttacker() == cipher) {
+                losses.add(hpLoss);
+            }
+        });
+        battle.markTechniqueUsed(cipher);
+        battle.startBattle();
+        battle.processRequests();
+        double lost = losses.stream().mapToDouble(Double::doubleValue).sum();
+        Assertions.assertTrue(lost > 0, "precondition: the technique's opening AoE removes HP");
+        Assertions.assertEquals(lost * 0.36, cipher.getResources().value("char:1406/recorded_value"), 2.0,
+                "12% base + an extra 200% of that share (24%) on the technique damage = 36%");
+    }
+
     /** Ultimate: 25% + 75% (split) of the recorded value as true damage, then the record is cleared. */
     @Test
     public void theUltimatePaysTrueDamageFromTheRecordedValueAndClearsIt() {

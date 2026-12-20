@@ -24,7 +24,8 @@
     "⭐ **星魂6 第三句 已落地（2026-12-20）**：在 `ult_spends_recorded_value_for_true_damage` 的do末尾追加 effect-level `min_eidolon:6` 的 `GAIN_RESOURCE recorded_value amountFromPrevious:true amountPercent:0.2 target:self`。它紧跟 `SPEND_RESOURCE recorded_value spendAll`，`amountFromPrevious`取实际消耗的清空值，返还20%。判据 `CipherTest.herSixthEidolonRefundsTwentyPercentOfTheClearedRecord`（E6种子1000，清空后记录=200；E5对照=0）。⚠ 星魂6仍未写：天赋追击伤害提高350%（总450%）与追击额外记录非溢出16%。",
     "⭐ **星魂6 第一句 已落地（2026-12-20）**：`eidolon6_talent_followup_damage_up_three_hundred_fifty_percent`（BATTLE_START+min6 → MODIFY_RULE talent_reaction_followup effect_percent_scale:4.5；+350%总倍率×4.5）。判据 `CipherTest.herSixthEidolonRaisesTheTalentFollowupDamageByThreeHundredFiftyPercent`（E5/E6最大Cipher ADDITIONAL final比4.5）。⚠ 仍未写同句后半「记录时额外记录该攻击造成的非溢出伤害的16%」，以及不记溢出、秘技+200%等。",
     "⭐ **星魂6 第二句 已落地（amountFromEvent口径，2026-12-20）**：`eidolon6_followup_extra_record_marker_start` / `_marker_end` 用 E6+ALLY_ATTACK门在天赋追击前后挂/摘 `internal:1406/e6_followup_marker`；`eidolon6_talent_followup_records_extra_sixteen_percent`（FOLLOW_UP + actor==self + marker + min6 → GAIN_RESOURCE recorded_value amountFromEvent amountPercent:0.16）只在天赋追击的FOLLOW_UP上额外记录16%。判据 `CipherTest.herSixthEidolonRecordsAnExtraSixteenPercentOfTheTalentFollowUp`。⚠ 未解决：若该发溢出，16%仍按settled(amountFromEvent)而非实际HP loss，和全句「非溢出」同一未做项。",
-    "⭐ **「不记录溢出伤害」已落地（2026-12-20）**：在 NumberProviders 新增 `target_hp_lost`（ctx.battle().hpLostInLastInstance(ctx.target())，DAMAGE_SETTLED/FOLLOW_UP结算后实际HP损失）。全部记录入口改挂 `DAMAGE_SETTLED` 或 `FOLLOW_UP` 并 `GAIN_RESOURCE value:{mul:[target_hp_lost,份额]}`：基础0.12；星魂1改为独立同门+0.06（不再用 effect_percent_scale，因 const 不会被乘）；神行宝鞋0.06/0.12；星魂6额外0.16。玩家/敌方溢出部分不计入记录值。⚠ 旧 gap 里的 DEALING_DAMAGE/amountFromEvent 已过时，以本条为准。"
+    "⭐ **「不记录溢出伤害」已落地（2026-12-20）**：在 NumberProviders 新增 `target_hp_lost`（ctx.battle().hpLostInLastInstance(ctx.target())，DAMAGE_SETTLED/FOLLOW_UP结算后实际HP损失）。全部记录入口改挂 `DAMAGE_SETTLED` 或 `FOLLOW_UP` 并 `GAIN_RESOURCE value:{mul:[target_hp_lost,份额]}`：基础0.12；星魂1改为独立同门+0.06（不再用 effect_percent_scale，因 const 不会被乘）；神行宝鞋0.06/0.12；星魂6额外0.16。玩家/敌方溢出部分不计入记录值。⚠ 旧 gap 里的 DEALING_DAMAGE/amountFromEvent 已过时，以本条为准。",
+    "⭐ **秘技「记录值提高200%」已落地（2026-12-20）**：`technique_opening_aoe` 的DAMAGE前后加 marker APPLY/REMOVE；新增 `technique_opening_damage_records_two_hundred_percent_more`（DAMAGE_SETTLED + actor is_ally + target老主顾 + damage_is_not_true + self has_state internal:1406/technique_record_marker → GAIN_RESOURCE recorded_value value target_hp_lost×0.24），叠加基础0.12=0.36（原记录×3）。判据 `CipherTest.herTechniqueOpeningDamageTriplesTheRecordGain`。state_names注册 marker。旧gap的「from_skill TECHNIQUE被拒」路线已作废（这里不靠 from_skill，而靠technique_opening_aoe同步栈内marker识别）。"
   ],
   "resources": [
     {
@@ -283,15 +284,26 @@
       ],
       "do": [
         {
+          "op": "APPLY_BUFF",
+          "buff": "internal:1406/technique_record_marker",
+          "turns": 1,
+          "target": "self"
+        },
+        {
           "op": "DAMAGE",
           "scale": "self_attr:ATTACK",
           "percent": 1,
           "element": "Quantum",
           "target": "all_enemies"
+        },
+        {
+          "op": "REMOVE_STATE",
+          "buff": "internal:1406/technique_record_marker",
+          "target": "self"
         }
       ],
       "source": "1406 赛飞儿 秘技 穿靴子的猫 (140607, Maze/Enhance): 「…持有【扎格列斯的祝福】期间进入战斗时，对敌方全体造成等同于赛飞儿100%攻击力的量子属性伤害，赛飞儿因该次伤害获得的记录值提高200%。」",
-      "_note": "「持有【扎格列斯的祝福】期间进入战斗时，对敌方全体造成等同于赛飞儿 **100% 攻击力**的量子属性伤害」—— 门槛 `self has_state 秘技` ✓（第 178 轮 ✓）；伤害**字面倍率** ✓。⚠ **登记**：「赛飞儿因该次伤害获得的**记录值提高 200%**」✗（记录器 ✗）与秘技的**大地图**部分 ✗。"
+      "_note": "「持有【扎格列斯的祝福】期间进入战斗时，对敌方全体造成等同于赛飞儿 **100% 攻击力**的量子属性伤害」—— 门槛 `self has_state 秘技` ✓（第 178 轮 ✓）；伤害**字面倍率** ✓。⚠ **登记**：「赛飞儿因该次伤害获得的**记录值提高 200%**」✗（记录器 ✗）与秘技的**大地图**部分 ✗。 ⚠ 2026-12-20：用 `internal:1406/technique_record_marker` 包住这条秘技开场AOE的DAMAGE（前APPLY_BUFF、后REMOVE_STATE），让新增的 `technique_opening_damage_records_two_hundred_percent_more` 只给这一发额外记录。"
     },
     {
       "on": "DEALING_DAMAGE",
@@ -683,6 +695,37 @@
       ],
       "source": "1406 赛飞儿 星魂 6 大盗无名天地间: 「赛飞儿天赋的追加攻击造成的伤害提高350%，记录时额外记录该攻击造成的非溢出伤害的16%。…」",
       "_note": "星魂6「记录时额外记录**该攻击**造成的非溢出伤害的**16%**」= FOLLOW_UP（Battle 在 applyAdditionalDamage 后以 settled 发事件）+ actor==self + self has_state marker（只见证天赋追击那个栈帧） + min6 → GAIN_RESOURCE recorded_value amountFromEvent amountPercent:0.16。⚠ `event_amount`是该发已结算的 settled；若它造成溢出，理论上的“非溢出”仍需用实际HP loss（与全条不记溢出同一个未做项），此处已沿用当前amountFromEvent口径。判据 `CipherTest.herSixthEidolonRecordsAnExtraSixteenPercentOfTheTalentFollowUp`（E6实打：记录≈18%×(追击+E4附加)+16%×追击；E5只有18%）。 ⚠ 2026-12-20 起用 target_hp_lost×0.16（FOLLOW_UP 时本次实例loss已写），该16%也不再含溢出。"
+    },
+    {
+      "on": "DAMAGE_SETTLED",
+      "id": "technique_opening_damage_records_two_hundred_percent_more",
+      "when": [
+        "actor is_ally",
+        "target has_state char:1406/regular_customer",
+        "damage_is_not_true",
+        "self has_state internal:1406/technique_record_marker"
+      ],
+      "do": [
+        {
+          "op": "GAIN_RESOURCE",
+          "resource": "char:1406/recorded_value",
+          "value": {
+            "type": "mul",
+            "inputs": [
+              {
+                "type": "target_hp_lost"
+              },
+              {
+                "type": "const",
+                "value": 0.24
+              }
+            ]
+          },
+          "target": "self"
+        }
+      ],
+      "source": "1406 赛飞儿 秘技: 「持有【扎格列斯的祝福】期间进入战斗时，对敌方全体造成等同于赛飞儿100%攻击力的量子属性伤害，赛飞儿因该次伤害获得的记录值提高200%。」",
+      "_note": "秘技「赛飞儿因该次伤害获得的记录值提高**200%**」= 在 technique_opening_aoe 的DAMAGE外面包 `internal:1406/technique_record_marker`，本规则 DAMAGE_SETTLED + actor is_ally + target老主顾 + damage_is_not_true + self has_state marker → GAIN_RESOURCE recorded_value value `target_hp_lost × 0.24`（基础12%的200%额外量；基础规则仍另给12% ⇒ 本次共36%，即原记录×3）。判据 `CipherTest.herTechniqueOpeningDamageTriplesTheRecordGain`（带秘技：loss合计×0.36；不带秘技：没有这次开场伤害/0记录）。⚠ 若同发还有星魂1/神行宝鞋的额外份额会照旧相加，未做复合乘算。"
     }
   ]
 }
