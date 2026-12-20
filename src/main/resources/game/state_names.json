@@ -4323,6 +4323,16 @@
       ],
       "zh": "忆质不少于16时的免控与净化守护",
       "key": "char:1413/memory_control_guard"
+    },
+    {
+      "name": "internal:1413/memory_action_spent",
+      "owner": "1413",
+      "kind": "internal",
+      "used_by": [
+        "1413"
+      ],
+      "zh": "忆质满16触发长夜立即行动后的等待梦技重置标记",
+      "key": "internal:1413/memory_action_spent"
     }
   ]
 }

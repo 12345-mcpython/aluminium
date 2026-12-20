@@ -71,4 +71,30 @@ public class EvernightRiddleImmunityTest {
         Assertions.assertEquals(before, her.getBuffManager().debuffResistOf(DebuffClass.CONTROL), 1e-9,
                 "falling below 16 removes the memory-threshold guard");
     }
+
+    @Test
+    public void sixteenMemoryMakesEveyActAgainOnlyAfterDream() {
+        Character her = CharacterFactory.create(1413, 80);
+        Battle battle = BattleFixture.started(List.of(her), List.of(BattleFixture.monster()), BattleFixture.seeded());
+        battle.processRequests();
+        Summon evey = battle.memospriteOf(her);
+        Assertions.assertNotNull(evey, "precondition: 长夜 is out");
+        String memory = "char:1413/myriad_essence";
+        String spent = "internal:1413/memory_action_spent";
+        her.getResources().get(memory).setValue(16);
+        battle.fire(TriggerPayload.ResourceChanged.of(TriggerEvent.RESOURCE_CHANGED, her, memory, 16));
+        battle.processRequests();
+        Assertions.assertTrue(her.getBuffManager().hasState(spent),
+                "the first time memory reaches 16 it spends the immediate-action chance");
+        her.getResources().get(memory).setValue(20);
+        battle.fire(TriggerPayload.ResourceChanged.of(TriggerEvent.RESOURCE_CHANGED, her, memory, 4));
+        battle.processRequests();
+        Assertions.assertTrue(her.getBuffManager().hasState(spent),
+                "further gains above 16 do not retrigger before the Dream skill");
+        Assertions.assertTrue(battle.castImmediate(evey.skillAt(7), evey, List.of(battle.enemies().getFirst())),
+                "precondition: the Dream skill casts at 20 memory");
+        battle.processRequests();
+        Assertions.assertFalse(her.getBuffManager().hasState(spent),
+                "using the Dream skill clears the spent marker, allowing the next trigger");
+    }
 }
