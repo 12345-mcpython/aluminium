@@ -177,6 +177,10 @@ public class SkillEffectSpec {
     @SerializedName("damage_parts")
     private List<DamagePart> damageParts;
 
+    /** Skill-row damage keeps its same multiplier row but settles as Elation damage (1506 enhanced Basic). */
+    @SerializedName("damage_as_elation")
+    private Boolean damageAsElation;
+
     /**
      * A share that <b>grows with a resource</b>: 「每有 #3 点【X】，则额外造成 #2%」 - or {@code null} for the ordinary
      * fixed row share.

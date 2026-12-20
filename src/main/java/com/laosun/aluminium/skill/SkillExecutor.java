@@ -602,7 +602,7 @@ public final class SkillExecutor {
         List<SkillEffectSpec.DamagePart> parts = damagePartsOf(skill);
         if (!parts.isEmpty()) {
             totalDamage += settleParts(battle, data, skill, user, element, params, mainTarget, parts, hitTargets,
-                    rowMultiplier(battle, skill, user));
+                    rowMultiplier(battle, skill, user), damageAsElationOf(skill));
             battle.fireAfterAttack(user, mainTarget, hitTargets, totalDamage, skill.getSkillSlot());
             return;
         }
@@ -842,6 +842,12 @@ public final class SkillExecutor {
         return parts == null ? List.of() : parts;
     }
 
+    /** Whether this curated row keeps its multiplier row but settles the instances as Elation damage. */
+    private static boolean damageAsElationOf(Skill skill) {
+        SkillEffectSpec spec = SkillEffects.forSkill(skill);
+        return spec != null && Boolean.TRUE.equals(spec.getDamageAsElation());
+    }
+
     /**
      * Settles a multi-part row: each part takes its <b>own</b> parameter from the same level row and reaches the shape
      * it names, in the order the description states them.
@@ -854,7 +860,8 @@ public final class SkillExecutor {
      */
     private static double settleParts(Battle battle, SkillData data, Skill skill, CanHit user, DamageElement element,
                                       List<Double> params, CanHit mainTarget,
-                                      List<SkillEffectSpec.DamagePart> parts, Set<CanHit> hitTargets, double rowMultiplier) {
+                                      List<SkillEffectSpec.DamagePart> parts, Set<CanHit> hitTargets, double rowMultiplier,
+                                      boolean asElation) {
         AttributeType baseAttribute = data.damageBaseAttribute();
         double total = 0;
         for (SkillEffectSpec.DamagePart part : parts) {
@@ -896,7 +903,8 @@ public final class SkillExecutor {
                     for (int repetition = 0; repetition < times; repetition++) {
                         for (Double ratio : ratios) {
                             total += hit(battle, data, user, element, partBase * ratio, mainTarget, hitTargets,
-                                    data.getStanceList().single() / instances, skill.getSkillSlot(), true);
+                                    data.getStanceList().single() / instances, skill.getSkillSlot(), true,
+                                    asElation ? DamageType.ELATION : null);
                         }
                     }
                 }
@@ -906,7 +914,8 @@ public final class SkillExecutor {
                         for (Double ratio : ratios) {
                             for (CanHit target : battle.targetableEnemies()) {
                                 total += hit(battle, data, user, element, partBase * ratio, target, hitTargets, stance,
-                                        skill.getSkillSlot(), target == mainTarget);
+                                        skill.getSkillSlot(), target == mainTarget,
+                                        asElation ? DamageType.ELATION : null);
                             }
                         }
                     }
@@ -929,7 +938,7 @@ public final class SkillExecutor {
                                 break;                          // nobody left to draw: the remaining instances are forfeit
                             }
                             total += hit(battle, data, user, element, partBase * ratio, victim, hitTargets, stance,
-                                    skill.getSkillSlot(), false);
+                                    skill.getSkillSlot(), false, asElation ? DamageType.ELATION : null);
                         }
                     }
                 }
@@ -1028,6 +1037,12 @@ public final class SkillExecutor {
     private static double hit(Battle battle, SkillData data, CanHit user, DamageElement element, double base,
                               CanHit target, Set<CanHit> hitTargets, double stanceDamage, int skillKey,
                               boolean mainTarget) {
+        return hit(battle, data, user, element, base, target, hitTargets, stanceDamage, skillKey, mainTarget, null);
+    }
+
+    private static double hit(Battle battle, SkillData data, CanHit user, DamageElement element, double base,
+                              CanHit target, Set<CanHit> hitTargets, double stanceDamage, int skillKey,
+                              boolean mainTarget, DamageType typeOverride) {
         if (target == null || target.isDeath()) {
             return 0;
         }
@@ -1042,7 +1057,7 @@ public final class SkillExecutor {
         // NOT boostable -- the ordinary DMG-boost zone must not touch it -- so its own zone cannot ride `addBoost`, which is
         // gated on `isBoostable()`. Measured: with `ELATION_DAMAGE_BOOST` at 0.8 the instance would still read
         // x1.0. Super break folds `SUPER_BREAK_BOOST` into its base the same way, for the same reason.
-        DamageType damageType = damageTypeOf(data);
+        DamageType damageType = typeOverride == null ? damageTypeOf(data) : typeOverride;
         // 「我方角色施放终结技造成伤害时，被视为发动了追加攻击」 (1507's Eidolon 2). The instance keeps its CAST CATEGORY
         // (so the ultimate's own scoped boost still applies) and still counts as an attack; only its damage TYPE is
         // reclassified, because that is where the engine keeps "is this a follow-up": `FOLLOW_UP_DAMAGE_BOOST` is gated
