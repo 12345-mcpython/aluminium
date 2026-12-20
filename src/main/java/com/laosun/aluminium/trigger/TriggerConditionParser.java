@@ -3387,7 +3387,8 @@ final class TriggerConditionParser {
      */
     private static final Set<TriggerEvent> CATEGORY_CARRYING_EVENTS =
             java.util.Set.copyOf(java.util.stream.Stream.concat(
-                    CAST_CARRYING_EVENTS.stream(), java.util.stream.Stream.of(TriggerEvent.HEALED)).toList());
+                    CAST_CARRYING_EVENTS.stream(), java.util.stream.Stream.of(TriggerEvent.HEALED,
+                            TriggerEvent.TOUGHNESS_REDUCED)).toList());
 
     /*
      * The resource behind a {@code self_resource:<NAME>} variable, or {@code null} for anything else.

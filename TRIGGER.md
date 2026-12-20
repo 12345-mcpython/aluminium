@@ -608,6 +608,7 @@ WAIVE_SKILL_COST
 | `original_damage` | — | 触发这一发本身的伤害 |
 | `settled_damage_this_event` | — | 本次触发已结算的总伤害 |
 | `event_amount` | — | 事件本身携带的量（如这次 `HP_LOST` 实际掉的血）；`GAIN_RESOURCE` 的 `value` 因此能写「每损失 1% 生命积攒 1 点」 |
+| `damage_stance` | — | 本次伤害实例**实际将削减**的韧性（已在伤害前按弱点/无视弱点、削韧效率、当前韧性条剩余量 cap；读者 1214 终结技增伤） |
 | `elation_base` | — | 欢愉体系的基础值 |
 | `cast_applied` | `state` | 本次施放实际施加了该状态的次数 |
 | `party_resource` | `resource` | 战利品级的队伍计数器 |

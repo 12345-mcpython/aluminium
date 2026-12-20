@@ -182,6 +182,21 @@ public class Damage {
     private double stance;
 
     /**
+     * The toughness this instance will ACTUALLY reduce from its target (after weakness/efficiency checks and capped
+     * by the remaining bar), recorded before the damage settles. Reader: 1214 Xueyi's Ultimate
+     * 「在本次攻击中，削减的韧性越多，造成的伤害越高」 through the {@code damage_stance} number provider, because the
+     * damage is assembled before {@code applyStanceDamage} narrows the nominal value.
+     */
+    @lombok.Getter
+    private double plannedStance;
+
+    /** Records the actual toughness reduction this hit is expected to take off the target. */
+    public Damage setPlannedStance(double value) {
+        this.plannedStance = value;
+        return this;
+    }
+
+    /**
      * The skill key (the loader's slot) of the cast that produced this instance.
      *
      * <p>Why it rides on the instance: {@code DEALING_DAMAGE} is the only event that has BOTH a target and, with this, the

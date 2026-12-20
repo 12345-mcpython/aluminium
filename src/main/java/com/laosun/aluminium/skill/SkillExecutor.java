@@ -1077,6 +1077,16 @@ public final class SkillExecutor {
         // damage, and "this damage's toughness reduction value" has to be readable there -- 1321/8006's super-break clauses are exactly that.
         // Note: Set BEFORE the settlement below: `DEALING_DAMAGE` is fired from inside `battle.applyDamage`.
         damage.setStance(stanceDamage);
+        // 「本次攻击中，削减的韧性越多，造成的伤害越高」 (1214 Xueyi's Ultimate): DEALING_DAMAGE is fired before the
+        // stance is taken off, so record what this hit will really reduce (weakness/efficiency/remaining-bar capped).
+        if (stanceDamage > 0 && damage.isCountsAsAttack() && target instanceof Enemy enemy
+                && !enemy.isBroken() && enemy.hasToughnessBar()) {
+            boolean ignoreWeakness = user.ignoresWeaknessThisCast();
+            if (ignoreWeakness || enemy.isWeakTo(element)) {
+                double effective = stanceDamage * (1 + user.getBuffManager().toughnessBoost());
+                damage.setPlannedStance(Math.min(enemy.getStance(), effective));
+            }
+        }
         // 「对指定敌方单体」/「对其相邻目标」: the one fact that separates a Blast's centre from its neighbours on the
         // instance a DEALING_DAMAGE rule is handed (1205's Eidolon 1). Set here because the shape logic lives here.
         damage.setMainTarget(mainTarget);

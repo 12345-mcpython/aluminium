@@ -39,7 +39,7 @@ public final class NumberProviders {
             "debuffs",
             // "场上每有 1 个敌方目标" (1312 Eidolon 1): a head COUNT.
             "units",
-            "original_damage", "settled_damage_this_event", "event_amount", "elation_base", "cast_applied",
+            "original_damage", "settled_damage_this_event", "event_amount", "damage_stance", "elation_base", "cast_applied",
             "party_resource", "energy", "skill_point", "steps",
             "add", "sub", "mul", "div", "min", "max", "negate", "abs", "avg", "floor",
             "uniform", "weighted_list");
@@ -111,6 +111,12 @@ public final class NumberProviders {
             // 「每损失 1% 生命值积攒 1 点充能」 (1404's talent): the event's own magnitude - the HP actually lost on this
             // HP_LOST - as a number an expression can divide by Max HP.
             case "event_amount" -> ctx.amount();
+            case "damage_stance" -> {
+                if (ctx.damage() == null) {
+                    throw new IllegalStateException("a \"damage_stance\" provider needs a damage instance");
+                }
+                yield ctx.damage().getPlannedStance();
+            }
             case "elation_base" -> TriggerMagnitudes.elationBase(ctx);
             case "cast_applied" -> castAppliedOf(provider, ctx);
             case "party_resource" -> partyResourceOf(provider, ctx);
@@ -263,6 +269,9 @@ public final class NumberProviders {
             }
             case "event_amount" -> {
                 // No fields: the firing's own announced magnitude.
+            }
+            case "damage_stance" -> {
+                // No fields: the planned actual toughness reduction riding the damage instance.
             }
             case "steps" -> {
                 if (provider.getCounter() == null || provider.getCounter().isBlank()) {

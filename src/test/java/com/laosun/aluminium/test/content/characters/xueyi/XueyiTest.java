@@ -315,10 +315,80 @@ public class XueyiTest {
         Assertions.assertTrue(healthy > 0, "precondition: the ultimate landed");
         Assertions.assertTrue(healthy > worn,
                 "「韧性 ≥ 上限的 50% ⇒ 终结技伤害 +10%」: " + healthy + " vs " + worn);
-        // The clause ADDS 0.1 to the boost zone, and the zone already carries her break-effect trace (0.373) plus 0.08
-        // from her own sources, so the settled ratio is 1 + 0.1/1.453 -- pinned with attribution, like the Eidolon 1 case.
-        Assertions.assertEquals(1 + 0.1 / 1.453, healthy / worn, 1e-3,
+        // The clause ADDS 0.1 to the boost zone. Both bars are at least 120 points, so the Ultimate's own
+        // toughness-based bonus (+60% at 40+ reduced) is the same on both and sits in the denominator with the
+        // existing zone (1.453 + 0.60). The settled ratio is 1 + 0.1/(1.453 + 0.6).
+        Assertions.assertEquals(1 + 0.1 / (1.453 + 0.6), healthy / worn, 1e-3,
                 "and it is the stated 10% ON TOP of the zone, not 10% of the final number");
+    }
+
+    /**
+     * 终结技: 「在本次攻击中，削减的韧性越多，造成的伤害越高，最多提高 60.00%」 — 15% of the Ultimate's max (60%) per
+     * 10 actual Toughness reduced, capped at 40 (so 10/20/30/40+ → +15/30/45/60%). The actual/remaining-bar-capped
+     * reduction is recorded on the instance before settlement as {@code damage_stance}.
+     */
+    @Test
+    public void theUltimateGainsSixtyPercentAtFortyToughnessReduced() {
+        double at5 = ultimateBoostRate(5);
+        double at10 = ultimateBoostRate(10);
+        double at20 = ultimateBoostRate(20);
+        double at30 = ultimateBoostRate(30);
+        double at40 = ultimateBoostRate(40);
+        double at50 = ultimateBoostRate(50);
+        Assertions.assertEquals(0.15, at10 - at5, 1e-9, "10 Toughness -> 15% of the max +60%");
+        Assertions.assertEquals(0.15, at20 - at10, 1e-9, "20 -> +30%: one more 15%");
+        Assertions.assertEquals(0.15, at30 - at20, 1e-9, "30 -> +45%");
+        Assertions.assertEquals(0.15, at40 - at30, 1e-9, "40 -> +60%");
+        Assertions.assertEquals(0.0, at50 - at40, 1e-9, "the cap stays +60% beyond 40");
+    }
+
+    /** The Ultimate instance's BoostArea rate when the target starts with {@code currentStance} toughness. */
+    private static double ultimateBoostRate(double currentStance) {
+        Character xueyi = CharacterFactory.create(XUEYI, LEVEL);
+        Enemy enemy = Enemy.fromAttributes("Toughness Dummy", 2_000_000, 500, 100, 90);
+        enemy.setMaxStance(10_000);
+        enemy.setStance(currentStance);
+        Battle battle = BattleFixture.started(new ArrayList<>(List.of(xueyi)), new ArrayList<>(List.of(enemy)),
+                BattleFixture.alwaysRoll(0.0));
+        double[] rate = {Double.NaN};
+        battle.addDamageObserver((damage, applied, hpLoss, shieldAbsorbed, died) -> {
+            if (damage.getAttacker() == xueyi && damage.getType() == DamageType.NORMAL
+                    && damage.getCastCategory() == com.laosun.aluminium.enums.SkillCategory.ULTRA) {
+                rate[0] = damage.boostArea().getRate();
+            }
+        });
+        battle.castImmediate(xueyi.getSkills().get(SkillType.ULTRA), xueyi, List.of(enemy));
+        battle.processRequests();
+        Assertions.assertFalse(Double.isNaN(rate[0]), "precondition: the Ultimate instance was observed");
+        return rate[0];
+    }
+
+    /** 天赋: every 30 Toughness SHE reduces adds a 【恶报】 stack (actual consumed amount, across all hit targets). */
+    @Test
+    public void herOwnToughnessFeedsKarmaAtThirtyPerStack() {
+        Character xueyi = CharacterFactory.create(XUEYI, LEVEL);
+        Enemy left = Enemy.fromAttributes("Left", 2_000_000, 500, 100, 90);
+        Enemy centre = Enemy.fromAttributes("Centre", 2_000_000, 500, 100, 90);
+        Enemy right = Enemy.fromAttributes("Right", 2_000_000, 500, 100, 90);
+        for (Enemy e : List.of(left, centre, right)) {
+            e.setMaxStance(1000);
+            e.setStance(1000);
+            e.addWeakness(DamageElement.QUANTUM);
+        }
+        Battle battle = BattleFixture.started(List.of(xueyi), List.of(left, centre, right), BattleFixture.alwaysRoll(0.0));
+        battle.castImmediate(xueyi.getSkills().get(SkillType.SKILL), xueyi, List.of(centre));
+        battle.processRequests();
+        // centre 60 + two neighbours 30 each = 120 actual Toughness -> floor(120/30) = 4 stacks.
+        Assertions.assertEquals(4, xueyi.getBuffManager().stacksOf(KARMA),
+                "战技的 60 + 30 + 30 = 120 点削韧 = 4 层【恶报】");
+
+        double before = xueyi.getBuffManager().stacksOf(KARMA);
+        battle.reduceToughness(xueyi, left, DamageElement.QUANTUM, 29,
+                com.laosun.aluminium.enums.SkillCategory.BPSKILL);
+        Assertions.assertEquals(before, xueyi.getBuffManager().stacksOf(KARMA), "29 < 30 adds no stack");
+        battle.reduceToughness(xueyi, left, DamageElement.QUANTUM, 30,
+                com.laosun.aluminium.enums.SkillCategory.BPSKILL);
+        Assertions.assertEquals(before + 1, xueyi.getBuffManager().stacksOf(KARMA), "30 actual Toughness adds one");
     }
 
     /** The ultimate's settled damage against an enemy whose toughness is at {@code fraction} of its maximum. */
