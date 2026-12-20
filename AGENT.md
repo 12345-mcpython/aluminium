@@ -167,6 +167,7 @@
 - 事件/寿命：`STACK_GAINED`、`OVERHEAL`、`SUMMON_LEFT`、`WEAKNESS_ADDED`、`HEALED`（携带 `fromCast`，可写
   `from_category`；`from_skill` 仍不可写，因为事件不带技能槽位）、`ATTACK_FINISHED`（带 `from_skill_id` 槽位，但
   `fromCast` 是 null ⇒ 只能按槽位筛，不能写 `from_skill`/`from_category`；读者 1205 行迹 无尽形寿的 slot 3）、
+  `SPEED_CHANGED`（速度修饰施加/移除或 `setAttribute` 真正改值时发，与行动条重排同一时刻；`actor` = `target` = 速度变化的单位、`amount` = 改后速度；读者 1406 行迹 神行宝鞋）、
   `next_skill:<槽位>`（下一次指定技能）、
   `until: cast_end` / `next_attack` / `next_skill` / `next_ultimate`、`while_state` / `while_holder_state` /
   `while_stacks` / `while_hp_percent` / `while_holder_hp_percent` / `while_summon_count` / `while_resource`；

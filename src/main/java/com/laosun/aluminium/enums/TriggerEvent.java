@@ -554,7 +554,26 @@ public enum TriggerEvent {
      * <p>{@code actor} is the unit that received the gift (it is the {@code target} too); the points ride in the
      * event's {@code amount}, which is what 「将其中的 50%」 reads.
      */
-    ELATION_GIFT_GAINED("ELATION_GIFT_GAINED", true);
+    ELATION_GIFT_GAINED("ELATION_GIFT_GAINED", true),
+
+    /**
+     * A unit's speed attribute has been changed through {@link com.laosun.aluminium.entity.CanHit#notifySpeedChanged()}.
+     *
+     * <p><b>Why it exists.</b> "While this unit's Speed is at least 140/170, its CRIT Rate is raised by 25%/50%"
+     * (1406 Cipher's trace 神行宝鞋) is a threshold on the <b>current</b> speed. Reading it only at battle start or on
+     * a later turn start delays the buff until the next turn boundary, although the action queue already reorders
+     * the moment the speed modifier lands. The announcement gives such a sentence the same moment.
+     *
+     * <p>{@code actor} and {@code target} are both the unit whose speed was announced; the event's {@code amount}
+     * is the unit's speed after the change. Every table on our side hears the event, so a rule about its own
+     * owner's speed needs {@code actor == self}. The emission point is {@code Battle.onSpeedChanged}, the same
+     * path that re-sorts the action queue.
+     *
+     * <p>Note: The event is emitted where speed changes are ANNOUNCED - attaching or removing a speed modifier,
+     * or {@code CanHit.setAttribute(SPEED, ...)} when the value differs. A live speed modifier whose share
+     * changes in place without a new announcement does not emit it (the same boundary the queue refresh has).
+     */
+    SPEED_CHANGED("SPEED_CHANGED", true);
 
     private static final Map<String, TriggerEvent> BY_NAME = new HashMap<>();
 

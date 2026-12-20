@@ -1253,6 +1253,12 @@ public class Battle implements BattlePort {
         }
         queue.refreshSpeed(target);
         currentMove = queue.getCurrentActor();       // the re-sort may have changed who is next
+        // The action bar has just been re-sorted from the accumulated progress; a rule that reads a threshold on the
+        // CURRENT speed must see the new value now rather than at the next turn start. actor = target = the changed
+        // unit, amount = its speed after the change.
+        double speed = target.getAttribute(AttributeType.SPEED) == null
+                ? 0 : target.getAttribute(AttributeType.SPEED).get();
+        fire(TriggerPayload.Simple.of(TriggerEvent.SPEED_CHANGED, target, target, 0, speed));
     }
 
     /**

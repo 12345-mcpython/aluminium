@@ -382,7 +382,7 @@ _note  _source  _status  _gaps  _divergences  _changelog  _literal_reason  _comm
 
 ---
 
-## 4. 事件（共 46 个）
+## 4. 事件（共 47 个）
 
 | 分类 | 事件 |
 |---|---|
@@ -393,9 +393,12 @@ _note  _source  _status  _gaps  _divergences  _changelog  _literal_reason  _comm
 | 击破与控制 | `BREAK` `BREAK_RECOVERING`（击破的敌人只剩最后一回合、即将恢复前） `TOUGHNESS_REDUCED` `WEAKNESS_ADDED` `DEBUFF_APPLIED` `STATE_ENDED` |
 | 资源 | `ENERGY_GAINED` `SKILL_POINT_GAINED` `SKILL_POINT_SPENT` `SKILL_POINT_OVERFLOWED` `RESOURCE_CHANGED` `STACK_GAINED`（层名随事件走）`ELATION_GIFT_GAINED`（某单位**到手**【好活当赏】；`actor` = 拿到的那位，点数在 amount 里）|
 | 召唤 | `SUMMONED` `SUMMON_LEFT` |
+| 属性 | `SPEED_CHANGED`（某单位的速度属性被改动；`actor` = `target` = 该单位，`amount` = 改动后的当前速度） |
 | 入场 | `ENEMY_ENTERED`（敌方单位**开战后**加入名册时；`actor` = 新来的；开战前摆好的名册不算）|
 
 ⚠ `SUMMON_LEFT` 是“忆灵离场”，不等于“死亡”；那种消失 `DEATH` 收不到，只有它收得到。收到它的是还活着的规则持有者，所以条件写 `actor is_summon`，不要用 `target == summon`。
+
+⚠ `SPEED_CHANGED` 与行动条重排同一时刻发出（`MODIFY_ATTR` 等速度修饰的施加/移除，以及 `setAttribute(SPEED, ...)` 真正改值时）：规则挂在 `SPEED_CHANGED` 上读当前速度即可即时响应，不必等 `TURN_START`。玩家侧各表都能收到，所以“自己的速度”要写 `actor == self`。原地重读的 live 修饰改值不发通知（与行动条刷新同一口径）。
 
 ### 4.1 一次施放的时序（选错事件常常没有报错）
 
