@@ -7,12 +7,12 @@
     "TALENT": 10,
     "ULTRA": 10
   },
-  "_status": "partial",
+  "_status": "implemented",
   "_note": "（原 `level_convention` 规则的 `_note`，2026-12-02 随 `skill_levels` 迁移并入 `_gaps`：其中「本文件说明自己的数字来自哪一行」那部分已由 `skill_levels` 取代，其余是登记。）\n本文件说明自己的数字来自哪一行（M-32）。⚠ **登记**：① **终结技** ✗ —— 「使指定敌方单体成为【饲饵】，对其造成 400% 攻击力雷伤，随后**立即对【饲饵】发动 1 次获得强化的天赋追加攻击**，且获得 **3 点充能**。强化天赋追加攻击**不消耗充能**，拥有【婪酣】时，**每消耗 4 层**【婪酣】**可额外造成 1 次** 200% 攻击力雷伤，且本次追加攻击过程中**对目标造成致命攻击时，会继续对新的【饲饵】造成伤害**，直至【婪酣】**小于 4 层**。若当前场上的**所有敌方目标都受到致命攻击**后强化天赋追加攻击会立即结束」✗ —— **立即施放一次技能** ✗ + **按层数阈值消耗并追加** ✗ + **击杀后改打新目标** ✗ + **按全场死亡状态结束** ✗（四样都缺 ✓）；② **星魂 2**「【婪酣】叠加上限提高至 **18 层**，每当不死途发动强化天赋追加攻击后，**返还**所移除【婪酣】层数的 **35%**」✗（**改写另一个规则的上限** ✗ + 返还 ✗）；③ **行迹**段落**为空** ✓（文档未列 ✓）⇒ 无可写 ✓。 ⚠ **普攻钉第 6 行，其余三槽第 10 行**：文档里每个角色的普攻都写「100% 攻击力」，而普攻表的**第 6 行**才是 1.0（第 10 行是 1.4）—— 逐角色比对，文档数值全部等于第 6 行（AGENT §0.2 第 29 条）。",
   "_gaps": [
-    "✅ **星魂 2 后半已落地（2026-12-20）**：「每当不死途发动强化天赋追加攻击后，返还所移除【婪酣】层数的35%」= 在 `ult_every_four_layers_add_one_more_hit` 的同一 `ULT_CAST` 内，额外段数与 `REMOVE_STACK` 用同一个 `internal:1504/ult_groups = floor(婪酣/4)`；效果级 `when:[eidolon >=2]` 的 `ADD_STACK gluttony value: floor(groups × 1.4)`（4层×35%=1.4/组，向下取整）+ max_stacks18。判据 `AshveilTest.ultExtraHitsConsumeFourLayersPerGroupAndE2RefundsThirtyFivePercent`（8技能层+终结技2层=10 → 2组，扣8剩2；E2返2剩4；9+2=11→仍2组扣8剩3）。",
-    "⭐ **行迹 罪途 / 影肢 已落地（2026-11-04）**：罪途 = 战技 +1 层 / 终结技 +2 层；影肢 = `damage_is_additional` 上的 `BOOST_DAMAGE { value: 0.8 + 0.1 × 层数 }`（`stacks whose: owner`）。行迹 头狼的两条（队伍暴伤 +40%、追加攻击暴伤 +80%）早已在 `trace_party_crit_damage_aura` 与 `trace_followup_crit_damage_extra_*` 里。⭐ 2026-12-20 补齐 罪途 的击杀支：`trace_guilt_kill_during_followup_grants_a_layer`（KILL + actor==self + from_skill TALENT → ADD_STACK gluttony amount:1 max12）+ `trace_guilt_kill_during_followup_grants_a_layer_e2_cap`（min_eidolon:2，max18）——追加攻击过程中每有1名敌人受到致命攻击时+1层【婪酣】，并遵循星魂2上限。判据 `AshveilTest.traceGuiltAddsOneLayerWhenHerFollowUpKills`（普通战技击杀不加；E2 20次击杀封顶18）。",
-    "⭐ **终结技的「每 4 层再打一下」与「消耗那 4 层」均已落地（2026-12-08 → 2026-12-20）**：`ult_every_four_layers_add_one_more_hit` —— `ULT_CAST` + `self_stacks:婪酣 >= 4` → `DAMAGE { percent: 2.0, times_from: steps:self_stacks:婪酣/4 }`；随后清空/写入 `internal:1504/ult_groups = floor(婪酣/4)`，`REMOVE_STACK buff:gluttony value: 4×groups` 真正消耗（REMOVE_STACK 本来就接受 value provider）；同条效果级 E2 `ADD_STACK` 返还 floor(groups×1.4) 见 gap #0。判据 `TimesFromStepsTest` 与 `AshveilTest.ultExtraHitsConsumeFourLayersPerGroupAndE2RefundsThirtyFivePercent`。⛔ **仍开**：「对目标造成**致命攻击**时，会继续对**新的【饲饵】**造成伤害，直至婪酣<4层；若场上所有敌方目标都受到致命攻击后强化天赋追加攻击立即结束」的致死转伤/换饵连击链——缺把致死后的剩余 hit 预算转到新 bait 的调度；⭐ 2026-12-20 又补 `talent_reaction_to_bait` 与 `..._at_eidolon_two` 的 `self_resource:char:1504/charge >= 1` 门槛：0充能时整条反应规则不触发（不回能、不追击、不叠层、不 SPEND 报错）；判据 `AshveilTest.eachReactionAddsTwoLayersAndNeedsACharge` 已改为断言静默跳过且能量/层数不变。",
+    "✅ **星魂 2 后半已完整落地（2026-12-20 收尾）**：「每当不死途发动强化天赋追加攻击后，返还所移除【婪酣】层数的35%」。`ult_every_four_layers_add_one_more_hit` 的额外 `DAMAGE` 用 `stack_cost_buff: char:1504/gluttony` + `stack_cost_per_hit: 4` + `stack_cost_record: internal:1504/ult_removed`：每一发真正打出去才先扣4层并记入实际移除总数；循环结束后同条的 `ADD_STACK gluttony`（`value: floor(record × 0.35)`，`max_stacks:18`，效果级 `when: eidolon >=2`）按实际花掉的层数返还。没打出的段、因无存活目标提前结束的段和不足4层的余数都不扣不返。判据 `AshveilChainTest.eidolonTwoRefundsThirtyFivePercentOfOnlyTheLayersActuallySpent`、`AshveilTest.ultExtraHitsConsumeFourLayersPerGroupAndE2RefundsThirtyFivePercent`、`StackCostDamageTest`。",
+    "⭐ **行迹 罪途 / 影肢 已落地（2026-11-04；击杀支 2026-12-20 收尾校正）**：罪途 = 战技 +1 层 / 终结技 +2 层；影肢 = `damage_is_additional` 上的 `BOOST_DAMAGE { value: 0.8 + 0.1 × 层数 }`（`stacks whose: owner`）。行迹 头狼的两条（队伍暴伤 +40%、追加攻击暴伤 +80%）在 `trace_party_crit_damage_aura` 与 `trace_followup_crit_damage_extra_*`。罪途的击杀支：`trace_guilt_kill_during_followup_grants_a_layer`（KILL + actor==self + from_skill TALENT → ADD_STACK gluttony amount:1 max12，**max_eidolon:1**）+ `trace_guilt_kill_during_followup_grants_a_layer_e2_cap`（min_eidolon:2，max18）。⚠ 2026-12-20 改正：基础支此前缺 `max_eidolon:1`，E2 时两条同时命中使每次击杀 +2 层；原文只加1层，E2 只抬上限，现 E2 由第二条独担。实际强化天赋的基础击（CAST_SKILL TALENT）与每发额外200%都是 UNSPECIFIED 类别，`from_skill TALENT` 的映射正是 UNSPECIFIED，因此真击杀会各加1层并参与后续连击预算。判据 `AshveilTest.traceGuiltAddsOneLayerWhenHerFollowUpKills`、`AshveilChainTest.lethalFollowUpHitsEveryNewBaitUntilTheEnemySideIsGone`。",
+    "✅ **终结技强化天赋的逐层连击、致死转标与星魂2返还已完整落地（2026-12-08 → 2026-12-20）**：① `ult_marks_bait_before_damage`（CAST_SETUP + actor==self + from_skill ULTRA）在400%伤害前把【饲饵】标记落到本次指定的敌方，先摘全场旧标记；`ults_immediate_talent`（ULT_CAST）只对当前存活饲饵 `CAST_SKILL TALENT`（`cast_target: enemy_with_state_else_first_enemy`、`require_state: char:1504/bait`、`enemy_count >=1`）并回3充能。② `bait_moves_to_lowest_hp_enemy_when_holder_falls`（DEATH + target has_state 饲饵）先从 all_enemies 摘旧标，再在有存活敌人时给 `lowest_hp_enemy` 挂新标；所以400%、强化天赋基础击或任一额外段击杀后，下一发自动转向新的最低HP存活饲饵，全部敌人死光则不选目标并立即结束。③ 标记 `char:1504/bait` 是只属于最新目标的 StateBuff；全场40%易伤光环另名 `char:1504/bait_vulnerability`，不再把全部敌人误答成饲饵。④ `ult_every_four_layers_add_one_more_hit`：ULT_CAST + 婪酣≥4 + 有存活敌人 → `DAMAGE` 打 `all_enemies_with_state:char:1504/bait`，由 DAMAGE 的 `stack_cost_buff/stack_cost_per_hit/stack_cost_record` 每实际发出一发先扣4层；循环根据当前存活饲饵和当前层数继续，击杀给的+1层会延长后续连击，余数<4或没有敌人即停，已扣层数写入 `internal:1504/ult_removed`。⑤ 星魂2返还见 #0。判据 `AshveilChainTest`（标记唯一、施放前标记、400%击杀后转最低HP、五敌逐发换饵且击杀加层延长连击、耐打目标停付、E2只返实际花费、最后一敌被终结技击杀时不追击不扣层）、`AshveilTest.ultExtraHitsConsumeFourLayersPerGroupAndE2RefundsThirtyFivePercent`、`StackCostDamageTest`、`LowestHpEnemySelectorTest`。",
     "⭐ **战技「若该目标为【饲饵】」已落地（2026-11-06）**：`skill_strikes_the_existing_bait_twice` —— `SKILL_CAST` + `target has_state 饲饵` → 100% 攻击力雷伤 + `GAIN_SKILL_POINT 1`，**排在 `skill_marks_the_bait` 之前**（同一次施放里先判旧状态、再摘再挂 ⇒ 文件顺序即执行顺序）。⚠ 100% 是**字面值**：`skills.json` 150402 那行的列映射仍未核清（旧的阻塞点），所以这里按**文档**写、不读行 —— 有意取舍。"
   ],
   "resources": [
@@ -24,10 +24,10 @@
       "note": "上限 **3** 与初始 **2** 都是**文档原话** ✓（「初始拥有 2 点充能，最多拥有 3 点充能」✓）—— 不是推的 ✓。⚠ 本文件只声明容量与初始值 ✓；「消耗 1 点充能」由天赋那条规则发出 ✓，但**引擎的 `SPEND_RESOURCE` 会钳位** ✓ —— 也就是说\"没有充能时也照样触发追加攻击、只是充能扣到 0\" ✗，与文档\"**消耗 1 点**充能（有才消耗 ✓）\"的语义**不完全一致** ✗ ⇒ 这一点写在注释里 ✓（见 `talent_reaction_to_bait` 的注释 ✓）。  ⚠ **第 200 轮测得更正** ✓：引擎**不会钳位** ✗，它会**报错** ✓（原话：`SPEND_RESOURCE '充能' needs 1 but Ashveil has only 0` ✓）。这比\"钳位\"**更贴近文档** ✓：没有充能时规则**直接报错** ✓，而不是静默地做一件文档没说的事 ✗。测试里有一条断言钉住了它 ✓。"
     },
     {
-      "id": "internal:1504/ult_groups",
+      "id": "internal:1504/ult_removed",
       "max": 2147483647,
-      "source": "1504 不死途 终结技：「拥有【婪酣】时，每消耗4层【婪酣】可额外造成1次…200%…的雷属性伤害」的本次强化天赋追加攻击组数临时计数（每次ULT_CAST先清空再写入 floor(婪酣/4)）。",
-      "note": "内部临时计数：不是用户可见资源；配合 `ult_every_four_layers_add_one_more_hit` 的额外段数、实际 REMOVE_STACK 4×组数与星魂2返还35%。"
+      "source": "1504 不死途 终结技的强化天赋追加攻击：每次实际打出一发额外200%伤害所移除的4层【婪酣】记入此计数器，星魂2按它返还35%。",
+      "note": "内部临时计数：不是用户可见资源；由 DAMAGE 的 stack_cost_record 在每次强化循环开始时清零、每发实际命中的额外段累加实际移除的层数。"
     }
   ],
   "rules": [
@@ -169,7 +169,7 @@
           "op": "MODIFY_DAMAGE_TAKEN",
           "percent": 0.4,
           "permanent": true,
-          "buff": "char:1504/bait",
+          "buff": "char:1504/bait_vulnerability",
           "target": "all_enemies"
         },
         {
@@ -180,7 +180,7 @@
         }
       ],
       "source": "1504 不死途 战技 鞭哨，逐尽恶兽 (150402, BPSkill/SingleAttack): 「使指定敌方单体成为【饲饵】，对其造成等同于不死途200%攻击力的雷属性伤害。…【饲饵】状态仅对最新被施加的目标生效。」",
-      "_note": "「使**指定敌方单体**成为【饲饵】」—— `APPLY_BUFF` + **`permanent: true`** ✓：文档**没有给时长** ✗，而「【饲饵】状态**仅对最新被施加的目标生效**」✓ 说明它是\"**直到被替换**\" ✓ ⇒ `permanent` 是文档自己说的语义 ✓，不是偷懒的默认值 ✓。⚠ **登记**：① 「场上**存在**【饲饵】**时**，敌方全体**防御力降低 40%**」✗ —— 这是**场条件**（\"存在\"是持续判断 ✓），而引擎的修饰是**施加那一瞬间**算好就固定下来 ✗ ⇒ 写成\"施加时给全体 -40% 防御\"会在**饲饵被替换/死亡后仍留着** ✗（没有症状的错误 ✗）；② 「场上不存在【饲饵】时，不死途**立即使当前场上生命值最低的敌方单体**成为【饲饵】」✗（\"不存在\"的持续判断 ✗ + `lowest_hp` 选择器 ✓ 有，但\"立即\"需要一个观察点 ✗）；③ 战技「若该目标**为【饲饵】**，则额外造成 100% 攻击力雷伤，并**恢复 1 点战技点**」✗（\"already the bait\"这个条件 ✗ —— ⭐ 其实 `target has_state 饲饵` 可写 ✓，但**它必须在\"施加之前\"判断** ✗，而本条规则会在**施加之后**求值 ✗ ⇒ 次序不可表达 ✗）；④ 「【饲饵】**仅对最新**被施加的目标生效」✗（\"只保留最新一个\"的不变量 ✗，与 1414/1112 登记过的是同一件事 ✓）。\n\n⭐ 2026-09-30 转正：「【饲饵】**仅对最新被施加的目标生效**」—— ⚠ **不需要新能力** ✓：`REMOVE_STATE buff: 饲饵 target: all_enemies` 先把这个名字从**已解析的每个目标**上摘掉，再 `APPLY_BUFF` 给新目标 ⇒ ⚠ **顺序即语义** ✓。⚠ 出处：`TriggerInterpreter:2515` 的注释原话（*REMOVE_STATE takes the named state off every resolved target -- the only-the-newest-one-holds-it half*），以及 `1215` 的注记（*the state goes off everybody, then onto the new target -- there is no only-one-holder flag, the removal IS that clause*）；⚠ 判据 `NewestHolderOnlyTest` 已把这一招连同**对照组**证明过 ✓（`de7cfa2` ✓）。⚠ 摘不存在的状态**不是错** ✓（`:2518` ✓）。\n\n⭐ 2026-09-30 转正 ✓：「【饲饼】存在时，敌方全体目标防御力降低 40%」—— ⚠ 不需要新能力 ✓：给那个修饰器**同名** \\buff: 饲饼，而本条已有的 REMOVE_STATE 饲饼 会**同时摘掉它** ✓（⚠ “名字相同”就是这里的机制 —— 与族一“仅保留最新”同一招 ✓），于是“存在时”的语义成立。"
+      "_note": "「使指定敌方单体成为【饲饵】，对其造成…伤害…【饲饵】状态仅对最新被施加的目标生效。」= SKILL_CAST + actor==self → REMOVE_STATE `char:1504/bait`（只摘旧目标的标记）→ 给 all_enemies `MODIFY_DAMAGE_TAKEN` 40% （名字 `char:1504/bait_vulnerability`，全场光环不是标记）→ 只给本次 target `APPLY_BUFF char:1504/bait` permanent。⚠ 原名把易伤光环也叫 bait，has_state 会读具名修饰，导致全部敌人都被当成饲饵；现已拆开。判据 `AshveilChainTest.onlyTheChosenEnemyIsBait`。"
     },
     {
       "on": "BATTLE_START",
@@ -255,10 +255,11 @@
       "_note": "⭐⭐ 「我方目标」拆成**两条互相排斥**的规则 ✓：`actor == self`（队友 ✓）—— ⚠ 这里**不用** `actor is_ally` ✗：它虽然语义正确（javadoc 说\"含自己\" ✓），但**在 `matching` 里读不到** ✗（队伍谓词需要的东西 `TriggerContext` 似乎没有 ✓），而 `actor == self` 与 `actor is_other_ally` 都已被实测可用 ✓ （后者见 1223 的同族写法 ✓）。两条合起来**正好**是\"我方目标\" ✓，并且**天然排除敌方** ✓。⭐ 数值 **80%** 取自同一数据行 `1504103 param=[0.4, 0.8]` 的 `#2[i]` ✓；⚠ 存活期仅为过校验 ✓。"
     },
     {
-      "on": "ULT_CAST",
-      "id": "ults_immediate_talent",
+      "on": "CAST_SETUP",
+      "id": "ult_marks_bait_before_damage",
       "when": [
-        "actor == self"
+        "actor == self",
+        "from_skill ULTRA"
       ],
       "do": [
         {
@@ -271,11 +272,27 @@
           "buff": "char:1504/bait",
           "permanent": true,
           "target": "target"
-        },
+        }
+      ],
+      "source": "1504 不死途 终结技 飨宴，自始无终: 「使指定敌方单体成为【饲饵】，对其造成等同于不死途400%攻击力的雷属性伤害，随后立即对【饲饵】发动1次获得强化的天赋追加攻击…」",
+      "_note": "终结技原文先「使指定敌方单体成为【饲饵】」再打 400%：标记必须在 CAST_SETUP（伤害展开前）落到本次 aimed target，旧的先打后标记顺序会让被 400% 击杀的目标在 ULT_CAST 时已经死去，也抓不到它死亡时的转标。判据 `AshveilChainTest.ultimateMarksBeforeDamageAndFollowsTheBait`. "
+    },
+    {
+      "on": "ULT_CAST",
+      "id": "ults_immediate_talent",
+      "when": [
+        "actor == self"
+      ],
+      "do": [
         {
           "op": "CAST_SKILL",
           "skill": "TALENT",
-          "target": "self"
+          "target": "self",
+          "cast_target": "enemy_with_state_else_first_enemy",
+          "require_state": "char:1504/bait",
+          "when": [
+            "enemy_count >= 1"
+          ]
         },
         {
           "op": "GAIN_RESOURCE",
@@ -283,7 +300,7 @@
           "amount": 3
         }
       ],
-      "_note": "⭐ 2026-09-30：用 `CAST_SKILL` 让那个单位**立即施放一次** `TALENT` ✓ —— ⚠ 读的是**它自己的数据行** ✓（而不是手写倍率 ✗），⚠ 而护栏会拒绝**不造成伤害**的技能 ✗。⚠ 来源：`CAST_SKILL` 是 `commandSummon` 放宽三处而来（见 `aggro 回收之七百八十五`）；⚠ 它不经过战技点消耗 ✓。⭐ **2026-11-03 补齐同句的另外两半**：① 「使指定敌方单体成为【饲饵】」—— 与战技同一招（先把名字从**全体**摘掉、再给新目标，`REMOVE_STATE` + `APPLY_BUFF permanent`），⚠ **顺序**：标记必须在 `CAST_SKILL` **之前** ✓（那次追加攻击的 `target has_state 饲饵` 才成立 ✓）；② 「且不死途获得 **3 点充能**」= `GAIN_RESOURCE 充能 3`（上限 3 由资源声明钳位 ✓）。⚠ **仍未写**：③ 「拥有【婪酣】时，每消耗 **4 层**可额外造成 1 次 **200%** 雷伤…直至【婪酣】小于 4 层」—— 需要「按 4 层一组」的循环（`times` 由层数整除得出）＋ 每次消耗 4 层；④ 「对目标造成致命攻击时会继续对**新的**【饲饵】造成伤害」—— 需要「击杀后把标记转移到新目标」的连锁。两条都登记在 `_gaps`。",
+      "_note": "终结技的「随后立即对【饲饵】发动1次获得强化的天赋追加攻击，且获得3点充能」：标记由 `ult_marks_bait_before_damage` 在 CAST_SETUP 落好；ULT_CAST 这里 `CAST_SKILL TALENT target:self` + `cast_target: enemy_with_state_else_first_enemy` + `require_state: 饲饵`（有存活饲饵就打它，不按名册第一个），`when: enemy_count >= 1` 防止最后一名敌人已被 400% 击杀时强选目标；`GAIN_RESOURCE charge 3`。基础强化天赋那一发也走本轮新的转标：它若击杀当前饲饵，DEATH 规则先把标记交给最低HP存活敌人，随后额外的每4层连击继续打新饲饵。判据 `AshveilChainTest`。",
       "source": "1504 不死途 终结技 飨宴，自始无终: 「使指定敌方单体成为【饲饵】，对其造成等同于不死途400%攻击力的雷属性伤害，随后立即对【饲饵】发动1次获得强化的天赋追加攻击，且不死途获得3点充能。」"
     },
     {
@@ -482,58 +499,14 @@
     {
       "do": [
         {
-          "percent": 2.0,
-          "times_from": "steps:self_stacks:char:1504/gluttony/4",
-          "target": "target",
-          "element": "Thunder",
           "op": "DAMAGE",
-          "scale": "self_attr:ATTACK"
-        },
-        {
-          "op": "SPEND_RESOURCE",
-          "resource": "internal:1504/ult_groups",
-          "spendAll": true,
-          "target": "self"
-        },
-        {
-          "op": "GAIN_RESOURCE",
-          "resource": "internal:1504/ult_groups",
-          "value": {
-            "type": "floor",
-            "input": {
-              "type": "mul",
-              "inputs": [
-                {
-                  "type": "stacks",
-                  "whose": "owner",
-                  "buff": "char:1504/gluttony"
-                },
-                {
-                  "type": "const",
-                  "value": 0.25
-                }
-              ]
-            }
-          },
-          "target": "self"
-        },
-        {
-          "op": "REMOVE_STACK",
-          "buff": "char:1504/gluttony",
-          "value": {
-            "type": "mul",
-            "inputs": [
-              {
-                "type": "resource",
-                "resource": "internal:1504/ult_groups"
-              },
-              {
-                "type": "const",
-                "value": 4
-              }
-            ]
-          },
-          "target": "self"
+          "scale": "self_attr:ATTACK",
+          "percent": 2.0,
+          "element": "Thunder",
+          "target": "all_enemies_with_state:char:1504/bait",
+          "stack_cost_buff": "char:1504/gluttony",
+          "stack_cost_per_hit": 4,
+          "stack_cost_record": "internal:1504/ult_removed"
         },
         {
           "op": "ADD_STACK",
@@ -545,11 +518,11 @@
               "inputs": [
                 {
                   "type": "resource",
-                  "resource": "internal:1504/ult_groups"
+                  "resource": "internal:1504/ult_removed"
                 },
                 {
                   "type": "const",
-                  "value": 1.4
+                  "value": 0.35
                 }
               ]
             }
@@ -564,16 +537,18 @@
       ],
       "when": [
         "actor == self",
-        "self_stacks:char:1504/gluttony >= 4"
+        "self_stacks:char:1504/gluttony >= 4",
+        "enemy_count >= 1"
       ],
       "source": "1504 不死途 终结技 飨宴，自始无终:「…拥有【婪酣】时，每消耗4层【婪酣】可额外造成1次等同于不死途200%攻击力的雷属性伤害…直至【婪酣】小于4层。」",
-      "_note": "「拥有【婪酣】时，**每消耗 4 层**【婪酣】可额外造成 1 次 … **200%** 攻击力的雷属性伤害，直至婪酣小于4层」= `ULT_CAST` + actor==self + `self_stacks:婪酣 >=4` → `DAMAGE percent:2.0 times_from: steps:self_stacks:婪酣/4`。✅ 2026-12-20 补齐「**消耗**那4层」与星魂2返还：同一条 do 内（DAMAGE 之后）先清空 `internal:1504/ult_groups` 并写入 `floor(婪酣/4)`，`REMOVE_STACK buff:gluttony value: 4×groups` 真正消耗 `4×floor(S/4)` 层；随后 `ADD_STACK gluttony value: floor(groups×1.4)`（=移除层数的35%，向下取整）带效果级 `when: [eidolon >=2]` + max_stacks18（E2 上限）。例如 S=10 → DAMAGE 2段、REMOVE 8层、E2返还 floor(2×1.4)=2层；S=3 不触发。判据 `AshveilTest.ultExtraHitsConsumeFourLayersPerGroupAndE2RefundsThirtyFivePercent`。",
+      "_note": "强化天赋的额外段：ULT_CAST + actor==self + 婪酣≥4 + 有存活敌人 → `DAMAGE percent:2.0 scale:self_attr:ATTACK element:Thunder target: all_enemies_with_state:`新标记`: bait`，并设 `stack_cost_buff: char:1504/gluttony`、`stack_cost_per_hit: 4`、`stack_cost_record: internal:1504/ult_removed`。每实际打出一发才先扣4层并记入 record；目标每次重新解析为当前活着的【饲饵】，所以上一发击杀后 DEATH 规则立刻转标，下一发就打新饲饵；没有存活目标或不足4层立即停止且不再扣层。起手层数不足4不触发。星魂2的「返还所移除婪酣层数的35%」由同条后效 `ADD_STACK value: floor(record×0.35) max_stacks:18 when:eidolon>=2` 交付——它只在循环后按实际花掉的层数返还，不会给没打出的空段返还。判据 `AshveilChainTest`、`AshveilTest.ultExtraHitsConsumeFourLayersPerGroupAndE2RefundsThirtyFivePercent`。",
       "on": "ULT_CAST",
       "id": "ult_every_four_layers_add_one_more_hit"
     },
     {
       "on": "KILL",
       "id": "trace_guilt_kill_during_followup_grants_a_layer",
+      "max_eidolon": 1,
       "when": [
         "actor == self",
         "from_skill TALENT"
@@ -611,6 +586,31 @@
       "source": "1504 不死途 行迹 罪途 (1504101): 「不死途追加攻击过程中每有1个敌人受到致命攻击时，不死途获得1层【婪酣】。」",
       "_note": "「不死途**追加攻击**过程中每有 **1** 个敌人受到致命攻击时，不死途获得 **1 层【婪酣】**」= `KILL` + actor==self + `from_skill TALENT`（她的追加攻击来自天赋 CAST_SKILL/DAMAGE）→ `ADD_STACK gluttony amount:1`。层数上限按星魂2切换：基础 max_stacks:12，2魂变体 max_stacks:18。判据 `AshveilTest.traceGuiltAddsOneLayerWhenHerFollowUpKills`。",
       "min_eidolon": 2
+    },
+    {
+      "on": "DEATH",
+      "id": "bait_moves_to_lowest_hp_enemy_when_holder_falls",
+      "when": [
+        "target has_state char:1504/bait"
+      ],
+      "do": [
+        {
+          "op": "REMOVE_STATE",
+          "buff": "char:1504/bait",
+          "target": "all_enemies"
+        },
+        {
+          "op": "APPLY_BUFF",
+          "buff": "char:1504/bait",
+          "permanent": true,
+          "target": "lowest_hp_enemy",
+          "when": [
+            "enemy_count >= 1"
+          ]
+        }
+      ],
+      "source": "1504 不死途 战技 鞭哨，逐尽恶兽: 「场上不存在【饲饵】时，不死途立即使当前场上生命值最低的敌方单体目标成为【饲饵】，【饲饵】状态仅对最新被施加的目标生效。」",
+      "_note": "「场上不存在【饲饵】时，不死途立即使当前场上生命值最低的敌方单体目标成为【饲饵】」：DEATH + target has_state 饲饵 → 先对 all_enemies REMOVE_STATE 清掉死者身上及任何旧标记，再在 `enemy_count >= 1`（还有存活敌人）时给 `lowest_hp_enemy` 挂新标记；没有存活敌人就不调用会 require 的 lowest_hp_enemy，强化天赋立即结束。该规则让终结技400%、强化天赋基础击、每一发额外200%在击杀后都能把下一发导向新饲饵。判据 `AshveilChainTest`；通用选择器 `lowest_hp_enemy` 判据 `LowestHpEnemySelectorTest`。"
     }
   ]
 }

@@ -2123,14 +2123,14 @@
       "key": "char:1503/sand_absorb"
     },
     {
-      "name": "internal:1504/ult_groups",
+      "name": "internal:1504/ult_removed",
       "owner": "1504",
       "kind": "internal",
       "used_by": [
         "1504"
       ],
-      "zh": "终结技额外段数组数",
-      "key": "internal:1504/ult_groups"
+      "zh": "终结技强化天赋实际消耗婪酣层数",
+      "key": "internal:1504/ult_removed"
     },
     {
       "name": "char:1504/bait",
@@ -2141,6 +2141,14 @@
       ],
       "zh": "饲饵",
       "key": "char:1504/bait"
+    },
+    {
+      "name": "char:1504/bait_vulnerability",
+      "owner": "1504",
+      "kind": "char",
+      "used_by": [],
+      "zh": "饲饵存在时敌方全体受到的伤害提高40%",
+      "key": "char:1504/bait_vulnerability"
     },
     {
       "name": "char:1504/charge",
