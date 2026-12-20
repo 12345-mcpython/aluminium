@@ -96,6 +96,18 @@ public class SilverWolfEnhancedBasicDamageTest {
                 "E6's +50% ELATION_DAMAGE_AMP applies to converted enhanced-basic instances, not only native Elation skills");
     }
 
+    @Test
+    public void theFinalAllEnemyHitAlsoReceivesTheRampAndE6Amp() {
+        double plain = lastEnhancedBase(0, 0);
+        double ramp = lastEnhancedBase(180, 0);
+        Assertions.assertEquals(1.30, ramp / plain, 1e-9,
+                "the final hit is part of 强化普攻期间, so the two-layer hidden-score ramp applies to it too");
+        double e5 = lastEnhancedBase(0, 5);
+        double e6 = lastEnhancedBase(0, 6);
+        Assertions.assertEquals(1.5, e6 / e5, 1e-9,
+                "the final converted-Elation hit also receives E6's +50% Elation amp");
+    }
+
     private static double firstEnhancedBase(int hiddenBeforeUltimate) {
         return firstEnhancedBase(hiddenBeforeUltimate, 0);
     }
@@ -121,5 +133,28 @@ public class SilverWolfEnhancedBasicDamageTest {
         battle.processRequests();
         Assertions.assertFalse(hits.isEmpty(), "the enhanced basic dealt its first converted Elation hit");
         return hits.getFirst().getSkillBaseValue();
+    }
+
+    private static double lastEnhancedBase(int hiddenBeforeUltimate, int eidolon) {
+        Character wolf = CharacterFactory.create(1506, 80, false, null, null, eidolon);
+        Battle battle = BattleFixture.started(new ArrayList<>(List.of(wolf)),
+                new ArrayList<>(List.of(BattleFixture.dummy())), BattleFixture.seeded());
+        if (hiddenBeforeUltimate > 0) {
+            wolf.getResources().gain("char:1506/hidden_score", hiddenBeforeUltimate);
+        }
+        wolf.setCurrentEnergy(wolf.getMaxEnergy());
+        battle.castImmediate(wolf.getSkills().get(SkillType.ULTRA), wolf, List.of());
+        battle.processRequests();
+        List<com.laosun.aluminium.damage.Damage> hits = new ArrayList<>();
+        battle.addDamageObserver((d, a, l, s, died) -> {
+            if (d.getAttacker() == wolf) {
+                hits.add(d);
+            }
+        });
+        battle.castImmediate(wolf.getSkills().get(SkillType.COMMON), wolf,
+                List.of(battle.enemyUnits().getFirst()));
+        battle.processRequests();
+        Assertions.assertEquals(101, hits.size(), "precondition: 100 bounce hits plus the final all-enemy hit");
+        return hits.getLast().getSkillBaseValue();
     }
 }
