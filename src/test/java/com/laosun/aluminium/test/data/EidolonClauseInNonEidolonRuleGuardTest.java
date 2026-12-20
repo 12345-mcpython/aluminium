@@ -58,6 +58,10 @@ public class EidolonClauseInNonEidolonRuleGuardTest {
             // 1505's Eidolon-2 half must read the amount the PRECEDING effect credited (`amountFromPrevious`), and a separate
             // rule has no such predecessor: the trace's own conversion and its Eidolon rider are one effect list by necessity.
             Map.entry("1505.json :: kai_bu_bai_half_of_a_fallen_gift", 1),
+            // The same shape one clause over: 1505's 行迹 瞰众乐 third sentence turns half of a TEAMMATE's 【好活当赏】 into
+            // her own, and Eidolon 2 adds another 50% of what that conversion credited (`amountFromPrevious`) - which a
+            // separate rule cannot read, because it has no preceding effect. Reviewed 2026-12-19 with the rule itself.
+            Map.entry("1505.json :: trace_kanzhongle_a_smaller_number_pays_her_half", 1),
             Map.entry("1505.json :: p1505_energy_sync", 1),
             Map.entry("1506.json :: p1506_ult_enters_godmode", 2),
             Map.entry("1506.json :: p1506_leaving_godmode_clears_hidden", 2),

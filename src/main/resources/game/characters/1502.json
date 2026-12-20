@@ -1,6 +1,7 @@
 {
   "schema": 1,
   "character": 1502,
+  "performance_order": 116,
   "skill_levels": {"COMMON": 6, "ELATION_SKILL": 10, "SKILL": 10, "TALENT": 10, "ULTRA": 10},
   "_status": "partial",
   "_gaps": [
