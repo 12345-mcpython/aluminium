@@ -58,6 +58,36 @@ public class PermansorTerraeTest {
         Assertions.assertTrue(ally.getShield() > 0, "「为我方全体提供…char:1001/shield」 (a shield for all of our side)");
     }
 
+    /** Eidolon 1: the Ultimate restores one skill point and gives the Bondmate +18% all-type RES PEN for 3 turns. */
+    @Test
+    public void hisFirstEidolonRestoresASkillPointAndPiercesForTheBondmate() {
+        Character dhpt = CharacterFactory.create(DHPT, LEVEL);
+        dhpt.setEidolonRank(1);
+        Character ally = CharacterFactory.create(ALLY, LEVEL);
+        Enemy enemy = BattleFixture.monster();
+        Battle battle = BattleFixture.started(List.of(dhpt, ally), List.of(enemy), fixed());
+        battle.castImmediate(dhpt.getSkills().get(SkillType.SKILL), dhpt, List.of(ally));
+        Assertions.assertTrue(ally.getBuffManager().hasState("char:1414/comrade"), "precondition: ally is the Bondmate");
+        double before = ally.getAttribute(AttributeType.DAMAGE_PENETRATION).get();
+        int spBefore = battle.getSkillPoints();
+        battle.castImmediate(dhpt.getSkills().get(SkillType.ULTRA), dhpt, List.of(enemy));
+        Assertions.assertEquals(spBefore + 1, battle.getSkillPoints(), "the Ultimate restores 1 skill point at E1");
+        Assertions.assertEquals(before + 0.18, ally.getAttribute(AttributeType.DAMAGE_PENETRATION).get(), 1e-9,
+                "the Bondmate gains 18% all-type RES PEN");
+
+        Character noEidolon = CharacterFactory.create(DHPT, LEVEL);
+        Character other = CharacterFactory.create(ALLY, LEVEL);
+        Battle e0 = BattleFixture.started(List.of(noEidolon, other), List.of(BattleFixture.monster()), fixed());
+        e0.castImmediate(noEidolon.getSkills().get(SkillType.SKILL), noEidolon, List.of(other));
+        int e0Sp = e0.getSkillPoints();
+        double e0Before = other.getAttribute(AttributeType.DAMAGE_PENETRATION).get();
+        e0.castImmediate(noEidolon.getSkills().get(SkillType.ULTRA), noEidolon,
+                List.of(e0.enemyUnits().getFirst()));
+        Assertions.assertEquals(e0Sp, e0.getSkillPoints(), "E0 gets no skill point from the Ultimate");
+        Assertions.assertEquals(e0Before, other.getAttribute(AttributeType.DAMAGE_PENETRATION).get(), 1e-9,
+                "E0 gives the Bondmate no penetration");
+    }
+
 
     private static Random fixed() {
         return BattleFixture.alwaysRoll(1.0);
