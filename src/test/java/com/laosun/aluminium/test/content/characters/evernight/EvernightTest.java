@@ -217,6 +217,27 @@ public class EvernightTest {
                 "E2: the battle-start gain of 1 becomes 1 + 2; the +2 itself does not recurse");
     }
 
+    /** Eidolon 2 third clause: the extra 2 Darkest Riddle charges lengthen the ultimate state from 3 to 5 turns. */
+    @Test
+    public void herSecondEidolonGivesTwoExtraDarkestRiddleCharges() {
+        Assertions.assertEquals(3, darkestRiddleTurnsAfterUlt(0), "E0: 3 turns under the engine's charge approximation");
+        Assertions.assertEquals(5, darkestRiddleTurnsAfterUlt(2), "E2: two extra charges = +2 turns");
+    }
+
+    private static int darkestRiddleTurnsAfterUlt(int eidolon) {
+        Character evernight = CharacterFactory.create(EVERNIGHT, LEVEL);
+        evernight.setEidolonRank(eidolon);
+        Enemy enemy = BattleFixture.monster();
+        Battle battle = BattleFixture.started(List.of(evernight), List.of(enemy), BattleFixture.seeded());
+        battle.processRequests();
+        battle.castImmediate(evernight.getSkills().get(SkillType.ULTRA), evernight, List.of(enemy));
+        battle.processRequests();
+        return evernight.getBuffManager().activeBuffs().stream()
+                .filter(b -> b instanceof com.laosun.aluminium.buff.StateBuff sb
+                        && "char:1413/darkest_riddle".equals(sb.getState()))
+                .findFirst().orElseThrow().remainingTurns();
+    }
+
     /** Eidolon 4: every allied memosprite gets +25% break efficiency; Evey gets another +25%. */
     @Test
     public void herFourthEidolonRaisesMemospriteBreakEfficiency() {
