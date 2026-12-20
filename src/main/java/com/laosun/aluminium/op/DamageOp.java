@@ -81,6 +81,17 @@ public final class DamageOp implements OpHandler<DamageArgs> {
                             + "readings (source: " + rule.getSource() + ")");
         }
         boolean costBuffered = effect.getStackCostBuff() != null && !effect.getStackCostBuff().isBlank();
+        String perTargetCounter = TriggerInterpreter.targetStacksCounter(effect);
+        if (perTargetCounter != null) {
+            if (perTargetCounter.isEmpty()) {
+                throw new IllegalArgumentException("Op " + op + " states a blank target_stacks counter in \"times_from\" "
+                        + "(source: " + rule.getSource() + ")");
+            }
+            if (effect.getSplit() != null || costBuffered) {
+                throw new IllegalArgumentException("Op " + op + " cannot combine per-target target_stacks repetition "
+                        + "with split or a stack cost (source: " + rule.getSource() + ")");
+            }
+        }
         if (costBuffered != (effect.getStackCostPerHit() != null)) {
             throw new IllegalArgumentException(
                     "Op " + op + " needs \"stack_cost_buff\" and \"stack_cost_per_hit\" together: the named stack "
@@ -225,6 +236,24 @@ public final class DamageOp implements OpHandler<DamageArgs> {
         // Who deals these instances - the same answer the damage path gets, asked once, because the attack announcement
         // below needs it too.
         CanHit attacker = TriggerInterpreter.attackAttacker(args, ctx.firing());
+        String counter = TriggerInterpreter.targetStacksCounter(ctx.effect());
+        if (counter != null) {
+            java.util.Set<CanHit> hit = new java.util.LinkedHashSet<>();
+            for (CanHit victim : ctx.targets()) {
+                if (victim == null || victim.isDeath()) {
+                    continue;
+                }
+                int repeats = victim.getBuffManager().stacksOf(counter);
+                for (int i = 0; i < repeats; i++) {
+                    hit.add(victim);
+                    TriggerInterpreter.damage(args, ctx.effect(), ctx.battle(), ctx.firing(), victim, 1);
+                }
+            }
+            if (!hit.isEmpty() && attacker instanceof com.laosun.aluminium.entity.Summon summon) {
+                ctx.battle().fireSummonAttack(summon, hit.iterator().next(), java.util.List.copyOf(hit));
+            }
+            return;
+        }
         int times = TriggerInterpreter.timesCount(ctx.battle(), ctx.effect(), ctx.firing());
         if (stackFinanced && ctx.effect().getTimes() == null && ctx.effect().getTimesFrom() == null) {
             // No stated count: a stack-financed chain continues for as long as it can pay for the next delivered

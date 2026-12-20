@@ -80,8 +80,12 @@ public final class ApplyRandomDotOp implements OpHandler<RandomDotArgs> {
             }
             EffectSpec probe = ctx.effect().withDotOption(chosen, cap);
             DamageElement element = DamageElement.fromString(chosen.getElement());
-            double damage = TriggerMagnitudes.dotMagnitude(probe, ctx.firing());
-            Double statedChance = TriggerMagnitudes.baseChanceOf(probe, ctx.firing());
+            // The magnitude may read THIS victim (Bleed is target_max_hp * share, capped by the owner's ATK).
+            // Evaluating with the original event's target makes a multi-target APPLY_RANDOM_DOT (all_enemies) fail,
+            // or worse, price every victim from one unrelated unit; withSubject(candidate) is the per-target view.
+            com.laosun.aluminium.trigger.TriggerTable.TriggerContext perTarget = ctx.firing().withSubject(target);
+            double damage = TriggerMagnitudes.dotMagnitude(probe, perTarget);
+            Double statedChance = TriggerMagnitudes.baseChanceOf(probe, perTarget);
             double baseChance = statedChance == null ? 1.0 : statedChance;
             DotBuff dot = new DotBuff(ctx.firing().owner(), element, damage, ctx.effect().getTurns(),
                     ctx.effect().getMaxStacks() == null ? 0 : ctx.effect().getMaxStacks(), chosen.getBuff());

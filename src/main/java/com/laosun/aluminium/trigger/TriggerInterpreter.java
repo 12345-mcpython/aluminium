@@ -2114,9 +2114,32 @@ public final class TriggerInterpreter {
             }
             return resourceAmount(battle, ctx.actor(), id);
         }
+        if (from.startsWith(SelectorPrefix.TARGET_STACKS_PREFIX)) {
+            String name = from.substring(SelectorPrefix.TARGET_STACKS_PREFIX.length()).trim();
+            if (name.isEmpty()) {
+                throw new IllegalStateException("times_from '" + from + "' names no target stack counter");
+            }
+            CanHit victim = ctx.target();
+            return victim == null ? 0 : victim.getBuffManager().stacksOf(name);
+        }
         throw new IllegalStateException("times_from '" + effect.getTimesFrom()
                 + "' is not a spelling this engine has: \"event_amount\", \"hit_count\", \"distinct_hit_targets\", "
-                + "\"target_debuffs\", \"resource:<name>\" or \"steps:<counter>/<N>\"");
+                + "\"target_debuffs\", \"resource:<name>\", \"target_stacks:<name>\" or \"steps:<counter>/<N>\"");
+    }
+
+    /**
+     * The counter named by a per-target-stacks repetition, or {@code null} when the effect states another
+     * {@code times_from} spelling. Centralised here so the {@code op} package never re-spells the wire prefix.
+     *
+     * @param effect the effect to read
+     * @return the counter name (possibly blank if malformed), or {@code null}
+     */
+    public static String targetStacksCounter(EffectSpec effect) {
+        String from = effect == null || effect.getTimesFrom() == null ? null : effect.getTimesFrom().trim();
+        if (from == null || !from.startsWith(SelectorPrefix.TARGET_STACKS_PREFIX)) {
+            return null;
+        }
+        return from.substring(SelectorPrefix.TARGET_STACKS_PREFIX.length()).trim();
     }
 
 
