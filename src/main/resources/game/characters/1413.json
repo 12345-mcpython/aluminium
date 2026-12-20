@@ -678,6 +678,33 @@
     },
     {
       "on": "ATTACK_FINISHED",
+      "id": "farewell_snapshots_dream_spent_memory",
+      "when": [
+        "actor == summon",
+        "from_skill_id == 7"
+      ],
+      "do": [
+        {
+          "op": "SPEND_RESOURCE",
+          "resource": "internal:1413/farewell_spent",
+          "spendAll": true,
+          "target": "self"
+        },
+        {
+          "op": "GAIN_RESOURCE",
+          "resource": "internal:1413/farewell_spent",
+          "value": {
+            "type": "resource",
+            "resource": "char:1413/myriad_essence"
+          },
+          "target": "self"
+        }
+      ],
+      "source": "1413 长夜月 忆灵技能4「与你，再见，无期」: 「消失时，使长夜月的速度提高10%，若因施放【迷梦，流失，如露】消失，本次攻击每消耗了1点【忆质】额外使长夜月的速度提高1%，最多计算40点【忆质】。…长夜月下个回合开始时移除。」",
+      "_note": "必须在 `memosprite_dream_dump_spends_everything` 之前（插在 e6 快照之前）：先清空 `internal:1413/farewell_spent` 再记下梦技结算前的 `char:1413/myriad_essence`（本次消耗量）。判据 `EvernightFarewellSpeedTest`。"
+    },
+    {
+      "on": "ATTACK_FINISHED",
       "id": "eidolon6_snapshots_dream_spent_memory",
       "min_eidolon": 6,
       "when": [
@@ -1226,6 +1253,76 @@
       ],
       "source": "1413 长夜月 星魂 2 听，沉眠中的呓语: 「…施放终结技时，额外获得2点【至暗之谜】的充能。」",
       "_note": "星魂2第三句「施放终结技时，额外获得 **2 点【至暗之谜】的充能**」= BATTLE_START + min2 → `MODIFY_RULE {rule: ult_summons_and_darkens, effect_turns:2}`，把该终结技的温度/易伤/增伤效果时长3→5（当前引擎把【至暗之谜】充能近似成 turns 时长，做梦技消耗充能未建模；这是与现有3-turns近似一致的代理）。判据 `EvernightTest.herSecondEidolonGivesTwoExtraDarkestRiddleCharges`（E0状态剩3，E2剩5）。⚠ 精确充能计数与梦技消耗未建模，仍属近似。"
+    },
+    {
+      "on": "SUMMON_LEFT",
+      "id": "memosprite_farewell_raises_her_speed",
+      "when": [
+        "actor == summon"
+      ],
+      "do": [
+        {
+          "op": "MODIFY_ATTR",
+          "attribute": "SPEED",
+          "percent_from": {
+            "type": "add",
+            "inputs": [
+              {
+                "type": "const",
+                "value": 0.1
+              },
+              {
+                "type": "div",
+                "left": {
+                  "type": "min",
+                  "inputs": [
+                    {
+                      "type": "resource",
+                      "resource": "internal:1413/farewell_spent"
+                    },
+                    {
+                      "type": "const",
+                      "value": 40
+                    }
+                  ]
+                },
+                "right": {
+                  "type": "const",
+                  "value": 100
+                }
+              }
+            ]
+          },
+          "permanent": true,
+          "buff": "char:1413/farewell_speed_boost",
+          "target": "self"
+        }
+      ],
+      "source": "1413 长夜月 忆灵技能4「与你，再见，无期」: 「消失时，使长夜月的速度提高10%，若因施放【迷梦，流失，如露】消失，本次攻击每消耗了1点【忆质】额外使长夜月的速度提高1%，最多计算40点【忆质】。加速效果无法叠加，长夜月下个回合开始时移除。」",
+      "_note": "`SUMMON_LEFT` + `actor == summon`（规则主人在自己表里听到自己的长夜消失）→ `MODIFY_ATTR SPEED`，`percent_from` = 0.1 + min(farewell_spent,40)/100：基础10%，梦技每消耗1点额外1%封顶40点。named buff `char:1413/farewell_speed_boost`，同名再次施加是替换不叠层。判据 `EvernightFarewellSpeedTest`。"
+    },
+    {
+      "on": "TURN_START",
+      "id": "farewell_speed_boost_ends_at_her_turn_start",
+      "when": [
+        "actor == self",
+        "self has_state char:1413/farewell_speed_boost"
+      ],
+      "do": [
+        {
+          "op": "REMOVE_STATE",
+          "buff": "char:1413/farewell_speed_boost",
+          "target": "self"
+        },
+        {
+          "op": "SPEND_RESOURCE",
+          "resource": "internal:1413/farewell_spent",
+          "spendAll": true,
+          "target": "self"
+        }
+      ],
+      "source": "1413 长夜月 忆灵技能4「与你，再见，无期」: 「…加速效果无法叠加，长夜月下个回合开始时移除。」",
+      "_note": "长夜月自己的 `TURN_START` 摘掉 named buff（只在持有它时触发，守卫避免缺状态REMOVE中断）；顺手清掉本次消耗快照，避免以后非梦技离场误用旧值。判据 `EvernightFarewellSpeedTest`。"
     }
   ],
   "resources": [
@@ -1249,6 +1346,12 @@
       "max": 2147483647,
       "source": "1413 长夜月 星魂6：「忆灵「长夜」施放【迷梦，流失，如露】后，长夜月获得本次攻击消耗【忆质】数量的30%。」",
       "note": "内部快照：E6下在梦技ATTACK_FINISHED的spendAll之前记录当时忆质数量，随后按30%返还。"
+    },
+    {
+      "id": "internal:1413/farewell_spent",
+      "max": 2147483647,
+      "source": "1413 忆灵技能4「与你，再见，无期」: 消失时按本次梦技消耗的【忆质】提高长夜月速度（最多计40点）。",
+      "note": "在梦技 ATTACK_FINISHED(actor==summon, from_skill_id==7) 的 SPEND_RESOURCE 之前快照当前 myriad_essence；供 SUMMON_LEFT 的 farewell_speed_boost 读取。"
     }
   ],
   "_gaps": [
@@ -1263,6 +1366,7 @@
     "⭐ **星魂6 第二句已落地（2026-12-20）**：`eidolon6_snapshots_dream_spent_memory`（ATTACK_FINISHED actor==summon + from_skill_id7 + min6，插在 `memosprite_dream_dump_spends_everything` 之前 → 用 `internal:1413/e6_dream_spent` 记录消耗前忆质）+ `eidolon6_refunds_thirty_percent_of_dream_spent_memory`（同事件、排在其后 → `GAIN_RESOURCE myriad_essence value: floor(spent×0.3)`）。判据 `EvernightTest.herSixthEidolonRefundsThirtyPercentOfDreamMemory`（20点输入，E5余3 vs E6余9，差6）。资源已在 resources 和 state_names 注册。",
     "⭐ **星魂2 第二句已落地（2026-12-20）**：`eidolon2_memory_gains_are_two_larger`（RESOURCE_CHANGED + `resource_changed:char:1413/myriad_essence` + `event_amount > 0` + min_eidolon2 + `!self has_state internal:1413/e2_memory_gain_guard` → APPLY_BUFF guard → GAIN_RESOURCE myriad_essence 2 → REMOVE_STATE guard；guard 防止额外gain递归）。判据 `EvernightTest.herSecondEidolonRaisesEveryMemoryGainByTwo`（E0开局1，E2开局3）。state_names 已登记 `internal:1413/e2_memory_gain_guard`。星魂2 仍余「施放终结技时额外获得2点至暗之谜充能」未写。",
     "⭐ **星魂4 已落地（2026-12-20，TURN_START aura实现）**：`eidolon4_all_memosprites_raise_break_efficiency` 与 `eidolon4_evey_raises_break_efficiency_further`（TURN_START + min4；每次对尚未持有 named buff 标记的忆灵加一次 WEAKNESS_BREAK_EFFICIENCY：all_summons +0.25、summon 再+0.25；target_when 防重复叠）。判据 `EvernightTest.herFourthEidolonRaisesMemospriteBreakEfficiency`。⚠ 实现取舍：SUMMONED 仅送到召唤者自己的表，Evernight收不到别人的召唤；故采用任意单位 TURN_START 补齐当前所有忆灵（新到场忆灵最迟下个任意单位回合开始获得），已如实登记。",
-    "⭐ **星魂2 第三句 已落地（近似，2026-12-20）**：`eidolon2_ult_adds_two_darkest_riddle_charges_via_turns`（BATTLE_START+min2 → `MODIFY_RULE ult_summons_and_darkens effect_turns:2`，把终结技的【至暗之谜】/易伤/增伤 turns 3→5）。判据 `EvernightTest.herSecondEidolonGivesTwoExtraDarkestRiddleCharges`（E0状态剩3、E2剩5）。⚠ 引擎没有独立「充能」资源，现有实现本就把充能近似成 turns（且没有梦技消耗1点）；故本句沿用同一近似，仅长度+2。精确充能计数待做；其余未完成面照旧。"
+    "⭐ **星魂2 第三句 已落地（近似，2026-12-20）**：`eidolon2_ult_adds_two_darkest_riddle_charges_via_turns`（BATTLE_START+min2 → `MODIFY_RULE ult_summons_and_darkens effect_turns:2`，把终结技的【至暗之谜】/易伤/增伤 turns 3→5）。判据 `EvernightTest.herSecondEidolonGivesTwoExtraDarkestRiddleCharges`（E0状态剩3、E2剩5）。⚠ 引擎没有独立「充能」资源，现有实现本就把充能近似成 turns（且没有梦技消耗1点）；故本句沿用同一近似，仅长度+2。精确充能计数待做；其余未完成面照旧。",
+    "⭐ **忆灵技能4「与你，再见，无期」的消失加速已落地（2026-12-20）**：`farewell_snapshots_dream_spent_memory`（ATTACK_FINISHED actor==summon from_skill_id==7，在梦技消耗前快照 `char:1413/myriad_essence` 到 `internal:1413/farewell_spent`）；`memosprite_farewell_raises_her_speed`（SUMMON_LEFT actor==summon → MODIFY_ATTR SPEED percent_from = 0.10 + min(spent,40)/100，named buff `char:1413/farewell_speed_boost` permanent，同名替换不叠加）；`farewell_speed_boost_ends_at_her_turn_start`（actor==self 且持有该 buff → REMOVE_STATE + 清空快照）。判据 `EvernightFarewellSpeedTest`（非梦技离场只+10%；梦技消耗20点→+30%；消耗45→封顶+50%；再次施加不叠；长夜月下个TURN_START回基础速度）。"
   ]
 }

@@ -4293,6 +4293,26 @@
       ],
       "key": "char:1404/godslayer_priority",
       "zh": "下一次弑神登神的优先目标"
+    },
+    {
+      "name": "internal:1413/farewell_spent",
+      "owner": "1413",
+      "kind": "internal",
+      "used_by": [
+        "1413"
+      ],
+      "zh": "长夜因梦技消失时记下的已消耗忆质",
+      "key": "internal:1413/farewell_spent"
+    },
+    {
+      "name": "char:1413/farewell_speed_boost",
+      "owner": "1413",
+      "kind": "char",
+      "used_by": [
+        "1413"
+      ],
+      "zh": "长夜消失后长夜月的速度提高",
+      "key": "char:1413/farewell_speed_boost"
     }
   ]
 }
