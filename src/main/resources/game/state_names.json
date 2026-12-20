@@ -901,6 +901,16 @@
       "key": "char:1307/arcana"
     },
     {
+      "name": "internal:1307/e6_arcana_echo_guard",
+      "owner": "1307",
+      "kind": "internal",
+      "used_by": [
+        "1307"
+      ],
+      "zh": "黑天鹅星魂6本次奥迹额外加层防重入守卫",
+      "key": "internal:1307/e6_arcana_echo_guard"
+    },
+    {
       "name": "char:1307/epiphany",
       "owner": "1307",
       "kind": "char",

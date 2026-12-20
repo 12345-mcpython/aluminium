@@ -468,7 +468,9 @@ public class BlackSwanTest {
      */
     @Test
     public void eidolonSixAnswersATeammatesAttack() {
-        Assertions.assertEquals(1, arcanaAfterTeammateAttack(6, true), "E6 + a teammate's attack ⇒ one layer");
+        Assertions.assertEquals(2, arcanaAfterTeammateAttack(6, true),
+                "E6 + a teammate's attack ⇒ the 65% base-chance layer, then the second E6 clause's successful "
+                        + "50% fixed-chance extra layer (the deterministic roll 0 succeeds both)");
         Assertions.assertEquals(0, arcanaAfterTeammateAttack(5, true), "E5: the rule is not in the table at all");
         Assertions.assertEquals(0, arcanaAfterTeammateAttack(6, false), "her own attack is not 「队友的攻击」");
     }
