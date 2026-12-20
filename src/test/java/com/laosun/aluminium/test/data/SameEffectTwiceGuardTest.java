@@ -95,6 +95,10 @@ public class SameEffectTwiceGuardTest {
             // 1404 万敌：【血仇】的「防御力保持为0」要在两条不同的进入规则里各挂一次
             // （充满100自动进入 / E6战斗开始立即进入），one effect, two triggers.
             Map.entry("characters/1404.json :: MODIFY_ATTR|DEFENCE|-1.0|self|-|true", 2),
+            // 1406 赛飞儿：行迹 神行宝鞋 的暴击率两档要在 BATTLE_START 初挂，并在之后的 TURN_START 按当前速度
+            // 重新挂上（同值同buff）；up/down 只是同一效果的初挂与刷新，one effect, two triggers.
+            Map.entry("characters/1406.json :: MODIFY_ATTR|CRIT_CHANCE|0.25|self|-|true", 2),
+            Map.entry("characters/1406.json :: MODIFY_ATTR|CRIT_CHANCE|0.5|self|-|true", 2),
             Map.entry("characters/1409.json :: MODIFY_ATTR|DAMAGE_PENETRATION|0.2|all_allies|-|true", 2),
             // 1410 海瑟音：行迹「征服的剑旗」在战斗开始时展开与终结技相同的结界，所以两条减益要在
             // 开场与终结技两个触发点各给一次（one effect, two triggers）。

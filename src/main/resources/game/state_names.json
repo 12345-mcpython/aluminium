@@ -4253,6 +4253,26 @@
       ],
       "zh": "秘技开场伤害记录+200%标记",
       "key": "internal:1406/technique_record_marker"
+    },
+    {
+      "name": "char:1406/speed_trace_crit_140_bonus",
+      "owner": "1406",
+      "kind": "char",
+      "used_by": [
+        "1406"
+      ],
+      "zh": "神行宝鞋暴击率+25%档named buff",
+      "key": "char:1406/speed_trace_crit_140_bonus"
+    },
+    {
+      "name": "char:1406/speed_trace_crit_170_bonus",
+      "owner": "1406",
+      "kind": "char",
+      "used_by": [
+        "1406"
+      ],
+      "zh": "神行宝鞋暴击率+50%档named buff",
+      "key": "char:1406/speed_trace_crit_170_bonus"
     }
   ]
 }

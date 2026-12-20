@@ -27,7 +27,9 @@
     "⭐ **「不记录溢出伤害」已落地（2026-12-20）**：在 NumberProviders 新增 `target_hp_lost`（ctx.battle().hpLostInLastInstance(ctx.target())，DAMAGE_SETTLED/FOLLOW_UP结算后实际HP损失）。全部记录入口改挂 `DAMAGE_SETTLED` 或 `FOLLOW_UP` 并 `GAIN_RESOURCE value:{mul:[target_hp_lost,份额]}`：基础0.12；星魂1改为独立同门+0.06（不再用 effect_percent_scale，因 const 不会被乘）；神行宝鞋0.06/0.12；星魂6额外0.16。玩家/敌方溢出部分不计入记录值。⚠ 旧 gap 里的 DEALING_DAMAGE/amountFromEvent 已过时，以本条为准。",
     "⭐ **秘技「记录值提高200%」已落地（2026-12-20）**：`technique_opening_aoe` 的DAMAGE前后加 marker APPLY/REMOVE；新增 `technique_opening_damage_records_two_hundred_percent_more`（DAMAGE_SETTLED + actor is_ally + target老主顾 + damage_is_not_true + self has_state internal:1406/technique_record_marker → GAIN_RESOURCE recorded_value value target_hp_lost×0.24），叠加基础0.12=0.36（原记录×3）。判据 `CipherTest.herTechniqueOpeningDamageTriplesTheRecordGain`。state_names注册 marker。旧gap的「from_skill TECHNIQUE被拒」路线已作废（这里不靠 from_skill，而靠technique_opening_aoe同步栈内marker识别）。",
     "⭐ **行迹 三百侠盗 已落地（2026-12-20）**：`trace_three_hundred_bandits_records_other_enemies_eight_percent`（DAMAGE_SETTLED + actor is_ally + `!target has_state char:1406/regular_customer` + damage_is_not_true → GAIN_RESOURCE recorded_value value target_hp_lost×0.08）。和老主顾的12%互补：别的敌方非真伤、非溢出才记8%；真伤不记。判据 `CipherTest.herThreeHundredBanditsTraceRecordsEightPercentOnOtherEnemies`。",
-    "⛔ **仍非完全精确（统一剩余口径，2026-12-20）**：(a) 神行宝鞋的暴击率两档只在 BATTLE_START 按当时速度决定，战斗中速度变化不重估；记录加成两条则按每个伤害事件时速度读取。(b) 星魂1「记录的伤害值为原记录值的150%」目前只给“基础12%记录”同门加6%，没有把神行宝鞋额外记录/秘技额外200%等新份额一起乘1.5；这些追加份额按各自基础额加算。(c) 秘技+200%按基础12%的额外24%实现，与星魂1/神行宝鞋同发时也是加算（非严格复合）。(d) 秘技/星魂6的“非溢出”已用target_hp_lost全口径，但旧条目文案已由本条替换，不再作为四个过时⛔计数。"
+    "⛔ **仍非完全精确（统一剩余口径，2026-12-20）**：(a) 神行宝鞋的暴击率两档现在由 BATTLE_START 初挂 + 任意单位 TURN_START 重算（速度同回合内变化要到下个回合开始才更新，无逐帧SPEED_CHANGED）；记录加成两条按每个伤害事件时速度读取。(b) 星魂1「记录的伤害值为原记录值的150%」目前只给“基础12%记录”同门加6%，没有把神行宝鞋额外记录/秘技额外200%等新份额一起乘1.5；这些追加份额按各自基础额加算。(c) 秘技+200%按基础12%的额外24%实现，与星魂1/神行宝鞋同发时也是加算（非严格复合）。(d) 秘技/星魂6的“非溢出”已用target_hp_lost全口径，但旧条目文案已由本条替换，不再作为四个过时⛔计数。",
+    "⭐ **神行宝鞋暴击率改为回合开始动态刷新（2026-12-20）**：基础两条BATTLE_START给named buff `char:1406/speed_trace_crit_140_bonus`(+.25) / `...170_bonus`(+.50)；新增 TURN_START 三条 `trace_wheel_light_crit_refresh_to_170`（SPEED>=170且无170buff→移除140加170）、`_to_140`（140<=SPEED<170且无140buff→移除170加140）、`_below_140`（<140→移除两者）。判据 `CipherTest.herSpeedTraceCritRateRefreshesWhenSpeedChanges`（战中速度100→150→170→100，每次TURN_START后CRIT_CHANCE为基/＋.25/＋.50/基）。⚠ 仍非逐帧：速度在同回合内变化要到下个任意单位回合开始才重算（无SPEED_CHANGED事件）。",
+    "⭐ 2026-12-20 修正：暴击率动态刷新拆为加档与移除档分别守卫（`trace_wheel_light_crit_refresh_remove_140_at_170`/`_remove_170_at_140`/`_remove_170_below_140`）；此前一个do同时REMOVE不存在的buff会中断后续操作。判据仍 `CipherTest.herSpeedTraceCritRateRefreshesWhenSpeedChanges`（150→170→100）。"
   ],
   "resources": [
     {
@@ -545,11 +547,12 @@
           "percent": 0.25,
           "permanent": true,
           "coexist": true,
-          "target": "self"
+          "target": "self",
+          "buff": "char:1406/speed_trace_crit_140_bonus"
         }
       ],
       "source": "1406 赛飞儿 行迹 神行宝鞋 (1406101): 「赛飞儿的速度大于等于140/170时，暴击率提高25%/50%，获得的记录值提高50%/100%。」",
-      "_note": "行迹 神行宝鞋 第一档「速度大于等于 **140** 时，暴击率提高 **25%**」= BATTLE_START + `self_attr:SPEED >= 140` & `<170` → `MODIFY_ATTR CRIT_CHANCE 0.25 permanent coexist target:self`。判据 `CipherTest.herSpeedTraceRaisesCritChanceAtTheTwoThresholds`。仍开：同句「获得的记录值提高50%/100%」与第二档暴击率（另条规则）。"
+      "_note": "行迹 神行宝鞋 第一档「速度大于等于 **140** 时，暴击率提高 **25%**」= BATTLE_START + `self_attr:SPEED >= 140` & `<170` → `MODIFY_ATTR CRIT_CHANCE 0.25 permanent coexist target:self`。判据 `CipherTest.herSpeedTraceRaisesCritChanceAtTheTwoThresholds`。仍开：同句「获得的记录值提高50%/100%」与第二档暴击率（另条规则）。 ⚠ 2026-12-20：改为named buff `char:1406/speed_trace_crit_140_bonus`，配合 TURN_START 刷新规则可因速度跌档而移除。"
     },
     {
       "on": "BATTLE_START",
@@ -564,11 +567,12 @@
           "percent": 0.5,
           "permanent": true,
           "coexist": true,
-          "target": "self"
+          "target": "self",
+          "buff": "char:1406/speed_trace_crit_170_bonus"
         }
       ],
       "source": "1406 赛飞儿 行迹 神行宝鞋 (1406101): 「赛飞儿的速度大于等于140/170时，暴击率提高25%/50%，获得的记录值提高50%/100%。」",
-      "_note": "行迹 神行宝鞋 第二档「速度大于等于 **170** 时，暴击率提高 **50%**」= BATTLE_START + self_attr:SPEED>=170 → `MODIFY_ATTR CRIT_CHANCE 0.5 permanent coexist target:self`。判据 `CipherTest.herSpeedTraceRaisesCritChanceAtTheTwoThresholds`。⚠ BATTLE_START快照：战斗中速度变化不会重估crit buff（当前近似；未写记录值+50/100%）。"
+      "_note": "行迹 神行宝鞋 第二档「速度大于等于 **170** 时，暴击率提高 **50%**」= BATTLE_START + self_attr:SPEED>=170 → `MODIFY_ATTR CRIT_CHANCE 0.5 permanent coexist target:self`。判据 `CipherTest.herSpeedTraceRaisesCritChanceAtTheTwoThresholds`。⚠ BATTLE_START快照：战斗中速度变化不会重估crit buff（当前近似；未写记录值+50/100%）。 ⚠ 2026-12-20：改为named buff `char:1406/speed_trace_crit_170_bonus`，配合 TURN_START 刷新规则可因速度跌档而移除。"
     },
     {
       "on": "DAMAGE_SETTLED",
@@ -758,6 +762,118 @@
       ],
       "source": "1406 赛飞儿 行迹 三百侠盗 (1406102): 「赛飞儿会记录我方目标对【老主顾】以外的敌方目标造成的非真实伤害的8%，不记录溢出伤害。」",
       "_note": "行迹 三百侠盗：「记录我方目标对**【老主顾】以外**的敌方目标造成的**非真实伤害的8%**，**不记录溢出伤害**」= DAMAGE_SETTLED + actor is_ally + `!target has_state 老主顾` + damage_is_not_true → GAIN_RESOURCE recorded_value value `target_hp_lost×0.08`。同样只计本次实际HP损失。判据 `CipherTest.herThreeHundredBanditsTraceRecordsEightPercentOnOtherEnemies`。"
+    },
+    {
+      "on": "TURN_START",
+      "id": "trace_wheel_light_crit_refresh_to_170",
+      "do": [
+        {
+          "op": "MODIFY_ATTR",
+          "attribute": "CRIT_CHANCE",
+          "percent": 0.5,
+          "permanent": true,
+          "coexist": true,
+          "buff": "char:1406/speed_trace_crit_170_bonus",
+          "target": "self"
+        }
+      ],
+      "source": "1406 赛飞儿 行迹 神行宝鞋 (1406101): 「赛飞儿的速度大于等于140/170时，暴击率提高25%/50%，获得的记录值提高50%/100%。」",
+      "_note": "行迹 神行宝鞋 动态刷新（2026-12-20）：TURN_START + self_attr:SPEED>=170 + `!self has_state char:1406/speed_trace_crit_170_bonus` → REMOVE_STATE 140级buff、MODIFY_ATTR CRIT_CHANCE +0.50 named buff char:1406/speed_trace_crit_170_bonus。 ⚠ 2026-12-20：拆开加/减规则并由 `self has_state` 守卫，避免REMOVE_STATE缺省state中断同do后续操作。",
+      "when": [
+        "self_attr:SPEED >= 170",
+        "!self has_state char:1406/speed_trace_crit_170_bonus"
+      ]
+    },
+    {
+      "on": "TURN_START",
+      "id": "trace_wheel_light_crit_refresh_to_140",
+      "do": [
+        {
+          "op": "MODIFY_ATTR",
+          "attribute": "CRIT_CHANCE",
+          "percent": 0.25,
+          "permanent": true,
+          "coexist": true,
+          "buff": "char:1406/speed_trace_crit_140_bonus",
+          "target": "self"
+        }
+      ],
+      "source": "1406 赛飞儿 行迹 神行宝鞋 (1406101): 「赛飞儿的速度大于等于140/170时，暴击率提高25%/50%，获得的记录值提高50%/100%。」",
+      "_note": "动态刷新：TURN_START + SPEED>=140 &<170 + `!self has_state char:1406/speed_trace_crit_140_bonus` → REMOVE_STATE 170级buff、加+0.25 named buff char:1406/speed_trace_crit_140_bonus（跌档时把+0.50换成+0.25，不是叠到+0.75）。 ⚠ 2026-12-20：拆开加/减规则并由 `self has_state` 守卫，避免REMOVE_STATE缺省state中断同do后续操作。",
+      "when": [
+        "self_attr:SPEED >= 140",
+        "self_attr:SPEED < 170",
+        "!self has_state char:1406/speed_trace_crit_140_bonus"
+      ]
+    },
+    {
+      "on": "TURN_START",
+      "id": "trace_wheel_light_crit_refresh_below_140",
+      "do": [
+        {
+          "op": "REMOVE_STATE",
+          "buff": "char:1406/speed_trace_crit_140_bonus",
+          "target": "self"
+        }
+      ],
+      "source": "1406 赛飞儿 行迹 神行宝鞋 (1406101): 「赛飞儿的速度大于等于140/170时，暴击率提高25%/50%，获得的记录值提高50%/100%。」",
+      "_note": "动态刷新：TURN_START + SPEED<140 → REMOVE两个buff，暴击率回基础。 ⚠ 2026-12-20：拆开加/减规则并由 `self has_state` 守卫，避免REMOVE_STATE缺省state中断同do后续操作。",
+      "when": [
+        "self_attr:SPEED < 140",
+        "self has_state char:1406/speed_trace_crit_140_bonus"
+      ]
+    },
+    {
+      "on": "TURN_START",
+      "id": "trace_wheel_light_crit_refresh_remove_140_at_170",
+      "when": [
+        "self_attr:SPEED >= 170",
+        "self has_state char:1406/speed_trace_crit_140_bonus"
+      ],
+      "do": [
+        {
+          "op": "REMOVE_STATE",
+          "buff": "char:1406/speed_trace_crit_140_bonus",
+          "target": "self"
+        }
+      ],
+      "source": "1406 赛飞儿 行迹 神行宝鞋 (1406101): 「赛飞儿的速度大于等于140/170时，暴击率提高25%/50%，获得的记录值提高50%/100%。」",
+      "_note": "动态刷新移除多余档位：TURN_START条件保证该named buff确实存在才REMOVE_STATE（缺档时REMOVE会中断后续效果，所以拆成各管一条）。"
+    },
+    {
+      "on": "TURN_START",
+      "id": "trace_wheel_light_crit_refresh_remove_170_at_140",
+      "when": [
+        "self_attr:SPEED >= 140",
+        "self_attr:SPEED < 170",
+        "self has_state char:1406/speed_trace_crit_170_bonus"
+      ],
+      "do": [
+        {
+          "op": "REMOVE_STATE",
+          "buff": "char:1406/speed_trace_crit_170_bonus",
+          "target": "self"
+        }
+      ],
+      "source": "1406 赛飞儿 行迹 神行宝鞋 (1406101): 「赛飞儿的速度大于等于140/170时，暴击率提高25%/50%，获得的记录值提高50%/100%。」",
+      "_note": "动态刷新移除多余档位：TURN_START条件保证该named buff确实存在才REMOVE_STATE（缺档时REMOVE会中断后续效果，所以拆成各管一条）。"
+    },
+    {
+      "on": "TURN_START",
+      "id": "trace_wheel_light_crit_refresh_remove_170_below_140",
+      "when": [
+        "self_attr:SPEED < 140",
+        "self has_state char:1406/speed_trace_crit_170_bonus"
+      ],
+      "do": [
+        {
+          "op": "REMOVE_STATE",
+          "buff": "char:1406/speed_trace_crit_170_bonus",
+          "target": "self"
+        }
+      ],
+      "source": "1406 赛飞儿 行迹 神行宝鞋 (1406101): 「赛飞儿的速度大于等于140/170时，暴击率提高25%/50%，获得的记录值提高50%/100%。」",
+      "_note": "动态刷新移除多余档位：TURN_START条件保证该named buff确实存在才REMOVE_STATE（缺档时REMOVE会中断后续效果，所以拆成各管一条）。"
     }
   ]
 }
