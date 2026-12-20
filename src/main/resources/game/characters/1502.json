@@ -15,7 +15,8 @@
     "✅ **「阿哈额外回合」与固定计入20笑点已落地（2026-12-20）**：阿哈由 `aha_takes_the_field`（BATTLE_START，SUMMON panel_less，快照独立属性）上场；终结技 `ult_aha_gets_an_extra_turn` 在同一 CAST_SETUP 规则里 EXTRA_TURN target:summon → CREDIT_LAUGH_POINTS amount20 turns1 target:summon（独立规则 `ult_aha_extra_turn_counts_twenty`，when含 `eidolon < 1`，max_eidolon不允许0），固定计入是在阿哈身上的冻结数字，不改共享笑点池。旧登记“属性仍共享/测试从0.1变0.2”已被后来的 SummonFactory panelLess 快照实现取代；旧登记“固定20不写”已由现成 CREDIT_LAUGH_POINTS 解决（1511秘技同款）。E1的“提高至40个”由 `eidolon1_aha_extra_turn_credits_forty` 替换基础20，不是叠加。判据 `YaoGuangAhaExtraTurnTest`。",
     "⭐ **天赋【大吉大利】已修正并落地**（2026-11-02）：条件改为 `[「actor is_ally」, 「self has_state 好活当赏」]`、`element` 改为 `attacker`（「对应属性」）。判据 `YaoGuangTest`：队友普攻在**持有时**损失 **1494.74**、**不持有**时 **1341.06** ✓（差 153.68 = 那 20% 的一发）。",
     "✅ **星魂 1 的后半已落地（2026-11-09）**：「我方全体目标造成**欢愉伤害**时**无视目标 20% 防御力**」= `eidolon1_elation_damage_ignores_part_of_defence`（`DEALING_DAMAGE` + `from_category ElationDamage` + **`actor is_ally`** → `MODIFY_ATTR DEFENCE_IGNORE 0.2` + **`instance: true`** + `turns: 1` + **`target: actor`**）。⭐ 关键判断：规则主人是爻光，可句子说的是「**造成伤害的人**无视 20%」⇒ 修饰要落在**本次施放者**身上（`TriggerTargets` 的 `actor` 就是它），`instance: true` 让它只影响这一发；`actor is_ally` 不可省 —— `DEALING_DAMAGE` 对**每一发**都发，少了它敌人打我们时也会无视防御。✅ **前半已落地（2026-12-20）**：「终结技触发的阿哈额外回合固定计入笑点数提高至40个」= `eidolon1_aha_extra_turn_credits_forty`（CAST_SETUP ULTRA + min_eidolon1 → CREDIT_LAUGH_POINTS amount40 turns1 target summon；基础20规则带 `eidolon < 1`，E1起不参与，故最终冻结40而非60）。判据 `YaoGuangAhaExtraTurnTest`。",
-    "⛔ **星魂4/6及阿哈时刻周边仍未落地（2026-12-20 复核时如实登记）**：E4「爻光终结技触发的阿哈额外回合中，我方全体角色欢愉技造成的伤害为原伤害的150%」需要把「哪一次额外回合属于爻光终结技」作为回合来源并据该来源给全部友方欢愉技实例 ×1.5；E6「我方全体欢愉伤害增笑25%；爻光欢愉技倍率提高原倍率100%」尚未写。阿哈行动/阿哈时刻给参演者好活当赏与消耗全部笑点的整体流程也仍需逐条核。不把本轮的基础20/E1 40进度误报为角色完全实现。"
+    "⛔ **星魂4及阿哈时刻周边仍未落地（2026-12-21 复核）**：E4「爻光终结技触发的阿哈额外回合中，我方全体角色欢愉技造成的伤害为原伤害的150%」需要把「哪一次额外回合属于爻光终结技」作为回合来源并据该来源给全部友方欢愉技实例 ×1.5；阿哈行动/阿哈时刻给参演者好活当赏与消耗全部笑点的整体流程也仍需逐条核。E6已在后续记录落地；不把本轮进度误报为角色完全实现。",
+    "✅ **星魂6两句已落地（2026-12-20）**：`eidolon6_party_elation_amp_and_her_demo_multiplier`（BATTLE_START + min_eidolon6）→ MODIFY_ATTR ELATION_DAMAGE_AMP +0.25 permanent all_allies（全队欢愉伤害增笑25%）与 RAISE_SKILL_MULTIPLIER ELATION_SKILL percent1.0（她自己的欢愉技行倍率翻倍，其他角色/其他技能不变）。判据 `YaoGuangEidolonSixTest`。原唯一剩余阻挡改窄为星魂4的「指定阿哈额外回合内全队欢愉技×1.5」及阿哈时刻整体流程；仍partial。"
   ],
   "rules": [
     {
@@ -288,6 +289,28 @@
       ],
       "source": "1502 爻光 星魂 1 何处落玉，盈盈笑语: 「终结技触发的阿哈的额外回合固定计入笑点数提高至40个。」",
       "_note": "E1前半：「提高至40个」是替换基础20，不是再加40。基础20由另一条 eidolon < 1 的 `ult_aha_extra_turn_counts_twenty` 在E0给；E1起那条整条不参与，本规则给同一个 summon 冻结40；EXTRA_TURN 仍由基础规则无条件授予一次，所以不会多出额外回合。判据 `YaoGuangAhaExtraTurnTest`（E0=20 / E1=40、party punchline仍只有终结技5、额外回合仍只有一次）。"
+    },
+    {
+      "on": "BATTLE_START",
+      "id": "eidolon6_party_elation_amp_and_her_demo_multiplier",
+      "min_eidolon": 6,
+      "when": [],
+      "do": [
+        {
+          "op": "MODIFY_ATTR",
+          "attribute": "ELATION_DAMAGE_AMP",
+          "percent": 0.25,
+          "permanent": true,
+          "target": "all_allies"
+        },
+        {
+          "op": "RAISE_SKILL_MULTIPLIER",
+          "skill": "ELATION_SKILL",
+          "percent": 1.0
+        }
+      ],
+      "source": "1502 爻光 星魂 6 牵丝渡引，天星垂虹: 「我方全体目标的欢愉伤害增笑25%。爻光欢愉技的伤害倍率提高原倍率的100%。」",
+      "_note": "E6两句：① 我方全体目标的欢愉伤害增笑25% = MODIFY_ATTR ELATION_DAMAGE_AMP +0.25 permanent target all_allies（增笑在实例的欢愉公式里读，与1511 E1同口径）；② 爻光欢愉技伤害倍率提高原倍率的100% = RAISE_SKILL_MULTIPLIER skill ELATION_SKILL percent1.0（×2.0 row share；只作用于她自己的欢愉技，不是全队技能）。两条同为BATTLE_START + min_eidolon6。判据 `YaoGuangEidolonSixTest`（E6全队两人增笑差0.25 / E5差0 / E6她欢愉技 multiplier2.0 / E5 1.0）。"
     }
   ],
   "resources": [
