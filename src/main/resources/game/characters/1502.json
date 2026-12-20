@@ -2,13 +2,20 @@
   "schema": 1,
   "character": 1502,
   "performance_order": 116,
-  "skill_levels": {"COMMON": 6, "ELATION_SKILL": 10, "SKILL": 10, "TALENT": 10, "ULTRA": 10},
+  "skill_levels": {
+    "COMMON": 6,
+    "ELATION_SKILL": 10,
+    "SKILL": 10,
+    "TALENT": 10,
+    "ULTRA": 10
+  },
   "_status": "partial",
   "_gaps": [
     "⭐ **「结界期间我方全体欢愉度提高 = 爻光欢愉度的 20%」已落地**（2026-11-02）：`skill_opens_the_zone` 的 `do` 里追加 `MODIFY_ATTR ELATION_DAMAGE_BOOST { scale: 「self_attr:ELATION_DAMAGE_BOOST」, percent: 0.2, turns: 3, target: 「all_allies」 }` —— `self_attr:` 就是**爻光自己的**欢愉度（不需要新的跨单位词），`turns: 3` 与结界同长。判据 `YaoGuangTest`：她 0.6 时队友 +0.12 ✓（**断言写成「她的实时值 × 20%」**，因为她的欢愉度在开局还带别的加成 —— 写死 0.1 会误判）。",
-    "⛔ **「阿哈额外回合」这轮试过、回滚了（2026-11-08）**：阿哈已经能上场（`SUMMON { memosprite_name: 阿哈, panel_less: true }`，判据 `AventurineWaveflairAhaTest`），但一放上场，既有判据 `YaoGuangTest.theUltimatePaysFiveLaughsAndLiftsTheWholePartysResistancePenetration` 立刻从 **0.1 变成 0.2** —— 说明 **`SummonFactory.panelLess` 的面板和召唤者仍然是同一个对象**：挂在阿哈身上的修饰会顺着共享的 `DoubleValue` 落到爻光身上。我改成「入场时快照」（`AttributeBuilder.setBase`）之后，新写的隔离判据**仍然读到自己被改了**（894 → 1341），说明 `Summon` 与召唤者之间**还有另一条纽带**没查清。⇒ 两处一起回滚，把问题留在这里：**先把「召唤物的属性从哪来」彻底查清**，再接 1502 的额外回合。⚠ 同句的「固定计入 20 笑点」另有独立原因不写（那是阿哈回合里的计数，加进队伍共享笑点会让 5 变成 25）。",
+    "✅ **「阿哈额外回合」与固定计入20笑点已落地（2026-12-20）**：阿哈由 `aha_takes_the_field`（BATTLE_START，SUMMON panel_less，快照独立属性）上场；终结技 `ult_aha_gets_an_extra_turn` 在同一 CAST_SETUP 规则里 EXTRA_TURN target:summon → CREDIT_LAUGH_POINTS amount20 turns1 target:summon（独立规则 `ult_aha_extra_turn_counts_twenty`，when含 `eidolon < 1`，max_eidolon不允许0），固定计入是在阿哈身上的冻结数字，不改共享笑点池。旧登记“属性仍共享/测试从0.1变0.2”已被后来的 SummonFactory panelLess 快照实现取代；旧登记“固定20不写”已由现成 CREDIT_LAUGH_POINTS 解决（1511秘技同款）。E1的“提高至40个”由 `eidolon1_aha_extra_turn_credits_forty` 替换基础20，不是叠加。判据 `YaoGuangAhaExtraTurnTest`。",
     "⭐ **天赋【大吉大利】已修正并落地**（2026-11-02）：条件改为 `[「actor is_ally」, 「self has_state 好活当赏」]`、`element` 改为 `attacker`（「对应属性」）。判据 `YaoGuangTest`：队友普攻在**持有时**损失 **1494.74**、**不持有**时 **1341.06** ✓（差 153.68 = 那 20% 的一发）。",
-    "✅ **星魂 1 的后半已落地（2026-11-09）**：「我方全体目标造成**欢愉伤害**时**无视目标 20% 防御力**」= `eidolon1_elation_damage_ignores_part_of_defence`（`DEALING_DAMAGE` + `from_category ElationDamage` + **`actor is_ally`** → `MODIFY_ATTR DEFENCE_IGNORE 0.2` + **`instance: true`** + `turns: 1` + **`target: actor`**）。⭐ 关键判断：规则主人是爻光，可句子说的是「**造成伤害的人**无视 20%」⇒ 修饰要落在**本次施放者**身上（`TriggerTargets` 的 `actor` 就是它），`instance: true` 让它只影响这一发；`actor is_ally` 不可省 —— `DEALING_DAMAGE` 对**每一发**都发，少了它敌人打我们时也会无视防御。⛔ **前半仍开**：「终结技触发的**阿哈额外回合**固定计入**笑点 40 个**」依赖额外回合那一族（见 #1）。"
+    "✅ **星魂 1 的后半已落地（2026-11-09）**：「我方全体目标造成**欢愉伤害**时**无视目标 20% 防御力**」= `eidolon1_elation_damage_ignores_part_of_defence`（`DEALING_DAMAGE` + `from_category ElationDamage` + **`actor is_ally`** → `MODIFY_ATTR DEFENCE_IGNORE 0.2` + **`instance: true`** + `turns: 1` + **`target: actor`**）。⭐ 关键判断：规则主人是爻光，可句子说的是「**造成伤害的人**无视 20%」⇒ 修饰要落在**本次施放者**身上（`TriggerTargets` 的 `actor` 就是它），`instance: true` 让它只影响这一发；`actor is_ally` 不可省 —— `DEALING_DAMAGE` 对**每一发**都发，少了它敌人打我们时也会无视防御。✅ **前半已落地（2026-12-20）**：「终结技触发的阿哈额外回合固定计入笑点数提高至40个」= `eidolon1_aha_extra_turn_credits_forty`（CAST_SETUP ULTRA + min_eidolon1 → CREDIT_LAUGH_POINTS amount40 turns1 target summon；基础20规则带 `eidolon < 1`，E1起不参与，故最终冻结40而非60）。判据 `YaoGuangAhaExtraTurnTest`。",
+    "⛔ **星魂4/6及阿哈时刻周边仍未落地（2026-12-20 复核时如实登记）**：E4「爻光终结技触发的阿哈额外回合中，我方全体角色欢愉技造成的伤害为原伤害的150%」需要把「哪一次额外回合属于爻光终结技」作为回合来源并据该来源给全部友方欢愉技实例 ×1.5；E6「我方全体欢愉伤害增笑25%；爻光欢愉技倍率提高原倍率100%」尚未写。阿哈行动/阿哈时刻给参演者好活当赏与消耗全部笑点的整体流程也仍需逐条核。不把本轮的基础20/E1 40进度误报为角色完全实现。"
   ],
   "rules": [
     {
@@ -235,14 +242,52 @@
         "from_category ULTRA"
       ],
       "on": "CAST_SETUP",
-      "_note": "「使阿哈**立即获得 1 个额外回合**」—— ``EXTRA_TURN`` + ``target: summon``（规则主人的召唤物 = 阿哈 ✓）。⚠ 同句的「固定计入 **20** 笑点」仍未写：那是阿哈那个回合里的计数，加进队伍共享笑点会让既有判据从 5 变 25（实测）。",
-      "source": "1502 爻光 终结技 霓裳铁翎，六爻皆吉:「…并使阿哈立即获得1个固定计入20笑点的额外回合。」",
+      "_note": "「使阿哈立即获得1个额外回合」= CAST_SETUP + actor self + from_category ULTRA → EXTRA_TURN target summon（爻光自己的阿哈）。额外回合无条件由本条授予一次；固定笑点由另两条 CREDIT_LAUGH_POINTS 规则按星魂门槛分别冻结：E0 `ult_aha_extra_turn_counts_twenty`（max_eidolon0，20点），E1+ `eidolon1_aha_extra_turn_credits_forty`（min_eidolon1，40点，是提高至40的替换不是叠加）。CREDIT 是现成原语，冻结数字在阿哈身上、不动共享笑点池（池仍只有终结技的5点）。判据 `YaoGuangAhaExtraTurnTest`。",
+      "source": "1502 爻光 终结技 霓裳铁羽，六爻皆吉: 「获得5个笑点。使阿哈立即获得1个固定计入20笑点的额外回合，该回合不消耗笑点，并使我方全体目标全属性抗性穿透提高20.00%，持续3回合。」",
       "do": [
         {
           "op": "EXTRA_TURN",
           "target": "summon"
         }
       ]
+    },
+    {
+      "on": "CAST_SETUP",
+      "id": "ult_aha_extra_turn_counts_twenty",
+      "when": [
+        "actor == self",
+        "from_category ULTRA",
+        "eidolon < 1"
+      ],
+      "do": [
+        {
+          "op": "CREDIT_LAUGH_POINTS",
+          "amount": 20,
+          "turns": 1,
+          "target": "summon"
+        }
+      ],
+      "source": "1502 爻光 终结技 霓裳铁羽，六爻皆吉: 「使阿哈立即获得1个固定计入20笑点的额外回合」",
+      "_note": "E0的固定计入：CREDIT_LAUGH_POINTS amount20 turns1 target summon。规则条件 eidolon < 1（E0，仅无星魂），E1起本规则不参与，由 `eidolon1_aha_extra_turn_credits_forty` 替换40；因此不会20+40。判据 `YaoGuangAhaExtraTurnTest`。"
+    },
+    {
+      "on": "CAST_SETUP",
+      "id": "eidolon1_aha_extra_turn_credits_forty",
+      "min_eidolon": 1,
+      "when": [
+        "actor == self",
+        "from_category ULTRA"
+      ],
+      "do": [
+        {
+          "op": "CREDIT_LAUGH_POINTS",
+          "amount": 40,
+          "turns": 1,
+          "target": "summon"
+        }
+      ],
+      "source": "1502 爻光 星魂 1 何处落玉，盈盈笑语: 「终结技触发的阿哈的额外回合固定计入笑点数提高至40个。」",
+      "_note": "E1前半：「提高至40个」是替换基础20，不是再加40。基础20由另一条 eidolon < 1 的 `ult_aha_extra_turn_counts_twenty` 在E0给；E1起那条整条不参与，本规则给同一个 summon 冻结40；EXTRA_TURN 仍由基础规则无条件授予一次，所以不会多出额外回合。判据 `YaoGuangAhaExtraTurnTest`（E0=20 / E1=40、party punchline仍只有终结技5、额外回合仍只有一次）。"
     }
   ],
   "resources": [
