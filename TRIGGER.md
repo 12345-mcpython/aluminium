@@ -415,7 +415,7 @@ _note  _source  _status  _gaps  _divergences  _changelog  _literal_reason  _comm
 
 ## 5. 效果
 
-### 5.1 引擎能执行的 op（wired 闭集，共 72 个）
+### 5.1 引擎能执行的 op（wired 闭集，共 74 个）
 
 ```
 ABSORB_DAMAGE            ADD_DAMAGE               ADD_ELEMENTAL_WEAKNESS   ADD_STACK
@@ -429,6 +429,8 @@ HEAL                     IGNORE_WEAKNESS          INSERT_ACTION            MODIF
 MODIFY_DAMAGE_TAKEN      MODIFY_RULE              RAISE_ELATION_GIFT_TURNS RAISE_ENERGY_BANK
 MULTIPLY_DAMAGE
 BREAK_DAMAGE            EXTEND_BREAK
+GAIN_RANDOM_RESOURCE
+SPEND_LEAST_RESOURCE
 RAISE_ENERGY_TO          RAISE_RESOURCE_CAP       RAISE_RESOURCE_MAX       RAISE_SKILL_HITS
 RAISE_SKILL_LEVEL        RAISE_SKILL_MULTIPLIER   RAISE_SKILL_POINT_CAP    REGISTER_HEAL_BONUS
 REMOVE_BUFF              REMOVE_COUNTDOWN         REMOVE_RESOURCE          REMOVE_STACK
@@ -456,6 +458,8 @@ WAIVE_SKILL_COST
 - **`MULTIPLY_DAMAGE`**（只在 `DEALING_DAMAGE` 上）：把这一发的**伤害倍率本身**乘上去（`BaseDamageMultiRatio` 那层，`1 + percent` 或 `value`）；与 `BOOST_DAMAGE`（进加算增伤桶）不同，`BOOST_DAMAGE percent: 1.0` 会被已有增伤加算稀释。读者：1008 星魂 6「对相邻目标的伤害倍率提高到与主目标相同」= `value: ULTRA:0 ÷ ULTRA:1 − 1`。
 - **`BREAK_DAMAGE`**：按 `BreakDamageCalculator.build` 结算一发**击破伤害**（不是 ATK 份额的 `DAMAGE`）；`value`/`percent` 是「标准 30 点击破」的份额（`1.2` = 120%），`element` 必填，伤害用**规则主人**的等级 / 击破特攻。读者：1303 阮•梅 天赋「120% 冰属性击破伤害」与星魂 6 的 +200 个百分点、终结技【残梅绽】50%。
 - **`EXTEND_BREAK`**：给敌人的当前弱点击破状态加 `turns` 回合。读者：1303【残梅绽】在 `BREAK_RECOVERING` 上 `turns: 1`，之后正常倒计时 ⇒ 多跳过一回合。
+- **`GAIN_RANDOM_RESOURCE`**：`resource_options` 里等概率随机选一个未满资源加 `amount`（不给满的）；`same_option: true` 则只选一个选项，把 `amount` 全加给它。读者：1201 青雀三花色琼玉牌（每次抽牌独立随机 / 终结技四张同花色）。
+- **`SPEND_LEAST_RESOURCE`**：从 `resource_options` 中**正数最少**的资源扣 `amount`（每次扣1、按选项顺序破平手；0 不当候选）。读者：1201 青雀普攻「使用1张当前花色最少的琼玉牌」。
 - **每个 op 的参数以 `op/` 包里它自己的 handler 为准**（`parse` / `validate` 声明它接受什么），本文不复制；op 闭集是 `TriggerOperator` 的 wired 常量。
 
 ### 5.2 目标（`target`）

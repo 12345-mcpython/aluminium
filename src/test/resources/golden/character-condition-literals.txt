@@ -83,7 +83,7 @@
 1111 SKILL_CAST skill_lacerate | actor == self
 1112 DEALING_DAMAGE trace_damage_vs_fire_weakness | actor == self ;; target has_weakness Fire
 1112 SKILL_CAST skill_proof_of_debt | actor == self
-1201 TURN_START talent_draw_on_ally_turn | actor is_other_ally
+1201 TURN_START talent_draw_on_ally_turn | actor is_other_ally ;; self_resource:char:1201/jade_tile < 4.0
 1201 BATTLE_START technique_draw | self has_state sys:technique
 1201 SKILL_CAST skill_damage_up_stacks | actor == self
 1201 SKILL_CAST skill_draw_tiles | actor == self

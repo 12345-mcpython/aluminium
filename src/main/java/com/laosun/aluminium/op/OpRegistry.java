@@ -99,6 +99,8 @@ public final class OpRegistry {
             new SetHpOp(),
             new RaiseEnergyToOp(),
             new GainResourceOp(),
+            new GainRandomResourceOp(),
+            new SpendLeastResourceOp(),
             new SpendResourceOp(),
             new RemoveResourceOp(),
             new RaiseSkillMultiplierOp(),

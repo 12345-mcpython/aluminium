@@ -303,6 +303,46 @@
       "key": "char:1201/jade_tile"
     },
     {
+      "name": "char:1201/jade_wan",
+      "owner": "1201",
+      "kind": "char",
+      "used_by": [
+        "1201"
+      ],
+      "zh": "琼玉牌·万子",
+      "key": "char:1201/jade_wan"
+    },
+    {
+      "name": "char:1201/jade_tiao",
+      "owner": "1201",
+      "kind": "char",
+      "used_by": [
+        "1201"
+      ],
+      "zh": "琼玉牌·条子",
+      "key": "char:1201/jade_tiao"
+    },
+    {
+      "name": "char:1201/jade_tong",
+      "owner": "1201",
+      "kind": "char",
+      "used_by": [
+        "1201"
+      ],
+      "zh": "琼玉牌·筒子",
+      "key": "char:1201/jade_tong"
+    },
+    {
+      "name": "char:1201/hidden_hand",
+      "owner": "1201",
+      "kind": "char",
+      "used_by": [
+        "1201"
+      ],
+      "zh": "暗杠",
+      "key": "char:1201/hidden_hand"
+    },
+    {
       "name": "char:1201/self_drawn_tile",
       "owner": "1201",
       "kind": "char",

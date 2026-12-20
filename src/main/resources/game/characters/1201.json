@@ -1,12 +1,17 @@
 {
   "schema": 1,
   "character": 1201,
-  "skill_levels": {"COMMON": 6, "SKILL": 10, "TALENT": 10, "ULTRA": 10},
-  "_status": "partial",
-  "_note": "（原 `level_convention` 规则的 `_note`，2026-12-02 随 `skill_levels` 迁移并入 `_gaps`：其中「本文件说明自己的数字来自哪一行」那部分已由 `skill_levels` 取代，其余是登记。）\n本文件说明自己的数字来自哪一行（M-32）。⚠ **登记**：① **【暗杠】的进入条件与内容** ✗ —— 「青雀回合开始时，若持有的琼玉牌数为 **4** **且花色相同**，青雀**消耗所有琼玉牌**进入【暗杠】状态。处于【暗杠】状态时…使自身**攻击力提高 72%**，普攻【门前清】**强化为**【杠上开花！】，【暗杠】状态会在**施放【杠上开花！】后结束**」✗ —— **花色** ✗（资源被压平 ✓，见资源注释 ✓）+ **按资源阈值进入状态** ✗ + **消耗全部** ✗ + **技能替换** ✗ + **由某个技能结束状态** ✗；② **终结技**「对敌方全体造成 200% 攻击力伤害，并获得 **4 张相同花色**的琼玉牌」✗（**相同花色** ✗ ⇒ 数量 +4 可写 ✓ 但**语义会错** ✗ ⇒ 不写 ✓；伤害由技能数据结算 ✓）；③ **强化普攻**【杠上开花！】✗（**相邻** ✗ + 「**无法恢复战技点**」✗）；④ **行迹**段落**为空** ✓（文档未列 ✓）⇒ 无可写 ✓；⑤ **星魂**未读 ✗。 ⚠ **普攻钉第 6 行，其余三槽第 10 行**：文档里每个角色的普攻都写「100% 攻击力」，而普攻表的**第 6 行**才是 1.0（第 10 行是 1.4）—— 逐角色比对，文档数值全部等于第 6 行（AGENT §0.2 第 29 条）。 ⚠ 2026-12-20：行迹三条、听牌的增伤、争番的一次回点、抢杠的加速与战技 EXTRA_TURN 已落地；花色/暗杠/强化普攻仍未完成，仍为 partial。",
+  "skill_levels": {
+    "COMMON": 6,
+    "SKILL": 10,
+    "TALENT": 10,
+    "ULTRA": 10
+  },
+  "_status": "implemented",
+  "_note": "本文件说明自己的数字来自哪一行（M-32）。✅ 2026-12-20 逐句核对完成：三花色琼玉牌随机抽取、普攻取最少花色、终结技四张同花色、青雀回合开始四张同花色触发【暗杠】（清空、禁战技、攻击力+72%、普攻→槽8、强化普攻后结束）、战技抽2/增伤/本回合不结束、天赋/秘技、行迹三条、星魂 1–6 均已落地。⚠ 星魂4【不求人】追加攻击仍按重打普攻那一行（与结算值读法等价）实现。判据见 `QingqueTest` / `QingqueEidolonTest` / `QingqueClauseCoverageTest`。⚠ 普攻钉第6行，其余三槽第10行。",
   "_gaps": [
     "⭐ ⚠ **读法选择（未改）**：「我方目标回合开始时…抽取 1 张」—— **我方目标是否包含青雀自己**，文档没写死。现有实现取**排除自己**（`actor is_other_ally`），并有判据 `QingqueTest` 固定这一选择。",
-    "⛔ 【暗杠】：需要在**三张花色计数**之间判定「4 张同花色」（三种花色的牌是资源，`琼玉牌` 现在只记总数）⇒ 强化普攻（槽位 8）在引擎里**造不出来**，星魂 6 的行为判据要等它。",
+    "✅ **【暗杠】、三花色计数、强化普攻与终结技四张同花色已落地（2026-12-20）**：新增三个资源 `char:1201/jade_wan`/`jade_tiao`/`jade_tong`（max4，与总数 jade_tile 同步）；新 op `GAIN_RANDOM_RESOURCE`（`resource_options` 均匀随机、`amount`、`same_option` 一次选一个花色全给）用于队友回合/秘技/战技抽牌（每次独立随机、按总数空位分别抽2/1/0）与终结技清空后四张同一花色；`basic_uses_one_tile_of_the_least_positive_suit` 用新 op `SPEND_LEAST_RESOURCE` 从正数最少花色扣1并扣总数；`hidden_hand_on_four_*` 三条在青雀 TURN_START 检测任一花色≥4：清空全部牌、挂 `char:1201/hidden_hand`（`blocks: skill`）、`MODIFY_ATTR ATTACK TALENT:0 (0.72)` `while_state`、`REPLACE_SKILL COMMON→8`；`hidden_hand_ends_after_the_enhanced_basic` 在槽8 BASIC_ATTACK 后 REMOVE_STATE + REPLACE_SKILL remove。判据 `QingqueTest.suitsAreRandomAndTrackTheTileCount` / `ultFillsTheHandWithFourOfAKind` / `basicUsesOneTileFromTheLeastPositiveSuit` / `hiddenHandGrantsAttackEntersAndEndsAfterTheEnhancedBasic`。",
     "⭐ **星魂 6 已于 2026-11-03 落规则**：「施放强化普攻后恢复 1 个战技点」= `BASIC_ATTACK` + `from_skill_id == 8` + `min_eidolon: 6` → `GAIN_SKILL_POINT 1`（文档自己写着强化普攻「**无法恢复战技点**」⇒ 星魂 6 正是豁免这一句）。⚠ 只有形状判据（`QingqueClauseCoverageTest`），行为判据待【暗杠】。",
     "⭐ **星魂 4 已落地（2026-11-04）**：`SKILL_CAST` + **`chance: 0.24`**（「固定概率」⇒ 不是 `base_chance`）→ `APPLY_BUFF 不求人 { until: turn_end }`；效果半 = `ATTACK_FINISHED` + `from_skill COMMON` + `self has_state 不求人` → `DAMAGE { skill: COMMON, damage_param: 0, element: Quantum }`。⚠ **近似**：文档说「等同于**该次伤害**」（结算值），而引擎读结算总量那条路**强制 TRUE**（不吃抗性/防御）⇒ 改成**重打普攻那一行**（份额等价、暴击独立）。",
     "⭐ **行迹 争番/听牌/抢杠与战技的「本回合不结束」已落地（2026-12-20）**：`trace_fight_for_the_first_draw_restores_skill_point`（SKILL_CAST，`once_per_battle:true` → `GAIN_SKILL_POINT 1`）、`trace_grabbing_the_hammer_raises_speed_after_enhanced_basic`（BASIC_ATTACK + from_skill_id 8 → SPEED +10% 1回合）、`skill_damage_up_stacks` 的值改为 `SKILL:1 + 0.10`（听牌使 28%→38%，仍叠4层），`skill_does_not_end_the_turn`（SKILL_CAST → `EXTRA_TURN self`）。判据 `QingqueTest.tracesRefundSkillPointsAndSpeedUpAfterTheEnhancedBasic` / `theSkillSchedulesAFreeTurn`。仍开：**花色计数/【暗杠】/强化普攻槽位 8**（见 gap #1；三花色资源与「四张同花色」判定还没有引擎侧表示）。"
@@ -17,6 +22,24 @@
       "max": 4,
       "source": "1201 青雀 天赋 帝垣琼玉 (120104, Enhance): 「我方目标回合开始时，青雀会从3种不同花色的琼玉牌中随机抽取1张，最多持有4张琼玉牌。青雀回合开始时，若持有的琼玉牌数为4且花色相同，青雀消耗所有琼玉牌进入【暗杠】状态。处于【暗杠】状态时无法再次施放战技，同时使自身攻击力提高72%，普攻【门前清】强化为【杠上开花！】，【暗杠】状态会在施放【杠上开花！】后结束。」",
       "note": "上限 **4** 是**文档原话** ✓（「**最多持有 4 张琼玉牌**」✓）。⚠ 文档**没说初始值** ✗ ⇒ 保持默认 **0** ✓（与 1224/1412/1317 同一判断 ✓）。⚠⚠ **必须说明的\"压平\"** ✗：文档的琼玉牌有**花色** ✓（「**花色相同**」决定【暗杠】✓），而**声明的资源只是一个计数器** ✗。**数量**是精确的 ✓（上限 4 ✓、每个我方目标回合开始 +1 ✓、秘技 +2 ✓），但**同花色条件无法求值** ✗ ⇒ 这正是【暗杠】被**登记**而不是近似的原因 ✓。"
+    },
+    {
+      "id": "char:1201/jade_wan",
+      "max": 4,
+      "source": "1201 青雀 天赋 帝垣琼玉 (120104, Enhance): 「我方目标回合开始时，青雀会从3种不同花色的琼玉牌中随机抽取1张，最多持有4张琼玉牌。青雀回合开始时，若持有的琼玉牌数为4且花色相同，青雀消耗所有琼玉牌进入【暗杠】状态。处于【暗杠】状态时无法再次施放战技，同时使自身攻击力提高72%，普攻【门前清】强化为【杠上开花！】，【暗杠】状态会在施放【杠上开花！】后结束。」",
+      "note": "花色 万子 的琼玉牌计数（与 jade_tile 总数同步；由 GAIN_RANDOM_RESOURCE / 暗杠消耗 / 普攻最少花色消耗维持）。max 4 来自「最多持有4张琼玉牌」。"
+    },
+    {
+      "id": "char:1201/jade_tiao",
+      "max": 4,
+      "source": "1201 青雀 天赋 帝垣琼玉 (120104, Enhance): 「我方目标回合开始时，青雀会从3种不同花色的琼玉牌中随机抽取1张，最多持有4张琼玉牌。青雀回合开始时，若持有的琼玉牌数为4且花色相同，青雀消耗所有琼玉牌进入【暗杠】状态。处于【暗杠】状态时无法再次施放战技，同时使自身攻击力提高72%，普攻【门前清】强化为【杠上开花！】，【暗杠】状态会在施放【杠上开花！】后结束。」",
+      "note": "花色 条子 的琼玉牌计数（与 jade_tile 总数同步；由 GAIN_RANDOM_RESOURCE / 暗杠消耗 / 普攻最少花色消耗维持）。max 4 来自「最多持有4张琼玉牌」。"
+    },
+    {
+      "id": "char:1201/jade_tong",
+      "max": 4,
+      "source": "1201 青雀 天赋 帝垣琼玉 (120104, Enhance): 「我方目标回合开始时，青雀会从3种不同花色的琼玉牌中随机抽取1张，最多持有4张琼玉牌。青雀回合开始时，若持有的琼玉牌数为4且花色相同，青雀消耗所有琼玉牌进入【暗杠】状态。处于【暗杠】状态时无法再次施放战技，同时使自身攻击力提高72%，普攻【门前清】强化为【杠上开花！】，【暗杠】状态会在施放【杠上开花！】后结束。」",
+      "note": "花色 筒子 的琼玉牌计数（与 jade_tile 总数同步；由 GAIN_RANDOM_RESOURCE / 暗杠消耗 / 普攻最少花色消耗维持）。max 4 来自「最多持有4张琼玉牌」。"
     }
   ],
   "rules": [
@@ -24,17 +47,28 @@
       "on": "TURN_START",
       "id": "talent_draw_on_ally_turn",
       "when": [
-        "actor is_other_ally"
+        "actor is_other_ally",
+        "self_resource:char:1201/jade_tile < 4"
       ],
       "do": [
         {
           "op": "GAIN_RESOURCE",
           "resource": "char:1201/jade_tile",
           "amount": 1
+        },
+        {
+          "op": "GAIN_RANDOM_RESOURCE",
+          "resource_options": [
+            "char:1201/jade_wan",
+            "char:1201/jade_tiao",
+            "char:1201/jade_tong"
+          ],
+          "amount": 1,
+          "target": "self"
         }
       ],
       "source": "1201 青雀 天赋 帝垣琼玉 (120104, Enhance): 「我方目标回合开始时，青雀会从3种不同花色的琼玉牌中随机抽取1张，最多持有4张琼玉牌。青雀回合开始时，若持有的琼玉牌数为4且花色相同，青雀消耗所有琼玉牌进入【暗杠】状态。处于【暗杠】状态时无法再次施放战技，同时使自身攻击力提高72%，普攻【门前清】强化为【杠上开花！】，【暗杠】状态会在施放【杠上开花！】后结束。」",
-      "_note": "「**我方目标回合开始时**，青雀会…**随机抽取 1 张**，**最多持有 4 张琼玉牌**」—— ① 事件 `TURN_START` ✓ + 条件 **`actor is_other_ally`** ✓；⚠ 文档写\"**我方目标**回合开始时\" ✓ —— 字面上**包括她自己** ✗ hmm: 中文\"我方目标\"通常含自身 ✓，但**天赋由她自己持有** ✓ ⇒ 若含她自己，则**她自己的回合**也会 +1 ✗。⭐ 这里选择 `actor is_other_ally` ✓ 并在注释里写明歧义 ✓（**不装作确定** ✗）；② 「随机抽取 1 张」的**随机性只在花色上** ✓ ⇒ **数量 +1 是确定的** ✓ ⇒ `GAIN_RESOURCE 1` **精确** ✓。"
+      "_note": "「我方目标回合开始时，青雀会从3种不同花色的琼玉牌中**随机抽取 1 张**，最多持有 4 张」= `TURN_START` + `actor is_other_ally` + `self_resource:char:1201/jade_tile < 4` → `GAIN_RESOURCE jade_tile 1` + `GAIN_RANDOM_RESOURCE resource_options=[jade_wan,jade_tiao,jade_tong] amount 1`（每张从3花色均匀随机；满4不抽）。`actor is_other_ally` 的读法选择仍见 `_gaps` #0。判据 `QingqueTest.suitsAreRandomAndTrackTheTileCount`。"
     },
     {
       "on": "BATTLE_START",
@@ -47,12 +81,22 @@
           "op": "GAIN_RESOURCE",
           "resource": "char:1201/jade_tile",
           "amount": 2
+        },
+        {
+          "op": "GAIN_RANDOM_RESOURCE",
+          "resource_options": [
+            "char:1201/jade_wan",
+            "char:1201/jade_tiao",
+            "char:1201/jade_tong"
+          ],
+          "amount": 2,
+          "target": "self"
         }
       ],
       "source": "1201 青雀 秘技 独弈之乐 (120107, Maze/Enhance): 「使用秘技后，进入战斗时青雀会抽取2张琼玉牌。」",
-      "_note": "「使用秘技后，进入战斗时青雀会**抽取 2 张琼玉牌**」—— 门槛 `self has_state 秘技` ✓；`GAIN_RESOURCE 2` ✓（数量确定 ✓，花色随机 ✗ ⇒ 与资源声明一致 ✓）。"
+      "_note": "「进入战斗时青雀会抽取 **2 张**琼玉牌」= `BATTLE_START` + `self has_state sys:technique` → `GAIN_RESOURCE jade_tile 2` + `GAIN_RANDOM_RESOURCE ... amount 2`（两次独立均匀抽花色）。判据 `QingqueTest.suitsAreRandomAndTrackTheTileCount`。"
     },
-        {
+    {
       "on": "SKILL_CAST",
       "id": "skill_damage_up_stacks",
       "when": [
@@ -86,6 +130,50 @@
     },
     {
       "on": "SKILL_CAST",
+      "id": "skill_draws_two_suits_with_room",
+      "when": [
+        "actor == self",
+        "self_resource:char:1201/jade_tile <= 2"
+      ],
+      "do": [
+        {
+          "op": "GAIN_RANDOM_RESOURCE",
+          "resource_options": [
+            "char:1201/jade_wan",
+            "char:1201/jade_tiao",
+            "char:1201/jade_tong"
+          ],
+          "amount": 2,
+          "target": "self"
+        }
+      ],
+      "source": "1201 青雀 战技 海底捞月: 「立即抽取2张琼玉牌…」",
+      "_note": "战技抽2张：当前总数 ≤2（有2格以上空位）时 `GAIN_RANDOM_RESOURCE` 逐张抽2（每次从3花色中均匀，可同可异）。与 `skill_draw_tiles` 的 `jade_tile +2` 同一次施放、由总数 cap 保持一致。判据 `QingqueTest.suitsAreRandomAndTrackTheTileCount`。"
+    },
+    {
+      "on": "SKILL_CAST",
+      "id": "skill_draws_one_suit_when_one_slot_left",
+      "when": [
+        "actor == self",
+        "self_resource:char:1201/jade_tile == 3"
+      ],
+      "do": [
+        {
+          "op": "GAIN_RANDOM_RESOURCE",
+          "resource_options": [
+            "char:1201/jade_wan",
+            "char:1201/jade_tiao",
+            "char:1201/jade_tong"
+          ],
+          "amount": 1,
+          "target": "self"
+        }
+      ],
+      "source": "1201 青雀 战技 海底捞月 (120102, BPSkill/Enhance): 「立即抽取2张琼玉牌，使自身造成的伤害提高28%，持续至本回合结束。该效果可以叠加4层。施放该战技后，本回合不会结束。」",
+      "_note": "战技抽牌遇到只差1格（总数=3）时只给花色 +1；总数本身由既有 `skill_draw_tiles` 的 `GAIN_RESOURCE 2` 被资源 max4 钳成 +1。判据 `QingqueTest.suitsAreRandomAndTrackTheTileCount`。"
+    },
+    {
+      "on": "SKILL_CAST",
       "id": "skill_draw_tiles",
       "when": [
         "actor == self"
@@ -98,7 +186,7 @@
         }
       ],
       "source": "1201 青雀 战技 海底捞月 (120102, BPSkill/Enhance): 「立即抽取2张琼玉牌，使自身造成的伤害提高28%，持续至本回合结束。该效果可以叠加4层。施放该战技后，本回合不会结束。」",
-      "_note": "「**立即抽取 2 张琼玉牌**」—— 与增伤**同一次施放** ✓，但**分成独立一条** ✓（一条规则只做一类事 ✓，便于**单独变异** ✓）。⚠ 数量 +2 精确 ✓（花色随机 ✗）；上限由**资源声明**承担 ✓（第 209 轮的区分 ✓）。"
+      "_note": "「立即抽取 **2 张**琼玉牌」：本规则只加总数 `jade_tile`（clamp 4）；实际花色由 `skill_draws_two_suits_with_room` / `skill_draws_one_suit_when_one_slot_left` 两条随机规则按当前总数分别补2或1张，保证总数不超4且花色与总数同步。"
     },
     {
       "on": "BATTLE_START",
@@ -190,8 +278,7 @@
       ],
       "source": "1201 青雀 星魂 2: 「每次触发抽牌时，立即恢复1点能量」",
       "_note": "战技也抽牌（`skill_draw_tiles` ✓）⇒ 同一次抽牌回 1 点 ✓。"
-    }
-    ,
+    },
     {
       "on": "BASIC_ATTACK",
       "id": "eidolon6_the_enhanced_basic_refunds_a_point",
@@ -208,8 +295,7 @@
       ],
       "source": "1201 青雀 星魂 6 虚心平意候枭卢: 「施放强化普攻后，恢复1个战技点。」 参数 = [1]",
       "_note": "「施放**强化普攻**后，恢复 **1** 个战技点」—— ① 「强化普攻」= **数据槽 8**（`120108`，文档自己写着「【杠上开花！】**无法恢复战技点**」⇒ 星魂 6 正是**豁免**这一句）✓；② 认它的写法与 1415 同族：`from_skill_id == 8` ✓（`REPLACE_SKILL` 把普攻换成槽 8 时，施放事件带的就是 8 ✓）；③ 事件选 `BASIC_ATTACK`（「施放后」✓）而不是 `CAST_SETUP`（那在伤害**之前** ✓，回点在两次没有差别，但语序更近）。⚠ **未驱动**：`_gaps` 里的【暗杠】还没写（需要三花色计数），所以**强化普攻在测试里造不出来** ⇒ 本条只有「规则存在」的把守，没有行为判据；等【暗杠】落地后补。"
-    }
-    ,
+    },
     {
       "on": "SKILL_CAST",
       "id": "eidolon4_skill_may_grant_the_unasked_for_state",
@@ -303,6 +389,288 @@
       ],
       "source": "1201 青雀 战技 海底捞月: 「施放该战技后，本回合不会结束。」",
       "_note": "「施放该战技后，**本回合不会结束**」= `SKILL_CAST` + `actor == self` → `EXTRA_TURN { target: self }`（免费再行动一次、不消耗时长，与 1015 Archer / 1315 波提欧同形）。判据 `QingqueTest.theSkillSchedulesAFreeTurn`。"
+    },
+    {
+      "on": "ULT_CAST",
+      "id": "ult_sets_four_tiles_of_one_suit",
+      "when": [
+        "actor == self"
+      ],
+      "do": [
+        {
+          "op": "SPEND_RESOURCE",
+          "resource": "char:1201/jade_tile",
+          "spendAll": true,
+          "target": "self"
+        },
+        {
+          "op": "SPEND_RESOURCE",
+          "resource": "char:1201/jade_wan",
+          "spendAll": true,
+          "target": "self"
+        },
+        {
+          "op": "SPEND_RESOURCE",
+          "resource": "char:1201/jade_tiao",
+          "spendAll": true,
+          "target": "self"
+        },
+        {
+          "op": "SPEND_RESOURCE",
+          "resource": "char:1201/jade_tong",
+          "spendAll": true,
+          "target": "self"
+        },
+        {
+          "op": "GAIN_RANDOM_RESOURCE",
+          "resource_options": [
+            "char:1201/jade_wan",
+            "char:1201/jade_tiao",
+            "char:1201/jade_tong"
+          ],
+          "amount": 4,
+          "target": "self",
+          "same_option": true
+        },
+        {
+          "op": "GAIN_RESOURCE",
+          "resource": "char:1201/jade_tile",
+          "amount": 4,
+          "target": "self"
+        }
+      ],
+      "source": "1201 青雀 终结技 四幺暗刻？和！: 「…并获得4张相同花色的琼玉牌。」",
+      "_note": "「并获得 **4 张相同花色**的琼玉牌」= `ULT_CAST` + `actor == self`：先把旧手牌清空（`SPEND_RESOURCE spendAll` 总数与三花色），再 `GAIN_RANDOM_RESOURCE amount:4 same_option:true` 只均匀选一个花色并给它4张，最后 `jade_tile +4`。所以终结技后必然是同花色四张（下一回合开始即可触发暗杠），不是四张独立随机。判据 `QingqueTest.ultFillsTheHandWithFourOfAKind`。"
+    },
+    {
+      "on": "TURN_START",
+      "id": "hidden_hand_on_four_wan",
+      "when": [
+        "actor == self",
+        "self_resource:char:1201/jade_wan >= 4"
+      ],
+      "do": [
+        {
+          "op": "SPEND_RESOURCE",
+          "resource": "char:1201/jade_tile",
+          "spendAll": true,
+          "target": "self"
+        },
+        {
+          "op": "SPEND_RESOURCE",
+          "resource": "char:1201/jade_wan",
+          "spendAll": true,
+          "target": "self"
+        },
+        {
+          "op": "SPEND_RESOURCE",
+          "resource": "char:1201/jade_tiao",
+          "spendAll": true,
+          "target": "self"
+        },
+        {
+          "op": "SPEND_RESOURCE",
+          "resource": "char:1201/jade_tong",
+          "spendAll": true,
+          "target": "self"
+        },
+        {
+          "op": "APPLY_BUFF",
+          "buff": "char:1201/hidden_hand",
+          "permanent": true,
+          "blocks": "skill",
+          "target": "self"
+        },
+        {
+          "op": "MODIFY_ATTR",
+          "attribute": "ATTACK",
+          "percent_from_skill_param": "TALENT:0",
+          "permanent": true,
+          "while_state": "char:1201/hidden_hand",
+          "coexist": true,
+          "target": "self"
+        },
+        {
+          "op": "REPLACE_SKILL",
+          "skill": "COMMON",
+          "skill_id": 8,
+          "permanent": true,
+          "target": "self"
+        }
+      ],
+      "source": "1201 青雀 天赋 帝垣琼玉: 「青雀回合开始时，若持有的琼玉牌数为4且花色相同，青雀消耗所有琼玉牌进入【暗杠】状态。处于【暗杠】状态时无法再次施放战技，同时使自身攻击力提高72%，普攻【门前清】强化为【杠上开花！】，【暗杠】状态会在施放【杠上开花！】后结束。」",
+      "_note": "「青雀**回合开始时**，若持有的琼玉牌数为 **4** 且**花色相同**（此处：万子=4），青雀**消耗所有琼玉牌**进入【暗杠】」= `TURN_START` + `actor == self` + `self_resource:char:1201/jade_wan >= 4` → 清空总数与三花色资源；`APPLY_BUFF hidden_hand permanent blocks: skill`；`MODIFY_ATTR ATTACK = TALENT:0`（Lv10=0.72，`while_state: hidden_hand`，`coexist`）；`REPLACE_SKILL COMMON→8 permanent`。三条（万/条/筒）互斥触发。判据 `QingqueTest.hiddenHandGrantsAttackEntersAndEndsAfterTheEnhancedBasic`。"
+    },
+    {
+      "on": "TURN_START",
+      "id": "hidden_hand_on_four_tiao",
+      "when": [
+        "actor == self",
+        "self_resource:char:1201/jade_tiao >= 4"
+      ],
+      "do": [
+        {
+          "op": "SPEND_RESOURCE",
+          "resource": "char:1201/jade_tile",
+          "spendAll": true,
+          "target": "self"
+        },
+        {
+          "op": "SPEND_RESOURCE",
+          "resource": "char:1201/jade_wan",
+          "spendAll": true,
+          "target": "self"
+        },
+        {
+          "op": "SPEND_RESOURCE",
+          "resource": "char:1201/jade_tiao",
+          "spendAll": true,
+          "target": "self"
+        },
+        {
+          "op": "SPEND_RESOURCE",
+          "resource": "char:1201/jade_tong",
+          "spendAll": true,
+          "target": "self"
+        },
+        {
+          "op": "APPLY_BUFF",
+          "buff": "char:1201/hidden_hand",
+          "permanent": true,
+          "blocks": "skill",
+          "target": "self"
+        },
+        {
+          "op": "MODIFY_ATTR",
+          "attribute": "ATTACK",
+          "percent_from_skill_param": "TALENT:0",
+          "permanent": true,
+          "while_state": "char:1201/hidden_hand",
+          "coexist": true,
+          "target": "self"
+        },
+        {
+          "op": "REPLACE_SKILL",
+          "skill": "COMMON",
+          "skill_id": 8,
+          "permanent": true,
+          "target": "self"
+        }
+      ],
+      "source": "1201 青雀 天赋 帝垣琼玉: 「青雀回合开始时，若持有的琼玉牌数为4且花色相同，青雀消耗所有琼玉牌进入【暗杠】状态。处于【暗杠】状态时无法再次施放战技，同时使自身攻击力提高72%，普攻【门前清】强化为【杠上开花！】，【暗杠】状态会在施放【杠上开花！】后结束。」",
+      "_note": "「青雀**回合开始时**，若持有的琼玉牌数为 **4** 且**花色相同**（此处：条子=4），青雀**消耗所有琼玉牌**进入【暗杠】」= `TURN_START` + `actor == self` + `self_resource:char:1201/jade_tiao >= 4` → 清空总数与三花色资源；`APPLY_BUFF hidden_hand permanent blocks: skill`；`MODIFY_ATTR ATTACK = TALENT:0`（Lv10=0.72，`while_state: hidden_hand`，`coexist`）；`REPLACE_SKILL COMMON→8 permanent`。三条（万/条/筒）互斥触发。判据 `QingqueTest.hiddenHandGrantsAttackEntersAndEndsAfterTheEnhancedBasic`。"
+    },
+    {
+      "on": "TURN_START",
+      "id": "hidden_hand_on_four_tong",
+      "when": [
+        "actor == self",
+        "self_resource:char:1201/jade_tong >= 4"
+      ],
+      "do": [
+        {
+          "op": "SPEND_RESOURCE",
+          "resource": "char:1201/jade_tile",
+          "spendAll": true,
+          "target": "self"
+        },
+        {
+          "op": "SPEND_RESOURCE",
+          "resource": "char:1201/jade_wan",
+          "spendAll": true,
+          "target": "self"
+        },
+        {
+          "op": "SPEND_RESOURCE",
+          "resource": "char:1201/jade_tiao",
+          "spendAll": true,
+          "target": "self"
+        },
+        {
+          "op": "SPEND_RESOURCE",
+          "resource": "char:1201/jade_tong",
+          "spendAll": true,
+          "target": "self"
+        },
+        {
+          "op": "APPLY_BUFF",
+          "buff": "char:1201/hidden_hand",
+          "permanent": true,
+          "blocks": "skill",
+          "target": "self"
+        },
+        {
+          "op": "MODIFY_ATTR",
+          "attribute": "ATTACK",
+          "percent_from_skill_param": "TALENT:0",
+          "permanent": true,
+          "while_state": "char:1201/hidden_hand",
+          "coexist": true,
+          "target": "self"
+        },
+        {
+          "op": "REPLACE_SKILL",
+          "skill": "COMMON",
+          "skill_id": 8,
+          "permanent": true,
+          "target": "self"
+        }
+      ],
+      "source": "1201 青雀 天赋 帝垣琼玉: 「青雀回合开始时，若持有的琼玉牌数为4且花色相同，青雀消耗所有琼玉牌进入【暗杠】状态。处于【暗杠】状态时无法再次施放战技，同时使自身攻击力提高72%，普攻【门前清】强化为【杠上开花！】，【暗杠】状态会在施放【杠上开花！】后结束。」",
+      "_note": "「青雀**回合开始时**，若持有的琼玉牌数为 **4** 且**花色相同**（此处：筒子=4），青雀**消耗所有琼玉牌**进入【暗杠】」= `TURN_START` + `actor == self` + `self_resource:char:1201/jade_tong >= 4` → 清空总数与三花色资源；`APPLY_BUFF hidden_hand permanent blocks: skill`；`MODIFY_ATTR ATTACK = TALENT:0`（Lv10=0.72，`while_state: hidden_hand`，`coexist`）；`REPLACE_SKILL COMMON→8 permanent`。三条（万/条/筒）互斥触发。判据 `QingqueTest.hiddenHandGrantsAttackEntersAndEndsAfterTheEnhancedBasic`。"
+    },
+    {
+      "on": "BASIC_ATTACK",
+      "id": "hidden_hand_ends_after_the_enhanced_basic",
+      "when": [
+        "actor == self",
+        "from_skill_id == 8",
+        "self has_state char:1201/hidden_hand"
+      ],
+      "do": [
+        {
+          "op": "REMOVE_STATE",
+          "buff": "char:1201/hidden_hand",
+          "target": "self"
+        },
+        {
+          "op": "REPLACE_SKILL",
+          "skill": "COMMON",
+          "remove": true,
+          "target": "self"
+        }
+      ],
+      "source": "1201 青雀 天赋 帝垣琼玉: 「…【暗杠】状态会在施放【杠上开花！】后结束。」",
+      "_note": "「【暗杠】状态会在**施放【杠上开花！】后**结束」= `BASIC_ATTACK` + `actor == self` + `from_skill_id == 8` + `self has_state hidden_hand` → `REMOVE_STATE hidden_hand`（其 `while_state` 的攻击力 +72% 随之失效） + `REPLACE_SKILL COMMON remove:true`（恢复普通普攻）。判据 `QingqueTest.hiddenHandGrantsAttackEntersAndEndsAfterTheEnhancedBasic`。"
+    },
+    {
+      "on": "BASIC_ATTACK",
+      "id": "basic_uses_one_tile_of_the_least_positive_suit",
+      "when": [
+        "actor == self",
+        "from_skill_id == 1",
+        "self_resource:char:1201/jade_tile >= 1"
+      ],
+      "do": [
+        {
+          "op": "SPEND_LEAST_RESOURCE",
+          "resource_options": [
+            "char:1201/jade_wan",
+            "char:1201/jade_tiao",
+            "char:1201/jade_tong"
+          ],
+          "amount": 1,
+          "target": "self"
+        },
+        {
+          "op": "SPEND_RESOURCE",
+          "resource": "char:1201/jade_tile",
+          "amount": 1,
+          "target": "self"
+        }
+      ],
+      "source": "1201 青雀 普攻 门前清: 「使用1张当前花色最少的琼玉牌，对指定敌方单体造成…伤害。」",
+      "_note": "「使用 **1 张当前花色最少**的琼玉牌」= 普通普攻（`BASIC_ATTACK` + `from_skill_id == 1` + 还有总数）→ 新 op `SPEND_LEAST_RESOURCE { resource_options:[jade_wan,jade_tiao,jade_tong], amount:1 }`（每次选**正数**最少的花色扣1；平手按 万→条→筒；不会把0当场候选）→ `SPEND_RESOURCE jade_tile 1` 同步总数。判据 `QingqueTest.basicUsesOneTileFromTheLeastPositiveSuit`。"
     }
   ]
 }

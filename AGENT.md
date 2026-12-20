@@ -163,6 +163,7 @@
   `EXTEND_BREAK`（给敌人的当前弱点击破状态加 `turns`）与 `BREAK_RECOVERING`（`BreakService.handleBrokenTurn` 在最后一回合倒计时前发）；读者 1303 阮•梅 天赋 / 星魂 6 / 终结技【残梅绽】，判据 `RuanMeiTest`。
   数值提供器 `damage_stance`（读 `Damage.plannedStance`：本次伤害实际将削减的韧性，考虑弱点 / 无视弱点 / 削韧效率 / 剩余韧性条 cap；供 1214 终结技增伤），
   `from_category` 现已覆盖 `TOUGHNESS_REDUCED`（供 1214 自身削韧叠层时排除追击的 TALENT/UNSPECIFIED）。
+  `GAIN_RANDOM_RESOURCE` / `SPEND_LEAST_RESOURCE`（`resource_options` 均匀随机加资源 / 从正数最少资源扣；`same_option` 一次选一个花色加满）读者 1201 青雀三花色琼玉牌。
 - 事件/寿命：`STACK_GAINED`、`OVERHEAL`、`SUMMON_LEFT`、`WEAKNESS_ADDED`、`HEALED`（携带 `fromCast`，可写
   `from_category`；`from_skill` 仍不可写，因为事件不带技能槽位）、`ATTACK_FINISHED`（带 `from_skill_id` 槽位，但
   `fromCast` 是 null ⇒ 只能按槽位筛，不能写 `from_skill`/`from_category`；读者 1205 行迹 无尽形寿的 slot 3）、

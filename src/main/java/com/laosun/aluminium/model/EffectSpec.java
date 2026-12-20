@@ -89,6 +89,8 @@ public class EffectSpec implements Magnitude {
         copy.instance = this.instance;
         copy.stacks = this.stacks;
         copy.resource = this.resource;
+        copy.resourceOptions = this.resourceOptions == null ? null : List.copyOf(this.resourceOptions);
+        copy.sameOption = this.sameOption;
         copy.unitAmount = this.unitAmount;
         copy.maxPoints = this.maxPoints;
         copy.toMax = this.toMax;
@@ -990,6 +992,14 @@ public class EffectSpec implements Magnitude {
      */
     @SerializedName("resource")
     private String resource;
+
+    /** Candidate resource ids for {@code GAIN_RANDOM_RESOURCE}: every draw picks one option uniformly. */
+    @SerializedName("resource_options")
+    private List<String> resourceOptions;
+
+    /** When true, {@code GAIN_RANDOM_RESOURCE} picks ONE option and gives all {@code amount} to it (same-suit draw). */
+    @SerializedName("same_option")
+    private Boolean sameOption;
 
     /**
      * For {@code ABSORB_DAMAGE}: how much damage <b>one point</b> of {@link #resource} is worth.

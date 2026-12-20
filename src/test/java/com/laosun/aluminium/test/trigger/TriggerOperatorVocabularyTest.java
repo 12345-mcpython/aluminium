@@ -48,6 +48,8 @@ public class TriggerOperatorVocabularyTest {
             "SPEND_STEPS", "START_COUNTDOWN", "SUMMON", "SUMMON_SERVANT", "SUPER_BREAK", "TAUNT",
             "SHARE_DAMAGE", "SET_HP", "SET_STACKS",
             "BREAK_DAMAGE", "EXTEND_BREAK",
+            "GAIN_RANDOM_RESOURCE",
+            "SPEND_LEAST_RESOURCE",
             "TICK_DOT", "WAIVE_SKILL_COST");
 
     /**

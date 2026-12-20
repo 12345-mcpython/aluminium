@@ -98,6 +98,10 @@ public enum TriggerOperator {
     RAISE_ELATION_GIFT_TURNS(true),
     GAIN_ENERGY(true),
     GAIN_RESOURCE(true),
+    /** Grants resource points to a uniformly random one of ``resource_options`` (Qingque's three jade suits). */
+    GAIN_RANDOM_RESOURCE(true),
+    /** Spends from the least-positive one of ``resource_options`` (Qingque's basic takes the fewest-suited tile). */
+    SPEND_LEAST_RESOURCE(true),
     GAIN_SKILL_POINT(true),
     HEAL(true),
     INSERT_ACTION(true),
