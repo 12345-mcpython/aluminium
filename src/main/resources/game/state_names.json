@@ -726,7 +726,9 @@
       "name": "char:1303/barrier",
       "owner": "1303",
       "kind": "char",
-      "used_by": [],
+      "used_by": [
+        "1303"
+      ],
       "zh": "结界",
       "key": "char:1303/barrier"
     },
@@ -739,6 +741,16 @@
       ],
       "zh": "弦外音",
       "key": "char:1303/overtone"
+    },
+    {
+      "name": "char:1303/rebloom",
+      "owner": "1303",
+      "kind": "char",
+      "used_by": [
+        "1303"
+      ],
+      "zh": "残梅绽",
+      "key": "char:1303/rebloom"
     },
     {
       "name": "char:1304/blind_bet",

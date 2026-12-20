@@ -48,6 +48,11 @@ public enum TriggerOperator {
      * by the existing boost total instead of doubling the hit (measured 1.61x, not 2x).
      */
     MULTIPLY_DAMAGE(true),
+    /**
+     * Deals an extra weakness-break-formula hit, not a normal ATK-based one (1303 Ruan Mei's Talent and 【残梅绽】).
+     * The magnitude is the share of a standard 30-point break, e.g. {@code 1.2} = 120% of her Ice Break DMG.
+     */
+    BREAK_DAMAGE(true),
     BOOST_TOUGHNESS(true),
     CAST_SKILL(true),
     COMMAND_SUMMON(true),
@@ -64,6 +69,8 @@ public enum TriggerOperator {
     DISMISS_SUMMON(true),
     DISPEL(true),
     EXTEND_BUFF(true),
+    /** Extends the current weakness-break state of an enemy by the stated turns (1303's 【残梅绽】). */
+    EXTEND_BREAK(true),
     EXTRA_TURN(true),
     /**
      * 「固定计入 N 点笑点的额外回合」 (1511's technique): freeze an EXPLICIT laugh count onto the target, instead of the

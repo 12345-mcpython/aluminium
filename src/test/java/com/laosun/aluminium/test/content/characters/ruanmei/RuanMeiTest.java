@@ -7,6 +7,7 @@ import com.laosun.aluminium.buff.StateBuff;
 import com.laosun.aluminium.entity.Character;
 import com.laosun.aluminium.entity.Enemy;
 import com.laosun.aluminium.enums.AttributeType;
+import com.laosun.aluminium.enums.DamageElement;
 import com.laosun.aluminium.enums.SkillType;
 import com.laosun.aluminium.enums.TriggerEvent;
 import com.laosun.aluminium.model.DoubleValue;
@@ -306,6 +307,90 @@ public class RuanMeiTest {
         battle.processRequests();
         double total = ally.getAttribute(AttributeType.ALL_DAMAGE_TYPE_BOOST).get() - before;
         return total - 0.32;
+    }
+
+    /** 天赋: a weakness break by any ally makes Ruan Mei deal 120% of her Ice Break DMG; E6 adds 200 points. */
+    @Test
+    public void talentDealsIceBreakDamageOnAnAllyBreak() {
+        double base = talentBreakDamage(0);
+        double e4 = talentBreakDamage(4);
+        double e6 = talentBreakDamage(6);
+        Assertions.assertTrue(base > 0, "a BREAK event makes Ruan Mei deal break damage");
+        Assertions.assertEquals(referenceTalentIceBreakDamage(), base, 1e-9,
+                "E0 deals 120% of a standard 30-point Ice break from Ruan Mei's own panel");
+        // E4 is the right control for E6's multiplier: it already has E3's Talent Lv12 AND the same E4 +100% Break Effect.
+        Assertions.assertEquals(3.32 / 1.32, e6 / e4, 1e-9,
+                "E6: the Talent's 132% multiplier gains 200 points at Lv12: 332% / 132% (E4's Break Effect is equal on both)");
+    }
+
+    /** 终结技【残梅绽】: attacks inside the zone apply it; recovery attempt extends break, delays, damages. */
+    @Test
+    public void rebloomIsAppliedByZoneAttacksAndTriggersOnBreakRecovery() {
+        Character ruanMei = CharacterFactory.create(RUAN_MEI, LEVEL);
+        Character ally = CharacterFactory.create(ALLY_1002, LEVEL);
+        Enemy enemy = Enemy.fromAttributes("Rebloom Dummy", 2_000_000, 500, 100, 90);
+        Battle battle = BattleFixture.started(List.of(ruanMei, ally), List.of(enemy), BattleFixture.seeded());
+        battle.processRequests();
+
+        battle.castImmediate(ally.getSkills().get(SkillType.COMMON), ally, List.of(enemy));
+        battle.processRequests();
+        Assertions.assertFalse(enemy.getBuffManager().hasState("char:1303/rebloom"),
+                "before the Ultimate there is no zone and no Rebloom");
+
+        battle.castImmediate(ruanMei.getSkills().get(SkillType.ULTRA), ruanMei, List.of(enemy));
+        battle.processRequests();
+        battle.castImmediate(ally.getSkills().get(SkillType.COMMON), ally, List.of(enemy));
+        battle.processRequests();
+        Assertions.assertTrue(enemy.getBuffManager().hasState("char:1303/rebloom"),
+                "an ally's attack inside the zone applies 【残梅绽】");
+
+        enemy.breakEnemy(DamageElement.ICE);
+        enemy.setBrokenRemainTurns(1);
+        double before = enemy.getCurrentHp();
+        boolean skipped = battle.handleBrokenTurn(enemy);
+        Assertions.assertTrue(skipped, "the recovery attempt is turned into one more broken turn");
+        Assertions.assertTrue(enemy.isBroken(), "the weakness-break state was extended");
+        Assertions.assertEquals(1, enemy.getBrokenRemainTurns(),
+                "one added broken turn, then the normal decrement");
+        Assertions.assertTrue(enemy.getCurrentHp() < before, "the 50% Ice Break DMG hit lands");
+        Assertions.assertFalse(enemy.getBuffManager().hasState("char:1303/rebloom"),
+                "the Rebloom that triggered is consumed");
+
+        battle.castImmediate(ally.getSkills().get(SkillType.COMMON), ally, List.of(enemy));
+        battle.processRequests();
+        Assertions.assertFalse(enemy.getBuffManager().hasState("char:1303/rebloom"),
+                "it cannot be applied again before the target recovers from weakness break");
+
+        Assertions.assertFalse(battle.handleBrokenTurn(enemy), "the next turn recovers normally");
+        Assertions.assertFalse(enemy.isBroken(), "and the target is no longer broken");
+        battle.castImmediate(ally.getSkills().get(SkillType.COMMON), ally, List.of(enemy));
+        battle.processRequests();
+        Assertions.assertTrue(enemy.getBuffManager().hasState("char:1303/rebloom"),
+                "after recovery an attack in the zone can apply it again");
+    }
+
+    private static double talentBreakDamage(int eidolon) {
+        Character ruanMei = CharacterFactory.create(RUAN_MEI, LEVEL, true, null, null, eidolon);
+        Character ally = CharacterFactory.create(ALLY_1002, LEVEL);
+        Enemy enemy = Enemy.fromAttributes("Break Dummy", 2_000_000, 500, 100, 90);
+        Battle battle = BattleFixture.started(List.of(ruanMei, ally), List.of(enemy), BattleFixture.seeded());
+        battle.processRequests();
+        double before = enemy.getCurrentHp();
+        battle.fire(TriggerPayload.Simple.of(TriggerEvent.BREAK, ally, enemy, 0, 0));
+        return before - enemy.getCurrentHp();
+    }
+
+    /** The same 30-point standard break at 120%, built and settled directly, for the E0 absolute check. */
+    private static double referenceTalentIceBreakDamage() {
+        Character ruanMei = CharacterFactory.create(RUAN_MEI, LEVEL);
+        Character ally = CharacterFactory.create(ALLY_1002, LEVEL);
+        Enemy enemy = Enemy.fromAttributes("Break Dummy", 2_000_000, 500, 100, 90);
+        Battle battle = BattleFixture.started(List.of(ruanMei, ally), List.of(enemy), BattleFixture.seeded());
+        battle.processRequests();
+        double before = enemy.getCurrentHp();
+        battle.applyDamage(enemy, com.laosun.aluminium.damage.BreakDamageCalculator.build(
+                ruanMei, enemy, DamageElement.ICE, 30.0 * 1.2));
+        return before - enemy.getCurrentHp();
     }
 
     // ==================================================================

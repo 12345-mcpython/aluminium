@@ -147,6 +147,11 @@ public final class BreakService {
         if (enemy == null || !enemy.isBroken()) {
             return false;
         }
+        if (enemy.getBrokenRemainTurns() <= 1) {
+            // 「在敌方目标尝试从弱点击破状态恢复时触发」 (1303 Ruan Mei's 【残梅绽】): the attempt is announced
+            // before the countdown spends the last turn, so a listener can EXTEND_BREAK and keep it broken.
+            bus.fire(TriggerPayload.Subject.of(TriggerEvent.BREAK_RECOVERING, enemy, enemy, 0, null));
+        }
         enemy.setBrokenRemainTurns(enemy.getBrokenRemainTurns() - 1);
         if (enemy.getBrokenRemainTurns() <= 0) {
             enemy.recoverFromBroken();

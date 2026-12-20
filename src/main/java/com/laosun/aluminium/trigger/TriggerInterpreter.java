@@ -1470,6 +1470,30 @@ public final class TriggerInterpreter {
     }
 
     /**
+     * {@code BREAK_DAMAGE}: settles weakness-break-formula damage from the rule owner, at {@code percent} of a standard
+     * 30-point break (the unit {@code BreakDamageCalculator.build} documents).
+     */
+    public static void breakDamage(OpContext opCtx, MagnitudeArgs args) {
+        CanHit owner = opCtx.firing().owner();
+        DamageElement element = DamageElement.fromString(opCtx.effect().getElement());
+        if (owner == null || element == null) {
+            throw new IllegalStateException(
+                    "Op BREAK_DAMAGE needs a rule owner and a valid damage element (source: "
+                            + opCtx.firing().ruleId() + ")");
+        }
+        double share = TriggerMagnitudes.shareOf(opCtx.effect(), opCtx.firing());
+        for (CanHit target : opCtx.targets()) {
+            if (!(target instanceof com.laosun.aluminium.entity.Enemy enemy)) {
+                throw new IllegalStateException(
+                        "Op BREAK_DAMAGE targets an enemy (source: " + opCtx.firing().ruleId() + ")");
+            }
+            Damage hit = com.laosun.aluminium.damage.BreakDamageCalculator.build(
+                    owner, enemy, element, 30.0 * share);
+            opCtx.battle().applyDamage(enemy, hit);
+        }
+    }
+
+    /**
      * The {@code per_stack} forms that count something about the <b>current hit</b>, and therefore have no
      * context-free reader: {@code ctxFreeCounter} refuses them because a live count needs the event. Everything
      * else a {@code per_stack} may name (a bare counter name, or {@code self_stacks:<NAME>}) can be read from

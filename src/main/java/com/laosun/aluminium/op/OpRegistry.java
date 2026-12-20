@@ -85,6 +85,8 @@ public final class OpRegistry {
             new ModifyDamageTakenOp(),
             new BoostDamageOp(),
             new MultiplyDamageOp(),
+            new BreakDamageOp(),
+            new ExtendBreakOp(),
             new ShareDamageOp(),
             new DelegateDamageOp(),
             new RegisterHealBonusOp(),

@@ -380,7 +380,7 @@ _note  _source  _status  _gaps  _divergences  _changelog  _literal_reason  _comm
 
 ---
 
-## 4. 事件（共 45 个）
+## 4. 事件（共 46 个）
 
 | 分类 | 事件 |
 |---|---|
@@ -388,7 +388,7 @@ _note  _source  _status  _gaps  _divergences  _changelog  _literal_reason  _comm
 | 施放 | `CAST_SETUP` `SKILL_CAST` `BASIC_ATTACK` `ULT_CAST` `INSERTED_CAST_END` `ATTACK_FINISHED` |
 | 攻击与受击 | `ALLY_ATTACK` `ENEMY_ATTACK` `SUMMON_ATTACK` `TAKING_HIT` `DEALING_DAMAGE` `DAMAGE_SETTLED` `FOLLOW_UP` `CRIT_DEALT` |
 | 伤害与生命 | `HP_LOST` `HP_CONSUMED` `LETHAL_DAMAGE` `HEALED` `OVERHEAL` `SHIELD_GRANTED` `DEATH` `KILL` |
-| 击破与控制 | `BREAK` `TOUGHNESS_REDUCED` `WEAKNESS_ADDED` `DEBUFF_APPLIED` `STATE_ENDED` |
+| 击破与控制 | `BREAK` `BREAK_RECOVERING`（击破的敌人只剩最后一回合、即将恢复前） `TOUGHNESS_REDUCED` `WEAKNESS_ADDED` `DEBUFF_APPLIED` `STATE_ENDED` |
 | 资源 | `ENERGY_GAINED` `SKILL_POINT_GAINED` `SKILL_POINT_SPENT` `SKILL_POINT_OVERFLOWED` `RESOURCE_CHANGED` `STACK_GAINED`（层名随事件走）`ELATION_GIFT_GAINED`（某单位**到手**【好活当赏】；`actor` = 拿到的那位，点数在 amount 里）|
 | 召唤 | `SUMMONED` `SUMMON_LEFT` |
 | 入场 | `ENEMY_ENTERED`（敌方单位**开战后**加入名册时；`actor` = 新来的；开战前摆好的名册不算）|
@@ -415,7 +415,7 @@ _note  _source  _status  _gaps  _divergences  _changelog  _literal_reason  _comm
 
 ## 5. 效果
 
-### 5.1 引擎能执行的 op（wired 闭集，共 70 个）
+### 5.1 引擎能执行的 op（wired 闭集，共 72 个）
 
 ```
 ABSORB_DAMAGE            ADD_DAMAGE               ADD_ELEMENTAL_WEAKNESS   ADD_STACK
@@ -428,6 +428,7 @@ EXTRA_TURN               GAIN_ENERGY              GAIN_RESOURCE            GAIN_
 HEAL                     IGNORE_WEAKNESS          INSERT_ACTION            MODIFY_ATTR
 MODIFY_DAMAGE_TAKEN      MODIFY_RULE              RAISE_ELATION_GIFT_TURNS RAISE_ENERGY_BANK
 MULTIPLY_DAMAGE
+BREAK_DAMAGE            EXTEND_BREAK
 RAISE_ENERGY_TO          RAISE_RESOURCE_CAP       RAISE_RESOURCE_MAX       RAISE_SKILL_HITS
 RAISE_SKILL_LEVEL        RAISE_SKILL_MULTIPLIER   RAISE_SKILL_POINT_CAP    REGISTER_HEAL_BONUS
 REMOVE_BUFF              REMOVE_COUNTDOWN         REMOVE_RESOURCE          REMOVE_STACK
@@ -453,6 +454,8 @@ WAIVE_SKILL_COST
 - **`RAISE_ELATION_GIFT_TURNS`**：「X 的【好活当赏】持续时间增加 N 回合」（`{ "turns": 1 }`）—— 只改**一个单位**收到的礼物，且在**开场**声明（那时礼物还不存在，所以不是 `EXTEND_BUFF`）。⚠ 礼物有**两层**（状态 + 冻结笑点计数），引擎两处读**同一个**加成；只加一处会让状态与它的计数活成不同寿命。读者：1505 星魂 6、1513 天赋。
 - **`ADD_DAMAGE`**（只在 `DEALING_DAMAGE` 上）：加的是一个**数值**（不是百分比）。默认进**基数层**（「伤害**值**提高」⇒ 会被暴击/增伤/防御/抗性放大）；**`"after_zones": true`** 改成在所有区**之后**加（「伤害**额外提高**，提高数值等同于…」⇒ 不暴击、不被任何区放大）。读者：1001 星魂 4（基数层）、1205 星魂 1 / 星魂 6（`after_zones`）。
 - **`MULTIPLY_DAMAGE`**（只在 `DEALING_DAMAGE` 上）：把这一发的**伤害倍率本身**乘上去（`BaseDamageMultiRatio` 那层，`1 + percent` 或 `value`）；与 `BOOST_DAMAGE`（进加算增伤桶）不同，`BOOST_DAMAGE percent: 1.0` 会被已有增伤加算稀释。读者：1008 星魂 6「对相邻目标的伤害倍率提高到与主目标相同」= `value: ULTRA:0 ÷ ULTRA:1 − 1`。
+- **`BREAK_DAMAGE`**：按 `BreakDamageCalculator.build` 结算一发**击破伤害**（不是 ATK 份额的 `DAMAGE`）；`value`/`percent` 是「标准 30 点击破」的份额（`1.2` = 120%），`element` 必填，伤害用**规则主人**的等级 / 击破特攻。读者：1303 阮•梅 天赋「120% 冰属性击破伤害」与星魂 6 的 +200 个百分点、终结技【残梅绽】50%。
+- **`EXTEND_BREAK`**：给敌人的当前弱点击破状态加 `turns` 回合。读者：1303【残梅绽】在 `BREAK_RECOVERING` 上 `turns: 1`，之后正常倒计时 ⇒ 多跳过一回合。
 - **每个 op 的参数以 `op/` 包里它自己的 handler 为准**（`parse` / `validate` 声明它接受什么），本文不复制；op 闭集是 `TriggerOperator` 的 wired 常量。
 
 ### 5.2 目标（`target`）

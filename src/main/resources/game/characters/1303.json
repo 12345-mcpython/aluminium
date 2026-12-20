@@ -2,12 +2,12 @@
   "schema": 1,
   "character": 1303,
   "skill_levels": {"COMMON": 6, "SKILL": 10, "TALENT": 10, "ULTRA": 10},
-  "_status": "partial",
-  "_note": "本文件说明自己的数字来自哪一行（M-32）。✅ 2026-12-20：战技【弦外音】下的全队 32% 增伤与 50% 弱点击破效率、行迹三条（全队击破特攻 +20%、自身回合开始回 5 能量、击破特攻超过 120% 后每 10% 追加 6% 战技增伤至多 36%）、终结技结界/全队 25% 抗性穿透、星魂 1/2/3/4/5/6、秘技自动战技均已落地。⛔ 仍开：天赋的「击破时造成等同于自身 120% 冰属性击破伤害的击破伤害」与终结技【残梅绽】一族（施加、延长击破、行动延后、50% 击破伤害），见 `_gaps`。⚠ 普攻钉第 6 行，其余三槽第 10 行（文档写「100% 攻击力」，普攻表第 6 行才是 1.0）。",
+  "_status": "implemented",
+  "_note": "本文件说明自己的数字来自哪一行（M-32）。✅ 2026-12-20 已逐句核对完成：普攻/战技/终结技的伤害与恢复、结界与【残梅绽】、天赋击破伤害、行迹三条、星魂 1–6、秘技自动战技均已落地；星魂 6 的「天赋击破伤害倍率额外提高 200%」按 +2.00 个百分点读（E3 的 Lv12 ⇒ 132% + 200% = 332%）；模拟宇宙/差分宇宙的「每祝福 +100% 削韧、最多 20 个」未建模（非战斗内效果，见 `_gaps`）。判据见 `RuanMeiTest`。⚠ 普攻钉第 6 行，其余三槽第 10 行（文档写「100% 攻击力」，普攻表第 6 行才是 1.0）。",
   "_gaps": [
-    "⛔ 天赋：「我方全体击破敌方目标弱点时，阮•梅对其造成等同于自身120%冰属性击破伤害的击破伤害」未写 —— 缺「按击破伤害公式再算一发」的 op（击破段数/韧性上限的折算与引擎普通击破口径未接）。",
-    "⭐ **战技的跨单位条件与「弱点击破效率 +50%」已落地（2026-12-20）**：`skill_overtone_boosts_the_party_damage` 里 `MODIFY_ATTR ALL_DAMAGE_TYPE_BOOST { 0.32, while_state: 弦外音, all_allies }` 与 `MODIFY_ATTR WEAKNESS_BREAK_EFFICIENCY { percent_from_skill_param: SKILL:1 (0.50), permanent, while_state: 弦外音, all_allies }` 并用；`while_state` 的 gate 读规则主人 ⇒ 她持有【弦外音】时全队生效、她失去时两者一起失效。判据 `RuanMeiTest.theOvertoneBoostsTheWholeSideWhileSheHoldsIt` / `theOvertoneRaisesThePartysBreakEfficiencyAndTracesAddUp`。⛔ 同条 **终结技的【残梅绽】仍开**（见下一条记录）。",
-    "⛔ 终结技：【残梅绽】施加 / 从击破恢复时触发 / 延长击破 / 行动延后 / 50% 击破伤害未写",
+    "✅ **天赋的击破伤害已落地（2026-12-20）**：`talent_weakness_break_deals_ice_break_damage`（`BREAK` + `actor is_ally` → `BREAK_DAMAGE` 值 `TALENT:1`，Lv10=1.20，`element: Ice`，按 `BreakDamageCalculator` 用阮•梅自己的等级/击破特攻结算）+ 星魂 6 `eidolon6_talent_break_damage_multiplier`（`TALENT:1 + 2.0`，E3 的 Lv12=1.32 ⇒ 3.32）。判据 `RuanMeiTest.talentDealsIceBreakDamageOnAnAllyBreak`。",
+    "⭐ **战技的跨单位条件与「弱点击破效率 +50%」已落地（2026-12-20）**：`skill_overtone_boosts_the_party_damage` 里 `MODIFY_ATTR ALL_DAMAGE_TYPE_BOOST { 0.32, while_state: 弦外音, all_allies }` 与 `MODIFY_ATTR WEAKNESS_BREAK_EFFICIENCY { percent_from_skill_param: SKILL:1 (0.50), permanent, while_state: 弦外音, all_allies, coexist }` 并用；`while_state` 的 gate 读规则主人 ⇒ 她持有【弦外音】时全队生效、她失去时两者一起失效。判据 `RuanMeiTest.theOvertoneBoostsTheWholeSideWhileSheHoldsIt` / `theOvertoneRaisesThePartysBreakEfficiencyAndTracesAddUp`。✅ 同条终结技【残梅绽】也已落地，见下一条记录。",
+    "✅ **终结技的【残梅绽】已落地（2026-12-20）**：`ult_rebloom_on_attacks_in_zone`（`ATTACK_FINISHED` + `actor is_ally` + `self has_state char:1303/barrier` → 对 `all_hit_enemies` 施加 `char:1303/rebloom`，`target_when: [\"!target has_state break:weakness\"]` 挡掉击破中）与 `ult_rebloom_triggers_on_break_recovery`（新事件 `BREAK_RECOVERING` + `target has_state char:1303/rebloom` → `REMOVE_STATE` + 新 op `EXTEND_BREAK 1` + `DELAY value = 0.1 + 0.2 × BREAKING_EFFECT` + 新 op `BREAK_DAMAGE value = ULTRA:4`，Lv10=0.50）。判据 `RuanMeiTest.rebloomIsAppliedByZoneAttacksAndTriggersOnBreakRecovery`。",
     "⭐ 秘技的「自动触发一次战技」已落地（2026-11-04：`BATTLE_START` + `self has_state 秘技` → `CAST_SKILL { SKILL, target: self }`；前提是 `skill_effects.json` 给她补了 `Rules` 登记，否则 `canDeliver` 会拒）；模拟宇宙祝福缩放（每祝福 +100% 削韧、最多 20 个）未写，属模拟宇宙玩法",
     "⭐ **行迹三条已落地（2026-12-20）**：物体呼吸中 = `trace_party_break_effect`（全队 `BREAKING_EFFECT +0.2`）；日消遐思长 = `trace_turn_start_energy`（`TURN_START` + `actor == self` → `GAIN_ENERGY 5`）；落烛照水燃 = 独立规则 `trace_overtone_extra_damage`（`value_live`：超出 120% 击破特攻后每 10% 追加 +6% 增伤，封顶 +36%，与【弦外音】同寿）。判据 `RuanMeiTest.tracesRaiseThePartysBreakEffectAndGiveHerEnergyOnHerTurn` / `theOvertoneRaisesThePartysBreakEfficiencyAndTracesAddUp`。"
   ],
@@ -331,6 +331,138 @@
       ],
       "source": "1303 阮•梅 行迹 落烛照水燃 (1303103): 「战斗中阮•梅的击破特攻大于120%时，每超过10%，则战技使我方全体伤害提高的效果额外提高6%，最高不超过36%。」",
       "_note": "「战斗中阮•梅的**击破特攻大于 120%** 时，每超过 **10%**，则战技使我方全体伤害提高的效果额外提高 **6%**，最高不超过 **36%**」—— `SKILL_CAST` + `actor == self` → 第二个 `MODIFY_ATTR ALL_DAMAGE_TYPE_BOOST`，`value_live` = `0.06 × min(6, floor(max(0, BREAKING_EFFECT − 1.2) × 10))`；`while_state: 弦外音` 同寿，`coexist: true` 与战技基础的 32% 并存（注释：同一条规则里再加同属性修饰会被同类替换，实测会吃掉 32% ⇒ 必须独立规则）。判据 `RuanMeiTest.theOvertoneRaisesThePartysBreakEfficiencyAndTracesAddUp`。"
+    },
+    {
+      "on": "BREAK",
+      "id": "talent_weakness_break_deals_ice_break_damage",
+      "max_eidolon": 5,
+      "when": [
+        "actor is_ally"
+      ],
+      "do": [
+        {
+          "op": "BREAK_DAMAGE",
+          "value": {
+            "type": "skill_param",
+            "skill": "TALENT",
+            "index": 1
+          },
+          "element": "Ice",
+          "target": "target"
+        }
+      ],
+      "source": "1303 阮•梅 天赋 分型的螺旋 (130304): 「我方全体击破敌方目标弱点时，阮•梅对其造成等同于自身120.00%冰属性击破伤害的击破伤害。」",
+      "_note": "「我方全体击破敌方目标弱点时，阮•梅对其造成等同于自身 **120.00%** 冰属性击破伤害的**击破伤害**」= `BREAK` + `actor is_ally` → `BREAK_DAMAGE`，值读 `TALENT:1`（Lv10=1.2；E3 抬到 Lv12 时也自动读 1.32），`element: Ice`，目标 = 被击破的敌人；伤害按阮•梅自己的等级 / 击破特攻走 `BreakDamageCalculator.build`（不是 ATK 份额的 `DAMAGE`）。`BREAK_DAMAGE` 的 1.0 是「标准 30 点击破」的 100%，所以 1.2 = 120% 她的冰属性击破伤害。E6 的 +200 个百分点由另一条 `eidolon6_talent_break_damage_multiplier` 接。判据 `RuanMeiTest.talentDealsIceBreakDamageOnAnAllyBreak`。"
+    },
+    {
+      "on": "BREAK",
+      "id": "eidolon6_talent_break_damage_multiplier",
+      "min_eidolon": 6,
+      "when": [
+        "actor is_ally"
+      ],
+      "do": [
+        {
+          "op": "BREAK_DAMAGE",
+          "value": {
+            "type": "add",
+            "inputs": [
+              {
+                "type": "skill_param",
+                "skill": "TALENT",
+                "index": 1
+              },
+              {
+                "type": "const",
+                "value": 2.0
+              }
+            ]
+          },
+          "element": "Ice",
+          "target": "target"
+        }
+      ],
+      "source": "1303 阮•梅 星魂 6 半脱纱巾落团扇: 「终结技展开的结界持续时间延长1回合。天赋造成的击破伤害倍率额外提高200%。」",
+      "_note": "「天赋造成的击破伤害倍率**额外提高 200%**」= `min_eidolon:6` 的另一条 `BREAK_DAMAGE`：`TALENT:1 + 2.0`（E6 自带 E3，天赋实际 Lv12：1.32 + 2.0 = **3.32** 倍标准击破；Lv10 的基准是 1.20 + 2.00 = 3.20）。与基础条以 `max_eidolon:5` / `min_eidolon:6` 互斥，不会双打。判据 `RuanMeiTest.talentDealsIceBreakDamageOnAnAllyBreak`。"
+    },
+    {
+      "on": "ATTACK_FINISHED",
+      "id": "ult_rebloom_on_attacks_in_zone",
+      "when": [
+        "actor is_ally",
+        "self has_state char:1303/barrier"
+      ],
+      "do": [
+        {
+          "op": "APPLY_BUFF",
+          "buff": "char:1303/rebloom",
+          "permanent": true,
+          "target": "all_hit_enemies",
+          "target_when": [
+            "!target has_state break:weakness"
+          ]
+        }
+      ],
+      "source": "1303 阮•梅 终结技 摇花缎水，沾衣不摘: 「处于结界中时…攻击后会对敌方目标施加【残梅绽】…敌方目标从弱点击破状态恢复前不可被再次附加【残梅绽】。」",
+      "_note": "「处于结界中时…我方全体…**攻击后**会对敌方目标施加【残梅绽】」= `ATTACK_FINISHED` + `actor is_ally` + `self has_state char:1303/barrier` → `APPLY_BUFF char:1303/rebloom permanent target all_hit_enemies`。逐目标 `target_when: [\"!target has_state break:weakness\"]` 挡掉已处于击破状态的敌人 = 「从弱点击破状态恢复前不可被再次附加」；`all_hit_enemies` 是本轮攻击真正命中的目标集合。判据 `RuanMeiTest.rebloomIsAppliedByZoneAttacksAndTriggersOnBreakRecovery`。"
+    },
+    {
+      "on": "BREAK_RECOVERING",
+      "id": "ult_rebloom_triggers_on_break_recovery",
+      "when": [
+        "target has_state char:1303/rebloom"
+      ],
+      "do": [
+        {
+          "op": "REMOVE_STATE",
+          "buff": "char:1303/rebloom",
+          "target": "target"
+        },
+        {
+          "op": "EXTEND_BREAK",
+          "turns": 1,
+          "target": "target"
+        },
+        {
+          "op": "DELAY",
+          "value": {
+            "type": "add",
+            "inputs": [
+              {
+                "type": "const",
+                "value": 0.1
+              },
+              {
+                "type": "mul",
+                "inputs": [
+                  {
+                    "type": "const",
+                    "value": 0.2
+                  },
+                  {
+                    "type": "attr",
+                    "attribute": "BREAKING_EFFECT",
+                    "whose": "owner"
+                  }
+                ]
+              }
+            ]
+          },
+          "target": "target"
+        },
+        {
+          "op": "BREAK_DAMAGE",
+          "value": {
+            "type": "skill_param",
+            "skill": "ULTRA",
+            "index": 4
+          },
+          "element": "Ice",
+          "target": "target"
+        }
+      ],
+      "source": "1303 阮•梅 终结技 摇花缎水，沾衣不摘: 「【残梅绽】会在敌方目标尝试从弱点击破状态恢复时触发，延长目标的弱点击破状态并使其行动延后，延后数值等同于阮•梅20%的击破特攻+10%，并对其造成等同于阮•梅50%冰属性击破伤害的击破伤害。」",
+      "_note": "「【残梅绽】会在敌方目标**尝试从弱点击破状态恢复时触发**，**延长**目标的弱点击破状态并使其**行动延后**，延后数值等同于阮•梅 **20% 的击破特攻 + 10%**，并对其造成等同于阮•梅 **50% 冰属性击破伤害**的击破伤害」—— 引擎新增 `BREAK_RECOVERING`（`BreakService.handleBrokenTurn` 在最后一回合倒计时前发）+ `EXTEND_BREAK`（+1 回合；随后正常倒计时 ⇒ 多跳过这一回合，再下一次才恢复）。四个效果：`REMOVE_STATE rebloom`（次触发用掉；因为已 broken 的敌人被 `target_when` 挡住，恢复前不会重贴）；`EXTEND_BREAK 1`；`DELAY` 的值 = `0.1 + 0.2 × BREAKING_EFFECT`（`value` provider，owner 是阮•梅）；`BREAK_DAMAGE` 读 `ULTRA:4`（Lv10=0.50；E3/Lv12=0.54）冰属性。判据 `RuanMeiTest.rebloomIsAppliedByZoneAttacksAndTriggersOnBreakRecovery`。"
     }
   ]
 }

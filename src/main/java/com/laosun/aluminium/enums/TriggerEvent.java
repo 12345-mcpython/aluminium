@@ -234,6 +234,12 @@ public enum TriggerEvent {
      */
     BREAK("BREAK", true),
     /**
+     * A broken enemy is about to spend its last broken turn: fired by {@code BreakService.handleBrokenTurn} when
+     * {@code brokenRemainTurns <= 1}, before the decrement. A listener may extend the state (1303's 【残梅绽】:
+     * {@code EXTEND_BREAK}), in which case the unit stays broken and skips this turn.
+     */
+    BREAK_RECOVERING("BREAK_RECOVERING", true),
+    /**
      * Skill points were really spent.
      */
     SKILL_POINT_SPENT("SKILL_POINT_SPENT", true),
