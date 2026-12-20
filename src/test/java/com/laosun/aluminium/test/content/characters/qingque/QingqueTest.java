@@ -75,8 +75,47 @@ public class QingqueTest {
             battle.fire(com.laosun.aluminium.trigger.TriggerPayload.Simple.of(TriggerEvent.SKILL_CAST, qingque, enemy, 0, 0));
         }
 
-        Assertions.assertEquals(0.28 * 4, qingque.getAttribute(AttributeType.ALL_DAMAGE_TYPE_BOOST).get() - before, 1e-6,
-                "\"DMG +28%\" (「增伤 28%」) stacking to \"at most 4 stacks\" (「最多 4 层」) -- five casts must still read four");
+        Assertions.assertEquals((0.28 + 0.10) * 4,
+                qingque.getAttribute(AttributeType.ALL_DAMAGE_TYPE_BOOST).get() - before, 1e-6,
+                "28% base + 10% from the 听牌 trace = 38% per stack, stacking to at most 4 stacks");
+    }
+
+    /** 行迹 争番: one skill point back, once per battle; 抢杠: +10% SPD after the enhanced basic. */
+    @Test
+    public void tracesRefundSkillPointsAndSpeedUpAfterTheEnhancedBasic() {
+        Character qingque = CharacterFactory.create(QINGQUE, LEVEL);
+        Character ally = CharacterFactory.create(ALLY, LEVEL);
+        Enemy enemy = BattleFixture.monster();
+        Battle battle = BattleFixture.started(List.of(qingque, ally), List.of(enemy), fixed());
+        int before = battle.getSkillPoints();
+        battle.fire(com.laosun.aluminium.trigger.TriggerPayload.Simple.of(TriggerEvent.SKILL_CAST, qingque, enemy, 0, 0));
+        Assertions.assertEquals(before + 1, battle.getSkillPoints(), "争番: the first Skill restores 1 skill point");
+        battle.fire(com.laosun.aluminium.trigger.TriggerPayload.Simple.of(TriggerEvent.SKILL_CAST, qingque, enemy, 0, 0));
+        Assertions.assertEquals(before + 1, battle.getSkillPoints(), "once per battle: the second Skill restores none");
+
+        double speedBefore = qingque.getAttribute(AttributeType.SPEED).get();
+        battle.fire(com.laosun.aluminium.trigger.TriggerPayload.Cast.of(TriggerEvent.BASIC_ATTACK, qingque, enemy,
+                1, 0.0, null, 8, 0, List.of(enemy)));
+        Assertions.assertEquals(speedBefore * 0.10,
+                qingque.getAttribute(AttributeType.SPEED).get() - speedBefore, 1e-6,
+                "抢杠: after the enhanced Basic (skill 8) her SPD rises by 10% for 1 turn");
+        battle.fire(com.laosun.aluminium.trigger.TriggerPayload.Cast.of(TriggerEvent.BASIC_ATTACK, qingque, enemy,
+                1, 0.0, null, 1, 0, List.of(enemy)));
+        Assertions.assertEquals(speedBefore * 0.10,
+                qingque.getAttribute(AttributeType.SPEED).get() - speedBefore, 1e-6,
+                "an ordinary basic (skill 1) does not add another speed boost");
+    }
+
+    /** 战技:「施放该战技后，本回合不会结束」 - a free turn is scheduled for her. */
+    @Test
+    public void theSkillSchedulesAFreeTurn() {
+        Character qingque = CharacterFactory.create(QINGQUE, LEVEL);
+        Enemy enemy = BattleFixture.monster();
+        Battle battle = BattleFixture.started(List.of(qingque), List.of(enemy), fixed());
+        Assertions.assertFalse(battle.queue().hasPendingExtraTurn(), "precondition: no free turn");
+        battle.fire(com.laosun.aluminium.trigger.TriggerPayload.Simple.of(TriggerEvent.SKILL_CAST, qingque, enemy, 0, 0));
+        Assertions.assertTrue(battle.queue().hasPendingExtraTurn(),
+                "施放战技后，本回合不会结束 = EXTRA_TURN for Qingque");
     }
 
     /**
