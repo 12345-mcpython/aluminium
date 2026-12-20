@@ -307,6 +307,7 @@ _note  _source  _status  _gaps  _divergences  _changelog  _literal_reason  _comm
 | `self_performance_order` / `actor_performance_order` | 参演编号（阿哈时刻里欢愉技的出场顺序，编号越小越先）—— 规则主人 / 事件发起者的那个数，写在角色文件头 `performance_order`；比较两个单位写 `actor_performance_order < self_performance_order`（读者 1505 行迹 瞰众乐）。不是角色、或文件没声明编号（1511 阿哈「无视参演编号」）答 NaN ⇒ 判假 |
 | `hit_index` | 这一发是**本次施放的第几段**（0 起；不在施放里为 −1）⇒ 「终结技首段」= `hit_index == 0`、「从第 4 段起」= `hit_index >= 3` |
 | `aha_moment_already_open` | 本次施放在**开启自己的阿哈时刻之前**，是否已经有存活队友持有 `elation:aha_instant`（1 = 是，0 = 否，不在施放里为 NaN）。⚠ `SkillExecutor` 在 `CAST_SETUP` 之前就给施放者补上这个状态，所以单看 `self has_state elation:aha_instant` 分不出「刚开启」与「本来就在时刻里」；读者 1513 星魂 6「在阿哈时刻外施放时不再消耗【热意】」|
+| `skill_point_spent_this_cast` | 本次施放的请求是否**真实支付过**战技点（≥1，0=没有，不在施放里为 NaN）。`Battle.onSkillPointSpent` 记录成功的正数支付，`beginCast` 将其带入当前 Cast；被 WAIVE_SKILL_COST 等免点的战技类别仍是 BPSKILL 但读0。读者 1502 天赋「本次攻击若消耗战技点，则额外触发1次【大吉大利】」|
 
 **带参数的变量**（写法是 `前缀:参数`）：
 

@@ -3015,7 +3015,10 @@ final class TriggerConditionParser {
                     // `elation:aha_instant` BEFORE this cast opened its own moment, 0 when this cast opened it, NaN outside
                     // a cast. A pure `self has_state` cannot answer it - SkillExecutor opens the moment before CAST_SETUP, so
                     // the state is always present by the time a rule reads it. Reader: 1513 Eidolon 6's conditional spend.
-                    "aha_moment_already_open");
+                    "aha_moment_already_open",
+                    // 1502 talent: whether THIS cast's request actually paid skill points (1/0, NaN outside a cast).
+                    // A waived Skill is still BPSKILL but did not spend, so the cast category cannot answer this.
+                    "skill_point_spent_this_cast");
 
     /**
      * The prefix of the other parameterised numeric variable: {@code self_resource:<resource>} - "how many

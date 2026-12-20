@@ -2489,6 +2489,12 @@ public class TriggerTable {
                     var cast = ctx.battle() == null ? null : ctx.battle().currentCast();
                     yield cast == null ? Double.NaN : (cast.ahaMomentAlreadyOpen() ? 1 : 0);
                 }
+                // 1502 talent 「本次攻击若消耗战技点」: not "the cast's category is Skill" - a waived Skill spends
+                // nothing and must not pay the extra rider. The real positive spend callback is carried to the cast.
+                case "skill_point_spent_this_cast" -> {
+                    var cast = ctx.battle() == null ? null : ctx.battle().currentCast();
+                    yield cast == null ? Double.NaN : (cast.skillPointsPaid() ? 1 : 0);
+                }
                 // "当前能量值等于其能量上限" / "当前能量百分比小于 50%" -- the same reasoning as the variable above,
                 // one step further: energy is a field rather than an attribute, so the RATIO needs its own name too.
                 // Five shipped readers are already on record as blocked on exactly this spelling: light cone 2101's

@@ -719,6 +719,13 @@ public class Battle implements BattlePort {
     private PendingCast pendingCast;
 
     /**
+     * Positive skill-point amounts actually paid while queueing a request, waiting for that character's next
+     * {@link #beginCast}. The spend callback happens before the request is executed (CastService), while every
+     * ATTACK_FINISHED/CAST_SETUP reader needs the fact inside the cast window.
+     */
+    private final java.util.Map<CanHit, Integer> skillPointsPaidForNextCast = new java.util.IdentityHashMap<>();
+
+    /**
      * One cast in flight: who is casting, which slot, and whether its damage has been handed to somebody else.
      *
      * <p>Mutable on purpose, and it is the <b>only</b> thing the rules may change about a cast today (see
@@ -730,13 +737,15 @@ public class Battle implements BattlePort {
         private final CanHit caster;
         private final int slot;
         private final PendingCast outer;
+        private final boolean skillPointsPaid;
         private boolean damageDelegated;
         private boolean ahaMomentAlreadyOpen;
 
-        private PendingCast(CanHit caster, int slot, PendingCast outer) {
+        private PendingCast(CanHit caster, int slot, PendingCast outer, boolean skillPointsPaid) {
             this.caster = caster;
             this.slot = slot;
             this.outer = outer;
+            this.skillPointsPaid = skillPointsPaid;
         }
 
         /**
@@ -752,6 +761,17 @@ public class Battle implements BattlePort {
          */
         public int slot() {
             return slot;
+        }
+
+        /**
+         * Whether the request which queued THIS cast actually paid skill points (a waived Skill, or a free cast,
+         * has {@code false} even though its category is BPSKILL). Read by the numeric condition
+         * {@code skill_point_spent_this_cast}.
+         *
+         * @return true when this cast's own spend callback reported a positive amount
+         */
+        public boolean skillPointsPaid() {
+            return skillPointsPaid;
         }
 
         /**
@@ -845,7 +865,9 @@ public class Battle implements BattlePort {
         // The SEGMENT ordinal restarts with the cast: 「终结技首段」/「从第 4 段起」 count hits of THIS cast, and a nested
         // (commanded) cast is a cast of its own - its hits must not continue the outer ordinal.
         hitOrdinalThisCast = 0;
-        pendingCast = new PendingCast(caster, skill == null ? 0 : skill.getSkillSlot(), pendingCast);
+        Integer paidAmount = skillPointsPaidForNextCast.remove(caster);
+        pendingCast = new PendingCast(caster, skill == null ? 0 : skill.getSkillSlot(), pendingCast,
+                paidAmount != null && paidAmount > 0);
         return pendingCast;
     }
 
@@ -1240,6 +1262,11 @@ public class Battle implements BattlePort {
      */
     private void onSkillPointSpent(CanHit spender, int amount) {
         broadcastSkillPointSpent(amount);
+        if (spender != null && amount > 0) {
+            // A successful Skill request pays BEFORE its action starts. Carry that real paid amount to that unit's
+            // next cast window; waived/free casts never call this listener, so they do not get the flag.
+            skillPointsPaidForNextCast.merge(spender, amount, Integer::sum);
+        }
         fire(TriggerPayload.Simple.of(TriggerEvent.SKILL_POINT_SPENT, spender, null, 0, amount));
     }
 

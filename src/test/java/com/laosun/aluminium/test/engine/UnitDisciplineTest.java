@@ -82,7 +82,10 @@ public class UnitDisciplineTest {
             // The AMOUNT the triggering event carries, in that event's own unit (light cone 23039's 「若该效果消耗的
             // 生命值高于 500 点」). A COUNT, never a fraction - and on `RESOURCE_CHANGED` it is the counter's signed
             // DELTA, which is what 1505's reverse sync reads to tell a gain from a spend.
-            "event_amount");
+            "event_amount",
+            // Whether THIS cast actually paid skill points: a 1/0 flag, not a fraction. Added with 1502 talent
+            // 「本次攻击若消耗战技点…」 - category BPSKILL cannot answer it because a waived Skill spends nothing.
+            "skill_point_spent_this_cast");
 
     /**
      * Of those, the ones that resolve to 0..1 rather than a count.
