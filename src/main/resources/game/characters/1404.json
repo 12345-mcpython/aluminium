@@ -14,9 +14,10 @@
     "✅ **天赋「每损失1%生命值积攒1点充能」已落地（2026-12-20）**：`talent_charges_one_per_percent_hp_lost`（HP_LOST + target==self + `!self has_state internal:1404/lethal_guard` → GAIN_RESOURCE `internal:1404/talent_charge` value `floor(min(event_amount/owner HEALTH*100, 200))`）；`bloodfeud_survives_a_lethal_blow_and_ends` 末尾 APPLY_BUFF `internal:1404/lethal_guard` turns1，后续 `talent_clear_lethal_guard_after_hp_lost`（HP_LOST，同事件排在gain之后）清掉 guard，于是致命攻击先清空后 HP_LOST 不再反加。判据 `Mydei1404Test.talentChargesFromHpLostButNotAfterTheLethalBlow`（损失25%→25点；致命后仍0且guard清除），既有 `aLethalBlowEndsItAndHeSurvives` 继续通过。`internal:1404/lethal_guard` 已加入 state_names（owner1404 used_by1404）。⚠ HP_LOST 的主体字段是 `target` 不是 `actor`（实测 actor==self 不触发，已改 target==self）。",
     "✅ **【血仇】「防御力保持为0」已落地（2026-12-20）**：`talent_enters_bloodfeud_at_a_hundred` 与 `eidolon6_enters_bloodfeud_at_once` 在进入血仇时都追加 `MODIFY_ATTR DEFENCE percent:-1.0 permanent buff:char:1404/blood_feud target:self`（与生命上限+50%同一个状态tag；退出REMOVE_STATE blood_feud时一并失效）。判据 `Mydei1404Test.bloodfeudPinsDefenceToZero`（进血仇后 DEF=0；致命退出后恢复原值）。SameEffectTwiceGuardTest 的基线表为1404的两个进入触发点登记了合法的 one effect two triggers。",
     "✅ **「受到致命攻击时不会倒下、清空充能、退出【血仇】、回复 50% 生命上限」已落地**：`bloodfeud_survives_a_lethal_blow_and_ends`（`LETHAL_DAMAGE` + `self has_state 血仇` → `SPEND_RESOURCE spendAll` + `REMOVE_STATE 血仇` + `HEAL 50%` 上限），判据 `Mydei1404Test.aLethalBlowEndsItAndHeSurvives` / `withoutBloodfeudTheBlowKills`。⭐ 原登记说过期了：这条早就写完并有两条判据（一条正、一条反）。",
-    "⛔ 150 点【弑神登神】优先攻击终结技标记目标 / 1415 忆灵技 8 免费施放未写。**星魂已读（2026-11-11）**：2 前半 = `eidolon2_the_bloodfeud_pierces_fifteen_percent`（`DEALING_DAMAGE` + `self has_state 血仇` + `MODIFY_ATTR DEFENCE_IGNORE 0.15` + `instance: true`）；4 = `eidolon4_the_bloodfeud_crits_harder`（同形，`CRIT_ATTACK 0.3`）+ `eidolon4_a_hit_heals_ten_percent`（`TAKING_HIT` → `HEAL 10% 生命上限`）；6 前半 = `eidolon6_enters_bloodfeud_at_once`（`APPLY_BUFF 血仇` + 状态自己的 `生命上限 +50%`）；3/5 = 等级（早就在）。判据 `Mydei1404Test`。⛔ **仍未写**：① 星魂 1「【弑神登神】主目标**伤害倍率 +30%**，且**变成对敌方全体**造成等同主目标倍率的虚数伤害」—— 倍率与目标形状都来自**技能行**（`MODIFY_RULE` 改不了行）；② 星魂 2 后半「接受治疗后 **40%** 治疗数值转化为充能，累计不超过 **40** 点，任意单位行动后重置」—— 要一个**每次行动重置的累计器** ✗；③ ✅ 星魂 6 后半「【弑神登神】所需充能**降低至 100 点**」**已落地（2026-12-03）**：`bloodfeud_godslayer_at_a_hundred_eidolon6` 是基础那条的 E6 变体（门槛与 `SPEND_RESOURCE` 都是 100，基础那条加 `max_eidolon: 5` 互斥），判据 `Mydei1404Test.theSixthEidolonLowersTheGodslayerCostToOneHundred`。",
-    "⭐ 以上 2026-12-20 新增两条 HP_LOST 规则（计入规则数）；本轮未解决其它 gap：#2【血仇】防御保持0、#3 星魂1、#4 星魂2后半/150点优先目标/1415忆灵技8免费施放。",
-    "⭐ **星魂2后半 已落地（2026-12-20）**：`eidolon2_healing_converts_forty_percent_to_charge`（HEALED + target==self + min2 → GAIN_RESOURCE `internal:1404/e2_heal_converted` value floor(event_amount×0.4)，资源max40 → 再 GAIN_RESOURCE talent_charge `amountFromPrevious:true`（只用实际计入部分））；`eidolon2_heal_conversion_window_resets_on_turn_end`（TURN_END 无actor条件 → SPEND_RESOURCE 该资源 spendAll）。判据 `Mydei1404Test.eidolon2HealingConvertsFortyPercentUpToFortyPoints`（60%伤→清零charge→大治疗 → +40且窗口用满；敌方作为任意单位的TURN_END后窗口归零、已有charge保留）。资源已在 resources+state_names 注册。"
+    "⛔ **仍未写（2026-12-20 复核）**：终结技「下一次【弑神登神】优先攻击指定敌方单体，该效果仅对最新目标生效」——需要让 150 点自动施放的【弑神登神】优先选择最近一次终结技标记的敌方目标；当前自动 `CAST_SKILL` 按敌方列表顺序选第一个。其余旧登记均已落地：星魂 1 见后条；星魂 2 前半/后半与星魂 6 前半/后半各有规则与判据；1415 忆灵技 8 的「血仇」分支由 `memosprite_ode_commands_the_godslayer_in_bloodfeud`（不消耗充能，REPLACE 槽 11 后 CAST）与 `memosprite_ode_restrikes_when_a_wave_monster_enters` 交付，判据 `OdeToStrifeBloodfeudTest` / `OdeToStrifeAdvanceTest`。",
+    "⭐ 以上 2026-12-20 新增两条 HP_LOST 规则（计入规则数）；星魂 2 后半、星魂 1 的落地记录见后。",
+    "⭐ **星魂2后半 已落地（2026-12-20）**：`eidolon2_healing_converts_forty_percent_to_charge`（HEALED + target==self + min2 → GAIN_RESOURCE `internal:1404/e2_heal_converted` value floor(event_amount×0.4)，资源max40 → 再 GAIN_RESOURCE talent_charge `amountFromPrevious:true`（只用实际计入部分））；`eidolon2_heal_conversion_window_resets_on_turn_end`（TURN_END 无actor条件 → SPEND_RESOURCE 该资源 spendAll）。判据 `Mydei1404Test.eidolon2HealingConvertsFortyPercentUpToFortyPoints`（60%伤→清零charge→大治疗 → +40且窗口用满；敌方作为任意单位的TURN_END后窗口归零、已有charge保留）。资源已在 resources+state_names 注册。",
+    "✅ **星魂 1 已落地（2026-12-20）**：`eidolon1_godslayer_raises_share_and_hits_all_enemies`（`CAST_SETUP` + `actor == self` + `from_skill_id == 11` + `min_eidolon: 1` → `DELEGATE_DAMAGE SKILL` 交接当前装在 SKILL 槽的弑神登神行，再由 `DAMAGE` 对 `all_enemies` 结算同一份伤害；份额 = 当前 `SKILL:0` × 1.3，生命上限基数，虚数，`ordinary: true` 普通伤害管线，携带原行主目标削韧 `stance: 90`）。判据 `MydeiEidolonOneTest.hisFirstEidolonMakesGodslayerHitEveryEnemyForThirtyPercentMore`：E0 的 Blast 只命中主目标+两邻共 3 人，E1 命中全部 4 人、每人同额且该额是 E0 主目标的 1.3 倍。引擎侧 `CastSetupTest.delegatingAReplacedSkillStillNamesTheOccupiedSlot` 固定 `DELEGATE_DAMAGE` 可交接 `REPLACE_SKILL` 装入槽位的技能行。"
   ],
   "resources": [
     {
@@ -670,6 +671,45 @@
       ],
       "source": "1404 万敌 星魂 2 后半: 「接受治疗后会将40%的治疗数值转化为充能，累计转化的充能不超过40点。任意单位行动后重置可累计的充能。」",
       "_note": "「任意单位行动后重置」= TURN_END（无actor条件，任意单位的回合结束都会到本表）→ `SPEND_RESOURCE internal:1404/e2_heal_converted spendAll target:self` 清掉窗口余量；下一次治疗重新有40点额度。判据 `Mydei1404Test.eidolon2HealingConvertsFortyPercentUpToFortyPoints`。"
+    },
+    {
+      "on": "CAST_SETUP",
+      "id": "eidolon1_godslayer_raises_share_and_hits_all_enemies",
+      "min_eidolon": 1,
+      "when": [
+        "actor == self",
+        "from_skill_id == 11"
+      ],
+      "do": [
+        {
+          "op": "DELEGATE_DAMAGE",
+          "skill": "SKILL"
+        },
+        {
+          "op": "DAMAGE",
+          "scale": "self_attr:HEALTH",
+          "percent_from": {
+            "type": "mul",
+            "inputs": [
+              {
+                "type": "skill_param",
+                "skill": "SKILL",
+                "index": 0
+              },
+              {
+                "type": "const",
+                "value": 1.3
+              }
+            ]
+          },
+          "element": "Imaginary",
+          "target": "all_enemies",
+          "ordinary": true,
+          "stance": 90
+        }
+      ],
+      "source": "1404 万敌 星魂 1 寒风雕琢不屈的脊梁: 「【弑神登神】对主目标造成的伤害倍率提高30%，且变成对敌方全体造成等同于主目标伤害倍率的虚数属性伤害。」",
+      "_note": "星魂 1 整句：`CAST_SETUP` + `actor == self` + `from_skill_id == 11`（弑神登神行）+ `min_eidolon: 1` → 先把 slot SKILL 当前装着的弑神登神行用 `DELEGATE_DAMAGE` 交接（不交接会同时结算原 Blast 行并双重伤害），再由 `DAMAGE` 对 `all_enemies` 结算同一份伤害。份额 = 当前 `SKILL:0`（该行主目标倍率，随等级/星魂3+5） × 1.3（「对主目标造成的伤害倍率提高30%」），基数 `self_attr:HEALTH`（「生命上限」），虚数，`ordinary: true` 让它走与技能行相同的普通伤害管线；`stance: 90` 携带原行主目标的削韧。判据 `MydeiEidolonOneTest.hisFirstEidolonMakesGodslayerHitEveryEnemyForThirtyPercentMore`。"
     }
   ]
 }
