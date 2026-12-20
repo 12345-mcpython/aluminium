@@ -9,16 +9,16 @@
     "TALENT": 10,
     "ULTRA": 10
   },
-  "_status": "partial",
+  "_status": "implemented",
   "_gaps": [
     "⭐ **「结界期间我方全体欢愉度提高 = 爻光欢愉度的 20%」已落地**（2026-11-02）：`skill_opens_the_zone` 的 `do` 里追加 `MODIFY_ATTR ELATION_DAMAGE_BOOST { scale: 「self_attr:ELATION_DAMAGE_BOOST」, percent: 0.2, turns: 3, target: 「all_allies」 }` —— `self_attr:` 就是**爻光自己的**欢愉度（不需要新的跨单位词），`turns: 3` 与结界同长。判据 `YaoGuangTest`：她 0.6 时队友 +0.12 ✓（**断言写成「她的实时值 × 20%」**，因为她的欢愉度在开局还带别的加成 —— 写死 0.1 会误判）。",
     "✅ **「阿哈额外回合」与固定计入20笑点已落地（2026-12-20）**：阿哈由 `aha_takes_the_field`（BATTLE_START，SUMMON panel_less，快照独立属性）上场；终结技 `ult_aha_gets_an_extra_turn` 在同一 CAST_SETUP 规则里 EXTRA_TURN target:summon → CREDIT_LAUGH_POINTS amount20 turns1 target:summon（独立规则 `ult_aha_extra_turn_counts_twenty`，when含 `eidolon < 1`，max_eidolon不允许0），固定计入是在阿哈身上的冻结数字，不改共享笑点池。旧登记“属性仍共享/测试从0.1变0.2”已被后来的 SummonFactory panelLess 快照实现取代；旧登记“固定20不写”已由现成 CREDIT_LAUGH_POINTS 解决（1511秘技同款）。E1的“提高至40个”由 `eidolon1_aha_extra_turn_credits_forty` 替换基础20，不是叠加。判据 `YaoGuangAhaExtraTurnTest`。",
     "⭐ **天赋【大吉大利】已修正并落地**（2026-11-02）：条件改为 `[「actor is_ally」, 「self has_state 好活当赏」]`、`element` 改为 `attacker`（「对应属性」）。判据 `YaoGuangTest`：队友普攻在**持有时**损失 **1494.74**、**不持有**时 **1341.06** ✓（差 153.68 = 那 20% 的一发）。",
     "✅ **星魂 1 的后半已落地（2026-11-09）**：「我方全体目标造成**欢愉伤害**时**无视目标 20% 防御力**」= `eidolon1_elation_damage_ignores_part_of_defence`（`DEALING_DAMAGE` + `from_category ElationDamage` + **`actor is_ally`** → `MODIFY_ATTR DEFENCE_IGNORE 0.2` + **`instance: true`** + `turns: 1` + **`target: actor`**）。⭐ 关键判断：规则主人是爻光，可句子说的是「**造成伤害的人**无视 20%」⇒ 修饰要落在**本次施放者**身上（`TriggerTargets` 的 `actor` 就是它），`instance: true` 让它只影响这一发；`actor is_ally` 不可省 —— `DEALING_DAMAGE` 对**每一发**都发，少了它敌人打我们时也会无视防御。✅ **前半已落地（2026-12-20）**：「终结技触发的阿哈额外回合固定计入笑点数提高至40个」= `eidolon1_aha_extra_turn_credits_forty`（CAST_SETUP ULTRA + min_eidolon1 → CREDIT_LAUGH_POINTS amount40 turns1 target summon；基础20规则带 `eidolon < 1`，E1起不参与，故最终冻结40而非60）。判据 `YaoGuangAhaExtraTurnTest`。",
     "✅ **阿哈时刻整体流程由引擎系统实现（2026-12-21 复核）**：`Battle.openAhaMoment` 在任意 ELATION_DAMAGE 施放时开启并记录参演者；`closeAhaMoment` 在时刻结束时给所有持有者按池中笑点生成【好活当赏】状态、逐人发 ELATION_GIFT_GAINED，再按记录值一次性消耗全队 `elation:punchline`、最后逐人发 STATE_ENDED。`elationLaughMultiplier` 读冻结的好活当赏计数，1502的CREDIT固定20/40也走同一入口。因此这里不再把「阿哈时刻结束时给参演角色好活当赏（2回合）/行动后消耗全部笑点」登记为缺口；相关判据为 `ElationMomentIsSystemTest` 与 ElationGift*Test，本轮并已核对1502的终结技、额外回合与增伤规则均接入该体系。",
-    "✅ **星魂6两句已落地（2026-12-20）**：`eidolon6_party_elation_amp_and_her_demo_multiplier`（BATTLE_START + min_eidolon6）→ MODIFY_ATTR ELATION_DAMAGE_AMP +0.25 permanent all_allies（全队欢愉伤害增笑25%）与 RAISE_SKILL_MULTIPLIER ELATION_SKILL percent1.0（她自己的欢愉技行倍率翻倍，其他角色/其他技能不变）。判据 `YaoGuangEidolonSixTest`。原唯一剩余阻挡改窄为星魂4的「指定阿哈额外回合内全队欢愉技×1.5」及阿哈时刻整体流程；仍partial。",
+    "✅ **星魂6两句已落地（2026-12-20）**：`eidolon6_party_elation_amp_and_her_demo_multiplier`（BATTLE_START + min_eidolon6）→ MODIFY_ATTR ELATION_DAMAGE_AMP +0.25 permanent all_allies（全队欢愉伤害增笑25%）与 RAISE_SKILL_MULTIPLIER ELATION_SKILL percent1.0（她自己的欢愉技行倍率翻倍，其他角色/其他技能不变）。判据 `YaoGuangEidolonSixTest`。后续星魂4与阿哈时刻已分别由独立规则/引擎系统补齐。",
     "✅ **星魂4的指定阿哈额外回合增伤已落地（2026-12-21）**：`ult_aha_turn_pending`（CAST_SETUP ULTRA 给爻光挂pending）→ `ult_aha_turn_starts`（EXTRA_TURN_STARTED + actor is_my_summon + pending → 清pending、挂active）→ 独立 `eidolon4_elation_skills_boost_on_ult_aha_turn`（min4 + actor is_my_summon + self active → 给 all_allies 挂 `internal:1502/ult_aha_turn_boost` = MODIFY_ATTR ELATION_SKILL_DAMAGE_BOOST +0.5 permanent）→ 引擎 SkillExecutor.hit 在 damageType=ELATION 且 data.category=ELATION_DAMAGE 时乘 (1+该属性)，因此真正的欢愉技实例结算为150%原伤害 → `ult_aha_turn_ends`（EXTRA_TURN_ENDED actor is_my_summon → 清 active 与 all_allies boost）。⚠ 实测 BOOST_DAMAGE/MULTIPLY_DAMAGE 都被 ELATION 的不可增伤门忽略（比例1.0），所以新增专门属性 ELATION_SKILL_DAMAGE_BOOST 并由结算处读取，不是近似。只保本源终结技预约的那一次阿哈额外回合。判据 `YaoGuangEidolonFourTest`。",
-    "⛔ **天赋【大吉大利】第一句仍未落地（2026-12-21 复核）**：「本次攻击若消耗战技点，则额外触发1次【大吉大利】效果」需要逐攻击的真实付费事实（战技类别不等于已付费：waive/其他减费要区分）。第二句已由 `elation_boost_from_owner_if_higher:true` 在 TriggerInterpreter 实现（比较攻击者与爻光 ELATION_DAMAGE_BOOST 取较高者；判据 `YaoGuangHigherElationTalentTest`）。1502仍partial。"
+    "✅ **天赋【大吉大利】的额外触发已落地（2026-12-21）**：新增 `talent_lucky_followup_paid_skill_point`（ATTACK_FINISHED + actor is_ally + self has_state elation:certified_banger + `skill_point_spent_this_cast == 1` → 同一 DAMAGE，再触发一次）。引擎 Battle 在 onSkillPointSpent 记录实际正数支付并在 beginCast 转入 PendingCast；TriggerTable 数值变量 `skill_point_spent_this_cast` 在当前施放窗口读1/0。WAIVE_SKILL_COST/免战技点不调用支付listener，故读0；普通攻击/战技多付也不会多触发（只多1次）。结合已落的高欢愉度取值，两条附加条款都闭合。判据 `YaoGuangSpentSkillPointTalentTest`。"
   ],
   "rules": [
     {
@@ -197,7 +197,7 @@
         }
       ],
       "source": "1502 爻光 天赋 屏开千光，遍观自在: 「爻光持有【好活当赏】时：使我方目标施放攻击后触发【大吉大利】效果，对随机1个击中的目标额外造成1次20.00%的对应属性欢愉伤害，本次攻击若消耗战技点，则额外触发1次【大吉大利】效果。触发【大吉大利】效果时若攻击者欢愉度低于爻光，则该次欢愉伤害使用爻光欢愉度来计算。触发【大吉大利】效果不视为1次攻击。」 天赋 Lv10 = [0.2]",
-      "_note": "「爻光**持有【好活当赏】时**：使我方目标施放攻击后触发【大吉大利】…对随机 1 个击中的目标额外造成 1 次 **20.00%** 的**对应属性**欢愉伤害」= `ATTACK_FINISHED` + `when: [「actor is_ally」, 「self has_state 好活当赏」]` → `DAMAGE { scale: 「self_attr:ATTACK」, percent_from_skill_param: 「TALENT:0」, element: 「attacker」, damage_type: 「ELATION」, target: 「random_hit_enemy」, cast_category: 「ADDITIONAL」 }` ✓。⚠ **两处修正（2026-11-02）**：① 条件原来是 `actor == self` —— 句子是「**我方目标**施放攻击后」，**队友的攻击也算**，而且必须**她持有【好活当赏】**（原写法两条都不满足，规则只在她自己普攻后触发）；② `element` 原来是写死的 `Physical` —— 句子是「**对应属性**」，即**攻击者的属性**，引擎有现成的 `element: 「attacker」`。✅ 2026-12-21 补第二句：DAMAGE 加 `elation_boost_from_owner_if_higher:true`，TriggerInterpreter 在欢愉公式里比较攻击者与规则主人的 ELATION_DAMAGE_BOOST，主人更高则用主人欢愉度因子；增笑/笑点仍读攻击者实例。⛔ 仍缺第一句：「本次攻击若消耗战技点，则额外触发1次」需要逐攻击真实付费事实。"
+      "_note": "「爻光**持有【好活当赏】时**：使我方目标施放攻击后触发【大吉大利】…对随机 1 个击中的目标额外造成 1 次 **20.00%** 的**对应属性**欢愉伤害」= `ATTACK_FINISHED` + `when: [「actor is_ally」, 「self has_state 好活当赏」]` → `DAMAGE { scale: 「self_attr:ATTACK」, percent_from_skill_param: 「TALENT:0」, element: 「attacker」, damage_type: 「ELATION」, target: 「random_hit_enemy」, cast_category: 「ADDITIONAL」 }` ✓。⚠ **两处修正（2026-11-02）**：① 条件原来是 `actor == self` —— 句子是「**我方目标**施放攻击后」，**队友的攻击也算**，而且必须**她持有【好活当赏】**（原写法两条都不满足，规则只在她自己普攻后触发）；② `element` 原来是写死的 `Physical` —— 句子是「**对应属性**」，即**攻击者的属性**，引擎有现成的 `element: 「attacker」`。✅ 2026-12-21 补第二句：DAMAGE 加 `elation_boost_from_owner_if_higher:true`，TriggerInterpreter 在欢愉公式里比较攻击者与规则主人的 ELATION_DAMAGE_BOOST，主人更高则用主人欢愉度因子；增笑/笑点仍读攻击者实例。✅ 第一句已由独立规则 `talent_lucky_followup_paid_skill_point` 落地（门是真实付费变量 `skill_point_spent_this_cast == 1`，见该rule note）；基础规则保持无条件付一次。"
     },
     {
       "min_eidolon": 2,
@@ -398,6 +398,29 @@
       ],
       "source": "1502 爻光 星魂 4 命若素绡，拈羽点彩: 「爻光终结技触发的阿哈的额外回合中，我方全体角色欢愉技造成的伤害为原伤害的150%。」",
       "_note": "E4的星魂效果单独坐在min_eidolon4规则里（不得把星魂增益塞进通用EXTRA_TURN生命周期rule）。前置的 `ult_aha_turn_starts` 先清pending、挂active；本规则的 when actor is_my_summon + self active 才给 all_allies 挂 MODIFY_ATTR ELATION_SKILL_DAMAGE_BOOST +0.5 permanent buff `internal:1502/ult_aha_turn_boost`。引擎 SkillExecutor.hit 只对真实 ElationDamage 技能行乘 (1+该属性)，所以×1.5只在这次指定额外回合生效。`ult_aha_turn_ends`（通用生命周期）摘active并清boost（清除本身无星魂增减条件，安全）。判据 `YaoGuangEidolonFourTest`。"
+    },
+    {
+      "on": "ATTACK_FINISHED",
+      "id": "talent_lucky_followup_paid_skill_point",
+      "when": [
+        "actor is_ally",
+        "self has_state elation:certified_banger",
+        "skill_point_spent_this_cast >= 1"
+      ],
+      "do": [
+        {
+          "op": "DAMAGE",
+          "scale": "self_attr:ATTACK",
+          "percent_from_skill_param": "TALENT:0",
+          "element": "attacker",
+          "damage_type": "ELATION",
+          "target": "random_hit_enemy",
+          "cast_category": "ADDITIONAL",
+          "elation_boost_from_owner_if_higher": true
+        }
+      ],
+      "source": "1502 爻光 天赋 屏开千光，遍观自在: 「爻光持有【好活当赏】时：使我方目标施放攻击后触发【大吉大利】效果，对随机1个击中的目标额外造成1次20.00%的对应属性欢愉伤害，本次攻击若消耗战技点，则额外触发1次【大吉大利】效果。触发【大吉大利】效果时若攻击者欢愉度低于爻光，则该次欢愉伤害使用爻光欢愉度来计算。触发【大吉大利】效果不视为1次攻击。」 天赋 Lv10 = [0.2]",
+      "_note": "天赋第一句后半：「本次攻击若消耗战技点，则额外触发1次【大吉大利】效果」。与基础 `talent_lucky_followup` 同事件同伤害模板；本规则额外门 `skill_point_spent_this_cast >= 1`，所以普通攻击不触发，真实付费的战技在基础一次之外再触发一次。该数值变量只认真实正数扣点（Battle.onSkillPointSpent 记录了 CastService 的支付，beginCast 将其带入当前施放窗口）；被WAIVE_SKILL_COST/免战技点减费的战技没有扣点回调，读0不触发，不能拿 from_category BPSKILL 顶替。多付也仍只额外1次。DAMAGE仍带 `elation_boost_from_owner_if_higher:true`，第二条触发同样遵循较高欢愉度。判据 `YaoGuangSpentSkillPointTalentTest`。"
     }
   ],
   "resources": [
