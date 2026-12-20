@@ -393,6 +393,40 @@ public class CipherTest {
                 .mapToDouble(d -> d.breakdown().get("final")).max().orElse(0);
     }
 
+    /** Eidolon 6: a FOLLOW_UP inside her talent-follow-up marker records an extra 16% of its settled amount. */
+    @Test
+    public void herSixthEidolonRecordsAnExtraSixteenPercentOfTheTalentFollowUp() {
+        Character cipher = CharacterFactory.create(CIPHER, LEVEL);
+        cipher.setEidolonRank(6);
+        Enemy enemy = BattleFixture.dummy();
+        Battle battle = BattleFixture.started(List.of(cipher), List.of(enemy), BattleFixture.seeded());
+        battle.processRequests();
+        cipher.getResources().get("char:1406/recorded_value").setValue(0);
+        cipher.getBuffManager().addBuff(new com.laosun.aluminium.buff.StateBuff(
+                "internal:1406/e6_followup_marker", 1, true));
+        battle.fireFollowUp(cipher, enemy, 1000);
+        battle.processRequests();
+        Assertions.assertEquals(160, cipher.getResources().value("char:1406/recorded_value"),
+                "the marked follow-up adds 16% of its 1000 settled damage to the record");
+    }
+
+    @Test
+    public void theEidolonSixMarkerIsRemovedAfterTheTalentFollowUp() {
+        Character cipher = CharacterFactory.create(CIPHER, LEVEL);
+        cipher.setEidolonRank(6);
+        Character ally = CharacterFactory.create(ALLY, LEVEL);
+        Enemy enemy = BattleFixture.monster();
+        Battle battle = BattleFixture.started(List.of(cipher, ally), List.of(enemy), fixed());
+        battle.processRequests();
+        battle.fire(com.laosun.aluminium.trigger.TriggerPayload.Simple.of(
+                TriggerEvent.ALLY_ATTACK, ally, enemy, 0, 0));
+        battle.processRequests();
+        Assertions.assertFalse(cipher.getBuffManager().hasState("internal:1406/e6_followup_marker"),
+                "the bracket is closed even after the nested FOLLOW_UP has fired");
+        Assertions.assertTrue(cipher.getResources().value("char:1406/recorded_value") > 0,
+                "the real Patron attack still records damage at E6");
+    }
+
     private static double critGainAtSpeed(double speed) {
         Character cipher = CharacterFactory.create(CIPHER, LEVEL);
         cipher.setAttribute(AttributeType.SPEED, new DoubleValue(speed));

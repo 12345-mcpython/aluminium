@@ -22,7 +22,8 @@
     "⭐ **行迹 神行宝鞋 的记录值两档已落地（2026-12-20）**：`trace_wheel_light_140_adds_fifty_percent_records` 与 `trace_wheel_light_170_adds_hundred_percent_records`（DEALING_DAMAGE + actor is_ally + target老主顾 + damage_is_not_true + self_attr:SPEED >=140/<170 或>=170 → GAIN_RESOURCE recorded_value amountFromEvent amountPercent:0.06/0.12，即基础12%的额外50%/100%）。判据 `CipherTest.herSpeedTraceAlsoRaisesTheRecordedValue`（速度100/150/170→记录120/180/240）。⚠ 近似：与星魂1的150%按加算（基础+6%+6/12），不是严格全乘；SPEED按每个伤害事件当前值重算。",
     "⭐ **星魂4 已落地（2026-12-20）**：`eidolon4_patron_takes_fifty_percent_quantum_additional_damage`（ALLY_ATTACK + actor is_ally + target has_state char:1406/regular_customer + min_eidolon4 → DAMAGE scale:self_attr:ATTACK element:Quantum damage_type:ADDITIONAL target:target percent:0.5）。判据 `CipherTest.herFourthEidolonAddsFiftyPercentQuantumDamageToThePatron`（E0天赋追击本身已标ADDITIONAL=1发；E4在ALLY_ATTACK上多出一发赛飞儿的ADDITIONAL=2发）。⚠ 仍待星魂6。",
     "⭐ **星魂6 第三句 已落地（2026-12-20）**：在 `ult_spends_recorded_value_for_true_damage` 的do末尾追加 effect-level `min_eidolon:6` 的 `GAIN_RESOURCE recorded_value amountFromPrevious:true amountPercent:0.2 target:self`。它紧跟 `SPEND_RESOURCE recorded_value spendAll`，`amountFromPrevious`取实际消耗的清空值，返还20%。判据 `CipherTest.herSixthEidolonRefundsTwentyPercentOfTheClearedRecord`（E6种子1000，清空后记录=200；E5对照=0）。⚠ 星魂6仍未写：天赋追击伤害提高350%（总450%）与追击额外记录非溢出16%。",
-    "⭐ **星魂6 第一句 已落地（2026-12-20）**：`eidolon6_talent_followup_damage_up_three_hundred_fifty_percent`（BATTLE_START+min6 → MODIFY_RULE talent_reaction_followup effect_percent_scale:4.5；+350%总倍率×4.5）。判据 `CipherTest.herSixthEidolonRaisesTheTalentFollowupDamageByThreeHundredFiftyPercent`（E5/E6最大Cipher ADDITIONAL final比4.5）。⚠ 仍未写同句后半「记录时额外记录该攻击造成的非溢出伤害的16%」，以及不记溢出、秘技+200%等。"
+    "⭐ **星魂6 第一句 已落地（2026-12-20）**：`eidolon6_talent_followup_damage_up_three_hundred_fifty_percent`（BATTLE_START+min6 → MODIFY_RULE talent_reaction_followup effect_percent_scale:4.5；+350%总倍率×4.5）。判据 `CipherTest.herSixthEidolonRaisesTheTalentFollowupDamageByThreeHundredFiftyPercent`（E5/E6最大Cipher ADDITIONAL final比4.5）。⚠ 仍未写同句后半「记录时额外记录该攻击造成的非溢出伤害的16%」，以及不记溢出、秘技+200%等。",
+    "⭐ **星魂6 第二句 已落地（amountFromEvent口径，2026-12-20）**：`eidolon6_followup_extra_record_marker_start` / `_marker_end` 用 E6+ALLY_ATTACK门在天赋追击前后挂/摘 `internal:1406/e6_followup_marker`；`eidolon6_talent_followup_records_extra_sixteen_percent`（FOLLOW_UP + actor==self + marker + min6 → GAIN_RESOURCE recorded_value amountFromEvent amountPercent:0.16）只在天赋追击的FOLLOW_UP上额外记录16%。判据 `CipherTest.herSixthEidolonRecordsAnExtraSixteenPercentOfTheTalentFollowUp`。⚠ 未解决：若该发溢出，16%仍按settled(amountFromEvent)而非实际HP loss，和全句「非溢出」同一未做项。"
   ],
   "resources": [
     {
@@ -190,6 +191,25 @@
     },
     {
       "on": "ALLY_ATTACK",
+      "id": "eidolon6_followup_extra_record_marker_start",
+      "min_eidolon": 6,
+      "when": [
+        "actor is_other_ally",
+        "target has_state char:1406/regular_customer"
+      ],
+      "do": [
+        {
+          "op": "APPLY_BUFF",
+          "buff": "internal:1406/e6_followup_marker",
+          "turns": 1,
+          "target": "self"
+        }
+      ],
+      "source": "1406 赛飞儿 星魂 6 大盗无名天地间: 「赛飞儿天赋的追加攻击造成的伤害提高350%，记录时额外记录该攻击造成的非溢出伤害的16%。…」",
+      "_note": "星魂6「记录时额外记录**该攻击**造成的非溢出伤害的16%」的标记起点：ALLY_ATTACK + 与天赋追击同一的门 + min6 → APPLY_BUFF `internal:1406/e6_followup_marker` turns1 self。紧随其后的 `talent_reaction_followup` 会同步结算天赋追击并发 FOLLOW_UP，此时标记在；其后的 marker_end 立即 REMOVE_STATE。E4 的附加伤害规则排在这对括号之外，不会拿这个标记。"
+    },
+    {
+      "on": "ALLY_ATTACK",
       "id": "talent_reaction_followup",
       "when": [
         "actor is_other_ally",
@@ -207,6 +227,24 @@
       ],
       "source": "1406 赛飞儿 天赋 热情好客的多洛斯人 (140604, Enhance/FollowUp): 「…施放战技和终结技时，使主目标成为【老主顾】。【老主顾】状态仅对最新被施加的目标生效。【老主顾】受到我方其他目标攻击后，赛飞儿立即对【老主顾】发动追加攻击，造成等同于赛飞儿150%攻击力的量子属性伤害。该效果每回合最多触发1次，赛飞儿回合开始时重置可触发次数。赛飞儿会记录我方目标对【老主顾】造成的非真实伤害的12%，不记录溢出伤害，施放终结技后清空记录值。」",
       "_note": "「【老主顾】受到**我方其他目标**攻击后，赛飞儿立即对【老主顾】发动**追加攻击**，造成等同于赛飞儿 **150% 攻击力**的量子属性伤害。该效果**每回合最多触发 1 次**，赛飞儿**回合开始时重置**可触发次数」—— ① 事件 `ALLY_ATTACK` ✓ + 两条条件承重 ✓（`actor is_other_ally` ✓ + `target has_state 老主顾` ✓）；② 伤害**字面倍率** ✓ + `Quantum` ✓；③ ⭐ **`per_turn: 1`** ✓ —— 引擎**已有**的规则级限制器 ✓（1005 的规则用过 ✓），语义正是\"**在规则主人自己的回合内最多 N 次、其回合开始时重置**\" ✓ ⇒ 与文档这句**逐字对应** ✓。⚠ **登记**：「赛飞儿会**记录**我方目标对【老主顾】造成的非真实伤害的 **12%**，**不记录溢出伤害**，施放终结技后**清空记录值**」✗（一个**全场累计的记录器** ✗ + 不记溢出 ✗ + 清空 ✗）。 ⚠ **按等级读**（AGENT §0.1.3）。"
+    },
+    {
+      "on": "ALLY_ATTACK",
+      "id": "eidolon6_followup_extra_record_marker_end",
+      "min_eidolon": 6,
+      "when": [
+        "actor is_other_ally",
+        "target has_state char:1406/regular_customer"
+      ],
+      "do": [
+        {
+          "op": "REMOVE_STATE",
+          "buff": "internal:1406/e6_followup_marker",
+          "target": "self"
+        }
+      ],
+      "source": "1406 赛飞儿 星魂 6 大盗无名天地间: 「赛飞儿天赋的追加攻击造成的伤害提高350%，记录时额外记录该攻击造成的非溢出伤害的16%。…」",
+      "_note": "标记终点：同一 ALLY_ATTACK 的同一门 + min6 → REMOVE_STATE marker self，确保只有紧随起点的天赋追击响应16%额外记录。"
     },
     {
       "on": "BATTLE_START",
@@ -564,6 +602,26 @@
       ],
       "source": "1406 赛飞儿 星魂 6 大盗无名天地间: 「赛飞儿天赋的追加攻击造成的伤害提高350%，…」",
       "_note": "星魂6第一句「赛飞儿天赋的追加攻击造成的伤害提高 **350%**」= BATTLE_START + min6 → `MODIFY_RULE {rule:talent_reaction_followup, effect_percent_scale:4.5}`（提高350% ⇒ 总伤害为原150%的4.5倍。`percent_from_skill_param`是动态share，TriggerMagnitudes.amendmentScale会乘这个amendment）。判据 `CipherTest.herSixthEidolonRaisesTheTalentFollowupDamageByThreeHundredFiftyPercent`（E5 vs E6 同一ALLY_ATTACK，最大一发Cipher ADDITIONAL final比值4.5）。仍待：该追击额外记录非溢出16%。"
+    },
+    {
+      "on": "FOLLOW_UP",
+      "id": "eidolon6_talent_followup_records_extra_sixteen_percent",
+      "min_eidolon": 6,
+      "when": [
+        "actor == self",
+        "self has_state internal:1406/e6_followup_marker"
+      ],
+      "do": [
+        {
+          "op": "GAIN_RESOURCE",
+          "resource": "char:1406/recorded_value",
+          "amountFromEvent": true,
+          "amountPercent": 0.16,
+          "target": "self"
+        }
+      ],
+      "source": "1406 赛飞儿 星魂 6 大盗无名天地间: 「赛飞儿天赋的追加攻击造成的伤害提高350%，记录时额外记录该攻击造成的非溢出伤害的16%。…」",
+      "_note": "星魂6「记录时额外记录**该攻击**造成的非溢出伤害的**16%**」= FOLLOW_UP（Battle 在 applyAdditionalDamage 后以 settled 发事件）+ actor==self + self has_state marker（只见证天赋追击那个栈帧） + min6 → GAIN_RESOURCE recorded_value amountFromEvent amountPercent:0.16。⚠ `event_amount`是该发已结算的 settled；若它造成溢出，理论上的“非溢出”仍需用实际HP loss（与全条不记溢出同一个未做项），此处已沿用当前amountFromEvent口径。判据 `CipherTest.herSixthEidolonRecordsAnExtraSixteenPercentOfTheTalentFollowUp`（E6实打：记录≈18%×(追击+E4附加)+16%×追击；E5只有18%）。"
     }
   ]
 }

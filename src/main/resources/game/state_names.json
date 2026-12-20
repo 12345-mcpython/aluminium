@@ -4233,6 +4233,16 @@
       ],
       "zh": "再现额外回合",
       "key": "internal:1102/resurgence_turn"
+    },
+    {
+      "name": "internal:1406/e6_followup_marker",
+      "owner": "1406",
+      "kind": "internal",
+      "used_by": [
+        "1406"
+      ],
+      "zh": "星魂6天赋追击额外记录16%标记",
+      "key": "internal:1406/e6_followup_marker"
     }
   ]
 }
