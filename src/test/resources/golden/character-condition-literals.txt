@@ -309,7 +309,7 @@
 1415 BATTLE_START talent_party_damage | 
 1501 BATTLE_START technique_opening_aoe_and_skill_points | self has_state sys:technique
 1502 CAST_SETUP p1502_ult_penetration | actor == self ;; from_category ULTRA
-1504 ALLY_ATTACK talent_reaction_to_bait | actor is_other_ally ;; target has_state char:1504/bait
+1504 ALLY_ATTACK talent_reaction_to_bait | actor is_other_ally ;; target has_state char:1504/bait ;; self_resource:char:1504/charge >= 1.0
 1504 BATTLE_START technique_opening_aoe | self has_state sys:technique
 1504 SKILL_CAST skill_marks_the_bait | actor == self
 1504 BATTLE_START eidolon1_enemies_take_more | 

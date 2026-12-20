@@ -12,7 +12,7 @@
   "_gaps": [
     "✅ **星魂 2 后半已落地（2026-12-20）**：「每当不死途发动强化天赋追加攻击后，返还所移除【婪酣】层数的35%」= 在 `ult_every_four_layers_add_one_more_hit` 的同一 `ULT_CAST` 内，额外段数与 `REMOVE_STACK` 用同一个 `internal:1504/ult_groups = floor(婪酣/4)`；效果级 `when:[eidolon >=2]` 的 `ADD_STACK gluttony value: floor(groups × 1.4)`（4层×35%=1.4/组，向下取整）+ max_stacks18。判据 `AshveilTest.ultExtraHitsConsumeFourLayersPerGroupAndE2RefundsThirtyFivePercent`（8技能层+终结技2层=10 → 2组，扣8剩2；E2返2剩4；9+2=11→仍2组扣8剩3）。",
     "⭐ **行迹 罪途 / 影肢 已落地（2026-11-04）**：罪途 = 战技 +1 层 / 终结技 +2 层；影肢 = `damage_is_additional` 上的 `BOOST_DAMAGE { value: 0.8 + 0.1 × 层数 }`（`stacks whose: owner`）。行迹 头狼的两条（队伍暴伤 +40%、追加攻击暴伤 +80%）早已在 `trace_party_crit_damage_aura` 与 `trace_followup_crit_damage_extra_*` 里。⭐ 2026-12-20 补齐 罪途 的击杀支：`trace_guilt_kill_during_followup_grants_a_layer`（KILL + actor==self + from_skill TALENT → ADD_STACK gluttony amount:1 max12）+ `trace_guilt_kill_during_followup_grants_a_layer_e2_cap`（min_eidolon:2，max18）——追加攻击过程中每有1名敌人受到致命攻击时+1层【婪酣】，并遵循星魂2上限。判据 `AshveilTest.traceGuiltAddsOneLayerWhenHerFollowUpKills`（普通战技击杀不加；E2 20次击杀封顶18）。",
-    "⭐ **终结技的「每 4 层再打一下」与「消耗那 4 层」均已落地（2026-12-08 → 2026-12-20）**：`ult_every_four_layers_add_one_more_hit` —— `ULT_CAST` + `self_stacks:婪酣 >= 4` → `DAMAGE { percent: 2.0, times_from: steps:self_stacks:婪酣/4 }`；随后清空/写入 `internal:1504/ult_groups = floor(婪酣/4)`，`REMOVE_STACK buff:gluttony value: 4×groups` 真正消耗（REMOVE_STACK 本来就接受 value provider）；同条效果级 E2 `ADD_STACK` 返还 floor(groups×1.4) 见 gap #0。判据 `TimesFromStepsTest` 与 `AshveilTest.ultExtraHitsConsumeFourLayersPerGroupAndE2RefundsThirtyFivePercent`。⛔ **仍开**：「对目标造成**致命攻击**时，会继续对**新的【饲饵】**造成伤害，直至婪酣<4层；若场上所有敌方目标都受到致命攻击后强化天赋追加攻击立即结束」的致死转伤/换饵连击链——缺把致死后的剩余 hit 预算转到新 bait 的调度；另外 `talent_reaction_to_bait` 在充能0时仍会先触发 SPEND 并报错，尚未补 `self_resource:charge >=1` 门（见该规则 `_note`）。",
+    "⭐ **终结技的「每 4 层再打一下」与「消耗那 4 层」均已落地（2026-12-08 → 2026-12-20）**：`ult_every_four_layers_add_one_more_hit` —— `ULT_CAST` + `self_stacks:婪酣 >= 4` → `DAMAGE { percent: 2.0, times_from: steps:self_stacks:婪酣/4 }`；随后清空/写入 `internal:1504/ult_groups = floor(婪酣/4)`，`REMOVE_STACK buff:gluttony value: 4×groups` 真正消耗（REMOVE_STACK 本来就接受 value provider）；同条效果级 E2 `ADD_STACK` 返还 floor(groups×1.4) 见 gap #0。判据 `TimesFromStepsTest` 与 `AshveilTest.ultExtraHitsConsumeFourLayersPerGroupAndE2RefundsThirtyFivePercent`。⛔ **仍开**：「对目标造成**致命攻击**时，会继续对**新的【饲饵】**造成伤害，直至婪酣<4层；若场上所有敌方目标都受到致命攻击后强化天赋追加攻击立即结束」的致死转伤/换饵连击链——缺把致死后的剩余 hit 预算转到新 bait 的调度；⭐ 2026-12-20 又补 `talent_reaction_to_bait` 与 `..._at_eidolon_two` 的 `self_resource:char:1504/charge >= 1` 门槛：0充能时整条反应规则不触发（不回能、不追击、不叠层、不 SPEND 报错）；判据 `AshveilTest.eachReactionAddsTwoLayersAndNeedsACharge` 已改为断言静默跳过且能量/层数不变。",
     "⭐ **战技「若该目标为【饲饵】」已落地（2026-11-06）**：`skill_strikes_the_existing_bait_twice` —— `SKILL_CAST` + `target has_state 饲饵` → 100% 攻击力雷伤 + `GAIN_SKILL_POINT 1`，**排在 `skill_marks_the_bait` 之前**（同一次施放里先判旧状态、再摘再挂 ⇒ 文件顺序即执行顺序）。⚠ 100% 是**字面值**：`skills.json` 150402 那行的列映射仍未核清（旧的阻塞点），所以这里按**文档**写、不读行 —— 有意取舍。"
   ],
   "resources": [
@@ -37,7 +37,8 @@
       "max_eidolon": 1,
       "when": [
         "actor is_other_ally",
-        "target has_state char:1504/bait"
+        "target has_state char:1504/bait",
+        "self_resource:char:1504/charge >= 1"
       ],
       "do": [
         {
@@ -66,7 +67,7 @@
         }
       ],
       "source": "1504 不死途 天赋 宿怨，切齿奉还 (150404, Enhance/FollowUp): 「不死途初始拥有2点充能，最多拥有3点充能。【饲饵】受到我方其他目标攻击后，不死途固定恢复8点能量，随后消耗1点充能对【饲饵】发动追加攻击，造成等同于不死途200%攻击力的雷属性伤害，随后获得2层【婪酣】，最多叠加12层。」",
-      "_note": "「【饲饵】受到**我方其他目标**攻击后，不死途**固定恢复 8 点能量**，随后**消耗 1 点充能**对【饲饵】发动**追加攻击**，造成等同于不死途 **200% 攻击力**的雷属性伤害，随后获得 **2 层【婪酣】**，最多叠加 **12 层**」—— ① 事件 `ALLY_ATTACK` ✓（每次施放只发一次 ✓）+ 两条条件都承重 ✓：`actor is_other_ally` ✓（\"**其他**目标\" ✓ —— 她自己打不算 ✓）与 `target has_state 饲饵` ✓（**被打的必须是饲饵** ✓）；② 回能 `GAIN_ENERGY 8` ✓；③ 充能 `SPEND_RESOURCE 充能 amount: 1` ✓；④ 追加伤害用**字面倍率** ✓（第 186 轮 ✓）+ `self_attr:ATTACK` ✓（读结算后属性 ✓）；⑤ 层数 `ADD_STACK` + **`max_stacks: 12`** ✓。⚠ **登记**：① 「消耗 1 点充能」的**前置条件**（有充能才消耗/才触发 ✗）—— 引擎的 `SPEND_RESOURCE` 会**钳位** ✓，所以本条的**触发本身不依赖**是否有充能 ✗（文档读起来是依赖的 ✓）⇒ 差异写在注释里、不藏起来 ✓；② ⭐ **2026-11-03 修正**：文档「获得 **2 层**【婪酣】」原先写成 `amount: 1`（旧注记以为 `amount` 不是层数 ✗）—— 但 `TriggerEffects.addStack` 的 `wanted` **就是** `amount`（源码原话：「immediately gain 15 stacks…`amount` alone would grant one」）⇒ `amount: 2` 才是两层 ✓。判据 `AshveilTest.theTalentGrantsTwoLayersUpToTheCap` 钉住。"
+      "_note": "「【饲饵】受到**我方其他目标**攻击后，不死途**固定恢复 8 点能量**，随后**消耗 1 点充能**对【饲饵】发动**追加攻击**，造成等同于不死途 **200% 攻击力**的雷属性伤害，随后获得 **2 层【婪酣】**，最多叠加 **12 层**」—— ① 事件 `ALLY_ATTACK` ✓（每次施放只发一次 ✓）+ 两条条件都承重 ✓：`actor is_other_ally` ✓（\"**其他**目标\" ✓ —— 她自己打不算 ✓）与 `target has_state 饲饵` ✓（**被打的必须是饲饵** ✓）；② 回能 `GAIN_ENERGY 8` ✓；③ 充能 `SPEND_RESOURCE 充能 amount: 1` ✓；④ 追加伤害用**字面倍率** ✓（第 186 轮 ✓）+ `self_attr:ATTACK` ✓（读结算后属性 ✓）；⑤ 层数 `ADD_STACK` + **`max_stacks: 12`** ✓。⚠ **登记**：① 「消耗 1 点充能」的**前置条件**（有充能才消耗/才触发 ✗）—— 引擎的 `SPEND_RESOURCE` 会**钳位** ✓，所以本条的**触发本身不依赖**是否有充能 ✗（文档读起来是依赖的 ✓）⇒ 差异写在注释里、不藏起来 ✓；② ⭐ **2026-11-03 修正**：文档「获得 **2 层**【婪酣】」原先写成 `amount: 1`（旧注记以为 `amount` 不是层数 ✗）—— 但 `TriggerEffects.addStack` 的 `wanted` **就是** `amount`（源码原话：「immediately gain 15 stacks…`amount` alone would grant one」）⇒ `amount: 2` 才是两层 ✓。判据 `AshveilTest.theTalentGrantsTwoLayersUpToTheCap` 钉住。 ✅ 2026-12-20：补 `self_resource:char:1504/charge >= 1` 门槛——没有充能时不再进入 do 的 SPEND_RESOURCE（以前会报 IllegalStateException），而是规则根本不触发；有充能才回8能量/消耗1充能/追击/叠2层。判据 `AshveilTest.eachReactionAddsTwoLayersAndNeedsACharge` 已改为断言0充能时静默不触发且层数、能量不变。"
     },
     {
       "on": "ALLY_ATTACK",
@@ -74,7 +75,8 @@
       "min_eidolon": 2,
       "when": [
         "actor is_other_ally",
-        "target has_state char:1504/bait"
+        "target has_state char:1504/bait",
+        "self_resource:char:1504/charge >= 1"
       ],
       "do": [
         {
@@ -103,7 +105,7 @@
         }
       ],
       "source": "1504 不死途 天赋 宿怨，切齿奉还 (150404, Enhance/FollowUp): 「不死途初始拥有2点充能，最多拥有3点充能。【饲饵】受到我方其他目标攻击后，不死途固定恢复8点能量，随后消耗1点充能对【饲饵】发动追加攻击，造成等同于不死途200%攻击力的雷属性伤害，随后获得2层【婪酣】，最多叠加12层。」",
-      "_note": "⭐ **2026-11-03**：星魂 2「【婪酣】**叠加上限提高至 18 层**」—— 按 AGENT §0.2 第 17 条用**两条带门槛的同形规则**表达（`max_stacks` 不能被规则改写）：基线 `max_eidolon: 1` 上限 12、这一条 `min_eidolon: 2` 上限 18，两条互斥 ✓。⚠ 星魂 2 的另一半（「返还所移除层数的 35%」）仍登记在 `_gaps`。原文：「【饲饵】受到**我方其他目标**攻击后，不死途**固定恢复 8 点能量**，随后**消耗 1 点充能**对【饲饵】发动**追加攻击**，造成等同于不死途 **200% 攻击力**的雷属性伤害，随后获得 **2 层【婪酣】**，最多叠加 **12 层**」—— ① 事件 `ALLY_ATTACK` ✓（每次施放只发一次 ✓）+ 两条条件都承重 ✓：`actor is_other_ally` ✓（\"**其他**目标\" ✓ —— 她自己打不算 ✓）与 `target has_state 饲饵` ✓（**被打的必须是饲饵** ✓）；② 回能 `GAIN_ENERGY 8` ✓；③ 充能 `SPEND_RESOURCE 充能 amount: 1` ✓；④ 追加伤害用**字面倍率** ✓（第 186 轮 ✓）+ `self_attr:ATTACK` ✓（读结算后属性 ✓）；⑤ 层数 `ADD_STACK` + **`max_stacks: 12`** ✓。⚠ **登记**：① 「消耗 1 点充能」的**前置条件**（有充能才消耗/才触发 ✗）—— 引擎的 `SPEND_RESOURCE` 会**钳位** ✓，所以本条的**触发本身不依赖**是否有充能 ✗（文档读起来是依赖的 ✓）⇒ 差异写在注释里、不藏起来 ✓；② ⭐ **2026-11-03 修正**：文档「获得 **2 层**【婪酣】」原先写成 `amount: 1`（旧注记以为 `amount` 不是层数 ✗）—— 但 `TriggerEffects.addStack` 的 `wanted` **就是** `amount`（源码原话：「immediately gain 15 stacks…`amount` alone would grant one」）⇒ `amount: 2` 才是两层 ✓。判据 `AshveilTest.theTalentGrantsTwoLayersUpToTheCap` 钉住。"
+      "_note": "⭐ **2026-11-03**：星魂 2「【婪酣】**叠加上限提高至 18 层**」—— 按 AGENT §0.2 第 17 条用**两条带门槛的同形规则**表达（`max_stacks` 不能被规则改写）：基线 `max_eidolon: 1` 上限 12、这一条 `min_eidolon: 2` 上限 18，两条互斥 ✓。⚠ 星魂 2 的另一半（「返还所移除层数的 35%」）仍登记在 `_gaps`。原文：「【饲饵】受到**我方其他目标**攻击后，不死途**固定恢复 8 点能量**，随后**消耗 1 点充能**对【饲饵】发动**追加攻击**，造成等同于不死途 **200% 攻击力**的雷属性伤害，随后获得 **2 层【婪酣】**，最多叠加 **12 层**」—— ① 事件 `ALLY_ATTACK` ✓（每次施放只发一次 ✓）+ 两条条件都承重 ✓：`actor is_other_ally` ✓（\"**其他**目标\" ✓ —— 她自己打不算 ✓）与 `target has_state 饲饵` ✓（**被打的必须是饲饵** ✓）；② 回能 `GAIN_ENERGY 8` ✓；③ 充能 `SPEND_RESOURCE 充能 amount: 1` ✓；④ 追加伤害用**字面倍率** ✓（第 186 轮 ✓）+ `self_attr:ATTACK` ✓（读结算后属性 ✓）；⑤ 层数 `ADD_STACK` + **`max_stacks: 12`** ✓。⚠ **登记**：① 「消耗 1 点充能」的**前置条件**（有充能才消耗/才触发 ✗）—— 引擎的 `SPEND_RESOURCE` 会**钳位** ✓，所以本条的**触发本身不依赖**是否有充能 ✗（文档读起来是依赖的 ✓）⇒ 差异写在注释里、不藏起来 ✓；② ⭐ **2026-11-03 修正**：文档「获得 **2 层**【婪酣】」原先写成 `amount: 1`（旧注记以为 `amount` 不是层数 ✗）—— 但 `TriggerEffects.addStack` 的 `wanted` **就是** `amount`（源码原话：「immediately gain 15 stacks…`amount` alone would grant one」）⇒ `amount: 2` 才是两层 ✓。判据 `AshveilTest.theTalentGrantsTwoLayersUpToTheCap` 钉住。 ✅ 2026-12-20：补 `self_resource:char:1504/charge >= 1` 门槛——没有充能时不再进入 do 的 SPEND_RESOURCE（以前会报 IllegalStateException），而是规则根本不触发；有充能才回8能量/消耗1充能/追击/叠2层。判据 `AshveilTest.eachReactionAddsTwoLayersAndNeedsACharge` 已改为断言0充能时静默不触发且层数、能量不变。"
     },
     {
       "on": "BATTLE_START",

@@ -81,7 +81,8 @@ public class AshveilTest {
     }
 
     /**
-     * Note: Two layers per firing (2026-11-03), and a LOUD refusal once the two declared charges are spent (measured, not assumed).
+     * Note: Two layers per firing (2026-11-03); once the two charges are spent the reaction is simply gated out
+     * (the rule requires at least one charge) instead of reaching SPEND_RESOURCE and throwing.
      *
      * <p><b>This test used to pin the wrong reading</b>: it asserted one layer per firing on the belief that {@code ADD_STACK}'s
      * {@code amount} is not a layer count. It is — {@code TriggerEffects.addStack} builds {@code wanted} from exactly that field —
@@ -102,9 +103,14 @@ public class AshveilTest {
         Assertions.assertEquals(5, ashveil.getBuffManager().stacksOf("char:1504/gluttony"),
                 "two firings of two layers, plus the layer the Skill cast grants through 罪途");
 
-        Assertions.assertThrows(IllegalStateException.class,
-                () -> battle.fire(com.laosun.aluminium.trigger.TriggerPayload.Simple.of(TriggerEvent.ALLY_ATTACK, ally, enemy, 0, 0)),
-                "the engine refuses to spend a charge she does not have");
+        double energyBefore = ashveil.getEnergy().current();
+        Assertions.assertDoesNotThrow(() ->
+                battle.fire(com.laosun.aluminium.trigger.TriggerPayload.Simple.of(TriggerEvent.ALLY_ATTACK, ally, enemy, 0, 0)),
+                "no charge: the talent reaction is gated out before SPEND_RESOURCE");
+        Assertions.assertEquals(5, ashveil.getBuffManager().stacksOf("char:1504/gluttony"),
+                "no charge: no follow-up and no new [婪酣] layers");
+        Assertions.assertEquals(energyBefore, ashveil.getEnergy().current(), 1e-9,
+                "no charge: the energy gain is gated out together with the reaction");
     }
 
     /**
