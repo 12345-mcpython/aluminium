@@ -111,6 +111,7 @@
       "on": "ENERGY_GAINED",
       "id": "p1505_energy_sync",
       "when": [
+        "actor == self",
         "!self has_state internal:1505/gift_sync_in_flight"
       ],
       "do": [
@@ -140,7 +141,7 @@
         }
       ],
       "source": "绯英 天赋：「绯英获得能量时，将同步获得等值的【好活当赏】」；「单次通过此方式计算的【好活当赏】不超过 100 点」",
-      "_note": "⭐ 2026-10-02：**星魂**（文档 `:127`）「触发**行迹**…的获得好活当赏效果时，额外获得等同于本次**50%**的【好活当赏】」。⭐ 两个引擎半边：**`amountFromPrevious`**（取**已截断**的入账量 ✓）十 **效果级 `min_eidolon`**（**只关这一条效果** ✓）。⚠ 为什么不能用别的写法：规则级 `min_eidolon` 会连**基础那半**一起关 ✗；另起一条规则则丢掉 `previousCredited`，而自己重算会得 `min(75,100)=75` ✗（要的是 50 ✓）。⚠ **2026-12-19 加了来源标记**：本条在发【好活当赏】之前落 `internal:1505/energy_sync_in_flight`、发完摘掉，并且带 `!self has_state internal:1505/gift_sync_in_flight` —— 因为反向那一半（`p1505_gift_syncs_back_into_energy`）现在也在场，没有这两个标记两句会成环（能量 → 好活当赏 → 能量）。⚠ 标记不干扰 `amountFromPrevious`：`previousCredited` 只由 `GAIN_RESOURCE` / `SPEND_RESOURCE` / `CONSUME_HP` 写，`APPLY_BUFF` 排在最前面时它仍是 0，星魂那半读到的仍是基础那半**已入账**的量 ✓。"
+      "_note": "⭐ 2026-10-02：**星魂**（文档 `:127`）「触发**行迹**…的获得好活当赏效果时，额外获得等同于本次**50%**的【好活当赏】」。⭐ 两个引擎半边：**`amountFromPrevious`**（取**已截断**的入账量 ✓）十 **效果级 `min_eidolon`**（**只关这一条效果** ✓）。⚠ 为什么不能用别的写法：规则级 `min_eidolon` 会连**基础那半**一起关 ✗；另起一条规则则丢掉 `previousCredited`，而自己重算会得 `min(75,100)=75` ✗（要的是 50 ✓）。⚠ **2026-12-19 加了来源标记**：本条在发【好活当赏】之前落 `internal:1505/energy_sync_in_flight`、发完摘掉，并且带 `!self has_state internal:1505/gift_sync_in_flight` —— 因为反向那一半（`p1505_gift_syncs_back_into_energy`）现在也在场，没有这两个标记两句会成环（能量 → 好活当赏 → 能量）。⭐ **2026-12-20 补 `actor == self`**：`ENERGY_GAINED` 按**我方全体**派发（`Battle.onEnergyCredited` → `fireForAlly`，`actor` = 实际入账的那位），没有这道门时**队友回能也会给她等值【好活当赏】**（本轮写判据时实测撞出无限回灌）⇒ 原文「**绯英**获得能量时」必须有主语。判据 `EvanesciaEnergySubjectTest`。⚠ 标记不干扰 `amountFromPrevious`：`previousCredited` 只由 `GAIN_RESOURCE` / `SPEND_RESOURCE` / `CONSUME_HP` 写，`APPLY_BUFF` 排在最前面时它仍是 0，星魂那半读到的仍是基础那半**已入账**的量 ✓。"
     },
     {
       "on": "RESOURCE_CHANGED",
@@ -248,6 +249,7 @@
     {
       "on": "ENERGY_GAINED",
       "id": "p1505_energy_accumulator",
+      "when": ["actor == self"],
       "do": [
         {
           "op": "GAIN_RESOURCE",
@@ -257,7 +259,7 @@
         }
       ],
       "source": "绯英 天赋：「累计获得#3[i]点能量时，消耗#3[i]点累计值…单次获得能量时最多获得#3[i]点累计值。」",
-      "_note": "⭐ 读者原文 ✓：累计的那一半 ✓（`amountFromEvent` ✓ + **`amountCap: 240`** ✓ ——\"单次最多 240\" ✓）。⭐ **达到 240 那一半也已落地（2026-12-03）**：`the_fox_teacher_strikes_at_the_two_forty_tally`（`RESOURCE_CHANGED` + `self_resource >= 240` → 狐狸老师追击 + `SPEND_RESOURCE 240` + 回 10 点能量），判据 `theFoxTeacherStrikesWhenTheTallyReachesTwoForty`。"
+      "_note": "⭐ 读者原文 ✓：累计的那一半 ✓（`amountFromEvent` ✓ + **`amountCap: 240`** ✓ ——\"单次最多 240\" ✓）。⭐ **2026-12-20 补 `actor == self`**：与 `p1505_energy_sync` 同一个洞 —— 队友回能也会攒她的累计值、进而触发【狐狸老师】追击，而原文「累计获得 240 点能量」的主语是绯英。判据 `EvanesciaEnergySubjectTest`。⭐ **达到 240 那一半也已落地（2026-12-03）**：`the_fox_teacher_strikes_at_the_two_forty_tally`（`RESOURCE_CHANGED` + `self_resource >= 240` → 狐狸老师追击 + `SPEND_RESOURCE 240` + 回 10 点能量），判据 `theFoxTeacherStrikesWhenTheTallyReachesTwoForty`。"
     },
     {
       "on": "BATTLE_START",
