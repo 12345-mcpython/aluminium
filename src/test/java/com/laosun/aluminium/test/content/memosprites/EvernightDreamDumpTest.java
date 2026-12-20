@@ -83,16 +83,15 @@ public class EvernightDreamDumpTest {
     @Test
     public void theCastSpendsEverythingAndTakesTheServantWithIt() {
         Scene scene = castScene(50);
-        // ⚠ The pool ends at 2, not 0, and that is the measured behaviour: this clause CONSUMES HP, her own talent
-        // answers 「每次生命降低时…获得 2 点【忆质】」, so 2 comes straight back. The assertion is still sharp: without
-        // `spendAll` the number would be 50 (what she started with), so this distinguishes "emptied, then refunded by
-        // her kit" from "never emptied".
+        // The pool empties and then her talent answers Evey's HP loss with 2 Memoria, while the candle-light trace
+        // adds 1 for the memosprite's attack. The assertion is still sharp: without `spendAll` the number would be
+        // 50 (what she started with), so this distinguishes "emptied, then refunded by her kit" from "never emptied".
         Assertions.assertEquals(3, scene.evernight().getResources().get("char:1413/myriad_essence").value(), 1e-9,
-                "「消耗全部【忆质】」 emptied the pool; 2 left is her talent's grant for the HP this same clause "
-                        + "consumed and 1 is the candle-light trace for 长夜's SUMMON_ATTACK (50 would mean the spend never happened)");
-        Assertions.assertEquals(1, scene.evernight().getCurrentHp(), 1e-6,
-                "「消耗…生命值」: down to the op's documented 1-point floor");
-        Assertions.assertFalse(scene.evernight().isDeath(), "…and she does not fall - the sentence does not say so");
+                "「消耗全部【忆质】」 emptied the pool; 2 is her talent's grant for Evey's HP loss and 1 is the "
+                        + "candle-light trace for 长夜's SUMMON_ATTACK (50 would mean the spend never happened)");
+        Assertions.assertEquals(scene.evernightHpBefore(), scene.evernight().getCurrentHp(), 1e-6,
+                "the life paid is Evey's (the game config's LoseHPByRatio targets Caster, the servant), not Evernight's");
+        Assertions.assertFalse(scene.evernight().isDeath(), "Evernight is untouched by the cost");
         Assertions.assertTrue(scene.evey().isDeath(),
                 "「并使「长夜」消失」: dismissed through perish(), so no KILL is credited either");
     }
@@ -124,18 +123,19 @@ public class EvernightDreamDumpTest {
         Assertions.assertNull(evey.getResources().get("char:1413/myriad_essence"),
                 "precondition: the counter is the summoner's - the sentence says 「长夜月当前每持有…」");
 
+        double evernightHpBefore = evernight.getCurrentHp();
         Skill skill = new DefaultSkill(SERVANT, SKILL_SLOT, LEVEL);
         List<Damage> settled = new ArrayList<>();
         battle.addDamageObserver((damage, applied, hpLoss, shieldAbsorbed, died) -> settled.add(damage));
         SkillExecutor.execute(battle, skill, evey, List.of(battle.enemies().getFirst()));
         battle.processRequests();
-        return new Scene(evernight, evey, settled);
+        return new Scene(evernight, evey, settled, evernightHpBefore);
     }
 
     /**
      * The pieces a case needs after the cast: the summoner, its memosprite, and the settled instances.
      */
-    private record Scene(Character evernight, Summon evey, List<Damage> hits) {
+    private record Scene(Character evernight, Summon evey, List<Damage> hits, double evernightHpBefore) {
     }
 
     private static double baseOf(Damage damage) {

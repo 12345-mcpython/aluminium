@@ -47,9 +47,9 @@ public class EvernightRiddleImmunityTest {
         evey.getBuffManager().tickForeign(her, false);
         evey.getBuffManager().tickForeign(her, true);
         evey.getBuffManager().tickForeign(her, false);
-        Assertions.assertEquals(base + 0.15, evey.getAttribute(AttributeType.CRIT_ATTACK).get(), 1e-9,
-                "two of Evernight's turn boundaries end the 2-turn Skill buff; the +15% dark-sky trace buff "
-                        + "(clocked on Evey herself) remains");
+        Assertions.assertEquals(base + 0.60 + 0.15, evey.getAttribute(AttributeType.CRIT_ATTACK).get(), 1e-9,
+                "two of Evernight's turn boundaries end the 2-turn Skill buff; Evey's own 2-turn talent +60% "
+                        + "and dark-sky trace +15% remain (both are clocked on Evey, not on Evernight)");
     }
 
     @Test

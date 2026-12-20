@@ -12,6 +12,35 @@
   "rules": [
     {
       "on": "SKILL_CAST",
+      "id": "skill_summons_and_heals_evey_if_present",
+      "when": [
+        {
+          "type": "entity",
+          "entity": "actor",
+          "json": {
+            "same_as": "self"
+          }
+        }
+      ],
+      "do": [
+        {
+          "op": "SUMMON"
+        },
+        {
+          "op": "HEAL",
+          "target": "summon",
+          "scale": "target_max_hp",
+          "percent": 0.5,
+          "when": [
+            "self_summon_count >= 1"
+          ]
+        }
+      ],
+      "source": "1413 长夜月 战技 白昼悄然离去 (141302): 「…召唤忆灵「长夜」…若忆灵「长夜」已在场，为其回复等同于其生命上限50%的生命值。」",
+      "_note": "`SKILL_CAST` + actor==self → `SUMMON`（已在场时由引擎的召唤入口保持同一忆灵），随后 `HEAL target:summon scale:target_max_hp percent:0.5`。本规则必须排在文件最前：同一次 SKILL_CAST 上后面的天赋/行迹/战技暴伤规则都以 all_summons 或 summon 为目标，若长夜因梦技刚离场、本次战技重新召唤她，必须先 SUMMON 才能让新长夜吃到这些增益。新召唤的长夜满血，HEAL 的 50% 被上限吸收；旧长夜在场时则真实回复 50% 上限。判据 `EvernightFarewellSpeedTest.herSkillSummonsAndHealsEveyWhenSheIsAlreadyOut`、`EvernightTalentHpLossTest`。"
+    },
+    {
+      "on": "SKILL_CAST",
       "id": "skill_consumes_hp",
       "_status": "implemented",
       "when": [
@@ -65,7 +94,19 @@
           "attribute": "CRIT_ATTACK",
           "turns": 2,
           "target": "self",
-          "amount_from_skill_param": "TALENT:1"
+          "amount_from_skill_param": "TALENT:1",
+          "coexist": true
+        },
+        {
+          "op": "MODIFY_ATTR",
+          "attribute": "CRIT_ATTACK",
+          "turns": 2,
+          "target": "summon",
+          "amount_from_skill_param": "TALENT:1",
+          "when": [
+            "self_summon_count >= 1"
+          ],
+          "coexist": true
         },
         {
           "op": "GAIN_RESOURCE",
@@ -87,8 +128,116 @@
           "#7": 0.05
         }
       },
-      "_note": "「生命降低时，**自身**的暴击伤害提高 60%（2 回合），并获得 2 点【忆质】」—— ① 挂 `HP_CONSUMED` ✓（战技消耗生命 ✓）；② `CRIT_ATTACK` 用 **`amount: 0.6`**（点数属性，写 `percent` 会被当\"基础的百分比\" ✗）；③ `亿质 +2` ✓。⭐ **忆灵那一半已补**（同一份额 0.6，`target: summon` ✓，两条既有判据的期望同步加了 0.6 ✓）；旧的登记：：文档说\"**自身和忆灵**\"，但给忆灵也加 0.6 会顶红 `EvernightCritForSummonsTest` 与 `TimeOdeRaisesHerCritTest`（它们钉的是\"忆灵暴伤收益 = 她暴伤 × 战技#1\"，实测多出 0.072 = 0.6 × 0.12）✗ —— 这两条判据的**口径**需要扩展成\"战技#1 + 天赋 0.6\"两段，本轮先把角色自身那半落地 ✓，忆灵那半等判据口径更新 ✓。 || 2026-10-18（第 40 轮）：忆灵那半**又试了一次**（`target: summon`，先 `percent: 0.6` 后 `amount: 0.6`）——两次实测都让忆灵多出 **0.072**（= 0.6 × 0.12，忆灵暴伤基础 0.12）而不是 0.6 ✗ ⇒ 说明给**忆灵**的属性修饰走的是**份额**路径（`amount` 与 `percent` 在这条路径上同效），而给**她本人**的 `amount: 0.6` 是点数 ✓（同一条规则里两种口径 ✗）。⇒ 忆灵那半需要的是\"按点数给忆灵\"的写法/能力 ⇒ 下一轮先量 `statModifier` 对 `Summon` 目标的口径，再写。 ⚠ **平值按等级读**：暴击伤害份额取自天赋 #2（Lv1 0.3 → Lv10 0.6）。 ⭐ 2026-12-20：补 `per_attack: 1`——原文「该效果每个目标每次受到攻击最多触发1次」；同一次攻击内多个 HP_CONSUMED 事件（战技消耗 + 行迹消耗等）只触发一次暴伤/忆质。判据 `EvernightSkillMemoryTest.skillGrantsTwoMemoryAndTwelveMoreOnlyInDarkestRiddle`（同一次战技的两个HP_CONSUMED合并为一次天赋触发，总获得由7变5）。",
+      "_note": "天赋「长夜月或忆灵「长夜」每次生命降低时，使自身和忆灵「长夜」的暴击伤害提高60%，持续2回合，并获得2点【忆质】」的长夜月 HP_CONSUMED 分支：自身必得 +60% 暴伤与 +2 忆质；若长夜在场（self_summon_count>=1），效果级 when 让长夜也得到同名数值的 +60% 暴伤。`per_attack: 1` 让同一次战技的 10% 与行迹 5% 两次当前生命消耗只触发一次（每个目标每次受到攻击最多1次）。判据 `EvernightTalentHpLossTest`。",
       "per_attack": 1
+    },
+    {
+      "on": "HP_LOST",
+      "id": "talent_evernight_hp_loss_raises_both_crit_damage",
+      "when": [
+        {
+          "type": "entity",
+          "entity": "target",
+          "json": {
+            "same_as": "self"
+          }
+        }
+      ],
+      "do": [
+        {
+          "op": "MODIFY_ATTR",
+          "attribute": "CRIT_ATTACK",
+          "turns": 2,
+          "target": "self",
+          "amount_from_skill_param": "TALENT:1",
+          "coexist": true
+        },
+        {
+          "op": "MODIFY_ATTR",
+          "attribute": "CRIT_ATTACK",
+          "turns": 2,
+          "target": "summon",
+          "amount_from_skill_param": "TALENT:1",
+          "when": [
+            "self_summon_count >= 1"
+          ],
+          "coexist": true
+        },
+        {
+          "op": "GAIN_RESOURCE",
+          "resource": "char:1413/myriad_essence",
+          "amount": 2
+        }
+      ],
+      "per_attack": 1,
+      "source": "1413 长夜月 天赋 今夜与我同行: 「长夜月或忆灵「长夜」每次生命降低时，使自身和忆灵「长夜」的暴击伤害提高60%，持续2回合，并获得2点【忆质】。该效果每个目标每次受到攻击最多触发1次。」",
+      "_note": "「每次生命降低时」不只包括自己付血（HP_CONSUMED），也包括实际受伤掉血（HP_LOST，护盾全额吸收不发）。长夜月自己受到攻击掉血 → 自身与长夜（在场时）各 +60% 暴伤 2 回合，并获得 2 点【忆质】；per_attack 1 保同一次多段攻击只触发一次。判据 `EvernightTalentHpLossTest`。"
+    },
+    {
+      "on": "HP_CONSUMED",
+      "id": "talent_evey_hp_cost_raises_both_crit_damage",
+      "when": [
+        "target is_my_summon"
+      ],
+      "do": [
+        {
+          "op": "MODIFY_ATTR",
+          "attribute": "CRIT_ATTACK",
+          "turns": 2,
+          "target": "self",
+          "amount_from_skill_param": "TALENT:1",
+          "coexist": true
+        },
+        {
+          "op": "MODIFY_ATTR",
+          "attribute": "CRIT_ATTACK",
+          "turns": 2,
+          "target": "target",
+          "amount_from_skill_param": "TALENT:1",
+          "coexist": true
+        },
+        {
+          "op": "GAIN_RESOURCE",
+          "resource": "char:1413/myriad_essence",
+          "amount": 2
+        }
+      ],
+      "per_attack": 1,
+      "source": "1413 长夜月 天赋 今夜与我同行: 「长夜月或忆灵「长夜」每次生命降低时，使自身和忆灵「长夜」的暴击伤害提高60%，持续2回合，并获得2点【忆质】。该效果每个目标每次受到攻击最多触发1次。」",
+      "_note": "天赋的「或忆灵「长夜」每次生命降低」之 HP_CONSUMED 半：长夜自己作为生命值支付者（梦技「消耗全部生命值」）时，规则主人长夜月与受伤目标长夜各 +60% 暴伤 2 回合，长夜月获得 2 点【忆质】。target 用事件自身的支付者，避免梦技支付后长夜已离场导致 summon 选择器落空。判据 `EvernightTalentHpLossTest`。"
+    },
+    {
+      "on": "HP_LOST",
+      "id": "talent_evey_hp_loss_raises_both_crit_damage",
+      "when": [
+        "target is_my_summon"
+      ],
+      "do": [
+        {
+          "op": "MODIFY_ATTR",
+          "attribute": "CRIT_ATTACK",
+          "turns": 2,
+          "target": "self",
+          "amount_from_skill_param": "TALENT:1",
+          "coexist": true
+        },
+        {
+          "op": "MODIFY_ATTR",
+          "attribute": "CRIT_ATTACK",
+          "turns": 2,
+          "target": "target",
+          "amount_from_skill_param": "TALENT:1",
+          "coexist": true
+        },
+        {
+          "op": "GAIN_RESOURCE",
+          "resource": "char:1413/myriad_essence",
+          "amount": 2
+        }
+      ],
+      "per_attack": 1,
+      "source": "1413 长夜月 天赋 今夜与我同行: 「长夜月或忆灵「长夜」每次生命降低时，使自身和忆灵「长夜」的暴击伤害提高60%，持续2回合，并获得2点【忆质】。该效果每个目标每次受到攻击最多触发1次。」",
+      "_note": "天赋的「或忆灵「长夜」每次生命降低」之 HP_LOST 半：长夜受到实际伤害掉血 → 长夜月与长夜各 +60% 暴伤 2 回合，长夜月获得 2 点【忆质】。不用 `target == summon`：致命一击时 HP_LOST 在长夜 perish 后发出，存活过滤会让它落空；`target is_my_summon` 只问倒地者的主人是谁，增益挂到事件目标本身。判据 `EvernightTalentHpLossTest`。"
     },
     {
       "on": "BATTLE_START",
@@ -795,9 +944,9 @@
         },
         {
           "op": "CONSUME_HP",
-          "scale": "owner_max_hp",
+          "scale": "target_current_hp",
           "percent": 1,
-          "target": "self"
+          "target": "summon"
         },
         {
           "op": "DISMISS_SUMMON",
@@ -805,7 +954,7 @@
         }
       ],
       "source": "1413 长夜月 忆灵技2「迷梦，流失，如露」(1141307, SkillTriggerKey Skill11)：「…施放后，消耗全部【忆质】和生命值，并使「长夜」消失。」",
-      "_note": "「**施放后**，消耗全部【忆质】和生命值，并使「长夜」消失」—— 三句三个 op ✓：① `SPEND_RESOURCE` + **`spendAll`**（「全部」，不写数目 ✓）；② `CONSUME_HP` `scale: owner_max_hp` + `percent: 1.0`（「生命值」= 她自己的上限；op 内部的**下限 1 点**就是原文没说要死 ✓）；③ `DISMISS_SUMMON`（新 op，「消失」≠ 死亡 ✓，走 `perish()` 后 `SUMMON_LEFT` 照常公告 ✓）。⚠ 挂 `ATTACK_FINISHED` 而不是 `CAST_SETUP`：与 11413/1 那条同一个理由 —— 「施放**后**」是这一发**结算之后** ✓；这里的后果（把自己的忆质清零）若在伤害前发生，这一发就会按 0 点结算 ✗ —— 而伤害恰恰要按**这一发开始时**的点数算 ✓（`per_share` 读的是同一时刻）。⚠ 门 `actor == summon` + `from_skill_id == 7`：只有**长夜**施放它自己的槽 7 才触发 ✓（别人的忆灵不算 ✓）。【已把守：`EvernightDreamDumpTest`（50 点 ⇒ 伤害按 50 点算完，随后忆质归零、她降到 1 点生命、长夜离场 ✓）】"
+      "_note": "「施放后，消耗全部【忆质】和生命值，并使「长夜」消失」：① 长夜月全部忆质 SPEND_RESOURCE spendAll；② 游戏能力中 LoseHPByRatio 的 TargetType 是 Caster（长夜自己）且 RatioType=CurrentHP，故用 `CONSUME_HP scale:target_current_hp percent:1 target:summon`，不是消耗长夜月的生命；③ DISMISS_SUMMON 让长夜消失。仍挂 ATTACK_FINISHED（伤害全部结算后），所以这一发按施放前忆质计算。长夜失去生命会经 HP_CONSUMED 触发天赋（长夜月与长夜各+60%暴伤、长夜月+2忆质）。判据 `EvernightDreamDumpTest` 与 `EvernightTalentHpLossTest`。"
     },
     {
       "on": "ATTACK_FINISHED",
@@ -1422,35 +1571,6 @@
       "_note": "`SKILL_CAST` + actor==self（规则主人自己的战技）→ 基础 `GAIN_RESOURCE myriad_essence 2`；效果级 `when: [self has_state char:1413/darkest_riddle]` 时再 `GAIN_RESOURCE 12`。星魂2的每次正向获得+2由既有 `eidolon2_memory_gains_are_two_larger` 在 RESOURCE_CHANGED 上自动叠加。判据 `EvernightSkillMemoryTest.skillGrantsTwoMemoryAndTwelveMoreOnlyInDarkestRiddle`。"
     },
     {
-      "on": "SKILL_CAST",
-      "id": "skill_summons_and_heals_evey_if_present",
-      "when": [
-        {
-          "type": "entity",
-          "entity": "actor",
-          "json": {
-            "same_as": "self"
-          }
-        }
-      ],
-      "do": [
-        {
-          "op": "SUMMON"
-        },
-        {
-          "op": "HEAL",
-          "target": "summon",
-          "scale": "target_max_hp",
-          "percent": 0.5,
-          "when": [
-            "self_summon_count >= 1"
-          ]
-        }
-      ],
-      "source": "1413 长夜月 战技 白昼悄然离去 (141302): 「…召唤忆灵「长夜」…若忆灵「长夜」已在场，为其回复等同于其生命上限50%的生命值。」",
-      "_note": "`SKILL_CAST` + actor==self → `SUMMON`（召唤长夜；已在场时由引擎的召唤入口保持同一忆灵）→ 效果级 `when: [self_summon_count >= 1]` 的 `HEAL target: summon, scale: target_max_hp, percent: 0.5`（已在场回复长夜生命上限的50%）。判据 `EvernightFarewellSpeedTest.herSkillSummonsAndHealsEveyWhenSheIsAlreadyOut`。"
-    },
-    {
       "on": "RESOURCE_CHANGED",
       "id": "talent_memory_at_sixteen_cleanses_and_guards_control",
       "when": [
@@ -1647,6 +1767,7 @@
     "⭐ **战技暴伤buff的计时锚点已修正（2026-12-20）**：`her_skill_raises_our_memosprites_crit_damage` 与四条 `trace_clear_sky_remembrance_count_*` 的 `MODIFY_ATTR CRIT_ATTACK` 补 `ticks_on: self`；原文「长夜月每回合开始时持续回合数减1」/「战技持续期间」⇒ 钟只在长夜月自己的回合边界扣，不按各忆灵自己的回合扣。判据 `EvernightRiddleImmunityTest.skillCritDamageDurationTicksOnHerTurns`。",
     "⭐ **天赋的忆质≥16净化与免控已落地（2026-12-20）**：`talent_memory_at_sixteen_cleanses_and_guards_control`（RESOURCE_CHANGED myriad_essence >=16且无guard → DISPEL kind control + RESIST_DEBUFF control 1.0 permanent 具名 `char:1413/memory_control_guard`）；`talent_memory_below_sixteen_ends_control_guard`（<16且持有guard → REMOVE_STATE）。判据 `EvernightRiddleImmunityTest.memoryAtSixteenCleansesAndGuardsControl`。仍未写：≥16时若长夜在场使其立即行动（及梦技后才可再次触发）。",
     "⭐ **天赋忆质≥16时令长夜立即行动已落地（2026-12-20）**：`talent_sixteen_memory_makes_evey_act_at_once`（RESOURCE_CHANGED myriad_essence >=16、self_summon_count>=1、未持有 `internal:1413/memory_action_spent` → APPLY_BUFF permanent 标记 + ADVANCE percent1 target summon）；`talent_dream_restores_evey_immediate_action_chance`（ATTACK_FINISHED actor==summon from_skill_id==7 → REMOVE_STATE 标记，梦技后才可再触发）。判据 `EvernightRiddleImmunityTest.sixteenMemoryMakesEveyActAgainOnlyAfterDream`。",
-    "⭐ **天赋的每次攻击每目标最多一次已落地（2026-12-20）**：`talent_hp_cost_raises_her_crit_damage` 加 `per_attack: 1`（原文「该效果每个目标每次受到攻击最多触发1次」）；同一次战技消耗生命产生的多个 HP_CONSUMED 只触发一次暴伤与+2忆质。判据 `EvernightSkillMemoryTest.skillGrantsTwoMemoryAndTwelveMoreOnlyInDarkestRiddle`（E0 无状态总获得 5、有至暗17；E2 11/25）。"
+    "⭐ **天赋的每次攻击每目标最多一次已落地（2026-12-20）**：`talent_hp_cost_raises_her_crit_damage` 加 `per_attack: 1`（原文「该效果每个目标每次受到攻击最多触发1次」）；同一次战技消耗生命产生的多个 HP_CONSUMED 只触发一次暴伤与+2忆质。判据 `EvernightSkillMemoryTest.skillGrantsTwoMemoryAndTwelveMoreOnlyInDarkestRiddle`（E0 无状态总获得 5、有至暗17；E2 11/25）。",
+    "⭐ **天赋的受伤掉血、双方暴伤与梦技的生命支付已修正（2026-12-20）**：① 「长夜月或忆灵「长夜」每次生命降低时」补上实际受伤通道：`talent_evernight_hp_loss_raises_both_crit_damage`（HP_LOST + target==self）与 `talent_evey_hp_loss_raises_both_crit_damage`（HP_LOST + target is_my_summon，致命一击先标死也能触发）；与已付血通道 `talent_hp_cost_raises_her_crit_damage`、`talent_evey_hp_cost_raises_both_crit_damage` 一起覆盖 Evernight/长夜 × HP_LOST/HP_CONSUMED，并都以 `per_attack: 1` 限制每个目标每次攻击一次。② 「使自身和忆灵「长夜」的暴击伤害提高」此前只给长夜月自己：四个分支均改为同时给自身与长夜（长夜不在场时不强求 summon），+60% 带 `coexist: true`，不再被战技/行迹的暴伤覆盖。③ 梦技「消耗全部【忆质】和生命值」的生命支付按游戏能力 `LoseHPByRatio TargetType:Caster, RatioType:CurrentHP` 改为 `CONSUME_HP target_current_hp 1 target:summon`（长夜自己的生命），不再错误扣长夜月；`memosprite_dream_dump_spends_everything` 现触发长夜失去生命→天赋给长夜月+2忆质。④ `skill_summons_and_heals_evey_if_present` 移到文件第一条 SKILL_CAST 规则：长夜离场后施放战技重新召唤她时，当次战技的 HP 消耗天赋 +60%、天黑黑 +15%、天亮了 +5%与战技暴伤都立即吃到。判据 `EvernightTalentHpLossTest`、`EvernightDreamDumpTest.theCastSpendsEverythingAndTakesTheServantWithIt`；因长夜现在真实保有天赋 +60%，`EvernightRiddleImmunityTest.skillCritDamageDurationTicksOnHerTurns` 与 `EvernightTest.herClearSkyTraceTiersByRemembranceCount` 的读数已同步。"
   ]
 }

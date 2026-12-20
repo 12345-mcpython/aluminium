@@ -294,8 +294,9 @@ public class EvernightTest {
         battle.processRequests();
         double gained = evey.getAttribute(AttributeType.CRIT_ATTACK).get() - before;
         double baseSkillShare = evernight.getAttribute(AttributeType.CRIT_ATTACK).get() * param;
-        // Evey also received the dark-sky trace's known +15% CRIT DMG on this Skill; subtract both known parts to isolate this trace.
-        return gained - baseSkillShare - 0.15;
+        // Evey also received the talent's +60% and the dark-sky trace's +15% CRIT DMG on this Skill; subtract
+        // those known parts and the Skill share to isolate this trace's tier.
+        return gained - baseSkillShare - 0.60 - 0.15;
     }
 
     /** Eidolon 6 first clause: Evernight and every ally get +20% all-type RES penetration while she is on the field. */
