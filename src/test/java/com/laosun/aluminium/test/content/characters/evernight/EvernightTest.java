@@ -165,6 +165,15 @@ public class EvernightTest {
                 "120% at four enemies and 150% at one: " + four + " vs " + one);
     }
 
+    /** The enemy-count memosprite boost is Eidolon 1, not an unconditional talent. */
+    @Test
+    public void enemyCountScalingIsEidolonOneOnly() {
+        Assertions.assertEquals(1.0, memospriteDamage(1, 0) / memospriteDamage(4, 0), 1e-9,
+                "at E0 one enemy and four enemies deal the same memosprite damage");
+        Assertions.assertEquals(1.50 / 1.20, memospriteDamage(1, 1) / memospriteDamage(4, 1), 1e-9,
+                "at E1 the 120%/125%/130%/150% table applies");
+    }
+
     /**
      * 1413 长夜月's ultimate deals its damage <b>through her memosprite</b> 「长夜」.
      *
@@ -360,7 +369,12 @@ public class EvernightTest {
      * One hit by the memosprite against a victim that cannot die, on a field of the given size.
      */
     private static double memospriteDamage(int enemies) {
+        return memospriteDamage(enemies, 1);
+    }
+
+    private static double memospriteDamage(int enemies, int eidolon) {
         Character master = CharacterFactory.create(EVERNIGHT, LEVEL);
+        master.setEidolonRank(eidolon);
         List<Enemy> foes = new ArrayList<>();
         Enemy victim = null;
         for (int i = 0; i < enemies; i++) {

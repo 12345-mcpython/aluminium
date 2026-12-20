@@ -48,11 +48,9 @@ public class ArcadiaDamageTest {
         double fourTargets = memospriteDamage(3);
         double threeTargets = memospriteDamage(2);
         double ratio = threeTargets / fourTargets;
-        // Note: Measured 1.08, not 1.12: the memosprite also carries 1413's own enemy-count talent in another zone, which compresses the
-        // ratio -- the same effect round 65 measured when a 1.48 zone ratio read 1.1404 on a skill hit. The attribute assertion inside
-        // `memospriteDamage` is the exact one; this proves the boost reaches real damage.
         Assertions.assertTrue(fourTargets > 0, "precondition: the memosprite landed both hits");
-        Assertions.assertTrue(ratio > 1.05 && ratio <= 1.12,
+        // 1413's enemy-count 120%/125%/130%/150% table is her Eidolon 1, so at E0 the relic's +12% is the whole ratio.
+        Assertions.assertEquals(1.12, ratio, 1e-9,
                 "the memosprite's own boost reached its damage: " + fourTargets + " vs " + threeTargets
                         + " (ratio " + ratio + ")");
     }
