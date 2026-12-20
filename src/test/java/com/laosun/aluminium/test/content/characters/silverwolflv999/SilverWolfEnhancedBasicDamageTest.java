@@ -109,6 +109,30 @@ public class SilverWolfEnhancedBasicDamageTest {
     }
 
     @Test
+    public void ordinaryBasicOutsideGodmodeStaysNormalAndGetsNoEnhancedRamp() {
+        Character wolf = CharacterFactory.create(1506, 80);
+        Battle battle = BattleFixture.started(new ArrayList<>(List.of(wolf)),
+                new ArrayList<>(List.of(BattleFixture.dummy())), BattleFixture.seeded());
+        wolf.getResources().gain("char:1506/hidden_score", 180);
+        List<com.laosun.aluminium.damage.Damage> hits = new ArrayList<>();
+        battle.addDamageObserver((d, a, l, s, died) -> {
+            if (d.getAttacker() == wolf) {
+                hits.add(d);
+            }
+        });
+        battle.castImmediate(wolf.getSkills().get(SkillType.COMMON), wolf,
+                List.of(battle.enemyUnits().getFirst()));
+        battle.processRequests();
+        Assertions.assertEquals(1, hits.size(), "ordinary basic is one instance, not the enhanced hundred-hit row");
+        Assertions.assertEquals(DamageType.NORMAL, hits.getFirst().getType(),
+                "damage_as_elation belongs only to curated slot8; ordinary slot1 keeps its Normal type");
+        Assertions.assertEquals(1.4 * wolf.getAttribute(com.laosun.aluminium.enums.AttributeType.ATTACK).get(),
+                hits.getFirst().getSkillBaseValue(), 1e-6,
+                "the Lv10 ordinary row is140% of ATK; the hidden-score ramp is gated on from_skill_id8 and does "
+                        + "not raise ordinary Basic damage (180 hidden score would otherwise show x1.30)");
+    }
+
+    @Test
     public void theHundredHitSplitSharesTheSkillsToughnessInsteadOfChargingItEveryHit() {
         Character wolf = CharacterFactory.create(1506, 80);
         var enemy = com.laosun.aluminium.entity.Enemy.fromAttributes("toughness target", 1e12, 100, 100, 100);
