@@ -62,6 +62,7 @@ public class EffectSpec implements Magnitude {
         copy.weight = weight;
         copy.weightSteps = weightSteps;
         copy.elationFrom = elationFrom;
+        copy.elationBoostFromOwnerIfHigher = elationBoostFromOwnerIfHigher;
         copy.countedLaughs = countedLaughs;
         copy.castCountedLaughs = castCountedLaughs;
         copy.countedLaughsAtLeast = NumberProviders.copyOf(this.countedLaughsAtLeast);
@@ -436,6 +437,14 @@ public class EffectSpec implements Magnitude {
      */
     @SerializedName("elation_from")
     private String elationFrom;
+
+    /**
+     * For an Elation instance triggered by another ally: use the higher of that TRIGGERING ATTACKER's Elation degree
+     * and the rule OWNER's. Reader: 1502 Yaoguang's talent 「若攻击者欢愉度低于爻光，则该次欢愉伤害使用爻光欢愉度来计算」.
+     * Only the Elation-degree factor is redirected; 增笑 and the laugh factor stay with the instance's dealer/source.
+     */
+    @SerializedName("elation_boost_from_owner_if_higher")
+    private Boolean elationBoostFromOwnerIfHigher;
 
     /**
      * The laugh count THIS instance is folded with, when the text states one: 「固定计入 N 点【好活当赏】」.

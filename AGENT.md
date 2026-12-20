@@ -193,6 +193,7 @@
   `DAMAGE` 的 `times_from: "target_stacks:<计数器>"`：对每个候选目标分别按它自己的层数重复结算（不与 split/stack_cost 同用）；读者 1410 海瑟音结界报复 DoT（判据 `TargetStacksDamageTest`、`HysilensBarrierRetaliationTest`）。
   `RAISE_SKILL_LEVEL { skill_id }`（不带 `memosprite`）可提升角色自己没有 `SkillType` 命名的数据槽位（1506 E3 的强化普攻与盲盒子技能8/10/12/18）；`CanHit.skillLevel` 对 Character 同时读该 per-battle 数据槽等级，命中同一行时优先数据槽、不与 SkillType raise 相加（判据 `SilverWolfLV999EidolonLevelsTest`）。
   `AttributeType.ELATION_SKILL_DAMAGE_BOOST`：仅对 `SkillExecutor` 结算的真实 `ElationDamage` 技能行在欢愉公式之后再乘 `(1+属性)`，不触碰其他欢愉实例；`DamageType.ELATION` 不吃普通增伤/基础倍率/终伤桶，E4的「原伤害150%」需此独立槽（1502，判据 `YaoGuangEidolonFourTest`）。
+  `DAMAGE { elation_boost_from_owner_if_higher: true }`：规则主人结算的欢愉实例，比较**触发事件 actor（攻击者）**与规则主人的 `ELATION_DAMAGE_BOOST`，取较高者的欢愉度因子；实例仍由规则主人造成，增笑/笑点等其余项不改。读者 1502 天赋「若攻击者欢愉度低于爻光，则使用爻光欢愉度计算」（判据 `YaoGuangHigherElationTalentTest`）。
   `WAIVE_SKILL_COST { skill_id }` 按数据槽免除战技点，在施放前生效（`CastService` 结算技能点之前）；`SUPER_BREAK`
   取事件 actor 的攻击者面板，以 `SUPER_BREAK` 伤害类型结算。
 - HP 设置：`SET_HP` 把一个单位的当前生命直接设为数值（`scale` + `percent` 或 `value`；不低于 1 点）。

@@ -2316,6 +2316,16 @@ public final class TriggerInterpreter {
             }
             base = TriggerMagnitudes.elationBaseOf(elationSource, "the holder of 【" + state + "】") * TriggerMagnitudes.shareOf(magnitude, ctx);
         }
+        // 1502 talent: this instance is dealt by the rule owner, but its 欢愉度 is the higher of the TRIGGERING
+        // attacker (the event's actor who made the attack) and the rule owner. Only that factor moves; 增笑 and the
+        // frozen laugh count are properties of the instance's dealer/source as before.
+        CanHit elationDegreeSource = elationSource;
+        if (args.elationBoostFromOwnerIfHigher() && ctx.owner() != null) {
+            CanHit triggering = ctx.actor() == null ? ctx.owner() : ctx.actor();
+            double ownerDegree = ctx.owner().getAttribute(AttributeType.ELATION_DAMAGE_BOOST).get();
+            double attackerDegree = triggering.getAttribute(AttributeType.ELATION_DAMAGE_BOOST).get();
+            elationDegreeSource = attackerDegree < ownerDegree ? ctx.owner() : triggering;
+        }
         // "由敌方全体均分": this victim's share of the effect's stated TOTAL. Divided HERE, on the raw magnitude, so
         // everything downstream (the Elation fold, the zones, critical hits) applies to the share the sentence gives
         // each victim - and so the sum over the victims is the stated total, whatever N is.
@@ -2364,7 +2374,7 @@ public final class TriggerInterpreter {
                     + " damage: a laugh count is folded into Elation damage and nowhere else (source: " + ctx.ruleId() + ")");
         }
         double settledBase = damageType == DamageType.ELATION
-                ? base * (1 + elationSource.getAttribute(com.laosun.aluminium.enums.AttributeType.ELATION_DAMAGE_BOOST).get()) * (1 + elationSource.getAttribute(com.laosun.aluminium.enums.AttributeType.ELATION_DAMAGE_AMP).get()) * laughFactor(ctx, magnitude, args.countedLaughs(), args.countedLaughsAtLeast())
+                ? base * (1 + elationDegreeSource.getAttribute(com.laosun.aluminium.enums.AttributeType.ELATION_DAMAGE_BOOST).get()) * (1 + elationSource.getAttribute(com.laosun.aluminium.enums.AttributeType.ELATION_DAMAGE_AMP).get()) * laughFactor(ctx, magnitude, args.countedLaughs(), args.countedLaughsAtLeast())
                 : base;
         // `damage_type: "TRUE"` is true damage: it SKIPS every zone. Without this branch the op stamps the
         // TYPE and still went through `applyAdditionalDamage`, so the instance was labelled TRUE while defence and

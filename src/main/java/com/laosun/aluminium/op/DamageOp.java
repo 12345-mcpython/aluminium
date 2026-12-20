@@ -42,6 +42,7 @@ public final class DamageOp implements OpHandler<DamageArgs> {
                 effect.getSkill(),
                 effect.getElement(),
                 effect.getElationFrom(),
+                Boolean.TRUE.equals(effect.getElationBoostFromOwnerIfHigher()),
                 effect.getDamageType(),
                 effect.getPercentPerAllyState(),
                 effect.getAllyState(),
