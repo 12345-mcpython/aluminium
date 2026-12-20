@@ -1793,6 +1793,36 @@
       "key": "char:1413/evey_on_field_damage_boost"
     },
     {
+      "name": "char:1413/dark_sky_crit_rate",
+      "owner": "1413",
+      "kind": "char",
+      "used_by": [
+        "1413"
+      ],
+      "zh": "天黑黑行迹长夜月与长夜暴击率+35%",
+      "key": "char:1413/dark_sky_crit_rate"
+    },
+    {
+      "name": "char:1413/eidolon2_crit_damage",
+      "owner": "1413",
+      "kind": "char",
+      "used_by": [
+        "1413"
+      ],
+      "zh": "星魂2长夜月与长夜暴击伤害+40%",
+      "key": "char:1413/eidolon2_crit_damage"
+    },
+    {
+      "name": "char:1413/eidolon6_resistance_penetration",
+      "owner": "1413",
+      "kind": "char",
+      "used_by": [
+        "1413"
+      ],
+      "zh": "星魂6长夜月在场时我方全体全属性抗性穿透+20%",
+      "key": "char:1413/eidolon6_resistance_penetration"
+    },
+    {
       "name": "char:1413/long_night_dream_boost",
       "owner": "1413",
       "kind": "char",

@@ -102,6 +102,17 @@ public class SameEffectTwiceGuardTest {
             // 1414 星魂6：同袍在场时全敌易伤+20%。战技建立同袍和秘技开场即带同袍两个入口都给同一效果，
             // buff 名相同故覆盖不叠层，one effect, two triggers.
             Map.entry("characters/1414.json :: MODIFY_DAMAGE_TAKEN||0.2|all_enemies|-|true", 2),
+            // 1413 星魂6：长夜月在场时我方全体全属性抗性穿透+20%。开场 BATTLE_START 给当时全体，之后每次
+            // TURN_START 对后来才登场的友方忆灵补同一效果；已有同名 `char:1413/eidolon6_resistance_penetration`
+            // 标记者跳过，不叠层，one effect, two triggers.
+            Map.entry("characters/1413.json :: MODIFY_ATTR|DAMAGE_PENETRATION|0.2|all_allies|-|true", 2),
+            // 1413 行迹 天黑黑：长夜月与长夜的暴击率+35% 是永久被动。BATTLE_START 对开场长夜挂一次，
+            // 长夜在梦技后消失又被重新召唤时由 SUMMONED 的同值规则补回；先摘同名再挂，不叠加，
+            // one effect, two triggers.
+            Map.entry("characters/1413.json :: MODIFY_ATTR|CRIT_CHANCE|0.35|summon|-|true", 2),
+            // 1413 星魂2：长夜月和长夜的暴击伤害+40% 是永久星魂增益。BATTLE_START 给开场长夜，
+            // SUMMONED 给每次重新被召唤的长夜；先摘同名再挂，不叠加，one effect, two triggers.
+            Map.entry("characters/1413.json :: MODIFY_ATTR|CRIT_ATTACK|0.4|summon|-|true", 2),
             Map.entry("characters/1409.json :: MODIFY_ATTR|DAMAGE_PENETRATION|0.2|all_allies|-|true", 2),
             // 1410 海瑟音：行迹「征服的剑旗」在战斗开始时展开与终结技相同的结界，所以两条减益要在
             // 开场与终结技两个触发点各给一次（one effect, two triggers）。

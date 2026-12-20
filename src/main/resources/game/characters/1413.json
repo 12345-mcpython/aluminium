@@ -1089,7 +1089,8 @@
           "percent": 0.35,
           "permanent": true,
           "coexist": true,
-          "target": "self"
+          "target": "self",
+          "buff": "char:1413/dark_sky_crit_rate"
         },
         {
           "op": "MODIFY_ATTR",
@@ -1097,7 +1098,8 @@
           "percent": 0.35,
           "permanent": true,
           "coexist": true,
-          "target": "summon"
+          "target": "summon",
+          "buff": "char:1413/dark_sky_crit_rate"
         }
       ],
       "source": "1413 长夜月 行迹 天黑黑，月寂寂 (1413101): 「长夜月和忆灵「长夜」的暴击率提高35%，施放技能时，消耗自身当前生命值的5%使双方的暴击伤害提高15%，持续2回合。忆灵「长夜」施放【迷梦，流失，如露】后，为我方恢复1个战技点。」",
@@ -1225,7 +1227,8 @@
           "percent": 0.4,
           "permanent": true,
           "coexist": true,
-          "target": "self"
+          "target": "self",
+          "buff": "char:1413/eidolon2_crit_damage"
         },
         {
           "op": "MODIFY_ATTR",
@@ -1233,7 +1236,8 @@
           "percent": 0.4,
           "permanent": true,
           "coexist": true,
-          "target": "summon"
+          "target": "summon",
+          "buff": "char:1413/eidolon2_crit_damage"
         }
       ],
       "source": "1413 长夜月 星魂 2 听，沉眠中的呓语: 「长夜月和忆灵「长夜」的暴击伤害提高40%，每当长夜月获得【忆质】时，使获得的【忆质】数量提高2点。施放终结技时，额外获得2点【至暗之谜】的充能。」",
@@ -1337,7 +1341,8 @@
           "percent": 0.2,
           "permanent": true,
           "coexist": true,
-          "target": "all_allies"
+          "target": "all_allies",
+          "buff": "char:1413/eidolon6_resistance_penetration"
         }
       ],
       "source": "1413 长夜月 星魂 6 就这样，一直: 「长夜月在场时，我方全体目标的全属性抗性穿透提高20%。忆灵「长夜」施放【迷梦，流失，如露】后，长夜月获得本次攻击消耗【忆质】数量的30%。」",
@@ -1766,6 +1771,104 @@
       ],
       "source": "1413 长夜月 忆灵技能2 孤独，浮游，漆黑: 「「长夜」在场时，长夜月和「长夜」造成的伤害提高50%。」",
       "_note": "「长夜在场时」的结束侧：长夜消失（SUMMON_LEFT + actor==summon）时，从长夜月自身与离场的长夜（事件 actor，即使已倒下也能摘）各摘掉同名 +50% 光环；再被战技/终结技召唤时由 `memosprite_field_raises_damage_for_both` 重挂。判据 `EvernightFieldAuraTest`。"
+    },
+    {
+      "on": "SUMMONED",
+      "id": "dark_sky_crit_rate_refreshes_for_a_new_evey",
+      "when": [
+        "actor == summon"
+      ],
+      "do": [
+        {
+          "op": "REMOVE_STATE",
+          "buff": "char:1413/dark_sky_crit_rate",
+          "target": "summon"
+        },
+        {
+          "op": "MODIFY_ATTR",
+          "attribute": "CRIT_CHANCE",
+          "percent": 0.35,
+          "permanent": true,
+          "coexist": true,
+          "buff": "char:1413/dark_sky_crit_rate",
+          "target": "summon"
+        }
+      ],
+      "source": "1413 长夜月 行迹 天黑黑，月寂寂: 「长夜月和忆灵「长夜」的暴击率提高35%…」",
+      "_note": "行迹「长夜月和忆灵长夜的暴击率提高35%」是永久的被动，不属于某一只长夜。旧长夜在梦技后消失、新的长夜被战技/终结技召唤时必须重新获得同名的 +35% 暴击率；先摘同名再挂，既避免初登场时 BATTLE_START 已挂一份又被 SUMMONED 叠第二份，也让 RESET 后只有一份。 判据 `EvernightResummonedPassivesTest`。"
+    },
+    {
+      "on": "SUMMONED",
+      "id": "eidolon2_crit_damage_refreshes_for_a_new_evey",
+      "when": [
+        "actor == summon"
+      ],
+      "do": [
+        {
+          "op": "REMOVE_STATE",
+          "buff": "char:1413/eidolon2_crit_damage",
+          "target": "summon"
+        },
+        {
+          "op": "MODIFY_ATTR",
+          "attribute": "CRIT_ATTACK",
+          "percent": 0.4,
+          "permanent": true,
+          "coexist": true,
+          "buff": "char:1413/eidolon2_crit_damage",
+          "target": "summon"
+        }
+      ],
+      "source": "1413 长夜月 星魂 2 听，沉眠中的呓语: 「长夜月和忆灵「长夜」的暴击伤害提高40%…」",
+      "_note": "星魂2「长夜月和忆灵长夜的暴击伤害提高40%」是永久星魂增益：长夜每次重新被召唤都要拿回同名的 +40% 暴伤（E0 不触发，min_eidolon 2）。先摘同名再挂，初登场不叠加、重召唤不丢失。 判据 `EvernightResummonedPassivesTest`。",
+      "min_eidolon": 2
+    },
+    {
+      "on": "SUMMONED",
+      "id": "eidolon6_resistance_penetration_refreshes_for_a_new_evey",
+      "when": [
+        "actor == summon"
+      ],
+      "do": [
+        {
+          "op": "REMOVE_STATE",
+          "buff": "char:1413/eidolon6_resistance_penetration",
+          "target": "summon"
+        },
+        {
+          "op": "MODIFY_ATTR",
+          "attribute": "DAMAGE_PENETRATION",
+          "percent": 0.2,
+          "permanent": true,
+          "coexist": true,
+          "buff": "char:1413/eidolon6_resistance_penetration",
+          "target": "summon"
+        }
+      ],
+      "source": "1413 长夜月 星魂 6 就这样，一直: 「长夜月在场时，我方全体目标的全属性抗性穿透提高20%。…」",
+      "_note": "星魂6「长夜月在场时，我方全体目标的全属性抗性穿透提高20%」包含忆灵长夜：长夜重新被召唤时补回同名的 +20% 全属性抗性穿透（E0~E5 不触发）。先摘同名再挂，初登场不叠加、重召唤不丢失。 判据 `EvernightResummonedPassivesTest`。",
+      "min_eidolon": 6
+    },
+    {
+      "on": "TURN_START",
+      "id": "eidolon6_resistance_penetration_reaches_later_allies",
+      "min_eidolon": 6,
+      "do": [
+        {
+          "op": "MODIFY_ATTR",
+          "attribute": "DAMAGE_PENETRATION",
+          "percent": 0.2,
+          "permanent": true,
+          "coexist": true,
+          "buff": "char:1413/eidolon6_resistance_penetration",
+          "target": "all_allies",
+          "target_when": [
+            "!target has_state char:1413/eidolon6_resistance_penetration"
+          ]
+        }
+      ],
+      "source": "1413 长夜月 星魂 6 就这样，一直: 「长夜月在场时，我方全体目标的全属性抗性穿透提高20%。…」",
+      "_note": "星魂6「长夜月在场时，我方全体目标的全属性抗性穿透提高20%」的持续光环：开场 BATTLE_START 给当时全体挂同名 `char:1413/eidolon6_resistance_penetration`，自己的长夜由 SUMMONED 规则立即补；别的角色后来才召唤的忆灵/单位，长夜月收不到别人的 SUMMONED，故每次任意单位 TURN_START 对全体中尚未持同名标记者补挂 +20%（新到场的最迟下个回合开始获得）。已有标记的自身/同袍不会重复叠。判据 `EvernightResummonedPassivesTest.eidolonSixPenetrationReachesAnotherAlliedMemospriteOnNextTurnStart`。"
     }
   ],
   "resources": [
@@ -1825,6 +1928,7 @@
     "⭐ **天赋忆质≥16时令长夜立即行动已落地（2026-12-20）**：`talent_sixteen_memory_makes_evey_act_at_once`（RESOURCE_CHANGED myriad_essence >=16、self_summon_count>=1、未持有 `internal:1413/memory_action_spent` → APPLY_BUFF permanent 标记 + ADVANCE percent1 target summon）；`talent_dream_restores_evey_immediate_action_chance`（ATTACK_FINISHED actor==summon from_skill_id==7 → REMOVE_STATE 标记，梦技后才可再触发）。判据 `EvernightRiddleImmunityTest.sixteenMemoryMakesEveyActAgainOnlyAfterDream`。",
     "⭐ **天赋的每次攻击每目标最多一次已落地（2026-12-20）**：`talent_hp_cost_raises_her_crit_damage` 加 `per_attack: 1`（原文「该效果每个目标每次受到攻击最多触发1次」）；同一次战技消耗生命产生的多个 HP_CONSUMED 只触发一次暴伤与+2忆质。判据 `EvernightSkillMemoryTest.skillGrantsTwoMemoryAndTwelveMoreOnlyInDarkestRiddle`（E0 无状态总获得 5、有至暗17；E2 11/25）。",
     "⭐ **天赋的受伤掉血、双方暴伤与梦技的生命支付已修正（2026-12-20）**：① 「长夜月或忆灵「长夜」每次生命降低时」补上实际受伤通道：`talent_evernight_hp_loss_raises_both_crit_damage`（HP_LOST + target==self）与 `talent_evey_hp_loss_raises_both_crit_damage`（HP_LOST + target is_my_summon，致命一击先标死也能触发）；与已付血通道 `talent_hp_cost_raises_her_crit_damage`、`talent_evey_hp_cost_raises_both_crit_damage` 一起覆盖 Evernight/长夜 × HP_LOST/HP_CONSUMED，并都以 `per_attack: 1` 限制每个目标每次攻击一次。② 「使自身和忆灵「长夜」的暴击伤害提高」此前只给长夜月自己：四个分支均改为同时给自身与长夜（长夜不在场时不强求 summon），+60% 带 `coexist: true`，不再被战技/行迹的暴伤覆盖。③ 梦技「消耗全部【忆质】和生命值」的生命支付按游戏能力 `LoseHPByRatio TargetType:Caster, RatioType:CurrentHP` 改为 `CONSUME_HP target_current_hp 1 target:summon`（长夜自己的生命），不再错误扣长夜月；`memosprite_dream_dump_spends_everything` 现触发长夜失去生命→天赋给长夜月+2忆质。④ `skill_summons_and_heals_evey_if_present` 移到文件第一条 SKILL_CAST 规则：长夜离场后施放战技重新召唤她时，当次战技的 HP 消耗天赋 +60%、天黑黑 +15%、天亮了 +5%与战技暴伤都立即吃到。判据 `EvernightTalentHpLossTest`、`EvernightDreamDumpTest.theCastSpendsEverythingAndTakesTheServantWithIt`；因长夜现在真实保有天赋 +60%，`EvernightRiddleImmunityTest.skillCritDamageDurationTicksOnHerTurns` 与 `EvernightTest.herClearSkyTraceTiersByRemembranceCount` 的读数已同步。",
-    "⭐ **忆灵技能2的在场增伤光环已落地（2026-12-20）**：补上「「长夜」在场时，长夜月和「长夜」造成的伤害提高50%」两条规则——`memosprite_field_raises_damage_for_both`（SUMMONED + actor==summon → 给长夜月与长夜各挂 0.5 `ALL_DAMAGE_TYPE_BOOST`，permanent + coexist + 同名 `char:1413/evey_on_field_damage_boost`）与 `memosprite_field_damage_boost_ends_when_she_leaves`（SUMMON_LEFT + actor==summon → 从长夜月与离场长夜摘掉同名）。新召唤或再次召唤的长夜都会重挂，+50% 只在她实际在场时生效。命名光环已在 state_names 注册。判据 `EvernightFieldAuraTest`（在场两方各得光环、离场双方失去、重召唤回来）。因这 +50% 与 E1 的 +20%/+50% 同在加算增伤区，`EvernightTest.fewerEnemiesMeansMoreMemospriteDamage` 与 `enemyCountScalingIsEidolonOneOnly` 的 E1 比值读数同步改为 20/17；`SummonEntryTest` 的 SUMMONED 规则计数同步更新；`ArcadiaDamageTest.theMemoSpriteIsBoostedToo` 的遗器12%比值在恒定+50%光环下改为 (1+0.50+0.12)/(1+0.50)，并重录了受影响的 demo 基线（长夜一击 267→400，仅此两处）。"
+    "⭐ **忆灵技能2的在场增伤光环已落地（2026-12-20）**：补上「「长夜」在场时，长夜月和「长夜」造成的伤害提高50%」两条规则——`memosprite_field_raises_damage_for_both`（SUMMONED + actor==summon → 给长夜月与长夜各挂 0.5 `ALL_DAMAGE_TYPE_BOOST`，permanent + coexist + 同名 `char:1413/evey_on_field_damage_boost`）与 `memosprite_field_damage_boost_ends_when_she_leaves`（SUMMON_LEFT + actor==summon → 从长夜月与离场长夜摘掉同名）。新召唤或再次召唤的长夜都会重挂，+50% 只在她实际在场时生效。命名光环已在 state_names 注册。判据 `EvernightFieldAuraTest`（在场两方各得光环、离场双方失去、重召唤回来）。因这 +50% 与 E1 的 +20%/+50% 同在加算增伤区，`EvernightTest.fewerEnemiesMeansMoreMemospriteDamage` 与 `enemyCountScalingIsEidolonOneOnly` 的 E1 比值读数同步改为 20/17；`SummonEntryTest` 的 SUMMONED 规则计数同步更新；`ArcadiaDamageTest.theMemoSpriteIsBoostedToo` 的遗器12%比值在恒定+50%光环下改为 (1+0.50+0.12)/(1+0.50)，并重录了受影响的 demo 基线（长夜一击 267→400，仅此两处）。",
+    "⭐ **重新召唤的长夜保留永久被动，星魂6光环也覆盖后来登场的友方忆灵（2026-12-20）**：① 行迹「长夜月和忆灵长夜的暴击率提高35%」、星魂2「长夜月和忆灵长夜的暴击伤害提高40%」、星魂6「我方全体目标全属性抗性穿透提高20%」原先只在 BATTLE_START 挂一次，长夜梦技后消失再被召唤就丢失。现给这三条永久修饰命名为 `char:1413/dark_sky_crit_rate`、`char:1413/eidolon2_crit_damage`、`char:1413/eidolon6_resistance_penetration`（均已注册 state_names），并新增 `dark_sky_crit_rate_refreshes_for_a_new_evey`、`eidolon2_crit_damage_refreshes_for_a_new_evey`、`eidolon6_resistance_penetration_refreshes_for_a_new_evey`（SUMMONED + actor==summon + 相应星魂门槛 → 先摘同名再重挂，初登场不叠、重召唤不丢）。② `eidolon6_resistance_penetration_reaches_later_allies`（TURN_START + min6 → 对全体中尚无同名标记者补 +20%，不叠层）覆盖别的角色后来召唤的忆灵——Evernight 收不到别人的 SUMMONED，新到场者最迟下个回合开始获得；自己的长夜已在 SUMMONED 立即补。判据 `EvernightResummonedPassivesTest`（E0 暴击率、E2 暴伤、E6 穿透各自跨重召唤保持；另一位友方忆灵在 TURN_START 得 +20% 且不重复叠）。SameEffectTwiceGuardTest 基线为这三组 one-effect-two-triggers 登记了理由。"
   ]
 }
