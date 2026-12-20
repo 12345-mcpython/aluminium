@@ -377,6 +377,35 @@ public class CipherTest {
                 "8% of the actual HP loss on a non-Patron target, recorded even though the ally dealt the damage");
     }
 
+    @Test
+    public void herFirstEidolonRaisesTheBanditsTraceFromEightToTwelvePercent() {
+        Character cipher = CharacterFactory.create(CIPHER, LEVEL);
+        cipher.setEidolonRank(1);
+        Character ally = CharacterFactory.create(ALLY, LEVEL);
+        Enemy patron = BattleFixture.dummy();
+        Enemy other = BattleFixture.dummy();
+        Battle battle = BattleFixture.started(List.of(cipher, ally), List.of(patron, other),
+                BattleFixture.seeded());
+        battle.processRequests();
+        for (Enemy e : List.of(patron, other)) {
+            for (com.laosun.aluminium.buff.StateBuff b : e.getBuffManager()
+                    .allBuffsOf(com.laosun.aluminium.buff.StateBuff.class)) {
+                if ("char:1406/regular_customer".equals(b.getState())) {
+                    e.getBuffManager().removeBuff(b);
+                }
+            }
+        }
+        patron.getBuffManager().addBuff(new com.laosun.aluminium.buff.StateBuff(
+                "char:1406/regular_customer", 1, true));
+        cipher.getResources().get("char:1406/recorded_value").setValue(0);
+        double before = other.getCurrentHp();
+        battle.applyAdditionalDamage(ally, other, DamageElement.QUANTUM, 1000, null, null);
+        battle.processRequests();
+        double lost = before - other.getCurrentHp();
+        Assertions.assertEquals(lost * 0.12, cipher.getResources().value("char:1406/recorded_value"), 1.5,
+                "E1: bandits 8% x 150% = 12% of the actual HP loss");
+    }
+
     /** Technique: its opening AoE triples the record gained from that damage (12% base + 200% more = 36%). */
     @Test
     public void herTechniqueOpeningDamageTriplesTheRecordGain() {
@@ -559,6 +588,40 @@ public class CipherTest {
         Assertions.assertEquals(below.hpLost() * 0.12, below.recorded(), 1.5, "below 140: only the base 12%");
         Assertions.assertEquals(at140.hpLost() * 0.18, at140.recorded(), 1.5, "at 140+: 12% + extra 6%");
         Assertions.assertEquals(at170.hpLost() * 0.24, at170.recorded(), 1.5, "at 170+: 12% + extra 12%");
+    }
+
+    /** Eidolon 1's 150% multiplies each record component (speed tiers, technique, bandits), not only the base 12%. */
+    @Test
+    public void herFirstEidolonMultipliesEveryRecordComponentByOnePointFive() {
+        Character at150 = CharacterFactory.create(CIPHER, LEVEL);
+        at150.setEidolonRank(1);
+        at150.setAttribute(AttributeType.SPEED, new DoubleValue(150));
+        RecordProbe speed140 = probeAfterAdditionalHit(at150);
+        Assertions.assertEquals(speed140.hpLost() * 0.27, speed140.recorded(), 1.5,
+                "E1 at speed 140+: base 18% + speed-extra 6% x 1.5 = 27%");
+        Character at170 = CharacterFactory.create(CIPHER, LEVEL);
+        at170.setEidolonRank(1);
+        at170.setAttribute(AttributeType.SPEED, new DoubleValue(170));
+        RecordProbe speed170 = probeAfterAdditionalHit(at170);
+        Assertions.assertEquals(speed170.hpLost() * 0.36, speed170.recorded(), 1.5,
+                "E1 at speed 170+: base 18% + speed-extra 12% x 1.5 = 36%");
+
+        Character tech = CharacterFactory.create(CIPHER, LEVEL);
+        tech.setEidolonRank(1);
+        Enemy enemy = BattleFixture.dummy();
+        Battle battle = new Battle(List.of(tech), List.of(enemy), BattleFixture.seeded());
+        List<Double> losses = new ArrayList<>();
+        battle.addDamageObserver((damage, applied, hpLoss, shieldAbsorbed, died) -> {
+            if (damage.getAttacker() == tech) {
+                losses.add(hpLoss);
+            }
+        });
+        battle.markTechniqueUsed(tech);
+        battle.startBattle();
+        battle.processRequests();
+        double lost = losses.stream().mapToDouble(Double::doubleValue).sum();
+        Assertions.assertEquals(lost * 0.54, tech.getResources().value("char:1406/recorded_value"), 2.0,
+                "E1 technique: base 18% + technique-extra 24% x 1.5 = 54%");
     }
 
     /** Eidolon 4: after an ally attacks the Patron, Cipher adds one 50%-ATK Quantum additional-damage instance. */
