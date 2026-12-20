@@ -4283,6 +4283,16 @@
       ],
       "zh": "星魂6同袍存在时敌方受伤+20%",
       "key": "char:1414/comrade_vulnerability"
+    },
+    {
+      "name": "char:1404/godslayer_priority",
+      "owner": "1404",
+      "kind": "char",
+      "used_by": [
+        "1404"
+      ],
+      "key": "char:1404/godslayer_priority",
+      "zh": "下一次弑神登神的优先目标"
     }
   ]
 }

@@ -7,14 +7,14 @@
     "TALENT": 10,
     "ULTRA": 10
   },
-  "_status": "partial",
+  "_status": "implemented",
   "_note": "（原 `level_convention` 规则的 `_note`，2026-12-02 随 `skill_levels` 迁移并入 `_gaps`：其中「本文件说明自己的数字来自哪一行」那部分已由 `skill_levels` 取代，其余是登记。）\n本文件说明自己的数字来自哪一行（M-32）。⚠ **登记**：① **天赋的整套状态机** ✗ —— 「每损失 1% 生命值积攒 1 点充能，**最多 200 点**；充能达到 **100** 时**消耗 100 点**进入【血仇】状态并回复 **25% 生命上限**、**行动提前 100%**；【血仇】状态下**生命上限提高 50%**、**防御力保持为 0**；自身回合开始时**自动施放【弑王成王】**（✅ **已出货** ✓：`turn_start_autocasts_skill` ⇒ `CAST_SKILL{skill: SKILL}` ✓ —— ⚠ 本行原本把它列成缺失 ✗，本轮订正 ✓）；充能达到 **150** 点时**立即获得 1 个额外回合**并**自动施放【弑神登神】**；受到**致命攻击**时不会倒下，但清空充能、退出【血仇】并回复 **50% 生命上限**」✗ —— 其中「每损失 1% 生命值积攒 1 点」需要**按损失的血量比例**换算 ✗（`GAIN_RESOURCE` 的 `amount` 是固定值 ✗）、「充能达到 100 时消耗 100 点并进入状态」需要**阈值触发 + 消耗 + 状态**的组合 ✗（1003 的做法是\"攻击时清空\" ✓，与本条语义不同 ✗）、「生命上限提高 50%」是**动态上限** ✗、「防御力保持为 0」是**覆写** ✗、「额外回合」与**自动施放指定技能**是**行动序列**层面 ✗、「受到致命攻击时」需要**致命一击**这个可观测 ✗（`DEALING_DAMAGE` 只能看到\"造成伤害\" ✓，看不到\"这一击本来会致死\" ✗，与 1104 登记过的同一件事 ✓）；② 战技「**消耗等同于万敌当前生命值 50% 的生命值**…若不足则降至 1 点」✗（**自损血量**没有写法 ✗，与 1310/停云× 那类同一缺口 ✓）；③ 「下一次【弑神登神】**优先攻击指定敌方单体**，该效果**仅对最新目标生效**」✗（双形态 + \"只保留最新一个\" ✗）；④ 星魂未读 ✗。 ⚠ **普攻钉第 6 行，其余三槽第 10 行**：文档里每个角色的普攻都写「100% 攻击力」，而普攻表的**第 6 行**才是 1.0（第 10 行是 1.4）—— 逐角色比对，文档数值全部等于第 6 行（AGENT §0.2 第 29 条）。",
   "_gaps": [
     "✅ **终结技的嘲讽两半已落地（2026-12-03）**：被指定目标 = `ult_heal_charge_and_taunt` 里的 `TAUNT target: target`，邻居 = `ult_taunts_the_neighbours`（`target: adjacent_enemies`）；判据 `Mydei1404Test.theUltimateTauntsTheTargetAndItsNeighbours`。⭐ 原登记说「没有写法」—— `adjacent_enemies` 就是那个选择器。",
     "✅ **天赋「每损失1%生命值积攒1点充能」已落地（2026-12-20）**：`talent_charges_one_per_percent_hp_lost`（HP_LOST + target==self + `!self has_state internal:1404/lethal_guard` → GAIN_RESOURCE `internal:1404/talent_charge` value `floor(min(event_amount/owner HEALTH*100, 200))`）；`bloodfeud_survives_a_lethal_blow_and_ends` 末尾 APPLY_BUFF `internal:1404/lethal_guard` turns1，后续 `talent_clear_lethal_guard_after_hp_lost`（HP_LOST，同事件排在gain之后）清掉 guard，于是致命攻击先清空后 HP_LOST 不再反加。判据 `Mydei1404Test.talentChargesFromHpLostButNotAfterTheLethalBlow`（损失25%→25点；致命后仍0且guard清除），既有 `aLethalBlowEndsItAndHeSurvives` 继续通过。`internal:1404/lethal_guard` 已加入 state_names（owner1404 used_by1404）。⚠ HP_LOST 的主体字段是 `target` 不是 `actor`（实测 actor==self 不触发，已改 target==self）。",
     "✅ **【血仇】「防御力保持为0」已落地（2026-12-20）**：`talent_enters_bloodfeud_at_a_hundred` 与 `eidolon6_enters_bloodfeud_at_once` 在进入血仇时都追加 `MODIFY_ATTR DEFENCE percent:-1.0 permanent buff:char:1404/blood_feud target:self`（与生命上限+50%同一个状态tag；退出REMOVE_STATE blood_feud时一并失效）。判据 `Mydei1404Test.bloodfeudPinsDefenceToZero`（进血仇后 DEF=0；致命退出后恢复原值）。SameEffectTwiceGuardTest 的基线表为1404的两个进入触发点登记了合法的 one effect two triggers。",
     "✅ **「受到致命攻击时不会倒下、清空充能、退出【血仇】、回复 50% 生命上限」已落地**：`bloodfeud_survives_a_lethal_blow_and_ends`（`LETHAL_DAMAGE` + `self has_state 血仇` → `SPEND_RESOURCE spendAll` + `REMOVE_STATE 血仇` + `HEAL 50%` 上限），判据 `Mydei1404Test.aLethalBlowEndsItAndHeSurvives` / `withoutBloodfeudTheBlowKills`。⭐ 原登记说过期了：这条早就写完并有两条判据（一条正、一条反）。",
-    "⛔ **仍未写（2026-12-20 复核）**：终结技「下一次【弑神登神】优先攻击指定敌方单体，该效果仅对最新目标生效」——需要让 150 点自动施放的【弑神登神】优先选择最近一次终结技标记的敌方目标；当前自动 `CAST_SKILL` 按敌方列表顺序选第一个。其余旧登记均已落地：星魂 1 见后条；星魂 2 前半/后半与星魂 6 前半/后半各有规则与判据；1415 忆灵技 8 的「血仇」分支由 `memosprite_ode_commands_the_godslayer_in_bloodfeud`（不消耗充能，REPLACE 槽 11 后 CAST）与 `memosprite_ode_restrikes_when_a_wave_monster_enters` 交付，判据 `OdeToStrifeBloodfeudTest` / `OdeToStrifeAdvanceTest`。",
+    "✅ **终结技标记优先目标已落地（2026-12-20）**：`ult_marks_the_next_godslayer_target`（ULT_CAST + actor==self → 先 REMOVE_STATE 全体旧标记，再 APPLY_BUFF permanent `char:1404/godslayer_priority` 只给本次 target，最新生效）；三条自动施放【弑神登神】的 `CAST_SKILL` 加 `cast_target: enemy_with_state_else_first_enemy` + `require_state: char:1404/godslayer_priority`（优先标记目标，无标记或标记目标倒下时回落随机存活敌人）；`godslayer_consumes_its_priority_mark` 在 CAST_SETUP（from_skill_id==11）摘掉标记，使效果只对「下一次」生效。引擎新增单目标选择器 `enemy_with_state_else_first_enemy`（TriggerVocabulary/TriggerTargets），判据 `MydeiPriorityTargetTest`。",
     "⭐ 以上 2026-12-20 新增两条 HP_LOST 规则（计入规则数）；星魂 2 后半、星魂 1 的落地记录见后。",
     "⭐ **星魂2后半 已落地（2026-12-20）**：`eidolon2_healing_converts_forty_percent_to_charge`（HEALED + target==self + min2 → GAIN_RESOURCE `internal:1404/e2_heal_converted` value floor(event_amount×0.4)，资源max40 → 再 GAIN_RESOURCE talent_charge `amountFromPrevious:true`（只用实际计入部分））；`eidolon2_heal_conversion_window_resets_on_turn_end`（TURN_END 无actor条件 → SPEND_RESOURCE 该资源 spendAll）。判据 `Mydei1404Test.eidolon2HealingConvertsFortyPercentUpToFortyPoints`（60%伤→清零charge→大治疗 → +40且窗口用满；敌方作为任意单位的TURN_END后窗口归零、已有charge保留）。资源已在 resources+state_names 注册。",
     "✅ **星魂 1 已落地（2026-12-20）**：`eidolon1_godslayer_raises_share_and_hits_all_enemies`（`CAST_SETUP` + `actor == self` + `from_skill_id == 11` + `min_eidolon: 1` → `DELEGATE_DAMAGE SKILL` 交接当前装在 SKILL 槽的弑神登神行，再由 `DAMAGE` 对 `all_enemies` 结算同一份伤害；份额 = 当前 `SKILL:0` × 1.3，生命上限基数，虚数，`ordinary: true` 普通伤害管线，携带原行主目标削韧 `stance: 90`）。判据 `MydeiEidolonOneTest.hisFirstEidolonMakesGodslayerHitEveryEnemyForThirtyPercentMore`：E0 的 Blast 只命中主目标+两邻共 3 人，E1 命中全部 4 人、每人同额且该额是 E0 主目标的 1.3 倍。引擎侧 `CastSetupTest.delegatingAReplacedSkillStillNamesTheOccupiedSlot` 固定 `DELEGATE_DAMAGE` 可交接 `REPLACE_SKILL` 装入槽位的技能行。"
@@ -250,7 +250,9 @@
         {
           "op": "CAST_SKILL",
           "skill": "SKILL",
-          "target": "self"
+          "target": "self",
+          "cast_target": "enemy_with_state_else_first_enemy",
+          "require_state": "char:1404/godslayer_priority"
         }
       ],
       "source": "1404 万敌 天赋 以血还血 (140404)：「【血仇】状态期间充能达到 **150** 点时，万敌立即获得 1 个额外回合并自动施放【弑神登神】」",
@@ -285,7 +287,9 @@
         {
           "op": "CAST_SKILL",
           "skill": "SKILL",
-          "target": "self"
+          "target": "self",
+          "cast_target": "enemy_with_state_else_first_enemy",
+          "require_state": "char:1404/godslayer_priority"
         }
       ],
       "source": "1404 万敌 星魂 6 以身作引: 「…且【弑神登神】所需的充能值降低至100点。」 参数 = [100]",
@@ -332,7 +336,9 @@
         {
           "op": "CAST_SKILL",
           "skill": "SKILL",
-          "target": "self"
+          "target": "self",
+          "cast_target": "enemy_with_state_else_first_enemy",
+          "require_state": "char:1404/godslayer_priority"
         }
       ],
       "source": "1415 昔涟 忆灵技能 8（数据槽位 16，SkillID 1141516）的「血仇」分支。",
@@ -476,7 +482,7 @@
         }
       ],
       "source": "1404 万敌 星魂 2 纷争见证尸骸的喉鸣: 「【血仇】状态期间，万敌造成的伤害无视敌方目标15%的防御力…」 参数 = [0.15, 0.4, 40]",
-      "_note": "「【血仇】期间，万敌造成的伤害**无视敌方目标 15% 的防御力**」—— ① 事件 `DEALING_DAMAGE`（**逐发**）+ `actor == self` + **`self has_state 血仇`**（把「期间」写在**每一发**上 ⇒ 不需要给状态本身加寿命 ✓，也不会漏掉 E6 在开场就进【血仇】的那条路 ✓）；② `MODIFY_ATTR DEFENCE_IGNORE 0.15` + **`instance: true`**（只影响这一发 ✓）+ `turns: 1`（寿命字段是引擎要求的），与 1308 星魂 6 的逐发穿透**同一形状** ✓。⚠ 不是长期挂着的属性：挂了会在【血仇】结束（致命一击不死那条 `REMOVE_STATE 血仇`）时漏收 ✗。⛔ **同句后半未写**：「接受治疗后会将 **40%** 的治疗数值转化为充能，累计不超过 **40** 点，任意单位行动后重置」—— 后半要一个**每次行动重置的累计器**（不是充能本身，是「这一窗口里已转化多少」），引擎没有这个数 ✗。",
+      "_note": "「【血仇】期间，万敌造成的伤害**无视敌方目标 15% 的防御力**」—— ① 事件 `DEALING_DAMAGE`（**逐发**）+ `actor == self` + **`self has_state 血仇`**（把「期间」写在**每一发**上 ⇒ 不需要给状态本身加寿命 ✓，也不会漏掉 E6 在开场就进【血仇】的那条路 ✓）；② `MODIFY_ATTR DEFENCE_IGNORE 0.15` + **`instance: true`**（只影响这一发 ✓）+ `turns: 1`（寿命字段是引擎要求的），与 1308 星魂 6 的逐发穿透**同一形状** ✓。⚠ 不是长期挂着的属性：挂了会在【血仇】结束（致命一击不死那条 `REMOVE_STATE 血仇`）时漏收 ✗。 同句后半（治疗40%转充能、每窗口上限40、任意单位TURN_END重置）已由 `eidolon2_healing_converts_forty_percent_to_charge` 与 `eidolon2_heal_conversion_window_resets_on_turn_end` 落地，见 `_gaps`。",
       "_status": "implemented"
     },
     {
@@ -550,7 +556,7 @@
         }
       ],
       "source": "1404 万敌 星魂 6 往日攀陟沉积的血山: 「进入战斗时立刻进入【血仇】状态且【弑神登神】所需的充能值降低至100点。」",
-      "_note": "「**进入战斗时立刻进入【血仇】状态**」—— `BATTLE_START` + `APPLY_BUFF 血仇` + **状态自己的那条生命上限修饰**（`MODIFY_ATTR HEALTH` + `buff: 血仇`，与天赋进状态那一条**逐字同形** ✓：进入【血仇】就是「状态 + 它的 +50% 生命上限」两件事，只写状态会让 E6 的【血仇】比天赋的弱一半 ✗）。⚠ 天赋那条有 `!self has_state 血仇` 的门 ✓ ⇒ 开场已在【血仇】时不会被再进一次、也不会重复加生命上限 ✓。⛔ **同句后半未写**：「【弑神登神】所需的充能值**降低至 100 点**」—— 那个 150 是**规则条件里的字面量**（`self_resource:天赋充能 >= 150` + `SPEND_RESOURCE 150`），`MODIFY_RULE` 只改 amount / duration / chance，改不了**条件里的阈值** ✗。 ⭐ 2026-12-20：补【血仇】「防御力保持为0」= 进入血仇时追加 `MODIFY_ATTR DEFENCE percent:-1.0 permanent buff:char:1404/blood_feud target:self`（与生命上限+50%同一个状态tag，退出REMOVE_STATE blood_feud时一并失效）。判据 `Mydei1404Test.bloodfeudPinsDefenceToZero`。",
+      "_note": "「**进入战斗时立刻进入【血仇】状态**」—— `BATTLE_START` + `APPLY_BUFF 血仇` + **状态自己的那条生命上限修饰**（`MODIFY_ATTR HEALTH` + `buff: 血仇`，与天赋进状态那一条**逐字同形** ✓：进入【血仇】就是「状态 + 它的 +50% 生命上限」两件事，只写状态会让 E6 的【血仇】比天赋的弱一半 ✗）。⚠ 天赋那条有 `!self has_state 血仇` 的门 ✓ ⇒ 开场已在【血仇】时不会被再进一次、也不会重复加生命上限 ✓。 同句后半「所需充能降低至100」已由 `bloodfeud_godslayer_at_a_hundred_eidolon6` 落地（E6变体，门槛与SPEND都是100，基础条max_eidolon5互斥）。 ⭐ 2026-12-20：补【血仇】「防御力保持为0」= 进入血仇时追加 `MODIFY_ATTR DEFENCE percent:-1.0 permanent buff:char:1404/blood_feud target:self`（与生命上限+50%同一个状态tag，退出REMOVE_STATE blood_feud时一并失效）。判据 `Mydei1404Test.bloodfeudPinsDefenceToZero`。",
       "_status": "implemented"
     },
     {
@@ -710,6 +716,45 @@
       ],
       "source": "1404 万敌 星魂 1 寒风雕琢不屈的脊梁: 「【弑神登神】对主目标造成的伤害倍率提高30%，且变成对敌方全体造成等同于主目标伤害倍率的虚数属性伤害。」",
       "_note": "星魂 1 整句：`CAST_SETUP` + `actor == self` + `from_skill_id == 11`（弑神登神行）+ `min_eidolon: 1` → 先把 slot SKILL 当前装着的弑神登神行用 `DELEGATE_DAMAGE` 交接（不交接会同时结算原 Blast 行并双重伤害），再由 `DAMAGE` 对 `all_enemies` 结算同一份伤害。份额 = 当前 `SKILL:0`（该行主目标倍率，随等级/星魂3+5） × 1.3（「对主目标造成的伤害倍率提高30%」），基数 `self_attr:HEALTH`（「生命上限」），虚数，`ordinary: true` 让它走与技能行相同的普通伤害管线；`stance: 90` 携带原行主目标的削韧。判据 `MydeiEidolonOneTest.hisFirstEidolonMakesGodslayerHitEveryEnemyForThirtyPercentMore`。"
+    },
+    {
+      "on": "ULT_CAST",
+      "id": "ult_marks_the_next_godslayer_target",
+      "when": [
+        "actor == self"
+      ],
+      "do": [
+        {
+          "op": "REMOVE_STATE",
+          "buff": "char:1404/godslayer_priority",
+          "target": "all_enemies"
+        },
+        {
+          "op": "APPLY_BUFF",
+          "buff": "char:1404/godslayer_priority",
+          "permanent": true,
+          "target": "target"
+        }
+      ],
+      "source": "1404 万敌 终结技 诛天焚骨的王座: 「…下一次【弑神登神】优先攻击指定敌方单体，该效果仅对最新目标生效。」",
+      "_note": "终结技指定目标后标记为下一次【弑神登神】的优先目标：`REMOVE_STATE` 全体先清掉旧标记，再 `APPLY_BUFF permanent` 只给本次 `target` ⇒ 「仅对最新目标生效」。标记状态 `char:1404/godslayer_priority` 已在 state_names 注册。判据 `MydeiPriorityTargetTest`。"
+    },
+    {
+      "on": "CAST_SETUP",
+      "id": "godslayer_consumes_its_priority_mark",
+      "when": [
+        "actor == self",
+        "from_skill_id == 11"
+      ],
+      "do": [
+        {
+          "op": "REMOVE_STATE",
+          "buff": "char:1404/godslayer_priority",
+          "target": "all_enemies"
+        }
+      ],
+      "source": "1404 万敌 终结技 诛天焚骨的王座: 「…下一次【弑神登神】优先攻击指定敌方单体，该效果仅对最新目标生效。」",
+      "_note": "「下一次」：弑神登神真正开始结算（`CAST_SETUP`，`from_skill_id == 11`）时摘掉标记。`CAST_SKILL` 在 `SkillExecutor.execute` 之前已经把 `cast_target` 解析成主目标并放进 victims，所以此时摘除不影响这一发，只让再下一次恢复默认目标选择。判据 `MydeiPriorityTargetTest`。"
     }
   ]
 }
