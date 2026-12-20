@@ -326,14 +326,19 @@ public class SummonCommandTest {
         // asks about the owner (`actor == self`) -- the same reason every condition test builds a battle.
         List<TriggerTable.CompiledRule> rules = TriggerTables.of(OWNER).matching(TriggerEvent.ULT_CAST,
                 new TriggerTable.TriggerContext(owner, owner, null, 0, 0, null, battle));
-        Assertions.assertEquals(1, rules.size(), "her ultimate is one rule");
-        Assertions.assertEquals(List.of("actor == self"), rules.getFirst().conditions().stream()
+        // E2's extra charges are their own rider on the same event; the Ultimate itself is still one base rule.
+        List<TriggerTable.CompiledRule> ultimate = rules.stream()
+                .filter(rule -> "ult_summons_and_darkens".equals(rule.id()))
+                .toList();
+        Assertions.assertEquals(1, ultimate.size(), "her ultimate is one rule");
+        Assertions.assertEquals(List.of("actor == self"), ultimate.getFirst().conditions().stream()
                 .map(TriggerTable.Condition::source).toList());
 
-        List<EffectSpec> effects = rules.getFirst().effects();
-        // CORRECTED (2026-10-18): the same rule also states the 【至暗之谜】 clause (vulnerability + her and her
-        // memosprite damage boost), so it carries six effects; "one rule per ultimate" still holds.
-        Assertions.assertEquals(7, effects.size(), "summon, command, the darkening clause, and the control immunity");
+        List<EffectSpec> effects = ultimate.getFirst().effects();
+        // The same rule states the whole 【至暗之谜】 lifetime: old halo cleared, state + vulnerability + self/Evey
+        // boosts + control immunity re-applied, and the two charges granted. "One rule per ultimate" still holds.
+        Assertions.assertEquals(11, effects.size(),
+                "summon, command, three refreshes, the darkening clause with control immunity, and charge gain");
         Assertions.assertEquals("SUMMON", effects.get(0).getOp());
 
         EffectSpec command = effects.get(1);

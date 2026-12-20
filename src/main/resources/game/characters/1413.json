@@ -225,29 +225,49 @@
           "attribute": "HEALTH"
         },
         {
+          "op": "REMOVE_STATE",
+          "buff": "char:1413/darkest_riddle",
+          "target": "self"
+        },
+        {
+          "op": "REMOVE_STATE",
+          "buff": "char:1413/darkest_riddle",
+          "target": "all_enemies"
+        },
+        {
+          "op": "REMOVE_STATE",
+          "buff": "char:1413/darkest_riddle",
+          "target": "all_summons"
+        },
+        {
           "op": "APPLY_BUFF",
           "buff": "char:1413/darkest_riddle",
-          "turns": 3,
+          "permanent": true,
           "target": "self"
         },
         {
           "op": "MODIFY_DAMAGE_TAKEN",
-          "turns": 3,
+          "permanent": true,
           "coexist": true,
+          "buff": "char:1413/darkest_riddle",
           "target": "all_enemies",
           "percent_from_skill_param": "ULTRA:3"
         },
         {
           "op": "MODIFY_ATTR",
           "attribute": "ALL_DAMAGE_TYPE_BOOST",
-          "turns": 3,
+          "permanent": true,
+          "coexist": true,
+          "buff": "char:1413/darkest_riddle",
           "target": "self",
           "percent_from_skill_param": "ULTRA:2"
         },
         {
           "op": "MODIFY_ATTR",
           "attribute": "ALL_DAMAGE_TYPE_BOOST",
-          "turns": 3,
+          "permanent": true,
+          "coexist": true,
+          "buff": "char:1413/darkest_riddle",
           "target": "summon",
           "percent_from_skill_param": "ULTRA:2"
         },
@@ -255,14 +275,21 @@
           "op": "RESIST_DEBUFF",
           "kind": "control",
           "percent": 1.0,
-          "turns": 3,
+          "permanent": true,
+          "buff": "char:1413/darkest_riddle",
+          "target": "self"
+        },
+        {
+          "op": "GAIN_RESOURCE",
+          "resource": "char:1413/darkest_riddle_charge",
+          "amount": 2,
           "target": "self"
         }
       ],
       "id": "ult_summons_and_darkens",
       "_status": "implemented",
       "source": {
-        "text": "1413 长夜月 终结技 晚安，全世界无眠 (141303): 「…使长夜月进入【至暗之谜】状态，期间敌方全体受到的伤害提高#4[i]%，长夜月和忆灵「长夜」造成的伤害提高#3[i]%…」 param = [2, 2, 0.6, 0.3]",
+        "text": "1413 长夜月 终结技 晚安，全世界无眠 (141303): 「…使长夜月进入【至暗之谜】状态，期间敌方全体受到的伤害提高#4[i]%，长夜月和忆灵「长夜」造成的伤害提高#3[i]%…获得2点【至暗之谜】的充能，忆灵「长夜」施放【迷梦，流失，如露】后消耗1点。长夜月回合开始时，若无剩余充能，退出【至暗之谜】状态。」 param = [2, 2, 0.6, 0.3]",
         "skill": "ULTRA",
         "row": 10,
         "params": {
@@ -272,7 +299,7 @@
           "#4": 0.3
         }
       },
-      "_note": "「进入【至暗之谜】：敌方全体受到的伤害提高 **30%**、长夜月与忆灵「长夜」造成的伤害提高 **60%**、免疫控制」—— ① 状态 `APPLY_BUFF 至暗之谜` ✓；② 敌方易伤 `MODIFY_DAMAGE_TAKEN 0.3` + `coexist: true` ✓（与光锥/光环叠加 ✓）；③ 她与忆灵各一条 `ALL_DAMAGE_TYPE_BOOST 0.6` ✓。⚠ **单独成条**（不并进召唤那条）：`SummonCommandTest` 钉着\"召唤那条只声明 summon + command 两件事\" ✓，而且本条的 `target: summon` 必须在**召唤之后**解析 ✓ ⇒ 规则顺序上放在召唤那条**后面** ✓。⚠ 登记：「充能 2 点 / 忆灵施放【迷梦，流失，如露】消耗 1 点 / 无充能退出」用 `turns: 3` 近似 ✗；免疫控制未写 ✗。  ⚠ **一条规则**：`SUMMON` 必须在 `target: summon` 之前执行 ⇒ 它们同属一条（`do` 按顺序跑 ✓），这也满足了 `SummonCommandTest` 的\"她的终结技只有一条规则\" ✓。 ⚠ **按等级读**：易伤与暴击伤害份额取自终结技 #4 / #3。 ⭐ 2026-12-20：补「期间…免疫控制类负面状态」= do 末尾追加 `RESIST_DEBUFF kind: control percent: 1.0 turns: 3 target: self`（同属这条终结技规则，SummonCommandTest 钉的效果数由6改为7；星魂2的 effect_turns+2 同时延长到5）。判据 `EvernightRiddleImmunityTest`。"
+      "_note": "终结技的召唤、忆灵伤害、【至暗之谜】三件套与获得2点充能。① SUMMON→COMMAND_SUMMON 由长夜打出终结技伤害（见 cast_setup_effect）。② 状态、全敌易伤、自身与忆灵增伤、控制免疫全部 `permanent: true`，并用同一个名字 `char:1413/darkest_riddle` 命名；退出规则对该名字执行 REMOVE_STATE，一次摘净状态及其效果（BuffManager 的 named 循环）。③ 重放终结技前先对 self/all_enemies/all_summons 摘掉旧名字再挂，避免 `coexist: true` 把自己的易伤叠两层。④ 获得 2 点 `char:1413/darkest_riddle_charge`；星魂2 的额外 2 点由独立规则在同一 ULT_CAST 上追加。⑤ 忆灵若在状态期间重新被召唤，由 `darkest_riddle_raises_a_newly_summoned_evey` 把同名的 +60% 增伤补给它。判据 `EvernightDarkestRiddleChargeTest` 与 `EvernightRiddleImmunityTest`。"
     },
     {
       "on": "DEALING_DAMAGE",
@@ -781,6 +808,27 @@
       "_note": "「**施放后**，消耗全部【忆质】和生命值，并使「长夜」消失」—— 三句三个 op ✓：① `SPEND_RESOURCE` + **`spendAll`**（「全部」，不写数目 ✓）；② `CONSUME_HP` `scale: owner_max_hp` + `percent: 1.0`（「生命值」= 她自己的上限；op 内部的**下限 1 点**就是原文没说要死 ✓）；③ `DISMISS_SUMMON`（新 op，「消失」≠ 死亡 ✓，走 `perish()` 后 `SUMMON_LEFT` 照常公告 ✓）。⚠ 挂 `ATTACK_FINISHED` 而不是 `CAST_SETUP`：与 11413/1 那条同一个理由 —— 「施放**后**」是这一发**结算之后** ✓；这里的后果（把自己的忆质清零）若在伤害前发生，这一发就会按 0 点结算 ✗ —— 而伤害恰恰要按**这一发开始时**的点数算 ✓（`per_share` 读的是同一时刻）。⚠ 门 `actor == summon` + `from_skill_id == 7`：只有**长夜**施放它自己的槽 7 才触发 ✓（别人的忆灵不算 ✓）。【已把守：`EvernightDreamDumpTest`（50 点 ⇒ 伤害按 50 点算完，随后忆质归零、她降到 1 点生命、长夜离场 ✓）】"
     },
     {
+      "on": "ATTACK_FINISHED",
+      "id": "memosprite_dream_consumes_one_darkest_riddle_charge",
+      "when": [
+        "actor == summon",
+        "from_skill_id == 7"
+      ],
+      "do": [
+        {
+          "op": "SPEND_RESOURCE",
+          "resource": "char:1413/darkest_riddle_charge",
+          "amount": 1,
+          "target": "self",
+          "when": [
+            "self_resource:char:1413/darkest_riddle_charge >= 1"
+          ]
+        }
+      ],
+      "source": "1413 长夜月 终结技 晚安，全世界无眠: 「…忆灵「长夜」施放【迷梦，流失，如露】后消耗1点。」",
+      "_note": "「忆灵「长夜」施放【迷梦，流失，如露】后消耗1点」= ATTACK_FINISHED + actor==summon + from_skill_id==7 → SPEND_RESOURCE 充能 1。效果级 when 要求至少 1 点，所以没有至暗之谜时也能施放梦技（现存测试的目标），不会因 SPEND 报错；有充能时每发梦技扣 1。判据 `EvernightDarkestRiddleChargeTest`。"
+    },
+    {
       "on": "BATTLE_START",
       "id": "eidolon3_levels",
       "min_eidolon": 3,
@@ -1254,18 +1302,22 @@
       "_note": "星魂4「忆灵长夜的弱点闪击破效率**额外提高25%**」= TURN_START + min4 → 第二条 only target summon (+.25, buff char:1413/e4_break_efficiency_evey，target_when未见该标记才加)。判定：Evey合计+50%，其它我方忆灵+25%。判据 `EvernightTest.herFourthEidolonRaisesMemospriteBreakEfficiency`（需先触发一次TURN_START让aura上标）。"
     },
     {
-      "on": "BATTLE_START",
-      "id": "eidolon2_ult_adds_two_darkest_riddle_charges_via_turns",
+      "on": "ULT_CAST",
+      "id": "eidolon2_ult_adds_two_darkest_riddle_charges",
       "min_eidolon": 2,
+      "when": [
+        "actor == self"
+      ],
       "do": [
         {
-          "op": "MODIFY_RULE",
-          "rule": "ult_summons_and_darkens",
-          "effect_turns": 2
+          "op": "GAIN_RESOURCE",
+          "resource": "char:1413/darkest_riddle_charge",
+          "amount": 2,
+          "target": "self"
         }
       ],
       "source": "1413 长夜月 星魂 2 听，沉眠中的呓语: 「…施放终结技时，额外获得2点【至暗之谜】的充能。」",
-      "_note": "星魂2第三句「施放终结技时，额外获得 **2 点【至暗之谜】的充能**」= BATTLE_START + min2 → `MODIFY_RULE {rule: ult_summons_and_darkens, effect_turns:2}`，把该终结技的温度/易伤/增伤效果时长3→5（当前引擎把【至暗之谜】充能近似成 turns 时长，做梦技消耗充能未建模；这是与现有3-turns近似一致的代理）。判据 `EvernightTest.herSecondEidolonGivesTwoExtraDarkestRiddleCharges`（E0状态剩3，E2剩5）。⚠ 精确充能计数与梦技消耗未建模，仍属近似。"
+      "_note": "星魂2 第三句「施放终结技时，额外获得 2 点【至暗之谜】的充能」= 同一 ULT_CAST 上的独立 `GAIN_RESOURCE +2`（排在本体终结技规则之后，故 E0 为 2、E2 为 4）。不再是 turns 延长代理。判据 `EvernightTest.herSecondEidolonGivesTwoExtraDarkestRiddleCharges`。"
     },
     {
       "on": "SUMMON_LEFT",
@@ -1484,6 +1536,60 @@
       ],
       "source": "1413 长夜月 天赋 今夜与我同行: 「立即行动效果在忆灵「长夜」施放【迷梦，流失，如露】后方可再次触发。」",
       "_note": "梦技 ATTACK_FINISHED（actor==summon, from_skill_id==7）且已置位 → REMOVE_STATE internal:1413/memory_action_spent，使下次忆质到16再次触发立即行动。判据 `EvernightRiddleImmunityTest.sixteenMemoryMakesEveyActAgainOnlyAfterDream`。"
+    },
+    {
+      "on": "SUMMONED",
+      "id": "darkest_riddle_raises_a_newly_summoned_evey",
+      "when": [
+        "actor == summon",
+        "self has_state char:1413/darkest_riddle"
+      ],
+      "do": [
+        {
+          "op": "REMOVE_STATE",
+          "buff": "char:1413/darkest_riddle",
+          "target": "summon"
+        },
+        {
+          "op": "MODIFY_ATTR",
+          "attribute": "ALL_DAMAGE_TYPE_BOOST",
+          "permanent": true,
+          "coexist": true,
+          "buff": "char:1413/darkest_riddle",
+          "target": "summon",
+          "percent_from_skill_param": "ULTRA:2"
+        }
+      ],
+      "source": "1413 长夜月 终结技 晚安，全世界无眠: 「…长夜月和忆灵「长夜」造成的伤害提高60%…」",
+      "_note": "「期间…忆灵「长夜」造成的伤害提高60%」是状态存续期间的持续效果：旧的长夜消失后，战技或终结技再召唤她时仍是同一状态，新的忆灵也必须拿到同名的 +60% 增伤。SUMMONED 在终结技规则之后处理请求，故先 REMOVE_STATE 同名再重挂，避免把本体终结技刚给的那份叠成两份。判据 `EvernightDarkestRiddleChargeTest`。"
+    },
+    {
+      "on": "TURN_START",
+      "id": "darkest_riddle_ends_without_charge_at_her_turn_start",
+      "when": [
+        "actor == self",
+        "self has_state char:1413/darkest_riddle",
+        "self_resource:char:1413/darkest_riddle_charge < 1"
+      ],
+      "do": [
+        {
+          "op": "REMOVE_STATE",
+          "buff": "char:1413/darkest_riddle",
+          "target": "self"
+        },
+        {
+          "op": "REMOVE_STATE",
+          "buff": "char:1413/darkest_riddle",
+          "target": "all_enemies"
+        },
+        {
+          "op": "REMOVE_STATE",
+          "buff": "char:1413/darkest_riddle",
+          "target": "all_summons"
+        }
+      ],
+      "source": "1413 长夜月 终结技 晚安，全世界无眠: 「…长夜月回合开始时，若无剩余充能，退出【至暗之谜】状态。」",
+      "_note": "「长夜月回合开始时，若无剩余充能，退出【至暗之谜】状态」= TURN_START + actor==self + 持有状态 + 充能<1 → 对 self/all_enemies/all_summons 各 REMOVE_STATE 同名，摘掉状态、易伤、两处增伤与控制免疫。充能为 0 后状态并不立即结束，要等她自己的下一个回合开始；有剩余充能则什么都不做。判据 `EvernightDarkestRiddleChargeTest`。"
     }
   ],
   "resources": [
@@ -1513,6 +1619,12 @@
       "max": 2147483647,
       "source": "1413 忆灵技能4「与你，再见，无期」: 消失时按本次梦技消耗的【忆质】提高长夜月速度（最多计40点）。",
       "note": "在梦技 ATTACK_FINISHED(actor==summon, from_skill_id==7) 的 SPEND_RESOURCE 之前快照当前 myriad_essence；供 SUMMON_LEFT 的 farewell_speed_boost 读取。"
+    },
+    {
+      "id": "char:1413/darkest_riddle_charge",
+      "max": 2147483647,
+      "source": "1413 长夜月 终结技 晚安，全世界无眠: 「…获得2点【至暗之谜】的充能，忆灵「长夜」施放【迷梦，流失，如露】后消耗1点。长夜月回合开始时，若无剩余充能，退出【至暗之谜】状态。」",
+      "note": "至暗之谜的独立充能计数，不再是 turns 代理：终结技获得 2 点（星魂2 额外 +2），梦技施放后消耗 1 点，长夜月自己回合开始且为 0 时退出。文本没有给上限，故 max 用 Integer.MAX_VALUE（不设上限的既有约定）。"
     }
   ],
   "_gaps": [
@@ -1527,7 +1639,7 @@
     "⭐ **星魂6 第二句已落地（2026-12-20）**：`eidolon6_snapshots_dream_spent_memory`（ATTACK_FINISHED actor==summon + from_skill_id7 + min6，插在 `memosprite_dream_dump_spends_everything` 之前 → 用 `internal:1413/e6_dream_spent` 记录消耗前忆质）+ `eidolon6_refunds_thirty_percent_of_dream_spent_memory`（同事件、排在其后 → `GAIN_RESOURCE myriad_essence value: floor(spent×0.3)`）。判据 `EvernightTest.herSixthEidolonRefundsThirtyPercentOfDreamMemory`（20点输入，E5余3 vs E6余9，差6）。资源已在 resources 和 state_names 注册。",
     "⭐ **星魂2 第二句已落地（2026-12-20）**：`eidolon2_memory_gains_are_two_larger`（RESOURCE_CHANGED + `resource_changed:char:1413/myriad_essence` + `event_amount > 0` + min_eidolon2 + `!self has_state internal:1413/e2_memory_gain_guard` → APPLY_BUFF guard → GAIN_RESOURCE myriad_essence 2 → REMOVE_STATE guard；guard 防止额外gain递归）。判据 `EvernightTest.herSecondEidolonRaisesEveryMemoryGainByTwo`（E0开局1，E2开局3）。state_names 已登记 `internal:1413/e2_memory_gain_guard`。星魂2 仍余「施放终结技时额外获得2点至暗之谜充能」未写。",
     "⭐ **星魂4 已落地（2026-12-20，TURN_START aura实现）**：`eidolon4_all_memosprites_raise_break_efficiency` 与 `eidolon4_evey_raises_break_efficiency_further`（TURN_START + min4；每次对尚未持有 named buff 标记的忆灵加一次 WEAKNESS_BREAK_EFFICIENCY：all_summons +0.25、summon 再+0.25；target_when 防重复叠）。判据 `EvernightTest.herFourthEidolonRaisesMemospriteBreakEfficiency`。⚠ 实现取舍：SUMMONED 仅送到召唤者自己的表，Evernight收不到别人的召唤；故采用任意单位 TURN_START 补齐当前所有忆灵（新到场忆灵最迟下个任意单位回合开始获得），已如实登记。",
-    "⭐ **星魂2 第三句 已落地（近似，2026-12-20）**：`eidolon2_ult_adds_two_darkest_riddle_charges_via_turns`（BATTLE_START+min2 → `MODIFY_RULE ult_summons_and_darkens effect_turns:2`，把终结技的【至暗之谜】/易伤/增伤 turns 3→5）。判据 `EvernightTest.herSecondEidolonGivesTwoExtraDarkestRiddleCharges`（E0状态剩3、E2剩5）。⚠ 引擎没有独立「充能」资源，现有实现本就把充能近似成 turns（且没有梦技消耗1点）；故本句沿用同一近似，仅长度+2。精确充能计数待做；其余未完成面照旧。",
+    "⭐ **星魂2 第三句与终结技充能已精确落地（2026-12-20）**：新增资源 `char:1413/darkest_riddle_charge`（文本未给上限，max 按不设上限约定）。`ult_summons_and_darkens` 改 `permanent` + 同名 `char:1413/darkest_riddle` 具名效果并由 `GAIN_RESOURCE` 获得2点；星魂2的额外2点由 `eidolon2_ult_adds_two_darkest_riddle_charges` 在同一 `ULT_CAST` 追加（E0=2、E2=4，不再用 turns 代理）。`memosprite_dream_consumes_one_darkest_riddle_charge` 在梦技 ATTACK_FINISHED 扣1点（效果级 when 至少1点，无至暗时照旧可施放）；`darkest_riddle_ends_without_charge_at_her_turn_start` 只在长夜月自己的 TURN_START 且充能为0时对 self/all_enemies/all_summons 摘掉同名状态、易伤、两处增伤与免控。`darkest_riddle_raises_a_newly_summoned_evey` 让状态存续期间重新召唤的长夜也获得同名 +60%增伤；重放终结技先摘同名再重挂，不叠层。判据 `EvernightDarkestRiddleChargeTest`（每发梦技扣1、零充能要等回合开始才退出、退出摘净全部效果、重召唤补增伤、重放不叠层）与 `EvernightTest.herSecondEidolonGivesTwoExtraDarkestRiddleCharges`（E0/E2 的 2/4 点）。",
     "⭐ **忆灵技能4「与你，再见，无期」的消失加速已落地（2026-12-20）**：`farewell_snapshots_dream_spent_memory`（ATTACK_FINISHED actor==summon from_skill_id==7，在梦技消耗前快照 `char:1413/myriad_essence` 到 `internal:1413/farewell_spent`）；`memosprite_farewell_raises_her_speed`（SUMMON_LEFT actor==summon → MODIFY_ATTR SPEED percent_from = 0.10 + min(spent,40)/100，named buff `char:1413/farewell_speed_boost` permanent，同名替换不叠加）；`farewell_speed_boost_ends_at_her_turn_start`（actor==self 且持有该 buff → REMOVE_STATE + 清空快照）。判据 `EvernightFarewellSpeedTest`（非梦技离场只+10%；梦技消耗20点→+30%；消耗45→封顶+50%；再次施加不叠；长夜月下个TURN_START回基础速度）。",
     "⭐ **战技的获得忆质已落地（2026-12-20）**：`skill_grants_memory_and_extra_in_darkest_riddle`（SKILL_CAST actor==self → +2 忆质；效果级 when self 持有 `char:1413/darkest_riddle` 再 +12）。星魂2的获得+2由既有 `eidolon2_memory_gains_are_two_larger` 照常触发。判据 `EvernightSkillMemoryTest.skillGrantsTwoMemoryAndTwelveMoreOnlyInDarkestRiddle`（无状态+2、有状态+14；E2各次获得再+2）。",
     "⭐ **战技的召唤与已在场治疗已落地（2026-12-20）**：`skill_summons_and_heals_evey_if_present`（SKILL_CAST actor==self → SUMMON；`when: [self_summon_count >= 1]` 的效果再对 summon 按 target_max_hp 50% HEAL）。判据 `EvernightFarewellSpeedTest.herSkillSummonsAndHealsEveyWhenSheIsAlreadyOut`。",

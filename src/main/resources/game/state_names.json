@@ -1773,6 +1773,16 @@
       "key": "char:1413/darkest_riddle"
     },
     {
+      "name": "char:1413/darkest_riddle_charge",
+      "owner": "1413",
+      "kind": "char",
+      "used_by": [
+        "1413"
+      ],
+      "zh": "至暗之谜充能",
+      "key": "char:1413/darkest_riddle_charge"
+    },
+    {
       "name": "char:1413/long_night_dream_boost",
       "owner": "1413",
       "kind": "char",

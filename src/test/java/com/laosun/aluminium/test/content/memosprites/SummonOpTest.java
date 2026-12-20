@@ -93,8 +93,8 @@ public class SummonOpTest {
         // quoted at ("quoted at Lv10" as an ULTRA +9 raise). The level lives in that rule rather than in a `damage_level`
         // field on the damage effect.
         // Five now: the technique joined them on 2026-11-02 (「下一次战斗开始时…」 = a BATTLE_START rule).
-        // 9 now: dark-sky, candle-light, E2 CRIT DMG, E2 Darkest-Riddle duration and E6 RES penetration.
-        Assertions.assertEquals(9, TriggerTables.of(CASTORICE_LIKE).ruleCount(TriggerEvent.BATTLE_START));
+        // E2's extra charges moved to the Ultimate itself, so the battle-start rules no longer include a charge proxy.
+        Assertions.assertEquals(8, TriggerTables.of(CASTORICE_LIKE).ruleCount(TriggerEvent.BATTLE_START));
         Assertions.assertFalse(TriggerTables.of(CASTORICE_LIKE).isEmpty());
     }
 
