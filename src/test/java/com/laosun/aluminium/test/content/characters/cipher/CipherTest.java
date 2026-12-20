@@ -365,6 +365,32 @@ public class CipherTest {
         Assertions.assertEquals(240, recordedAtSpeed(170), "at 170+: +100% more record = 12% + 12%");
     }
 
+    /** Eidolon 4: after an ally attacks the Patron, Cipher adds one 50%-ATK Quantum additional-damage instance. */
+    @Test
+    public void herFourthEidolonAddsFiftyPercentQuantumDamageToThePatron() {
+        Assertions.assertEquals(1, additionalPatronHitsByCipher(0),
+                "E0: the Patron reaction's own talent instance is already tagged ADDITIONAL");
+        Assertions.assertEquals(2, additionalPatronHitsByCipher(4),
+                "E4: one more ADDITIONAL instance from Cipher (50% ATK Quantum)");
+    }
+
+    private static int additionalPatronHitsByCipher(int eidolon) {
+        Character cipher = CharacterFactory.create(CIPHER, LEVEL);
+        cipher.setEidolonRank(eidolon);
+        Character ally = CharacterFactory.create(ALLY, LEVEL);
+        Enemy enemy = BattleFixture.monster();
+        Battle battle = BattleFixture.started(List.of(cipher, ally), List.of(enemy), fixed());
+        battle.processRequests();
+        List<Damage> settled = new ArrayList<>();
+        battle.addDamageObserver((damage, applied, hpLoss, shieldAbsorbed, died) -> settled.add(damage));
+        battle.fire(com.laosun.aluminium.trigger.TriggerPayload.Simple.of(
+                TriggerEvent.ALLY_ATTACK, ally, enemy, 0, 0));
+        battle.processRequests();
+        return (int) settled.stream()
+                .filter(d -> d.getAttacker() == cipher && d.getType() == DamageType.ADDITIONAL)
+                .count();
+    }
+
     private static int recordedAtSpeed(double speed) {
         Character cipher = CharacterFactory.create(CIPHER, LEVEL);
         cipher.setAttribute(AttributeType.SPEED, new DoubleValue(speed));
