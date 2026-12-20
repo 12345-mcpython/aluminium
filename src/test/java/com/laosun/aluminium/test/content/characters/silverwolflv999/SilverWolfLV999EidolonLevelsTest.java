@@ -174,6 +174,43 @@ public class SilverWolfLV999EidolonLevelsTest {
                                 + unbounded));
     }
 
+    /** E3 also raises the enhanced basic and its three loot-box rows by one level, via their data slots. */
+    @Test
+    public void eidolonThreeRaisesTheEnhancedBasicAndThreeBoxRowsByOneLevel() {
+        Battle e3 = battleAt(3);
+        Character withEidolon = e3.characters().getFirst();
+        withEidolon.setCurrentEnergy(withEidolon.getMaxEnergy());
+        e3.castUltra(withEidolon, List.of(e3.enemyUnits().getFirst()));
+        e3.processRequests();
+        var enhanced = withEidolon.getSkills().get(SkillType.COMMON);
+        Assertions.assertEquals(8, enhanced.getSkillSlot(), "precondition: E3 cast installation puts slot 8 in COMMON");
+        int raisedLevel = withEidolon.skillLevel(enhanced);
+
+        Battle e0 = battleAt(0);
+        Character baseline = e0.characters().getFirst();
+        baseline.setCurrentEnergy(baseline.getMaxEnergy());
+        e0.castUltra(baseline, List.of(e0.enemyUnits().getFirst()));
+        e0.processRequests();
+        var plain = baseline.getSkills().get(SkillType.COMMON);
+        Assertions.assertEquals(8, plain.getSkillSlot());
+        int baseLevel = baseline.skillLevel(plain);
+        Assertions.assertEquals(baseLevel, raisedLevel,
+                "at the shipped max-level fixture both readings clamp at slot 8's 10 rows, so the effective level "
+                        + "cannot show the +1; probe the same skill at an unclamped base level below");
+        Assertions.assertEquals(2, withEidolon.skillLevel(enhanced.atSlot(8, 1)),
+                "E3's data skill_add_level names 150608 (+1): a level-1 slot-8 row is read at level 2");
+        Assertions.assertEquals(1, baseline.skillLevel(plain.atSlot(8, 1)),
+                "E0 leaves the same level-1 enhanced row at level 1");
+
+        var rule = withEidolon.getTriggerTable().rulesFor(TriggerEvent.BATTLE_START).stream()
+                .filter(r -> r.id().equals("p1506_e3_raises_skill_levels")).findFirst().orElseThrow();
+        List<Integer> namedDataSlots = rule.effects().stream()
+                .filter(e -> "RAISE_SKILL_LEVEL".equals(e.getOp()) && e.getSkillId() != null)
+                .map(EffectSpec::getSkillId).sorted().toList();
+        Assertions.assertEquals(List.of(8, 10, 12, 18), namedDataSlots,
+                "the enhanced basic plus 超超超大剑/爆爆爆炸蛋/怪怪怪味豆 all carry the +1 from eidolons.json");
+    }
+
     /**
      * E6's 增笑 lands with the Ultimate and not before it.
      */

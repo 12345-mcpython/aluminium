@@ -457,10 +457,30 @@
           "op": "RAISE_SKILL_LEVEL",
           "skill": "ELATION_EXTRA",
           "amount": 1
+        },
+        {
+          "op": "RAISE_SKILL_LEVEL",
+          "skill_id": 8,
+          "amount": 1
+        },
+        {
+          "op": "RAISE_SKILL_LEVEL",
+          "skill_id": 10,
+          "amount": 1
+        },
+        {
+          "op": "RAISE_SKILL_LEVEL",
+          "skill_id": 12,
+          "amount": 1
+        },
+        {
+          "op": "RAISE_SKILL_LEVEL",
+          "skill_id": 18,
+          "amount": 1
         }
       ],
-      "source": "1506 银狼LV.999 星魂 3 只有15级？谁填的: 「战技等级+2，最多不超过15级；普攻等级+1，最多不超过10级；欢愉技等级+1，最多不超过15级。」（eidolons.json 1506 E3 的 skill_add_level：150602+2、150601+1、150620+1…）",
-      "_note": "⭐ **数值直接量自 `eidolons.json` 的 `skill_add_level`** ✓，而**技能 id → 槽位**由 `skills.json` 的 `skill_id` 字段确认 ✓（150602→槽 2 = 战技 ✓、150601→槽 1 = 普攻 ✓、150620→槽 20 = 欢愉技 ✓）。⚠ **上界不用写** ✓：引擎把等级夹在该技能表自己的行数上 ✓（`CanHit.skillLevel` 的 `min(level, rows)` ✓）⇒ 原文的「最多不超过 15 级」**由数据行自动成立** ✓。⚠⚠ **E3 还有 4 项在这条之外** ✓（`150608`／`150610`／`150612`／`150618` = **强化普攻与其盲盒子技能** ✓）—— 它们住在**自己的槽位**（8／10／12／18 ✓），而**等级词表没有「`SkillType` 没命名的槽」的写法** ✓ ⇒ 照实**登记**、不近似 ✓。",
+      "source": "1506 银狼LV.999 星魂 3 只有15级？谁填的: 「战技等级+2，最多不超过15级；普攻等级+1，最多不超过10级；欢愉技等级+1，最多不超过15级。」（eidolons.json 1506 E3 的 skill_add_level：150602+2、150601+1、150620+1…）（eidolons.json 1506 E3 的 skill_add_level 还含 150608/150610/150612/150618 各+1；这里的 skill_id 是技能数据槽位8/10/12/18，不是完整技能编号。）",
+      "_note": "⭐ **数值直接量自 `eidolons.json` 的 `skill_add_level`** ✓，而**技能 id → 槽位**由 `skills.json` 的 `skill_id` 字段确认 ✓（150602→槽 2 = 战技 ✓、150601→槽 1 = 普攻 ✓、150620→槽 20 = 欢愉技 ✓）。⚠ **上界不用写** ✓：引擎把等级夹在该技能表自己的行数上 ✓（`CanHit.skillLevel` 的 `min(level, rows)` ✓）⇒ 原文的「最多不超过 15 级」**由数据行自动成立** ✓。✅ **E3 的全部 8 项现已落地（2026-12-20）**：除 SKILL+2、COMMON+1、ELATION_SKILL+1、ELATION_EXTRA+1 外，eidolons 数据的 skill_add_level 还含强化普攻与其盲盒子技能 `150608/150610/150612/150618` 各+1。引擎的 RAISE_SKILL_LEVEL 现允许在角色本人身上用 `skill_id` 指定**数据槽位**（这里是8/10/12/18，不是完整技能编号150608），与 `memosprite:true` 的忆灵数据槽区分；CanHit.skillLevel 对 Character 也会把该数据槽的 per-battle raise 加入并仍由表行数夹取。判据新增于 `SilverWolfLV999EidolonLevelsTest`。",
       "when": []
     },
     {
