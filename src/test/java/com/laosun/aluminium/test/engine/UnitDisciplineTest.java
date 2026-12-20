@@ -85,6 +85,9 @@ public class UnitDisciplineTest {
             "event_amount",
             // Whether THIS cast actually paid skill points: a 1/0 flag, not a fraction. Added with 1502 talent
             // 「本次攻击若消耗战技点…」 - category BPSKILL cannot answer it because a waived Skill spends nothing.
+            // The event actor's character id; a character id is a whole number, not a 0..1 share. Reader: 1505
+            // slot29 opens its Energy Bank when Aha (1511) is the ULT_CAST actor.
+            "actor_cid",
             "skill_point_spent_this_cast");
 
     /**

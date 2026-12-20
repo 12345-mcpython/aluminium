@@ -2317,7 +2317,8 @@
       "owner": "1511",
       "kind": "char",
       "used_by": [
-        "1511"
+        "1511",
+        "1505"
       ],
       "zh": "欢愉万相",
       "key": "char:1511/elation_all"
@@ -4477,6 +4478,36 @@
       ],
       "zh": "忆质满16触发长夜立即行动后的等待梦技重置标记",
       "key": "internal:1413/memory_action_spent"
+    },
+    {
+      "name": "char:1505/pages_to_petals_tally",
+      "owner": "1505",
+      "kind": "char",
+      "used_by": [
+        "1505"
+      ],
+      "zh": "绝活共赏累计值",
+      "key": "char:1505/pages_to_petals_tally"
+    },
+    {
+      "name": "char:1505/pages_to_petals_ready",
+      "owner": "1505",
+      "kind": "char",
+      "used_by": [
+        "1505"
+      ],
+      "zh": "书中折花·下一次终结技强化",
+      "key": "char:1505/pages_to_petals_ready"
+    },
+    {
+      "name": "char:1505/pages_to_petals_active",
+      "owner": "1505",
+      "kind": "char",
+      "used_by": [
+        "1505"
+      ],
+      "zh": "书中折花·本次终结技强化",
+      "key": "char:1505/pages_to_petals_active"
     }
   ]
 }

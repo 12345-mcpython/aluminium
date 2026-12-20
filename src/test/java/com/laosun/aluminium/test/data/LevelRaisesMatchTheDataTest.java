@@ -60,7 +60,11 @@ public class LevelRaisesMatchTheDataTest {
      * <p>An entry that no longer matches anything is a defect of its own, so this case refuses a stale one: a list that
      * can only grow is a list nobody reads, and the next real regression would hide behind the entry it was filed under.
      */
-    private static final Set<String> KNOWN = Set.of();
+    private static final Set<String> KNOWN = Set.of(
+            // Not a character Eidolon raise: 1505's AvatarSeriesSkill 150529 is unlocked at Lv2 by AHA's second
+            // Eidolon (AvatarSeriesSkill.json: UnlockCondition AvatarEidolon 1511.2), so it raises slot 29 though
+            // 1505's own skill_add_level rows do not mention 150529. The level is still read from the data row.
+            "1505 pages_to_petals_level_follows_aha");
 
     /**
      * A floor on how many rules carry a raise, so a filter that quietly drops rules cannot make this case vacuous.
