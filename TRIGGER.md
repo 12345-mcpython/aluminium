@@ -303,6 +303,7 @@ _note  _source  _status  _gaps  _divergences  _changelog  _literal_reason  _comm
 | `eidolon` | 星魂等级 |
 | `from_skill_id` / `damage_skill_key` | 技能 id / key |
 | `counted_laughs` | 【笑点】计数 |
+| `ELATION_SKILL_DAMAGE_BOOST` | 仅 `ElationDamage` 技能行实例的独立最终倍率（与增笑/普通增伤桶相区分；1502 E4 的指定阿哈额外回合 ×1.5，`SkillExecutor.hit` 读取，作用于真实欢愉技行） |
 | `self_performance_order` / `actor_performance_order` | 参演编号（阿哈时刻里欢愉技的出场顺序，编号越小越先）—— 规则主人 / 事件发起者的那个数，写在角色文件头 `performance_order`；比较两个单位写 `actor_performance_order < self_performance_order`（读者 1505 行迹 瞰众乐）。不是角色、或文件没声明编号（1511 阿哈「无视参演编号」）答 NaN ⇒ 判假 |
 | `hit_index` | 这一发是**本次施放的第几段**（0 起；不在施放里为 −1）⇒ 「终结技首段」= `hit_index == 0`、「从第 4 段起」= `hit_index >= 3` |
 | `aha_moment_already_open` | 本次施放在**开启自己的阿哈时刻之前**，是否已经有存活队友持有 `elation:aha_instant`（1 = 是，0 = 否，不在施放里为 NaN）。⚠ `SkillExecutor` 在 `CAST_SETUP` 之前就给施放者补上这个状态，所以单看 `self has_state elation:aha_instant` 分不出「刚开启」与「本来就在时刻里」；读者 1513 星魂 6「在阿哈时刻外施放时不再消耗【热意】」|

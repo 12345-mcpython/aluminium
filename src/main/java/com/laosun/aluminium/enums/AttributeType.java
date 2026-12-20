@@ -333,7 +333,16 @@ public enum AttributeType {
      * <b>damage</b>, while this one scales the <b>toughness</b> a hit removes. The two are separate numbers in the game
      * tables, and folding them would make every 「击破特攻」 bonus also shorten every bar.
      */
-    @SerializedName("weakness_break_efficiency") WEAKNESS_BREAK_EFFICIENCY("weakness_break_efficiency");
+    @SerializedName("weakness_break_efficiency") WEAKNESS_BREAK_EFFICIENCY("weakness_break_efficiency"),
+    /**
+     * Multiplier for damage instances produced by an {@code ElationDamage} skill row (1502 Yaoguang E4: her
+     * ultimate-queued Aha extra turn makes allies' Elation-skill damage 150% of its original value).
+     *
+     * <p>Deliberately its own attribute: {@code DamageType.ELATION} is unboostable, so the ordinary DMG-boost,
+     * base-multiplier and final-boost zones skip it. This one is read only in {@code SkillExecutor.hit} for a real
+     * {@code ELATION_DAMAGE} row, and multiplies the already fully-priced Elation instance as its own final factor.
+     */
+    @SerializedName("elation_skill_damage_boost") ELATION_SKILL_DAMAGE_BOOST("elation_skill_damage_boost");
 
     /**
      * The per-element penetration constant for {@code element}, or the all-type {@link #DAMAGE_PENETRATION} when the

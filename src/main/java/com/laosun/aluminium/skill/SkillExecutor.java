@@ -1060,6 +1060,14 @@ public final class SkillExecutor {
         double settledBase = damageType == DamageType.ELATION
                 ? base * (1 + user.getAttribute(com.laosun.aluminium.enums.AttributeType.ELATION_DAMAGE_BOOST).get()) * (1 + user.getAttribute(com.laosun.aluminium.enums.AttributeType.ELATION_DAMAGE_AMP).get()) * battle.elationLaughMultiplier()
                 : base;
+        if (damageType == DamageType.ELATION && data != null
+                && data.getCategory() == SkillCategory.ELATION_DAMAGE) {
+            // A scope narrower than Elation damage itself: 1502 E4 says an ally's ELATION SKILL (not every Elation
+            // instance, and not the other side's) is 150% of its original value. Ordinary boost/base-multi zones skip
+            // ELATION by design, so this final factor is read here, where both the type and cast category are known.
+            settledBase *= 1 + user.getAttribute(
+                    com.laosun.aluminium.enums.AttributeType.ELATION_SKILL_DAMAGE_BOOST).get();
+        }
         Damage damage = new Damage(user, target, element, damageType, settledBase,
                 data == null ? SkillCategory.UNSPECIFIED : data.getCategory());
         if (elationFollowUp) {

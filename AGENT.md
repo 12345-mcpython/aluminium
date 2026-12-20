@@ -192,6 +192,7 @@
   `DAMAGE` 的 `stack_cost_buff` + `stack_cost_per_hit`（无 `times`/`times_from` 时按当前层数和存活目标逐发续打，每发真正命中前才扣层）+ `stack_cost_record`（清零后累加实际扣层，供后续返还读）；读者 1504 强化天赋逐发耗 4 层【婪酣】、击杀转标续打（判据 `StackCostDamageTest`、`AshveilChainTest`）。
   `DAMAGE` 的 `times_from: "target_stacks:<计数器>"`：对每个候选目标分别按它自己的层数重复结算（不与 split/stack_cost 同用）；读者 1410 海瑟音结界报复 DoT（判据 `TargetStacksDamageTest`、`HysilensBarrierRetaliationTest`）。
   `RAISE_SKILL_LEVEL { skill_id }`（不带 `memosprite`）可提升角色自己没有 `SkillType` 命名的数据槽位（1506 E3 的强化普攻与盲盒子技能8/10/12/18）；`CanHit.skillLevel` 对 Character 同时读该 per-battle 数据槽等级，命中同一行时优先数据槽、不与 SkillType raise 相加（判据 `SilverWolfLV999EidolonLevelsTest`）。
+  `AttributeType.ELATION_SKILL_DAMAGE_BOOST`：仅对 `SkillExecutor` 结算的真实 `ElationDamage` 技能行在欢愉公式之后再乘 `(1+属性)`，不触碰其他欢愉实例；`DamageType.ELATION` 不吃普通增伤/基础倍率/终伤桶，E4的「原伤害150%」需此独立槽（1502，判据 `YaoGuangEidolonFourTest`）。
   `WAIVE_SKILL_COST { skill_id }` 按数据槽免除战技点，在施放前生效（`CastService` 结算技能点之前）；`SUPER_BREAK`
   取事件 actor 的攻击者面板，以 `SUPER_BREAK` 伤害类型结算。
 - HP 设置：`SET_HP` 把一个单位的当前生命直接设为数值（`scale` + `percent` 或 `value`；不低于 1 点）。
