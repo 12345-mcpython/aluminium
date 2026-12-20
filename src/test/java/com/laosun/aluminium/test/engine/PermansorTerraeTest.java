@@ -123,6 +123,34 @@ public class PermansorTerraeTest {
         return before - victim.getCurrentHp();
     }
 
+    /** Eidolon 6: the current Bondmate ignores 12% of the enemy's Defence when dealing damage. */
+    @Test
+    public void hisSixthEidolonBondmateIgnoresTwelvePercentDefence() {
+        double e5 = bondmateDamageAgainstMonster(5);
+        double e6 = bondmateDamageAgainstMonster(6);
+        Assertions.assertTrue(e5 > 0, "precondition: the Bondmate's hit resolves");
+        Assertions.assertTrue(e6 > e5 * 1.02,
+                "E6 ignores 12% of enemy DEF, so the same hit deals strictly more damage (E5=" + e5 + ", E6=" + e6 + ")");
+    }
+
+    private static double bondmateDamageAgainstMonster(int eidolon) {
+        Character dhpt = CharacterFactory.create(DHPT, LEVEL);
+        dhpt.setEidolonRank(eidolon);
+        Character ally = CharacterFactory.create(ALLY, LEVEL);
+        Enemy enemy = BattleFixture.monster();
+        Battle battle = BattleFixture.started(List.of(dhpt, ally), List.of(enemy), fixed());
+        battle.processRequests();
+        battle.castImmediate(dhpt.getSkills().get(SkillType.SKILL), dhpt, List.of(ally));
+        battle.processRequests();
+        Assertions.assertTrue(ally.getBuffManager().hasState("char:1414/comrade"), "precondition: ally is the Bondmate");
+        double before = enemy.getCurrentHp();
+        battle.applyDamage(enemy, new com.laosun.aluminium.damage.Damage(ally, enemy,
+                com.laosun.aluminium.enums.DamageElement.PHYSICAL,
+                com.laosun.aluminium.enums.DamageType.NORMAL, 1000));
+        battle.processRequests();
+        return before - enemy.getCurrentHp();
+    }
+
 
     private static Random fixed() {
         return BattleFixture.alwaysRoll(1.0);
