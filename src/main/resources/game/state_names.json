@@ -4313,6 +4313,16 @@
       ],
       "zh": "长夜消失后长夜月的速度提高",
       "key": "char:1413/farewell_speed_boost"
+    },
+    {
+      "name": "char:1413/memory_control_guard",
+      "owner": "1413",
+      "kind": "char",
+      "used_by": [
+        "1413"
+      ],
+      "zh": "忆质不少于16时的免控与净化守护",
+      "key": "char:1413/memory_control_guard"
     }
   ]
 }

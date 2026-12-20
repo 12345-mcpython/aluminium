@@ -5,8 +5,10 @@ import com.laosun.aluminium.entity.Character;
 import com.laosun.aluminium.enums.DebuffClass;
 import com.laosun.aluminium.enums.AttributeType;
 import com.laosun.aluminium.enums.SkillType;
+import com.laosun.aluminium.enums.TriggerEvent;
 import com.laosun.aluminium.entity.Summon;
 import com.laosun.aluminium.test.support.BattleFixture;
+import com.laosun.aluminium.trigger.TriggerPayload;
 import com.laosun.aluminium.utils.CharacterFactory;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
@@ -48,5 +50,25 @@ public class EvernightRiddleImmunityTest {
         Assertions.assertEquals(base + 0.15, evey.getAttribute(AttributeType.CRIT_ATTACK).get(), 1e-9,
                 "two of Evernight's turn boundaries end the 2-turn Skill buff; the +15% dark-sky trace buff "
                         + "(clocked on Evey herself) remains");
+    }
+
+    @Test
+    public void memoryAtSixteenCleansesAndGuardsControl() {
+        Character her = CharacterFactory.create(1413, 80);
+        Battle battle = BattleFixture.started(List.of(her), List.of(BattleFixture.monster()), BattleFixture.seeded());
+        battle.processRequests();
+        String memory = "char:1413/myriad_essence";
+        double before = her.getBuffManager().debuffResistOf(DebuffClass.CONTROL);
+        her.getResources().get(memory).setValue(16);
+        battle.fire(TriggerPayload.ResourceChanged.of(TriggerEvent.RESOURCE_CHANGED, her, memory, 16));
+        battle.processRequests();
+        Assertions.assertTrue(her.getBuffManager().debuffResistOf(DebuffClass.CONTROL) > before,
+                "at 16 Memoria she gains control immunity");
+        Assertions.assertEquals(1.0, her.getBuffManager().debuffResistOf(DebuffClass.CONTROL), 1e-9);
+        her.getResources().get(memory).setValue(0);
+        battle.fire(TriggerPayload.ResourceChanged.of(TriggerEvent.RESOURCE_CHANGED, her, memory, -16));
+        battle.processRequests();
+        Assertions.assertEquals(before, her.getBuffManager().debuffResistOf(DebuffClass.CONTROL), 1e-9,
+                "falling below 16 removes the memory-threshold guard");
     }
 }

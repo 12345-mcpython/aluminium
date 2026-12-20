@@ -1396,6 +1396,50 @@
       ],
       "source": "1413 长夜月 战技 白昼悄然离去 (141302): 「…召唤忆灵「长夜」…若忆灵「长夜」已在场，为其回复等同于其生命上限50%的生命值。」",
       "_note": "`SKILL_CAST` + actor==self → `SUMMON`（召唤长夜；已在场时由引擎的召唤入口保持同一忆灵）→ 效果级 `when: [self_summon_count >= 1]` 的 `HEAL target: summon, scale: target_max_hp, percent: 0.5`（已在场回复长夜生命上限的50%）。判据 `EvernightFarewellSpeedTest.herSkillSummonsAndHealsEveyWhenSheIsAlreadyOut`。"
+    },
+    {
+      "on": "RESOURCE_CHANGED",
+      "id": "talent_memory_at_sixteen_cleanses_and_guards_control",
+      "when": [
+        "resource_changed:char:1413/myriad_essence",
+        "self_resource:char:1413/myriad_essence >= 16",
+        "!self has_state char:1413/memory_control_guard"
+      ],
+      "do": [
+        {
+          "op": "DISPEL",
+          "kind": "control",
+          "target": "self"
+        },
+        {
+          "op": "RESIST_DEBUFF",
+          "kind": "control",
+          "percent": 1.0,
+          "permanent": true,
+          "buff": "char:1413/memory_control_guard",
+          "target": "self"
+        }
+      ],
+      "source": "1413 长夜月 天赋 今夜与我同行: 「长夜月持有的【忆质】大于等于16点时，解除并免疫控制类负面状态…」",
+      "_note": "忆质≥16的两半控制效果：`RESOURCE_CHANGED` + resource_changed myriad_essence + `self_resource >= 16` + 未持有 guard → `DISPEL kind: control`（解除现有控制）+ 具名 `RESIST_DEBUFF kind: control percent:1.0 permanent buff: char:1413/memory_control_guard`（之后免控）。判据 `EvernightRiddleImmunityTest.memoryAtSixteenCleansesAndGuardsControl`。"
+    },
+    {
+      "on": "RESOURCE_CHANGED",
+      "id": "talent_memory_below_sixteen_ends_control_guard",
+      "when": [
+        "resource_changed:char:1413/myriad_essence",
+        "self_resource:char:1413/myriad_essence < 16",
+        "self has_state char:1413/memory_control_guard"
+      ],
+      "do": [
+        {
+          "op": "REMOVE_STATE",
+          "buff": "char:1413/memory_control_guard",
+          "target": "self"
+        }
+      ],
+      "source": "1413 长夜月 天赋 今夜与我同行: 「长夜月持有的【忆质】大于等于16点时，解除并免疫控制类负面状态…」",
+      "_note": "「大于等于16点时」的持续条件：`RESOURCE_CHANGED` 时若 `self_resource < 16` 且仍持有具名 guard → `REMOVE_STATE char:1413/memory_control_guard`；下降事件（梦技消耗全部忆质）立即移除免控。判据 `EvernightRiddleImmunityTest.memoryAtSixteenCleansesAndGuardsControl`。"
     }
   ],
   "resources": [
@@ -1444,6 +1488,7 @@
     "⭐ **战技的获得忆质已落地（2026-12-20）**：`skill_grants_memory_and_extra_in_darkest_riddle`（SKILL_CAST actor==self → +2 忆质；效果级 when self 持有 `char:1413/darkest_riddle` 再 +12）。星魂2的获得+2由既有 `eidolon2_memory_gains_are_two_larger` 照常触发。判据 `EvernightSkillMemoryTest.skillGrantsTwoMemoryAndTwelveMoreOnlyInDarkestRiddle`（无状态+2、有状态+14；E2各次获得再+2）。",
     "⭐ **战技的召唤与已在场治疗已落地（2026-12-20）**：`skill_summons_and_heals_evey_if_present`（SKILL_CAST actor==self → SUMMON；`when: [self_summon_count >= 1]` 的效果再对 summon 按 target_max_hp 50% HEAL）。判据 `EvernightFarewellSpeedTest.herSkillSummonsAndHealsEveyWhenSheIsAlreadyOut`。",
     "⭐ **终结技【至暗之谜】的免疫控制已落地（2026-12-20）**：`ult_summons_and_darkens` 的 do 末尾追加第7个效果 `RESIST_DEBUFF kind: control percent: 1.0 turns: 3 target: self`，与状态/增伤同寿，E2 effect_turns+2 一并延长为5回合；SummonCommandTest 的 pinned effect count 6→7。判据 `EvernightRiddleImmunityTest`。",
-    "⭐ **战技暴伤buff的计时锚点已修正（2026-12-20）**：`her_skill_raises_our_memosprites_crit_damage` 与四条 `trace_clear_sky_remembrance_count_*` 的 `MODIFY_ATTR CRIT_ATTACK` 补 `ticks_on: self`；原文「长夜月每回合开始时持续回合数减1」/「战技持续期间」⇒ 钟只在长夜月自己的回合边界扣，不按各忆灵自己的回合扣。判据 `EvernightRiddleImmunityTest.skillCritDamageDurationTicksOnHerTurns`。"
+    "⭐ **战技暴伤buff的计时锚点已修正（2026-12-20）**：`her_skill_raises_our_memosprites_crit_damage` 与四条 `trace_clear_sky_remembrance_count_*` 的 `MODIFY_ATTR CRIT_ATTACK` 补 `ticks_on: self`；原文「长夜月每回合开始时持续回合数减1」/「战技持续期间」⇒ 钟只在长夜月自己的回合边界扣，不按各忆灵自己的回合扣。判据 `EvernightRiddleImmunityTest.skillCritDamageDurationTicksOnHerTurns`。",
+    "⭐ **天赋的忆质≥16净化与免控已落地（2026-12-20）**：`talent_memory_at_sixteen_cleanses_and_guards_control`（RESOURCE_CHANGED myriad_essence >=16且无guard → DISPEL kind control + RESIST_DEBUFF control 1.0 permanent 具名 `char:1413/memory_control_guard`）；`talent_memory_below_sixteen_ends_control_guard`（<16且持有guard → REMOVE_STATE）。判据 `EvernightRiddleImmunityTest.memoryAtSixteenCleansesAndGuardsControl`。仍未写：≥16时若长夜在场使其立即行动（及梦技后才可再次触发）。"
   ]
 }
