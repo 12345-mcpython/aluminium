@@ -15,7 +15,8 @@
     "⛔ 【血仇】「防御力保持为 0」未写（需要钉住/乘法修饰）",
     "✅ **「受到致命攻击时不会倒下、清空充能、退出【血仇】、回复 50% 生命上限」已落地**：`bloodfeud_survives_a_lethal_blow_and_ends`（`LETHAL_DAMAGE` + `self has_state 血仇` → `SPEND_RESOURCE spendAll` + `REMOVE_STATE 血仇` + `HEAL 50%` 上限），判据 `Mydei1404Test.aLethalBlowEndsItAndHeSurvives` / `withoutBloodfeudTheBlowKills`。⭐ 原登记说过期了：这条早就写完并有两条判据（一条正、一条反）。",
     "⛔ 150 点【弑神登神】优先攻击终结技标记目标 / 1415 忆灵技 8 免费施放未写。**星魂已读（2026-11-11）**：2 前半 = `eidolon2_the_bloodfeud_pierces_fifteen_percent`（`DEALING_DAMAGE` + `self has_state 血仇` + `MODIFY_ATTR DEFENCE_IGNORE 0.15` + `instance: true`）；4 = `eidolon4_the_bloodfeud_crits_harder`（同形，`CRIT_ATTACK 0.3`）+ `eidolon4_a_hit_heals_ten_percent`（`TAKING_HIT` → `HEAL 10% 生命上限`）；6 前半 = `eidolon6_enters_bloodfeud_at_once`（`APPLY_BUFF 血仇` + 状态自己的 `生命上限 +50%`）；3/5 = 等级（早就在）。判据 `Mydei1404Test`。⛔ **仍未写**：① 星魂 1「【弑神登神】主目标**伤害倍率 +30%**，且**变成对敌方全体**造成等同主目标倍率的虚数伤害」—— 倍率与目标形状都来自**技能行**（`MODIFY_RULE` 改不了行）；② 星魂 2 后半「接受治疗后 **40%** 治疗数值转化为充能，累计不超过 **40** 点，任意单位行动后重置」—— 要一个**每次行动重置的累计器** ✗；③ ✅ 星魂 6 后半「【弑神登神】所需充能**降低至 100 点**」**已落地（2026-12-03）**：`bloodfeud_godslayer_at_a_hundred_eidolon6` 是基础那条的 E6 变体（门槛与 `SPEND_RESOURCE` 都是 100，基础那条加 `max_eidolon: 5` 互斥），判据 `Mydei1404Test.theSixthEidolonLowersTheGodslayerCostToOneHundred`。",
-    "⭐ 以上 2026-12-20 新增两条 HP_LOST 规则（计入规则数）；本轮未解决其它 gap：#2【血仇】防御保持0、#3 星魂1、#4 星魂2后半/150点优先目标/1415忆灵技8免费施放。"
+    "⭐ 以上 2026-12-20 新增两条 HP_LOST 规则（计入规则数）；本轮未解决其它 gap：#2【血仇】防御保持0、#3 星魂1、#4 星魂2后半/150点优先目标/1415忆灵技8免费施放。",
+    "⭐ **星魂2后半 已落地（2026-12-20）**：`eidolon2_healing_converts_forty_percent_to_charge`（HEALED + target==self + min2 → GAIN_RESOURCE `internal:1404/e2_heal_converted` value floor(event_amount×0.4)，资源max40 → 再 GAIN_RESOURCE talent_charge `amountFromPrevious:true`（只用实际计入部分））；`eidolon2_heal_conversion_window_resets_on_turn_end`（TURN_END 无actor条件 → SPEND_RESOURCE 该资源 spendAll）。判据 `Mydei1404Test.eidolon2HealingConvertsFortyPercentUpToFortyPoints`（60%伤→清零charge→大治疗 → +40且窗口用满；敌方作为任意单位的TURN_END后窗口归零、已有charge保留）。资源已在 resources+state_names 注册。"
   ],
   "resources": [
     {
@@ -23,6 +24,12 @@
       "max": 200,
       "source": "1404 万敌 天赋 以血还血 (140404, Enhance): 「每损失1%生命值积攒1点充能，最多积攒200点。充能达到100时消耗100点充能进入【血仇】状态…」",
       "note": "上限 **200** 是**文档原话** ✓（「最多积攒 200 点」✓），不是从数据推的 ✓。⚠ 本文件只声明**容量** ✓ 与两处**固定**获取（秘技 +50 ✓、终结技 +20 ✓）；「每损失 1% 生命值积攒 1 点」这个**按比例**的获取 ✗ 与「达到 100/150 点时的阈值行为」✗ 都登记在 `level_convention` 里 ✓。"
+    },
+    {
+      "id": "internal:1404/e2_heal_converted",
+      "max": 40,
+      "source": "1404 万敌 星魂 2 后半: 「接受治疗后40%治疗数值转化为充能，累计不超过40点，任意单位行动后重置。」",
+      "note": "每次结算窗口的40点上限余量（消耗性计数器）：HEALED时把 floor(event_amount×0.4) 记入该资源，其 actual credited 再按 amountFromPrevious 转入 talent_charge；任意单位TURN_END时 spendAll 归零。"
     }
   ],
   "rules": [
@@ -594,6 +601,59 @@
       ],
       "source": "1404 万敌 天赋 血仇: 「……受到致命攻击时…清空充能退出血仇状态并回复…」",
       "_note": "配合上一条：致命攻击的 HP_LOST 事件被 guard 跳过后，此条（同事件、排在 gain 规则之后）清掉 `internal:1404/lethal_guard`，使后续真实损失重新正常积攒充能。"
+    },
+    {
+      "on": "HEALED",
+      "id": "eidolon2_healing_converts_forty_percent_to_charge",
+      "min_eidolon": 2,
+      "when": [
+        "target == self"
+      ],
+      "do": [
+        {
+          "op": "GAIN_RESOURCE",
+          "resource": "internal:1404/e2_heal_converted",
+          "value": {
+            "type": "floor",
+            "input": {
+              "type": "mul",
+              "inputs": [
+                {
+                  "type": "event_amount"
+                },
+                {
+                  "type": "const",
+                  "value": 0.4
+                }
+              ]
+            }
+          },
+          "target": "self"
+        },
+        {
+          "op": "GAIN_RESOURCE",
+          "resource": "internal:1404/talent_charge",
+          "amountFromPrevious": true,
+          "target": "self"
+        }
+      ],
+      "source": "1404 万敌 星魂 2 后半: 「接受治疗后会将40%的治疗数值转化为充能，累计转化的充能不超过40点。任意单位行动后重置可累计的充能。」",
+      "_note": "星魂2后半：「接受治疗后 **40%** 治疗数值转化为充能，累计不超过 **40 点**，任意单位行动后重置」= HEALED + target==self + min_eidolon2 → ① `GAIN_RESOURCE internal:1404/e2_heal_converted value: floor(event_amount×0.4)`（max40，实际计入的部分被cap截断）→ ② `GAIN_RESOURCE internal:1404/talent_charge amountFromPrevious:true`（读到上一步实际credited，只有进入窗口余量的那部分转充能）。`eidolon2_heal_conversion_window_resets_on_turn_end`（TURN_END 无actor条件 → SPEND_RESOURCE 该资源 spendAll）在任意单位行动结束后归零。判据 `Mydei1404Test.eidolon2HealingConvertsFortyPercentUpToFortyPoints`。"
+    },
+    {
+      "on": "TURN_END",
+      "id": "eidolon2_heal_conversion_window_resets_on_turn_end",
+      "min_eidolon": 2,
+      "do": [
+        {
+          "op": "SPEND_RESOURCE",
+          "resource": "internal:1404/e2_heal_converted",
+          "spendAll": true,
+          "target": "self"
+        }
+      ],
+      "source": "1404 万敌 星魂 2 后半: 「接受治疗后会将40%的治疗数值转化为充能，累计转化的充能不超过40点。任意单位行动后重置可累计的充能。」",
+      "_note": "「任意单位行动后重置」= TURN_END（无actor条件，任意单位的回合结束都会到本表）→ `SPEND_RESOURCE internal:1404/e2_heal_converted spendAll target:self` 清掉窗口余量；下一次治疗重新有40点额度。判据 `Mydei1404Test.eidolon2HealingConvertsFortyPercentUpToFortyPoints`。"
     }
   ]
 }

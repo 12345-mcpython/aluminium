@@ -411,6 +411,34 @@ public class Mydei1404Test {
                 "the one-shot guard is cleared after that HP_LOST");
     }
 
+    /** E2: healing pays 40% of the healed amount into charge, capped at 40 per window, reset after any unit's turn. */
+    @Test
+    public void eidolon2HealingConvertsFortyPercentUpToFortyPoints() {
+        Character him = CharacterFactory.create(MYDEI, 80, false, null, null, 2);
+        Battle battle = BattleFixture.started(List.of(him), List.of(BattleFixture.monster()),
+                BattleFixture.seeded());
+        battle.processRequests();
+        battle.applyTrueDamage(battle.enemies().getFirst(), him, DamageElement.ICE, him.getMaxHp() * 0.6);
+        battle.processRequests();
+        him.getResources().get(CHARGE).setValue(0);
+        double before = him.getResources().value(CHARGE);
+        double healed = battle.heal(him, him, 5000);
+        battle.processRequests();
+        Assertions.assertTrue(healed * 0.4 >= 40,
+                "precondition: the heal's 40% exceeds the 40-point window cap (healed " + healed + ")");
+        Assertions.assertEquals(before + 40, him.getResources().value(CHARGE), 1e-9,
+                "healing converts 40%, capped at 40 points");
+        Assertions.assertEquals(40, him.getResources().value("internal:1404/e2_heal_converted"),
+                "the window allowance is now used up");
+
+        battle.fire(TriggerPayload.Simple.of(TriggerEvent.TURN_END, battle.enemies().getFirst(), him, 0, 0));
+        battle.processRequests();
+        Assertions.assertEquals(0, him.getResources().value("internal:1404/e2_heal_converted"),
+                "any unit's turn end resets the window allowance");
+        Assertions.assertEquals(before + 40, him.getResources().value(CHARGE), 1e-9,
+                "the reset itself does not remove already credited charge");
+    }
+
     // ==================================================================
     // Helpers.
 

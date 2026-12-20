@@ -1377,6 +1377,16 @@
       "key": "internal:1404/lethal_guard"
     },
     {
+      "name": "internal:1404/e2_heal_converted",
+      "owner": "1404",
+      "kind": "internal",
+      "used_by": [
+        "1404"
+      ],
+      "zh": "星魂2治疗转充能窗口已用额度",
+      "key": "internal:1404/e2_heal_converted"
+    },
+    {
       "name": "char:1404/blood_feud",
       "owner": "1404",
       "kind": "char",
