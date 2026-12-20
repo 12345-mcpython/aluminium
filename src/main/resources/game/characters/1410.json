@@ -14,7 +14,7 @@
     "⛔ 天赋：四选一 DoT（风化/裂伤/灼烧/触电）+ 优先不同状态 + 100% 基础概率未写",
     "⛔ 1415 忆灵技 22 最后一句：使目标身上的持续伤害立即产生 #2%/#3% 伤害未写",
     "✅ **星魂已读，1（前半）/ 3 / 4 / 5 已落地（2026-11-11）**：1 前半 = `eidolon1_party_dot_damage_rises`（`MODIFY_ATTR DOT_DAMAGE_BOOST 0.16` + `all_allies` —— 「116%」是**加算区**里的 +16%）；3/5 = 等级（早就在）；4 = `eidolon4_zone_lowers_all_resistance`（`RESISTANCE_REDUCTION 0.2` + `all_enemies` + **`buff: 结界` / `turns: 3` / `ticks_on: self`**，与结界那两条**同寿**）。判据 `Hysilens1410Test`。⛔ **仍未写**：① 星魂 1 **后半**「天赋使敌人陷入风化/裂伤/灼烧/触电时，100% 基础概率**额外**使其中一次与原效果相同、且**可同时存在**的同类状态」—— 她**天赋的 DoT 植入本身还没写**（本文件 `_gaps` 第 1 条），没有触发点；② 星魂 2「**结界持续期间**，行迹【珍珠的琴弦】的造成伤害提高效果对**我方全体**生效」—— 那条行迹的规则不在本文件（尚未写 ✗）；③ 星魂 6「结界期间每回合开始或我方单体攻击后，物理持续伤害的触发次数上限提高到 **12**、伤害倍率 +**20%**」—— 要改**每一类 DoT 实例**的触发上限与倍率（按结界开关），引擎没有「DoT 触发计数的上限」这个数 ✗。",
-    "⭐ **行迹 征服的剑旗 / 珍珠的琴弦 已落地（2026-12-20）**：`trace_conquest_banner_opens_zone_and_refunds_sp`（BATTLE_START 展开与终结技相同的敌方 ATK−15%/DEF−25% 结界3回合，并 `GAIN_SKILL_POINT 1`；`ult_zone_opens_and_lowers` 也追加 `GAIN_SKILL_POINT 1`，所以每次展开结界回1点）；`trace_pearl_strings_effect_hit_damage_boost`（BATTLE_START `value_live`：效果命中超过60%后每10%使自身造成伤害+15%，最多+90%；`min(0.90,0.15×floor(max(0,EFFECT_HIT_RATE−0.6)×10))`）。判据 `Hysilens1410Test.tracesOpenTheZoneAndConvertEffectHitRateIntoDamage`。仍开（本记录未含，见其它条）：星魂2「结界期间行迹对全队生效」、盛会泡沫 DoT 立即触发、天赋四选一 DoT、E1 额外 DoT、E6。"
+    "⭐ **行迹 征服的剑旗 / 珍珠的琴弦 已落地（2026-12-20）**：`trace_conquest_banner_opens_zone_and_refunds_sp`（BATTLE_START 展开与终结技相同的敌方 ATK−15%/DEF−25% 结界3回合，并 `GAIN_SKILL_POINT 1`；`ult_zone_opens_and_lowers` 也追加 `GAIN_SKILL_POINT 1`，所以每次展开结界回1点）；`trace_pearl_strings_effect_hit_damage_boost`（BATTLE_START `value_live`：效果命中超过60%后每10%使自身造成伤害+15%，最多+90%；`min(0.90,0.15×floor(max(0,EFFECT_HIT_RATE−0.6)×10))`）。判据 `Hysilens1410Test.tracesOpenTheZoneAndConvertEffectHitRateIntoDamage`。⭐ 2026-12-20 追加 **星魂2**：`eidolon2_pearl_strings_party_on_battle_start`（BATTLE_START）与 `eidolon2_pearl_strings_party_on_ult`（ULT_CAST）给 `other_allies` 同一条 `value_live` 的 `ALL_DAMAGE_TYPE_BOOST`，`turns:3`+`ticks_on:self`+`coexist`，与结界同寿（self 已有行迹常驻条，不重复给）。判据 `Hysilens1410Test.theSecondEidolonSpreadsThePearlBoostWhileTheZoneIsUp`。仍开（见其它条）：盛会泡沫 DoT 立即触发、天赋四选一 DoT、E1 额外 DoT、E6。"
   ],
   "rules": [
     {
@@ -639,6 +639,147 @@
       ],
       "source": "1410 海瑟音 行迹 珍珠的琴弦 (1410103): 「若海瑟音的效果命中高于60%，每超过10%可使自身造成的伤害提高15%，最高提高90%。」",
       "_note": "「若海瑟音的效果命中高于 **60%**，每超过 **10%** 可使自身造成的伤害提高 **15%**，最高提高 **90%**」= `MODIFY_ATTR ALL_DAMAGE_TYPE_BOOST`，`value_live = 0.15 × min(6, floor(max(0, EFFECT_HIT_RATE − 0.6) × 10))`（EHR=0.7→0.15、1.0→0.60、1.2+→0.90 封顶；`permanent`+`coexist`）。 判据 `Hysilens1410Test.tracesOpenTheZoneAndConvertEffectHitRateIntoDamage`。"
+    },
+    {
+      "on": "BATTLE_START",
+      "id": "eidolon2_pearl_strings_party_on_battle_start",
+      "min_eidolon": 2,
+      "do": [
+        {
+          "op": "MODIFY_ATTR",
+          "attribute": "ALL_DAMAGE_TYPE_BOOST",
+          "value": {
+            "type": "mul",
+            "inputs": [
+              {
+                "type": "const",
+                "value": 0.15
+              },
+              {
+                "type": "min",
+                "inputs": [
+                  {
+                    "type": "const",
+                    "value": 6
+                  },
+                  {
+                    "type": "floor",
+                    "input": {
+                      "type": "mul",
+                      "inputs": [
+                        {
+                          "type": "max",
+                          "inputs": [
+                            {
+                              "type": "const",
+                              "value": 0
+                            },
+                            {
+                              "type": "sub",
+                              "left": {
+                                "type": "attr",
+                                "attribute": "EFFECT_HIT_RATE",
+                                "whose": "owner"
+                              },
+                              "right": {
+                                "type": "const",
+                                "value": 0.6
+                              }
+                            }
+                          ]
+                        },
+                        {
+                          "type": "const",
+                          "value": 10
+                        }
+                      ]
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          "value_live": true,
+          "turns": 3,
+          "ticks_on": "self",
+          "coexist": true,
+          "target": "other_allies"
+        }
+      ],
+      "source": "1410 海瑟音 2魂效果（数值复用行迹 珍珠的琴弦）: 「结界持续期间，行迹【珍珠的琴弦】的造成伤害提高效果对我方全体生效。」",
+      "_note": "星魂 2「结界持续期间，行迹【珍珠的琴弦】的造成伤害提高效果对我方全体生效」= 在结界展开的两个时点（`BATTLE_START` 行迹 征服的剑旗 与 `ULT_CAST`）给 `other_allies` 同一条 `value_live` 的 `MODIFY_ATTR ALL_DAMAGE_TYPE_BOOST`（self 已有行迹本体的常驻条，不重复给）。`turns:3` + `ticks_on:self` 与结界同寿，`coexist` 不覆盖其他全伤害加成。判据 `Hysilens1410Test.theSecondEidolonSpreadsThePearlBoostWhileTheZoneIsUp`。"
+    },
+    {
+      "on": "ULT_CAST",
+      "id": "eidolon2_pearl_strings_party_on_ult",
+      "min_eidolon": 2,
+      "when": [
+        "actor == self"
+      ],
+      "do": [
+        {
+          "op": "MODIFY_ATTR",
+          "attribute": "ALL_DAMAGE_TYPE_BOOST",
+          "value": {
+            "type": "mul",
+            "inputs": [
+              {
+                "type": "const",
+                "value": 0.15
+              },
+              {
+                "type": "min",
+                "inputs": [
+                  {
+                    "type": "const",
+                    "value": 6
+                  },
+                  {
+                    "type": "floor",
+                    "input": {
+                      "type": "mul",
+                      "inputs": [
+                        {
+                          "type": "max",
+                          "inputs": [
+                            {
+                              "type": "const",
+                              "value": 0
+                            },
+                            {
+                              "type": "sub",
+                              "left": {
+                                "type": "attr",
+                                "attribute": "EFFECT_HIT_RATE",
+                                "whose": "owner"
+                              },
+                              "right": {
+                                "type": "const",
+                                "value": 0.6
+                              }
+                            }
+                          ]
+                        },
+                        {
+                          "type": "const",
+                          "value": 10
+                        }
+                      ]
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          "value_live": true,
+          "turns": 3,
+          "ticks_on": "self",
+          "coexist": true,
+          "target": "other_allies"
+        }
+      ],
+      "source": "1410 海瑟音 2魂效果（数值复用行迹 珍珠的琴弦）: 「结界持续期间，行迹【珍珠的琴弦】的造成伤害提高效果对我方全体生效。」",
+      "_note": "星魂 2「结界持续期间，行迹【珍珠的琴弦】的造成伤害提高效果对我方全体生效」= 在结界展开的两个时点（`BATTLE_START` 行迹 征服的剑旗 与 `ULT_CAST`）给 `other_allies` 同一条 `value_live` 的 `MODIFY_ATTR ALL_DAMAGE_TYPE_BOOST`（self 已有行迹本体的常驻条，不重复给）。`turns:3` + `ticks_on:self` 与结界同寿，`coexist` 不覆盖其他全伤害加成。判据 `Hysilens1410Test.theSecondEidolonSpreadsThePearlBoostWhileTheZoneIsUp`。"
     }
   ],
   "resources": [

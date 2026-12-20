@@ -93,6 +93,29 @@ public class Hysilens1410Test {
         return hysilens.getAttribute(AttributeType.ALL_DAMAGE_TYPE_BOOST).get() - before;
     }
 
+    /** 星魂2: during the zone the pearl-string damage boost also reaches the other allies. */
+    @Test
+    public void theSecondEidolonSpreadsThePearlBoostWhileTheZoneIsUp() {
+        double atE2 = pearlBoostOnAlly(2, 1.0);
+        double atE0 = pearlBoostOnAlly(0, 1.0);
+        Assertions.assertEquals(0.60, atE2, 1e-9,
+                "E2: +60% ALL_DAMAGE_TYPE_BOOST on an ally at 100% Effect Hit Rate (same formula as her own trace)");
+        Assertions.assertEquals(0.0, atE0, 1e-9, "E0 has no party-wide pearl-string boost");
+    }
+
+    private static double pearlBoostOnAlly(int eidolon, double ehr) {
+        Character hysilens = CharacterFactory.create(HYSILENS, LEVEL);
+        hysilens.setEidolonRank(eidolon);
+        hysilens.setAttribute(AttributeType.EFFECT_HIT_RATE,
+                new com.laosun.aluminium.model.DoubleValue(ehr));
+        Character ally = CharacterFactory.create(ALLY, LEVEL);
+        double before = ally.getAttribute(AttributeType.ALL_DAMAGE_TYPE_BOOST).get();
+        Battle battle = BattleFixture.started(List.of(hysilens, ally),
+                List.of(BattleFixture.monster()), fixed());
+        battle.processRequests();
+        return ally.getAttribute(AttributeType.ALL_DAMAGE_TYPE_BOOST).get() - before;
+    }
+
     /**
      * Eidolon 1: 「我方目标造成的持续伤害为原伤害的 116%」 - 0.16 into the DoT boost zone, for the whole party.
      */
