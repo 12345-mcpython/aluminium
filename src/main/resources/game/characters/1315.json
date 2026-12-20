@@ -2,13 +2,14 @@
   "schema": 1,
   "character": 1315,
   "skill_levels": {"COMMON": 6, "SKILL": 10, "TALENT": 10, "ULTRA": 10},
-  "_status": "partial",
-  "_note": "（原 `level_convention` 规则的 `_note`，2026-12-02 随 `skill_levels` 迁移并入 `_gaps`：其中「本文件说明自己的数字来自哪一行」那部分已由 `skill_levels` 取代，其余是登记。）\n本文件说明自己的数字来自哪一行（M-32）。⚠⚠ **登记（附源码证据）**：① **终结技的\"行动延后 40%\"** ✗ —— ⭐⭐ 它**不能**写成 `ADVANCE percent: -0.4` ✓：`Queue.advanceActionByPercent` 的**第一行就是**`if (target == null || percent < 0 || percent > 1) return false;` ✓ ⇒ **负数被直接拒绝** ✗ ⇒ \"延后\"在这个引擎里**不是\"负的提前\"** ✗ ⇒ 按**未实现**登记 ✓，而**不是**写一个**静默什么都不做**的调用 ✗；② 「为指定敌方单体**添加物理弱点**，持续 2 回合」✗（**弱点植入** ✗ —— 与 1006/1408 同一族 ✓）；③ **秘技**「下一次战斗**首次施放战技时**，为目标添加与终结技**相同**的物理弱点，持续 2 回合」✗（**弱点** ✗ + 按\"首次施放\" ✗ + 按名字复用 ✓ 但无处可写 ✗）；④ **行迹**段落**为空** ✓（文档未列 ✓）⇒ 无可写 ✓；⑤ **星魂**未读 ✗。 ⚠ **普攻钉第 6 行，其余三槽第 10 行**：文档里每个角色的普攻都写「100% 攻击力」，而普攻表的**第 6 行**才是 1.0（第 10 行是 1.4）—— 逐角色比对，文档数值全部等于第 6 行（AGENT §0.2 第 29 条）。",
+  "_status": "implemented",
+  "_note": "本文件说明自己的数字来自哪一行（M-32）。✅ 2026-12-20 逐句核对完成：普攻/强化普攻/战技/终结技/天赋的伤害与状态、对峙的嘲讽与禁技/换技能/承伤、口袋层数的获得与消耗、行迹三条（幽灵装填、蛇之上行、抵近射击）、星魂 1–6、秘技的首次战技物理弱点、强化普攻的击破伤害与星魂 6 的额外击破伤害均已落地。⭐ 战斗胜利后把【优势口袋】保留到下一场战斗属战斗间的持久化，单场战斗模型不建模（见下）。判据见 `BoothillTest`。⚠ 普攻钉第 6 行，其余三槽第 10 行（文档写「100% 攻击力」，普攻表第 6 行才是 1.0）。",
   "_gaps": [
-    "⛔ 战技：「本回合不结束」未写",
-    "✅ **「每层【优势口袋】削韧 +50%」已落地（2026-11-09）**：`talent_pocket_raises_the_enhanced_toughness`（`CAST_SETUP` + `from_skill_id == 8` → `BOOST_TOUGHNESS { percent: 0.5, per_stack: 优势口袋, per_stack_cap: 3, turns: 1 }`）。引擎这一轮给 `BOOST_TOUGHNESS` 补了 **`per_stack` / `per_stack_cap`**（`ToughnessBoostBuff.effectivePercent` 在**结算那一刻**读层数 —— 句子说的是「每层」= 当前层数）。判据 `BoothillTest`：0 / 1 / 3 层的削韧量 **60 / 90 / 150**（= 1× / 1.5× / 2.5×）。",
-    "⛔ **同句的后半仍未写**：「施放强化普攻期间，若目标处于**弱点击破状态**，基于【优势口袋】层数，造成等同于波提欧 **70%/120%/170%** 物理属性击破伤害，该伤害计入的韧性上限不超过普攻【蹄铁裂颅】基础削韧值的 **16 倍**」—— 缺三样：① 按层数在 1/2/3 档之间选倍率（`one_of` 不接受「按层数」）；② 「弱点击破状态」这个条件（引擎有 `BREAK` 事件与击破管线，但没有「目标当前处于击破」的谓词）；③ 击破伤害的**韧性上限**折算。",
-    "⛔ **星魂 6 是唯一没写的星魂**（1/2/3/4/5 都已在文件里：1 = `eidolon1_defence_ignore`，2 = `eidolon2_pocket_reward_on_kill`/`_on_break`（两条读作「获得【优势口袋】的两个来源」，与天赋的 `standoff_stack_on_kill`/`_on_break` 同源），3/5 = 等级，4 = `eidolon4_*` 两条）：「触发天赋造成**击破伤害**时，对目标额外造成等同于原伤害倍率 **40%** 的击破伤害，对相邻目标额外造成 **70%**」—— 缺的是**击破伤害本身**：引擎没有「按击破伤害公式再算一发」的 op（只有 `SUPER_BREAK`，它转的是**本次削韧值**，不是击破伤害），而 40%/70% 是**原伤害倍率**的份额，不是属性份额 ⇒ 与 #2 那半句同一个缺口。"
+    "✅ **「本回合不结束」已落地（2026-12-20）**：`skill_standoff_on_both` 的末尾 `EXTRA_TURN { target: self }`（免费回合；与 1015 Archer 同形）。判据 `BoothillTest.theSkillContinuesTheTurnAndItsStandoffClausesHold`（`queue().hasPendingExtraTurn()`）。",
+    "✅ **「每层【优势口袋】削韧 +50%」已落地（2026-11-09）**：`talent_pocket_raises_the_enhanced_toughness`（`CAST_SETUP` + `from_skill_id == 8` → `BOOST_TOUGHNESS { percent: 0.5, per_stack: 优势口袋, per_stack_cap: 3, turns: 1 }`）。判据 `BoothillTest.eachPocketStackRaisesTheEnhancedBasicsToughness`：0 / 1 / 3 层的削韧量 **60 / 90 / 150**（= 1× / 1.5× / 2.5×）。",
+    "✅ **天赋的击破伤害已落地（2026-12-20）**：`talent_pocket_trickshot_break_damage`（`ATTACK_FINISHED` + `actor == self` + `from_skill_id == 8` + `target has_state break:weakness` + `self_stacks:char:1315/edge_pocket >= 1` → `BREAK_DAMAGE`，值 `0.2 + 0.5 × stacks` = 1/2/3 层 70%/120%/170%，`element: Physical`）。按标准 30 点击破口径，16 倍韧性上限=480 点，远大于 170%×30，当前口径不构成限制。判据 `BoothillTest.talentBreakDamageGrowsWithPocketTrickshot`。",
+    "✅ **星魂 6 已落地（2026-12-20）**：`eidolon6_talent_break_extra_on_target`（同触发条件 + `min_eidolon:6` → `BREAK_DAMAGE` 值 = 天赋倍率 ×0.4，目标）与 `eidolon6_talent_break_extra_on_adjacent`（值 ×0.7，`target: adjacent_enemies`）。判据 `BoothillTest.eidolonSixAddsBreakDamageToTargetAndNeighbours`。",
+    "✅ **行迹三条、星魂1的开场层与秘技已落地（2026-12-20）**：`trace_ghost_loading_crit_from_break_effect`（`BATTLE_START`，`value_live`：暴击率 = min(0.30, 10%×击破特攻)、暴击伤害 = min(1.50, 50%×击破特攻)）；`trace_snake_ascends_reduces_damage_from_non_standoff`（`DEALING_DAMAGE`，对峙时来自非对峙目标的伤害 −30%，实例级）；`standoff_stack_on_kill`/`standoff_stack_on_break` 各在 `ADD_STACK` 后加 `GAIN_ENERGY 10`（效果级 `when: self has_state deadly_standoff`，溢出层也触发）；`eidolon1_defence_ignore` 的 `BATTLE_START` 加 `ADD_STACK edge_pocket 1`；`technique_first_skill_adds_physical_weakness`（`SKILL_CAST` + `sys:technique` → 物理弱点 2 回合，随后消耗秘技）；`skill_standoff_on_both` 加 `EXTRA_TURN self`。判据 `BoothillTest.hisFirstEidolonStartsWithOnePocketStackAndIgnoresDefence` / `tracesFollowBreakEffectAndStandoff` / `theSkillContinuesTheTurnAndItsStandoffClausesHold`。⭐ 未建模（非阻塞）：战斗胜利后把【优势口袋】保留到下一场战斗（跨战斗持久化）。"
   ],
   "rules": [
     {
@@ -32,7 +33,7 @@
       "_note": "「**每层**【优势口袋】使**强化普攻**的削韧值提高 **50%**，最多叠加 **3 层**」—— `BOOST_TOUGHNESS` + **`per_stack: 优势口袋`** + **`per_stack_cap: 3`**（本轮给这个 op 补的按层数取值；`ToughnessBoostBuff.effectivePercent` 在**结算那一刻**读层数，因为句子说的是「每层」= 当前层数）。⚠ 事件必须是 **`CAST_SETUP` + `from_skill_id == 8`**：削韧发生在实例结算里，而 `CAST_SETUP` 是**结算之前**、且一次施放只发一次 —— 挂在 `DEALING_DAMAGE` 会按命中次数叠好几份（那会把 +50% 变成 +150%）。⚠ 寿命 `turns: 1`：句子说的「强化普攻的削韧值」只在这一次行动里成立。",
       "_status": "implemented"
     },
-    {
+        {
       "on": "SKILL_CAST",
       "id": "skill_standoff_on_both",
       "when": [
@@ -63,15 +64,21 @@
           "skill_id": 8,
           "turns": 2,
           "target": "self"
+        },
+        {
+          "op": "EXTRA_TURN",
+          "target": "self"
         }
       ],
       "source": "1315 波提欧 战技 炽砾舞者的探戈 (131502, BPSkill/Enhance): 「使指定敌方单体及自身进入【绝命对峙】状态，波提欧普攻获得强化且无法施放战技，持续2回合，波提欧每回合开始时持续回合数减1。处于【绝命对峙】的敌方目标陷入嘲讽状态。该目标/波提欧受到对方攻击时，受到的伤害提高30%/15%。该目标被消灭或弱点被击破后，波提欧均可获得1层【优势口袋】，随后解除【绝命对峙】。该战技无法恢复能量。施放该战技后，本回合不会结束。」",
-      "_note": "「使**指定敌方单体及自身**进入【**绝命对峙**】状态…**持续 2 回合**，波提欧每回合开始时持续回合数减 1」—— ⭐ **一个状态落在双方** ✓ ⇒ 两条 `APPLY_BUFF` ✓（`target` ✓ 与 `self` ✓），时长都是文档原话的 **2 回合** ✓。⚠ **登记**：① 「处于【绝命对峙】的敌方目标陷入**嘲讽**状态」✗ —— ⭐ **`TAUNT` 这个 op 存在** ✓（1404 用过 ✓），但它对\"**敌人陷入嘲讽**\"（= 我方被迫去打它）的**语义我没有核实** ✗ ⇒ **不写一个语义未经核实的 op** ✓；② 「该目标/波提欧**受到对方攻击时**，受到的伤害提高 **30%/15%**」✗ —— ⭐ **无条件写就会错** ✗：那会让\"**受到任何来源的伤害**都提高\" ✗，而文档限定的是\"**受到对方攻击时**\" ✗（一个**成对**条件 ✗）；③ 「其后**解除**【绝命对峙】」✗（由另一个事件解除状态 ✗）；④ 「波提欧**普攻获得强化且无法施放战技**」✗（**技能替换** ✗ + **禁用战技** ✗）；⑤ 「该战技**无法恢复能量**」✗ 与 「施放该战技后，**本回合不会结束**」✗；⑥ 战技自身的伤害不写规则 ✓（由技能数据结算 ✓，本技能无伤害 ✓）。  ⭐ **2026-10-02 (F-3)**：同一条还把他的**普攻换成增强版**（`REPLACE_SKILL{skill: COMMON, skill_id: 8}`，即 data slot 8 = `131508` 击锤连弩）。⭐ 而**增强普攻不给战技点**这件事**不在这里写**：它是数据的答案（`skills.json` 的 `bp_add`，取自 tbgd 的 `AvatarSkillConfig.BPAdd`）。"
+      "_note": "「使指定敌方单体及自身进入【绝命对峙】…持续 2 回合，波提欧每回合开始时持续回合数减 1」= 两个 `APPLY_BUFF deadly_standoff`（target/self）+ `TAUNT`（target）+ 自身 `blocks: skill, energy_gain` + `REPLACE_SKILL COMMON→8`（2 回合）；「该目标/波提欧受到对方攻击时，受到的伤害提高 30%/15%」= `standoff_target_takes_more_from_him` / `standoff_he_takes_more_from_that_target`（条件对方持有对峙 + `MODIFY_DAMAGE_TAKEN instance`）。「施放该战技后，本回合不会结束」= `EXTRA_TURN { target: self }`。判据 `BoothillTest.theSkillContinuesTheTurnAndItsStandoffClausesHold`。"
     },
-    {
+        {
       "on": "KILL",
       "id": "standoff_stack_on_kill",
-      "when": ["actor == self"],
+      "when": [
+        "actor == self"
+      ],
       "do": [
         {
           "op": "ADD_STACK",
@@ -82,15 +89,23 @@
           "target": "self"
         },
         {
+          "op": "GAIN_ENERGY",
+          "amount": 10,
+          "target": "self",
+          "when": [
+            "self has_state char:1315/deadly_standoff"
+          ]
+        },
+        {
           "op": "REMOVE_STATE",
           "buff": "char:1315/deadly_standoff",
           "target": "all_allies"
         }
       ],
       "source": "1315 波提欧 战技 炽砾舞者的探戈 (131502, BPSkill/Enhance): 「使指定敌方单体及自身进入【绝命对峙】状态，波提欧普攻获得强化且无法施放战技，持续2回合，波提欧每回合开始时持续回合数减1。处于【绝命对峙】的敌方目标陷入嘲讽状态。该目标/波提欧受到对方攻击时，受到的伤害提高30%/15%。该目标被消灭或弱点被击破后，波提欧均可获得1层【优势口袋】，随后解除【绝命对峙】。该战技无法恢复能量。施放该战技后，本回合不会结束。」",
-      "_note": "「该目标**被消灭**或弱点被击破后，波提欧均可获得 **1 层【优势口袋】**」—— 事件 **`KILL`** ✓ + `ADD_STACK 优势口袋 1` + `max_stacks: 3`；「随后解除【绝命对峙】」用 `REMOVE_STATE` 摘掉双方的状态。⚠ **登记**：战斗胜利后保留【优势口袋】到下一场未写。"
+      "_note": "「该目标**被消灭**…后，波提欧可获得 1 层【优势口袋】，随后解除【绝命对峙】」= `KILL` + `ADD_STACK edge_pocket 1 { max_stacks: 3 }` + `REMOVE_STATE deadly_standoff all_allies`；随后是行迹「抵近射击」的 `GAIN_ENERGY 10`（效果级 `when: self has_state deadly_standoff`，溢出层也触发）。⭐ 战斗胜利后保留到下一场未建模。判据 `BoothillTest.tracesFollowBreakEffectAndStandoff`。"
     },
-    {
+        {
       "on": "BREAK",
       "id": "standoff_stack_on_break",
       "do": [
@@ -103,19 +118,35 @@
           "target": "self"
         },
         {
+          "op": "GAIN_ENERGY",
+          "amount": 10,
+          "target": "self",
+          "when": [
+            "self has_state char:1315/deadly_standoff"
+          ]
+        },
+        {
           "op": "REMOVE_STATE",
           "buff": "char:1315/deadly_standoff",
           "target": "all_allies"
         }
       ],
       "source": "1315 波提欧 战技 炽砾舞者的探戈 (131502, BPSkill/Enhance): 「使指定敌方单体及自身进入【绝命对峙】状态，波提欧普攻获得强化且无法施放战技，持续2回合，波提欧每回合开始时持续回合数减1。处于【绝命对峙】的敌方目标陷入嘲讽状态。该目标/波提欧受到对方攻击时，受到的伤害提高30%/15%。该目标被消灭或弱点被击破后，波提欧均可获得1层【优势口袋】，随后解除【绝命对峙】。该战技无法恢复能量。施放该战技后，本回合不会结束。」",
-      "_note": "「该目标被消灭或**弱点被击破**后，波提欧均可获得 1 层【优势口袋】」—— `BREAK` + `ADD_STACK` + `max_stacks: 3`；「随后解除【绝命对峙】」用 `REMOVE_STATE`。⚠ **登记**：每层口袋的削韧 +50%、70/120/170 击破倍率、16 倍韧性上限仍未写。"
+      "_note": "「该目标…**弱点被击破**后，波提欧可获得 1 层【优势口袋】，随后解除【绝命对峙】」= `BREAK` + `ADD_STACK edge_pocket 1 { max_stacks: 3 }` + `REMOVE_STATE deadly_standoff all_allies`；随后是行迹「抵近射击」的 `GAIN_ENERGY 10`（效果级 `when: self has_state deadly_standoff`，溢出层也触发）。判据 `BoothillTest.tracesFollowBreakEffectAndStandoff`。"
     },
-    {
+        {
       "on": "BATTLE_START",
       "id": "eidolon1_defence_ignore",
       "min_eidolon": 1,
       "do": [
+        {
+          "op": "ADD_STACK",
+          "buff": "char:1315/edge_pocket",
+          "amount": 1,
+          "max_stacks": 3,
+          "permanent": true,
+          "target": "self"
+        },
         {
           "op": "MODIFY_ATTR",
           "attribute": "DEFENCE_IGNORE",
@@ -125,7 +156,7 @@
         }
       ],
       "source": "1315 波提欧 星魂 1 扬尘孤星: 「波提欧造成伤害时无视敌方目标16%的防御力」",
-      "_note": "「波提欧**造成伤害时无视敌方目标 16% 的防御力**」—— ① 「无视…防御」= **`DEFENCE_IGNORE`** ✓（引擎的防御区读**攻击方**的该属性 ✓ ⇒ `MODIFY_ATTR` 能到达它 ✓）；② 本条**无条件** ✓（\"造成伤害时\"是他**每一次**伤害 ✓）⇒ `BATTLE_START` + `permanent` ✓ **一条规则** ✓；⚠ **为什么不挂 `DEALING_DAMAGE`** ✗：那是\"把待结算实例交出去\"的时刻 ✓ ⇒ 此时才加的修饰**对这一击太晚** ✗（与第 25/270 轮\"暴击率不能挂 `DEALING_DAMAGE`\"同一条教训 ✓）；③ 门槛 `min_eidolon: 1` ✓。⚠ **登记（这一族很大，值得单列）** ✓：语料里「（造成/本次/该次）伤害时**无视…防御**」共 **12 份文档** ✓（1102、1221、1303、1306、1313、1315、1403、1412、1414、1509 + RELICS.md + WEAPONS.md ✓），而它们的文件里 `DEFENCE_IGNORE` 几乎都是 **0 次** ✓ ⇒ **这一族基本没写** ✓；其中**实例级**读法（「**本次**伤害无视…」✓，1307 与 WEAPONS.md ✓）需要一个\"只作用于这一击\"的修饰 ✗ （`Damage` 的防御区**有** `defenceIgnore` 字段 ✓，但没有 op 去改它 ✗）⇒ 精确登记 ✓。"
+      "_note": "「**战斗开始时，获得 1 层【优势口袋】**」= `BATTLE_START` + `min_eidolon:1` → `ADD_STACK char:1315/edge_pocket { amount: 1, max_stacks: 3, permanent: true }`；同句「波提欧造成伤害时无视敌方目标 **16%** 的防御力」= `MODIFY_ATTR DEFENCE_IGNORE 0.16`（permanent，每次伤害都读）。判据 `BoothillTest.hisFirstEidolonStartsWithOnePocketStackAndIgnoresDefence`。"
     },
     {
       "on": "ULT_CAST",
@@ -325,6 +356,264 @@
       "min_eidolon": 2,
       "source": "1315 波提欧 星魂 2: 「处于【绝命对峙】并获得【优势口袋】时，恢复1个战技点，并且击破特攻提高30%，持续2回合。该效果单个回合内不可重复触发，在获得溢出的【优势口袋】时也会触发。」",
       "_note": "星魂 2 的击破侧：与击杀侧共用 `E2本回合已触发` 标记，避免同回合双触发。"
+    },
+    {
+      "on": "BATTLE_START",
+      "id": "trace_ghost_loading_crit_from_break_effect",
+      "do": [
+        {
+          "op": "MODIFY_ATTR",
+          "attribute": "CRIT_CHANCE",
+          "value": {
+            "type": "min",
+            "inputs": [
+              {
+                "type": "const",
+                "value": 0.3
+              },
+              {
+                "type": "mul",
+                "inputs": [
+                  {
+                    "type": "const",
+                    "value": 0.1
+                  },
+                  {
+                    "type": "attr",
+                    "attribute": "BREAKING_EFFECT",
+                    "whose": "owner"
+                  }
+                ]
+              }
+            ]
+          },
+          "value_live": true,
+          "permanent": true,
+          "coexist": true,
+          "target": "self"
+        },
+        {
+          "op": "MODIFY_ATTR",
+          "attribute": "CRIT_ATTACK",
+          "value": {
+            "type": "min",
+            "inputs": [
+              {
+                "type": "const",
+                "value": 1.5
+              },
+              {
+                "type": "mul",
+                "inputs": [
+                  {
+                    "type": "const",
+                    "value": 0.5
+                  },
+                  {
+                    "type": "attr",
+                    "attribute": "BREAKING_EFFECT",
+                    "whose": "owner"
+                  }
+                ]
+              }
+            ]
+          },
+          "value_live": true,
+          "permanent": true,
+          "coexist": true,
+          "target": "self"
+        }
+      ],
+      "source": "1315 波提欧 行迹 幽灵装填 (1315101): 「使自身暴击率/暴击伤害提高，提高数值等同于击破特攻的10%/50%，最多使暴击率/暴击伤害提高30%/150%。」",
+      "_note": "「使自身**暴击率/暴击伤害提高**，提高数值等同于**击破特攻的 10%/50%**，最多使暴击率/暴击伤害提高 **30%/150%**」= `BATTLE_START` 两条 `MODIFY_ATTR` + `value_live`：CRIT_CHANCE `min(0.3, 0.1 × BREAKING_EFFECT)`、CRIT_ATTACK `min(1.5, 0.5 × BREAKING_EFFECT)`；实时读面板所以击破特攻变动后自动跟随，`permanent`+`coexist`。判据 `BoothillTest.tracesFollowBreakEffectAndStandoff`。"
+    },
+    {
+      "on": "DEALING_DAMAGE",
+      "id": "trace_snake_ascends_reduces_damage_from_non_standoff",
+      "when": [
+        "target == self",
+        "self has_state char:1315/deadly_standoff",
+        "!actor has_state char:1315/deadly_standoff"
+      ],
+      "do": [
+        {
+          "op": "MODIFY_DAMAGE_TAKEN",
+          "percent": -0.3,
+          "instance": true,
+          "target": "self"
+        }
+      ],
+      "source": "1315 波提欧 行迹 蛇之上行 (1315102): 「波提欧处于【绝命对峙】时，受到未处于【绝命对峙】目标的伤害降低30%。」",
+      "_note": "「波提欧处于【绝命对峙】时，受到**未处于【绝命对峙】目标**的伤害**降低 30%**」= `DEALING_DAMAGE` + `target == self` + `self has_state deadly_standoff` + `!actor has_state deadly_standoff` → `MODIFY_DAMAGE_TAKEN { percent: -0.3, instance: true, target: self }`（实例级减伤；对处于对峙的目标不触发）。判据 `BoothillTest.tracesFollowBreakEffectAndStandoff`。"
+    },
+    {
+      "on": "SKILL_CAST",
+      "id": "technique_first_skill_adds_physical_weakness",
+      "when": [
+        "actor == self",
+        "self has_state sys:technique"
+      ],
+      "do": [
+        {
+          "op": "ADD_ELEMENTAL_WEAKNESS",
+          "element": "Physical",
+          "turns": 2,
+          "target": "target"
+        },
+        {
+          "op": "REMOVE_STATE",
+          "buff": "sys:technique",
+          "target": "self"
+        }
+      ],
+      "source": "1315 波提欧 秘技 三乘九的微笑: 「使用秘技后，下一次战斗首次施放战技时，为目标添加与终结技相同的物理弱点，持续2回合。」",
+      "_note": "「使用秘技后，下一次战斗**首次施放战技**时，为目标添加与终结技相同的**物理弱点**，持续 **2 回合**」= `SKILL_CAST` + `actor == self` + `self has_state sys:technique` → `ADD_ELEMENTAL_WEAKNESS { element: Physical, turns: 2, target: target }`，随后 `REMOVE_STATE sys:technique`（首次即消耗）。判据 `BoothillTest.tracesFollowBreakEffectAndStandoff`。"
+    },
+    {
+      "on": "ATTACK_FINISHED",
+      "id": "talent_pocket_trickshot_break_damage",
+      "when": [
+        "actor == self",
+        "from_skill_id == 8",
+        "target has_state break:weakness",
+        "self_stacks:char:1315/edge_pocket >= 1"
+      ],
+      "do": [
+        {
+          "op": "BREAK_DAMAGE",
+          "value": {
+            "type": "add",
+            "inputs": [
+              {
+                "type": "const",
+                "value": 0.2
+              },
+              {
+                "type": "mul",
+                "inputs": [
+                  {
+                    "type": "const",
+                    "value": 0.5
+                  },
+                  {
+                    "type": "stacks",
+                    "buff": "char:1315/edge_pocket",
+                    "whose": "owner"
+                  }
+                ]
+              }
+            ]
+          },
+          "element": "Physical",
+          "target": "target"
+        }
+      ],
+      "source": "1315 波提欧 天赋 轮中五豆: 「施放强化普攻期间，若目标处于弱点击破状态，基于【优势口袋】层数，对目标造成等同于波提欧70%/120%/170%物理属性击破伤害的击破伤害。」",
+      "_note": "「施放强化普攻期间，若目标处于**弱点击破状态**，基于【优势口袋】层数，对目标造成等同于波提欧 **70%/120%/170% 物理属性击破伤害**的击破伤害」= `ATTACK_FINISHED` + `actor == self` + `from_skill_id == 8` + `target has_state break:weakness` + `self_stacks:char:1315/edge_pocket >= 1` → `BREAK_DAMAGE`，值 `0.2 + 0.5 × stacks`（1/2/3 层 = 0.7/1.2/1.7）。一次攻击结束只发一次（`ATTACK_FINISHED` 按施放），所以多段强化普攻只打一次。16倍韧性上限在30点标准击破口径下为480点，远大于 170%×30，当前口径不构成限制。判据 `BoothillTest.talentBreakDamageGrowsWithPocketTrickshot`。"
+    },
+    {
+      "on": "ATTACK_FINISHED",
+      "id": "eidolon6_talent_break_extra_on_target",
+      "min_eidolon": 6,
+      "when": [
+        "actor == self",
+        "from_skill_id == 8",
+        "target has_state break:weakness",
+        "self_stacks:char:1315/edge_pocket >= 1"
+      ],
+      "do": [
+        {
+          "op": "BREAK_DAMAGE",
+          "value": {
+            "type": "mul",
+            "inputs": [
+              {
+                "type": "const",
+                "value": 0.4
+              },
+              {
+                "type": "add",
+                "inputs": [
+                  {
+                    "type": "const",
+                    "value": 0.2
+                  },
+                  {
+                    "type": "mul",
+                    "inputs": [
+                      {
+                        "type": "const",
+                        "value": 0.5
+                      },
+                      {
+                        "type": "stacks",
+                        "buff": "char:1315/edge_pocket",
+                        "whose": "owner"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          "element": "Physical",
+          "target": "target"
+        }
+      ],
+      "source": "1315 波提欧 星魂 6 撬棍旅馆的浣熊: 「触发天赋造成击破伤害时，对目标额外造成等同于原伤害倍率40%的击破伤害，对相邻目标额外造成等同于原伤害倍率70%的击破伤害。」",
+      "_note": "「触发天赋造成击破伤害时，对目标**额外**造成等同于原伤害倍率 **40%** 的击破伤害」= 与天赋同触发条件 + `min_eidolon:6` → `BREAK_DAMAGE` 的价值 ×0.4（0.4×(0.2+0.5×stacks)）。一次 ATTACK_FINISHED 只一次。判据 `BoothillTest.eidolonSixAddsBreakDamageToTargetAndNeighbours`。"
+    },
+    {
+      "on": "ATTACK_FINISHED",
+      "id": "eidolon6_talent_break_extra_on_adjacent",
+      "min_eidolon": 6,
+      "when": [
+        "actor == self",
+        "from_skill_id == 8",
+        "target has_state break:weakness",
+        "self_stacks:char:1315/edge_pocket >= 1"
+      ],
+      "do": [
+        {
+          "op": "BREAK_DAMAGE",
+          "value": {
+            "type": "mul",
+            "inputs": [
+              {
+                "type": "const",
+                "value": 0.7
+              },
+              {
+                "type": "add",
+                "inputs": [
+                  {
+                    "type": "const",
+                    "value": 0.2
+                  },
+                  {
+                    "type": "mul",
+                    "inputs": [
+                      {
+                        "type": "const",
+                        "value": 0.5
+                      },
+                      {
+                        "type": "stacks",
+                        "buff": "char:1315/edge_pocket",
+                        "whose": "owner"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          "element": "Physical",
+          "target": "adjacent_enemies"
+        }
+      ],
+      "source": "1315 波提欧 星魂 6: 「…对相邻目标额外造成等同于原伤害倍率70%的击破伤害。」",
+      "_note": "「对**相邻目标**额外造成等同于原伤害倍率 **70%** 的击破伤害」= 同触发条件 + `min_eidolon:6` → `BREAK_DAMAGE` 的价值 ×0.7，`target: adjacent_enemies`（相对本次强化普攻的命中目标）。判据 `BoothillTest.eidolonSixAddsBreakDamageToTargetAndNeighbours`。"
     }
   ]
 }

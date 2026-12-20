@@ -107,6 +107,154 @@ public class BoothillTest {
         Assertions.assertEquals(2.5, three / none, 1e-6, "three stacks are +150%: " + three + " vs " + none);
     }
 
+    /** E1 now starts the battle with one Pocket Trickshot stack as well as the 16% defence ignore. */
+    @Test
+    public void hisFirstEidolonStartsWithOnePocketStackAndIgnoresDefence() {
+        Character e0 = CharacterFactory.create(BOOTHILL, LEVEL);
+        Battle plain = BattleFixture.started(List.of(e0), List.of(BattleFixture.monster()), BattleFixture.seeded());
+        plain.processRequests();
+        Assertions.assertEquals(0, e0.getBuffManager().stacksOf(POCKET), "E0 starts empty");
+
+        Character e1 = CharacterFactory.create(BOOTHILL, LEVEL, true, null, null, 1);
+        Battle battle = BattleFixture.started(List.of(e1), List.of(BattleFixture.monster()), BattleFixture.seeded());
+        battle.processRequests();
+        Assertions.assertEquals(1, e1.getBuffManager().stacksOf(POCKET),
+                "「战斗开始时，获得1层【优势口袋】」");
+    }
+
+    /**
+     * 行迹 幽灵装填 (CR/CD from Break Effect, capped), 抵近射击 (10 energy on a Pocket gain in Standoff, even at
+     * the cap) and the 秘技's first-Skill Physical Weakness.
+     */
+    @Test
+    public void tracesFollowBreakEffectAndStandoff() {
+        double[] atOne = ghostLoading(1.0);
+        Assertions.assertEquals(0.10, atOne[0], EPS, "幽灵装填: 10% of the Break Effect as CRIT CHANCE");
+        Assertions.assertEquals(0.50, atOne[1], EPS, "幽灵装填: 50% of the Break Effect as CRIT DMG");
+        double[] atTen = ghostLoading(10.0);
+        Assertions.assertEquals(0.30, atTen[0], EPS, "capped at +30% CRIT CHANCE");
+        Assertions.assertEquals(1.50, atTen[1], EPS, "capped at +150% CRIT DMG");
+
+        Character boothill = CharacterFactory.create(BOOTHILL, LEVEL);
+        Enemy enemy = BattleFixture.monster();
+        Battle energyBattle = BattleFixture.started(List.of(boothill), List.of(enemy), BattleFixture.seeded());
+        energyBattle.processRequests();
+        for (int i = 0; i < 3; i++) {
+            energyBattle.fire(TriggerPayload.Simple.of(TriggerEvent.KILL, boothill, enemy, 1, 0));
+        }
+        boothill.setCurrentEnergy(0);
+        energyBattle.fire(TriggerPayload.Simple.of(TriggerEvent.SKILL_CAST, boothill, enemy, 0, 0));
+        energyBattle.fire(TriggerPayload.Simple.of(TriggerEvent.BREAK, boothill, enemy, 0, 0));
+        Assertions.assertEquals(10, boothill.getCurrentEnergy(), EPS,
+                "抵近射击: in Standoff a Pocket Trickshot gain (even the overflow at 3 stacks) restores 10 energy");
+
+        Character withTechnique = CharacterFactory.create(BOOTHILL, LEVEL);
+        Enemy clean = Enemy.fromAttributes("No Weakness Dummy", 500_000, 500, 100, 90);
+        Assertions.assertFalse(clean.isWeakTo(com.laosun.aluminium.enums.DamageElement.PHYSICAL),
+                "precondition: the dummy has no Physical weakness");
+        Battle tech = BattleFixture.battle(List.of(withTechnique), List.of(clean), fixed());
+        tech.markTechniqueUsed(withTechnique);
+        tech.startBattle();
+        tech.processRequests();
+        Assertions.assertTrue(withTechnique.getBuffManager().hasState("sys:technique"), "precondition: technique used");
+        tech.castImmediate(withTechnique.getSkills().get(SkillType.SKILL), withTechnique, List.of(clean));
+        tech.processRequests();
+        Assertions.assertTrue(clean.isWeakTo(com.laosun.aluminium.enums.DamageElement.PHYSICAL),
+                "the first Skill adds the same 2-turn Physical Weakness as the Ultimate");
+        Assertions.assertFalse(withTechnique.getBuffManager().hasState("sys:technique"),
+                "only the first Skill after the technique gets it");
+    }
+
+    /** 行迹 蛇之上行: while Boothill is in Standoff, damage from a non-standoff target is lowered 30%. */
+    @Test
+    public void theSkillContinuesTheTurnAndItsStandoffClausesHold() {
+        Character boothill = CharacterFactory.create(BOOTHILL, LEVEL);
+        Enemy target = Enemy.fromAttributes("Standoff Dummy", 500_000, 500, 100, 90);
+        Enemy other = Enemy.fromAttributes("Other Dummy", 500_000, 500, 100, 90);
+        Battle battle = BattleFixture.started(List.of(boothill), List.of(target, other), BattleFixture.seeded());
+        battle.processRequests();
+        double before = battle.applyDamage(boothill,
+                new com.laosun.aluminium.damage.Damage(other, boothill, com.laosun.aluminium.enums.DamageElement.PHYSICAL,
+                        com.laosun.aluminium.enums.DamageType.NORMAL, 100));
+        battle.castImmediate(boothill.getSkills().get(SkillType.SKILL), boothill, List.of(target));
+        battle.processRequests();
+        Assertions.assertTrue(boothill.getBuffManager().hasState(STANDOFF), "precondition: Standoff is up");
+        Assertions.assertTrue(battle.queue().hasPendingExtraTurn(),
+                "「施放该战技后，本回合不会结束」= a free turn is pending");
+        double after = battle.applyDamage(boothill,
+                new com.laosun.aluminium.damage.Damage(other, boothill, com.laosun.aluminium.enums.DamageElement.PHYSICAL,
+                        com.laosun.aluminium.enums.DamageType.NORMAL, 100));
+        Assertions.assertEquals(0.7, after / before, 1e-9,
+                "蛇之上行: damage from a target NOT in Standoff is reduced by 30%");
+    }
+
+    /** 天赋: 70/120/170% Physical Break DMG for 1/2/3 stacks of Pocket Trickshot while the enhanced basic hits a broken target. */
+    @Test
+    public void talentBreakDamageGrowsWithPocketTrickshot() {
+        double zero = pocketBreakDamage(0, 0);
+        double one = pocketBreakDamage(1, 0);
+        double two = pocketBreakDamage(2, 0);
+        double three = pocketBreakDamage(3, 0);
+        Assertions.assertEquals(0.0, zero, EPS, "no Pocket Trickshot -> no additional break damage");
+        Assertions.assertTrue(one > 0, "one stack deals break damage");
+        Assertions.assertEquals(1.2 / 0.7, two / one, 1e-9, "two stacks: 120% vs 70%");
+        Assertions.assertEquals(1.7 / 0.7, three / one, 1e-9, "three stacks: 170% vs 70%");
+    }
+
+    /** 星魂 6: when the talent's break damage triggers, +40% of the multiplier to the target and +70% to neighbours. */
+    @Test
+    public void eidolonSixAddsBreakDamageToTargetAndNeighbours() {
+        Character boothill = CharacterFactory.create(BOOTHILL, LEVEL, true, null, null, 6);
+        Enemy left = Enemy.fromAttributes("Left", 2_000_000, 500, 100, 90);
+        Enemy centre = Enemy.fromAttributes("Centre", 2_000_000, 500, 100, 90);
+        Enemy right = Enemy.fromAttributes("Right", 2_000_000, 500, 100, 90);
+        Battle battle = BattleFixture.started(List.of(boothill), List.of(left, centre, right), BattleFixture.seeded());
+        battle.processRequests();
+        for (int i = 0; i < 3; i++) {
+            battle.fire(TriggerPayload.Simple.of(TriggerEvent.KILL, boothill, centre, 1, 0));
+        }
+        centre.breakEnemy(com.laosun.aluminium.enums.DamageElement.PHYSICAL);
+        double l0 = left.getCurrentHp();
+        double c0 = centre.getCurrentHp();
+        double r0 = right.getCurrentHp();
+        battle.fire(TriggerPayload.Cast.of(TriggerEvent.ATTACK_FINISHED, boothill, centre, 1, 0.0, null, 8, 0,
+                List.of(centre)));
+        double lLost = l0 - left.getCurrentHp();
+        double cLost = c0 - centre.getCurrentHp();
+        double rLost = r0 - right.getCurrentHp();
+        Assertions.assertTrue(lLost > 0 && rLost > 0, "both neighbours take the 70% row");
+        Assertions.assertEquals(lLost, rLost, 1e-6 * lLost, "both neighbours take the same extra break damage");
+        Assertions.assertEquals(2.0, cLost / lLost, 1e-6,
+                "at three stacks: centre = 170% + 0.4×170% = 238%; neighbour = 0.7×170% = 119% -> exactly 2×");
+    }
+
+    private static double[] ghostLoading(double breakingEffect) {
+        Character boothill = CharacterFactory.create(BOOTHILL, LEVEL);
+        boothill.setAttribute(AttributeType.BREAKING_EFFECT, new com.laosun.aluminium.model.DoubleValue(breakingEffect));
+        double cr = boothill.getAttribute(AttributeType.CRIT_CHANCE).get();
+        double cd = boothill.getAttribute(AttributeType.CRIT_ATTACK).get();
+        Battle battle = BattleFixture.started(List.of(boothill), List.of(BattleFixture.monster()), BattleFixture.seeded());
+        battle.processRequests();
+        return new double[]{boothill.getAttribute(AttributeType.CRIT_CHANCE).get() - cr,
+                boothill.getAttribute(AttributeType.CRIT_ATTACK).get() - cd};
+    }
+
+    private static double pocketBreakDamage(int stacks, int eidolon) {
+        Character boothill = CharacterFactory.create(BOOTHILL, LEVEL, true, null, null, eidolon);
+        Enemy enemy = Enemy.fromAttributes("Break Dummy", 2_000_000, 500, 100, 90);
+        Battle battle = BattleFixture.started(List.of(boothill), List.of(enemy), BattleFixture.seeded());
+        battle.processRequests();
+        for (int i = 0; i < stacks; i++) {
+            battle.fire(TriggerPayload.Simple.of(TriggerEvent.KILL, boothill, enemy, 1, 0));
+        }
+        Assertions.assertEquals(stacks, boothill.getBuffManager().stacksOf(POCKET), "precondition: Pocket Trickshot");
+        enemy.breakEnemy(com.laosun.aluminium.enums.DamageElement.PHYSICAL);
+        double before = enemy.getCurrentHp();
+        battle.fire(TriggerPayload.Cast.of(TriggerEvent.ATTACK_FINISHED, boothill, enemy, 1, 0.0, null, 8, 0,
+                List.of(enemy)));
+        return before - enemy.getCurrentHp();
+    }
+
     private static Random fixed() {
         return BattleFixture.alwaysRoll(0.0);
     }
