@@ -16,7 +16,8 @@
     "⭐ **「场上不存在【老主顾】时，立即让生命上限最高的敌方单体成为【老主顾】」已落地（2026-12-03）**：`talent_the_highest_hp_enemy_becomes_the_patron_when_none_is`（`BATTLE_START` + `enemy_state_count == 0` → `APPLY_BUFF target: highest_hp_enemy`）+ `talent_a_new_patron_when_none_is_left`（同形，`KILL`：老主顾倒下后接替）；「仅最新老主顾生效」早在 `talent_patron_on_skill` 的 `REMOVE_STATE all_enemies` 里 ✓。判据 `CipherTest.theHighestHpEnemyBecomesThePatronWhenNoneIs`。⚠ **近似**：选择器读**当前生命值**而非**生命上限** —— 开局与倒下重选时都满血，读数一致；只有带伤名册会分岔。",
     "⛔ **秘技：记录值提高 200% + 大地图效果未写**。大地图不建模 ✓；「记录值提高 200%」现在卡在一个具体处：`from_skill` **不接受 `TECHNIQUE`**（装载器原话：秘技/大地图普攻不产生战斗内伤害实例）⇒ 认不出「秘技那一次伤害」。试过「增量规则 + `from_skill TECHNIQUE`」，装载期就被拒（2026-12-03）—— 要么引擎给秘技伤害一个可辨的键（如 `damage_skill_key`），要么登记。",
     "⭐ **星魂 1 与星魂 2 的三段都已落地（2026-12-03）**：① `eidolon1_the_followup_raises_her_attack`（`FOLLOW_UP` + `actor == self` → `MODIFY_ATTR ATTACK 0.8` / 2 回合）；② `eidolon1_records_half_again_as_much`（同一记录事件再补 **6%** ⇒ 12% + 6% = **18% = 12% × 1.5** ✓，绕开 `MODIFY_RULE` 改不到 `amount_percent` 的边界）；③ `eidolon2_damage_taken` 补 `base_chance: 1.2`。判据 `CipherTest.theFirstEidolonRaisesHerAttackAfterTheTalentFollowUp` / `theRecordedShareGrowsWithTheFirstEidolonAndTheTechnique` / `theSecondEidolonRollsItsVulnerabilityAtOneHundredAndTwentyPercent`。⛔ 仍开：星魂 2 的**逐段差异**（一次施放多段会多次施加，已写在规则注释）、其余星魂未读。",
-    "⭐ **天赋「非真实伤害」过滤已落地（2026-12-20）**：引擎新增两个 damage 实例谓词 `damage_is_true`（DamageType.TRUE）与正面互补 `damage_is_not_true`（无实例的手填DEALING_DAMAGE payload按「非真实」容忍，真伤实例为false；条件否定 `!damage_is_true` 被装载器拒绝，所以用了正面写法）。`talent_records_a_share_of_damage_to_the_patron` 的 when 追加 `damage_is_not_true`：对老主顾的真实伤害不再记入12%。判据 `CipherTest.trueDamageIsNotRecorded`（真伤→记录值0）。⚠ 仍待：不记溢出伤害、施放终结技后清空、按记录值造成真实伤害；技术：TRIGGER.md 条件表已加两行。"
+    "⭐ **天赋「非真实伤害」过滤已落地（2026-12-20）**：引擎新增两个 damage 实例谓词 `damage_is_true`（DamageType.TRUE）与正面互补 `damage_is_not_true`（无实例的手填DEALING_DAMAGE payload按「非真实」容忍，真伤实例为false；条件否定 `!damage_is_true` 被装载器拒绝，所以用了正面写法）。`talent_records_a_share_of_damage_to_the_patron` 的 when 追加 `damage_is_not_true`：对老主顾的真实伤害不再记入12%。判据 `CipherTest.trueDamageIsNotRecorded`（真伤→记录值0）。⚠ 仍待：不记溢出伤害、施放终结技后清空、按记录值造成真实伤害；技术：TRIGGER.md 条件表已加两行。",
+    "⭐ **终结技的记录值真伤与清空已落地（2026-12-20）**：`ult_spends_recorded_value_for_true_damage`（ULT_CAST + actor==self + self_resource:recorded_value>0 → DAMAGE scale:self_resource:recorded_value percent_from_skill_param:ULTRA:1 damage_type:TRUE target:target（主目标25%）；DAMAGE 同scale + ULTRA:2 + TRUE + split:true target:all_hit_enemies（75%由本次实际打到的全部目标均分）；最后 SPEND_RESOURCE recorded_value spendAll 清空）。`DamageOp` 的 split 合法target新增 all_hit_enemies（原只all_enemies；Cipher终极是Blast，只有本次hit set才是正确除数）。`CastDamageDeliveryInventoryTest` 的 EXTRA_DAMAGE 加1406该规则（叠在技能行之上，不接管行）。判据 `CipherTest.theUltimatePaysTrueDamageFromTheRecordedValueAndClearsIt`（手动ULT_CAST+1000记录→真伤final [250,750]，随后记录0）。⚠ 仍开：不记录溢出伤害、秘技记录+200%等。"
   ],
   "resources": [
     {
@@ -400,6 +401,41 @@
       "source": "1406 星魂 5: 等级加成（数据 skill_add_level: 140602=SKILL+2, 140604=TALENT+2）",
       "_note": "「等级 +N」取自 eidolons.json 的 `skill_add_level` ✓；⚠ 只映射 1/2/3/4 号槽，8/9/10/12 是强化行、没有 `SkillType` ⇒ 未写（见缺口）。",
       "_status": "implemented"
+    },
+    {
+      "on": "ULT_CAST",
+      "id": "ult_spends_recorded_value_for_true_damage",
+      "when": [
+        "actor == self",
+        "self_resource:char:1406/recorded_value > 0"
+      ],
+      "do": [
+        {
+          "op": "DAMAGE",
+          "scale": "self_resource:char:1406/recorded_value",
+          "percent_from_skill_param": "ULTRA:1",
+          "damage_type": "TRUE",
+          "element": "Quantum",
+          "target": "target"
+        },
+        {
+          "op": "DAMAGE",
+          "scale": "self_resource:char:1406/recorded_value",
+          "percent_from_skill_param": "ULTRA:2",
+          "damage_type": "TRUE",
+          "element": "Quantum",
+          "split": true,
+          "target": "all_hit_enemies"
+        },
+        {
+          "op": "SPEND_RESOURCE",
+          "resource": "char:1406/recorded_value",
+          "spendAll": true,
+          "target": "self"
+        }
+      ],
+      "source": "1406 赛飞儿 终结技 猫咪怪盗，敬上！: 「之后，对指定敌方单体造成等同于当前天赋记录值25%的真实伤害，并对指定敌方单体及其相邻目标造成…总计等同于当前天赋记录值75%的真实伤害，该真实伤害由所有技能目标均分。」；天赋: 「施放终结技后清空记录值。」",
+      "_note": "终结技的记录值真伤与清空：`ULT_CAST` + actor==self + recorded_value>0 → ① `DAMAGE scale:self_resource:char:1406/recorded_value percent_from_skill_param:ULTRA:1 damage_type:TRUE target:target`（主目标25%记录值真伤）；② `DAMAGE` 同scale + `percent_from_skill_param:ULTRA:2` + `damage_type:TRUE` + `split:true` + `target:all_hit_enemies`（对本次技能实际打到的全部目标=主目标+相邻，各分750w/目标数）；③ 最后 `SPEND_RESOURCE recorded_value spendAll` 清空。两条伤害的 element 用Quantum只是通过校验，damage_type:TRUE 不吃抗性/防御/增伤。判据 `CipherTest.theUltimatePaysTrueDamageFromTheRecordedValueAndClearsIt`。"
     }
   ]
 }

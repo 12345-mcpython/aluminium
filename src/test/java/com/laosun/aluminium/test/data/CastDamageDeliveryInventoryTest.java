@@ -75,6 +75,9 @@ public class CastDamageDeliveryInventoryTest {
                     "p1402_garmentmaker_hits_the_same_target")),// 合击里**忆灵**自己那两发
             Map.entry("1403", Set.of("talent_followup_on_other_ult", "eidolon6_own_ult_talent_followup",
                     "eidolon6_other_ult_talent_damage_boost")), // 天赋追击 + 星魂 6 的「提高 729%」
+            // 1406 终结技「之后，对指定敌方单体造成…25%…的真实伤害，并…75%…真实伤害」——
+            // 两条真实伤害都叠在技能行本身的伤害之上，技能行仍由数据结算。
+            Map.entry("1406", Set.of("ult_spends_recorded_value_for_true_damage")),
             Map.entry("1504", Set.of("skill_strikes_the_existing_bait_twice",
                     "ult_every_four_layers_add_one_more_hit")), // 战技「额外对其造成…」/ 终结技「每 4 层额外 1 次」
             // 1511 终结技「随后造成#3[i]次伤害，每次伤害对敌方随机单体造成#4[i]%的量子属性欢愉伤害」——

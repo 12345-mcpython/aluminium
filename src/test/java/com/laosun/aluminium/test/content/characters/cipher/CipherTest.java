@@ -316,6 +316,29 @@ public class CipherTest {
                 "a TRUE-damage instance on the Patron is excluded from the record");
     }
 
+    /** Ultimate: 25% + 75% (split) of the recorded value as true damage, then the record is cleared. */
+    @Test
+    public void theUltimatePaysTrueDamageFromTheRecordedValueAndClearsIt() {
+        Character cipher = CharacterFactory.create(CIPHER, LEVEL);
+        Enemy enemy = BattleFixture.dummy();
+        Battle battle = BattleFixture.started(List.of(cipher), List.of(enemy), BattleFixture.seeded());
+        battle.processRequests();
+        cipher.getResources().get("char:1406/recorded_value").setValue(1000);
+        List<Damage> settled = new ArrayList<>();
+        battle.addDamageObserver((damage, applied, hpLoss, shieldAbsorbed, died) -> settled.add(damage));
+        // Fire the ultimate event itself so the recorded value is exactly the seeded 1000 (a full cast would also
+        // record 12% of the ultimate's ordinary damage before the true-damage rules run).
+        battle.fire(com.laosun.aluminium.trigger.TriggerPayload.Cast.of(
+                TriggerEvent.ULT_CAST, cipher, enemy, 1, 0, null, 3, 0, List.of(enemy)));
+        battle.processRequests();
+        List<Double> trues = settled.stream().filter(d -> d.getType() == DamageType.TRUE)
+                .map(d -> d.breakdown().get("final")).sorted().toList();
+        Assertions.assertEquals(List.of(250.0, 750.0), trues,
+                "25% to the main target + 75% split among the ultimate's hit targets");
+        Assertions.assertEquals(0, cipher.getResources().value("char:1406/recorded_value"),
+                "「施放终结技后清空记录值」");
+    }
+
     private static int recorded(int eidolon, com.laosun.aluminium.enums.SkillCategory category) {
         Character cipher = CharacterFactory.create(CIPHER, LEVEL);
         cipher.setEidolonRank(eidolon);

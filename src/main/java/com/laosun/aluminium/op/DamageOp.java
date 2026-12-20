@@ -85,7 +85,12 @@ public final class DamageOp implements OpHandler<DamageArgs> {
                                 + "pair has two readings (source: " + rule.getSource() + ")");
             }
             String splitTarget = TriggerTargets.normalizeTarget(effect);
-            if (!TriggerVocabulary.TARGET_ALL_ENEMIES.equals(splitTarget)) {
+            // A split total can also target the cast's actual hit set: Cipher's Ultimate spreads its true-damage
+            // total only over the designated target and its adjacent targets. `all_hit_enemies` resolves to that
+            // hit set, so it has the same divisor semantics as `all_enemies`.
+            boolean splitReachesSeveral = TriggerVocabulary.TARGET_ALL_ENEMIES.equals(splitTarget)
+                    || "all_hit_enemies".equals(splitTarget);
+            if (!splitReachesSeveral) {
                 throw new IllegalArgumentException(
                         "Op " + op + " states \"split\" with target \"" + splitTarget + "\": the divisor IS how "
                                 + "many units the effect reaches, so the field only says something for a "
