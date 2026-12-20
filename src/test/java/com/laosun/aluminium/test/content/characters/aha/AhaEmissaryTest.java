@@ -24,16 +24,17 @@ import java.util.List;
  * Elation stat on its holder, and the follow-up hit. The 愿力 half is a different moment - <b>the holder's</b> turn start -
  * so it is its own rule, keyed on {@code actor has_state} (the actor is somebody other than the rule owner).
  *
- * <p><b>What is registered instead of approximated.</b> 「直至切换到下一个目标」 (the state must leave the previous holder) has
- * no spelling: same-name states are replaced <b>per target</b>, and "the previous holder" is not a thing the engine knows.
- * 「追加攻击」 is likewise not readable: this instance is stamped {@code damage_type: ELATION}, and {@code ADDITIONAL} is the
- * other value of the same field, so the follow-up boost zone cannot also apply.
+ * <p><b>What is registered instead of approximated.</b> 「追加攻击」 is not readable on the Elation rider: this instance is
+ * stamped {@code damage_type: ELATION}, and {@code ADDITIONAL} is the other value of the same field, so the follow-up
+ * boost zone cannot also apply. 「直至切换到下一个目标」 is implemented: each Skill removes the state and its named boost
+ * from every ally before applying them to the newly aimed target.
  */
 public class AhaEmissaryTest {
 
     private static final int LEVEL = 80;
     private static final int AHA = 1511;
     private static final int ALLY = 1001;
+    private static final int ALLY2 = 1002;
     private static final String EMISSARY = "char:1511/emissary";
     private static final String WILL = "char:1511/will";
 
@@ -108,11 +109,33 @@ public class AhaEmissaryTest {
                 "only the holder's turn start pays - Aha's own turn start is not this clause");
     }
 
+    /** 「持续整场战斗直至切换到下一个目标」: the old holder loses state, boost and turn-start will. */
+    @Test
+    public void theNextTargetReplacesThePreviousEmissary() {
+        Run run = new Run();
+        run.castSkillOnAlly(run.ally);
+
+        run.castSkillOnAlly(run.ally2);
+
+        Assertions.assertFalse(run.ally.getBuffManager().hasState(EMISSARY), "the first target loses the state");
+        Assertions.assertEquals(0.0, run.allyElatonBoost(), 1e-9, "the first target loses the +20% Elation boost");
+        Assertions.assertTrue(run.ally2.getBuffManager().hasState(EMISSARY), "only the newest target holds the state");
+        Assertions.assertEquals(0.2, run.ally2.getAttribute(AttributeType.ELATION_DAMAGE_BOOST).get(), 1e-9,
+                "only the newest target gets the +20% Elation boost");
+
+        double afterSecondCast = run.will();
+        run.startTurnOf(run.ally);
+        Assertions.assertEquals(afterSecondCast, run.will(), 1e-9, "the former holder's turn start pays no Will");
+        run.startTurnOf(run.ally2);
+        Assertions.assertEquals(afterSecondCast + 1.0, run.will(), 1e-9, "the new holder's turn start pays 1 Will");
+    }
+
     // ==================================================================
 
     private static final class Run {
         private final Character aha;
         private final Character ally;
+        private final Character ally2;
         private final Enemy enemy;
         private final Battle battle;
         private final java.util.List<com.laosun.aluminium.damage.Damage> settled = new java.util.ArrayList<>();
@@ -120,8 +143,9 @@ public class AhaEmissaryTest {
         private Run() {
             aha = CharacterFactory.create(AHA, LEVEL);
             ally = CharacterFactory.create(ALLY, LEVEL);
+            ally2 = CharacterFactory.create(ALLY2, LEVEL);
             enemy = BattleFixture.monster();
-            battle = BattleFixture.started(new ArrayList<>(List.of(aha, ally)),
+            battle = BattleFixture.started(new ArrayList<>(List.of(aha, ally, ally2)),
                     new ArrayList<>(List.of(enemy)), BattleFixture.seeded());
             battle.processRequests();
             battle.addDamageObserver((com.laosun.aluminium.damage.Damage damage, double applied, double hpLost,
@@ -137,7 +161,11 @@ public class AhaEmissaryTest {
         }
 
         private void castSkillOnAlly() {
-            battle.castImmediate(aha.getSkills().get(SkillType.SKILL), aha, List.of(ally));
+            castSkillOnAlly(ally);
+        }
+
+        private void castSkillOnAlly(Character target) {
+            battle.castImmediate(aha.getSkills().get(SkillType.SKILL), aha, List.of(target));
             battle.processRequests();
         }
 

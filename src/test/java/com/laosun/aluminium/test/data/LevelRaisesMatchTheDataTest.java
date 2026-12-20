@@ -64,7 +64,10 @@ public class LevelRaisesMatchTheDataTest {
             // Not a character Eidolon raise: 1505's AvatarSeriesSkill 150529 is unlocked at Lv2 by AHA's second
             // Eidolon (AvatarSeriesSkill.json: UnlockCondition AvatarEidolon 1511.2), so it raises slot 29 though
             // 1505's own skill_add_level rows do not mention 150529. The level is still read from the data row.
-            "1505 pages_to_petals_level_follows_aha");
+            "1505 pages_to_petals_level_follows_aha",
+            // The same AvatarSeriesSkill unlock on its owner: 1511's own 151129 has Lv1/Lv2 rows and E2 unlocks
+            // Lv2 through the series-skill unlock, not through a 151102 skill_add_level row.
+            "1511 eidolon2_raises_the_ascension_series_skill");
 
     /**
      * A floor on how many rules carry a raise, so a filter that quietly drops rules cannot make this case vacuous.

@@ -2313,6 +2313,16 @@
       "key": "char:1511/emissary"
     },
     {
+      "name": "char:1511/emissary_boost",
+      "owner": "1511",
+      "kind": "char",
+      "used_by": [
+        "1511"
+      ],
+      "zh": "「欢愉」令使的欢愉度提高",
+      "key": "char:1511/emissary_boost"
+    },
+    {
       "name": "char:1511/elation_all",
       "owner": "1511",
       "kind": "char",
@@ -4340,6 +4350,14 @@
       "key": "sys:elation_counts_as_follow_up",
       "en": "Elation Skill Counts As Follow-Up",
       "zh": "欢愉技视为追加攻击"
+    },
+    {
+      "name": "sys:elation_adds_ally_gifts",
+      "owner": "battle",
+      "kind": "battle",
+      "key": "sys:elation_adds_ally_gifts",
+      "en": "Elation Damage Adds Ally Gifts",
+      "zh": "欢愉伤害额外计入队友的好活当赏"
     },
     {
       "name": "sys:immune_to_all_damage_except_dot",
