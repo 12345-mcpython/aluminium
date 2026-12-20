@@ -23,7 +23,8 @@
     "⭐ **星魂4 已落地（2026-12-20）**：`eidolon4_patron_takes_fifty_percent_quantum_additional_damage`（ALLY_ATTACK + actor is_ally + target has_state char:1406/regular_customer + min_eidolon4 → DAMAGE scale:self_attr:ATTACK element:Quantum damage_type:ADDITIONAL target:target percent:0.5）。判据 `CipherTest.herFourthEidolonAddsFiftyPercentQuantumDamageToThePatron`（E0天赋追击本身已标ADDITIONAL=1发；E4在ALLY_ATTACK上多出一发赛飞儿的ADDITIONAL=2发）。⚠ 仍待星魂6。",
     "⭐ **星魂6 第三句 已落地（2026-12-20）**：在 `ult_spends_recorded_value_for_true_damage` 的do末尾追加 effect-level `min_eidolon:6` 的 `GAIN_RESOURCE recorded_value amountFromPrevious:true amountPercent:0.2 target:self`。它紧跟 `SPEND_RESOURCE recorded_value spendAll`，`amountFromPrevious`取实际消耗的清空值，返还20%。判据 `CipherTest.herSixthEidolonRefundsTwentyPercentOfTheClearedRecord`（E6种子1000，清空后记录=200；E5对照=0）。⚠ 星魂6仍未写：天赋追击伤害提高350%（总450%）与追击额外记录非溢出16%。",
     "⭐ **星魂6 第一句 已落地（2026-12-20）**：`eidolon6_talent_followup_damage_up_three_hundred_fifty_percent`（BATTLE_START+min6 → MODIFY_RULE talent_reaction_followup effect_percent_scale:4.5；+350%总倍率×4.5）。判据 `CipherTest.herSixthEidolonRaisesTheTalentFollowupDamageByThreeHundredFiftyPercent`（E5/E6最大Cipher ADDITIONAL final比4.5）。⚠ 仍未写同句后半「记录时额外记录该攻击造成的非溢出伤害的16%」，以及不记溢出、秘技+200%等。",
-    "⭐ **星魂6 第二句 已落地（amountFromEvent口径，2026-12-20）**：`eidolon6_followup_extra_record_marker_start` / `_marker_end` 用 E6+ALLY_ATTACK门在天赋追击前后挂/摘 `internal:1406/e6_followup_marker`；`eidolon6_talent_followup_records_extra_sixteen_percent`（FOLLOW_UP + actor==self + marker + min6 → GAIN_RESOURCE recorded_value amountFromEvent amountPercent:0.16）只在天赋追击的FOLLOW_UP上额外记录16%。判据 `CipherTest.herSixthEidolonRecordsAnExtraSixteenPercentOfTheTalentFollowUp`。⚠ 未解决：若该发溢出，16%仍按settled(amountFromEvent)而非实际HP loss，和全句「非溢出」同一未做项。"
+    "⭐ **星魂6 第二句 已落地（amountFromEvent口径，2026-12-20）**：`eidolon6_followup_extra_record_marker_start` / `_marker_end` 用 E6+ALLY_ATTACK门在天赋追击前后挂/摘 `internal:1406/e6_followup_marker`；`eidolon6_talent_followup_records_extra_sixteen_percent`（FOLLOW_UP + actor==self + marker + min6 → GAIN_RESOURCE recorded_value amountFromEvent amountPercent:0.16）只在天赋追击的FOLLOW_UP上额外记录16%。判据 `CipherTest.herSixthEidolonRecordsAnExtraSixteenPercentOfTheTalentFollowUp`。⚠ 未解决：若该发溢出，16%仍按settled(amountFromEvent)而非实际HP loss，和全句「非溢出」同一未做项。",
+    "⭐ **「不记录溢出伤害」已落地（2026-12-20）**：在 NumberProviders 新增 `target_hp_lost`（ctx.battle().hpLostInLastInstance(ctx.target())，DAMAGE_SETTLED/FOLLOW_UP结算后实际HP损失）。全部记录入口改挂 `DAMAGE_SETTLED` 或 `FOLLOW_UP` 并 `GAIN_RESOURCE value:{mul:[target_hp_lost,份额]}`：基础0.12；星魂1改为独立同门+0.06（不再用 effect_percent_scale，因 const 不会被乘）；神行宝鞋0.06/0.12；星魂6额外0.16。玩家/敌方溢出部分不计入记录值。⚠ 旧 gap 里的 DEALING_DAMAGE/amountFromEvent 已过时，以本条为准。"
   ],
   "resources": [
     {
@@ -35,7 +36,7 @@
   ],
   "rules": [
     {
-      "on": "DEALING_DAMAGE",
+      "on": "DAMAGE_SETTLED",
       "id": "talent_records_a_share_of_damage_to_the_patron",
       "when": [
         "actor is_ally",
@@ -46,12 +47,23 @@
         {
           "op": "GAIN_RESOURCE",
           "resource": "char:1406/recorded_value",
-          "amountFromEvent": true,
-          "amountPercent": 0.12
+          "value": {
+            "type": "mul",
+            "inputs": [
+              {
+                "type": "target_hp_lost"
+              },
+              {
+                "type": "const",
+                "value": 0.12
+              }
+            ]
+          },
+          "target": "self"
         }
       ],
       "source": "1406 赛飞儿 天赋 热情好客的多洛斯人: 「赛飞儿会记录我方目标对【老主顾】造成的非真实伤害的12%，不记录溢出伤害，施放终结技后清空记录值。」",
-      "_note": "「记录**我方目标**对【老主顾】造成的**非真实伤害的 12%**」—— ① 事件 `DEALING_DAMAGE`（**逐发**）；② `actor is_ally`（「我方目标」✓，敌人打它不算）+ `target has_state 老主顾` ✓；③ `amount_from_event: true` 取这一发的量、`amount_percent: 0.12` 取 12% ✓，累加进资源 `记录值` ✓。⚠ **两处近似/未写（登记）**：(a) 「**非真实伤害**」没有对应条件 —— 引擎有 `damage_is_attack` / `damage_is_dot` / `damage_is_additional`，**没有** `damage_is_true`，而真实伤害在本库里极罕见（`DamageType.TRUE` 只由少数规则产生）⇒ 目前**真实伤害也会被记**；(b) 「**不记录溢出伤害**」—— 需要「这一发实际扣了多少血」而不是「结算了多少」，`DEALING_DAMAGE` 给的是后者；(c) 「施放终结技后**清空**」—— 与 1205 同一个时机问题（终极技要读它，先清后算就错）。 ⚠ 2026-12-20：真伤部分已补——新条件 `damage_is_true`（实例的 DamageType==TRUE）→ 本条加 `!damage_is_true`，真实伤害不再被记录（仍待：不记溢出、施放终结技后清空、按记录值造成真实伤害）。",
+      "_note": "「记录**我方目标**对【老主顾】造成的**非真实伤害的 12%**」—— ① 事件 `DEALING_DAMAGE`（**逐发**）；② `actor is_ally`（「我方目标」✓，敌人打它不算）+ `target has_state 老主顾` ✓；③ `amount_from_event: true` 取这一发的量、`amount_percent: 0.12` 取 12% ✓，累加进资源 `记录值` ✓。⚠ **两处近似/未写（登记）**：(a) 「**非真实伤害**」没有对应条件 —— 引擎有 `damage_is_attack` / `damage_is_dot` / `damage_is_additional`，**没有** `damage_is_true`，而真实伤害在本库里极罕见（`DamageType.TRUE` 只由少数规则产生）⇒ 目前**真实伤害也会被记**；(b) 「**不记录溢出伤害**」—— 需要「这一发实际扣了多少血」而不是「结算了多少」，`DEALING_DAMAGE` 给的是后者；(c) 「施放终结技后**清空**」—— 与 1205 同一个时机问题（终极技要读它，先清后算就错）。 ⚠ 2026-12-20：真伤部分已补——新条件 `damage_is_true`（实例的 DamageType==TRUE）→ 本条加 `!damage_is_true`，真实伤害不再被记录（仍待：不记溢出、施放终结技后清空、按记录值造成真实伤害）。 ⚠ 2026-12-20 改挂 `DAMAGE_SETTLED` 并用 `value:{mul: target_hp_lost × 0.12}`：target_hp_lost 是本次实例真正扣掉的生命（结算后写），所以**不记录溢出伤害**。",
       "_status": "implemented"
     },
     {
@@ -103,18 +115,35 @@
       "_note": "「有 **120% 的基础概率**使**指定敌方单体及其相邻目标**陷入**虚弱**状态，**造成的伤害降低 10%**，使赛飞儿的**攻击力提高 30%**，持续 **2 回合**」—— ① 状态 `APPLY_BUFF 虚弱 turns 2` ✓ + 「造成的伤害降低 10%」= `MODIFY_ATTR ALL_DAMAGE_TYPE_BOOST percent: -0.1` ✓（负值即降低 ✓）；② **两半目标都写**：被指定目标用 `target: target`，相邻用 **`target: adjacent_enemies`** ✓（与 1307 战技的相邻选择器同写法 ✓；「相邻」是**伤害的形状**，但状态要靠选择器落到邻居身上 ✓ —— 原登记说这一点没有写法，**过期**）；③ 「**120% 的基础概率**」逐效果写 **`base_chance: 1.2`** ✓ —— 走效果命中 × 效果抵抗的管线 ✓，不是「120% = 必中」的近似 ✓（1.2 允许被高抵抗吃掉一部分 ✓）；④ 「使赛飞儿的攻击力提高 30%」⇒ `MODIFY_ATTR ATTACK percent: 0.3` + `target: self` ✓（加成在她**自己**身上，与减益的目标**不同** ✓）。判据 `CipherTest.theSkillWeakensTheTargetAndItsNeighboursAtOneHundredAndTwentyPercent`。"
     },
     {
-      "on": "BATTLE_START",
+      "on": "DAMAGE_SETTLED",
       "id": "eidolon1_records_half_again_as_much",
       "min_eidolon": 1,
+      "source": "1406 赛飞儿 一魂 物归原主: 「赛飞儿记录的伤害值为原记录值的150%。…」",
+      "_note": "「记录的伤害值为原记录值的 **150%**」= `MODIFY_RULE { rule: 天赋的记录器, effect_percent_scale: 1.5 }` ⇒ 记录份额 **0.12 × 1.5 = 0.18** ✓（1.5 来自 `eidolons.json` 的 param 列，不是正文推的 ✓）。⭐ 记录器的份额拼法是 **`amount_percent`**：`amendedEffect` 现在**也改这个字段**（2026-12-03 补上；缺了它只能写一条与基础规则同形的重复规则，`ContentDuplicateGuardTest` 会抓到 ✓）。判据 `CipherTest.theRecordedShareGrowsWithTheFirstEidolonAndTheTechnique`。 ⚠ 2026-12-20：因基础记录器改为DAMAGE_SETTLED+target_hp_lost（满足不记溢出），effect_percent_scale无法乘 provider 的 const；于是把星魂1的150%改写为独立同门额外6%规则（12%+6%=18%，same actual HP loss）。",
+      "when": [
+        "actor is_ally",
+        "target has_state char:1406/regular_customer",
+        "damage_is_not_true"
+      ],
       "do": [
         {
-          "op": "MODIFY_RULE",
-          "rule": "talent_records_a_share_of_damage_to_the_patron",
-          "effect_percent_scale": 1.5
+          "op": "GAIN_RESOURCE",
+          "resource": "char:1406/recorded_value",
+          "value": {
+            "type": "mul",
+            "inputs": [
+              {
+                "type": "target_hp_lost"
+              },
+              {
+                "type": "const",
+                "value": 0.06
+              }
+            ]
+          },
+          "target": "self"
         }
-      ],
-      "source": "1406 赛飞儿 星魂 1 物归原主: 「赛飞儿记录的伤害值为原记录值的150%。…」 参数 = [0.8, 2, 1.5]",
-      "_note": "「记录的伤害值为原记录值的 **150%**」= `MODIFY_RULE { rule: 天赋的记录器, effect_percent_scale: 1.5 }` ⇒ 记录份额 **0.12 × 1.5 = 0.18** ✓（1.5 来自 `eidolons.json` 的 param 列，不是正文推的 ✓）。⭐ 记录器的份额拼法是 **`amount_percent`**：`amendedEffect` 现在**也改这个字段**（2026-12-03 补上；缺了它只能写一条与基础规则同形的重复规则，`ContentDuplicateGuardTest` 会抓到 ✓）。判据 `CipherTest.theRecordedShareGrowsWithTheFirstEidolonAndTheTechnique`。"
+      ]
     },
     {
       "on": "BATTLE_START",
@@ -528,7 +557,7 @@
       "_note": "行迹 神行宝鞋 第二档「速度大于等于 **170** 时，暴击率提高 **50%**」= BATTLE_START + self_attr:SPEED>=170 → `MODIFY_ATTR CRIT_CHANCE 0.5 permanent coexist target:self`。判据 `CipherTest.herSpeedTraceRaisesCritChanceAtTheTwoThresholds`。⚠ BATTLE_START快照：战斗中速度变化不会重估crit buff（当前近似；未写记录值+50/100%）。"
     },
     {
-      "on": "DEALING_DAMAGE",
+      "on": "DAMAGE_SETTLED",
       "id": "trace_wheel_light_140_adds_fifty_percent_records",
       "when": [
         "actor is_ally",
@@ -541,15 +570,26 @@
         {
           "op": "GAIN_RESOURCE",
           "resource": "char:1406/recorded_value",
-          "amountFromEvent": true,
-          "amountPercent": 0.06
+          "value": {
+            "type": "mul",
+            "inputs": [
+              {
+                "type": "target_hp_lost"
+              },
+              {
+                "type": "const",
+                "value": 0.06
+              }
+            ]
+          },
+          "target": "self"
         }
       ],
       "source": "1406 赛飞儿 行迹 神行宝鞋 (1406101): 「赛飞儿的速度大于等于140/170时，暴击率提高25%/50%，获得的记录值提高50%/100%。」",
-      "_note": "行迹 神行宝鞋「速度大于等于 **140** 时…获得的记录值提高 **50%**」= DEALING_DAMAGE + actor is_ally + target老主顾 + damage_is_not_true + self_attr:SPEED >=140 & <170 → `GAIN_RESOURCE recorded_value amountFromEvent amountPercent:0.06`（原基础12%的50%/100%，即额外6%/12%）。和基础/星魂1的记录规则相加。判据 `CipherTest.herSpeedTraceAlsoRaisesTheRecordedValue`。⚠ 只对 SPEED 当前值在每个伤害事件重算；与星魂1的150%按加算（基础12+E1 6+速度6或12），不是乘算近似。"
+      "_note": "行迹 神行宝鞋「速度大于等于 **140** 时…获得的记录值提高 **50%**」= DEALING_DAMAGE + actor is_ally + target老主顾 + damage_is_not_true + self_attr:SPEED >=140 & <170 → `GAIN_RESOURCE recorded_value amountFromEvent amountPercent:0.06`（原基础12%的50%/100%，即额外6%/12%）。和基础/星魂1的记录规则相加。判据 `CipherTest.herSpeedTraceAlsoRaisesTheRecordedValue`。⚠ 只对 SPEED 当前值在每个伤害事件重算；与星魂1的150%按加算（基础12+E1 6+速度6或12），不是乘算近似。 ⚠ 2026-12-20 改挂DAMAGE_SETTLED+target_hp_lost，同样不记溢出。"
     },
     {
-      "on": "DEALING_DAMAGE",
+      "on": "DAMAGE_SETTLED",
       "id": "trace_wheel_light_170_adds_hundred_percent_records",
       "when": [
         "actor is_ally",
@@ -561,12 +601,23 @@
         {
           "op": "GAIN_RESOURCE",
           "resource": "char:1406/recorded_value",
-          "amountFromEvent": true,
-          "amountPercent": 0.12
+          "value": {
+            "type": "mul",
+            "inputs": [
+              {
+                "type": "target_hp_lost"
+              },
+              {
+                "type": "const",
+                "value": 0.12
+              }
+            ]
+          },
+          "target": "self"
         }
       ],
       "source": "1406 赛飞儿 行迹 神行宝鞋 (1406101): 「赛飞儿的速度大于等于140/170时，暴击率提高25%/50%，获得的记录值提高50%/100%。」",
-      "_note": "行迹 神行宝鞋「速度大于等于 **170** 时…获得的记录值提高 **100%**」= DEALING_DAMAGE + actor is_ally + target老主顾 + damage_is_not_true + self_attr:SPEED >=170 → `GAIN_RESOURCE recorded_value amountFromEvent amountPercent:0.12`（原基础12%的50%/100%，即额外6%/12%）。和基础/星魂1的记录规则相加。判据 `CipherTest.herSpeedTraceAlsoRaisesTheRecordedValue`。⚠ 只对 SPEED 当前值在每个伤害事件重算；与星魂1的150%按加算（基础12+E1 6+速度6或12），不是乘算近似。"
+      "_note": "行迹 神行宝鞋「速度大于等于 **170** 时…获得的记录值提高 **100%**」= DEALING_DAMAGE + actor is_ally + target老主顾 + damage_is_not_true + self_attr:SPEED >=170 → `GAIN_RESOURCE recorded_value amountFromEvent amountPercent:0.12`（原基础12%的50%/100%，即额外6%/12%）。和基础/星魂1的记录规则相加。判据 `CipherTest.herSpeedTraceAlsoRaisesTheRecordedValue`。⚠ 只对 SPEED 当前值在每个伤害事件重算；与星魂1的150%按加算（基础12+E1 6+速度6或12），不是乘算近似。 ⚠ 2026-12-20 改挂DAMAGE_SETTLED+target_hp_lost，同样不记溢出。"
     },
     {
       "on": "ALLY_ATTACK",
@@ -615,13 +666,23 @@
         {
           "op": "GAIN_RESOURCE",
           "resource": "char:1406/recorded_value",
-          "amountFromEvent": true,
-          "amountPercent": 0.16,
+          "value": {
+            "type": "mul",
+            "inputs": [
+              {
+                "type": "target_hp_lost"
+              },
+              {
+                "type": "const",
+                "value": 0.16
+              }
+            ]
+          },
           "target": "self"
         }
       ],
       "source": "1406 赛飞儿 星魂 6 大盗无名天地间: 「赛飞儿天赋的追加攻击造成的伤害提高350%，记录时额外记录该攻击造成的非溢出伤害的16%。…」",
-      "_note": "星魂6「记录时额外记录**该攻击**造成的非溢出伤害的**16%**」= FOLLOW_UP（Battle 在 applyAdditionalDamage 后以 settled 发事件）+ actor==self + self has_state marker（只见证天赋追击那个栈帧） + min6 → GAIN_RESOURCE recorded_value amountFromEvent amountPercent:0.16。⚠ `event_amount`是该发已结算的 settled；若它造成溢出，理论上的“非溢出”仍需用实际HP loss（与全条不记溢出同一个未做项），此处已沿用当前amountFromEvent口径。判据 `CipherTest.herSixthEidolonRecordsAnExtraSixteenPercentOfTheTalentFollowUp`（E6实打：记录≈18%×(追击+E4附加)+16%×追击；E5只有18%）。"
+      "_note": "星魂6「记录时额外记录**该攻击**造成的非溢出伤害的**16%**」= FOLLOW_UP（Battle 在 applyAdditionalDamage 后以 settled 发事件）+ actor==self + self has_state marker（只见证天赋追击那个栈帧） + min6 → GAIN_RESOURCE recorded_value amountFromEvent amountPercent:0.16。⚠ `event_amount`是该发已结算的 settled；若它造成溢出，理论上的“非溢出”仍需用实际HP loss（与全条不记溢出同一个未做项），此处已沿用当前amountFromEvent口径。判据 `CipherTest.herSixthEidolonRecordsAnExtraSixteenPercentOfTheTalentFollowUp`（E6实打：记录≈18%×(追击+E4附加)+16%×追击；E5只有18%）。 ⚠ 2026-12-20 起用 target_hp_lost×0.16（FOLLOW_UP 时本次实例loss已写），该16%也不再含溢出。"
     }
   ]
 }

@@ -296,11 +296,13 @@ public class CipherTest {
      */
     @Test
     public void theRecordedShareGrowsWithTheFirstEidolonAndTheTechnique() {
-        Assertions.assertAll("the recorded share",
-                () -> Assertions.assertEquals(120, recorded(0, com.laosun.aluminium.enums.SkillCategory.BPSKILL),
-                        "base: 12% of 1000"),
-                () -> Assertions.assertEquals(180, recorded(1, com.laosun.aluminium.enums.SkillCategory.BPSKILL),
-                        "E1: 「记录的伤害值为原记录值的 150%」 -> 18%"));
+        RecordProbe base = recordedProbe(0, com.laosun.aluminium.enums.SkillCategory.BPSKILL);
+        RecordProbe e1 = recordedProbe(1, com.laosun.aluminium.enums.SkillCategory.BPSKILL);
+        Assertions.assertTrue(base.hpLost() > 0, "precondition: the hit takes real HP");
+        Assertions.assertEquals(base.hpLost() * 0.12, base.recorded(), 1.5,
+                "base: 12% of the actual HP lost");
+        Assertions.assertEquals(e1.hpLost() * 0.18, e1.recorded(), 1.5,
+                "E1: 「记录的伤害值为原记录值的 150%」 -> 18% of the actual HP lost");
     }
 
     /** 「非真实伤害」: true damage dealt to the Patron is not recorded. */
@@ -314,6 +316,35 @@ public class CipherTest {
         battle.processRequests();
         Assertions.assertEquals(0, cipher.getResources().value("char:1406/recorded_value"),
                 "a TRUE-damage instance on the Patron is excluded from the record");
+    }
+
+    /** 「不记录溢出伤害」: a killing-sized hit records only the HP actually removed, not the settled overkill. */
+    @Test
+    public void overkillIsNotRecorded() {
+        Character cipher = CharacterFactory.create(CIPHER, LEVEL);
+        Enemy enemy = BattleFixture.dummy();
+        Enemy bystander = BattleFixture.dummy();
+        Battle battle = BattleFixture.started(List.of(cipher), List.of(enemy, bystander), BattleFixture.seeded());
+        battle.processRequests();
+        for (Enemy e : List.of(enemy, bystander)) {
+            for (com.laosun.aluminium.buff.StateBuff b : e.getBuffManager()
+                    .allBuffsOf(com.laosun.aluminium.buff.StateBuff.class)) {
+                if ("char:1406/regular_customer".equals(b.getState())) {
+                    e.getBuffManager().removeBuff(b);
+                }
+            }
+        }
+        enemy.getBuffManager().addBuff(new com.laosun.aluminium.buff.StateBuff(
+                "char:1406/regular_customer", 1, true));
+        cipher.getResources().get("char:1406/recorded_value").setValue(0);
+        enemy.takeDamage(enemy.getCurrentHp() - 501);
+        double before = enemy.getCurrentHp();
+        battle.applyAdditionalDamage(cipher, enemy, DamageElement.QUANTUM, 10000, null, null);
+        battle.processRequests();
+        double lost = before - enemy.getCurrentHp();
+        Assertions.assertEquals(501, lost, 1e-6, "precondition: only 501 HP remained to be removed");
+        Assertions.assertEquals(lost * 0.12, cipher.getResources().value("char:1406/recorded_value"), 1.5,
+                "12% of the 501 actual HP loss; the rest of the 10000 settled hit is overflow and is not recorded");
     }
 
     /** Ultimate: 25% + 75% (split) of the recorded value as true damage, then the record is cleared. */
@@ -404,10 +435,13 @@ public class CipherTest {
         cipher.getResources().get("char:1406/recorded_value").setValue(0);
         cipher.getBuffManager().addBuff(new com.laosun.aluminium.buff.StateBuff(
                 "internal:1406/e6_followup_marker", 1, true));
-        battle.fireFollowUp(cipher, enemy, 1000);
+        double before = enemy.getCurrentHp();
+        battle.applyAdditionalDamage(cipher, enemy, DamageElement.QUANTUM, 10000, null, null);
         battle.processRequests();
-        Assertions.assertEquals(160, cipher.getResources().value("char:1406/recorded_value"),
-                "the marked follow-up adds 16% of its 1000 settled damage to the record");
+        double lost = before - enemy.getCurrentHp();
+        Assertions.assertTrue(lost > 0, "precondition: the marked follow-up removes HP");
+        Assertions.assertEquals(lost * 0.34, cipher.getResources().value("char:1406/recorded_value"), 2.0,
+                "18% base + 16% extra both read the actual HP loss, not the larger settled number");
     }
 
     @Test
@@ -440,9 +474,13 @@ public class CipherTest {
     /** The same Wheel-light trace tiers also raise the recorded 12% share by 50%/100%. */
     @Test
     public void herSpeedTraceAlsoRaisesTheRecordedValue() {
-        Assertions.assertEquals(120, recordedAtSpeed(100), "below 140: only the base 12%");
-        Assertions.assertEquals(180, recordedAtSpeed(150), "at 140+: +50% more record = 12% + 6%");
-        Assertions.assertEquals(240, recordedAtSpeed(170), "at 170+: +100% more record = 12% + 12%");
+        RecordProbe below = recordedAtSpeed(100);
+        RecordProbe at140 = recordedAtSpeed(150);
+        RecordProbe at170 = recordedAtSpeed(170);
+        Assertions.assertTrue(below.hpLost() > 0, "precondition: real HP is lost");
+        Assertions.assertEquals(below.hpLost() * 0.12, below.recorded(), 1.5, "below 140: only the base 12%");
+        Assertions.assertEquals(at140.hpLost() * 0.18, at140.recorded(), 1.5, "at 140+: 12% + extra 6%");
+        Assertions.assertEquals(at170.hpLost() * 0.24, at170.recorded(), 1.5, "at 170+: 12% + extra 12%");
     }
 
     /** Eidolon 4: after an ally attacks the Patron, Cipher adds one 50%-ATK Quantum additional-damage instance. */
@@ -471,28 +509,29 @@ public class CipherTest {
                 .count();
     }
 
-    private static int recordedAtSpeed(double speed) {
-        Character cipher = CharacterFactory.create(CIPHER, LEVEL);
-        cipher.setAttribute(AttributeType.SPEED, new DoubleValue(speed));
-        Enemy enemy = BattleFixture.dummy();
-        Battle battle = BattleFixture.started(List.of(cipher), List.of(enemy), BattleFixture.seeded());
-        battle.processRequests();
-        battle.fire(com.laosun.aluminium.trigger.TriggerPayload.Cast.of(
-                TriggerEvent.DEALING_DAMAGE, cipher, enemy, 0, 1000,
-                com.laosun.aluminium.enums.SkillCategory.BPSKILL, 0, 0, List.of(enemy)));
-        return cipher.getResources().value("char:1406/recorded_value");
+    private record RecordProbe(int recorded, double hpLost) {
     }
 
-    private static int recorded(int eidolon, com.laosun.aluminium.enums.SkillCategory category) {
+    private static RecordProbe recordedAtSpeed(double speed) {
+        Character cipher = CharacterFactory.create(CIPHER, LEVEL);
+        cipher.setAttribute(AttributeType.SPEED, new DoubleValue(speed));
+        return probeAfterAdditionalHit(cipher);
+    }
+
+    private static RecordProbe recordedProbe(int eidolon, com.laosun.aluminium.enums.SkillCategory category) {
         Character cipher = CharacterFactory.create(CIPHER, LEVEL);
         cipher.setEidolonRank(eidolon);
+        return probeAfterAdditionalHit(cipher);
+    }
+
+    private static RecordProbe probeAfterAdditionalHit(Character cipher) {
         Enemy enemy = BattleFixture.dummy();
         Battle battle = BattleFixture.started(List.of(cipher), List.of(enemy), BattleFixture.seeded());
         battle.processRequests();
-        battle.fire(com.laosun.aluminium.trigger.TriggerPayload.Cast.of(
-                TriggerEvent.DEALING_DAMAGE, cipher, enemy, 0, 1000, category, 0, 0, List.of(enemy)));
+        double before = enemy.getCurrentHp();
+        battle.applyAdditionalDamage(cipher, enemy, DamageElement.QUANTUM, 10000, null, null);
         battle.processRequests();
-        return cipher.getResources().value("char:1406/recorded_value");
+        return new RecordProbe(cipher.getResources().value("char:1406/recorded_value"), before - enemy.getCurrentHp());
     }
 
     /**
