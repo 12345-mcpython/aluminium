@@ -490,6 +490,19 @@ final class TriggerConditionParser {
             return new DamageIsMainTarget(raw);
         }
 
+        // The positive sibling of the keyword above: a Blast's neighbour hit (1008 Arlan's Eidolon 6 raises
+        // 「对相邻目标」, and `!damage_is_main_target` is not a boolean predicate the negation rule accepts).
+        if (text.trim().equalsIgnoreCase(DAMAGE_IS_ADJACENT_TARGET)) {
+            TriggerEvent event = TriggerEvent.fromString(spec.getOn());
+            if (event == null || !DAMAGE_CARRYING_EVENTS.contains(event)) {
+                throw new IllegalArgumentException(
+                        "Condition '" + raw + "' asks whether the instance is a Blast's adjacent target, but "
+                                + spec.getOn() + " carries no damage instance; it belongs on an event that settles one "
+                                + "(source: " + spec.getSource() + ")");
+            }
+            return new DamageIsAdjacentTarget(raw);
+        }
+
         // 「天赋触发追加攻击造成的伤害」: the instance's own TYPE, named. The three bare keywords above answer fixed
         // questions (is it an attack / additional / a DoT); this one is parameterised because a sentence may name any of
         // the types the data has (NORMAL / ADDITIONAL / TALENT / DOT ...), and "TALENT" in particular is how the engine
@@ -2208,6 +2221,25 @@ final class TriggerConditionParser {
         }
     }
 
+    /** {@code damage_is_adjacent_target}: the settled instance is one of a Blast's neighbour hits. */
+    static final class DamageIsAdjacentTarget implements Condition {
+        private final String raw;
+
+        DamageIsAdjacentTarget(String raw) {
+            this.raw = raw;
+        }
+
+        @Override
+        public boolean test(TriggerContext ctx) {
+            return ctx.damage() != null && ctx.damage().isAdjacentTarget();
+        }
+
+        @Override
+        public String source() {
+            return raw;
+        }
+    }
+
     /** {@code damage_type_is <TYPE>}: the instance's own damage type - see {@link #DAMAGE_TYPE_IS}. */
     static final class DamageTypeIs implements Condition {
         private final com.laosun.aluminium.enums.DamageType type;
@@ -3246,6 +3278,13 @@ final class TriggerConditionParser {
      * which instance the shape priced as the centre ({@code SkillData.stanceFor(true)} reads the same distinction).
      */
     static final String DAMAGE_IS_MAIN_TARGET = "damage_is_main_target";
+
+    /**
+     * The bare keyword {@code damage_is_adjacent_target}: the instance is a Blast's <b>neighbour</b> hit. Its reader
+     * is 1008 Arlan's Eidolon 6 「对相邻目标的伤害倍率提高到与主目标相同」; the fact is set by the shape logic beside
+     * {@code mainTarget} and is true only for a BLAST's left/right instances.
+     */
+    static final String DAMAGE_IS_ADJACENT_TARGET = "damage_is_adjacent_target";
 
     /**
      * The keyword {@code damage_type_is <TYPE>}: "the instance being settled is of this damage type".

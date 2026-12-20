@@ -2,12 +2,12 @@
   "schema": 1,
   "character": 1008,
   "skill_levels": {"COMMON": 6, "SKILL": 10, "TALENT": 10, "ULTRA": 10},
-  "_status": "partial",
-  "_note": "（原 `level_convention` 规则的 `_note`，2026-12-02 随 `skill_levels` 迁移并入 `_gaps`：其中「本文件说明自己的数字来自哪一行」那部分已由 `skill_levels` 取代，其余是登记。）\n本文件说明自己的数字来自哪一行（M-32）。⚠ **登记**：① 战技「**消耗等同于阿兰生命上限 15% 的生命值**…若不足则降至 1 点」✅ **已落地** = `skill_costs_fifteen_percent_max_hp`（`CONSUME_HP` + `owner_max_hp` × 15%）—— ⚠ 本注记曾写「引擎没有自损生命的动作」，那条**作废**：`CONSUME_HP` 早就在（1205/1314 都在用）；② 天赋「根据**当前损失的生命值百分比**获得伤害加成，最多 +72%」✗ —— 需要一个**按已损失生命百分比**缩放的伤害加成 ✗（`BOOST_DAMAGE` 取固定份额 ✓，没有\"读取缺失血量\"的刻度 ✗）；③ 行迹 抗御「进入战斗时若生命值百分比 ≤50%，可**抵抗除持续伤害外的所有伤害**，受到攻击后解除」✗ —— 需要一个\"除某类以外的全部免疫\"+\"受到攻击即解除\"的条件免疫 ✗；④ 秘技（缺门槛 ✗）；⑤ 星魂未读 ✗。⚠ 终结技的「对**相邻**目标造成 160%」属于引擎的 **BLAST 形状** ✓（技能数据 `[3.2, 1.6]` ✓），而它此前**只用了第一个数** ✗ —— 见 `engine.md` 第 169 轮的修正 ✓。 ⚠ **普攻钉第 6 行，其余三槽第 10 行**：文档里每个角色的普攻都写「100% 攻击力」，而普攻表的**第 6 行**才是 1.0（第 10 行是 1.4）—— 逐角色比对，文档数值全部等于第 6 行（AGENT §0.2 第 29 条）。",
+  "_status": "implemented",
+  "_note": "本文件说明自己的数字来自哪一行（M-32）。✅ 2026-12-20 逐句核对完成：普攻/战技/终结技的伤害与自损生命、天赋按已损失生命实时增伤、行迹苏生/坚忍/抗御（进战半血时抵抗除持续伤害外的一切伤害、受击后解除）、星魂 1–6（含星魂 6 的终结技 +20% 与相邻目标倍率提到与主目标相同）全部落地；引擎为此新增 `MULTIPLY_DAMAGE`、`damage_is_adjacent_target` 与 `sys:immune_to_all_damage_except_dot` 状态。判据见 `ArlanTest` / `ArlanSkillCostTest` / `ArlanEidolonFourTest`。⚠ 普攻钉第 6 行，其余三槽第 10 行（文档里每个角色的普攻都写「100% 攻击力」，而普攻表的第 6 行才是 1.0；逐角色比对，文档数值全部等于第 6 行，见 AGENT §0.2）。",
   "_gaps": [
-    "⛔ 天赋「按当前已损失生命百分比提高伤害，最多 +72%」：缺少按缺失血量缩放的刻度",
-    "⛔ 行迹 抗御「生命 ≤50% 时抵抗除持续伤害外的所有伤害」：未写",
-    "⭐ 战技的「消耗等同于生命上限 15% 的生命值」已落地 ✓（`CONSUME_HP` + `owner_max_hp`，判据 `ArlanSkillCostTest`：实测 197.92 = 上限 × 0.15）。✅ **星魂 1 / 2 / 6 前半已落地（2026-12-03）**：E1 `eidolon1_the_skill_hits_harder_below_half`（`hp_percent <= 0.5` + `from_skill SKILL` → `BOOST_DAMAGE 0.1`）、E2 `eidolon2_a_cast_shakes_off_a_debuff`（`SKILL_CAST` + `on_any: [ULT_CAST]` → `DISPEL 1`）、E6 前半 `eidolon6_the_ultimate_hits_harder_below_half`（+0.2）；判据 `ArlanTest.theEidolonsRaiseSkillAndUltimateDamageBelowHalf` / `aCastShakesOffOneDebuff`。⛔ 仍开：**星魂 6 后半**「对相邻目标的伤害倍率提高到与主目标相同」（要改写 Blast 的相邻份额，引擎没有这个口子）+ **行迹 抗御**（见另一条）。"
+    "✅ **天赋已落地（2026-12-20）**：`talent_missing_hp_raises_his_damage`（`BATTLE_START` + `MODIFY_ATTR ALL_DAMAGE_TYPE_BOOST` + `value_live`，`value = TALENT:0 × (1 − hp_percent)`：Lv10 上限 0.72 × 已损失生命比例，实时读取）。判据 `ArlanTest.theTalentRaisesDamageBySeventyTwoPercentTimesTheMissingHpShare`。",
+    "✅ **行迹 抗御已落地（2026-12-20）**：`trace_defiance_resists_all_but_dot_below_half`（`BATTLE_START` + `hp_percent <= 0.5` → `sys:immune_to_all_damage_except_dot`，`DamageService.assemble` 对该标记持有者的非 DOT 入伤返回 0）与 `trace_defiance_ends_after_an_enemy_attack`（`ENEMY_ATTACK` + `target == self` → `REMOVE_STATE`）。判据 `ArlanTest.hisDefianceTraceResistsEverythingButDotWhenEnteringBelowHalf`。",
+    "⭐ **战技的「消耗等同于生命上限 15% 的生命值」已落地 ✓（`CONSUME_HP` + `owner_max_hp`，判据 `ArlanSkillCostTest`：实测 197.92 = 上限 × 0.15）。✅ **星魂 1 / 2 / 6 已全部落地（2026-12-20）**：E1 `eidolon1_the_skill_hits_harder_below_half`（`hp_percent <= 0.5` + `from_skill SKILL` → `BOOST_DAMAGE 0.1`）、E2 `eidolon2_a_cast_shakes_off_a_debuff`（`SKILL_CAST` + `on_any: [ULT_CAST]` → `DISPEL 1`）、E6 `eidolon6_the_ultimate_hits_harder_below_half`（+0.2）与 `eidolon6_adjacent_damage_matches_main_below_half`（`DEALING_DAMAGE` + `damage_is_adjacent_target` + `hp_percent <= 0.5` → `MULTIPLY_DAMAGE` 值 `ULTRA:0 ÷ ULTRA:1 − 1`，把相邻 160% 精确乘到与主目标 320% 相同）；判据 `ArlanTest.theEidolonsRaiseSkillAndUltimateDamageBelowHalf` / `aCastShakesOffOneDebuff` / `theSixthEidolonMatchesTheAdjacentMultiplierToTheCentre`。引擎为此新增 `damage_is_adjacent_target`（只对 BLAST 的两侧实例为真）与 `MULTIPLY_DAMAGE`（乘在 `BaseDamageMultiRatio` 层，不是 `BOOST_DAMAGE` 的加算增伤桶）。"
   ],
   "rules": [
     {
@@ -136,7 +136,45 @@
         }
       ],
       "source": "1008 阿兰 星魂 6 以身作引: 「当前生命值百分比小于等于50%时，终结技造成的伤害提高20%，且对相邻目标的伤害倍率提高到与主目标相同的伤害倍率。」 参数 = [0.2]",
-      "_note": "「**当前生命值百分比**小于等于 50% 时，**终结技**造成的伤害提高 **20%**」= `hp_percent <= 0.5` + `from_skill ULTRA` → `BOOST_DAMAGE 0.2` ✓。⛔ 同句后半「**对相邻目标的伤害倍率提高到与主目标相同**」**未写**（需要改写 Blast 的相邻份额 —— 引擎没有这个口子；`_gaps` 已登记）。判据 `ArlanTest.theEidolonsRaiseSkillAndUltimateDamageBelowHalf`（比值 **1.2**）。"
+      "_note": "「**当前生命值百分比**小于等于 50% 时，**终结技**造成的伤害提高 **20%**」= `hp_percent <= 0.5` + `from_skill ULTRA` → `BOOST_DAMAGE 0.2` ✓。✅ 同句后半「**对相邻目标的伤害倍率提高到与主目标相同**」= `eidolon6_adjacent_damage_matches_main_below_half`（同事件同条件 + `damage_is_adjacent_target` → `MULTIPLY_DAMAGE` 的倍数 = `ULTRA:0 ÷ ULTRA:1 − 1`，从行读：Lv10 = 3.2 / 1.6 − 1 = 1 ⇒ 相邻 160% 加倍成 320%，与主目标相同；每级主/邻都同比例，所以每级都成立）。判据 `ArlanTest.theEidolonsRaiseSkillAndUltimateDamageBelowHalf`（主目标比值 1.2）与 `theSixthEidolonMatchesTheAdjacentMultiplierToTheCentre`（E6 半血：相邻 = 主目标；E6 满血/E5 半血：仍为一半）。"
+    },
+    {
+      "on": "DEALING_DAMAGE",
+      "id": "eidolon6_adjacent_damage_matches_main_below_half",
+      "min_eidolon": 6,
+      "when": [
+        "actor == self",
+        "from_skill ULTRA",
+        "hp_percent <= 0.5",
+        "damage_is_adjacent_target"
+      ],
+      "do": [
+        {
+          "op": "MULTIPLY_DAMAGE",
+          "value": {
+            "type": "sub",
+            "left": {
+              "type": "div",
+              "left": {
+                "type": "skill_param",
+                "skill": "ULTRA",
+                "index": 0
+              },
+              "right": {
+                "type": "skill_param",
+                "skill": "ULTRA",
+                "index": 1
+              }
+            },
+            "right": {
+              "type": "const",
+              "value": 1
+            }
+          }
+        }
+      ],
+      "source": "1008 阿兰 星魂 6 以身作引: 「…且对相邻目标的伤害倍率提高到与主目标相同的伤害倍率。」",
+      "_note": "「对相邻目标的伤害倍率提高到与主目标相同」—— `DEALING_DAMAGE` + `actor == self` + `from_skill ULTRA` + `hp_percent <= 0.5` + `damage_is_adjacent_target` → `BOOST_DAMAGE` 的值从技能行现算：`skill_param ULTRA:0 ÷ ULTRA:1 − 1`（主份额 ÷ 相邻份额 − 1；Lv10 = 3.2 / 1.6 − 1 = 1）。相邻实例原来的 160% 加倍到 320%。判据 `ArlanTest.theSixthEidolonMatchesTheAdjacentMultiplierToTheCentre`。"
     },
     {
       "on": "BATTLE_START",
@@ -194,6 +232,97 @@
       ],
       "source": "1008 阿兰 战技 割裂: 「消耗等同于阿兰生命上限15%的生命值，对指定敌方单体造成…」",
       "_note": "「**消耗等同于阿兰生命上限 15% 的生命值**」= `CONSUME_HP { scale: 「owner_max_hp」, percent: 0.15 }` ✓（与 1205 的「消耗生命上限 30%」同一拼法）。⚠ 这条**曾经被登记为「引擎没有自损生命的 op」** —— 现已存在，登记作废。"
+    },
+    {
+      "on": "BATTLE_START",
+      "id": "talent_missing_hp_raises_his_damage",
+      "do": [
+        {
+          "op": "MODIFY_ATTR",
+          "attribute": "ALL_DAMAGE_TYPE_BOOST",
+          "value": {
+            "type": "mul",
+            "inputs": [
+              {
+                "type": "skill_param",
+                "skill": "TALENT",
+                "index": 0
+              },
+              {
+                "type": "sub",
+                "left": {
+                  "type": "const",
+                  "value": 1
+                },
+                "right": {
+                  "type": "hp_percent"
+                }
+              }
+            ]
+          },
+          "value_live": true,
+          "permanent": true,
+          "target": "self"
+        }
+      ],
+      "source": "1008 阿兰 天赋 至痛至怒: 「根据阿兰当前损失的生命值百分比获得伤害加成，最多使阿兰造成的伤害提高72%。」",
+      "_note": "「根据阿兰**当前损失的生命值百分比**获得伤害加成，最多…提高 **72%**」= `MODIFY_ATTR ALL_DAMAGE_TYPE_BOOST` + `value_live`：`TALENT:0 × (1 − hp_percent)`（当前天赋等级的上限 × 已损失生命比例；Lv10 = 0.72，满血 0、损失 50% 时 0.36；`hp_percent` 的 whose 默认 owner = 她自己）。`value_live` 让每次属性读取时按实时生命重算（「实时血量计算」），不需要在每次 HP 变化挂一条规则。`TALENT:0` 是当前天赋等级的列（E5 +2 后自动读 Lv12 = 0.792）。判据 `ArlanTest.theTalentRaisesDamageBySeventyTwoPercentTimesTheMissingHpShare`. ⚠ 该增伤是 `ALL_DAMAGE_TYPE_BOOST`（全伤害加成区），与星魂 1/6 的 `BOOST_DAMAGE` 不是同一层（前者先于实例前后者按实例乘算；两者在游戏中都在增伤区，会相加进同一乘区? 不：BOOST_DAMAGE 在实测里是独立 addBoost 进入同一加算桶）。"
+    },
+    {
+      "on": "BATTLE_START",
+      "id": "trace_defiance_resists_all_but_dot_below_half",
+      "when": [
+        "hp_percent <= 0.5"
+      ],
+      "do": [
+        {
+          "op": "APPLY_BUFF",
+          "buff": "sys:immune_to_all_damage_except_dot",
+          "permanent": true,
+          "target": "self"
+        }
+      ],
+      "source": "1008 阿兰 行迹 抗御 (1008103): 「进入战斗时，若当前生命值百分比小于等于50%，阿兰可以抵抗除持续伤害外的所有伤害。当阿兰受到攻击后，该效果解除。」",
+      "_note": "「**进入战斗时**，若当前生命值百分比小于等于 **50%**」= `BATTLE_START` + `hp_percent <= 0.5`（进战那一刻的阿兰当前生命，进战时满血则不挂）；挂上通用标记 `sys:immune_to_all_damage_except_dot`。引擎在 `DamageService.assemble` 对这个标记的持有者把 `DamageType.DOT` 以外的入伤直接归零（不是减伤区 1% 的地板：实测普通伤害由 0 抵挡，DOT 仍按原数值结算）；`TAKING_HIT` 仍由外层发出。判据 `ArlanTest.hisDefianceTraceResistsEverythingButDotWhenEnteringBelowHalf`。"
+    },
+    {
+      "on": "ENEMY_ATTACK",
+      "id": "trace_defiance_ends_after_an_enemy_attack",
+      "when": [
+        "target == self",
+        "self has_state sys:immune_to_all_damage_except_dot"
+      ],
+      "do": [
+        {
+          "op": "REMOVE_STATE",
+          "buff": "sys:immune_to_all_damage_except_dot",
+          "target": "self"
+        }
+      ],
+      "source": "1008 阿兰 行迹 抗御 (1008103): 「当阿兰受到攻击后，该效果解除。」",
+      "_note": "「当阿兰受到**攻击**后，该效果解除」= `ENEMY_ATTACK` + `target == self` → `REMOVE_STATE`：ENEMY_ATTACK 是敌方一次实际攻击打完后的那一次播报（DOT tick 不发它，所以持续伤害不会把这个效果打掉）。效果在这一次攻击的所有段结算时仍生效，攻击结束后才摘掉。"
+    },
+    {
+      "on": "BATTLE_START",
+      "id": "technique_opening_lightning_damage_to_all_enemies",
+      "when": [
+        "self has_state sys:technique"
+      ],
+      "do": [
+        {
+          "op": "DAMAGE",
+          "scale": "self_attr:ATTACK",
+          "percent_from": {
+            "type": "skill_param",
+            "skill": "TECHNIQUE",
+            "index": 0
+          },
+          "element": "Thunder",
+          "target": "all_enemies"
+        }
+      ],
+      "source": "1008 阿兰 秘技 极速收割 / Swift Harvest: 「立即攻击敌人，进入战斗后对敌方全体造成等同于阿兰80%攻击力的雷属性伤害。」",
+      "_note": "「进入战斗后对敌方全体造成等同于阿兰 **80% 攻击力**的雷属性伤害」= `BATTLE_START` + `self has_state sys:technique` → `DAMAGE { scale: self_attr:ATTACK, percent_from: skill_param TECHNIQUE:0, element: Thunder, target: all_enemies }`（0.8 读技能行 `skills.json` 1008 槽 7 的唯一一行，不写字面量）；「立即攻击敌人」是大地图攻击/进战前门槛（秘技状态由 `markTechniqueUsed` 声明）。判据 `ArlanTest.hisTechniqueHitsEveryEnemyOnEntry`。"
     }
   ]
 }

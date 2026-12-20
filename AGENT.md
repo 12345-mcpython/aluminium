@@ -157,6 +157,8 @@
   并列入 `skill_effects_rules.json`（读者 1501/1502/1505/1506/1511/1513，判据 `ElationDamageRowCuratedTest`）。
   效果级 `when`（与规则同一 DSL、对该效果单独判定；读者 1513 E6 的 `SPEND_RESOURCE`，判据 `EffectWhenGuardTest`）与数值变量
   `aha_moment_already_open`（本次施放开启阿哈时刻前是否已有该状态，1/0/NaN）。
+  `damage_is_adjacent_target`（只对 BLAST 的两侧实例为真）、`MULTIPLY_DAMAGE`（`DEALING_DAMAGE` 上乘 `BaseDamageMultiRatio` 层，不是 `BOOST_DAMAGE` 的加算增伤桶）与
+  `sys:immune_to_all_damage_except_dot`（持有者的非 DOT 入伤在 `DamageService.assemble` 归零）；读者 1008 星魂 6 / 行迹 抗御，判据 `ArlanTest`。
 - 事件/寿命：`STACK_GAINED`、`OVERHEAL`、`SUMMON_LEFT`、`WEAKNESS_ADDED`、`HEALED`（携带 `fromCast`，可写
   `from_category`；`from_skill` 仍不可写，因为事件不带技能槽位）、`ATTACK_FINISHED`（带 `from_skill_id` 槽位，但
   `fromCast` 是 null ⇒ 只能按槽位筛，不能写 `from_skill`/`from_category`；读者 1205 行迹 无尽形寿的 slot 3）、

@@ -41,6 +41,13 @@ public enum TriggerOperator {
     APPLY_DOT(true),
     APPLY_REGEN(true),
     BOOST_DAMAGE(true),
+    /**
+     * 「对相邻目标的伤害倍率提高到与主目标相同」 (1008 Arlan's Eidolon 6): scale the instance's damage multiplier itself
+     * (the game's {@code BaseDamageMultiRatio} factor, {@link com.laosun.aluminium.damage.Damage#addBaseMulti}), not
+     * the additive DMG-boost bucket {@code BOOST_DAMAGE} feeds. {@code BOOST_DAMAGE percent: 1.0} would be swallowed
+     * by the existing boost total instead of doubling the hit (measured 1.61x, not 2x).
+     */
+    MULTIPLY_DAMAGE(true),
     BOOST_TOUGHNESS(true),
     CAST_SKILL(true),
     COMMAND_SUMMON(true),

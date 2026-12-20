@@ -1452,6 +1452,24 @@ public final class TriggerInterpreter {
     }
 
     /**
+     * {@code MULTIPLY_DAMAGE}: scale the instance's own multiplier (the {@code BaseDamageMultiRatio} factor) by
+     * {@code 1 + the stated delta}. The additive DMG-boost bucket is untouched - see
+     * {@link com.laosun.aluminium.op.MultiplyDamageOp}.
+     */
+    public static void multiplyDamage(OpContext opCtx, MagnitudeArgs args) {
+        Damage damage = opCtx.firing().damage();
+        if (damage == null) {
+            throw new IllegalStateException(
+                    "Op MULTIPLY_DAMAGE needs the damage instance being settled, but this context carries none");
+        }
+        Magnitude effect = args.magnitude();
+        double delta = effect.getValue() != null
+                ? TriggerMagnitudes.valueOf(effect, opCtx.firing())
+                : TriggerMagnitudes.shareOf(effect, opCtx.firing());
+        damage.addBaseMulti(delta);
+    }
+
+    /**
      * The {@code per_stack} forms that count something about the <b>current hit</b>, and therefore have no
      * context-free reader: {@code ctxFreeCounter} refuses them because a live count needs the event. Everything
      * else a {@code per_stack} may name (a bare counter name, or {@code self_stacks:<NAME>}) can be read from

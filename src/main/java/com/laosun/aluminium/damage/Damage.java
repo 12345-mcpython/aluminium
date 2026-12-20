@@ -652,6 +652,14 @@ public class Damage {
     private boolean mainTarget;
 
     /**
+     * Whether this instance is one of the two <b>neighbour</b> hits of a Blast (they share the adjacent column while
+     * the centre reads the main column). Read by {@code damage_is_adjacent_target} - reader: 1008 Arlan's Eidolon 6
+     * 「对相邻目标的伤害倍率提高到与主目标相同」. Unlike "not the main target", this is true only for a BLAST's
+     * neighbours, not for the non-aimed victims of an area skill or a bounce.
+     */
+    private boolean adjacentTarget;
+
+    /**
      * Whether this instance is part of a <b>joint attack</b> (连携攻击). The game tags these instances
      * {@code DamageTag 3:40} - 1402's enhanced basic 「孤锋千吻」 carries it on both Aglaea's and the Garmentmaker's
      * instances; the talent's additional damage does not. Read by {@code damage_is_joint_attack}.
@@ -665,6 +673,15 @@ public class Damage {
      */
     public void setMainTarget(boolean value) {
         this.mainTarget = value;
+    }
+
+    /**
+     * Records whether this instance is a Blast's neighbour hit.
+     *
+     * @param value {@code true} only for BLAST's left/right instances
+     */
+    public void setAdjacentTarget(boolean value) {
+        this.adjacentTarget = value;
     }
 
     /**

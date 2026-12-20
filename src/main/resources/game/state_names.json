@@ -4059,6 +4059,14 @@
       "zh": "欢愉技视为追加攻击"
     },
     {
+      "name": "sys:immune_to_all_damage_except_dot",
+      "owner": "battle",
+      "kind": "battle",
+      "key": "sys:immune_to_all_damage_except_dot",
+      "en": "Immune To All Damage Except DOT",
+      "zh": "抵抗除持续伤害外的所有伤害"
+    },
+    {
       "name": "internal:1102/auto_skill",
       "owner": "1102",
       "kind": "internal",

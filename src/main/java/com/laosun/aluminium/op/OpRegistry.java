@@ -84,6 +84,7 @@ public final class OpRegistry {
             new DrawEnergyBankOp(),
             new ModifyDamageTakenOp(),
             new BoostDamageOp(),
+            new MultiplyDamageOp(),
             new ShareDamageOp(),
             new DelegateDamageOp(),
             new RegisterHealBonusOp(),

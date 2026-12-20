@@ -1431,6 +1431,13 @@ public class Battle implements BattlePort {
     public static final String ELATION_COUNTS_AS_FOLLOW_UP_STATE = "sys:elation_counts_as_follow_up";
 
     /**
+     * 「阿兰可以抵抗除持续伤害外的所有伤害」 (1008's trace 抗御): content applies this marker at battle start when his
+     * HP is at or below 50%; {@code DamageService.assemble} returns 0 for every incoming instance except
+     * {@code DamageType.DOT}. The trace's own rule removes the state after an enemy attack.
+     */
+    public static final String IMMUNE_TO_ALL_DAMAGE_EXCEPT_DOT_STATE = "sys:immune_to_all_damage_except_dot";
+
+    /**
      * Whether this unit can cast its ultimate right now: reaching the "ult threshold" is
      * enough, it does not have to be filled to the maximum.
      *

@@ -170,6 +170,14 @@ public final class DamageService {
         CanHit attacker = damage.getAttacker();
         CanHit defender = damage.getDefender();
 
+        // 「阿兰可以抵抗除持续伤害外的所有伤害」 (1008's trace 抗御, gated at battle start by HP <= 50%): a
+        // zero-settled hit, not the 1% reduction floor. The caller still fires TAKING_HIT (so an attack lands and the
+        // trace's own removal rule sees it), but no HP is lost and no damage events are raised for a resisted hit.
+        if (defender.getBuffManager().hasState(Battle.IMMUNE_TO_ALL_DAMAGE_EXCEPT_DOT_STATE)
+                && damage.getType() != DamageType.DOT) {
+            return 0.0;
+        }
+
         BattleDamage.applyZones(battle, damage);
 
         // The announcement sits between the halves: a rule may mutate this instance, and every zone

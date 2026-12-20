@@ -258,6 +258,7 @@ _note  _source  _status  _gaps  _divergences  _changelog  _literal_reason  _comm
 | `damage_did_not_crit` | 这一发**没有暴击**（只在 `DAMAGE_SETTLED` 上，掷骰已发生）|
 | `damage_is_additional` | 这一发是不是追加伤害 |
 | `damage_is_main_target` | 这一发是不是打在**指定目标**上（Blast 的**中心**为真、相邻为假；随机/弹射为假）|
+| `damage_is_adjacent_target` | 这一发是不是 **Blast 的相邻目标**（只有两侧实例为真；AoE 的其他受击者、弹射目标不算；读者 1008 星魂 6）|
 | `damage_is_joint_attack` | 这一发是不是**连携攻击**的一部分（`DAMAGE { joint_attack: true }`；数据技能那一半由 `damage_skill_key` 认，读者 1402 星魂 6）|
 | `damage_type_is <类型>` | 这一发的伤害类型（`NORMAL` / `ADDITIONAL` / `TALENT` / `DOT` …；规则自己用 `damage_type` 盖的章也算） |
 | `damage_has_no_cast` | 这一发没有施放来源 |
@@ -414,7 +415,7 @@ _note  _source  _status  _gaps  _divergences  _changelog  _literal_reason  _comm
 
 ## 5. 效果
 
-### 5.1 引擎能执行的 op（wired 闭集，共 69 个）
+### 5.1 引擎能执行的 op（wired 闭集，共 70 个）
 
 ```
 ABSORB_DAMAGE            ADD_DAMAGE               ADD_ELEMENTAL_WEAKNESS   ADD_STACK
@@ -426,6 +427,7 @@ DISMISS_SUMMON           DISPEL                   DRAW_ENERGY_BANK         EXTEN
 EXTRA_TURN               GAIN_ENERGY              GAIN_RESOURCE            GAIN_SKILL_POINT
 HEAL                     IGNORE_WEAKNESS          INSERT_ACTION            MODIFY_ATTR
 MODIFY_DAMAGE_TAKEN      MODIFY_RULE              RAISE_ELATION_GIFT_TURNS RAISE_ENERGY_BANK
+MULTIPLY_DAMAGE
 RAISE_ENERGY_TO          RAISE_RESOURCE_CAP       RAISE_RESOURCE_MAX       RAISE_SKILL_HITS
 RAISE_SKILL_LEVEL        RAISE_SKILL_MULTIPLIER   RAISE_SKILL_POINT_CAP    REGISTER_HEAL_BONUS
 REMOVE_BUFF              REMOVE_COUNTDOWN         REMOVE_RESOURCE          REMOVE_STACK
@@ -450,6 +452,7 @@ WAIVE_SKILL_COST
 - **`RAISE_RESOURCE_MAX`**：把角色**声明**的资源上限抬高（`{ "resource": "热意", "amount": 20 }`）—— 与 **`RAISE_RESOURCE_CAP`** 不同：后者抬的是**溢出额度**（`max + maxOverflow` 那一层）。读者：1513 星魂 2「【热意】上限提高至 50 点」。
 - **`RAISE_ELATION_GIFT_TURNS`**：「X 的【好活当赏】持续时间增加 N 回合」（`{ "turns": 1 }`）—— 只改**一个单位**收到的礼物，且在**开场**声明（那时礼物还不存在，所以不是 `EXTEND_BUFF`）。⚠ 礼物有**两层**（状态 + 冻结笑点计数），引擎两处读**同一个**加成；只加一处会让状态与它的计数活成不同寿命。读者：1505 星魂 6、1513 天赋。
 - **`ADD_DAMAGE`**（只在 `DEALING_DAMAGE` 上）：加的是一个**数值**（不是百分比）。默认进**基数层**（「伤害**值**提高」⇒ 会被暴击/增伤/防御/抗性放大）；**`"after_zones": true`** 改成在所有区**之后**加（「伤害**额外提高**，提高数值等同于…」⇒ 不暴击、不被任何区放大）。读者：1001 星魂 4（基数层）、1205 星魂 1 / 星魂 6（`after_zones`）。
+- **`MULTIPLY_DAMAGE`**（只在 `DEALING_DAMAGE` 上）：把这一发的**伤害倍率本身**乘上去（`BaseDamageMultiRatio` 那层，`1 + percent` 或 `value`）；与 `BOOST_DAMAGE`（进加算增伤桶）不同，`BOOST_DAMAGE percent: 1.0` 会被已有增伤加算稀释。读者：1008 星魂 6「对相邻目标的伤害倍率提高到与主目标相同」= `value: ULTRA:0 ÷ ULTRA:1 − 1`。
 - **每个 op 的参数以 `op/` 包里它自己的 handler 为准**（`parse` / `validate` 声明它接受什么），本文不复制；op 闭集是 `TriggerOperator` 的 wired 常量。
 
 ### 5.2 目标（`target`）

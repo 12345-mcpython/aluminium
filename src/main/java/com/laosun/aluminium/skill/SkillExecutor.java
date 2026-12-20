@@ -1080,6 +1080,9 @@ public final class SkillExecutor {
         // 「对指定敌方单体」/「对其相邻目标」: the one fact that separates a Blast's centre from its neighbours on the
         // instance a DEALING_DAMAGE rule is handed (1205's Eidolon 1). Set here because the shape logic lives here.
         damage.setMainTarget(mainTarget);
+        // Its positive sibling: a BLAST neighbour only (not an area cast's other victims / a bounce victim).
+        // Reader: 1008 Arlan's Eidolon 6 「对相邻目标的伤害倍率提高到与主目标相同」.
+        damage.setAdjacentTarget(data != null && data.getEffect() == SkillEffectType.BLAST && !mainTarget);
         // Which SEGMENT of this cast it is: 「终结技首段」/「从第 4 段起」 need the ordinal, and the settlement loop is the only
         // place that knows it. `hit_count` cannot stand in - that counts TARGETS, not hits.
         damage.setHitIndex(battle.nextHitIndex());
