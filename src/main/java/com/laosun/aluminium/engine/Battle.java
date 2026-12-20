@@ -731,6 +731,7 @@ public class Battle implements BattlePort {
         private final int slot;
         private final PendingCast outer;
         private boolean damageDelegated;
+        private boolean ahaMomentAlreadyOpen;
 
         private PendingCast(CanHit caster, int slot, PendingCast outer) {
             this.caster = caster;
@@ -774,6 +775,14 @@ public class Battle implements BattlePort {
          */
         public void delegateDamage() {
             this.damageDelegated = true;
+        }
+
+        /**
+         * Whether an Aha moment was already open when this cast began - checked before {@link Battle#openAhaMoment} hands
+         * this caster the state. Read by the numeric condition variable {@code aha_moment_already_open}.
+         */
+        public boolean ahaMomentAlreadyOpen() {
+            return ahaMomentAlreadyOpen;
         }
     }
 
@@ -1971,6 +1980,16 @@ public class Battle implements BattlePort {
         // state (two Elation casts in one moment must not lose the second caster).
         if (!ahaMomentParticipants.contains(caster)) {
             ahaMomentParticipants.add(caster);
+        }
+        if (pendingCast != null) {
+            boolean alreadyOpen = false;
+            for (CanHit ally : allies()) {
+                if (ally != null && ally.getBuffManager().hasState(AHA_MOMENT_STATE)) {
+                    alreadyOpen = true;
+                    break;
+                }
+            }
+            pendingCast.ahaMomentAlreadyOpen = alreadyOpen;
         }
         if (caster.getBuffManager().hasState(AHA_MOMENT_STATE)) {
             return;

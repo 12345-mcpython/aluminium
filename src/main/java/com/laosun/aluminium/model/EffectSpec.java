@@ -159,6 +159,7 @@ public class EffectSpec implements Magnitude {
         copy.cooldownDelta = this.cooldownDelta;
         copy.targetWhen = this.targetWhen == null ? null : new java.util.ArrayList<>(this.targetWhen);
         copy.prefer = this.prefer == null ? null : new java.util.ArrayList<>(this.prefer);
+        copy.when = this.when == null ? null : new java.util.ArrayList<>(this.when);
         copy.effectMaxStacks = this.effectMaxStacks;
         copy.effectAmount = this.effectAmount;
         copy.charges = this.charges;
@@ -1878,6 +1879,18 @@ public class EffectSpec implements Magnitude {
      */
     @SerializedName("target_when")
     private List<String> targetWhen;
+
+    /**
+     * <b>Per-effect conditions</b>: the same condition language a rule's {@code when} uses (the rule's owner, actor,
+     * target and this event), but read for THIS effect alone. Every condition must hold or the effect is skipped while
+     * the rest of the rule still runs - so 「造成额外伤害并消耗全部 X；但在 Y 时不再消耗」 can put the condition on the
+     * spend without switching off the damage beside it.
+     *
+     * <p>Reader: 1513's Eidolon 6 「在阿哈时刻外施放…造成额外伤害时不再消耗【热意】」 - the extra damage and its
+     * {@code times_from} read must still happen, only the {@code SPEND_RESOURCE} is conditional.
+     */
+    @SerializedName("when")
+    private List<String> when;
 
     /**
      * <b>A PREFERENCE, not a filter</b>: 「本次伤害<b>优先选择</b>韧性值大于0且有火属性弱点的目标」 (1222 Lingsha (灵砂)'s talent).

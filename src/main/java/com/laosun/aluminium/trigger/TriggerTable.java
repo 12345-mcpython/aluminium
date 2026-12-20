@@ -882,6 +882,7 @@ public class TriggerTable {
         // here, with the rule's own event, so `from_skill` and friends mean the same thing inside a filter.
         List<List<Condition>> targetFilters = new ArrayList<>();
         List<List<Condition>> preferences = new ArrayList<>();
+        List<List<Condition>> effectGuards = new ArrayList<>();
         for (EffectSpec effect : effects) {
             List<Condition> filter = new ArrayList<>();
             if (effect.getTargetWhen() != null) {
@@ -899,6 +900,14 @@ public class TriggerTable {
                 }
             }
             preferences.add(List.copyOf(preferred));
+            // Per-effect `when`: the same condition language, tested once for this effect alone before it applies.
+            List<Condition> guard = new ArrayList<>();
+            if (effect.getWhen() != null) {
+                for (String raw : effect.getWhen()) {
+                    guard.add(TriggerConditionParser.parseCondition(raw, spec));
+                }
+            }
+            effectGuards.add(List.copyOf(guard));
         }
         int minEidolon = validateMinEidolon(spec);
         return List.of(new CompiledRule(event, conditions, effects, spec.getSource(),
@@ -909,7 +918,7 @@ public class TriggerTable {
                 validatePerSubject(spec), validateOneOf(spec, effects), validateChanceDecay(spec),
                 spec.getOneOfNoRepeat() == null ? "" : spec.getOneOfNoRepeat().trim(),
                 Boolean.TRUE.equals(spec.getDeferUntilWave()), validateChanceRolls(spec), validatePick(spec, effects), spec.getChanceFrom(),
-                List.copyOf(compiledArgs)));
+                List.copyOf(compiledArgs), List.copyOf(effectGuards)));
     }
 
     /**
@@ -1404,7 +1413,8 @@ public class TriggerTable {
                                 * so an op's run-time half reads a record instead of re-interpreting the bean. An op
                                 * the legacy switch still owns answers {@code OpArgs.NONE}, which that switch ignores.
                                 */
-                               List<OpArgs> compiledArgs) {
+                               List<OpArgs> compiledArgs,
+                               List<List<Condition>> effectGuards) {
 
         /**
          * The parsed shape of one effect, by that effect's index in {@link #effects}.
@@ -1453,6 +1463,19 @@ public class TriggerTable {
             }
             List<Condition> preference = effectPreferences.get(index);
             return preference == null ? List.of() : preference;
+        }
+
+        /**
+         * The per-effect conditions ({@code when}) of one effect, by its index in {@link #effects}; empty when the
+         * effect is unconditional. Parsed at load time with the same parser as a rule's own conditions, so a misspelled
+         * guard is refused rather than read as "never".
+         */
+        public List<Condition> guardAt(int index) {
+            if (effectGuards == null || index < 0 || index >= effectGuards.size()) {
+                return List.of();
+            }
+            List<Condition> guard = effectGuards.get(index);
+            return guard == null ? List.of() : guard;
         }
 
         /**
@@ -2419,6 +2442,12 @@ public class TriggerTable {
                 case "eidolon" -> ctx.owner() instanceof com.laosun.aluminium.entity.Character owner
                         ? owner.getEidolonRank()
                         : 0;
+                // Whether an Aha moment was ALREADY open when the current cast began (before SkillExecutor's
+                // openAhaMoment gave this caster the state): 1/0 inside a cast, NaN outside. See PendingCast.
+                case "aha_moment_already_open" -> {
+                    var cast = ctx.battle() == null ? null : ctx.battle().currentCast();
+                    yield cast == null ? Double.NaN : (cast.ahaMomentAlreadyOpen() ? 1 : 0);
+                }
                 // "当前能量值等于其能量上限" / "当前能量百分比小于 50%" -- the same reasoning as the variable above,
                 // one step further: energy is a field rather than an attribute, so the RATIO needs its own name too.
                 // Five shipped readers are already on record as blocked on exactly this spelling: light cone 2101's

@@ -353,6 +353,18 @@ public final class TriggerInterpreter {
                 // `min_eidolon` cannot express this -- it would switch off the whole rule, base part included.
                 continue;
             }
+            // Per-effect conditions (`when` on the effect): evaluated once against this firing, before the effect
+            // applies. A failing guard skips only THIS effect - effects beside it in the same rule still run.
+            boolean guardHolds = true;
+            for (TriggerTable.Condition condition : rule.guardAt(thisEffect)) {
+                if (!condition.test(ctx)) {
+                    guardHolds = false;
+                    break;
+                }
+            }
+            if (!guardHolds) {
+                continue;
+            }
             EffectSpec written = effect;
             effect = amendedEffect(effect, ctx);
             // An amended copy is a DIFFERENT effect - `MODIFY_RULE` rewrote its numbers - so the shape parsed at load

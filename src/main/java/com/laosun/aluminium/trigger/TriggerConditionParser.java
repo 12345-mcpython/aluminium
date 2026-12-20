@@ -2898,7 +2898,12 @@ final class TriggerConditionParser {
                     "counted_laughs",
                     // 「终结技首段攻击前…」(1312 行迹 释放) and 「从第 4 段攻击开始每段…」(1213): which hit of a multi-hit
                     // CAST this settled instance is (0-based, -1 when there is no instance). `hit_count` counts TARGETS.
-                    "hit_index");
+                    "hit_index",
+                    // 「在阿哈时刻外施放时…」: 1 when another participant (or the caster already) held
+                    // `elation:aha_instant` BEFORE this cast opened its own moment, 0 when this cast opened it, NaN outside
+                    // a cast. A pure `self has_state` cannot answer it - SkillExecutor opens the moment before CAST_SETUP, so
+                    // the state is always present by the time a rule reads it. Reader: 1513 Eidolon 6's conditional spend.
+                    "aha_moment_already_open");
 
     /**
      * The prefix of the other parameterised numeric variable: {@code self_resource:<resource>} - "how many

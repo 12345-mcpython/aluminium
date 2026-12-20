@@ -301,6 +301,7 @@ _note  _source  _status  _gaps  _divergences  _changelog  _literal_reason  _comm
 | `counted_laughs` | 【笑点】计数 |
 | `self_performance_order` / `actor_performance_order` | 参演编号（阿哈时刻里欢愉技的出场顺序，编号越小越先）—— 规则主人 / 事件发起者的那个数，写在角色文件头 `performance_order`；比较两个单位写 `actor_performance_order < self_performance_order`（读者 1505 行迹 瞰众乐）。不是角色、或文件没声明编号（1511 阿哈「无视参演编号」）答 NaN ⇒ 判假 |
 | `hit_index` | 这一发是**本次施放的第几段**（0 起；不在施放里为 −1）⇒ 「终结技首段」= `hit_index == 0`、「从第 4 段起」= `hit_index >= 3` |
+| `aha_moment_already_open` | 本次施放在**开启自己的阿哈时刻之前**，是否已经有存活队友持有 `elation:aha_instant`（1 = 是，0 = 否，不在施放里为 NaN）。⚠ `SkillExecutor` 在 `CAST_SETUP` 之前就给施放者补上这个状态，所以单看 `self has_state elation:aha_instant` 分不出「刚开启」与「本来就在时刻里」；读者 1513 星魂 6「在阿哈时刻外施放时不再消耗【热意】」|
 
 **带参数的变量**（写法是 `前缀:参数`）：
 
@@ -368,9 +369,13 @@ _note  _source  _status  _gaps  _divergences  _changelog  _literal_reason  _comm
 ⚠ 装载期拒绝：未知 `type`、空 `json`、未知子谓词、值形状不对、未知属性/阵营/槽位、空 `terms`、缺 `term`、未声明的 `ref`、具名谓词成环。
 ⚠ 谓词是**判定**（是否执行），不是**数值**（用哪个数）；后者用 §5.3 的数值来源。
 
-### 3.7 `target_when`
+### 3.7 效果级局部条件：`when` 与 `target_when`
 
 效果级的 `target_when` 筛选受术者（“生命值 ≥50% 的那些”），是本效果的局部条件，不改变整条规则的门。
+效果级的 `when` 是**规则作用域**的局部条件：同一套条件语言、在效果执行前对本次触发判定一次，不成立只跳过**这一个效果**，
+同一条规则里排在它前后的其它效果照常执行（读者 1513 `fervor_extra_hit_per_point` 的 `SPEND_RESOURCE`：只在 E6 且不在时刻内
+时跳过花费，同一条的 `DAMAGE` 仍照常结算）。写法：`{"op": "SPEND_RESOURCE", ..., "when": ["eidolon + aha_moment_already_open * -6 < 6"]}`；
+装载期用与规则条件相同的解析器，错拼会装载期报错。
 
 ---
 
@@ -648,6 +653,7 @@ WAIVE_SKILL_COST
 | `unbounded_stacks` | 计数器**没有上限**（`ADD_STACK` 不带 `max_stacks` 时默认只存 1 层，这个字段取消该默认）|
 | `per_stack_cap` | 「最多叠加 N 层」：封**这份加成**用的层数（计数器本身可以更多）|
 | **`base_chance`** | 基础概率，会被效果抵抗削减；100% 不是保证 |
+| `when` | 效果级局部条件（与规则条件同一 DSL，判定的是规则作用域）；不成立只跳过本效果，邻居效果仍执行 |
 | `target_when` | 筛选受术者的条件 |
 | **`counts_as`** / `counts_as_requires` | 这个效果**创建出来的那层 buff** 还回答哪些**别的状态名** / 仅在持有者也有某状态时才回答（读者 1307：【奥迹】⇒ 风化；【揭露】⇒ 裂伤/灼烧/触电，前提是同一敌人也有【奥迹】）|
 
