@@ -234,8 +234,39 @@ public class EvernightTest {
         evernight.setCurrentHpForEffect(evernight.getMaxHp() * 0.5);
         double before = evernight.getCurrentHp();
         battle.castImmediate(evernight.getSkills().get(SkillType.SKILL), evernight, List.of(evernight));
-        Assertions.assertEquals(before * 0.90, evernight.getCurrentHp(), before * 0.002,
-                "「消耗长夜月当前10%的生命值」: half HP -> cost is 10% of that half, not 10% of Max HP");
+        Assertions.assertEquals(before * 0.90 * 0.95, evernight.getCurrentHp(), before * 0.002,
+                "skill costs 10% current HP; the dark-sky trace adds its own 5% current-HP cost (multiplicative)");
+    }
+
+    /** 行迹 天黑黑，月寂寂: +35% CRIT Rate, current-HP skill cost for +15% CRIT DMG, and the Dream SP refund. */
+    @Test
+    public void herDarkSkyTraceRaisesBothCritRatesAndSpendsFivePercentCurrentHp() {
+        Character evernight = CharacterFactory.create(EVERNIGHT, LEVEL);
+        double critBeforeBattle = evernight.getAttribute(AttributeType.CRIT_CHANCE).get();
+        Enemy enemy = BattleFixture.monster();
+        Battle battle = BattleFixture.started(List.of(evernight), List.of(enemy), BattleFixture.seeded());
+        battle.processRequests();
+        Assertions.assertEquals(critBeforeBattle + 0.35,
+                evernight.getAttribute(AttributeType.CRIT_CHANCE).get(), 1e-9,
+                "the trace raises her CRIT Rate by 35 percentage points");
+        Summon evey = battle.memospriteOf(evernight);
+        Assertions.assertNotNull(evey, "precondition: 长夜 is on the field");
+        Assertions.assertTrue(evey.getAttribute(AttributeType.CRIT_CHANCE).get() >= 0.35,
+                "the memosprite also gets +35% CRIT Rate");
+
+        double critBefore = evernight.getAttribute(AttributeType.CRIT_ATTACK).get();
+        battle.castImmediate(evernight.getSkills().get(SkillType.SKILL), evernight, List.of(evernight));
+        battle.processRequests();
+        Assertions.assertEquals(critBefore + 0.60 + 0.15, evernight.getAttribute(AttributeType.CRIT_ATTACK).get(), 1e-9,
+                "the Skill pays 5% current HP: the talent's +60% and the trace's +15% CRIT DMG stack");
+        Assertions.assertTrue(evey.getAttribute(AttributeType.CRIT_ATTACK).get() > 0,
+                "the memosprite also receives the CRIT DMG raise");
+
+        Scene scene = sceneWith(16);
+        int spBefore = scene.battle.getSkillPoints();
+        Assertions.assertTrue(scene.cast(), "precondition: the memory dump casts");
+        Assertions.assertEquals(spBefore + 1, scene.battle.getSkillPoints(),
+                "after 长夜 casts 迷梦，流失，如露, recovers 1 skill point");
     }
 
     /**

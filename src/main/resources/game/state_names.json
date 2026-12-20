@@ -1773,6 +1773,16 @@
       "key": "char:1413/long_night_dream_boost"
     },
     {
+      "name": "internal:1413/dark_sky_trace_pending",
+      "owner": "1413",
+      "kind": "internal",
+      "used_by": [
+        "1413"
+      ],
+      "zh": "天黑黑行迹战技消耗后待生效标记",
+      "key": "internal:1413/dark_sky_trace_pending"
+    },
+    {
       "name": "char:1413/myriad_essence",
       "owner": "1413",
       "kind": "char",
