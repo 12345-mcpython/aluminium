@@ -53,7 +53,10 @@ public final class NumberProvider {
     @SerializedName("index")
     private Integer index;
 
-    /** {@code summon_param}: the memosprite's data slot (1 / 3 / 5 ...), which no {@code SkillType} can name. */
+    /**
+     * {@code summon_param}: the memosprite's data slot; {@code skill_param}: optional character data slot
+     * (e.g. 1408's transformed talent slot5) read at its own raised level when no {@code SkillType} names it.
+     */
     @SerializedName("slot")
     private Integer slot;
 

@@ -61,8 +61,10 @@ public final class NumberProviders {
         }
         return switch (provider.getType()) {
             case "const" -> requireValue(provider);
-            case "skill_param" -> TriggerMagnitudes.ownerSkillParamValue(effect, ctx,
-                    requireSkill(provider) + ":" + requireIndex(provider));
+            case "skill_param" -> provider.getSlot() != null
+                    ? TriggerMagnitudes.ownerDataSlotParamValue(effect, ctx, requireSlot(provider), requireIndex(provider))
+                    : TriggerMagnitudes.ownerSkillParamValue(effect, ctx,
+                            requireSkill(provider) + ":" + requireIndex(provider));
             case "cast_param" -> TriggerMagnitudes.castParamValue(effect, ctx, String.valueOf(requireIndex(provider)));
             case "summon_param" -> TriggerMagnitudes.summonSkillParamValue(effect, ctx,
                     requireSlot(provider) + ":" + requireIndex(provider));
@@ -184,9 +186,19 @@ public final class NumberProviders {
                 }
             }
             case "skill_param" -> {
+                if (provider.getSlot() != null) {
+                    if (provider.getSkill() != null && !provider.getSkill().isBlank()) {
+                        throw new IllegalArgumentException("\"" + field + "\" of type \"skill_param\" states both "
+                                + "\"skill\" and \"slot\"; choose the named SkillType or a numeric data slot" + where);
+                    }
+                    requireSlot(provider);
+                    requireIndex(provider);
+                    break;
+                }
                 if (provider.getSkill() == null || provider.getSkill().isBlank()) {
                     throw new IllegalArgumentException("\"" + field + "\" of type \"skill_param\" needs \"skill\" "
-                            + "(a skill slot: SKILL / ULTRA / TALENT / COMMON)" + where);
+                            + "(a skill slot: SKILL / ULTRA / TALENT / COMMON), or \"slot\" for an unnamed data slot"
+                            + where);
                 }
                 requireIndex(provider);
             }

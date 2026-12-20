@@ -615,7 +615,7 @@ WAIVE_SKILL_COST
 | `type` | 字段 | 读什么 |
 |---|---|---|
 | `const` | `value` | 字面量 |
-| `skill_param` | `skill` + `index` | 规则主人自己某个槽位、当前等级那一行的第 index 项 |
+| `skill_param` | `skill` + `index`，或 `slot` + `index` | 规则主人自己某个命名槽位、当前等级那一行的第 index 项；`slot` 是任意角色数据槽（如1408的槽5变身天赋，按角色等级惯例+数据槽升级读取） |
 | `cast_param` | `index` | 产生这次事件的技能当前等级那一行 |
 | `summon_param` | `slot` + `index` | 规则主人忆灵某个数据槽位 |
 | `resource` | `resource`（+ `basis_points`） | 规则主人的资源 |

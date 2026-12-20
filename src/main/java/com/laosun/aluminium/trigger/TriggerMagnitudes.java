@@ -1341,6 +1341,58 @@ public final class TriggerMagnitudes {
     }
 
     /**
+     * Reads a column from the owner's arbitrary character data slot at the battle's current effective level.
+     * Named slots use the existing level path; unnamed slots (1408 slot5 transformed talent) start at the character's
+     * ordinary max-level convention and receive {@code RAISE_SKILL_LEVEL.skill_id} bonuses.
+     */
+    static double ownerDataSlotParamValue(Magnitude effect, TriggerContext ctx, int slot, int index) {
+        com.laosun.aluminium.entity.Character owner;
+        if (effect.getSkillParamCid() != null) {
+            CanHit found = TriggerTargets.allyWithCid(ctx, effect.getSkillParamCid());
+            if (!(found instanceof com.laosun.aluminium.entity.Character)) {
+                throw new IllegalStateException("the slot read names cid " + effect.getSkillParamCid()
+                        + ", which is not a character in this battle's party");
+            }
+            owner = (com.laosun.aluminium.entity.Character) found;
+        } else {
+            owner = requireCharacterOwner(effect, ctx);
+        }
+        Skill named = null;
+        for (Skill candidate : owner.getSkills().values()) {
+            if (candidate != null && candidate.getSkillSlot() == slot) {
+                named = candidate;
+                break;
+            }
+        }
+        if (named == null) {
+            int baseLevel = owner.getSkills().values().stream()
+                    .filter(skill -> skill != null && skill.getLevel() > 0)
+                    .mapToInt(Skill::getLevel).max().orElse(1);
+            Skill any = owner.getSkills().values().stream().filter(skill -> skill != null).findFirst().orElse(null);
+            if (any == null) {
+                throw new IllegalStateException("Op " + effect.getOp() + " cannot create a probe for " + owner.getName());
+            }
+            named = any.atSlot(slot, baseLevel);
+        }
+        if (named.getData() == null || !named.getData().isLoaded()) {
+            throw new IllegalStateException("Op " + effect.getOp() + " reads " + owner.getName()
+                    + "'s data slot " + slot + ", and there is no loaded such skill");
+        }
+        var rows = named.getData().getSkills();
+        int row = owner.skillLevel(named) - 1;
+        if (row < 0 || row >= rows.size()) {
+            throw new IllegalStateException("skill level " + owner.skillLevel(named) + " is outside " + owner.getName()
+                    + "'s data slot " + slot + " parameter table (rows=" + rows.size() + ")");
+        }
+        var values = rows.get(row);
+        if (index >= values.size()) {
+            throw new IllegalStateException("Op " + effect.getOp() + " names index " + index
+                    + ", which is outside data slot " + slot + "'s parameter row (size=" + values.size() + ")");
+        }
+        return values.get(index);
+    }
+
+    /**
      * The <b>instance that triggered this event</b>, before the zones: what {@code scale: "original_damage"} reads.
      *
      * <p>Extracted so the scale and the {@code original_damage} number provider share one reader - a second copy is
