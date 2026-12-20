@@ -151,6 +151,34 @@ public class PermansorTerraeTest {
         return before - enemy.getCurrentHp();
     }
 
+    /** Eidolon 6, third sentence: his Ultimate makes the Bondmate hit every enemy for 330% ATK as additional damage. */
+    @Test
+    public void hisSixthEidolonUltimateMakesTheBondmateStrikeAllEnemies() {
+        Assertions.assertEquals(0, bondmateUltAdditionalHits(5), "E5 control: no Bondmate rider on the Ultimate");
+        Assertions.assertEquals(2, bondmateUltAdditionalHits(6), "E6: one additional hit on each of two enemies");
+    }
+
+    private static int bondmateUltAdditionalHits(int eidolon) {
+        Character dhpt = CharacterFactory.create(DHPT, LEVEL);
+        dhpt.setEidolonRank(eidolon);
+        Character ally = CharacterFactory.create(ALLY, LEVEL);
+        Enemy left = BattleFixture.monster();
+        Enemy right = BattleFixture.monster();
+        Battle battle = BattleFixture.started(List.of(dhpt, ally), List.of(left, right), fixed());
+        battle.processRequests();
+        battle.castImmediate(dhpt.getSkills().get(SkillType.SKILL), dhpt, List.of(ally));
+        battle.processRequests();
+        Assertions.assertTrue(ally.getBuffManager().hasState("char:1414/comrade"), "precondition: ally is the Bondmate");
+        List<com.laosun.aluminium.damage.Damage> settled = new java.util.ArrayList<>();
+        battle.addDamageObserver((damage, applied, hpLoss, shieldAbsorbed, died) -> settled.add(damage));
+        battle.castImmediate(dhpt.getSkills().get(SkillType.ULTRA), dhpt, List.of(left));
+        battle.processRequests();
+        return (int) settled.stream()
+                .filter(d -> d.getAttacker() == ally
+                        && d.getType() == com.laosun.aluminium.enums.DamageType.ADDITIONAL)
+                .count();
+    }
+
 
     private static Random fixed() {
         return BattleFixture.alwaysRoll(1.0);

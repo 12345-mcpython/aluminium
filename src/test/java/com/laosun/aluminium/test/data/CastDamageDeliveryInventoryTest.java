@@ -78,6 +78,9 @@ public class CastDamageDeliveryInventoryTest {
             // 1406 终结技「之后，对指定敌方单体造成…25%…的真实伤害，并…75%…真实伤害」——
             // 两条真实伤害都叠在技能行本身的伤害之上，技能行仍由数据结算。
             Map.entry("1406", Set.of("ult_spends_recorded_value_for_true_damage")),
+            // 1414 星魂6「丹恒•腾荒施放终结技时，【同袍】会对敌方全体造成…330%攻击力的相应属性附加伤害」——
+            // 同袍的这份附加伤害叠在终结技技能行之上，技能行仍由数据结算，故属 EXTRA。
+            Map.entry("1414", Set.of("eidolon6_ult_makes_the_bondmate_strike_all_enemies")),
             Map.entry("1504", Set.of("skill_strikes_the_existing_bait_twice",
                     "ult_every_four_layers_add_one_more_hit")), // 战技「额外对其造成…」/ 终结技「每 4 层额外 1 次」
             // 1511 终结技「随后造成#3[i]次伤害，每次伤害对敌方随机单体造成#4[i]%的量子属性欢愉伤害」——

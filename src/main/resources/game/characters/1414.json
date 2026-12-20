@@ -15,7 +15,8 @@
     "⛔ 忆灵技【地之颂】的「丹恒•腾荒施放终结技后**【龙灵】行动提前 100%**」**未交付**（原规则已撤下）。⚠ **原因不是选择器粒度，而是归属**：文档写「我方角色成为【同袍】时，丹恒•腾荒会**为其**召唤【龙灵】，【龙灵】初始拥有 **165 点速度**…丹恒•腾荒或【同袍】陷入无法战斗状态时【龙灵】消失」⇒ 【龙灵】是**附着在同袍（某个我方角色）身上**的召唤物，**不属于丹恒本人**。 ⇒ `target: 「summon」`（丹恒自己的召唤物）**选不到它**，`all_summons`（全场）又会连别人的一起提前，两者都不对；引擎现有的 `target_and_summon`（本次施放**瞄准的那个人**及其召唤物）只在施放对象正好是同袍时才成立。⚠ 而且文档的「忆灵」只出现在页头的数据说明里，**【龙灵】本身没有被称作忆灵** —— 它有速度、会被行动提前、有次数，但没有「按角色数据构建自己的属性」的描述。⚠ 规则已撤下，**未验证的东西不留在树上**。",
     "⭐ **星魂1 已落地（2026-12-20）**：`eidolon1_ult_restores_sp_and_bondmate_penetration`（ULT_CAST+actor==self+min_eidolon1 → GAIN_SKILL_POINT1；`MODIFY_ATTR DAMAGE_PENETRATION 0.18 turns3` + target all_allies + target_when `target has_state char:1414/comrade`，仅当前同袍）。判据 `PermansorTerraeTest.hisFirstEidolonRestoresASkillPointAndPiercesForTheBondmate`。其余未完成面仍见前条（未逐节列出，仍是 partial）。",
     "⭐ **星魂4 已落地（2026-12-20）**：`eidolon4_the_bondmate_takes_twenty_percent_less_damage`（SKILL_CAST + actor==self + min_eidolon4 → 先 `REMOVE_STATE buff:char:1414/comrade_reduction` 清除上一任同袍的减伤，再 `MODIFY_DAMAGE_TAKEN percent:-0.2 permanent buff:char:1414/comrade_reduction coexist target:all_allies target_when:[\"target has_state char:1414/comrade\"]` 只给新同袍挂）。⚠ 最初 BATTLE_START + while_holder_state 同袍 的写法实测不生效（ratio 1.0，状态后来才加上 gate 不刷新），已改成战技时点移除+重挂，行为通过。判据 `PermansorTerraeTest.hisFourthEidolonLowersDamageTakenForTheBondmate`（同袍受伤为基准的0.8，E3对照1.0）。其余未完成面仍见前条，仍 partial。",
-    "⭐ **星魂6 第二句已落地（2026-12-20）**：`eidolon6_bondmate_ignores_twelve_percent_defence`（DEALING_DAMAGE + actor has_state char:1414/comrade + min6 → MODIFY_ATTR DEFENCE_IGNORE 0.12 instance:true turns:1 target:actor）。判据 `PermansorTerraeTest.hisSixthEidolonBondmateIgnoresTwelvePercentDefence`。仍待星魂6其它两句：场上有同袍时敌方受伤+20%、丹恒放终结技时同袍对敌方全体造成330%ATK相应属性附加伤害；星魂2整条未写。"
+    "⭐ **星魂6 第二句已落地（2026-12-20）**：`eidolon6_bondmate_ignores_twelve_percent_defence`（DEALING_DAMAGE + actor has_state char:1414/comrade + min6 → MODIFY_ATTR DEFENCE_IGNORE 0.12 instance:true turns:1 target:actor）。判据 `PermansorTerraeTest.hisSixthEidolonBondmateIgnoresTwelvePercentDefence`。仍待星魂6其它两句：场上有同袍时敌方受伤+20%、丹恒放终结技时同袍对敌方全体造成330%ATK相应属性附加伤害；星魂2整条未写。",
+    "⭐ **星魂6 第三句已落地（2026-12-20）**：`eidolon6_ult_makes_the_bondmate_strike_all_enemies`（ULT_CAST + actor==self + min6 + any_ally has_state comrade → DAMAGE attacker:holder_of:char:1414/comrade, scale:self_attr:ATTACK, percent:3.3, element:attacker, damage_type:ADDITIONAL, target:all_enemies）。判据 `PermansorTerraeTest.hisSixthEidolonUltimateMakesTheBondmateStrikeAllEnemies`（2敌都被同袍的ADDITIONAL命中；E5无）。仍待星魂6第一句（场上有同袍时敌方全体受伤+20%动态光环）、星魂2整条、旧同袍转移/龙灵等。"
   ],
   "rules": [
     {
@@ -324,6 +325,28 @@
       ],
       "source": "1414 丹恒•腾荒 星魂 6 草木微尘皆入梦中: 「…【同袍】造成伤害时，无视敌方目标12%的防御力。…」",
       "_note": "星魂6「【同袍】造成伤害时，无视敌方目标**12%**的防御力」= DEALING_DAMAGE + `actor has_state char:1414/comrade` + min_eidolon6 → `MODIFY_ATTR DEFENCE_IGNORE percent:0.12 instance:true turns:1 target:actor`（实例修饰落在本次施放的【同袍】actor，而不是规则主人丹恒）。判据 `PermansorTerraeTest.hisSixthEidolonBondmateIgnoresTwelvePercentDefence`（E5/E6同攻击，E6实伤更高）。"
+    },
+    {
+      "on": "ULT_CAST",
+      "id": "eidolon6_ult_makes_the_bondmate_strike_all_enemies",
+      "min_eidolon": 6,
+      "when": [
+        "actor == self",
+        "any_ally has_state char:1414/comrade"
+      ],
+      "do": [
+        {
+          "op": "DAMAGE",
+          "attacker": "holder_of:char:1414/comrade",
+          "scale": "self_attr:ATTACK",
+          "percent": 3.3,
+          "element": "attacker",
+          "damage_type": "ADDITIONAL",
+          "target": "all_enemies"
+        }
+      ],
+      "source": "1414 丹恒•腾荒 星魂 6 草木微尘皆入梦中: 「…丹恒•腾荒施放终结技时，【同袍】会对敌方全体造成等同于【同袍】330%攻击力的相应属性附加伤害。」",
+      "_note": "星魂6 第三句「丹恒•腾荒施放终结技时，【同袍】会对敌方全体造成等同于【同袍】**330%攻击力**的**相应属性附加伤害**」= ULT_CAST + actor==self + min6 + any_ally has_state同袍 → DAMAGE `attacker:holder_of:char:1414/comrade`（归因给同袍，scale self_attr:ATTACK 取同袍的攻击力）、`element:\"attacker\"`（同袍自身的属性）、`damage_type:ADDITIONAL`、`target:all_enemies`、`percent:3.3`。判据 `PermansorTerraeTest.hisSixthEidolonUltimateMakesTheBondmateStrikeAllEnemies`（2敌均收到同袍的ADDITIONAL；E5对照无）。"
     }
   ]
 }
