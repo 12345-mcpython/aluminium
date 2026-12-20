@@ -27,6 +27,11 @@
           "op": "SUMMON"
         },
         {
+          "op": "DISPEL",
+          "kind": "control",
+          "target": "summon"
+        },
+        {
           "op": "HEAL",
           "target": "summon",
           "scale": "target_max_hp",
@@ -37,7 +42,7 @@
         }
       ],
       "source": "1413 长夜月 战技 白昼悄然离去 (141302): 「…召唤忆灵「长夜」…若忆灵「长夜」已在场，为其回复等同于其生命上限50%的生命值。」",
-      "_note": "`SKILL_CAST` + actor==self → `SUMMON`（已在场时由引擎的召唤入口保持同一忆灵），随后 `HEAL target:summon scale:target_max_hp percent:0.5`。本规则必须排在文件最前：同一次 SKILL_CAST 上后面的天赋/行迹/战技暴伤规则都以 all_summons 或 summon 为目标，若长夜因梦技刚离场、本次战技重新召唤她，必须先 SUMMON 才能让新长夜吃到这些增益。新召唤的长夜满血，HEAL 的 50% 被上限吸收；旧长夜在场时则真实回复 50% 上限。判据 `EvernightFarewellSpeedTest.herSkillSummonsAndHealsEveyWhenSheIsAlreadyOut`、`EvernightTalentHpLossTest`。"
+      "_note": "`SKILL_CAST` + actor==self → `SUMMON`（已在场时由引擎的召唤入口保持同一忆灵），随后 `HEAL target:summon scale:target_max_hp percent:0.5`。本规则必须排在文件最前：同一次 SKILL_CAST 上后面的天赋/行迹/战技暴伤规则都以 all_summons 或 summon 为目标，若长夜因梦技刚离场、本次战技重新召唤她，必须先 SUMMON 才能让新长夜吃到这些增益。新召唤的长夜满血，HEAL 的 50% 被上限吸收；旧长夜在场时则真实回复 50% 上限。判据 `EvernightFarewellSpeedTest.herSkillSummonsAndHealsEveyWhenSheIsAlreadyOut`、`EvernightTalentHpLossTest`。 ⭐ 2026-12-20：补「召唤忆灵：若忆灵已在场，解除忆灵陷入的所有控制类负面状态」—— SUMMON 后对 summon `DISPEL kind:control`：旧长夜若被控先解除全部控制；新召唤的长夜无控制可解，DISPEL 空操作无害。判据 `EvernightResummonControlTest`。"
     },
     {
       "on": "SKILL_CAST",
@@ -368,6 +373,11 @@
           "op": "SUMMON"
         },
         {
+          "op": "DISPEL",
+          "kind": "control",
+          "target": "summon"
+        },
+        {
           "op": "COMMAND_SUMMON",
           "skill": "ULTRA",
           "damage_param": 0,
@@ -448,7 +458,7 @@
           "#4": 0.3
         }
       },
-      "_note": "终结技的召唤、忆灵伤害、【至暗之谜】三件套与获得2点充能。① SUMMON→COMMAND_SUMMON 由长夜打出终结技伤害（见 cast_setup_effect）。② 状态、全敌易伤、自身与忆灵增伤、控制免疫全部 `permanent: true`，并用同一个名字 `char:1413/darkest_riddle` 命名；退出规则对该名字执行 REMOVE_STATE，一次摘净状态及其效果（BuffManager 的 named 循环）。③ 重放终结技前先对 self/all_enemies/all_summons 摘掉旧名字再挂，避免 `coexist: true` 把自己的易伤叠两层。④ 获得 2 点 `char:1413/darkest_riddle_charge`；星魂2 的额外 2 点由独立规则在同一 ULT_CAST 上追加。⑤ 忆灵若在状态期间重新被召唤，由 `darkest_riddle_raises_a_newly_summoned_evey` 把同名的 +60% 增伤补给它。判据 `EvernightDarkestRiddleChargeTest` 与 `EvernightRiddleImmunityTest`。"
+      "_note": "终结技的召唤、忆灵伤害、【至暗之谜】三件套与获得2点充能。① SUMMON→DISPEL control→COMMAND_SUMMON：先召唤/保证长夜在场，解除其控制类负面，再由长夜打出终结技伤害（见 cast_setup_effect）。② 状态、全敌易伤、自身与忆灵增伤、控制免疫全部 `permanent: true`，并用同一个名字 `char:1413/darkest_riddle` 命名；退出规则对该名字执行 REMOVE_STATE，一次摘净状态及其效果（BuffManager 的 named 循环）。③ 重放终结技前先对 self/all_enemies/all_summons 摘掉旧名字再挂，避免 `coexist: true` 把自己的易伤叠两层。④ 获得 2 点 `char:1413/darkest_riddle_charge`；星魂2 的额外 2 点由独立规则在同一 ULT_CAST 上追加。⑤ 忆灵若在状态期间重新被召唤，由 `darkest_riddle_raises_a_newly_summoned_evey` 把同名的 +60% 增伤补给它。判据 `EvernightDarkestRiddleChargeTest` 与 `EvernightRiddleImmunityTest`。"
     },
     {
       "on": "DEALING_DAMAGE",
@@ -1500,10 +1510,16 @@
           "permanent": true,
           "buff": "char:1413/farewell_speed_boost",
           "target": "self"
+        },
+        {
+          "op": "SPEND_RESOURCE",
+          "resource": "internal:1413/farewell_spent",
+          "spendAll": true,
+          "target": "self"
         }
       ],
       "source": "1413 长夜月 忆灵技能4「与你，再见，无期」: 「消失时，使长夜月的速度提高10%，若因施放【迷梦，流失，如露】消失，本次攻击每消耗了1点【忆质】额外使长夜月的速度提高1%，最多计算40点【忆质】。加速效果无法叠加，长夜月下个回合开始时移除。」",
-      "_note": "`SUMMON_LEFT` + `actor == summon`（规则主人在自己表里听到自己的长夜消失）→ `MODIFY_ATTR SPEED`，`percent_from` = 0.1 + min(farewell_spent,40)/100：基础10%，梦技每消耗1点额外1%封顶40点。named buff `char:1413/farewell_speed_boost`，同名再次施加是替换不叠层。判据 `EvernightFarewellSpeedTest`。"
+      "_note": "`SUMMON_LEFT` + `actor == summon`（规则主人在自己表里听到自己的长夜消失）→ `MODIFY_ATTR SPEED`，`percent_from` = 0.1 + min(farewell_spent,40)/100：基础10%，梦技每消耗1点额外1%封顶40点。named buff `char:1413/farewell_speed_boost`，同名再次施加是替换不叠层。判据 `EvernightFarewellSpeedTest`。 ⭐ 2026-12-20：速度修饰算完后立即 `SPEND_RESOURCE farewell_spent spendAll` 清空本次快照；否则长夜在梦技后、长夜月下个TURN_START前再次被召唤并因非梦技原因离场时，会误把上次梦技的消耗量再算成额外加速。判据 `EvernightFarewellSpeedTest.dreamSnapshotIsNotReusedByALaterNonDreamFarewell`。"
     },
     {
       "on": "TURN_START",
@@ -1940,6 +1956,7 @@
     "⭐ **重新召唤的长夜保留永久被动，星魂6光环也覆盖后来登场的友方忆灵（2026-12-20）**：① 行迹「长夜月和忆灵长夜的暴击率提高35%」、星魂2「长夜月和忆灵长夜的暴击伤害提高40%」、星魂6「我方全体目标全属性抗性穿透提高20%」原先只在 BATTLE_START 挂一次，长夜梦技后消失再被召唤就丢失。现给这三条永久修饰命名为 `char:1413/dark_sky_crit_rate`、`char:1413/eidolon2_crit_damage`、`char:1413/eidolon6_resistance_penetration`（均已注册 state_names），并新增 `dark_sky_crit_rate_refreshes_for_a_new_evey`、`eidolon2_crit_damage_refreshes_for_a_new_evey`、`eidolon6_resistance_penetration_refreshes_for_a_new_evey`（SUMMONED + actor==summon + 相应星魂门槛 → 先摘同名再重挂，初登场不叠、重召唤不丢）。② `eidolon6_resistance_penetration_reaches_later_allies`（TURN_START + min6 → 对全体中尚无同名标记者补 +20%，不叠层）覆盖别的角色后来召唤的忆灵——Evernight 收不到别人的 SUMMONED，新到场者最迟下个回合开始获得；自己的长夜已在 SUMMONED 立即补。判据 `EvernightResummonedPassivesTest`（E0 暴击率、E2 暴伤、E6 穿透各自跨重召唤保持；另一位友方忆灵在 TURN_START 得 +20% 且不重复叠）。SameEffectTwiceGuardTest 基线为这三组 one-effect-two-triggers 登记了理由。",
     "⭐ **星魂1覆盖我方全体忆灵，秘技暴伤时钟与战技同锚（2026-12-20）**：① 四条 `talent_memosprite_damage_enemy_count_*` 的 actor 条件从只认自己的 `actor==summon` 改为 `actor is_summon` + `actor is_ally` + `!actor is_panel_less_summon`——原文「我方忆灵造成的伤害为原伤害的120%/125%/130%/150%」包括队友的忆灵，不包括无面板的普通召唤物或敌方召唤物。判据 `EvernightAlliedMemospriteE1Test`（另一位友方忆灵单体伤害在 E1/一敌相对 E0 为1.5）；原有自己的长夜四档判据仍绿。② 秘技「获得与战技相同的提高我方全体忆灵暴击伤害的效果」补齐 `ticks_on:self`，2回合时钟同 `her_skill_raises_our_memosprites_crit_damage` 只在长夜月回合边界扣，不随时各忆灵自己的回合缩水。判据 `EvernightTechniqueTest.techniqueCritBuffDurationTicksOnEvernightsTurns`。四条 E1 规则的 `actor is_summon` 已在 `OwnSummonGateTest` 的 deliberate-any-summon 列表登记理由，condition golden 已用 regenerateConditions 重算。",
     "⭐ **梦技「且长夜月不处于控制状态时施放」已落地（2026-12-20）**：先在引擎侧新增通用队伍条件 `is_controlled`（只认实际的 `ControlBuff`；减速、易伤、持续伤害不算；实现 PartyCondition 故 `!self is_controlled` 可用，缺主体仍判假），引擎判据 `IsControlledConditionTest`，并登记 TRIGGER.md 条件表与 AGENT 能力索引。内容侧 `skill_effects.json` 的 `11413/7.castable_when` 由仅忆质门槛扩为 `self_resource:char:1413/myriad_essence >= 16` + `!self is_controlled`；`SkillCastability` 以召唤者长夜月为 owner 判定，拒绝发生在结算前，不扣忆质、不让长夜消失、不造成伤害。判据 `EvernightDreamControlGateTest`（被控时梦技拒放且零后果；仅带减速等非控制负面时仍可放），原有 `EvernightTest.fifteenPointsCannotCast` / `sixteenPointsCanCast` 仍绿。",
-    "⭐ **忆灵技能1「优先攻击长夜月上次攻击的敌方目标」已落地（2026-12-20）**：新状态 `char:1413/last_attacked_enemy`（已注册 state_names）。`her_attack_remembers_the_enemy_for_evey`（DEALING_DAMAGE + actor==self + target is_enemy）先把旧标记从 all_enemies 摘掉，再只给本次命中的 target 永久挂上标记——只保留长夜月最近一次攻击的敌方目标；`memosprites/1413.json.target_preference` 指向该状态，AutoPolicy 选择长夜的自动技能时优先命中带标记者，无标记者按既有规则回落。判据 `EvernightEveyTargetPreferenceTest`（长夜月普攻中敌后长夜自动选该敌；再攻右敌后旧标摘除、自动目标跟到右敌）。"
+    "⭐ **忆灵技能1「优先攻击长夜月上次攻击的敌方目标」已落地（2026-12-20）**：新状态 `char:1413/last_attacked_enemy`（已注册 state_names）。`her_attack_remembers_the_enemy_for_evey`（DEALING_DAMAGE + actor==self + target is_enemy）先把旧标记从 all_enemies 摘掉，再只给本次命中的 target 永久挂上标记——只保留长夜月最近一次攻击的敌方目标；`memosprites/1413.json.target_preference` 指向该状态，AutoPolicy 选择长夜的自动技能时优先命中带标记者，无标记者按既有规则回落。判据 `EvernightEveyTargetPreferenceTest`（长夜月普攻中敌后长夜自动选该敌；再攻右敌后旧标摘除、自动目标跟到右敌）。",
+    "⭐ **召唤忆灵解除长夜控制，以及再见加速的快照归属已补齐（2026-12-20）**：① 原文召唤忆灵说明「若忆灵已在场，解除忆灵陷入的所有控制类负面状态」：`skill_summons_and_heals_evey_if_present` 与 `ult_summons_and_darkens` 均在 SUMMON 后对 summon 追加 `DISPEL kind:control`，旧长夜被控时先解除全部控制类负面，新召唤的长夜无控制则无害空过；终结技规则效果数 pin 更新为12。判据 `EvernightResummonControlTest`（战技/终结技两条入口各清一次）。② 忆灵技能4「若因施放【迷梦，流失，如露】消失，本次攻击每消耗了1点【忆质】额外…」：`memosprite_farewell_raises_her_speed` 在用完 `internal:1413/farewell_spent` 后立即 `SPEND_RESOURCE spendAll` 清空。此前只在她下个 TURN_START 清空，若梦技后她尚未到回合、长夜已被再次召唤又因非梦技原因离场，会误用上次梦技的消耗量；现在每次离场结算后快照即清，非梦技离场只给基础10%。判据 `EvernightFarewellSpeedTest.dreamSnapshotIsNotReusedByALaterNonDreamFarewell`。"
   ]
 }

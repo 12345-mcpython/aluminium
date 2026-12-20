@@ -337,11 +337,14 @@ public class SummonCommandTest {
         List<EffectSpec> effects = ultimate.getFirst().effects();
         // The same rule states the whole 【至暗之谜】 lifetime: old halo cleared, state + vulnerability + self/Evey
         // boosts + control immunity re-applied, and the two charges granted. "One rule per ultimate" still holds.
-        Assertions.assertEquals(11, effects.size(),
-                "summon, command, three refreshes, the darkening clause with control immunity, and charge gain");
+        Assertions.assertEquals(12, effects.size(),
+                "summon, cleanse Evey's control, command, three refreshes, the darkening clause with "
+                        + "control immunity, and charge gain");
         Assertions.assertEquals("SUMMON", effects.get(0).getOp());
+        Assertions.assertEquals("DISPEL", effects.get(1).getOp(),
+                "the summon's cleanse of Evey's controls sits between summon and the commanded hit");
 
-        EffectSpec command = effects.get(1);
+        EffectSpec command = effects.get(2);
         Assertions.assertEquals("COMMAND_SUMMON", command.getOp());
         Assertions.assertEquals("ULTRA", command.getSkill());
         Assertions.assertEquals(0, command.getDamageParam(),

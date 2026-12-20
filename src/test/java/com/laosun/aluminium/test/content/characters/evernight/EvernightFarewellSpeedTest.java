@@ -60,6 +60,33 @@ public class EvernightFarewellSpeedTest {
     }
 
     @Test
+    public void dreamSnapshotIsNotReusedByALaterNonDreamFarewell() {
+        Character her = CharacterFactory.create(EVERNIGHT, LEVEL);
+        Battle battle = BattleFixture.started(List.of(her), List.of(BattleFixture.monster()),
+                BattleFixture.seeded());
+        battle.processRequests();
+        Summon first = battle.memospriteOf(her);
+        Assertions.assertNotNull(first, "precondition: 长夜 is out");
+        double base = her.getAttribute(AttributeType.SPEED).get();
+        her.getResources().get("char:1413/myriad_essence").setValue(20);
+        Assertions.assertTrue(battle.castImmediate(first.skillAt(7), first, List.of(battle.enemies().getFirst())),
+                "precondition: the Dream skill casts with 20 memory");
+        battle.processRequests();
+        Assertions.assertEquals(base * 1.30, her.getAttribute(AttributeType.SPEED).get(), 1e-6,
+                "the Dream farewell applies +10% plus 20 x 1%");
+
+        Summon second = battle.summonMemosprite(her);
+        battle.processRequests();
+        Assertions.assertNotNull(second, "precondition: a new Evey is out while the speed boost remains");
+        Assertions.assertNotSame(first, second, "precondition: this is the newly summoned Evey");
+        second.perish();
+        battle.processRequests();
+        Assertions.assertEquals(base * 1.10, her.getAttribute(AttributeType.SPEED).get(), 1e-6,
+                "a later non-Dream farewell gets only the base 10%; the consumed Dream snapshot was cleared "
+                        + "when the previous Evey left and must not be reused");
+    }
+
+    @Test
     public void herSkillSummonsAndHealsEveyWhenSheIsAlreadyOut() {
         Character her = CharacterFactory.create(EVERNIGHT, LEVEL);
         Battle battle = BattleFixture.started(List.of(her), List.of(BattleFixture.monster()),
