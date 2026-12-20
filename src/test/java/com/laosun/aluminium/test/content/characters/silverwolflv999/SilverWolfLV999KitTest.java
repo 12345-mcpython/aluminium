@@ -146,6 +146,8 @@ public class SilverWolfLV999KitTest {
     public void threeEnhancedBasicsEndGodmodeAndClearHidden() {
         Battle battle = newBattle();
         Character wolf = battle.characters().getFirst();
+        int normalSlotBefore = wolf.getSkills().get(SkillType.COMMON).getSkillSlot();
+        int elationSlotBefore = wolf.getSkills().get(SkillType.ELATION_SKILL).getSkillSlot();
         castUltimate(battle, wolf);
         wolf.getResources().gain(HIDDEN, 30);
         int beforeExit = wolf.getResources().value(HIDDEN);
@@ -162,6 +164,10 @@ public class SilverWolfLV999KitTest {
                 "天赋: 「完整施放 3 次强化普攻后退出【char:1506/invincible_player】状态」");
         Assertions.assertEquals(0, wolf.getResources().value(HIDDEN),
                 "天赋: 「退出【char:1506/invincible_player】状态时【char:1506/hidden_score】会被清空」");
+        Assertions.assertEquals(normalSlotBefore, wolf.getSkills().get(SkillType.COMMON).getSkillSlot(),
+                "leaving 【无敌玩家】 restores the normal slot immediately; it is not held until an unrelated three-turn clock");
+        Assertions.assertEquals(elationSlotBefore, wolf.getSkills().get(SkillType.ELATION_SKILL).getSkillSlot(),
+                "the enhanced Elation slot likewise leaves with the state, not after three own turns");
     }
 
     /**

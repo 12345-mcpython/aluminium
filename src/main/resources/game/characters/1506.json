@@ -240,10 +240,22 @@
           "op": "REMOVE_STATE",
           "buff": "char:1506/invincible_control_immunity",
           "target": "self"
+        },
+        {
+          "op": "REPLACE_SKILL",
+          "skill": "COMMON",
+          "remove": true,
+          "target": "self"
+        },
+        {
+          "op": "REPLACE_SKILL",
+          "skill": "ELATION_SKILL",
+          "remove": true,
+          "target": "self"
         }
       ],
       "source": "1506 银狼LV.999 天赋: 「退出【无敌玩家】状态时【隐藏分】会被清空」＋ 同句「【无敌玩家】状态下…免疫控制类负面状态」（后者由 `p1506_godmode_immunity_to_control` 施加 ✓，这里**随状态一起摘掉** ✓）",
-      "_note": "⚠⚠ **清空与「星魂 1 保留 20%」必须在同一条规则里** ✓ —— **实测**：`previousCredited` **是每条规则独立、从 0 开始** ✓（`TriggerInterpreter.apply` 里 `double previousCredited = 0;` ✓，它只遍历**一条规则**的效果 ✓）⇒ 拆成两条规则时，保留那条**看不到**清空那条花掉了多少 ✓ ⇒ 它按 **0.2 × 0** 恢复 ✓（判据读到 **0** 而非 **12** ✓）。⭐ 现在这一条**一次做完**：先按**资源当前值**取走，再按**前一个效果实际入账的量**恢复五分之一 ✓ —— `previousCredited` **在同一条规则内是通的** ✓。⚠ 星魂门**写在效果上**（`min_eidolon` 在效果层 ✓），**不是规则层** ✓ —— 规则层的门会让整条规则消失 ✓，而基础清空必须**始终**发生 ✓。⭐ **本会话加的最后一个效果**：按名字摘掉【无敌玩家】的免疫 ✓ —— 免疫是**另一个 buff** ✓（名字 `无敌玩家-免疫控制` ✓，不与状态同名 ⇒ 引擎**不会**替我摘 ✗）⇒ 「【无敌玩家】状态下」这句寿命**必须在退出这条里兑现** ✓，否则她退出之后仍然免疫控制 ✓（`DebuffResistTest` 那条「名字就是寿命」的先例 ✓）。 ⭐ 2026-12-20：E6 的增笑也已纳管——同一 STATE_ENDED 规则按 min_eidolon6 摘 `internal:1506/e6_elation_amp`，与 E1 留20%、E2 清里程碑额度、免疫控制一起随【无敌玩家】结束而收尾。"
+      "_note": "⚠⚠ **清空与「星魂 1 保留 20%」必须在同一条规则里** ✓ —— **实测**：`previousCredited` **是每条规则独立、从 0 开始** ✓（`TriggerInterpreter.apply` 里 `double previousCredited = 0;` ✓，它只遍历**一条规则**的效果 ✓）⇒ 拆成两条规则时，保留那条**看不到**清空那条花掉了多少 ✓ ⇒ 它按 **0.2 × 0** 恢复 ✓（判据读到 **0** 而非 **12** ✓）。⭐ 现在这一条**一次做完**：先按**资源当前值**取走，再按**前一个效果实际入账的量**恢复五分之一 ✓ —— `previousCredited` **在同一条规则内是通的** ✓。⚠ 星魂门**写在效果上**（`min_eidolon` 在效果层 ✓），**不是规则层** ✓ —— 规则层的门会让整条规则消失 ✓，而基础清空必须**始终**发生 ✓。⭐ **本会话加的最后一个效果**：按名字摘掉【无敌玩家】的免疫 ✓ —— 免疫是**另一个 buff** ✓（名字 `无敌玩家-免疫控制` ✓，不与状态同名 ⇒ 引擎**不会**替我摘 ✗）⇒ 「【无敌玩家】状态下」这句寿命**必须在退出这条里兑现** ✓，否则她退出之后仍然免疫控制 ✓（`DebuffResistTest` 那条「名字就是寿命」的先例 ✓）。 ⭐ 2026-12-20：E6 的增笑也已纳管——同一 STATE_ENDED 规则按 min_eidolon6 摘 `internal:1506/e6_elation_amp`，与 E1 留20%、E2 清里程碑额度、免疫控制一起随【无敌玩家】结束而收尾。 ⭐ 2026-12-20：退出【无敌玩家】还恢复两个强化槽位：REPLACE_SKILL remove:true COMMON（8→1）与 ELATION_SKILL（21→20），不再依赖固定 turns:3；与星魂6增笑清理同一状态边界。"
     },
     {
       "on": "BASIC_ATTACK",
@@ -396,12 +408,12 @@
           "op": "REPLACE_SKILL",
           "skill": "COMMON",
           "skill_id": 8,
-          "turns": 3,
-          "target": "self"
+          "target": "self",
+          "permanent": true
         }
       ],
       "source": "1506 银狼LV.999 天赋: 「【无敌玩家】状态下…拥有强化普攻和强化欢愉技，完整施放 3 次强化普攻后退出【无敌玩家】状态」—— 强化普攻是槽位 8（`skills.json` 1506 槽位 8 = 奖励关：「狼尊时刻」）。",
-      "_note": "⚠⚠ **这一条是我第一版漏掉的** ✓ —— 而漏掉它的**症状是沉默的** ✓：槽 8 的两条规则（消耗次数 ✓、满 3 次退出 ✓）**永远不会触发** ✓，判据只看到「状态一直在」✓。⇒ ⭐ 这正是「**从句对着规则读**」存在的理由 ✓：规则各自都对 ✓，**缺的是把它们连起来的那一句** ✓。⚠ `turns: 3` 与【无敌玩家】的寿命一致 ✓（3 次强化普攻 ✓）；⚠ 真正的退出仍由计数驱动 ✓，`turns` 只是替换的**外层时限** ✓。"
+      "_note": "⚠⚠ **这一条是我第一版漏掉的** ✓ —— 而漏掉它的**症状是沉默的** ✓：槽 8 的两条规则（消耗次数 ✓、满 3 次退出 ✓）**永远不会触发** ✓，判据只看到「状态一直在」✓。⇒ ⭐ 这正是「**从句对着规则读**」存在的理由 ✓：规则各自都对 ✓，**缺的是把它们连起来的那一句** ✓。⚠ `permanent: true` 与【无敌玩家】的寿命一致 ✓（3 次强化普攻 ✓）；⚠ 真正的退出仍由计数驱动 ✓，`turns` 只是替换的**外层时限** ✓。 ✅ 2026-12-20 寿命收口：不再用 `turns:3` 近似【无敌玩家】的寿命；安装写 permanent，由 STATE_ENDED 的 `p1506_leaving_godmode_clears_hidden` 按状态真实结束摘除（REPLACE_SKILL remove:true）。判据 `SilverWolfLV999KitTest.threeEnhancedBasicsEndGodmodeAndClearHidden` 末段同时钉回槽1/20。"
     },
     {
       "on": "ULT_CAST",
@@ -414,12 +426,12 @@
           "op": "REPLACE_SKILL",
           "skill": "ELATION_SKILL",
           "skill_id": 21,
-          "turns": 3,
-          "target": "self"
+          "target": "self",
+          "permanent": true
         }
       ],
       "source": "1506 银狼LV.999 天赋: 「【无敌玩家】状态下…拥有强化普攻和强化欢愉技」—— 强化欢愉技是槽位 21（`skills.json` 1506 槽位 21 = 崩坏级伤害演示，`attack_type` = ElationDamage ✓；`SkillSlotMappingTest` 钉住 `ELATION_EXTRA = 21` ✓）。",
-      "_note": "⭐⭐ **同句的另一半，与上面那条逐字同形** ✓（`REPLACE_SKILL` ＋ `turns: 3` ✓）：原文说的是「拥有强化普攻**和**强化欢愉技」✓ —— 上一版只装了普攻那一半 ✗，而**症状是沉默的** ✓（槽 21 与她星魂 4 的那条骑手——门是 `from_skill_id == 21` ✓——都**永远不可达** ✓）。⭐ 词表里有先例 ✓：1513 用 `REPLACE_SKILL` ＋ `skill: ELATION_SKILL` ＋ `skill_id: 21` ✓（她用 `until: next_elation_skill` ✓，而这里用 `turns: 3` 与【无敌玩家】的寿命一致 ✓ —— 与强化普攻那条**同一个登记在案的近似** ✓）。⚠⚠ **一个承重的副作用**：换到槽 21 之后，`p1506_elation_skill_grants_hidden`（门是 `from_skill_id == 20.0` ✓）在【无敌玩家】期间**不再触发** ✓ —— 这是**对的** ✓：强化版的正文只写伤害与重置概率 ✓，**没有**「获得 15 点【隐藏分】」那半句 ✓。⚠ 两个事件（这条与 `p1506_ult_installs_the_enhanced_basic`）**都在 `ULT_CAST`** ✓，互不干扰 ✓（不同槽 ✓）。"
+      "_note": "⭐⭐ **同句的另一半，与上面那条逐字同形** ✓（`REPLACE_SKILL` ＋ `permanent: true` ✓）：原文说的是「拥有强化普攻**和**强化欢愉技」✓ —— 上一版只装了普攻那一半 ✗，而**症状是沉默的** ✓（槽 21 与她星魂 4 的那条骑手——门是 `from_skill_id == 21` ✓——都**永远不可达** ✓）。⭐ 词表里有先例 ✓：1513 用 `REPLACE_SKILL` ＋ `skill: ELATION_SKILL` ＋ `skill_id: 21` ✓（她用 `until: next_elation_skill` ✓，而这里用 `permanent: true` 与【无敌玩家】的寿命一致 ✓ —— 与强化普攻那条**同一个登记在案的近似** ✓）。⚠⚠ **一个承重的副作用**：换到槽 21 之后，`p1506_elation_skill_grants_hidden`（门是 `from_skill_id == 20.0` ✓）在【无敌玩家】期间**不再触发** ✓ —— 这是**对的** ✓：强化版的正文只写伤害与重置概率 ✓，**没有**「获得 15 点【隐藏分】」那半句 ✓。⚠ 两个事件（这条与 `p1506_ult_installs_the_enhanced_basic`）**都在 `ULT_CAST`** ✓，互不干扰 ✓（不同槽 ✓）。 ✅ 2026-12-20 寿命收口：不再用 `turns:3` 近似【无敌玩家】的寿命；安装写 permanent，由 STATE_ENDED 的 `p1506_leaving_godmode_clears_hidden` 按状态真实结束摘除（REPLACE_SKILL remove:true）。判据 `SilverWolfLV999KitTest.threeEnhancedBasicsEndGodmodeAndClearHidden` 末段同时钉回槽1/20。"
     },
     {
       "on": "BATTLE_START",
