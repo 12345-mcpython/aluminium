@@ -1052,11 +1052,19 @@ public final class SkillExecutor {
                 && user.getBuffManager().hasState(Battle.ULTIMATE_COUNTS_AS_FOLLOW_UP_STATE)) {
             damageType = DamageType.ADDITIONAL;
         }
+        // 「施放欢愉技造成伤害时，被视为发动了追加攻击」 (1513's solo-Elation trace). The Elation TYPE cannot be
+        // rewritten to ADDITIONAL (its base fold and unboostable zones are gated on ELATION), so the instance carries a
+        // classification beside the type and announces the same FOLLOW_UP event after it settles.
+        boolean elationFollowUp = damageType == DamageType.ELATION
+                && user.getBuffManager().hasState(Battle.ELATION_COUNTS_AS_FOLLOW_UP_STATE);
         double settledBase = damageType == DamageType.ELATION
                 ? base * (1 + user.getAttribute(com.laosun.aluminium.enums.AttributeType.ELATION_DAMAGE_BOOST).get()) * (1 + user.getAttribute(com.laosun.aluminium.enums.AttributeType.ELATION_DAMAGE_AMP).get()) * battle.elationLaughMultiplier()
                 : base;
         Damage damage = new Damage(user, target, element, damageType, settledBase,
                 data == null ? SkillCategory.UNSPECIFIED : data.getCategory());
+        if (elationFollowUp) {
+            damage.markAsFollowUp();
+        }
         // Note: Which skill caused it: DEALING_DAMAGE is where a target-bearing clause can ask, and this is the
         // only place that knows -- the caller holds the Skill, the instance carries the answer.
         damage.setSkillKey(skillKey);
@@ -1077,6 +1085,9 @@ public final class SkillExecutor {
         damage.setHitIndex(battle.nextHitIndex());
         double settled = battle.applyDamage(target, damage);
         settled += applyStanceDamage(battle, user, element, damage, target, stanceDamage);
+        if (elationFollowUp) {
+            battle.fireFollowUp(user, target, settled);
+        }
         return settled;
     }
 

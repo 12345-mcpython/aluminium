@@ -318,7 +318,8 @@ public enum TriggerEvent {
     ULT_CAST("ULT_CAST", true),
     /**
      * A follow-up attack was used: an <b>additional-damage</b> instance settled through
-     * {@code Battle.applyAdditionalDamage}, with the attacker as {@code actor} and the victim as
+     * {@code Battle.applyAdditionalDamage}, or a skill-row instance that carries the
+     * {@code countsAsFollowUp} classification (see below), with the attacker as {@code actor} and the victim as
      * {@code target}.
      *
      * <p><b>Why it needs its own event rather than {@link #ALLY_ATTACK}.</b> The relic and talent
@@ -326,10 +327,13 @@ public enum TriggerEvent {
      * {@code ALLY_ATTACK} fires for every attack, so a rule hung on it would also fire for basic
      * attacks, skills and ultimates - a silent over-trigger, not a near miss.
      *
-     * <p><b>What counts as one.</b> The engine has exactly one notion of an attack that "does not
-     * count as dealing 1 attack": {@code DamageType.ADDITIONAL}, which is what a talent-driven
-     * follow-up (Clara's counter, the shape) is settled as. So this fires from that single
-     * settlement point, and nothing else in the engine fires it.
+     * <p><b>What counts as one.</b> The original (and still main) shape is an attack that "does not count as dealing 1
+     * attack": {@code DamageType.ADDITIONAL} / {@code TALENT}, what a talent-driven follow-up (Clara's counter, the
+     * shape) is settled as, announced from {@code Battle.applyAdditionalDamage}. The second shape is a skill row whose
+     * caster carries {@code Battle.ELATION_COUNTS_AS_FOLLOW_UP_STATE} (1513's solo-Elation trace): its instance keeps
+     * {@code DamageType.ELATION} - the Elation base and unboostable zones depend on that type - is marked
+     * {@code countsAsFollowUp}, and {@code SkillExecutor} announces this event through {@code Battle.fireFollowUp}
+     * when the hit settles.
      *
      * <p>It is emitted for every such instance <b>whether or not it dealt damage</b>: the texts that
      * subscribe say "when the wearer uses a Follow-Up ATK", which is the attack being <i>used</i>, and

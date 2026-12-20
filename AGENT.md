@@ -164,6 +164,7 @@
   `until: cast_end` / `next_attack` / `next_skill` / `next_ultimate`、`while_state` / `while_holder_state` /
   `while_stacks` / `while_hp_percent` / `while_holder_hp_percent` / `while_summon_count` / `while_resource`；
   `SUMMON_ATTACK` 也由**规则发的** `DAMAGE { attacker: summon / actor }` 发出（一次攻击一次，挂在它上面的增伤 rider 不再发第二次），且携带**命中集合**（`target: all_hit_enemies` 可用）。
+  ELATION 技能行实例在施放者带 `sys:elation_counts_as_follow_up` 时有 `Damage.countsAsFollowUp`，不改类型、结算后发 `FOLLOW_UP`（读者 1513 行迹 纵享惊涛，判据 `ElationCountsAsFollowUpTest`）。
 - 动作/目标：`attacker: "summon"` / `"actor"` / `"holder_of:<状态>"`、`target_summon`、`random_ally`（存活且可被选中的
   我方单位，含规则主人；每发独立抽）、`other_hit_enemies`、
   `lowest_hp_attack_hit_below_half_else_lowest_hp_enemy`（本次攻击命中集合中仍存活且 ≤50% 的当前生命最低者；没有则回落全场最低生命的存活敌人，读者 1102）、`panel_less`

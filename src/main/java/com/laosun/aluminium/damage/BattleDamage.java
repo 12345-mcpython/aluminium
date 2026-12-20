@@ -78,7 +78,8 @@ public final class BattleDamage {
         // additional damage is the engine's one representation of a follow-up attack.
         // ⚠ TALENT alongside ADDITIONAL: a Talent's follow-up IS a follow-up, so it collects the same boost. Leaving it out
         // would have silently reduced every Talent's damage the moment the type was introduced.
-        if (damage.getType() == DamageType.ADDITIONAL || damage.getType() == DamageType.TALENT) {
+        if (damage.getType() == DamageType.ADDITIONAL || damage.getType() == DamageType.TALENT
+                || damage.isCountsAsFollowUp()) {
             damage.addBoost(attacker.getAttribute(AttributeType.FOLLOW_UP_DAMAGE_BOOST).get());
         }
         // ...and the same shape for damage over time (322's "additionally increases the damage over time dealt by the wearer by X%"): gated on the

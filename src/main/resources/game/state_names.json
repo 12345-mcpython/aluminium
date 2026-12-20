@@ -4051,6 +4051,14 @@
       "zh": "终结技视为追加攻击"
     },
     {
+      "name": "sys:elation_counts_as_follow_up",
+      "owner": "battle",
+      "kind": "battle",
+      "key": "sys:elation_counts_as_follow_up",
+      "en": "Elation Skill Counts As Follow-Up",
+      "zh": "欢愉技视为追加攻击"
+    },
+    {
       "name": "internal:1102/auto_skill",
       "owner": "1102",
       "kind": "internal",

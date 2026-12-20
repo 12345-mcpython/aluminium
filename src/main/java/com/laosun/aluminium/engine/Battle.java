@@ -1419,6 +1419,18 @@ public class Battle implements BattlePort {
     public static final String ULTIMATE_COUNTS_AS_FOLLOW_UP_STATE = "sys:ultimate_counts_as_follow_up";
 
     /**
+     * 「砂金•戏浪施放欢愉技造成伤害时，被视为发动了追加攻击」 (1513's trace, while she is the only Elation character):
+     * content applies this marker to her, and {@code SkillExecutor} reads it when it settles an Elation damage row.
+     *
+     * <p>Unlike {@link #ULTIMATE_COUNTS_AS_FOLLOW_UP_STATE} this does NOT rewrite the damage type: Elation damage's
+     * base and boost fold are gated on {@code DamageType.ELATION}, and its zone list is deliberately unboostable. The
+     * instance keeps its Elation type and only carries {@code countsAsFollowUp}; the observable this unlocks is the
+     * {@link TriggerEvent#FOLLOW_UP} announcement (what "was treated as launching a follow-up attack" means to every
+     * listener such as 「我方目标发动追加攻击后」).
+     */
+    public static final String ELATION_COUNTS_AS_FOLLOW_UP_STATE = "sys:elation_counts_as_follow_up";
+
+    /**
      * Whether this unit can cast its ultimate right now: reaching the "ult threshold" is
      * enough, it does not have to be filled to the maximum.
      *
@@ -3631,6 +3643,22 @@ public class Battle implements BattlePort {
         for (CanHit ally : allies) {
             ally.afterAttack(this, attacker, mainTarget, targets, totalDamage);
         }
+    }
+
+    /**
+     * Announces one instance that counts as a follow-up attack without having settled through
+     * {@link #applyAdditionalDamage} - today an Elation skill row whose caster carries
+     * {@link #ELATION_COUNTS_AS_FOLLOW_UP_STATE}. Same event and payload shape as that single other firing point.
+     *
+     * @param attacker the unit whose follow-up attack this instance is
+     * @param target   the victim it hit
+     * @param settled  the damage actually settled
+     */
+    public void fireFollowUp(CanHit attacker, CanHit target, double settled) {
+        if (attacker == null || target == null) {
+            return;
+        }
+        fire(TriggerPayload.Subject.of(TriggerEvent.FOLLOW_UP, attacker, target, settled, null));
     }
 
 

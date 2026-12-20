@@ -1,6 +1,7 @@
 package com.laosun.aluminium.damage;
 
 import com.laosun.aluminium.content.Constant;
+import com.laosun.aluminium.engine.Battle;
 import com.laosun.aluminium.model.DoubleValue;
 import com.laosun.aluminium.model.DoubleValue.Modifier;
 import com.laosun.aluminium.model.DoubleValue.Modifier.ModifierSource;
@@ -107,6 +108,22 @@ public class Damage {
      * {@code false} (energy gain and toughness reduction only look at this).
      */
     private boolean countsAsAttack = true;
+    /**
+     * Whether this instance counts as a follow-up attack even though it did not settle through the additional-damage
+     * path - 「施放欢愉技造成伤害时，视为发动了追加攻击」 (1513's trace). It is a classification beside the damage
+     * TYPE, not a replacement for it: {@link DamageType#ELATION} must stay so its base, boost fold and unboostable
+     * zones keep their meaning. Read by {@link Battle#fireFollowUp} and the follow-up boost gate in
+     * {@link BattleDamage}.
+     */
+    private boolean countsAsFollowUp;
+
+    /**
+     * Marks this instance as counting as a follow-up attack (see {@link #countsAsFollowUp}).
+     */
+    public Damage markAsFollowUp() {
+        this.countsAsFollowUp = true;
+        return this;
+    }
     /**
      * Whether this segment's crit was fixed by the effect that created it (e.g. Robin's
      * additional damage fixes 100% crit rate / 150% crit DMG): {@code Battle.assemble}
