@@ -161,11 +161,12 @@ public class SummonEntryTest {
         List<TriggerTable.CompiledRule> rules = TriggerTables.of(OWNER).matching(TriggerEvent.SUMMONED,
                 new TriggerTable.TriggerContext(owner, battle.summonMemosprite(owner), null, 0, 0, null, battle));
 
-        Assertions.assertEquals(7, rules.size(),
+        Assertions.assertEquals(9, rules.size(),
                 "memosprite skill 3 (act immediately), memosprite skill 2's control immunity (RESIST_DEBUFF), "
                         + "「increased probability of being attacked」 (AGGRO_ADDED_RATIO), and the +50% on-field "
                         + "damage aura for Evernight and Evey all take effect when summoned; the Darkest Riddle "
-                        + "Evey boost and the permanent trace/E2/E6 bonuses also refresh on every later summon");
+                        + "Evey boost, the permanent trace/E2/E6 bonuses and both E4/E6 allied-memosprite auras "
+                        + "also answer the arrival");
         TriggerTable.CompiledRule arrival = rules.stream()
                 .filter(rule -> "ADVANCE".equals(rule.effects().getFirst().getOp()))
                 .findFirst()

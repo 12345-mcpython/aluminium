@@ -50,7 +50,7 @@ public class EvernightResummonedPassivesTest {
     }
 
     @Test
-    public void eidolonSixPenetrationReachesAnotherAlliedMemospriteOnNextTurnStart() {
+    public void eidolonSixPenetrationReachesAnotherAlliedMemospriteOnArrivalWithoutStacking() {
         Character her = CharacterFactory.create(EVERNIGHT, LEVEL);
         her.setEidolonRank(6);
         Character aglaea = CharacterFactory.create(1402, LEVEL);
@@ -60,19 +60,15 @@ public class EvernightResummonedPassivesTest {
         Summon garmentmaker = battle.summonMemosprite(aglaea);
         battle.processRequests();
         Assertions.assertNotNull(garmentmaker, "precondition: another ally's memosprite arrived after battle start");
-        double before = garmentmaker.getAttribute(AttributeType.DAMAGE_PENETRATION).get();
+        double withAura = garmentmaker.getAttribute(AttributeType.DAMAGE_PENETRATION).get();
+        Assertions.assertTrue(withAura >= 0.20 - 1e-9,
+                "precondition: the aura arrived immediately with another ally's memosprite: " + withAura);
 
         battle.fire(TriggerPayload.Simple.of(TriggerEvent.TURN_START, her, her, 0, 0));
         battle.processRequests();
-        Assertions.assertEquals(before + 0.20,
+        Assertions.assertEquals(withAura,
                 garmentmaker.getAttribute(AttributeType.DAMAGE_PENETRATION).get(), 1e-9,
-                "Evernight's E6 aura reaches a later allied memosprite at the next turn start");
-
-        battle.fire(TriggerPayload.Simple.of(TriggerEvent.TURN_START, her, her, 0, 0));
-        battle.processRequests();
-        Assertions.assertEquals(before + 0.20,
-                garmentmaker.getAttribute(AttributeType.DAMAGE_PENETRATION).get(), 1e-9,
-                "the named marker prevents a second +20% from stacking on later turn starts");
+                "a later turn start does not stack a second +20% on the already marked memosprite");
     }
 
     private static final class Fixture {

@@ -7,7 +7,7 @@
     "TALENT": 10,
     "ULTRA": 10
   },
-  "_status": "partial",
+  "_status": "implemented",
   "_note": "（原 `level_convention` 规则的 `_note`，2026-12-02 随 `skill_levels` 迁移并入 `_gaps`：其中「本文件说明自己的数字来自哪一行」那部分已由 `skill_levels` 取代，其余是登记。）\nThe file stating **which level its numbers were quoted at** (M-32), replacing the `damage_level: 10` that her ultimate's damage rule used to carry. ⚠ A level is a fact about the skill (every effect reads it, and a 星魂's raise composes with it), while `damage_level` pins one effect to one row — the difference only shows once something raises a level, which is exactly what the 星魂 sentences do. ⚠ Base 1 in the engine, so 「quoted at Lv10」 is +9. ⚠ Unconditional, and not a mechanic. ⚠ Her ultimate's parameter table has 15 rows, so a later raise stays inside it; going past the table fails loudly at fire time. || 2026-10-18：**天赋（生命降低 → 暴伤 +60%，2 回合，+2 点【忆质】）尚未落地**，三条实测结论：① 文档写作【忆质】✓，本文件声明的是 **`亿质`** ✓ —— 用错名字会在**装配期**直接报错（`CharacterException: ... uses the resource 忆质, which the character does not declare` ✓，这次正是这么被抓到的 ✓）；② 她的战技是「**消耗**当前生命值 10%」⇒ 引擎区分\"受伤\"（`HP_LOST`）与\"代价\"（`consumeHp` 不触发 `HP_LOST` ✓）——所以按 `HP_LOST` 写，放完战技暴伤**不动** ✗；③ 又补了一条 `HP_CONSUMED` 的孪生规则，**仍然不动** ✗ ⇒ 说明\"战技消耗 10% 生命\"这件事在引擎里**要么没被执行、要么没发 `HP_CONSUMED`** ✗。下一步：用探针打印放战技前后的 `currentHp` 与 `HP_CONSUMED`/`HP_LOST` 计数，再决定挂哪个事件 ✓。 || 2026-10-18：天赋（生命降低 → 暴伤 +60%，2 回合，+2 点【忆质】）尚未落地。三条实测：① 资源名：文档写【忆质】，本文件声明的是 亿质 —— 用错会在装配期直接抛 CharacterException；② 只挂 HP_LOST 时放完战技暴伤不动（0.633 → 0.633）；补 HP_CONSUMED 孪生规则仍不动；③ 第 32 轮探针把原因钉死：放战技前后 currentHp 一模一样（1556.97696 → 1556.97696），HP_LOST 与 HP_CONSUMED 计数都是 0 ⇒ 引擎根本没有执行技能数据里的\"消耗 #6% 生命值\"这个代价（引擎缺口，见 AGENT.md 3.7g）⇒ 天赋要等这个能力补上。 || 2026-10-18（第 33 轮）：把「战技消耗 10% 生命」用 `CONSUME_HP`（`scale: owner_max_hp`, `percent: 0.1`）写成规则 ✓，再把天赋挂到 `HP_CONSUMED` ✓ —— 两条都**能加载、也能让暴伤 +60** ✓，但**顶红了另外两条既有判据**：`EvernightCritForSummonsTest`（期望\"忆灵暴伤收益 = 她暴伤 × 战技#1\"= 0.07596，实得 0.14796）与 `TimeOdeRaisesHerCritTest`（0.11394 → 0.22194）—— 差值 **0.072 = 0.6 × 0.12** ⇒ 天赋给忆灵的那 0.6 **点数**在那两条判据的口径里被算成了\"额外收益\"（它们钉的是\"战技#1 那一段\"）。⚖ 这不是内容写错，而是**判据口径需要扩展**（把天赋那一段也纳入期望值），但那要同时改两条既有判据的语义 ⇒ 本轮**先回滚内容**、把这件事登记下来，下一轮决定是\"扩判据\"还是\"把天赋的忆灵那半换成别的写法\" ✓。 ⚠ 原先**只钉了部分槽**（1413），没钉的槽仍在 Lv1，与规则里 Lv10 的数字不一致 ✗。现在四个槽一起钉到 Lv10 ✓（AGENT §0.2 第 24 条）。 ⚠ **普攻钉第 6 行，其余三槽第 10 行**：文档里每个角色的普攻都写「100% 攻击力」，而普攻表的**第 6 行**才是 1.0（第 10 行是 1.4）—— 逐角色比对，文档数值全部等于第 6 行（AGENT §0.2 第 29 条）。",
   "rules": [
     {
@@ -42,7 +42,7 @@
         }
       ],
       "source": "1413 长夜月 战技 白昼悄然离去 (141302): 「…召唤忆灵「长夜」…若忆灵「长夜」已在场，为其回复等同于其生命上限50%的生命值。」",
-      "_note": "`SKILL_CAST` + actor==self → `SUMMON`（已在场时由引擎的召唤入口保持同一忆灵），随后 `HEAL target:summon scale:target_max_hp percent:0.5`。本规则必须排在文件最前：同一次 SKILL_CAST 上后面的天赋/行迹/战技暴伤规则都以 all_summons 或 summon 为目标，若长夜因梦技刚离场、本次战技重新召唤她，必须先 SUMMON 才能让新长夜吃到这些增益。新召唤的长夜满血，HEAL 的 50% 被上限吸收；旧长夜在场时则真实回复 50% 上限。判据 `EvernightFarewellSpeedTest.herSkillSummonsAndHealsEveyWhenSheIsAlreadyOut`、`EvernightTalentHpLossTest`。 ⭐ 2026-12-20：补「召唤忆灵：若忆灵已在场，解除忆灵陷入的所有控制类负面状态」—— SUMMON 后对 summon `DISPEL kind:control`：旧长夜若被控先解除全部控制；新召唤的长夜无控制可解，DISPEL 空操作无害。判据 `EvernightResummonControlTest`。"
+      "_note": "`SKILL_CAST` + actor==self → `SUMMON`（已在场时由引擎的召唤入口保持同一忆灵），随后 `HEAL target:summon scale:target_max_hp percent:0.5`。本规则必须排在文件最前：同一次 SKILL_CAST 上后面的战技暴伤与天亮了 tiers 以 all_summons 为目标，若长夜因梦技刚离场、本次战技重新召唤她，必须先 SUMMON 才能让新长夜吃到这些 SKILL_CAST 增益。天黑黑则是更早的 CAST_SETUP：它已按施放前在场的单位结算，所以新召唤的长夜不补吃那一次施放前的 +60%/+15%，但仍吃到本次战技的暴伤份额与天亮了。新召唤的长夜满血，HEAL 的 50% 被上限吸收；旧长夜在场时则真实回复 50% 上限。判据 `EvernightFarewellSpeedTest.herSkillSummonsAndHealsEveyWhenSheIsAlreadyOut`、`EvernightTalentHpLossTest.skillCastWithEveyAbsentPaysBeforeSummoningHer`。⭐ 2026-12-20：补「召唤忆灵：若忆灵已在场，解除忆灵陷入的所有控制类负面状态」—— SUMMON 后对 summon `DISPEL kind:control`：旧长夜若被控先解除全部控制；新召唤的长夜无控制可解，DISPEL 空操作无害。判据 `EvernightResummonControlTest`。"
     },
     {
       "on": "SKILL_CAST",
@@ -738,7 +738,7 @@
       "_note": "⭐ 数值路径：施放 24 号时把 `#2` 捕获进 `岁月之诗的亿质点数`，战技/终结技时再用 `amount_from_resource` 取出。"
     },
     {
-      "on": "SKILL_CAST",
+      "on": "CAST_SETUP",
       "id": "trace_dark_sky_skill_current_hp_for_both_crit_damage",
       "when": [
         "actor == self"
@@ -758,7 +758,30 @@
         }
       ],
       "source": "1413 长夜月 行迹 天黑黑，月寂寂 (1413101): 「长夜月和忆灵「长夜」的暴击率提高35%，施放技能时，消耗自身当前生命值的5%使双方的暴击伤害提高15%，持续2回合。忆灵「长夜」施放【迷梦，流失，如露】后，为我方恢复1个战技点。」",
-      "_note": "「施放技能时，消耗自身**当前生命值的5%**」= `SKILL_CAST` + actor==self → 先 APPLY_BUFF `internal:1413/dark_sky_trace_pending`，再 `CONSUME_HP scale:target_current_hp percent:0.05 target:self`。⚠ 原把 +15%暴伤写在同条 effect 里，但 HP_CONSUMED 排队晚于它、天赋的 +60% 暴伤随后覆盖了它（实测 self diff 0.6 不是0.75）⇒ 把 +15% 暴伤移到 HP_CONSUMED 规则 `trace_dark_sky_after_skill_cost_gives_both_crit_damage`（见该条），在天赋的+60%之后再 coexist 加。 ⚠ 本条还必须排在 `her_skill_raises_our_memosprites_crit_damage` 之前：先付5%当前HP→触发天赋+60%→pending HP_CONSUMED规则给+15%→然后战技的「按她的暴伤×#1给忆灵暴伤」才读到含+15%的总暴伤（否则 EvernightCritForSummonsTest / TimeOdeRaisesHerCritTest 的 gained 少 0.15×share）。"
+      "_note": "「施放技能时，消耗自身当前生命值的5%」：游戏 `MAvatar_Evernight_00_PointB1_Aura` 的 OnBeforeSkillUse 挂在长夜月身上，所以她的普攻/战技/终结技都在 CAST_SETUP 触发这条。先给规则主人挂 `internal:1413/dark_sky_trace_pending`，再只让长夜月自己按 `target_current_hp` 付 5%。CAST_SETUP 在本发伤害展开之前，因此随后 HP_CONSUMED 嵌套结算出的 +60% 天赋与 +15% 行迹暴伤都吃到本发伤害里。判据 `EvernightDarkSkyTraceTest.evernightsBasicAndUltimatePayAndRaiseBothBeforeTheirHits`、`EvernightTest.herSkillConsumesTenPercentOfCurrentHp`。"
+    },
+    {
+      "on": "CAST_SETUP",
+      "id": "trace_dark_sky_summon_skill_current_hp_for_both_crit_damage",
+      "when": [
+        "actor == summon"
+      ],
+      "do": [
+        {
+          "op": "APPLY_BUFF",
+          "buff": "internal:1413/dark_sky_trace_pending",
+          "turns": 1,
+          "target": "self"
+        },
+        {
+          "op": "CONSUME_HP",
+          "scale": "target_current_hp",
+          "percent": 0.05,
+          "target": "summon"
+        }
+      ],
+      "source": "1413 长夜月 行迹 天黑黑，月寂寂 (1413101): 「长夜月和忆灵「长夜」的暴击率提高35%，施放技能时，消耗自身当前生命值的5%使双方的暴击伤害提高15%，持续2回合。忆灵「长夜」施放【迷梦，流失，如露】后，为我方恢复1个战技点。」",
+      "_note": "「长夜月或忆灵『长夜』…施放技能时，消耗自身当前生命值的5%」的另一半：游戏 `MAvatar_Evernight_00_PointB1_Aura` 通过 AdditionConfig 的子修饰 `MAvatar_Evernight_00_PointB1_Servant`（IsHaloStatus）挂在长夜身上，长夜的每个技能也走 OnBeforeSkillUse。CAST_SETUP + actor==summon（只认自己的长夜）→ 先给规则主人挂 pending，再让长夜按自身当前生命付 5%；不能扣成长夜月的血。HP_CONSUMED 的 pending 规则随后给双方加 +15% 暴伤；长夜施放的技能伤害在本发就吃到。判据 `EvernightDarkSkyTraceTest.evernightsMemospritePaysFromHerOwnHpBeforeHerSkillsHit`。"
     },
     {
       "id": "her_skill_raises_our_memosprites_crit_damage",
@@ -1118,7 +1141,7 @@
     },
     {
       "on": "HP_CONSUMED",
-      "id": "trace_dark_sky_after_skill_cost_gives_both_crit_damage",
+      "id": "trace_dark_sky_cost_gives_both_crit_damage",
       "when": [
         "self has_state internal:1413/dark_sky_trace_pending"
       ],
@@ -1142,11 +1165,14 @@
           "percent": 0.15,
           "turns": 2,
           "coexist": true,
-          "target": "summon"
+          "target": "summon",
+          "when": [
+            "self_summon_count >= 1"
+          ]
         }
       ],
       "source": "1413 长夜月 行迹 天黑黑，月寂寂 (1413101): 「长夜月和忆灵「长夜」的暴击率提高35%，施放技能时，消耗自身当前生命值的5%使双方的暴击伤害提高15%，持续2回合。忆灵「长夜」施放【迷梦，流失，如露】后，为我方恢复1个战技点。」",
-      "_note": "由 `trace_dark_sky_skill_current_hp_for_both_crit_damage` 在 SKILL_CAST 挂的 pending 标记触发：HP_CONSUMED（排在天赋的 HP_CONSUMED 之后）→ REMOVE_STATE pending + self/summon 各 `MODIFY_ATTR CRIT_ATTACK 0.15 turns2 coexist`。这样 +15% 与天赋的 +60% 相加（实测 self crit 增长0.75，不是0.6）。判据 `EvernightTest.herDarkSkyTraceRaisesBothCritRatesAndSpendsFivePercentCurrentHp`。"
+      "_note": "两条 CAST_SETUP 行迹规则先挂 pending，再付当前 HP 的 5%；HP_CONSUMED 同步嵌套回来时本规则摘掉 pending，并给长夜月与长夜各 `CRIT_ATTACK 0.15 turns2 coexist`。必须等天赋的 +60% 暴伤先结算再 coexist 加 +15%，否则会被同区非 coexist 的 +60% 覆盖（实测只涨 0.60 不是 0.75）。因为付款现在发生在 CAST_SETUP，施放者的本发技能结算前已有这 +15%；两条规则还排在 `her_skill_raises_our_memosprites_crit_damage` 之前，战技按她的暴伤份额读取时也包含它。判据 `EvernightDarkSkyTraceTest`、`EvernightTest.herDarkSkyTraceRaisesBothCritRatesAndSpendsFivePercentCurrentHp`。"
     },
     {
       "on": "BATTLE_START",
@@ -1409,9 +1435,14 @@
       "_note": "星魂2 第二句「每当长夜月**获得【忆质】时**，使获得的【忆质】数量提高 **2 点**」= `RESOURCE_CHANGED` + `resource_changed:char:1413/myriad_essence` + `event_amount > 0`（只对正向获得，不把消耗当获得）+ min_eidolon2 + `!self has_state internal:1413/e2_memory_gain_guard` → APPLY_BUFF guard turns1 → GAIN_RESOURCE myriad_essence 2 → REMOVE_STATE guard。guard 防止额外+2自己再触发一次无限递归（嵌套 RESOURCE_CHANGED 看到guard跳过）。判据 `EvernightTest.herSecondEidolonRaisesEveryMemoryGainByTwo`（E0开局1 vs E2开局3）。⚠ 层数为1；每次正向gain事件加2一次。"
     },
     {
-      "on": "TURN_START",
+      "on": "SUMMONED",
       "id": "eidolon4_all_memosprites_raise_break_efficiency",
       "min_eidolon": 4,
+      "when": [
+        "actor is_summon",
+        "actor is_ally",
+        "!actor is_panel_less_summon"
+      ],
       "do": [
         {
           "op": "MODIFY_ATTR",
@@ -1420,19 +1451,22 @@
           "permanent": true,
           "coexist": true,
           "buff": "char:1413/e4_break_efficiency_base",
-          "target": "all_summons",
+          "target": "actor",
           "target_when": [
             "!target has_state char:1413/e4_break_efficiency_base"
           ]
         }
       ],
       "source": "1413 长夜月 星魂 4 醒来，便是你的明天: 「长夜月在场时，我方忆灵的弱点击破效率提高25%，忆灵「长夜」的弱点击破效率额外提高25%。」",
-      "_note": "星魂4「长夜月在场时，我方忆灵**弱点闪击破效率提高25%**」= TURN_START + min_eidolon4 → MODIFY_ATTR WEAKNESS_BREAK_EFFICIENCY 0.25 permanent coexist buff `char:1413/e4_break_efficiency_base` target all_summons，`target_when:[\"!target has_state char:1413/e4_break_efficiency_base\"]` 只给尚未持有该标记的忆灵加一次。⚠ 每回合开始时补当前所有忆灵，解决 SUMMONED 不到别人表、BATTLE_START 不覆盖后来召唤者的问题（新到场的忆灵最迟下个任意单位回合开始获得）。"
+      "_note": "星魂4「长夜月在场时，我方忆灵的弱点击破效率提高25%」：SUMMONED + min_eidolon4，actor 必须是友方忆灵（actor is_summon + actor is_ally + !actor is_panel_less_summon），到达当时就把 +25% 加到 actor；target_when 只防同名重复。SUMMONED 会送到我方每张表，因此队友的忆灵后来被召唤时也立即得到，不再等 TURN_START。判据 `EvernightEidolonAuraTest.eidolonFourCoversEveryAlliedMemospriteOnArrivalAndEndsWhenSheFalls`。"
     },
     {
-      "on": "TURN_START",
+      "on": "SUMMONED",
       "id": "eidolon4_evey_raises_break_efficiency_further",
       "min_eidolon": 4,
+      "when": [
+        "actor == summon"
+      ],
       "do": [
         {
           "op": "MODIFY_ATTR",
@@ -1448,7 +1482,46 @@
         }
       ],
       "source": "1413 长夜月 星魂 4 醒来，便是你的明天: 「长夜月在场时，我方忆灵的弱点击破效率提高25%，忆灵「长夜」的弱点击破效率额外提高25%。」",
-      "_note": "星魂4「忆灵长夜的弱点闪击破效率**额外提高25%**」= TURN_START + min4 → 第二条 only target summon (+.25, buff char:1413/e4_break_efficiency_evey，target_when未见该标记才加)。判定：Evey合计+50%，其它我方忆灵+25%。判据 `EvernightTest.herFourthEidolonRaisesMemospriteBreakEfficiency`（需先触发一次TURN_START让aura上标）。"
+      "_note": "星魂4「忆灵「长夜」的弱点击破效率额外提高25%」：SUMMONED + actor==summon + min_eidolon4，在长夜到达当时就为自己的忆灵加第二条 +25%，无需再等回合开始；与 base 的 +25% 相加共 +50%。判据 `EvernightEidolonAuraTest.eidolonFourCoversEveryAlliedMemospriteOnArrivalAndEndsWhenSheFalls`。"
+    },
+    {
+      "on": "DEATH",
+      "id": "eidolon4_break_efficiency_aura_ends_when_evernight_falls",
+      "min_eidolon": 4,
+      "when": [
+        "actor == self"
+      ],
+      "do": [
+        {
+          "op": "REMOVE_STATE",
+          "buff": "char:1413/e4_break_efficiency_base",
+          "target": "all_summons"
+        },
+        {
+          "op": "REMOVE_STATE",
+          "buff": "char:1413/e4_break_efficiency_evey",
+          "target": "all_summons"
+        }
+      ],
+      "source": "1413 长夜月 星魂 4 醒来，便是你的明天: 「长夜月在场时，我方忆灵的弱点击破效率提高25%，忆灵「长夜」的弱点击破效率额外提高25%。」",
+      "_note": "星魂4的「长夜月在场时」是持续光环：长夜月倒下后，她给所有忆灵的 +25% 与给自己长夜的额外 +25% 都要撤掉。DEATH + actor==self + min_eidolon4 → 对 all_summons 摘掉同名两类具名 buff；仍活着的队友忆灵不再保留。判据 `EvernightEidolonAuraTest.eidolonFourCoversEveryAlliedMemospriteOnArrivalAndEndsWhenSheFalls`。"
+    },
+    {
+      "on": "DEATH",
+      "id": "eidolon6_resistance_penetration_aura_ends_when_evernight_falls",
+      "min_eidolon": 6,
+      "when": [
+        "actor == self"
+      ],
+      "do": [
+        {
+          "op": "REMOVE_STATE",
+          "buff": "char:1413/eidolon6_resistance_penetration",
+          "target": "all_allies"
+        }
+      ],
+      "source": "1413 长夜月 星魂 6 就这样，一直: 「长夜月在场时，我方全体目标的全属性抗性穿透提高20%。…」",
+      "_note": "星魂6的「长夜月在场时，我方全体目标的全属性抗性穿透提高20%」是持续光环：长夜月倒下后，从 all_allies（包括其他角色与仍活着的忆灵）摘掉同名 `char:1413/eidolon6_resistance_penetration`，不让 +20% 留在场上。DEATH + actor==self + min_eidolon6。判据 `EvernightEidolonAuraTest.eidolonSixCoversAnotherAlliedMemospriteOnArrivalAndEndsWhenSheFalls`。"
     },
     {
       "on": "ULT_CAST",
@@ -1851,9 +1924,15 @@
       "min_eidolon": 6
     },
     {
-      "on": "TURN_START",
+      "on": "SUMMONED",
       "id": "eidolon6_resistance_penetration_reaches_later_allies",
       "min_eidolon": 6,
+      "when": [
+        "actor is_summon",
+        "actor is_ally",
+        "!actor is_panel_less_summon",
+        "!actor is_my_summon"
+      ],
       "do": [
         {
           "op": "MODIFY_ATTR",
@@ -1862,14 +1941,14 @@
           "permanent": true,
           "coexist": true,
           "buff": "char:1413/eidolon6_resistance_penetration",
-          "target": "all_allies",
+          "target": "actor",
           "target_when": [
             "!target has_state char:1413/eidolon6_resistance_penetration"
           ]
         }
       ],
       "source": "1413 长夜月 星魂 6 就这样，一直: 「长夜月在场时，我方全体目标的全属性抗性穿透提高20%。…」",
-      "_note": "星魂6「长夜月在场时，我方全体目标的全属性抗性穿透提高20%」的持续光环：开场 BATTLE_START 给当时全体挂同名 `char:1413/eidolon6_resistance_penetration`，自己的长夜由 SUMMONED 规则立即补；别的角色后来才召唤的忆灵/单位，长夜月收不到别人的 SUMMONED，故每次任意单位 TURN_START 对全体中尚未持同名标记者补挂 +20%（新到场的最迟下个回合开始获得）。已有标记的自身/同袍不会重复叠。判据 `EvernightResummonedPassivesTest.eidolonSixPenetrationReachesAnotherAlliedMemospriteOnNextTurnStart`。"
+      "_note": "星魂6「长夜月在场时，我方全体目标的全属性抗性穿透提高20%」：BATTLE_START 给开场全体，自己的长夜由 `eidolon6_resistance_penetration_refreshes_for_a_new_evey` 立即补；这条负责队友后来召唤的忆灵——SUMMONED + actor is_summon + actor is_ally + !actor is_panel_less_summon + !actor is_my_summon，到达当时直接给 actor 同名 +20%，不再等下一回合。判据 `EvernightEidolonAuraTest.eidolonSixCoversAnotherAlliedMemospriteOnArrivalAndEndsWhenSheFalls`。"
     },
     {
       "on": "DEALING_DAMAGE",
@@ -1931,19 +2010,19 @@
     }
   ],
   "_gaps": [
-    "⛔ **当前仍开（2026-12-20 逐句复核后）**：下面各条 dated 记录是已落地成果，旧条目中「仍开 / 仍为 partial」的历史措辞已被本条取代。① **行迹「天黑黑，月寂寂」的「施放技能时」触发面仍不完整**：游戏 ability 的 `MAvatar_Evernight_00_PointB1_Aura` 以 OnBeforeSkillUse 挂在长夜月身上，并通过 AdditionConfig 的 IsHaloStatus 子修饰把 `MAvatar_Evernight_00_PointB1_Servant` 挂到忆灵长夜；两者都在施放技能前消耗自身当前5%HP（长夜为自身当前HP）并给双方+15%暴伤2回合。现有 `trace_dark_sky_skill_current_hp_for_both_crit_damage` 只挂长夜月 `SKILL_CAST` + actor==self：她的普攻/终结技、长夜的忆灵技能（普攻与梦技）均不触发这条扣血与加暴伤，且应在本发技能结算前生效；引擎已有 CAST_SETUP（含 actor、技能槽、原生命消耗顺序待设计）和 SUMMON_ATTACK 可用，但触发范围与生命支付者的精确拆分尚未写成规则与判据。② **「长夜月在场时」的 E4/E6 团队光环对后来登场的其他友方忆灵仍晚一拍**：`eidolon4_all_memosprites_raise_break_efficiency`、`eidolon4_evey_raises_break_efficiency_further` 与 `eidolon6_resistance_penetration_reaches_later_allies` 用 TURN_START 补当前忆灵（自己的长夜已由 SUMMONED 立即补 E6 及永久被动）；别的角色后来召唤的忆灵要等到下一个任意单位回合开始才拿到，若其立即行动则首动前没有该光环。此外 E4/E6 的“长夜月在场时”光环在其倒下后未做 DEATH 摘除（现有测试只覆盖在场与离开长夜的 E4 光环）。这些都是明确未闭合项，所以本文件仍是 partial，不得因只有一条 阻塞标记 而报完全实现。",
+    "✅ **当前复核（2026-12-20 收尾）**：下面 dated 记录是已落地轨迹，旧条目中「仍开 / 仍为 partial」的历史措辞已被本条取代。先前最后两项精确缺口已闭合，本文件无未解阻塞。① **行迹「天黑黑，月寂寂」的 OnBeforeSkillUse 触发面**：`trace_dark_sky_skill_current_hp_for_both_crit_damage`（CAST_SETUP + actor==self）与 `trace_dark_sky_summon_skill_current_hp_for_both_crit_damage`（CAST_SETUP + actor==summon）区分施放者；长夜月施放时只扣她自己的当前 5% HP，长夜施放时只扣长夜自己的当前 5% HP。两条都先挂 `internal:1413/dark_sky_trace_pending`，再由 `trace_dark_sky_cost_gives_both_crit_damage` 在嵌套的 HP_CONSUMED 中摘标记并给双方 +15% 暴伤（长夜不在场时不强求 summon 目标）。因为 CAST_SETUP 在本发伤害展开前，天赋的 +60% 与行迹的 +15% 都进入本发伤害的暴击区。判据 `EvernightDarkSkyTraceTest`（普攻/终结技、长夜普通技/梦技、本发 CritArea、付款者归属）与 `EvernightTest.herDarkSkyTraceRaisesBothCritRatesAndSpendsFivePercentCurrentHp`。② **E4/E6 的在场光环即时生效与倒下摘除**：两条 E4 规则改到 SUMMONED，按到达的 actor 立即给所有友方忆灵的 WEAKNESS_BREAK_EFFICIENCY +25%、自己的长夜再 +25%；`eidolon6_resistance_penetration_reaches_later_allies` 在 SUMMONED 时立即给队友新到忆灵 +20% 全属性穿透。`eidolon4_break_efficiency_aura_ends_when_evernight_falls` 与 `eidolon6_resistance_penetration_aura_ends_when_evernight_falls` 在 DEATH + actor==self 时摘净同名 buff。判据 `EvernightEidolonAuraTest` 与 `EvernightResummonedPassivesTest`。",
     "⭐ **战技的生命消耗已修正为当前生命值10%（2026-12-20）**：`skill_consumes_hp` 的 `CONSUME_HP scale` 从 `owner_max_hp` 改为 `target_current_hp`（target:self），对应原文「消耗长夜月**当前**10%的生命值」。判据 `EvernightTest.herSkillConsumesTenPercentOfCurrentHp`（先把当前HP设成最大HP的50%，战技后应为该值的90%，不是最大HP的90%）。仍为 partial：其余技能从句与星魂未逐节列出。",
-    "⭐ **行迹 天黑黑，月寂寂 已落地（2026-12-20）**：`trace_dark_sky_crit_rate_for_evening_and_evey`（BATTLE_START → self+summon `CRIT_CHANCE 0.35 permanent coexist`）；`trace_dark_sky_skill_current_hp_for_both_crit_damage`（SKILL_CAST actor self → 挂 `internal:1413/dark_sky_trace_pending` + `CONSUME_HP target_current_hp 0.05 self`）；`trace_dark_sky_after_skill_cost_gives_both_crit_damage`（HP_CONSUMED + self has pending → REMOVE_STATE pending + self/summon `CRIT_ATTACK 0.15 turns2 coexist`；必须放在 HP_CONSUMED，因为 SKILL_CAST 时写的+15%会被随后排队的天赋+60%暴伤覆盖，实测 self diff 0.6 而不是0.75；放到 HP_CONSUMED 且 coexist 后 self 增长0.75）；`trace_dark_sky_dream_restores_skill_point`（ATTACK_FINISHED actor is_my_summon + from_skill_id7 → GAIN_SKILL_POINT1）。`internal:1413/dark_sky_trace_pending` 已注册 state_names。判据 `EvernightTest.herDarkSkyTraceRaisesBothCritRatesAndSpendsFivePercentCurrentHp`；`herSkillConsumesTenPercentOfCurrentHp` 期望改为 当前HP×0.90×0.95（战技+行迹两次当前HP消耗）。仍为 partial：其余技能从句与星魂未逐节列出。",
-    "⭐ **行迹 烛火起，烛火熄 已落地（2026-12-20）**：`trace_candle_light_battle_start_gains_energy_and_memory`（BATTLE_START → GAIN_ENERGY70 + myriad_essence1）；`trace_candle_light_her_skill_gains_energy_and_memory`（SKILL_CAST actor==self → +5能量+1忆质）；`trace_candle_light_memosprite_skill_gains_energy_and_memory`（**SUMMON_ATTACK** + actor is_summon → +5能量+1忆质；Servant类技能不发SKILL_CAST，改为SUMMON_ATTACK才覆盖实际忆灵技能；这是「我方忆灵」=任意友方忆灵，OwnSummonGateTest 的 DELIBERATE_ANY_SUMMON_RULES 已加此规则并注明理由）。判据 `EvernightTest.herCandleLightTracePaysAtBattleStartAndOnSkills`。波及的基线已更新：`herMemospriteSkillGrantsOneMemoryPerCast` 起始1、每次+2（梦技+1 + 行迹忆质+1；2次后5）；`anotherCharactersMemospriteGrantsNothing` 现在=2（起始1+行迹1，旧梦技回点规则仍不误给）；`EvernightDreamDumpTest` 余3；`TimeOdeMemoryTest` with=2/without=1；`SummonOpTest` 1413 BATTLE_START规则数5→6；`EvernightServantSegmentsTest` 改 alwaysRoll(1.0) 防暴击并把开局1忆质置0后仍测六段纯份额。仍为 partial：其余技能从句与星魂未逐节列出。",
+    "⭐ **行迹 天黑黑，月寂寂 已完整落地（2026-12-20 收尾）**：`trace_dark_sky_crit_rate_for_evening_and_evey`（BATTLE_START → self+summon `CRIT_CHANCE 0.35 permanent coexist`）；两条 CAST_SETUP 付款规则 `trace_dark_sky_skill_current_hp_for_both_crit_damage`（actor==self，扣长夜月）与 `trace_dark_sky_summon_skill_current_hp_for_both_crit_damage`（actor==summon，扣长夜）先挂 `internal:1413/dark_sky_trace_pending`，再 `CONSUME_HP target_current_hp 0.05`；`trace_dark_sky_cost_gives_both_crit_damage` 在 HP_CONSUMED + pending 时摘标记并给 self/summon 各 `CRIT_ATTACK 0.15 turns2 coexist`（summon 效果有 self_summon_count 门，长夜不在场时不强求）。付款已移到伤害前的 CAST_SETUP，+15 与天赋嵌套的 +60 都计入本发暴击区，且仍在 `her_skill_raises_our_memosprites_crit_damage` 之前。`trace_dark_sky_dream_restores_skill_point` 仍在 ATTACK_FINISHED + actor is_my_summon + from_skill_id7 回 1 点。判据 `EvernightDarkSkyTraceTest`、`EvernightTest.herDarkSkyTraceRaisesBothCritRatesAndSpendsFivePercentCurrentHp`。",
+    "⭐ **行迹 烛火起，烛火熄 已落地（2026-12-20）**：`trace_candle_light_battle_start_gains_energy_and_memory`（BATTLE_START → GAIN_ENERGY70 + myriad_essence1）；`trace_candle_light_her_skill_gains_energy_and_memory`（SKILL_CAST actor==self → +5能量+1忆质）；`trace_candle_light_memosprite_skill_gains_energy_and_memory`（SUMMON_ATTACK + actor is_summon → +5能量+1忆质；这是「我方忆灵」=任意友方忆灵，OwnSummonGateTest 的 DELIBERATE_ANY_SUMMON_RULES 已加此规则并注明理由）。判据 `EvernightTest.herCandleLightTracePaysAtBattleStartAndOnSkills`。CORRECTED（2026-12-20 天黑黑改为施放前付款后）：长夜每发技能先付 5% HP，天赋因此先给长夜月 +2 忆质；`herMemospriteSkillGrantsOneMemoryPerCast` 现为起1、每发+4（行迹天赋+2、忆灵技1 +1、烛火+1），两次到9；`anotherCharactersMemospriteGrantsNothing` 仍=2（别人的忆灵不触发长夜的天黑黑）；`EvernightDreamDumpTest` 梦技前 +2、施放后余3；`TimeOdeMemoryTest` with=4/without=3；`EvernightServantSegmentsTest` 把开局忆质置0后，伤害读取施放前天赋带来的2点。",
     "⭐ **星魂1 的敌方数量忆灵增伤现已有门（2026-12-20）**：四条 `talent_memosprite_damage_enemy_count_4/3/2/1`（+20/25/30/50%）其实原文在星魂1「长夜月在场时，场上敌方目标数量等于4或以上/3/2/1名时，我方忆灵造成的伤害为原伤害的120%/125%/130%/150%」——之前漏了 `min_eidolon:1`，E0 也吃。现已加 `min_eidolon:1`。判据 `EvernightTest.fewerEnemiesMeansMoreMemospriteDamage`（改为E1），新增 `enemyCountScalingIsEidolonOneOnly`（E0 一敌/四敌比值1，E1 300/240=1.25）；`ArcadiaDamageTest.theMemoSpriteIsBoostedToo` 的 E0 ratio 从1.08改为精确1.12（唯一剩余的遗器+12%）。",
     "⭐ **星魂2 第一句已落地（2026-12-20）**：`eidolon2_evening_and_evey_crit_damage_up`（BATTLE_START + min_eidolon2 → self 与 summon 各 CRIT_ATTACK +0.4 permanent coexist）。判据 `EvernightTest.herSecondEidolonRaisesCritDamageForBoth`。仍开（未写）星魂2其余两句：「每当长夜月获得【忆质】时，获得的数量+2」（会递归改所有获得资源的事件）、「施放终结技时额外获得2点【至暗之谜】充能」。其它未完成面同旧记录。",
     "⭐ **行迹 天亮了，雨落了 已落地（2026-12-20）**：四条 `trace_clear_sky_remembrance_count_1/2/3/4_raises_memosprite_crit`（SKILL_CAST+actor==self；`allies_with_path:remembrance` 恰好1/2/3/≥4 → `MODIFY_ATTR CRIT_ATTACK 0.05/0.15/0.50/0.65 turns2 coexist target:all_summons`，战技持续期间叠加）。判据 `EvernightTest.herClearSkyTraceTiersByRemembranceCount`（队伍用记忆命途角色个数1→4实测额外暴伤；基础战技暴伤份额另计）。",
     "⭐ **星魂6 第一句已落地（2026-12-20）**：`eidolon6_all_allies_gain_resistance_penetration`（BATTLE_START + min_eidolon6 → all_allies `MODIFY_ATTR DAMAGE_PENETRATION 0.2 permanent coexist`）。判据 `EvernightTest.herSixthEidolonPiercesForTheWholeParty`（长夜月与队友都+0.2；E0无）。仍开第二句：忆灵施放【迷梦，流失，如露】后，长夜月获得本次攻击消耗【忆质】数量的30%（需记录本次消耗量）。",
-    "⭐ **星魂6 第二句已落地（2026-12-20）**：`eidolon6_snapshots_dream_spent_memory`（ATTACK_FINISHED actor==summon + from_skill_id7 + min6，插在 `memosprite_dream_dump_spends_everything` 之前 → 用 `internal:1413/e6_dream_spent` 记录消耗前忆质）+ `eidolon6_refunds_thirty_percent_of_dream_spent_memory`（同事件、排在其后 → `GAIN_RESOURCE myriad_essence value: floor(spent×0.3)`）。判据 `EvernightTest.herSixthEidolonRefundsThirtyPercentOfDreamMemory`（20点输入，E5余3 vs E6余9，差6）。资源已在 resources 和 state_names 注册。",
+    "⭐ **星魂6 第二句已落地（2026-12-20）**：`eidolon6_snapshots_dream_spent_memory`（ATTACK_FINISHED actor==summon + from_skill_id7 + min6，插在 `memosprite_dream_dump_spends_everything` 之前 → 用 `internal:1413/e6_dream_spent` 记录消耗前忆质）+ `eidolon6_refunds_thirty_percent_of_dream_spent_memory`（同事件、排在其后 → `GAIN_RESOURCE myriad_essence value: floor(spent×0.3)`）。资源已在 resources 和 state_names 注册。CORRECTED（2026-12-20 天黑黑改为施放前付款后）：测试起点20先被天赋+2（E2再加2）抬到24，梦技消耗24；E5 最终只剩固定获得 7，E6 返还 floor(24×30%)=7 且 E2 再加2，最终16，比 E5 多9。判据 `EvernightTest.herSixthEidolonRefundsThirtyPercentOfDreamMemory`。",
     "⭐ **星魂2 第二句已落地（2026-12-20）**：`eidolon2_memory_gains_are_two_larger`（RESOURCE_CHANGED + `resource_changed:char:1413/myriad_essence` + `event_amount > 0` + min_eidolon2 + `!self has_state internal:1413/e2_memory_gain_guard` → APPLY_BUFF guard → GAIN_RESOURCE myriad_essence 2 → REMOVE_STATE guard；guard 防止额外gain递归）。判据 `EvernightTest.herSecondEidolonRaisesEveryMemoryGainByTwo`（E0开局1，E2开局3）。state_names 已登记 `internal:1413/e2_memory_gain_guard`。星魂2 仍余「施放终结技时额外获得2点至暗之谜充能」未写。",
-    "⭐ **星魂4 已落地（2026-12-20，TURN_START aura实现）**：`eidolon4_all_memosprites_raise_break_efficiency` 与 `eidolon4_evey_raises_break_efficiency_further`（TURN_START + min4；每次对尚未持有 named buff 标记的忆灵加一次 WEAKNESS_BREAK_EFFICIENCY：all_summons +0.25、summon 再+0.25；target_when 防重复叠）。判据 `EvernightTest.herFourthEidolonRaisesMemospriteBreakEfficiency`。⚠ 实现取舍：SUMMONED 仅送到召唤者自己的表，Evernight收不到别人的召唤；故采用任意单位 TURN_START 补齐当前所有忆灵（新到场忆灵最迟下个任意单位回合开始获得），已如实登记。",
+    "⭐ **星魂4 已落地并改为即时光环（2026-12-20 收尾）**：`eidolon4_all_memosprites_raise_break_efficiency` 与 `eidolon4_evey_raises_break_efficiency_further` 均挂在 SUMMONED + min_eidolon4：前者对 actor is_summon + actor is_ally + !actor is_panel_less_summon 的到达忆灵立即加 WEAKNESS_BREAK_EFFICIENCY +25%，后者对 actor==summon 的长夜再加一条 +25%，共 +50%；target_when 防同名重复。`eidolon4_break_efficiency_aura_ends_when_evernight_falls` 在 DEATH + actor==self 时从 all_summons 摘掉两条同名 buff。判据 `EvernightEidolonAuraTest.eidolonFourCoversEveryAlliedMemospriteOnArrivalAndEndsWhenSheFalls`、`EvernightTest.herFourthEidolonRaisesMemospriteBreakEfficiency`。",
     "⭐ **星魂2 第三句与终结技充能已精确落地（2026-12-20）**：新增资源 `char:1413/darkest_riddle_charge`（文本未给上限，max 按不设上限约定）。`ult_summons_and_darkens` 改 `permanent` + 同名 `char:1413/darkest_riddle` 具名效果并由 `GAIN_RESOURCE` 获得2点；星魂2的额外2点由 `eidolon2_ult_adds_two_darkest_riddle_charges` 在同一 `ULT_CAST` 追加（E0=2、E2=4，不再用 turns 代理）。`memosprite_dream_consumes_one_darkest_riddle_charge` 在梦技 ATTACK_FINISHED 扣1点（效果级 when 至少1点，无至暗时照旧可施放）；`darkest_riddle_ends_without_charge_at_her_turn_start` 只在长夜月自己的 TURN_START 且充能为0时对 self/all_enemies/all_summons 摘掉同名状态、易伤、两处增伤与免控。`darkest_riddle_raises_a_newly_summoned_evey` 让状态存续期间重新召唤的长夜也获得同名 +60%增伤；重放终结技先摘同名再重挂，不叠层。判据 `EvernightDarkestRiddleChargeTest`（每发梦技扣1、零充能要等回合开始才退出、退出摘净全部效果、重召唤补增伤、重放不叠层）与 `EvernightTest.herSecondEidolonGivesTwoExtraDarkestRiddleCharges`（E0/E2 的 2/4 点）。",
-    "⭐ **忆灵技能4「与你，再见，无期」的消失加速已落地（2026-12-20）**：`farewell_snapshots_dream_spent_memory`（ATTACK_FINISHED actor==summon from_skill_id==7，在梦技消耗前快照 `char:1413/myriad_essence` 到 `internal:1413/farewell_spent`）；`memosprite_farewell_raises_her_speed`（SUMMON_LEFT actor==summon → MODIFY_ATTR SPEED percent_from = 0.10 + min(spent,40)/100，named buff `char:1413/farewell_speed_boost` permanent，同名替换不叠加）；`farewell_speed_boost_ends_at_her_turn_start`（actor==self 且持有该 buff → REMOVE_STATE + 清空快照）。判据 `EvernightFarewellSpeedTest`（非梦技离场只+10%；梦技消耗20点→+30%；消耗45→封顶+50%；再次施加不叠；长夜月下个TURN_START回基础速度）。",
+    "⭐ **忆灵技能4「与你，再见，无期」的消失加速已落地（2026-12-20）**：`farewell_snapshots_dream_spent_memory`（ATTACK_FINISHED actor==summon from_skill_id==7，在梦技消耗前快照 `char:1413/myriad_essence` 到 `internal:1413/farewell_spent`）；`memosprite_farewell_raises_her_speed`（SUMMON_LEFT actor==summon → MODIFY_ATTR SPEED percent_from = 0.10 + min(spent,40)/100，named buff `char:1413/farewell_speed_boost` permanent，同名替换不叠加）；`farewell_speed_boost_ends_at_her_turn_start`（actor==self 且持有该 buff → REMOVE_STATE + 清空快照）。判据 `EvernightFarewellSpeedTest`（非梦技离场只+10%；梦技起点20被天黑黑的施放前付款天赋先加到22，全部消耗→+10%+22%=+32%；起点45先加到47但最多计40仍封顶+50%；再次施加不叠；长夜月下个TURN_START回基础速度）。",
     "⭐ **战技的获得忆质已落地（2026-12-20）**：`skill_grants_memory_and_extra_in_darkest_riddle`（SKILL_CAST actor==self → +2 忆质；效果级 when self 持有 `char:1413/darkest_riddle` 再 +12）。星魂2的获得+2由既有 `eidolon2_memory_gains_are_two_larger` 照常触发。判据 `EvernightSkillMemoryTest.skillGrantsTwoMemoryAndTwelveMoreOnlyInDarkestRiddle`（无状态+2、有状态+14；E2各次获得再+2）。",
     "⭐ **战技的召唤与已在场治疗已落地（2026-12-20）**：`skill_summons_and_heals_evey_if_present`（SKILL_CAST actor==self → SUMMON；`when: [self_summon_count >= 1]` 的效果再对 summon 按 target_max_hp 50% HEAL）。判据 `EvernightFarewellSpeedTest.herSkillSummonsAndHealsEveyWhenSheIsAlreadyOut`。",
     "⭐ **终结技【至暗之谜】的免疫控制已落地（2026-12-20）**：`ult_summons_and_darkens` 的 do 末尾追加第7个效果 `RESIST_DEBUFF kind: control percent: 1.0 turns: 3 target: self`，与状态/增伤同寿，E2 effect_turns+2 一并延长为5回合；SummonCommandTest 的 pinned effect count 6→7。判据 `EvernightRiddleImmunityTest`。",
@@ -1951,9 +2030,9 @@
     "⭐ **天赋的忆质≥16净化与免控已落地（2026-12-20）**：`talent_memory_at_sixteen_cleanses_and_guards_control`（RESOURCE_CHANGED myriad_essence >=16且无guard → DISPEL kind control + RESIST_DEBUFF control 1.0 permanent 具名 `char:1413/memory_control_guard`）；`talent_memory_below_sixteen_ends_control_guard`（<16且持有guard → REMOVE_STATE）。判据 `EvernightRiddleImmunityTest.memoryAtSixteenCleansesAndGuardsControl`。仍未写：≥16时若长夜在场使其立即行动（及梦技后才可再次触发）。",
     "⭐ **天赋忆质≥16时令长夜立即行动已落地（2026-12-20）**：`talent_sixteen_memory_makes_evey_act_at_once`（RESOURCE_CHANGED myriad_essence >=16、self_summon_count>=1、未持有 `internal:1413/memory_action_spent` → APPLY_BUFF permanent 标记 + ADVANCE percent1 target summon）；`talent_dream_restores_evey_immediate_action_chance`（ATTACK_FINISHED actor==summon from_skill_id==7 → REMOVE_STATE 标记，梦技后才可再触发）。判据 `EvernightRiddleImmunityTest.sixteenMemoryMakesEveyActAgainOnlyAfterDream`。",
     "⭐ **天赋的每次攻击每目标最多一次已落地（2026-12-20）**：`talent_hp_cost_raises_her_crit_damage` 加 `per_attack: 1`（原文「该效果每个目标每次受到攻击最多触发1次」）；同一次战技消耗生命产生的多个 HP_CONSUMED 只触发一次暴伤与+2忆质。判据 `EvernightSkillMemoryTest.skillGrantsTwoMemoryAndTwelveMoreOnlyInDarkestRiddle`（E0 无状态总获得 5、有至暗17；E2 11/25）。",
-    "⭐ **天赋的受伤掉血、双方暴伤与梦技的生命支付已修正（2026-12-20）**：① 「长夜月或忆灵「长夜」每次生命降低时」补上实际受伤通道：`talent_evernight_hp_loss_raises_both_crit_damage`（HP_LOST + target==self）与 `talent_evey_hp_loss_raises_both_crit_damage`（HP_LOST + target is_my_summon，致命一击先标死也能触发）；与已付血通道 `talent_hp_cost_raises_her_crit_damage`、`talent_evey_hp_cost_raises_both_crit_damage` 一起覆盖 Evernight/长夜 × HP_LOST/HP_CONSUMED，并都以 `per_attack: 1` 限制每个目标每次攻击一次。② 「使自身和忆灵「长夜」的暴击伤害提高」此前只给长夜月自己：四个分支均改为同时给自身与长夜（长夜不在场时不强求 summon），+60% 带 `coexist: true`，不再被战技/行迹的暴伤覆盖。③ 梦技「消耗全部【忆质】和生命值」的生命支付按游戏能力 `LoseHPByRatio TargetType:Caster, RatioType:CurrentHP` 改为 `CONSUME_HP target_current_hp 1 target:summon`（长夜自己的生命），不再错误扣长夜月；`memosprite_dream_dump_spends_everything` 现触发长夜失去生命→天赋给长夜月+2忆质。④ `skill_summons_and_heals_evey_if_present` 移到文件第一条 SKILL_CAST 规则：长夜离场后施放战技重新召唤她时，当次战技的 HP 消耗天赋 +60%、天黑黑 +15%、天亮了 +5%与战技暴伤都立即吃到。判据 `EvernightTalentHpLossTest`、`EvernightDreamDumpTest.theCastSpendsEverythingAndTakesTheServantWithIt`；因长夜现在真实保有天赋 +60%，`EvernightRiddleImmunityTest.skillCritDamageDurationTicksOnHerTurns` 与 `EvernightTest.herClearSkyTraceTiersByRemembranceCount` 的读数已同步。",
+    "⭐ **天赋的受伤掉血、双方暴伤与梦技的生命支付已修正（2026-12-20）**：① 「长夜月或忆灵「长夜」每次生命降低时」补上实际受伤通道：`talent_evernight_hp_loss_raises_both_crit_damage`（HP_LOST + target==self）与 `talent_evey_hp_loss_raises_both_crit_damage`（HP_LOST + target is_my_summon，致命一击先标死也能触发）；与已付血通道 `talent_hp_cost_raises_her_crit_damage`、`talent_evey_hp_cost_raises_both_crit_damage` 一起覆盖 Evernight/长夜 × HP_LOST/HP_CONSUMED，并都以 `per_attack: 1` 限制每个目标每次攻击一次。② 「使自身和忆灵「长夜」的暴击伤害提高」此前只给长夜月自己：四个分支均改为同时给自身与长夜（长夜不在场时不强求 summon），+60% 带 `coexist: true`，不再被战技/行迹的暴伤覆盖。③ 梦技「消耗全部【忆质】和生命值」的生命支付按游戏能力 `LoseHPByRatio TargetType:Caster, RatioType:CurrentHP` 改为 `CONSUME_HP target_current_hp 1 target:summon`（长夜自己的生命），不再错误扣长夜月；`memosprite_dream_dump_spends_everything` 现触发长夜失去生命→天赋给长夜月+2忆质。④ `skill_summons_and_heals_evey_if_present` 移到文件第一条 SKILL_CAST 规则：长夜离场后施放战技重新召唤她时，当次战技的 HP 消耗天赋 +60%、天黑黑 +15%、天亮了 +5%与战技暴伤都立即吃到。判据 `EvernightTalentHpLossTest`、`EvernightDreamDumpTest.theCastSpendsEverythingAndTakesTheServantWithIt`；因长夜现在真实保有天赋 +60%，`EvernightRiddleImmunityTest.skillCritDamageDurationTicksOnHerTurns` 与 `EvernightTest.herClearSkyTraceTiersByRemembranceCount` 的读数已同步。 CORRECTED（2026-12-20 收尾，天黑黑改 CAST_SETUP 后）：长夜月战技的 10% 与战技暴伤是 SKILL_CAST，重新召唤的长夜仍立即吃到天亮了 +5% 与战技暴伤份额；但天黑黑是施放前按当时在场者结算，长夜月自己付 5% 时新长夜尚未被召唤，所以新长夜不再补吃那一次的 +60%/+15%。判据 `EvernightTalentHpLossTest.skillCastWithEveyAbsentPaysBeforeSummoningHer`。",
     "⭐ **忆灵技能2的在场增伤光环已落地（2026-12-20）**：补上「「长夜」在场时，长夜月和「长夜」造成的伤害提高50%」两条规则——`memosprite_field_raises_damage_for_both`（SUMMONED + actor==summon → 给长夜月与长夜各挂 0.5 `ALL_DAMAGE_TYPE_BOOST`，permanent + coexist + 同名 `char:1413/evey_on_field_damage_boost`）与 `memosprite_field_damage_boost_ends_when_she_leaves`（SUMMON_LEFT + actor==summon → 从长夜月与离场长夜摘掉同名）。新召唤或再次召唤的长夜都会重挂，+50% 只在她实际在场时生效。命名光环已在 state_names 注册。判据 `EvernightFieldAuraTest`（在场两方各得光环、离场双方失去、重召唤回来）。因这 +50% 与 E1 的 +20%/+50% 同在加算增伤区，`EvernightTest.fewerEnemiesMeansMoreMemospriteDamage` 与 `enemyCountScalingIsEidolonOneOnly` 的 E1 比值读数同步改为 20/17；`SummonEntryTest` 的 SUMMONED 规则计数同步更新；`ArcadiaDamageTest.theMemoSpriteIsBoostedToo` 的遗器12%比值在恒定+50%光环下改为 (1+0.50+0.12)/(1+0.50)，并重录了受影响的 demo 基线（长夜一击 267→400，仅此两处）。",
-    "⭐ **重新召唤的长夜保留永久被动，星魂6光环也覆盖后来登场的友方忆灵（2026-12-20）**：① 行迹「长夜月和忆灵长夜的暴击率提高35%」、星魂2「长夜月和忆灵长夜的暴击伤害提高40%」、星魂6「我方全体目标全属性抗性穿透提高20%」原先只在 BATTLE_START 挂一次，长夜梦技后消失再被召唤就丢失。现给这三条永久修饰命名为 `char:1413/dark_sky_crit_rate`、`char:1413/eidolon2_crit_damage`、`char:1413/eidolon6_resistance_penetration`（均已注册 state_names），并新增 `dark_sky_crit_rate_refreshes_for_a_new_evey`、`eidolon2_crit_damage_refreshes_for_a_new_evey`、`eidolon6_resistance_penetration_refreshes_for_a_new_evey`（SUMMONED + actor==summon + 相应星魂门槛 → 先摘同名再重挂，初登场不叠、重召唤不丢）。② `eidolon6_resistance_penetration_reaches_later_allies`（TURN_START + min6 → 对全体中尚无同名标记者补 +20%，不叠层）覆盖别的角色后来召唤的忆灵——Evernight 收不到别人的 SUMMONED，新到场者最迟下个回合开始获得；自己的长夜已在 SUMMONED 立即补。判据 `EvernightResummonedPassivesTest`（E0 暴击率、E2 暴伤、E6 穿透各自跨重召唤保持；另一位友方忆灵在 TURN_START 得 +20% 且不重复叠）。SameEffectTwiceGuardTest 基线为这三组 one-effect-two-triggers 登记了理由。",
+    "⭐ **重新召唤的长夜保留永久被动，星魂6光环即时覆盖后来登场的友方忆灵（2026-12-20 收尾）**：① 行迹「长夜月和忆灵长夜的暴击率提高35%」、星魂2「长夜月和忆灵长夜的暴击伤害提高40%」、星魂6「我方全体目标全属性抗性穿透提高20%」原先只在 BATTLE_START 挂一次，长夜梦技后消失再被召唤就丢失。现给这三条永久修饰命名为 `char:1413/dark_sky_crit_rate`、`char:1413/eidolon2_crit_damage`、`char:1413/eidolon6_resistance_penetration`（均已注册 state_names），并保留 `dark_sky_crit_rate_refreshes_for_a_new_evey`、`eidolon2_crit_damage_refreshes_for_a_new_evey`、`eidolon6_resistance_penetration_refreshes_for_a_new_evey`（SUMMONED + actor==summon + 相应星魂门槛 → 先摘同名再重挂，初登场不叠、重召唤不丢）。② `eidolon6_resistance_penetration_reaches_later_allies` 改为 SUMMONED + min6 + actor is_summon + actor is_ally + !actor is_panel_less_summon + !actor is_my_summon，队友的忆灵一到场立即得到同名 +20%，不再等 TURN_START；`eidolon6_resistance_penetration_aura_ends_when_evernight_falls` 在 DEATH + actor==self 时从 all_allies 摘掉该同名 buff。判据 `EvernightResummonedPassivesTest`、`EvernightEidolonAuraTest`。",
     "⭐ **星魂1覆盖我方全体忆灵，秘技暴伤时钟与战技同锚（2026-12-20）**：① 四条 `talent_memosprite_damage_enemy_count_*` 的 actor 条件从只认自己的 `actor==summon` 改为 `actor is_summon` + `actor is_ally` + `!actor is_panel_less_summon`——原文「我方忆灵造成的伤害为原伤害的120%/125%/130%/150%」包括队友的忆灵，不包括无面板的普通召唤物或敌方召唤物。判据 `EvernightAlliedMemospriteE1Test`（另一位友方忆灵单体伤害在 E1/一敌相对 E0 为1.5）；原有自己的长夜四档判据仍绿。② 秘技「获得与战技相同的提高我方全体忆灵暴击伤害的效果」补齐 `ticks_on:self`，2回合时钟同 `her_skill_raises_our_memosprites_crit_damage` 只在长夜月回合边界扣，不随时各忆灵自己的回合缩水。判据 `EvernightTechniqueTest.techniqueCritBuffDurationTicksOnEvernightsTurns`。四条 E1 规则的 `actor is_summon` 已在 `OwnSummonGateTest` 的 deliberate-any-summon 列表登记理由，condition golden 已用 regenerateConditions 重算。",
     "⭐ **梦技「且长夜月不处于控制状态时施放」已落地（2026-12-20）**：先在引擎侧新增通用队伍条件 `is_controlled`（只认实际的 `ControlBuff`；减速、易伤、持续伤害不算；实现 PartyCondition 故 `!self is_controlled` 可用，缺主体仍判假），引擎判据 `IsControlledConditionTest`，并登记 TRIGGER.md 条件表与 AGENT 能力索引。内容侧 `skill_effects.json` 的 `11413/7.castable_when` 由仅忆质门槛扩为 `self_resource:char:1413/myriad_essence >= 16` + `!self is_controlled`；`SkillCastability` 以召唤者长夜月为 owner 判定，拒绝发生在结算前，不扣忆质、不让长夜消失、不造成伤害。判据 `EvernightDreamControlGateTest`（被控时梦技拒放且零后果；仅带减速等非控制负面时仍可放），原有 `EvernightTest.fifteenPointsCannotCast` / `sixteenPointsCanCast` 仍绿。",
     "⭐ **忆灵技能1「优先攻击长夜月上次攻击的敌方目标」已落地（2026-12-20）**：新状态 `char:1413/last_attacked_enemy`（已注册 state_names）。`her_attack_remembers_the_enemy_for_evey`（DEALING_DAMAGE + actor==self + target is_enemy）先把旧标记从 all_enemies 摘掉，再只给本次命中的 target 永久挂上标记——只保留长夜月最近一次攻击的敌方目标；`memosprites/1413.json.target_preference` 指向该状态，AutoPolicy 选择长夜的自动技能时优先命中带标记者，无标记者按既有规则回落。判据 `EvernightEveyTargetPreferenceTest`（长夜月普攻中敌后长夜自动选该敌；再攻右敌后旧标摘除、自动目标跟到右敌）。",

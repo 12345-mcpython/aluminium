@@ -52,8 +52,8 @@ public class EvernightServantSegmentsTest {
         Battle battle = BattleFixture.started(List.of(evernight),
                 List.of(BattleFixture.dummy(), BattleFixture.dummy()), BattleFixture.alwaysRoll(1.0));
         battle.processRequests();
-        // The candle-light trace now grants 1 memory at battle start; zero it so this structural segment case
-        // measures the unmodified six splits (resource_share would otherwise add (1/4)×#2 to each share).
+        // The candle-light trace grants 1 memory at battle start; zero it before the cast. Evey's pre-skill 5% HP
+        // payment still makes her talent gain 2 memory before the hit, so the share carries that (2/4) x #2 step.
         evernight.getResources().get("char:1413/myriad_essence").setValue(0);
         Summon evey = battle.memospriteOf(evernight);
         Assertions.assertNotNull(evey, "precondition: her BATTLE_START talent summons 长夜");
@@ -75,12 +75,13 @@ public class EvernightServantSegmentsTest {
         double maxHp = evernight.getMaxHp();
         // The row is whichever row the engine reads: the spec's declared level (the E0 maximum, 6) plus this battle's raises.
         int level = evey.skillLevel(skill);
-        double share = skill.getData().getSkills().get(level - 1).get(0);
+        List<Double> row = skill.getData().getSkills().get(level - 1);
+        double share = row.get(0) + (2.0 / row.get(2)) * row.get(1);
         for (int i = 0; i < SPLITS.length; i++) {
             Damage hit = hits.get(i);
             Assertions.assertEquals(SPLITS[i] * share * maxHp, hit.breakdown().get("base"), 1e-6,
-                    "instance " + (i + 1) + " carries HitSplitRatio " + SPLITS[i] + " of #1 (" + share + ") × the "
-                            + "summoner's Max HP");
+                    "instance " + (i + 1) + " carries HitSplitRatio " + SPLITS[i] + " of the share (" + share
+                            + " = #1 + (2 trace memory / #3) x #2) × the summoner's Max HP");
             Assertions.assertSame(battle.enemies().get(0), hit.getDefender(),
                     "all six are the single-target skill's own target");
         }

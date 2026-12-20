@@ -1061,17 +1061,49 @@ public final class BattleReplay {
         if (actor == null || row.spec.getResources() == null || row.spec.getResources().isEmpty()) {
             return;
         }
+        Map<String, Double> seeded = new LinkedHashMap<>();
         row.spec.getResources().forEach((id, value) -> {
             Resource resource = actor.getResources().get(id);
+            double beforeCast = value - preCastSeedInflow(actor, id);
             if (resource == null) {
                 // The CAP only has to be at least the seed; a counter's real cap comes from the character's own
                 // declaration when there is one. `register` takes an int cap, the seed itself stays exact.
-                resource = actor.getResources().register(id, Math.max(1, (int) Math.ceil(value)), 0);
+                resource = actor.getResources().register(id, Math.max(1, (int) Math.ceil(beforeCast)), 0);
             }
-            resource.setExactValue(value);
+            resource.setExactValue(beforeCast);
+            seeded.put(id, beforeCast);
         });
-        System.out.printf(Locale.ROOT, "     seeded: %s (the window's unobserved prefix)%n",
-                row.spec.getResources());
+        System.out.printf(Locale.ROOT, "     seeded: %s (the window's unobserved prefix, before the cast's setup)%n",
+                seeded);
+    }
+
+    /**
+     * How much a derived counter must be lowered to state the value <b>before</b> the cast starts.
+     *
+     * <p>{@link #seedPrefix} and {@code resourcePoolOf} read the counter backwards from the damage share, so they
+     * state what the multiplier saw. Evernight's 天黑黑 trace is an OnBeforeSkillUse payment: when she or her Evey
+     * casts, the payer loses 5% current HP and her talent grants 2 memoria (+2 more with E2) before the hit. The
+     * captured shares of her Evey casts therefore see the post-payment value; seeding that value again would add
+     * the grant twice. Subtract the pre-cast inflow so the engine earns it during CAST_SETUP, as the game does.
+     */
+    private static double preCastSeedInflow(Character actor, String resource) {
+        if (actor == null || !"char:1413/myriad_essence".equals(resource)) {
+            return 0;
+        }
+        boolean traceConsumesBeforeCast = false;
+        for (com.laosun.aluminium.trigger.TriggerTable.CompiledRule rule
+                : com.laosun.aluminium.data.TriggerTables.of(actor.getCid())
+                .rulesFor(com.laosun.aluminium.enums.TriggerEvent.CAST_SETUP)) {
+            if ("trace_dark_sky_skill_current_hp_for_both_crit_damage".equals(rule.id())
+                    || "trace_dark_sky_summon_skill_current_hp_for_both_crit_damage".equals(rule.id())) {
+                traceConsumesBeforeCast = true;
+                break;
+            }
+        }
+        if (!traceConsumesBeforeCast) {
+            return 0;
+        }
+        return actor.getEidolonRank() >= 2 ? 4 : 2;
     }
 
     /**

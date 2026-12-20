@@ -26,10 +26,11 @@ import java.util.List;
  * 「长夜」<b>#2[f1]%</b>生命上限的冰属性伤害」 - Lv8's row is {@code [0.6, 0.12, 4, 1]}, so the cast's share is
  * {@code 0.6 + (忆质 / 4) x 0.12}.
  *
- * <p><b>Measured, not guessed.</b> The recorded fight has the same skill twice: once at share 0.06 per segment
- * (0.6 x 0.1) and once at 0.09 (0.9 x 0.1). The gap is 0.03 = {@code (10 / 4) x 0.12} - ten points of 【忆质】 at the
- * second cast - and the instance count is still <b>six</b> both times, which is what says "folded into the share" and
- * not "two extra hits" (extra hits would each roll their own crit and fire their own events).
+ * <p><b>Measured, not guessed.</b> The recorded fight has the same skill at two shares differing by 0.03 per segment
+ * = {@code (10 / 4) x 0.12} - ten points of 【忆质】 apart - and the instance count is still <b>six</b> both times,
+ * which is what says "folded into the share" and not "two extra hits" (extra hits would each roll their own crit and
+ * fire their own events). The pool the tests seed is the value <b>before</b> the cast; Evey's pre-skill 5% HP payment
+ * makes her talent grant 2 memory before the hit, so the share is evaluated at {@code seeded + 2}.
  *
  * <p><b>Whose 忆质.</b> The sentence says 「长夜月当前每有…」 - the summoner's, and the caster is the memosprite. The
  * resource is read through the same "the servant fights with its master's sheet" rule the damage base uses
@@ -59,24 +60,24 @@ public class EvernightMemoryFoldTest {
     private static final double[] SPLITS = {0.1, 0.1, 0.1, 0.1, 0.1, 0.5};
 
     /**
-     * The three points of the curve: no resource, exactly one step, and the capture's own ten points.
+     * The three points of the curve, seeded before the cast: 0, 4 and 10 become 2, 6 and 12 at the hit.
      */
     @Test
     public void theShareGrowsWithTheSummonersResource() {
-        assertShareAt(0, 0.60, "no 忆质: the row's own #1, which is the capture's first cast");
-        assertShareAt(4, 0.72, "one step of #3 = 4 points adds #2 = 0.12");
-        assertShareAt(10, 0.90, "the capture's second cast: 0.6 + (10/4) x 0.12 = 0.9, i.e. 0.09 per segment");
+        assertShareAt(0, 0.66, "2 at the hit after the trace's talent gain: 0.6 + (2/4) x 0.12");
+        assertShareAt(4, 0.78, "4 seeded + 2 from the trace = 6 at the hit: 0.6 + (6/4) x 0.12");
+        assertShareAt(10, 0.96, "10 seeded + 2 from the trace = 12 at the hit: 0.6 + (12/4) x 0.12 = 0.096 per segment");
     }
 
     /**
      * The same curve at a level where the row's numbers are flat enough to see the index: Lv10 is {@code [0.7, 0.14,
-     * 4, 1]}, so 4 points read 0.84 - a different row, not a different rule.
+     * 4, 1]}, so 4 seeded points become 6 at the hit and read 0.91 - a different row, not a different rule.
      */
     @Test
     public void theTermsAreReadFromTheRowsOwnLevel() {
         List<Double> bases = castAt(10, 4);
-        double share = 0.7 + (4 / 4.0) * 0.14;
-        assertBases(bases, share, "Lv10's #1 + one step of #3 x #2");
+        double share = 0.7 + (6 / 4.0) * 0.14;
+        assertBases(bases, share, "Lv10's #1 + (4 seeded + 2 from the trace) / 4 steps x #2");
     }
 
     /**

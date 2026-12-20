@@ -48,37 +48,40 @@ public class EvernightDreamDumpTest {
     private static final int LEVEL = 1;
 
     /**
-     * Fifty points: the main target is priced at {@code #1 x 50 = 3.0} of Max HP, every other enemy at
-     * {@code #2 x 50 = 1.5}.
+     * Fifty points in the pool before the cast: Evey's pre-skill 5% HP payment makes her lose HP, so the talent
+     * grants 2 memory before the hit. The main target reads {@code #1 x 52 = 3.12} of Max HP, every other enemy
+     * {@code #2 x 52 = 1.56}.
      */
     @Test
     public void everyPointIsPricedOnItsOwnTarget() {
         List<Damage> hits = castWith(50);
         Assertions.assertEquals(2, hits.size(), "precondition: two living enemies are hit");
-        Assertions.assertEquals(3.0 * MASTER_MAX_HP, baseOf(hits.get(0)), 1e-6,
-                "the aimed target reads #1 x 50 (the capture's 3.0000000028)");
-        Assertions.assertEquals(1.5 * MASTER_MAX_HP, baseOf(hits.get(1)), 1e-6,
-                "and every other enemy reads #2 x 50 (the capture's 1.5000000014)");
+        Assertions.assertEquals(3.12 * MASTER_MAX_HP, baseOf(hits.get(0)), 1e-6,
+                "the aimed target reads #1 x 52 (50 seeded plus the trace's 2 talent memory before damage)");
+        Assertions.assertEquals(1.56 * MASTER_MAX_HP, baseOf(hits.get(1)), 1e-6,
+                "and every other enemy reads #2 x 52");
     }
 
     /**
-     * Nothing held, nothing dealt - the row is a count, so the same cast with zero points is 0 on both.
+     * Zero held before the cast is not zero at the hit: Evey pays 5% current HP before her skill, her talent gains
+     * 2 memory, and the count-priced row therefore reads 2 on both targets.
      */
     @Test
-    public void noPointsMeansNoDamage() {
+    public void zeroBeforeCastIsPricedAtTwoFromTraceHpLoss() {
         List<Damage> hits = castWith(0);
         Assertions.assertEquals(2, hits.size(), "precondition: the cast still reaches both enemies");
-        for (Damage hit : hits) {
-            Assertions.assertEquals(0, baseOf(hit), 1e-9, "a count of zero multiplies the share to nothing");
-        }
+        Assertions.assertEquals(0.12 * MASTER_MAX_HP, baseOf(hits.get(0)), 1e-6,
+                "the main-target share is #1 x 2 after the trace's HP-loss talent gain");
+        Assertions.assertEquals(0.06 * MASTER_MAX_HP, baseOf(hits.get(1)), 1e-6,
+                "the other-target share is #2 x 2");
     }
 
     /**
      * 「施放后，消耗全部【忆质】和生命值，并使「长夜」消失」 - the three post-cast consequences, each observable.
      *
-     * <p>Read together they also say the ORDER was right: the hit is priced at the 50 points the cast <b>started</b>
-     * with (asserted above), and only afterwards is the counter emptied - a rule pinned to {@code CAST_SETUP} would have
-     * zeroed it before the hits and dealt nothing.
+     * <p>Read together they also say the ORDER was right: the hit is priced at the 52 points held before damage
+     * (50 seeded plus the trace's pre-skill HP-loss gain of 2), and only after the hit is the counter emptied - a rule
+     * pinned to {@code CAST_SETUP} would have zeroed it before the hits and dealt nothing.
      */
     @Test
     public void theCastSpendsEverythingAndTakesTheServantWithIt() {

@@ -32,8 +32,9 @@ public class EvernightFarewellSpeedTest {
         boolean cast = battle.castImmediate(evey.skillAt(7), evey, List.of(battle.enemies().getFirst()));
         Assertions.assertTrue(cast, "precondition: the Dream skill casts");
         battle.processRequests();
-        Assertions.assertEquals(base * 1.30, her.getAttribute(AttributeType.SPEED).get(), 1e-6,
-                "10% base + 20 consumed memory x 1% = +30% speed");
+        Assertions.assertEquals(base * 1.32, her.getAttribute(AttributeType.SPEED).get(), 1e-6,
+                "20 before the cast, then Evey's pre-skill 5% HP payment adds 2 memory: "
+                        + "10% base + 22 consumed memory x 1% = +32% speed");
         battle.fire(TriggerPayload.Simple.of(TriggerEvent.TURN_START, her, her, 0, 0));
         battle.processRequests();
         Assertions.assertEquals(base, her.getAttribute(AttributeType.SPEED).get(), 1e-6,
@@ -72,8 +73,8 @@ public class EvernightFarewellSpeedTest {
         Assertions.assertTrue(battle.castImmediate(first.skillAt(7), first, List.of(battle.enemies().getFirst())),
                 "precondition: the Dream skill casts with 20 memory");
         battle.processRequests();
-        Assertions.assertEquals(base * 1.30, her.getAttribute(AttributeType.SPEED).get(), 1e-6,
-                "the Dream farewell applies +10% plus 20 x 1%");
+        Assertions.assertEquals(base * 1.32, her.getAttribute(AttributeType.SPEED).get(), 1e-6,
+                "the Dream farewell applies +10% plus 22 x 1%: 20 seeded plus the trace's 2-memory talent gain");
 
         Summon second = battle.summonMemosprite(her);
         battle.processRequests();

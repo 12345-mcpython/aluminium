@@ -96,14 +96,13 @@ public class EvernightTalentHpLossTest {
     }
 
     @Test
-    public void skillCastWithEveyAbsentSummonsHerInTimeForEveryCritBuff() {
+    public void skillCastWithEveyAbsentPaysBeforeSummoningHer() {
         Character her = CharacterFactory.create(EVERNIGHT, LEVEL);
         Enemy enemy = BattleFixture.dummy();
         Battle battle = BattleFixture.started(List.of(her), List.of(enemy), BattleFixture.seeded());
         battle.processRequests();
         Summon first = battle.memospriteOf(her);
         Assertions.assertNotNull(first, "precondition: Evey is on the field");
-        double eveyCritBefore = first.getAttribute(AttributeType.CRIT_ATTACK).get();
         first.perish();
         battle.processRequests();
         Assertions.assertNull(battle.memospriteOf(her), "precondition: Evey has left the field");
@@ -119,10 +118,13 @@ public class EvernightTalentHpLossTest {
         double herCritAfter = herCritBefore + 0.60 + 0.15;
         Assertions.assertEquals(herCritAfter, her.getAttribute(AttributeType.CRIT_ATTACK).get(), 1e-9,
                 "the Skill's HP cost raises Evernight's CRIT DMG by 60% and the trace adds 15%");
-        double expectedEveyCrit = eveyCritBefore + 0.60 + 0.15 + 0.05 + herCritAfter * share;
+        // The trace is OnBeforeSkillUse: Evernight pays and takes her buffs while Evey is still absent. The new Evey is
+        // summoned by the Skill afterwards, so the pre-cast +60%/+15% never had her as a target. She still gets the
+        // Skill's own +5% memosprite CRIT DMG and the share copied from Evernight's (already buffed) CRIT DMG.
+        double expectedEveyCrit = first.getAttribute(AttributeType.CRIT_ATTACK).get() + 0.05 + herCritAfter * share;
         Assertions.assertEquals(expectedEveyCrit, second.getAttribute(AttributeType.CRIT_ATTACK).get(), 1e-6,
-                "a newly summoned Evey receives the talent's +60%, the trace's +15%, the one-Remembrance "
-                        + "Skill-duration +5%, and the Skill's CRIT-DMG share");
+                "the pre-cast buffs answer only Evernight when Evey is absent; the newly summoned Evey receives the "
+                        + "one-Remembrance Skill-duration +5% and the Skill's CRIT-DMG share");
         Assertions.assertTrue(her.getCurrentHp() < her.getMaxHp(), "precondition: the HP costs were paid");
     }
 }

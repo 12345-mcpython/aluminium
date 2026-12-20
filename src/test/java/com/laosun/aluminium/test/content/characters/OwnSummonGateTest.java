@@ -78,7 +78,13 @@ public class OwnSummonGateTest {
             "talent_memosprite_damage_enemy_count_4",
             "talent_memosprite_damage_enemy_count_3",
             "talent_memosprite_damage_enemy_count_2",
-            "talent_memosprite_damage_enemy_count_1");
+            "talent_memosprite_damage_enemy_count_1",
+            // 1413 星魂4：「我方忆灵的弱点击破效率提高25%」 - any allied memosprite, guarded to memosprites by
+            // `actor is_ally` and `!actor is_panel_less_summon`; it must apply on arrival, not only to her own Evey.
+            "eidolon4_all_memosprites_raise_break_efficiency",
+            // 1413 星魂6：「我方全体目标的全属性抗性穿透提高20%」 - the later-arrival counterpart excludes her
+            // own Evey (handled by the own-summon refresh) and deliberately covers every other allied memosprite.
+            "eidolon6_resistance_penetration_reaches_later_allies");
 
     private static final Map<Integer, List<String>> OWN_SUMMON_RULES = new LinkedHashMap<>();
 

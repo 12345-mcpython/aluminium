@@ -98,10 +98,12 @@ public class EvernightTest {
         Assertions.assertEquals(1, f.memory(), "battle start: the candle-light trace gives 1 memory");
 
         f.castRainclouds();
-        Assertions.assertEquals(3, f.memory(), "battle-start 1 + the Dream-skill gain 1 + the candle-light memosprite Skill gain 1");
+        Assertions.assertEquals(5, f.memory(),
+                "battle-start 1 + the trace's pre-skill HP payment gives 2 talent memory + the memosprite Skill gain 1 "
+                        + "+ the candle-light memosprite Skill gain 1");
 
         f.castRainclouds();
-        Assertions.assertEquals(5, f.memory(), "and each cast accumulates both +1 memory gains (3 -> 5)");
+        Assertions.assertEquals(9, f.memory(), "and each cast accumulates the trace's +2 plus both +1 memory gains");
     }
 
     /**
@@ -238,7 +240,7 @@ public class EvernightTest {
         return evernight.getResources().value("char:1413/darkest_riddle_charge");
     }
 
-    /** Eidolon 4: every allied memosprite gets +25% break efficiency; Evey gets another +25%. */
+    /** Eidolon 4: every allied memosprite gets +25% break efficiency on arrival; Evey gets another +25%. */
     @Test
     public void herFourthEidolonRaisesMemospriteBreakEfficiency() {
         Character evernight = CharacterFactory.create(EVERNIGHT, LEVEL);
@@ -248,22 +250,21 @@ public class EvernightTest {
                 List.of(BattleFixture.monster()), BattleFixture.seeded());
         battle.summonMemosprite(evernight);
         battle.summonMemosprite(hyacine);
+        battle.processRequests();
         Summon evey = battle.memospriteOf(evernight);
         Summon ika = battle.memospriteOf(hyacine);
         Assertions.assertNotNull(evey, "precondition: 长夜 is out");
         Assertions.assertNotNull(ika, "precondition: 小伊卡 is out");
-        battle.fire(com.laosun.aluminium.trigger.TriggerPayload.Simple.of(
-                TriggerEvent.TURN_START, evernight, evernight, 0, 0));
         Assertions.assertEquals(0.25, ika.getAttribute(AttributeType.WEAKNESS_BREAK_EFFICIENCY).get(), 1e-9,
-                "another allied memosprite gets the 25% share");
+                "another allied memosprite gets the 25% share as soon as it arrives");
         Assertions.assertEquals(0.50, evey.getAttribute(AttributeType.WEAKNESS_BREAK_EFFICIENCY).get(), 1e-9,
                 "长夜 gets 25% + the extra 25%");
         battle.fire(com.laosun.aluminium.trigger.TriggerPayload.Simple.of(
                 TriggerEvent.TURN_START, evernight, evernight, 0, 0));
         Assertions.assertEquals(0.25, ika.getAttribute(AttributeType.WEAKNESS_BREAK_EFFICIENCY).get(), 1e-9,
-                "the named-buff guard prevents a second application");
+                "a later turn start does not stack a second application");
         Assertions.assertEquals(0.50, evey.getAttribute(AttributeType.WEAKNESS_BREAK_EFFICIENCY).get(), 1e-9,
-                "Evey also does not double-apply on later turn starts");
+                "Evey also keeps exactly one copy on later turn starts");
     }
 
     /** Third trace: with 1/2/3/4+ Remembrance characters, the Skill adds +5/15/50/65% memosprite CRIT DMG. */
@@ -329,9 +330,11 @@ public class EvernightTest {
     @Test
     public void herSixthEidolonRefundsThirtyPercentOfDreamMemory() {
         Assertions.assertEquals(7, memoryAfterDreamDump(5, 20),
-                "E5 includes E2's +2 per gain: the fixed gains (2 + 1, each +2) leave 7");
-        Assertions.assertEquals(15, memoryAfterDreamDump(6, 20),
-                "E6 refunds floor(20 × 30%) = 6; E2 also adds +2 to that gain, so E6 adds 8 more than E5");
+                "E5 leaves only the fixed gains: the trace's 2-memory talent gain becomes +4 with E2, the post-spend "
+                        + "HP payment gives +4 and the candle-light +1 gives +3");
+        Assertions.assertEquals(16, memoryAfterDreamDump(6, 20),
+                "the pool reaches 24 before the Dream (20 + the trace's E2-amplified +4); E6 refunds floor(24 × 30%) = 7 "
+                        + "and E2 adds +2 to that gain, so E6 ends 9 above E5");
     }
 
     private static int memoryAfterDreamDump(int eidolon, int points) {
