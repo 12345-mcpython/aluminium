@@ -720,7 +720,12 @@ public final class TriggerInterpreter {
                     "DELEGATE_DAMAGE names " + slot + ", which is not one of the character's castable slots ("
                             + Constant.SKILL_SLOT.keySet() + ")");
         }
-        if (cast.slot() != slotNumber) {
+        // A REPLACE_SKILL swap keeps the skill row it installs (skill.getSkillSlot() is the row's own data slot, e.g.
+        // Godslayer Be God = 11), while the cast still occupies the named slot (SKILL). Accept both spellings: the
+        // replacement currently installed in the named slot answers for THAT slot's cast.
+        com.laosun.aluminium.skill.Skill installed = owner.getSkills().get(slot);
+        int installedRow = installed == null ? 0 : installed.getSkillSlot();
+        if (cast.slot() != slotNumber && cast.slot() != installedRow) {
             throw new IllegalStateException(
                     "DELEGATE_DAMAGE names " + slot + " (slot " + slotNumber + ") but the cast in progress is slot "
                             + cast.slot() + "; a rule can only hand over the swing that is actually happening "

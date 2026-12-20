@@ -5,6 +5,7 @@ import com.laosun.aluminium.engine.Battle;
 import com.laosun.aluminium.model.EffectSpec;
 import com.laosun.aluminium.model.TriggerSpec;
 import com.laosun.aluminium.enums.DamageElement;
+import com.laosun.aluminium.enums.SkillType;
 import com.laosun.aluminium.entity.Character;
 import com.laosun.aluminium.entity.Enemy;
 import com.laosun.aluminium.skill.DefaultSkill;
@@ -110,6 +111,36 @@ public class CastSetupTest {
                 SKILL_SLOT);
 
         Assertions.assertEquals(0, delegated, EPS, "a rule that names SKILL hands over the Skill, not the Ultimate");
+    }
+
+    /**
+     * A skill installed by REPLACE_SKILL answers for the occupied slot: the replacement reports the data row it came
+     * from (slot 3 for Himeko's ultimate row installed into SKILL), and DELEGATE_DAMAGE naming SKILL still hands that
+     * cast over.
+     */
+    @Test
+    public void delegatingAReplacedSkillStillNamesTheOccupiedSlot() {
+        Character control = CharacterFactory.create(ALLY, LEVEL);
+        int level = control.getSkills().get(SkillType.SKILL).getLevel();
+        control.getSkills().put(SkillType.SKILL, new DefaultSkill(ALLY, ULTRA_SLOT, level));
+        Enemy controlEnemy = enemy();
+        Battle controlBattle = new Battle(List.of(control), List.of(controlEnemy), BattleFixture.seeded());
+        double before = controlEnemy.getCurrentHp();
+        controlBattle.castImmediate(control.getSkills().get(SkillType.SKILL), control, List.of(controlEnemy));
+        Assertions.assertTrue(before - controlEnemy.getCurrentHp() > 0,
+                "control: the row installed into SKILL really deals damage when nothing delegates it");
+        Assertions.assertEquals(ULTRA_SLOT, control.getSkills().get(SkillType.SKILL).getSkillSlot(),
+                "precondition: the installed replacement reports data row 3, not the SKILL slot 2");
+
+        Character owner = CharacterFactory.create(ALLY, LEVEL);
+        owner.getSkills().put(SkillType.SKILL, new DefaultSkill(ALLY, ULTRA_SLOT, level));
+        owner.setTriggerTable(new TriggerTable(ALLY, List.of(delegate("CAST_SETUP", "SKILL", List.of("actor == self")))));
+        Enemy enemy = enemy();
+        Battle battle = new Battle(List.of(owner), List.of(enemy), BattleFixture.seeded());
+        double hpBefore = enemy.getCurrentHp();
+        battle.castImmediate(owner.getSkills().get(SkillType.SKILL), owner, List.of(enemy));
+        Assertions.assertEquals(0, hpBefore - enemy.getCurrentHp(), EPS,
+                "DELEGATE_DAMAGE naming SKILL accepts the replacement row installed into that slot");
     }
 
     // ==================================================================
