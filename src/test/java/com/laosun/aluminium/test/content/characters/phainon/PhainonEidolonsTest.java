@@ -413,12 +413,9 @@ public class PhainonEidolonsTest {
      * which is exactly the defect: a rule reading the row would have gained 10% (0.88 / 0.8).
      */
 
-    /**
-     * At E5 the slot-5 row moves to 0.88 / 2.97, and the applied block is still the Lv10 literal 0.8 / 2.7 - because the slot
-     * cannot be named at all, which is the reason: no {@link SkillType} maps to 5.
-     */
+    /** E5's slot-5 raise must change the actual transformed ATK/HEALTH block, not just the row it would read. */
     @Test
-    public void theSlotFiveRowDriftIsInvisibleBecauseTheSlotHasNoSkillType() {
+    public void eidolonFiveUsesRaisedSlotFiveRowForTheTransformationBlock() {
         // Note: the row is read at the level the engine would use if slot 5 could be named: 10 (the convention) + 2 (E5).
         List<Double> rowTwelve = new DefaultSkill(PHAINON, SLOT_FIVE, 12).getData().getSkills().get(11);
         System.out.println("[1408] slot 5 row 12 = " + rowTwelve);
@@ -428,18 +425,18 @@ public class PhainonEidolonsTest {
         System.out.println("[1408] 变身块落下的增量: E0 ATK +" + atZero[0] + " / HEALTH +" + atZero[1]
                 + " ; E5 ATK +" + atFive[0] + " / HEALTH +" + atFive[1]
                 + " (第 12 行说 0.88 / 2.97，字面量是 0.8 / 2.7)");
-        Assertions.assertAll("槽 5 的行漂移见证",
+        Assertions.assertAll("E5 的槽 5 行跟随判据",
                 () -> Assertions.assertEquals(0.88, rowTwelve.get(COLUMN_ATK), 1e-9,
                         "星魂 5 给槽 5（140805）+2 级 ⇒ 第 12 行的 #4 = 0.88"),
                 () -> Assertions.assertEquals(2.97, rowTwelve.get(COLUMN_HP), 1e-9, "同一行的 #5 = 2.97"),
-                () -> Assertions.assertEquals(atZero[0], atFive[0], 1e-9,
-                        "今天落下的是 Lv10 的字面量 ⇒ 两档的增量一样（缺口：第 12 行是 0.88，应多 10%）"),
-                () -> Assertions.assertEquals(atZero[1], atFive[1], 1e-9,
-                        "生命上限同理：字面量 2.7，而第 12 行是 2.97"),
+                () -> Assertions.assertEquals(1.1, atFive[0] / atZero[0], 1e-9,
+                        "E0 reads Lv10's0.8; E5 reads raised Lv12's0.88, so the actual ATK delta rises by10%"),
+                () -> Assertions.assertEquals(1.1, atFive[1] / atZero[1], 1e-9,
+                        "E0 reads2.7; E5 reads2.97, so the actual Max HP delta rises by10%"),
                 () -> {
                     for (SkillType type : SkillType.values()) {
                         Assertions.assertNotEquals(SLOT_FIVE, Constant.SKILL_SLOT.get(type),
-                                "谁把槽 5 映射进 SkillType，这条见证就该改成真判据");
+                                "the read is by numeric data slot; no SkillType mapping is involved");
                     }
                 });
     }
