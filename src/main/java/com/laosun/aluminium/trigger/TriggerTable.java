@@ -2664,6 +2664,13 @@ public class TriggerTable {
 
         @Override
         public String source() {
+            // An ARITHMETIC comparison ({@code self_energy + self_stacks:X * 8 < self_max_energy},
+            // {@code allies_with_path:remembrance + allies_with_cid:1403 >= 2}) used to render the single-variable fields,
+            // which are null on this shape - the text read {@code null < 0.0}.
+            if (leftTerms != null) {
+                return renderTerms(leftTerms) + " " + operator + " "
+                        + (rightTerms == null ? String.valueOf(literal) : renderTerms(rightTerms));
+            }
             // The right-hand side is a VARIABLE in a two-variable comparison ({@code target_hp_percent >= self_hp_percent},
             // {@code actor_performance_order < self_performance_order}), and rendering the literal slot instead printed a
             // comparison against {@code 0.0} that no file ever wrote - which is what {@code CharacterConditionCoverageTest}
@@ -2672,6 +2679,30 @@ public class TriggerTable {
             return literalOnLeft
                     ? right + " " + operator + " " + variable
                     : variable + " " + operator + " " + right;
+        }
+
+        /**
+         * One side of an arithmetic comparison, back to the text the file wrote: a term with no factor prints its variable
+         * alone, one that has a factor prints {@code variable * N}. A whole factor prints WITHOUT the {@code .0} the
+         * literal side carries, because content writes {@code * 8} and this text is what a file-versus-table guard reads.
+         *
+         * @param terms the side's addends
+         * @return the side as text
+         */
+        private static String renderTerms(java.util.List<Term> terms) {
+            StringBuilder out = new StringBuilder();
+            for (Term term : terms) {
+                if (!out.isEmpty()) {
+                    out.append(" + ");
+                }
+                out.append(term.variable());
+                if (term.coefficient() != 1) {
+                    out.append(" * ").append(term.coefficient() == Math.rint(term.coefficient())
+                            ? String.valueOf((long) term.coefficient())
+                            : String.valueOf(term.coefficient()));
+                }
+            }
+            return out.toString();
         }
     }
 }
