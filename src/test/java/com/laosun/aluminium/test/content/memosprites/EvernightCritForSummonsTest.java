@@ -29,8 +29,9 @@ public class EvernightCritForSummonsTest {
         double[] clean = run(false);
         System.out.println("[evernight_crit] the memosprite's CRIT DMG gained " + gained[0]
                 + " (her crit damage " + gained[1] + " x her skill's #1) ; without the skill " + clean[0]);
-        Assertions.assertEquals(gained[1] * gained[2], gained[0], 1e-6,
-                "the gain is her own CRIT DMG times her skill's #1");
+        // This party has two Remembrance characters (Evernight + Cyrene), so the third trace adds +15%.
+        Assertions.assertEquals(gained[1] * gained[2] + 0.15, gained[0], 1e-6,
+                "the gain is her own CRIT DMG times her skill's #1, plus the two-Remembrance trace tier's +15%");
         Assertions.assertEquals(0.0, clean[0], 1e-9, "and before the skill there is no gain");
     }
 

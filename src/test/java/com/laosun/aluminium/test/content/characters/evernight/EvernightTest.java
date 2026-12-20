@@ -199,6 +199,40 @@ public class EvernightTest {
                 "长夜 also gains 40% CRIT DMG");
     }
 
+    /** Third trace: with 1/2/3/4+ Remembrance characters, the Skill adds +5/15/50/65% memosprite CRIT DMG. */
+    @Test
+    public void herClearSkyTraceTiersByRemembranceCount() {
+        Assertions.assertEquals(0.05, clearSkyExtraCrit(1), 1e-6, "1 Remembrance -> +5%");
+        Assertions.assertEquals(0.15, clearSkyExtraCrit(2), 1e-6, "2 Remembrance -> +15%");
+        Assertions.assertEquals(0.50, clearSkyExtraCrit(3), 1e-6, "3 Remembrance -> +50%");
+        Assertions.assertEquals(0.65, clearSkyExtraCrit(4), 1e-6, "4+ Remembrance -> +65%");
+    }
+
+    private static double clearSkyExtraCrit(int remembranceCount) {
+        Character evernight = CharacterFactory.create(EVERNIGHT, LEVEL);
+        List<Character> team = new ArrayList<>();
+        team.add(evernight);
+        for (int i = 1; i < remembranceCount; i++) {
+            Character filler = CharacterFactory.create(ALLY, LEVEL);
+            filler.setPath(com.laosun.aluminium.enums.Path.REMEMBRANCE);
+            team.add(filler);
+        }
+        Enemy enemy = BattleFixture.monster();
+        Battle battle = BattleFixture.started(team, List.of(enemy), BattleFixture.seeded());
+        battle.processRequests();
+        Summon evey = battle.memospriteOf(evernight);
+        Assertions.assertNotNull(evey, "precondition: 长夜 is out");
+        double before = evey.getAttribute(AttributeType.CRIT_ATTACK).get();
+        Skill skill = evernight.getSkills().get(SkillType.SKILL);
+        double param = skill.getData().getSkills().get(evernight.skillLevel(skill) - 1).get(0);
+        SkillExecutor.execute(battle, skill, evernight, List.of(enemy));
+        battle.processRequests();
+        double gained = evey.getAttribute(AttributeType.CRIT_ATTACK).get() - before;
+        double baseSkillShare = evernight.getAttribute(AttributeType.CRIT_ATTACK).get() * param;
+        // Evey also received the dark-sky trace's known +15% CRIT DMG on this Skill; subtract both known parts to isolate this trace.
+        return gained - baseSkillShare - 0.15;
+    }
+
     /**
      * 1413 长夜月's ultimate deals its damage <b>through her memosprite</b> 「长夜」.
      *

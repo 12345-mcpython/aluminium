@@ -29,10 +29,10 @@ public class TimeOdeRaisesHerCritTest {
         double[] without = run(false);
         System.out.println("[time_crit] the memosprite's CRIT DMG gained " + with[0] + " with the ode ; " + without[0]
                 + " without it (her CRIT DMG " + with[1] + ", her skill's #1 " + with[2] + ")");
-        Assertions.assertEquals(with[1] * (with[2] + 0.06), with[0], 1e-6,
-                "with the ode the gain is her skill's #1 PLUS the ode's #3, times her CRIT DMG");
-        Assertions.assertEquals(without[1] * without[2], without[0], 1e-6,
-                "and without the ode it is only her skill's #1 times her CRIT DMG");
+        Assertions.assertEquals(with[1] * (with[2] + 0.06) + 0.15, with[0], 1e-6,
+                "with the ode the gain is her skill's #1 PLUS the ode's #3, times her CRIT DMG, plus the two-Remembrance trace tier's +15%");
+        Assertions.assertEquals(without[1] * without[2] + 0.15, without[0], 1e-6,
+                "and without the ode it is her skill's #1 times her CRIT DMG plus the +15% trace tier");
     }
 
     /**
