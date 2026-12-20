@@ -16,7 +16,8 @@
     "⭐ **星魂1 已落地（2026-12-20）**：`eidolon1_ult_restores_sp_and_bondmate_penetration`（ULT_CAST+actor==self+min_eidolon1 → GAIN_SKILL_POINT1；`MODIFY_ATTR DAMAGE_PENETRATION 0.18 turns3` + target all_allies + target_when `target has_state char:1414/comrade`，仅当前同袍）。判据 `PermansorTerraeTest.hisFirstEidolonRestoresASkillPointAndPiercesForTheBondmate`。其余未完成面仍见前条（未逐节列出，仍是 partial）。",
     "⭐ **星魂4 已落地（2026-12-20）**：`eidolon4_the_bondmate_takes_twenty_percent_less_damage`（SKILL_CAST + actor==self + min_eidolon4 → 先 `REMOVE_STATE buff:char:1414/comrade_reduction` 清除上一任同袍的减伤，再 `MODIFY_DAMAGE_TAKEN percent:-0.2 permanent buff:char:1414/comrade_reduction coexist target:all_allies target_when:[\"target has_state char:1414/comrade\"]` 只给新同袍挂）。⚠ 最初 BATTLE_START + while_holder_state 同袍 的写法实测不生效（ratio 1.0，状态后来才加上 gate 不刷新），已改成战技时点移除+重挂，行为通过。判据 `PermansorTerraeTest.hisFourthEidolonLowersDamageTakenForTheBondmate`（同袍受伤为基准的0.8，E3对照1.0）。其余未完成面仍见前条，仍 partial。",
     "⭐ **星魂6 第二句已落地（2026-12-20）**：`eidolon6_bondmate_ignores_twelve_percent_defence`（DEALING_DAMAGE + actor has_state char:1414/comrade + min6 → MODIFY_ATTR DEFENCE_IGNORE 0.12 instance:true turns:1 target:actor）。判据 `PermansorTerraeTest.hisSixthEidolonBondmateIgnoresTwelvePercentDefence`。仍待星魂6其它两句：场上有同袍时敌方受伤+20%、丹恒放终结技时同袍对敌方全体造成330%ATK相应属性附加伤害；星魂2整条未写。",
-    "⭐ **星魂6 第三句已落地（2026-12-20）**：`eidolon6_ult_makes_the_bondmate_strike_all_enemies`（ULT_CAST + actor==self + min6 + any_ally has_state comrade → DAMAGE attacker:holder_of:char:1414/comrade, scale:self_attr:ATTACK, percent:3.3, element:attacker, damage_type:ADDITIONAL, target:all_enemies）。判据 `PermansorTerraeTest.hisSixthEidolonUltimateMakesTheBondmateStrikeAllEnemies`（2敌都被同袍的ADDITIONAL命中；E5无）。仍待星魂6第一句（场上有同袍时敌方全体受伤+20%动态光环）、星魂2整条、旧同袍转移/龙灵等。"
+    "⭐ **星魂6 第三句已落地（2026-12-20）**：`eidolon6_ult_makes_the_bondmate_strike_all_enemies`（ULT_CAST + actor==self + min6 + any_ally has_state comrade → DAMAGE attacker:holder_of:char:1414/comrade, scale:self_attr:ATTACK, percent:3.3, element:attacker, damage_type:ADDITIONAL, target:all_enemies）。判据 `PermansorTerraeTest.hisSixthEidolonUltimateMakesTheBondmateStrikeAllEnemies`（2敌都被同袍的ADDITIONAL命中；E5无）。仍待星魂6第一句（场上有同袍时敌方全体受伤+20%动态光环）、星魂2整条、旧同袍转移/龙灵等。",
+    "⭐ **星魂6 第一句 已落地（同袍存在易伤光环，2026-12-20）**：`eidolon6_comrade_makes_every_enemy_take_more_damage`（SKILL_CAST actor==self min6 → REMOVE_STATE/MODIFY_DAMAGE_TAKEN +0.2 permanent buff char:1414/comrade_vulnerability all_enemies）与 `eidolon6_technique_comrade_makes_every_enemy_take_more_damage`（BATTLE_START min6+self has_state同袍，秘技开场入口）；`eidolon6_losing_the_bondmate_ends_enemy_vulnerability`（STATE_ENDED target state_ended同袍 min6 → REMOVE_STATE all_enemies）。判据 `PermansorTerraeTest.hisSixthEidolonRaisesAllEnemyDamageTakenWhileABondmateExists`（E6战技后敌受伤1.2x；E5=1.0；fireStateEnded后回1.0）。⚠ 若同袍持有者死亡导致state清理的路径按STATE_ENDED事件为准。"
   ],
   "rules": [
     {
@@ -347,6 +348,73 @@
       ],
       "source": "1414 丹恒•腾荒 星魂 6 草木微尘皆入梦中: 「…丹恒•腾荒施放终结技时，【同袍】会对敌方全体造成等同于【同袍】330%攻击力的相应属性附加伤害。」",
       "_note": "星魂6 第三句「丹恒•腾荒施放终结技时，【同袍】会对敌方全体造成等同于【同袍】**330%攻击力**的**相应属性附加伤害**」= ULT_CAST + actor==self + min6 + any_ally has_state同袍 → DAMAGE `attacker:holder_of:char:1414/comrade`（归因给同袍，scale self_attr:ATTACK 取同袍的攻击力）、`element:\"attacker\"`（同袍自身的属性）、`damage_type:ADDITIONAL`、`target:all_enemies`、`percent:3.3`。判据 `PermansorTerraeTest.hisSixthEidolonUltimateMakesTheBondmateStrikeAllEnemies`（2敌均收到同袍的ADDITIONAL；E5对照无）。"
+    },
+    {
+      "on": "SKILL_CAST",
+      "id": "eidolon6_comrade_makes_every_enemy_take_more_damage",
+      "min_eidolon": 6,
+      "when": [
+        "actor == self"
+      ],
+      "do": [
+        {
+          "op": "REMOVE_STATE",
+          "buff": "char:1414/comrade_vulnerability",
+          "target": "all_enemies"
+        },
+        {
+          "op": "MODIFY_DAMAGE_TAKEN",
+          "percent": 0.2,
+          "permanent": true,
+          "buff": "char:1414/comrade_vulnerability",
+          "coexist": true,
+          "target": "all_enemies"
+        }
+      ],
+      "source": "1414 丹恒•腾荒 星魂 6 草木微尘皆入梦中: 「场上存在【同袍】时，使敌方全体受到的伤害提高20%，…」",
+      "_note": "星魂6第一句「场上存在【同袍】时，使敌方全体受到的伤害提高**20%**」= 战技施放后一定产生【同袍】，SKILL_CAST+actor==self+min6 → 先REMOVE旧 `char:1414/comrade_vulnerability` 再 MODIFY_DAMAGE_TAKEN percent:0.2 permanent buff同名 coexist target:all_enemies。判据 `PermansorTerraeTest.hisSixthEidolonRaisesAllEnemyDamageTakenWhileABondmateExists`。"
+    },
+    {
+      "on": "BATTLE_START",
+      "id": "eidolon6_technique_comrade_makes_every_enemy_take_more_damage",
+      "min_eidolon": 6,
+      "when": [
+        "self has_state char:1414/comrade"
+      ],
+      "do": [
+        {
+          "op": "REMOVE_STATE",
+          "buff": "char:1414/comrade_vulnerability",
+          "target": "all_enemies"
+        },
+        {
+          "op": "MODIFY_DAMAGE_TAKEN",
+          "percent": 0.2,
+          "permanent": true,
+          "buff": "char:1414/comrade_vulnerability",
+          "coexist": true,
+          "target": "all_enemies"
+        }
+      ],
+      "source": "1414 丹恒•腾荒 星魂 6 草木微尘皆入梦中: 「场上存在【同袍】时，使敌方全体受到的伤害提高20%，…」",
+      "_note": "星魂6第一句的秘技开场入口：秘技的 `technique_grants_bondmate` 先挂【同袍】，本条 BATTLE_START（文件顺序在后）+ self has_state同袍+min6 → 同效重挂全敌易伤。"
+    },
+    {
+      "on": "STATE_ENDED",
+      "id": "eidolon6_losing_the_bondmate_ends_enemy_vulnerability",
+      "min_eidolon": 6,
+      "when": [
+        "target state_ended char:1414/comrade"
+      ],
+      "do": [
+        {
+          "op": "REMOVE_STATE",
+          "buff": "char:1414/comrade_vulnerability",
+          "target": "all_enemies"
+        }
+      ],
+      "source": "1414 丹恒•腾荒 星魂 6 草木微尘皆入梦中: 「场上存在【同袍】时，使敌方全体受到的伤害提高20%，…」",
+      "_note": "「场上存在【同袍】时」的结束侧：STATE_ENDED + target state_ended char:1414/comrade + min6 → REMOVE_STATE `char:1414/comrade_vulnerability` target all_enemies，同袍消失后敌方不再+20%受伤。判据 `PermansorTerraeTest.hisSixthEidolonRaisesAllEnemyDamageTakenWhileABondmateExists`（终态再打回基准）。"
     }
   ]
 }

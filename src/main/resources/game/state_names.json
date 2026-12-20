@@ -4273,6 +4273,16 @@
       ],
       "zh": "神行宝鞋暴击率+50%档named buff",
       "key": "char:1406/speed_trace_crit_170_bonus"
+    },
+    {
+      "name": "char:1414/comrade_vulnerability",
+      "owner": "1414",
+      "kind": "char",
+      "used_by": [
+        "1414"
+      ],
+      "zh": "星魂6同袍存在时敌方受伤+20%",
+      "key": "char:1414/comrade_vulnerability"
     }
   ]
 }

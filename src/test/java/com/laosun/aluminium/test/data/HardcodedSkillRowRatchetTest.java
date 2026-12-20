@@ -181,6 +181,12 @@ public class HardcodedSkillRowRatchetTest {
             Map.entry("1413 talent_memosprite_damage_enemy_count_2 BOOST_DAMAGE percent=0.3",
                     "a conversion of the sentence (130 percent written as +30 percent); the column it matched (ultra(3) #4 "
                             + "0.15/0.3/0.375) is a different clause: 上限的冰属性伤害，并使长夜月进入【至暗之谜】状态，期间敌方全体受到的伤害提高#4[i]%，长夜月和忆"),
+            Map.entry("1414 eidolon6_comrade_makes_every_enemy_take_more_damage MODIFY_DAMAGE_TAKEN percent=0.2",
+                    "an Eidolon parameter with no level axis (eidolons.json rank 6 param [0.2, 3.3, 0.12]); the column it "
+                            + "matched (skill #... ) is a different clause; this is 「使敌方全体受到的伤害提高20%」."),
+            Map.entry("1414 eidolon6_technique_comrade_makes_every_enemy_take_more_damage MODIFY_DAMAGE_TAKEN percent=0.2",
+                    "the same Eidolon-6 constant (eidolons.json rank 6 param #1 = 0.2) re-applied on the technique-granted "
+                            + "Bondmate's BATTLE_START path; not a skill row."),
             Map.entry("1501 technique_opening_aoe_and_skill_points DAMAGE percent=0.5",
                     "a technique parameter with no level axis "
                             + "(…若主动攻击陷入【拉黑】状态的敌人，进入战斗后，对敌方全体造成等同于火花50%攻击力的火属性伤害，并为我方恢复2个战技点。); the column it matched (ultra(3) #2 "

@@ -99,6 +99,9 @@ public class SameEffectTwiceGuardTest {
             // 重新挂上（同值同buff）；up/down 只是同一效果的初挂与刷新，one effect, two triggers.
             Map.entry("characters/1406.json :: MODIFY_ATTR|CRIT_CHANCE|0.25|self|-|true", 2),
             Map.entry("characters/1406.json :: MODIFY_ATTR|CRIT_CHANCE|0.5|self|-|true", 2),
+            // 1414 星魂6：同袍在场时全敌易伤+20%。战技建立同袍和秘技开场即带同袍两个入口都给同一效果，
+            // buff 名相同故覆盖不叠层，one effect, two triggers.
+            Map.entry("characters/1414.json :: MODIFY_DAMAGE_TAKEN||0.2|all_enemies|-|true", 2),
             Map.entry("characters/1409.json :: MODIFY_ATTR|DAMAGE_PENETRATION|0.2|all_allies|-|true", 2),
             // 1410 海瑟音：行迹「征服的剑旗」在战斗开始时展开与终结技相同的结界，所以两条减益要在
             // 开场与终结技两个触发点各给一次（one effect, two triggers）。

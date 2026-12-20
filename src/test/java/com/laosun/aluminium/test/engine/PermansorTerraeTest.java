@@ -179,6 +179,54 @@ public class PermansorTerraeTest {
                 .count();
     }
 
+    /** Eidolon 6, first sentence: while a Bondmate exists every enemy takes 20% more damage; losing it ends the aura. */
+    @Test
+    public void hisSixthEidolonRaisesAllEnemyDamageTakenWhileABondmateExists() {
+        Character dhpt = CharacterFactory.create(DHPT, LEVEL);
+        dhpt.setEidolonRank(6);
+        Character ally = CharacterFactory.create(ALLY, LEVEL);
+        Enemy enemy = BattleFixture.monster();
+        Battle battle = BattleFixture.started(List.of(dhpt, ally), List.of(enemy), fixed());
+        battle.processRequests();
+        double before = hitEnemy(battle, dhpt, enemy);
+        battle.castImmediate(dhpt.getSkills().get(SkillType.SKILL), dhpt, List.of(ally));
+        battle.processRequests();
+        Assertions.assertTrue(ally.getBuffManager().hasState("char:1414/comrade"), "precondition: ally is the Bondmate");
+        double during = hitEnemy(battle, dhpt, enemy);
+        Assertions.assertEquals(1.2, during / before, 0.03,
+                "with a Bondmate on the field every enemy takes 20% more damage");
+        battle.fireStateEnded(ally, "char:1414/comrade");
+        battle.processRequests();
+        double ended = hitEnemy(battle, dhpt, enemy);
+        Assertions.assertEquals(1.0, ended / before, 0.03,
+                "when the Bondmate state ends, the 20% vulnerability is removed");
+        battle.castImmediate(dhpt.getSkills().get(SkillType.SKILL), dhpt, List.of(ally));
+        battle.processRequests();
+        double again = hitEnemy(battle, dhpt, enemy);
+        Assertions.assertEquals(1.2, again / before, 0.03,
+                "a new Skill/Bondmate re-applies the aura without stacking to 40%");
+
+        Character e5 = CharacterFactory.create(DHPT, LEVEL);
+        e5.setEidolonRank(5);
+        Character control = CharacterFactory.create(ALLY, LEVEL);
+        Enemy controlEnemy = BattleFixture.monster();
+        Battle noE6 = BattleFixture.started(List.of(e5, control), List.of(controlEnemy), fixed());
+        noE6.processRequests();
+        double cBefore = hitEnemy(noE6, e5, controlEnemy);
+        noE6.castImmediate(e5.getSkills().get(SkillType.SKILL), e5, List.of(control));
+        noE6.processRequests();
+        Assertions.assertEquals(1.0, hitEnemy(noE6, e5, controlEnemy) / cBefore, 0.03, "E5 control: no 20% aura");
+    }
+
+    private static double hitEnemy(Battle battle, Character attacker, Enemy enemy) {
+        double before = enemy.getCurrentHp();
+        battle.applyDamage(enemy, new com.laosun.aluminium.damage.Damage(attacker, enemy,
+                com.laosun.aluminium.enums.DamageElement.PHYSICAL,
+                com.laosun.aluminium.enums.DamageType.NORMAL, 1000));
+        battle.processRequests();
+        return before - enemy.getCurrentHp();
+    }
+
 
     private static Random fixed() {
         return BattleFixture.alwaysRoll(1.0);
