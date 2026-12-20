@@ -225,6 +225,19 @@ public class EvernightTest {
                 "【char:1413/darkest_riddle】 raises the damage the enemies take by 30% (before=" + before + ", after=" + after + ")");
     }
 
+    /** The Skill says CURRENT HP's 10%, not 10% of Max HP. */
+    @Test
+    public void herSkillConsumesTenPercentOfCurrentHp() {
+        Character evernight = CharacterFactory.create(EVERNIGHT, LEVEL);
+        Enemy enemy = BattleFixture.monster();
+        Battle battle = BattleFixture.started(List.of(evernight), List.of(enemy), BattleFixture.seeded());
+        evernight.setCurrentHpForEffect(evernight.getMaxHp() * 0.5);
+        double before = evernight.getCurrentHp();
+        battle.castImmediate(evernight.getSkills().get(SkillType.SKILL), evernight, List.of(evernight));
+        Assertions.assertEquals(before * 0.90, evernight.getCurrentHp(), before * 0.002,
+                "「消耗长夜月当前10%的生命值」: half HP -> cost is 10% of that half, not 10% of Max HP");
+    }
+
     /**
      * 长夜 with a counter set to the given number of 【亿质】, on the field and ready to cast slot 7.
      */
