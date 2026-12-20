@@ -330,7 +330,7 @@ public final class TriggerMagnitudes {
     /**
      * The same row, for whichever unit the instance's un-underlined terms are borrowed from.
      */
-    static double elationBaseOf(CanHit unit, String whose) {
+    public static double elationBaseOf(CanHit unit, String whose) {
         int level = unit.getLevel();
         Double base = com.laosun.aluminium.content.Constant.ELATION_BASIC_LEVEL_DAMAGE.get(level);
         if (base == null) {

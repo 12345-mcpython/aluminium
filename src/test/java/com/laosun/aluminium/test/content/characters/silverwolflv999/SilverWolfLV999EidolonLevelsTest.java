@@ -44,8 +44,8 @@ import java.util.Random;
  * <p>⚠⚠ <b>This is a GAP WITNESS, not a pass.</b> {@code SkillExecutor}'s Elation-damage branch reads a row as
  * {@code [hits, per-hit share, final share]}, which is 8009/8010's layout ({@code [8, 0.1, 0.3]}). Her row is
  * {@code [1.125, 6.0]} - share first, count second - so the branch takes {@code round(1.125) = 1} for the count and
- * {@code 6.0} for the per-hit share: <b>one instance of 600%</b> instead of six of 112.5%. Measured on this fixture: 878.17,
- * where the text's six hits would be 987.94 (6.75 x ATK against 6.0 x ATK before zones).
+ * {@code 6.0} for the per-hit share: <b>one instance of 600%</b> instead of six of 112.5%. Both are shares of the
+ * Elation level-table base, so the misreading overpays by 1.125 times the text's six hits on the same fixture.
  *
  * <p>Why a witness rather than a fix: the count is not identifiable from the row alone - 1513's slot 20 is a THIRD layout
  * ({@code [0.3, 10, 0.09]}, an AoE share then count then per-hit share) and is registered as such in its own file, while
@@ -101,9 +101,9 @@ public class SilverWolfLV999EidolonLevelsTest {
     private static final String WAVE_RULE = "p1506_technique_box_each_wave";
     /**
      * The reading the engine produces today, measured with a source that never crits (so the number is the row's, not a
-     * roll's). The text's six hits would settle 987.9408235224 on the same fixture.
+     * roll's). The text's six hits would settle 6 x 112.5% instead of 1 x 600%, i.e. 1.125 times less, on the same fixture.
      */
-    private static final double TODAY_ONE_INSTANCE_OF_SIX_HUNDRED = 878.1696209088004;
+    private static final double TODAY_ONE_INSTANCE_OF_SIX_HUNDRED = 16498.2960225;
 
     /**
      * The convention puts each slot at the last row of its own table: 15 for the 15-row skills, 10 for the Basic.

@@ -203,6 +203,11 @@ public class CastSkillTest {
 
         Character caster = CharacterFactory.create(ELATION_CASTER, LEVEL);
         Enemy enemy = BattleFixture.monster();
+        // One Elation hit can remove the standard monster's whole health bar; the vulnerability ratio needs both arms
+        // to settle a full hit.
+        enemy.setAttribute(com.laosun.aluminium.enums.AttributeType.HEALTH,
+                new com.laosun.aluminium.model.DoubleValue(5_000_000));
+        enemy.heal(5_000_000);
         Battle battle = BattleFixture.started(List.of(owner, caster), List.of(enemy), BattleFixture.seeded());
         double before = enemy.getCurrentHp();
         battle.fire(com.laosun.aluminium.trigger.TriggerPayload.Simple.of(TriggerEvent.ULT_CAST, owner, caster, 0, 0));

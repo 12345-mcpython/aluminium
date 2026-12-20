@@ -17,6 +17,7 @@ import com.laosun.aluminium.entity.Enemy;
 import com.laosun.aluminium.entity.CanHit;
 import com.laosun.aluminium.enums.*;
 import com.laosun.aluminium.trigger.TriggerPayload;
+import com.laosun.aluminium.trigger.TriggerMagnitudes;
 
 import java.util.ArrayList;
 import java.util.LinkedHashSet;
@@ -411,6 +412,22 @@ public final class SkillExecutor {
     }
 
     /**
+     * Prices a share of a damaging row off the base its damage type actually uses.
+     *
+     * <p>Elation damage is {@code 欢愉基础值(等级) × 倍率：} attack power plays no part in it. The rule path states that
+     * with {@code scale: elation_base}; a skill row whose {@code attack_type} is {@code ElationDamage} has no such
+     * field to state it, so the row itself must be priced off the same level table. Reading its share off the
+     * caster's ATK here would make the two Elation paths disagree (and let an ATK buff move damage the formula
+     * bans). Readers: every {@code ElationDamage} skill row.
+     */
+    private static double rowBase(CanHit attacker, SkillData data, AttributeType baseAttribute, double share) {
+        if (damageTypeOf(data) == DamageType.ELATION) {
+            return TriggerMagnitudes.elationBaseOf(attacker, "the attacker of an Elation damage skill") * share;
+        }
+        return attacker.damageBase(baseAttribute) * share;
+    }
+
+    /**
      * Sums the terms of an effect: each parameter is either a percentage of {@link #scaleValue} or a
      * flat addition.
      *
@@ -537,7 +554,7 @@ public final class SkillExecutor {
         // deals #2% of Max HP"), so the curated table may name it - the same override the neighbours got.
         int mainColumn = rowSpec != null && rowSpec.getMainParam() != null ? rowSpec.getMainParam() : 0;
         double rowShare = (params.get(mainColumn) + resourceShareOf(skill, user, params)) * rowMultiplier(battle, skill, user);
-        double base = attacker.damageBase(baseAttribute) * rowShare;
+        double base = rowBase(attacker, data, baseAttribute, rowShare);
         // Note: A blast states TWO multipliers: the centre and the neighbours. 1008's ultimate row is
         // `[1.92, 0.96]`..`[3.2, 1.6]` - the second exactly half the first, matching "320%...and 160% to enemies adjacent to it".
         // Applying the centre value to the neighbours too would double the documented damage on every
@@ -547,7 +564,7 @@ public final class SkillExecutor {
         // Measured 2026-11-09: without it the neighbours were charged 1.0 instead of 1.5 - a plausible wrong number.
         int adjacentColumn = rowSpec != null && rowSpec.getAdjacentParam() != null ? rowSpec.getAdjacentParam() : 1;
         double neighbourBase = params.size() > adjacentColumn
-                ? attacker.damageBase(baseAttribute) * params.get(adjacentColumn) * rowMultiplier(battle, skill, user)
+                ? rowBase(attacker, data, baseAttribute, params.get(adjacentColumn)) * rowMultiplier(battle, skill, user)
                 : base;
         // A row may state its base as SEVERAL attribute-scaled terms («等同于刃 #2%攻击力+#4%生命上限»), each with its own column
         // for the centre and for the neighbours. `damageBaseAttribute()` names one attribute, so a two-term row could only be
@@ -612,7 +629,7 @@ public final class SkillExecutor {
                 || "ELATION_SKILL".equalsIgnoreCase(elationKind))) {
             int elationHits = (int) Math.round(params.getFirst());
             double perHit = params.size() > 1 ? params.get(1) : params.getFirst();
-            double perHitBase = attacker.damageBase(baseAttribute) * perHit;
+            double perHitBase = rowBase(attacker, data, baseAttribute, perHit);
             // The rule, applied here too: the row's stance value is the WHOLE skill's toughness reduction, so it is spread
             // evenly over the instances this row settles (the hits plus the one final split instance).
             double elationStance = data.stanceFor(true) / Math.max(1, elationHits + 1);
@@ -630,7 +647,7 @@ public final class SkillExecutor {
             if (params.size() > 2) {
                 List<CanHit> everyone = battle.targetableEnemies();
                 if (!everyone.isEmpty()) {
-                    double share = attacker.damageBase(baseAttribute) * params.get(2) / everyone.size();
+                    double share = rowBase(attacker, data, baseAttribute, params.get(2) / everyone.size());
                     for (CanHit victim : everyone) {
                         totalDamage += hit(battle, data, attacker, element, share, victim, hitTargets, elationStance,
                                 skill.getSkillSlot(), victim == mainTarget);
@@ -705,7 +722,7 @@ public final class SkillExecutor {
                 Double bounceShare = data.bounceDamageShare(user.skillLevel(skill));
                 double bounceBase = bounceShare == null
                         ? base
-                        : attacker.damageBase(baseAttribute) * bounceShare;
+                        : rowBase(attacker, data, baseAttribute, bounceShare);
                 Integer additional = data.bounceAdditionalHits(bounceShare, user.skillLevel(skill));
                 int hits = (additional == null ? 0 : additional) + 1;
                 // plus whatever a rule has granted this slot, counting only the clauses whose enemy-count window holds now.
@@ -852,7 +869,7 @@ public final class SkillExecutor {
                 throw new IllegalStateException("skill_effects.json's damage part names the unknown shape '"
                         + part.getShape() + "'");
             }
-            double partBase = user.damageBase(baseAttribute) * params.get(index) * rowMultiplier;
+            double partBase = rowBase(user, data, baseAttribute, params.get(index)) * rowMultiplier;
             // A part may be dealt in SEVERAL instances of its own share (1415's enhanced basic splits its area half 30/70):
             // each ratio is one instance reaching the same shape, and the part's toughness is spread over them, so the bar
             // moves by the column's value in total rather than once per instance.

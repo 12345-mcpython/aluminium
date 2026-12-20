@@ -34,6 +34,11 @@ public class ElationBoostTest {
     private void build(double boost) {
         wearer = CharacterFactory.create(WEARER, LEVEL);
         enemy = BattleFixture.monster();
+        // Elation damage is priced off its own level table and ignores ATK, so the standard monster can die to the
+        // first cast here. Make it durable enough for both arms of the ratio to settle a full hit.
+        enemy.setAttribute(com.laosun.aluminium.enums.AttributeType.HEALTH,
+                new com.laosun.aluminium.model.DoubleValue(5_000_000));
+        enemy.heal(5_000_000);
         battle = BattleFixture.started(List.of(wearer, CharacterFactory.create(ALLY, LEVEL)), List.of(enemy), BattleFixture.seeded());
         if (boost != 0) {
             EffectSpec spec = new EffectSpec();

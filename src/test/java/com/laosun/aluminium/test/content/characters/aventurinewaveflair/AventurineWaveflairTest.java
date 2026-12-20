@@ -748,6 +748,11 @@ public class AventurineWaveflairTest {
                 new com.laosun.aluminium.model.DoubleValue(0));
         ally = CharacterFactory.create(ELATION_ALLY, 80);
         enemy = BattleFixture.monster();
+        // The crossings deal real Elation damage; the standard monster would die at the first one and the later
+        // thresholds would have nothing left to hit.
+        enemy.setAttribute(com.laosun.aluminium.enums.AttributeType.HEALTH,
+                new com.laosun.aluminium.model.DoubleValue(5_000_000));
+        enemy.heal(5_000_000);
         battle = BattleFixture.started(List.of(wolf, ally), List.of(enemy), BattleFixture.seeded());
         battle.processRequests();
     }

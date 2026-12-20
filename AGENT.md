@@ -151,7 +151,8 @@
   （已结算实例上的绝对加算）、`RAISE_SKILL_MULTIPLIER`（按行份额的倍率，可带敌人数窗口）、`RAISE_RESOURCE_MAX`（抬声明上限，区别于抬溢出额度的
   `RAISE_RESOURCE_CAP`）、`per_stack_cap`、`per_stack_live`、`per_stack: target_debuff_count`（`MODIFY_DAMAGE_TAKEN` 上也生效）、
   `while_resource` + `while_resource_min`、`hp_percent`（number-provider，读规则主人或目标当前生命比例）、`value_live`（`MODIFY_ATTR` 的 `value` provider 在每次属性读取时重算）；`MODIFY_RULE effect_percent_scale` 同时乘 `percent_from` number-provider 份额
-  （与字面 `percent`、行份额同一个乘口径）。
+  （与字面 `percent`、行份额同一个乘口径）。`attack_type: ElationDamage` 的技能行与规则 `scale: elation_base` 同用欢愉等级表作基数
+  （`ELATION_DAMAGE_BOOST` / `ELATION_DAMAGE_AMP` / 笑点系数照乘，攻击力不参与；读者 1505 槽 20，判据 `ElationSkillRowBaseTest`）。
 - 事件/寿命：`STACK_GAINED`、`OVERHEAL`、`SUMMON_LEFT`、`WEAKNESS_ADDED`、`HEALED`（携带 `fromCast`，可写
   `from_category`；`from_skill` 仍不可写，因为事件不带技能槽位）、`ATTACK_FINISHED`（带 `from_skill_id` 槽位，但
   `fromCast` 是 null ⇒ 只能按槽位筛，不能写 `from_skill`/`from_category`；读者 1205 行迹 无尽形寿的 slot 3）、
