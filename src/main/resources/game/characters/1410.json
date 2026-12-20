@@ -7,14 +7,14 @@
     "TALENT": 10,
     "ULTRA": 10
   },
-  "_status": "partial",
+  "_status": "implemented",
   "_note": "（原 `level_convention` 规则的 `_note`，2026-12-02 随 `skill_levels` 迁移并入 `_gaps`：其中「本文件说明自己的数字来自哪一行」那部分已由 `skill_levels` 取代，其余是登记。）\n本文件说明自己的数字来自哪一行（M-32）。⚠⚠ **登记（整族停在 DoT 植入 + 结界上）**：① **天赋的植入** ✗ —— 「我方目标攻击时…有 100% 的基础概率使被击中的敌方目标陷入**风化/裂伤/灼烧/触电其中 1 种**，且会**优先陷入不同的状态**」✗（**四选一的随机** ✗ + \"**优先不同**\"的选择规则 ✗ + 基础概率 ✗）；虽然各 DoT 的**数值形状**都可写 ✓（风化/灼烧/触电 = `self_attr:ATTACK` **25.00%** 2 回合 ✓；裂伤 = **目标生命上限 20.00%**、**上限为海瑟音攻击力的 25.00%** ✓ —— 后者正是 `cap_scale`/`cap_percent` 那一对 ✓），但**没有施加者** ✗ ⇒ 数值写了也无处可用 ✗；② **终结技的结界** ✗ —— 「海瑟音**展开结界**，使敌方目标**攻击力降低 15.00%**，**防御力降低 25.00%**…处于结界中的敌方目标每受到 1 次持续伤害，海瑟音对其造成等同于自身 **80.00% 攻击力**的物理属性持续伤害，该伤害在**每回合开始时或我方目标单次攻击后**触发，且**最多触发 8 次**。该伤害**不会重复触发此效果**。结界持续 **3 回合**，自身每回合开始时减 1。当海瑟音陷入无法战斗状态时，结界也会被解除」✗ —— ⭐ 两句**减益**在**形式上可写** ✓，但它们挂在「**展开结界**」之下 ✗ ⇒ 用普通的 `turns: 3` 写会在**结界结束后仍然留着** ✗（**没有症状的错误** ✗）⇒ **按\"场条件\"政策登记** ✓（与 1504 的【饲饵】场条件、1321 的结界同一判断 ✓）；其余部分（触发点 ✗ + 8 次上限 ✗ + 递归护栏 ✗ + 随她倒下的解除 ✗）一并登记 ✓；③ **秘技** ✗（特殊领域 ✗ + 与天赋相同的**四选二**状态 ✗）；④ **行迹**段落**为空** ✓（文档未列 ✓）⇒ 无可写 ✓；⑤ **星魂 1** ✗（DoT 伤害 ×116% ✗ + 额外植入一次 ✗）、**星魂 2** ✗（**结界持续期间**让行迹对全队生效 ✗）。 ⚠ **普攻钉第 6 行，其余三槽第 10 行**：文档里每个角色的普攻都写「100% 攻击力」，而普攻表的**第 6 行**才是 1.0（第 10 行是 1.4）—— 逐角色比对，文档数值全部等于第 6 行（AGENT §0.2 第 29 条）。 ⚠ 2026-12-20：战技100%基础概率、行迹 征服的剑旗（开场结界+回1战技点）、珍珠的琴弦（EHR>60% 每10%+15%最多90%，自身）已落地；其余仍待。",
   "_gaps": [
     "✅ **战技的 100% 基础概率已落地（2026-12-20）**：`skill_damage_taken_up` 的效果加 `base_chance: 1`（走命中/抵抗管线，不再未经判定直接挂易伤）；判据 `Hysilens1410Test.theSkillRaisesTheDamageTheEnemiesTake`。",
-    "⭐ **天赋 四选一随机 DoT 已落地（2026-12-20）**：`talent_random_dot_on_ally_attack`（ALLY_ATTACK + actor is_ally → 新 op `APPLY_RANDOM_DOT`，每目标先筛掉已持有状态、在剩余里均匀随机选1，若4种都有则从全部选；base_chance:1；turns2；四选项 Wind→`dot:wind_shear`/Fire→`dot:burn`/Thunder→`dot:shock` = self_attr:ATTACK×TALENT:1, Physical→`dot:bleed` = target_max_hp×TALENT:2 且 cap self_attr:ATTACK×TALENT:1）。引擎：新 op `APPLY_RANDOM_DOT` + DotOption 模型 + EffectSpec.dotOptions copy + `withDotOption`/`withShareFromSkillParam`；公开 TriggerMagnitudes.dotMagnitude/baseChanceOf；op 总数75。判据 `Hysilens1410Test.talentChoosesOneRandomDotAndPrefersTheMissingState`（24 seeds 只植入1种且会变化；预置风化后3次攻击补齐其余3种）。⭐ 星魂1后半已落地（2026-12-20）：`APPLY_RANDOM_DOT` 加 `extra_copy_from_eidolon` 字段（EffectSpec + copy），Hysilens 的 talent 效果写 `extra_copy_from_eidolon:1`——规则主人 Character eidolon>=1 时，主 DoT 成功施加后对同目标再创建一次同 element/同 buff/同 magnitude/同 turns 的新 DotBuff（可同时存在、独立一层），同走100% base_chance 的 tryApplyDebuff。判据 `Hysilens1410Test.theFirstEidolonAddsAnExtraCoexistingTalentDot`（E0=1份，E1=2份）。⛔ 仍开：① 星魂6（结界DOT触发上限12/倍率+20%，依赖②）；② 终结技结界「处于结界中的敌方目标每受到1次持续伤害，海瑟音对其造成80%ATK物理持续伤害；每回合开始时或我方目标单次攻击后触发，最多8次，该伤害不会重复触发此效果；结界持续3回合（自身回合开始减1）；海瑟音倒下即解除」。",
+    "⭐ **天赋四选一随机 DoT 与星魂1额外一份已落地（2026-12-20）**：`talent_random_dot_on_ally_attack`（ALLY_ATTACK + actor is_ally → APPLY_RANDOM_DOT，优先未持有状态，四选一均匀随机；base_chance1；turns2；三元素 self_attr:ATTACK×TALENT:1，裂伤 target_max_hp×TALENT:2 capped by ATK×TALENT:1；E1+ extra_copy_from_eidolon:1 成功主层后同目标再造一份同型独立 DotBuff）。引擎 op/model/copy 与判据 `Hysilens1410Test.talentChoosesOneRandomDotAndPrefersTheMissingState`、`theFirstEidolonAddsAnExtraCoexistingTalentDot` 保持。✅ 2026-12-20 收尾结界报复持续伤害：`ult_barrier_records_each_dot_taken`（max_eidolon5，每目标最多8层）/`..._e6`（min_eidolon6，最多12层）监听 DAMAGE_SETTLED + damage_type_is DOT + target has_state barrier + 不在自身 echo_guard 中 → 给该目标 ADD_STACK `internal:1410/echo_tally` 1；检查点 `ult_barrier_echo_on_ally_attack` / `..._on_ally_followup` / `..._on_turn_start` 各 E0–E5 与 E6 两版（共8条回响规则）：ALLY_ATTACK/FOLLOW_UP + actor is_ally 或任意 TURN_START，有 tally 且不在 guard → APPLY_BUFF guard self → DAMAGE scale:self_attr:ATTACK percent_from 当前 ULTRA:3（E6×1.2）、element Physical、damage_type DOT、target all_enemies（target_when 仍带 barrier 与 tally）、times_from:target_stacks:<tally> → REMOVE_STATE guard self → REMOVE_STATE tally all_enemies。于是各目标按自己的实际 DoT 次数各挨对应发；guard 使报复伤害自身不会记账触发，清 tally 后本次余数不滚入下次；周期 DOT 在 beforeMove 的 tickDots 后到 TURN_START，追加伤害在 FOLLOW_UP 后。开结界先清 tally，结界过期后旧计数因 target_when 不生效；结界本身仍同名同寿、倒下即摘。判据 `HysilensBarrierRetaliationTest`（单层一次且不重触发、10/2 两目标 TURN_START 按各自计数、E0 8层上限、E6 12层且倍率对 E5 同等级控制 +20%、结界外不记账、FOLLOW_UP 也是检查点、终结技盛会泡沫引爆的 DOT 在本次 ALLY_ATTACK 后得到回响），`TargetStacksDamageTest`（引擎逐目标次数）。",
     "✅ **1415 忆灵技 22 最后一句已落地（复核，2026-12-20）**：`ocean_ode_captures_both_overflow_shares`（CAST_SETUP，从 cast_skill_param:1 / :2 捕获 60%/80% 份额到 internal:1410/arcane_basic_overflow 与 internal:1410/arcane_skill_overflow，basis points）；`ocean_ode_ticks_basic_physical` 等七元素规则与 `ocean_ode_ticks_skill_physical` 等七元素规则（共14条 `ALLY_ATTACK` + actor==self + from_skill_id 1/2 → `TICK_DOT` 对应元素、percent_from 该资源、target=target），使被击目标当前承受的全部 DoT 立即结算为原伤害60%/80%。行为判据 `Hysilens1410Test.odeToOceanTicksDotsAfterHysilensBasicAndSkill`（80/60=4/3）。",
-    "✅ **星魂 1前半 / 3 / 4 / 5 已落地**：1 前半 = `eidolon1_party_dot_damage_rises`（`MODIFY_ATTR DOT_DAMAGE_BOOST 0.16` + `all_allies` ——「116%」是加算区 +16%）；3/5 = 等级；4 = `eidolon4_zone_lowers_all_resistance`（`RESISTANCE_REDUCTION 0.2` + `all_enemies` + `buff: 结界` / `turns:3` / `ticks_on:self`，与结界同寿）。⭐ **星魂2 已落地（见 `_gaps` 后条）**：`eidolon2_pearl_strings_party_on_battle_start` / `..._on_ult` 给 `other_allies` 同一条 `value_live` `ALL_DAMAGE_TYPE_BOOST`，`turns:3`+`ticks_on:self`+`coexist`。✅ 星魂1后半已落地：`APPLY_RANDOM_DOT` 的 `extra_copy_from_eidolon:1` 在 E1+ 额外创建同型共存 DotBuff（判据 `Hysilens1410Test.theFirstEidolonAddsAnExtraCoexistingTalentDot`）。⛔ 仍未写：星魂6「结界期间每回合开始或我方单次攻击后，物理持续伤害触发次数上限提高到12、伤害倍率+20%」——依赖尚未写的结界 DoT 触发机制（见 gap #1 的②）。",
-    "⭐ **行迹 征服的剑旗 / 珍珠的琴弦 已落地（2026-12-20）**：`trace_conquest_banner_opens_zone_and_refunds_sp`（BATTLE_START 展开与终结技相同的敌方 ATK−15%/DEF−25% 结界3回合，并 `GAIN_SKILL_POINT 1`；`ult_zone_opens_and_lowers` 也追加 `GAIN_SKILL_POINT 1`，所以每次展开结界回1点）；`trace_pearl_strings_effect_hit_damage_boost`（BATTLE_START `value_live`：效果命中超过60%后每10%使自身造成伤害+15%，最多+90%；`min(0.90,0.15×floor(max(0,EFFECT_HIT_RATE−0.6)×10))`）。判据 `Hysilens1410Test.tracesOpenTheZoneAndConvertEffectHitRateIntoDamage`。⭐ 2026-12-20 追加 **星魂2**：`eidolon2_pearl_strings_party_on_battle_start`（BATTLE_START）与 `eidolon2_pearl_strings_party_on_ult`（ULT_CAST）给 `other_allies` 同一条 `value_live` 的 `ALL_DAMAGE_TYPE_BOOST`，`turns:3`+`ticks_on:self`+`coexist`，与结界同寿（self 已有行迹常驻条，不重复给）。判据 `Hysilens1410Test.theSecondEidolonSpreadsThePearlBoostWhileTheZoneIsUp`。⭐ 2026-12-20 又追加 **盛会泡沫**：`trace_grand_banquet_ticks_dots_on_ult_{physical,fire,ice,wind,thunder,quantum,imaginary}`（ULT_CAST + actor==self → `TICK_DOT` 真元素名 + `percent:1.5` + `target:all_enemies`，7 条，无 DoT 目标空操作）；判据 `Hysilens1410Test.grandBanquetTicksAllCurrentDotsAtOneHundredFiftyPercent`。仍开（见其它条）：天赋四选一 DoT、E1 额外 DoT、E6。"
+    "✅ **星魂1前半 / 2 / 3 / 4 / 5 / 6 已落地（2026-12-20 收尾）**：1前半 = `eidolon1_party_dot_damage_rises`（DOT_DAMAGE_BOOST +0.16 all_allies）；1后半 = APPLY_RANDOM_DOT extra_copy_from_eidolon 额外同型共存 DoT；2 = `eidolon2_pearl_strings_party_on_battle_start` / `..._on_ult` 给 other_allies 结界同寿的 live ALL_DAMAGE_TYPE_BOOST；3/5 = 等级；4 = `eidolon4_zone_lowers_all_resistance`（RESISTANCE_REDUCTION +0.2 all_enemies 与 barrier 同寿）；6 = 结界记账上限8→12、TURN_START/ALLY_ATTACK/FOLLOW_UP 的报复持续伤害倍率 ULTRA:3×1.2（同等级控制 E5 对比 +20%），见 #1 的完整机制。判据 `Hysilens1410Test`、`HysilensBarrierRetaliationTest.eidolonSixRaisesTheCapToTwelveAndTheMultiplierByTwentyPercent`。",
+    "⭐ **行迹 征服的剑旗 / 珍珠的琴弦 已落地（2026-12-20）**：`trace_conquest_banner_opens_zone_and_refunds_sp`（BATTLE_START 展开与终结技相同的敌方 ATK−15%/DEF−25% 结界3回合，并 `GAIN_SKILL_POINT 1`；`ult_zone_opens_and_lowers` 也追加 `GAIN_SKILL_POINT 1`，所以每次展开结界回1点）；`trace_pearl_strings_effect_hit_damage_boost`（BATTLE_START `value_live`：效果命中超过60%后每10%使自身造成伤害+15%，最多+90%；`min(0.90,0.15×floor(max(0,EFFECT_HIT_RATE−0.6)×10))`）。判据 `Hysilens1410Test.tracesOpenTheZoneAndConvertEffectHitRateIntoDamage`。⭐ 2026-12-20 追加 **星魂2**：`eidolon2_pearl_strings_party_on_battle_start`（BATTLE_START）与 `eidolon2_pearl_strings_party_on_ult`（ULT_CAST）给 `other_allies` 同一条 `value_live` 的 `ALL_DAMAGE_TYPE_BOOST`，`turns:3`+`ticks_on:self`+`coexist`，与结界同寿（self 已有行迹常驻条，不重复给）。判据 `Hysilens1410Test.theSecondEidolonSpreadsThePearlBoostWhileTheZoneIsUp`。⭐ 2026-12-20 又追加 **盛会泡沫**：`trace_grand_banquet_ticks_dots_on_ult_{physical,fire,ice,wind,thunder,quantum,imaginary}`（ULT_CAST + actor==self → `TICK_DOT` 真元素名 + `percent:1.5` + `target:all_enemies`，7 条，无 DoT 目标空操作）；判据 `Hysilens1410Test.grandBanquetTicksAllCurrentDotsAtOneHundredFiftyPercent`。✅ 天赋四选一 DoT、E1 额外 DoT、E6 均已闭合，见 #1/#3。 ⭐ 2026-12-20 章节复核补：秘技于海的栖息地的战斗层「进入战斗后100%基础概率使每个敌方目标陷入与天赋相同的四选其2」= `technique_inflicts_two_distinct_talent_dots`（BATTLE_START + sys:technique → APPLY_RANDOM_DOT all_enemies，times2 依次选未持有状态，复用天赋四选项与倍率，不带E1额外份）；大地图领域/醉心跟随不判为战斗机制。判据 `HysilensBarrierRetaliationTest.techniqueEntersBattleWithTwoDistinctTalentDots`。"
   ],
   "rules": [
     {
@@ -43,6 +43,11 @@
       ],
       "do": [
         {
+          "op": "REMOVE_STATE",
+          "buff": "internal:1410/echo_tally",
+          "target": "all_enemies"
+        },
+        {
           "op": "MODIFY_ATTR",
           "attribute": "ATTACK",
           "percent": -0.15,
@@ -65,7 +70,7 @@
           "amount": 1
         }
       ],
-      "_note": "⭐ 2026-09-30 转正 ✓：「海瑟音**展开结界**，使敌方目标攻击力降低 15%、防御力降低 25%…结界持续 3 回合，自身每回合开始时减 1。当海瑟音陷入无法战斗状态时，结界也会被解除」—— ⚠ 旧登记担心“用普通的 `turns: 3` 写会在**结界结束后**仍留着” ✗。⭐ 答案不是新 op，而是**同名** ✓：两句都带 `buff: 结界` + 同一个 `turns: 3` + `ticksOn: self` ⇒ 时间一到两句一起没 ✓；而「她倒下时结界也被解除」由 `removeBuffsAnchoredTo` 承担 ✓（⚠ 同样依赖 (b)：`ticks_on` 直到 `b275250` 才真正接在 `MODIFY_ATTR` 上 ✓）。 ✅ 2026-12-20：行迹 征服的剑旗 的「每当海瑟音展开结界时，恢复1个战技点」→ 本条 ULT_CAST 的末尾追加 `GAIN_SKILL_POINT 1`（与 `trace_conquest_banner_opens_zone_and_refunds_sp` 的开场结界同款）。",
+      "_note": "⭐ 2026-09-30 转正 ✓：「海瑟音**展开结界**，使敌方目标攻击力降低 15%、防御力降低 25%…结界持续 3 回合，自身每回合开始时减 1。当海瑟音陷入无法战斗状态时，结界也会被解除」—— ⚠ 旧登记担心“用普通的 `turns: 3` 写会在**结界结束后**仍留着” ✗。⭐ 答案不是新 op，而是**同名** ✓：两句都带 `buff: 结界` + 同一个 `turns: 3` + `ticksOn: self` ⇒ 时间一到两句一起没 ✓；而「她倒下时结界也被解除」由 `removeBuffsAnchoredTo` 承担 ✓（⚠ 同样依赖 (b)：`ticks_on` 直到 `b275250` 才真正接在 `MODIFY_ATTR` 上 ✓）。 ✅ 2026-12-20：行迹 征服的剑旗 的「每当海瑟音展开结界时，恢复1个战技点」→ 本条 ULT_CAST 的末尾追加 `GAIN_SKILL_POINT 1`（与 `trace_conquest_banner_opens_zone_and_refunds_sp` 的开场结界同款）。 ⭐ 2026-12-20 收口：结界伤害计数治理——开结界时先清空 all_enemies 的 `internal:1410/echo_tally`，避免旧结界的余数落到新结界。结界相关的两条减攻防与 E4 减抗仍同名同寿、倒下即摘；新增的触发规则只在目标仍有 `char:1410/barrier` 且有计数时行动，过期后的陈旧计数不会生效。",
       "source": "1410 海瑟音 终结技 绝海回涛，噬魂舞曲: 「海瑟音展开结界，使敌方目标攻击力降低15.00%，防御力降低25.00%…结界持续3回合」"
     },
     {
@@ -128,7 +133,7 @@
         }
       ],
       "source": "1415 昔涟 忆灵技能 22 「献予「海洋」之诗」（数据槽位 22，SkillID 1141522）：「单次生效，对海瑟音施放时，使海瑟音获得【暖流】。…**本场战斗中，海瑟音造成的伤害提高 #1%**…」",
-      "_note": "⭐ 形状照 1414 的浪漫之诗与 1406 的诡计之诗（**同一属性、同一目标、永久**）。⭐ **实测**：`#1` 随等级变（0.6 → 0.72）⇒ `percent_from_cast_param: 0`（施放技能就是本条诗）。⛔ 同句最后一句（使目标身上的**持续伤害立即产生**相当于原伤害 `#2%`/`#3%` 的伤害）**仍登记**，★ 形状已有先例：`characters/1111.json` 的 「使其当前承受的裂伤状态**立即产生 1 次**相当于原伤害 85% 的伤害」。"
+      "_note": "⭐ 形状照 1414 的浪漫之诗与 1406 的诡计之诗（**同一属性、同一目标、永久**）。⭐ **实测**：`#1` 随等级变（0.6 → 0.72）⇒ `percent_from_cast_param: 0`（施放技能就是本条诗）。✅ 同句最后一句（使目标身上的**持续伤害立即产生**相当于原伤害 `#2%`/`#3%` 的伤害）已由 `ocean_ode_ticks_basic_*`/`ocean_ode_ticks_skill_*` 的 TICK_DOT 落地（见 _gaps #2）。"
     },
     {
       "id": "ocean_ode_captures_both_overflow_shares",
@@ -518,7 +523,7 @@
         }
       ],
       "source": "1410 海瑟音 星魂 1 你问我心为何悲伤: 「海瑟音在场时，我方目标造成的持续伤害为原伤害的116%…」 参数 = [1.16, 1]",
-      "_note": "「我方目标造成的**持续伤害为原伤害的 116%**」—— `MODIFY_ATTR DOT_DAMAGE_BOOST 0.16` + `all_allies` ✓（这条属性在**施加者**的增伤区里，`1 + Σ` 的形态 ⇒ `0.16` 就是「116%」；不是 `0.16 ×` 的独立乘法）。⚠ 「海瑟音在场时」不需要单独的门：她的规则只在她活着时被问 ✓。⛔ **同句后半未写**：「天赋使敌人陷入风化/裂伤/灼烧/触电时有 100% 基础概率**额外**使其中一次与原效果相同、且**可同时存在**的同类状态」—— 她**天赋的 DoT 植入本身还没写**（`_gaps` 已登记），没有触发点。",
+      "_note": "「我方目标造成的**持续伤害为原伤害的 116%**」—— `MODIFY_ATTR DOT_DAMAGE_BOOST 0.16` + `all_allies` ✓（这条属性在**施加者**的增伤区里，`1 + Σ` 的形态 ⇒ `0.16` 就是「116%」；不是 `0.16 ×` 的独立乘法）。⚠ 「海瑟音在场时」不需要单独的门：她的规则只在她活着时被问 ✓。✅ **同句后半已落地**：「天赋使敌人陷入…时有100%基础概率额外使其陷入一次与原效果相同且可同时存在的同类状态」= APPLY_RANDOM_DOT 的 `extra_copy_from_eidolon:1`，主层成功后对同目标另建一份同 element/buff/magnitude/turns 的独立 DotBuff，同样过基础概率。判据 `Hysilens1410Test.theFirstEidolonAddsAnExtraCoexistingTalentDot`。",
       "_status": "implemented"
     },
     {
@@ -945,6 +950,409 @@
       ],
       "source": "1410 海瑟音 天赋 海妖在欢唱 (141004, Enhance): 「我方目标攻击时，海瑟音有100%的基础概率使被击中的敌方目标陷入风化/裂伤/灼烧/触电其中1种状态，且会优先陷入不同的状态。」；星魂 1：「海瑟音通过天赋使敌人陷入风化/裂伤/灼烧/触电状态时，有100%的基础概率额外使其陷入一次与原天赋效果相同，且可同时存在的风化/裂伤/灼烧/触电状态。」",
       "_note": "「我方目标攻击时，海瑟音有100%基础概率使被击中的敌方目标陷入风化/裂伤/灼烧/触电其中1种状态，且会优先陷入不同的状态」= `ALLY_ATTACK` + actor is_ally → 新 op `APPLY_RANDOM_DOT`（每目标先筛掉已持有的 dot:状态，再在候选里均匀随机选1；若四种都有则从全部选项选）；base_chance:1 走命中/抵抗管线。四选项：Wind→`dot:wind_shear`、Fire→`dot:burn`、Thunder→`dot:shock` 均 `self_attr:ATTACK` × `TALENT:1` Lv10=.25、turns2；Physical→`dot:bleed` 为 `target_max_hp` × `TALENT:2`=.20，cap `self_attr:ATTACK` × `TALENT:1`=.25，turns2。判据 `Hysilens1410Test.talentChoosesOneRandomDotAndPrefersTheMissingState`。 ⭐ 星魂1后半：同一 `APPLY_RANDOM_DOT` 效果加 `extra_copy_from_eidolon:1`——当规则主人（Character）eidolon>=1 时，主 DoT 成功施加后，对同一目标再创建一次同 element/同 buff/同 magnitude/同 turns 的 **新 DotBuff**（可同时存在，独立一层），同样走 100% base_chance 的 tryApplyDebuff。判据 `Hysilens1410Test.theFirstEidolonAddsAnExtraCoexistingTalentDot`。"
+    },
+    {
+      "on": "DAMAGE_SETTLED",
+      "id": "ult_barrier_records_each_dot_taken",
+      "when": [
+        "damage_type_is DOT",
+        "target has_state char:1410/barrier",
+        "!self has_state internal:1410/echo_guard",
+        "eidolon < 6"
+      ],
+      "do": [
+        {
+          "op": "ADD_STACK",
+          "buff": "internal:1410/echo_tally",
+          "amount": 1,
+          "max_stacks": 8,
+          "permanent": true,
+          "target": "target"
+        }
+      ],
+      "source": "1410 海瑟音 终结技 绝海回涛，噬魂舞曲: 「处于结界中的敌方目标每受到1次持续伤害，海瑟音对其造成等同于自身80.00%攻击力的物理属性持续伤害，该伤害在每回合开始时或我方目标单次攻击后触发，且最多触发8次。该伤害不会重复触发此效果。结界持续3回合，自身每回合开始时结界持续回合数减1。当海瑟音陷入无法战斗状态时，结界也会被解除。」",
+      "_note": "「处于结界中的敌方目标每受到1次持续伤害」记账：DAMAGE_SETTLED + `damage_type_is DOT` + 目标仍在结界 `target has_state char:1410/barrier` + `!self has_state internal:1410/echo_guard` → 给该目标 ADD_STACK `internal:1410/echo_tally` 1层，max_stacks 8。每个 DOT 实例各记1层；guard 用于保证海瑟音自己的报复性持续伤害「不会重复触发此效果」。计数在每次检查点按实际层数逐发结算后清零，未打出的余数不留到下次。",
+      "max_eidolon": 5
+    },
+    {
+      "on": "DAMAGE_SETTLED",
+      "id": "ult_barrier_records_each_dot_taken_e6",
+      "when": [
+        "damage_type_is DOT",
+        "target has_state char:1410/barrier",
+        "!self has_state internal:1410/echo_guard"
+      ],
+      "do": [
+        {
+          "op": "ADD_STACK",
+          "buff": "internal:1410/echo_tally",
+          "amount": 1,
+          "max_stacks": 12,
+          "permanent": true,
+          "target": "target"
+        }
+      ],
+      "source": "1410 海瑟音 终结技 绝海回涛，噬魂舞曲: 「处于结界中的敌方目标每受到1次持续伤害，海瑟音对其造成等同于自身80.00%攻击力的物理属性持续伤害，该伤害在每回合开始时或我方目标单次攻击后触发，且最多触发8次。该伤害不会重复触发此效果。结界持续3回合，自身每回合开始时结界持续回合数减1。当海瑟音陷入无法战斗状态时，结界也会被解除。」",
+      "_note": "「处于结界中的敌方目标每受到1次持续伤害」记账：DAMAGE_SETTLED + `damage_type_is DOT` + 目标仍在结界 `target has_state char:1410/barrier` + `!self has_state internal:1410/echo_guard` → 给该目标 ADD_STACK `internal:1410/echo_tally` 1层，max_stacks 12。每个 DOT 实例各记1层；guard 用于保证海瑟音自己的报复性持续伤害「不会重复触发此效果」。计数在每次检查点按实际层数逐发结算后清零，未打出的余数不留到下次。",
+      "min_eidolon": 6
+    },
+    {
+      "on": "ALLY_ATTACK",
+      "id": "ult_barrier_echo_on_ally_attack",
+      "when": [
+        "actor is_ally",
+        "any_enemy has_state internal:1410/echo_tally",
+        "!self has_state internal:1410/echo_guard",
+        "eidolon < 6"
+      ],
+      "do": [
+        {
+          "op": "APPLY_BUFF",
+          "buff": "internal:1410/echo_guard",
+          "turns": 1,
+          "target": "self"
+        },
+        {
+          "op": "DAMAGE",
+          "scale": "self_attr:ATTACK",
+          "percent_from": {
+            "type": "skill_param",
+            "skill": "ULTRA",
+            "index": 3
+          },
+          "element": "Physical",
+          "damage_type": "DOT",
+          "target": "all_enemies",
+          "target_when": [
+            "target has_state char:1410/barrier",
+            "target has_state internal:1410/echo_tally"
+          ],
+          "times_from": "target_stacks:internal:1410/echo_tally"
+        },
+        {
+          "op": "REMOVE_STATE",
+          "buff": "internal:1410/echo_guard",
+          "target": "self"
+        },
+        {
+          "op": "REMOVE_STATE",
+          "buff": "internal:1410/echo_tally",
+          "target": "all_enemies"
+        }
+      ],
+      "source": "1410 海瑟音 终结技 绝海回涛，噬魂舞曲: 「处于结界中的敌方目标每受到1次持续伤害，海瑟音对其造成等同于自身80.00%攻击力的物理属性持续伤害，该伤害在每回合开始时或我方目标单次攻击后触发，且最多触发8次。该伤害不会重复触发此效果。」",
+      "_note": "结界报复持续伤害的检查点：ALLY_ATTACK（我方单次主动攻击结算后） + actor is_ally + 有敌人带 `internal:1410/echo_tally` + 自身不在 guard 中 → 先给海瑟音 APPLY_BUFF guard，再 `DAMAGE scale:self_attr:ATTACK` 对 `all_enemies` 中仍带 barrier 与 tally 的每个敌人按 `times_from: target_stacks:<tally>` 各打自己的层数次：每次伤害是 `damage_type: DOT` 的物理持续伤害，基础用 `skill_param ULTRA:3`（当前等级80%）。随后摘 guard 并清空所有 tally。guard 在 DAMAGE 的同步 DAMAGE_SETTLED 与 FOLLOW_UP 回调期间都在，所以报复伤害不记账、不递归；按目标各自计数且死亡目标被跳过。 E0–E5（when: eidolon < 6）：每个 DOT 实例一层，单次累计最多8层。",
+      "max_eidolon": 5
+    },
+    {
+      "on": "ALLY_ATTACK",
+      "id": "ult_barrier_echo_on_ally_attack_e6",
+      "when": [
+        "actor is_ally",
+        "any_enemy has_state internal:1410/echo_tally",
+        "!self has_state internal:1410/echo_guard"
+      ],
+      "do": [
+        {
+          "op": "APPLY_BUFF",
+          "buff": "internal:1410/echo_guard",
+          "turns": 1,
+          "target": "self"
+        },
+        {
+          "op": "DAMAGE",
+          "scale": "self_attr:ATTACK",
+          "percent_from": {
+            "type": "mul",
+            "inputs": [
+              {
+                "type": "skill_param",
+                "skill": "ULTRA",
+                "index": 3
+              },
+              {
+                "type": "const",
+                "value": 1.2
+              }
+            ]
+          },
+          "element": "Physical",
+          "damage_type": "DOT",
+          "target": "all_enemies",
+          "target_when": [
+            "target has_state char:1410/barrier",
+            "target has_state internal:1410/echo_tally"
+          ],
+          "times_from": "target_stacks:internal:1410/echo_tally"
+        },
+        {
+          "op": "REMOVE_STATE",
+          "buff": "internal:1410/echo_guard",
+          "target": "self"
+        },
+        {
+          "op": "REMOVE_STATE",
+          "buff": "internal:1410/echo_tally",
+          "target": "all_enemies"
+        }
+      ],
+      "source": "1410 海瑟音 星魂 6 沉没的你，何日返乡: 「结界持续期间，每回合开始时或我方目标单次攻击后，触发海瑟音物理持续伤害效果的次数上限提高至12次，且造成的伤害倍率提高20%。」",
+      "_note": "结界报复持续伤害的检查点：ALLY_ATTACK（我方单次主动攻击结算后） + actor is_ally + 有敌人带 `internal:1410/echo_tally` + 自身不在 guard 中 → 先给海瑟音 APPLY_BUFF guard，再 `DAMAGE scale:self_attr:ATTACK` 对 `all_enemies` 中仍带 barrier 与 tally 的每个敌人按 `times_from: target_stacks:<tally>` 各打自己的层数次：每次伤害是 `damage_type: DOT` 的物理持续伤害，E6 用 `skill_param ULTRA:3 × 1.2`（80%×1.2=96%）。随后摘 guard 并清空所有 tally。guard 在 DAMAGE 的同步 DAMAGE_SETTLED 与 FOLLOW_UP 回调期间都在，所以报复伤害不记账、不递归；按目标各自计数且死亡目标被跳过。 E6：触发次数上限12层、倍率+20%。",
+      "min_eidolon": 6
+    },
+    {
+      "on": "FOLLOW_UP",
+      "id": "ult_barrier_echo_on_ally_followup",
+      "when": [
+        "actor is_ally",
+        "any_enemy has_state internal:1410/echo_tally",
+        "!self has_state internal:1410/echo_guard",
+        "eidolon < 6"
+      ],
+      "do": [
+        {
+          "op": "APPLY_BUFF",
+          "buff": "internal:1410/echo_guard",
+          "turns": 1,
+          "target": "self"
+        },
+        {
+          "op": "DAMAGE",
+          "scale": "self_attr:ATTACK",
+          "percent_from": {
+            "type": "skill_param",
+            "skill": "ULTRA",
+            "index": 3
+          },
+          "element": "Physical",
+          "damage_type": "DOT",
+          "target": "all_enemies",
+          "target_when": [
+            "target has_state char:1410/barrier",
+            "target has_state internal:1410/echo_tally"
+          ],
+          "times_from": "target_stacks:internal:1410/echo_tally"
+        },
+        {
+          "op": "REMOVE_STATE",
+          "buff": "internal:1410/echo_guard",
+          "target": "self"
+        },
+        {
+          "op": "REMOVE_STATE",
+          "buff": "internal:1410/echo_tally",
+          "target": "all_enemies"
+        }
+      ],
+      "source": "1410 海瑟音 终结技 绝海回涛，噬魂舞曲: 「处于结界中的敌方目标每受到1次持续伤害，海瑟音对其造成等同于自身80.00%攻击力的物理属性持续伤害，该伤害在每回合开始时或我方目标单次攻击后触发，且最多触发8次。该伤害不会重复触发此效果。」",
+      "_note": "结界报复持续伤害的检查点：FOLLOW_UP（我方追加攻击结算后；DOT/额外伤害也走此事件） + actor is_ally + 有敌人带 `internal:1410/echo_tally` + 自身不在 guard 中 → 先给海瑟音 APPLY_BUFF guard，再 `DAMAGE scale:self_attr:ATTACK` 对 `all_enemies` 中仍带 barrier 与 tally 的每个敌人按 `times_from: target_stacks:<tally>` 各打自己的层数次：每次伤害是 `damage_type: DOT` 的物理持续伤害，基础用 `skill_param ULTRA:3`（当前等级80%）。随后摘 guard 并清空所有 tally。guard 在 DAMAGE 的同步 DAMAGE_SETTLED 与 FOLLOW_UP 回调期间都在，所以报复伤害不记账、不递归；按目标各自计数且死亡目标被跳过。 E0–E5（when: eidolon < 6）：每个 DOT 实例一层，单次累计最多8层。",
+      "max_eidolon": 5
+    },
+    {
+      "on": "FOLLOW_UP",
+      "id": "ult_barrier_echo_on_ally_followup_e6",
+      "when": [
+        "actor is_ally",
+        "any_enemy has_state internal:1410/echo_tally",
+        "!self has_state internal:1410/echo_guard"
+      ],
+      "do": [
+        {
+          "op": "APPLY_BUFF",
+          "buff": "internal:1410/echo_guard",
+          "turns": 1,
+          "target": "self"
+        },
+        {
+          "op": "DAMAGE",
+          "scale": "self_attr:ATTACK",
+          "percent_from": {
+            "type": "mul",
+            "inputs": [
+              {
+                "type": "skill_param",
+                "skill": "ULTRA",
+                "index": 3
+              },
+              {
+                "type": "const",
+                "value": 1.2
+              }
+            ]
+          },
+          "element": "Physical",
+          "damage_type": "DOT",
+          "target": "all_enemies",
+          "target_when": [
+            "target has_state char:1410/barrier",
+            "target has_state internal:1410/echo_tally"
+          ],
+          "times_from": "target_stacks:internal:1410/echo_tally"
+        },
+        {
+          "op": "REMOVE_STATE",
+          "buff": "internal:1410/echo_guard",
+          "target": "self"
+        },
+        {
+          "op": "REMOVE_STATE",
+          "buff": "internal:1410/echo_tally",
+          "target": "all_enemies"
+        }
+      ],
+      "source": "1410 海瑟音 星魂 6 沉没的你，何日返乡: 「结界持续期间，每回合开始时或我方目标单次攻击后，触发海瑟音物理持续伤害效果的次数上限提高至12次，且造成的伤害倍率提高20%。」",
+      "_note": "结界报复持续伤害的检查点：FOLLOW_UP（我方追加攻击结算后；DOT/额外伤害也走此事件） + actor is_ally + 有敌人带 `internal:1410/echo_tally` + 自身不在 guard 中 → 先给海瑟音 APPLY_BUFF guard，再 `DAMAGE scale:self_attr:ATTACK` 对 `all_enemies` 中仍带 barrier 与 tally 的每个敌人按 `times_from: target_stacks:<tally>` 各打自己的层数次：每次伤害是 `damage_type: DOT` 的物理持续伤害，E6 用 `skill_param ULTRA:3 × 1.2`（80%×1.2=96%）。随后摘 guard 并清空所有 tally。guard 在 DAMAGE 的同步 DAMAGE_SETTLED 与 FOLLOW_UP 回调期间都在，所以报复伤害不记账、不递归；按目标各自计数且死亡目标被跳过。 E6：触发次数上限12层、倍率+20%。",
+      "min_eidolon": 6
+    },
+    {
+      "on": "TURN_START",
+      "id": "ult_barrier_echo_on_turn_start",
+      "when": [
+        "actor is_ally",
+        "any_enemy has_state internal:1410/echo_tally",
+        "!self has_state internal:1410/echo_guard",
+        "eidolon < 6"
+      ],
+      "do": [
+        {
+          "op": "APPLY_BUFF",
+          "buff": "internal:1410/echo_guard",
+          "turns": 1,
+          "target": "self"
+        },
+        {
+          "op": "DAMAGE",
+          "scale": "self_attr:ATTACK",
+          "percent_from": {
+            "type": "skill_param",
+            "skill": "ULTRA",
+            "index": 3
+          },
+          "element": "Physical",
+          "damage_type": "DOT",
+          "target": "all_enemies",
+          "target_when": [
+            "target has_state char:1410/barrier",
+            "target has_state internal:1410/echo_tally"
+          ],
+          "times_from": "target_stacks:internal:1410/echo_tally"
+        },
+        {
+          "op": "REMOVE_STATE",
+          "buff": "internal:1410/echo_guard",
+          "target": "self"
+        },
+        {
+          "op": "REMOVE_STATE",
+          "buff": "internal:1410/echo_tally",
+          "target": "all_enemies"
+        }
+      ],
+      "source": "1410 海瑟音 终结技 绝海回涛，噬魂舞曲: 「处于结界中的敌方目标每受到1次持续伤害，海瑟音对其造成等同于自身80.00%攻击力的物理属性持续伤害，该伤害在每回合开始时或我方目标单次攻击后触发，且最多触发8次。该伤害不会重复触发此效果。」",
+      "_note": "结界报复持续伤害的检查点：TURN_START（任意单位回合开始，周期 DOT 已在 beforeMove 的 tickDots 中先结算并入账） + actor is_ally + 有敌人带 `internal:1410/echo_tally` + 自身不在 guard 中 → 先给海瑟音 APPLY_BUFF guard，再 `DAMAGE scale:self_attr:ATTACK` 对 `all_enemies` 中仍带 barrier 与 tally 的每个敌人按 `times_from: target_stacks:<tally>` 各打自己的层数次：每次伤害是 `damage_type: DOT` 的物理持续伤害，基础用 `skill_param ULTRA:3`（当前等级80%）。随后摘 guard 并清空所有 tally。guard 在 DAMAGE 的同步 DAMAGE_SETTLED 与 FOLLOW_UP 回调期间都在，所以报复伤害不记账、不递归；按目标各自计数且死亡目标被跳过。 E0–E5（when: eidolon < 6）：每个 DOT 实例一层，单次累计最多8层。",
+      "max_eidolon": 5
+    },
+    {
+      "on": "TURN_START",
+      "id": "ult_barrier_echo_on_turn_start_e6",
+      "when": [
+        "actor is_ally",
+        "any_enemy has_state internal:1410/echo_tally",
+        "!self has_state internal:1410/echo_guard"
+      ],
+      "do": [
+        {
+          "op": "APPLY_BUFF",
+          "buff": "internal:1410/echo_guard",
+          "turns": 1,
+          "target": "self"
+        },
+        {
+          "op": "DAMAGE",
+          "scale": "self_attr:ATTACK",
+          "percent_from": {
+            "type": "mul",
+            "inputs": [
+              {
+                "type": "skill_param",
+                "skill": "ULTRA",
+                "index": 3
+              },
+              {
+                "type": "const",
+                "value": 1.2
+              }
+            ]
+          },
+          "element": "Physical",
+          "damage_type": "DOT",
+          "target": "all_enemies",
+          "target_when": [
+            "target has_state char:1410/barrier",
+            "target has_state internal:1410/echo_tally"
+          ],
+          "times_from": "target_stacks:internal:1410/echo_tally"
+        },
+        {
+          "op": "REMOVE_STATE",
+          "buff": "internal:1410/echo_guard",
+          "target": "self"
+        },
+        {
+          "op": "REMOVE_STATE",
+          "buff": "internal:1410/echo_tally",
+          "target": "all_enemies"
+        }
+      ],
+      "source": "1410 海瑟音 星魂 6 沉没的你，何日返乡: 「结界持续期间，每回合开始时或我方目标单次攻击后，触发海瑟音物理持续伤害效果的次数上限提高至12次，且造成的伤害倍率提高20%。」",
+      "_note": "结界报复持续伤害的检查点：TURN_START（任意单位回合开始，周期 DOT 已在 beforeMove 的 tickDots 中先结算并入账） + actor is_ally + 有敌人带 `internal:1410/echo_tally` + 自身不在 guard 中 → 先给海瑟音 APPLY_BUFF guard，再 `DAMAGE scale:self_attr:ATTACK` 对 `all_enemies` 中仍带 barrier 与 tally 的每个敌人按 `times_from: target_stacks:<tally>` 各打自己的层数次：每次伤害是 `damage_type: DOT` 的物理持续伤害，E6 用 `skill_param ULTRA:3 × 1.2`（80%×1.2=96%）。随后摘 guard 并清空所有 tally。guard 在 DAMAGE 的同步 DAMAGE_SETTLED 与 FOLLOW_UP 回调期间都在，所以报复伤害不记账、不递归；按目标各自计数且死亡目标被跳过。 E6：触发次数上限12层、倍率+20%。",
+      "min_eidolon": 6
+    },
+    {
+      "on": "BATTLE_START",
+      "id": "technique_inflicts_two_distinct_talent_dots",
+      "when": [
+        "self has_state sys:technique"
+      ],
+      "do": [
+        {
+          "op": "APPLY_RANDOM_DOT",
+          "dot_options": [
+            {
+              "element": "Wind",
+              "buff": "dot:wind_shear",
+              "scale": "self_attr:ATTACK",
+              "percent_from_skill_param": "TALENT:1"
+            },
+            {
+              "element": "Fire",
+              "buff": "dot:burn",
+              "scale": "self_attr:ATTACK",
+              "percent_from_skill_param": "TALENT:1"
+            },
+            {
+              "element": "Thunder",
+              "buff": "dot:shock",
+              "scale": "self_attr:ATTACK",
+              "percent_from_skill_param": "TALENT:1"
+            },
+            {
+              "element": "Physical",
+              "buff": "dot:bleed",
+              "scale": "target_max_hp",
+              "percent_from_skill_param": "TALENT:2",
+              "cap_scale": "self_attr:ATTACK",
+              "cap_percent_from_skill_param": "TALENT:1"
+            }
+          ],
+          "turns": 2,
+          "base_chance": 1,
+          "times": 2,
+          "target": "all_enemies"
+        }
+      ],
+      "source": "1410 海瑟音 秘技 于海的栖息地: 「与处于【醉心】状态下的敌人进入战斗后，有100%的基础概率使敌方每个单体目标陷入与海瑟音天赋效果相同的风化/裂伤/灼烧/触电其中2种状态。」",
+      "_note": "秘技的战斗层效果：「进入战斗后，有100%基础概率使敌方每个单体目标陷入与天赋效果相同的…其中2种状态」= BATTLE_START + self has_state sys:technique → 给 all_enemies 的每个目标 APPLY_RANDOM_DOT，选项/倍率/持续时间逐字复用天赋的四种（风/火/雷为 ATK×TALENT:1，裂伤为 target_max_hp×TALENT:2 capped ATK×TALENT:1，turns2），base_chance:1 逐目标过效果命中/抵抗，effect-level `times:2` 做两次选择；APPLY_RANDOM_DOT 每次优先未持有的状态，所以成功两次即得到两个不同状态。模板不带 E1 的 extra_copy_from_eidolon（额外一份只属于「天赋使敌人陷入」）。⚠ 大地图的20秒持续领域、【醉心】不攻击/跟随、我方最多一个领域属于战斗外移动/寻敌，不建模；战斗内结算以进入战斗时为起点。判据 `HysilensBarrierRetaliationTest.techniqueEntersBattleWithTwoDistinctTalentDots`。"
     }
   ],
   "resources": [

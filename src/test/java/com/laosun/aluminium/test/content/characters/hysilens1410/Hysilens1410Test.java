@@ -123,6 +123,7 @@ public class Hysilens1410Test {
         Enemy baselineEnemy = BattleFixture.dummy();
         Battle baselineBattle = BattleFixture.started(List.of(baselineHysilens), List.of(baselineEnemy), fixed());
         baselineBattle.processRequests();
+        baselineEnemy.getBuffManager().removeState("char:1410/barrier");
         double baselineBefore = baselineEnemy.getCurrentHp();
         baselineBattle.castImmediate(baselineHysilens.getSkills().get(SkillType.ULTRA),
                 baselineHysilens, List.of(baselineEnemy));
@@ -133,6 +134,8 @@ public class Hysilens1410Test {
         Enemy enemy = BattleFixture.dummy();
         Battle battle = BattleFixture.started(List.of(hysilens), List.of(enemy), fixed());
         battle.processRequests();
+        // Isolate the trace's 150% detonation from the barrier's separate "answer every DoT taken" clause.
+        enemy.getBuffManager().removeState("char:1410/barrier");
         enemy.getBuffManager().addBuff(new com.laosun.aluminium.buff.DotBuff(hysilens,
                 com.laosun.aluminium.enums.DamageElement.FIRE, 20_000, 3));
         enemy.getBuffManager().addBuff(new com.laosun.aluminium.buff.DotBuff(hysilens,

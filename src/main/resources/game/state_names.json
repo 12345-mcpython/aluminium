@@ -1577,9 +1577,31 @@
       "name": "char:1410/barrier",
       "owner": "1410",
       "kind": "char",
-      "used_by": [],
+      "used_by": [
+        "1410"
+      ],
       "zh": "结界",
       "key": "char:1410/barrier"
+    },
+    {
+      "name": "internal:1410/echo_tally",
+      "owner": "1410",
+      "kind": "internal",
+      "used_by": [
+        "1410"
+      ],
+      "zh": "海瑟音结界内每个敌方累积的待触发持续伤害次数",
+      "key": "internal:1410/echo_tally"
+    },
+    {
+      "name": "internal:1410/echo_guard",
+      "owner": "1410",
+      "kind": "internal",
+      "used_by": [
+        "1410"
+      ],
+      "zh": "海瑟音结界报复持续伤害期间防重复记账守卫",
+      "key": "internal:1410/echo_guard"
     },
     {
       "name": "char:1410/warm_current",
