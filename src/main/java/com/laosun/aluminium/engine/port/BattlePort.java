@@ -85,6 +85,13 @@ public interface BattlePort {
     public double applyEnergyGain(CanHit target, EnergyGain gain);
     public double applyTrueDamage(CanHit attacker, CanHit target, DamageElement element, double base);
     public double elationLaughMultiplier();
+    public double elationLaughMultiplier(CanHit dealer);
+
+    /**
+     * The extra laugh points a marked dealer folds in addition to the ordinary merged count ("teammates' frozen
+     * gifts", 1511's Eidolon 4). Zero for every dealer that does not carry the marker.
+     */
+    public int elationExtraAllyGiftPoints(CanHit dealer);
 
     /**
      * The laugh POINTS a settlement of Elation damage folds with right now: the cast's own count while that cast is

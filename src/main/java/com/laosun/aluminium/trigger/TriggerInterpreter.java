@@ -1923,7 +1923,8 @@ public final class TriggerInterpreter {
      * @param floor         the floor the effect declares, or {@code null}
      * @return the factor
      */
-    static double laughFactor(TriggerContext ctx, Magnitude magnitude, Double countedLaughs, NumberProvider floor) {
+    static double laughFactor(TriggerContext ctx, Magnitude magnitude, Double countedLaughs, NumberProvider floor,
+                              CanHit dealer) {
         double laughs;
         if (countedLaughs != null) {
             if (countedLaughs < 0) {
@@ -1941,6 +1942,9 @@ public final class TriggerInterpreter {
                         + "; a laugh count cannot be negative (source: " + ctx.ruleId() + ")");
             }
             laughs = Math.max(laughs, atLeast);
+        }
+        if (ctx != null && ctx.battle() != null) {
+            laughs += ctx.battle().elationExtraAllyGiftPoints(dealer);
         }
         return BattlePort.laughCurve(laughs);
     }
@@ -2374,7 +2378,7 @@ public final class TriggerInterpreter {
                     + " damage: a laugh count is folded into Elation damage and nowhere else (source: " + ctx.ruleId() + ")");
         }
         double settledBase = damageType == DamageType.ELATION
-                ? base * (1 + elationDegreeSource.getAttribute(com.laosun.aluminium.enums.AttributeType.ELATION_DAMAGE_BOOST).get()) * (1 + elationSource.getAttribute(com.laosun.aluminium.enums.AttributeType.ELATION_DAMAGE_AMP).get()) * laughFactor(ctx, magnitude, args.countedLaughs(), args.countedLaughsAtLeast())
+                ? base * (1 + elationDegreeSource.getAttribute(com.laosun.aluminium.enums.AttributeType.ELATION_DAMAGE_BOOST).get()) * (1 + elationSource.getAttribute(com.laosun.aluminium.enums.AttributeType.ELATION_DAMAGE_AMP).get()) * laughFactor(ctx, magnitude, args.countedLaughs(), args.countedLaughsAtLeast(), attacker)
                 : base;
         // `damage_type: "TRUE"` is true damage: it SKIPS every zone. Without this branch the op stamps the
         // TYPE and still went through `applyAdditionalDamage`, so the instance was labelled TRUE while defence and
@@ -2470,7 +2474,6 @@ public final class TriggerInterpreter {
         return category;
     }
 }
-
 
 
 

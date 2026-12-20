@@ -961,7 +961,7 @@ public final class TriggerEffects {
             amountOf *= 1 + attacker.getAttribute(
                     com.laosun.aluminium.enums.AttributeType.ELATION_DAMAGE_AMP).get();
             amountOf *= TriggerInterpreter.laughFactor(ctx.firing(), args.magnitude(), args.countedLaughs(),
-                    args.countedLaughsAtLeast());
+                    args.countedLaughsAtLeast(), attacker);
         } else if (args.countedLaughsAtLeast() != null) {
             // A floor on the laugh count is folded into Elation damage and nowhere else, so an addition scoped to any
             // other type refuses it rather than reading a number nobody folds.

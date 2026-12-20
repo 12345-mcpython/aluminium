@@ -1476,6 +1476,18 @@ public class Battle implements BattlePort {
     public static final String ELATION_COUNTS_AS_FOLLOW_UP_STATE = "sys:elation_counts_as_follow_up";
 
     /**
+     * 「星神★阿哈造成的欢愉伤害，会额外计入队友持有的【好活当赏】总和的100%」 (1511's Eidolon 4):
+     * content applies this marker to Aha, and Elation settlement adds every OTHER holder's frozen gift count once
+     * more when the dealer carries it.
+     *
+     * <p>The ordinary merged snapshot already counts every holder once for everyone. This marker adds only the
+     * teammates' share a second time, which is what the sentence's 「额外计入」 states. Keeping it on the dealer
+     * rather than the rule owner matters for a rule whose damage is attributed to another unit (1511's emissary
+     * follow-up): only Aha's own instances receive the extra count.
+     */
+    public static final String ELATION_ADDS_ALLY_GIFTS_STATE = "sys:elation_adds_ally_gifts";
+
+    /**
      * 「阿兰可以抵抗除持续伤害外的所有伤害」 (1008's trace 抗御): content applies this marker at battle start when his
      * HP is at or below 50%; {@code DamageService.assemble} returns 0 for every incoming instance except
      * {@code DamageType.DOT}. The trace's own rule removes the state after an enemy attack.
@@ -1582,6 +1594,26 @@ public class Battle implements BattlePort {
      */
     public double elationLaughMultiplier() {
         return BattlePort.laughCurve(elationLaughPoints());
+    }
+
+    /**
+     * The laugh multiplier for an instance dealt by {@code dealer}: the ordinary count plus, when the dealer carries
+     * {@link #ELATION_ADDS_ALLY_GIFTS_STATE}, the frozen gifts held by teammates a second time.
+     */
+    public double elationLaughMultiplier(CanHit dealer) {
+        return BattlePort.laughCurve(elationLaughPoints() + elationExtraAllyGiftPoints(dealer));
+    }
+
+    /**
+     * The extra gift count the marked dealer folds on top of its ordinary count: the merged frozen gifts of every
+     * holder except itself. Unmarked dealers, and dealers holding no state, add nothing.
+     */
+    @Override
+    public int elationExtraAllyGiftPoints(CanHit dealer) {
+        if (dealer == null || !dealer.getBuffManager().hasState(ELATION_ADDS_ALLY_GIFTS_STATE)) {
+            return 0;
+        }
+        return Math.max(0, countedLaughPoints() - laughSnapshotOf(dealer));
     }
 
     /**
@@ -4348,7 +4380,6 @@ public class Battle implements BattlePort {
     }
 
 }
-
 
 
 

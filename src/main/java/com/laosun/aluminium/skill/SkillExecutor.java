@@ -1095,7 +1095,7 @@ public final class SkillExecutor {
         boolean elationFollowUp = damageType == DamageType.ELATION
                 && user.getBuffManager().hasState(Battle.ELATION_COUNTS_AS_FOLLOW_UP_STATE);
         double settledBase = damageType == DamageType.ELATION
-                ? base * (1 + user.getAttribute(com.laosun.aluminium.enums.AttributeType.ELATION_DAMAGE_BOOST).get()) * (1 + user.getAttribute(com.laosun.aluminium.enums.AttributeType.ELATION_DAMAGE_AMP).get()) * battle.elationLaughMultiplier()
+                ? base * (1 + user.getAttribute(com.laosun.aluminium.enums.AttributeType.ELATION_DAMAGE_BOOST).get()) * (1 + user.getAttribute(com.laosun.aluminium.enums.AttributeType.ELATION_DAMAGE_AMP).get()) * battle.elationLaughMultiplier(user)
                 : base;
         if (damageType == DamageType.ELATION && data != null
                 && data.getCategory() == SkillCategory.ELATION_DAMAGE) {
