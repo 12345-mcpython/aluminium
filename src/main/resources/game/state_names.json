@@ -2095,6 +2095,36 @@
       "key": "char:1502/barrier"
     },
     {
+      "name": "internal:1502/ult_aha_turn_pending",
+      "owner": "1502",
+      "kind": "internal",
+      "used_by": [
+        "1502"
+      ],
+      "zh": "爻光终结技已预约阿哈额外回合待开始",
+      "key": "internal:1502/ult_aha_turn_pending"
+    },
+    {
+      "name": "internal:1502/ult_aha_turn_active",
+      "owner": "1502",
+      "kind": "internal",
+      "used_by": [
+        "1502"
+      ],
+      "zh": "爻光终结技触发的阿哈额外回合进行中",
+      "key": "internal:1502/ult_aha_turn_active"
+    },
+    {
+      "name": "internal:1502/ult_aha_turn_boost",
+      "owner": "1502",
+      "kind": "internal",
+      "used_by": [
+        "1502"
+      ],
+      "zh": "爻光E4指定阿哈额外回合内我方全体欢愉技伤害×150%",
+      "key": "internal:1502/ult_aha_turn_boost"
+    },
+    {
       "name": "char:1503/aesthetic_original",
       "owner": "1503",
       "kind": "char",
