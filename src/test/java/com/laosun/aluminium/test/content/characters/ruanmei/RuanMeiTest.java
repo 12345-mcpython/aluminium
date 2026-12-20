@@ -9,6 +9,7 @@ import com.laosun.aluminium.entity.Enemy;
 import com.laosun.aluminium.enums.AttributeType;
 import com.laosun.aluminium.enums.SkillType;
 import com.laosun.aluminium.enums.TriggerEvent;
+import com.laosun.aluminium.model.DoubleValue;
 import com.laosun.aluminium.test.support.BattleFixture;
 import com.laosun.aluminium.trigger.TriggerPayload;
 import com.laosun.aluminium.utils.CharacterFactory;
@@ -236,6 +237,78 @@ public class RuanMeiTest {
     }
 
     // ==================================================================
+    // Traces and the Skill's Weakness Break Efficiency clause
+    // ==================================================================
+
+    /** 行迹: 「物体呼吸中」全队击破特攻 +20%; 「日消遐思长」她的回合开始回 5 点能量. */
+    @Test
+    public void tracesRaiseThePartysBreakEffectAndGiveHerEnergyOnHerTurn() {
+        Character freshHer = CharacterFactory.create(RUAN_MEI, LEVEL);
+        Character freshAlly = CharacterFactory.create(ALLY_1002, LEVEL);
+        double herBefore = freshHer.getAttribute(AttributeType.BREAKING_EFFECT).get();
+        double allyBefore = freshAlly.getAttribute(AttributeType.BREAKING_EFFECT).get();
+
+        Character ruanMei = CharacterFactory.create(RUAN_MEI, LEVEL);
+        Character ally = CharacterFactory.create(ALLY_1002, LEVEL);
+        Enemy enemy = BattleFixture.monster();
+        Battle battle = BattleFixture.started(List.of(ruanMei, ally), List.of(enemy), BattleFixture.seeded());
+        battle.processRequests();
+        Assertions.assertEquals(herBefore + 0.2, ruanMei.getAttribute(AttributeType.BREAKING_EFFECT).get(), EPS,
+                "「我方全体击破特攻提高20%」 includes her");
+        Assertions.assertEquals(allyBefore + 0.2, ally.getAttribute(AttributeType.BREAKING_EFFECT).get(), EPS,
+                "and the whole party");
+
+        ruanMei.setCurrentEnergy(10);
+        ally.setCurrentEnergy(10);
+        battle.fire(TriggerPayload.Simple.of(TriggerEvent.TURN_START, ally, ally, 0, 0));
+        Assertions.assertEquals(10, ruanMei.getCurrentEnergy(), EPS, "another unit's turn gives her nothing");
+        battle.fire(TriggerPayload.Simple.of(TriggerEvent.TURN_START, ruanMei, ruanMei, 0, 0));
+        Assertions.assertEquals(15, ruanMei.getCurrentEnergy(), EPS,
+                "「阮•梅的回合开始时，自身恢复5点能量」");
+    }
+
+    /**
+     * 战技: 「当阮•梅拥有【弦外音】时，我方全体伤害提高 32%，弱点击破效率提高 50%」;
+     * 行迹「落烛照水燃」: every 10% of Break Effect above 120% adds 6%, capped at 36%, while Overtone is held.
+     */
+    @Test
+    public void theOvertoneRaisesThePartysBreakEfficiencyAndTracesAddUp() {
+        Assertions.assertEquals(0, overtoneExtraDamageAt(1.10), EPS,
+                "below 120% Break Effect the trace adds nothing");
+        Assertions.assertEquals(0.06, overtoneExtraDamageAt(1.35), EPS,
+                "one full 10% above 120% adds 6%");
+        Assertions.assertEquals(0.36, overtoneExtraDamageAt(2.00), EPS,
+                "each further 10% adds 6%, capped at 36%");
+
+        Character ruanMei = CharacterFactory.create(RUAN_MEI, LEVEL);
+        Character ally = CharacterFactory.create(ALLY_1002, LEVEL);
+        Enemy enemy = BattleFixture.monster();
+        Battle battle = BattleFixture.started(List.of(ruanMei, ally), List.of(enemy), BattleFixture.seeded());
+        battle.processRequests();
+        double before = ally.getAttribute(AttributeType.WEAKNESS_BREAK_EFFICIENCY).get();
+        battle.castImmediate(ruanMei.getSkills().get(SkillType.SKILL), ruanMei, List.of(ally));
+        battle.processRequests();
+        Assertions.assertEquals(before + 0.5,
+                ally.getAttribute(AttributeType.WEAKNESS_BREAK_EFFICIENCY).get(), EPS,
+                "「弱点击破效率提高 50%」: the party's efficiency follows Overtone");
+    }
+
+    /** The extra ALL_DAMAGE_TYPE_BOOST the trace contributes when the Skill is cast at the given Break Effect. */
+    private static double overtoneExtraDamageAt(double breakingEffect) {
+        Character ruanMei = CharacterFactory.create(RUAN_MEI, LEVEL);
+        Character ally = CharacterFactory.create(ALLY_1002, LEVEL);
+        Battle battle = BattleFixture.started(List.of(ruanMei, ally),
+                List.of(BattleFixture.monster()), BattleFixture.seeded());
+        battle.processRequests();
+        ruanMei.setAttribute(AttributeType.BREAKING_EFFECT, new DoubleValue(breakingEffect));
+        double before = ally.getAttribute(AttributeType.ALL_DAMAGE_TYPE_BOOST).get();
+        battle.castImmediate(ruanMei.getSkills().get(SkillType.SKILL), ruanMei, List.of(ally));
+        battle.processRequests();
+        double total = ally.getAttribute(AttributeType.ALL_DAMAGE_TYPE_BOOST).get() - before;
+        return total - 0.32;
+    }
+
+    // ==================================================================
     // Helpers
     // ==================================================================
 
@@ -270,12 +343,12 @@ public class RuanMeiTest {
 
     private static boolean techniqueOpensTheZone() {
         Battle battle = battleWithTechnique(true);
-        return !battle.characters().getFirst().getBuffManager().activeBuffs().isEmpty();
+        return battle.characters().getFirst().getBuffManager().hasState("char:1303/overtone");
     }
 
     private static boolean plainBattleOpensTheZone() {
         Battle battle = battleWithTechnique(false);
-        return !battle.characters().getFirst().getBuffManager().activeBuffs().isEmpty();
+        return battle.characters().getFirst().getBuffManager().hasState("char:1303/overtone");
     }
 
     private static Battle battleWithTechnique(boolean technique) {

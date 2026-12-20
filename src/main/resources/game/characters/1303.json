@@ -3,12 +3,13 @@
   "character": 1303,
   "skill_levels": {"COMMON": 6, "SKILL": 10, "TALENT": 10, "ULTRA": 10},
   "_status": "partial",
-  "_note": "（原 `level_convention` 规则的 `_note`，2026-12-02 随 `skill_levels` 迁移并入 `_gaps`：其中「本文件说明自己的数字来自哪一行」那部分已由 `skill_levels` 取代，其余是登记。）\n本文件说明自己的数字来自哪一行（M-32）。⚠ **登记**：① **终结技的结界** ✗ —— 「阮•梅**展开结界**，持续 **2 回合**，自身每回合开始时结界持续回合数减 1。**处于结界中时**我方全体**全属性抗性穿透提高 25.00%**，且**攻击后会对敌方目标施加【残梅绽】**。【残梅绽】会在敌方目标**尝试从弱点击破状态恢复时触发**，**延长**目标的弱点击破状态并使其**行动延后**，延后数值**等同于阮•梅 20% 的击破特攻 + 10%**，并对其造成等同于阮•梅 **50% 冰属性击破伤害**的击破伤害。敌方目标**从弱点击破状态恢复前不可被再次附加**【残梅绽】」✗ —— **场条件** ✗（\"处于结界中时\" ✓，与本轮登记的战技同族 ✓）+ **全属性**抗性穿透 ✗（\"全属性\"不是单个 `percent` 能表达的 ✗）+ **在弱点击破恢复时触发** ✗ + **延长击破状态并行动延后** ✗ + **按击破特攻缩放**（派生量 + 固定量 ✓ 形状可写 ✓，但挂在触发不了的事件上 ✗）+ **重复附加禁令** ✗；② **秘技**「获得【拭琴抚罗袂】，使**下一次战斗开始时自动触发 1 次战技**，此次触发**不消耗战技点**。在模拟宇宙/差分宇宙中…**每拥有 1 个祝福，本次攻击的削韧值额外提高 100%**…**最多计入 20 个祝福**」✗（**自动施放技能** ✗ + **大地图/模拟宇宙** ✗ + **按外部计数缩放** ✗）；③ **行迹**段落**为空** ✓（文档未列 ✓）⇒ 无可写 ✓；④ **星魂 1**（结界期间无视 20% 防御 ✗）与 **星魂 2**（我方全体对**处于弱点击破状态**的目标攻击力 +40% ✗ —— 目标状态条件 ✓ 与 1403/1412 登记的同一族 ✓）⇒ 一并登记 ✓。 ⚠ **普攻钉第 6 行，其余三槽第 10 行**：文档里每个角色的普攻都写「100% 攻击力」，而普攻表的**第 6 行**才是 1.0（第 10 行是 1.4）—— 逐角色比对，文档数值全部等于第 6 行（AGENT §0.2 第 29 条）。",
+  "_note": "本文件说明自己的数字来自哪一行（M-32）。✅ 2026-12-20：战技【弦外音】下的全队 32% 增伤与 50% 弱点击破效率、行迹三条（全队击破特攻 +20%、自身回合开始回 5 能量、击破特攻超过 120% 后每 10% 追加 6% 战技增伤至多 36%）、终结技结界/全队 25% 抗性穿透、星魂 1/2/3/4/5/6、秘技自动战技均已落地。⛔ 仍开：天赋的「击破时造成等同于自身 120% 冰属性击破伤害的击破伤害」与终结技【残梅绽】一族（施加、延长击破、行动延后、50% 击破伤害），见 `_gaps`。⚠ 普攻钉第 6 行，其余三槽第 10 行（文档写「100% 攻击力」，普攻表第 6 行才是 1.0）。",
   "_gaps": [
-    "⛔ 天赋：击破伤害 120% 冰属性（不是普通 DAMAGE）未写",
-    "⭐ 战技的跨单位条件**已落地**（2026-11-04）：「当阮•梅拥有【弦外音】时，我方全体伤害提高 32%」= `MODIFY_ATTR ALL_DAMAGE_TYPE_BOOST { 0.32, while_state: 弦外音, all_allies }` —— **`while_state` 的 gate 检查的是规则主人的状态**（`AbstractBuff.gateBroken` 读 `gateOwner`），所以「她持有 ⇒ 全队生效」正好能写，且她状态一消失修饰即失效。⛔ 同句的「**弱点击破效率 +50%**」仍缺：引擎没有「击破效率」属性（`BREAKING_EFFECT` 是击破特攻、`BREAK_DAMAGE_BOOST` 是击破伤害加成，语义不同）。",
+    "⛔ 天赋：「我方全体击破敌方目标弱点时，阮•梅对其造成等同于自身120%冰属性击破伤害的击破伤害」未写 —— 缺「按击破伤害公式再算一发」的 op（击破段数/韧性上限的折算与引擎普通击破口径未接）。",
+    "⭐ **战技的跨单位条件与「弱点击破效率 +50%」已落地（2026-12-20）**：`skill_overtone_boosts_the_party_damage` 里 `MODIFY_ATTR ALL_DAMAGE_TYPE_BOOST { 0.32, while_state: 弦外音, all_allies }` 与 `MODIFY_ATTR WEAKNESS_BREAK_EFFICIENCY { percent_from_skill_param: SKILL:1 (0.50), permanent, while_state: 弦外音, all_allies }` 并用；`while_state` 的 gate 读规则主人 ⇒ 她持有【弦外音】时全队生效、她失去时两者一起失效。判据 `RuanMeiTest.theOvertoneBoostsTheWholeSideWhileSheHoldsIt` / `theOvertoneRaisesThePartysBreakEfficiencyAndTracesAddUp`。⛔ 同条 **终结技的【残梅绽】仍开**（见下一条记录）。",
     "⛔ 终结技：【残梅绽】施加 / 从击破恢复时触发 / 延长击破 / 行动延后 / 50% 击破伤害未写",
-    "⭐ 秘技的「自动触发一次战技」已落地（2026-11-04：`BATTLE_START` + `self has_state 秘技` → `CAST_SKILL { SKILL, target: self }`；前提是 `skill_effects.json` 给她补了 `Rules` 登记，否则 `canDeliver` 会拒）；模拟宇宙祝福缩放（每祝福 +100% 削韧、最多 20 个）未写，属模拟宇宙玩法"
+    "⭐ 秘技的「自动触发一次战技」已落地（2026-11-04：`BATTLE_START` + `self has_state 秘技` → `CAST_SKILL { SKILL, target: self }`；前提是 `skill_effects.json` 给她补了 `Rules` 登记，否则 `canDeliver` 会拒）；模拟宇宙祝福缩放（每祝福 +100% 削韧、最多 20 个）未写，属模拟宇宙玩法",
+    "⭐ **行迹三条已落地（2026-12-20）**：物体呼吸中 = `trace_party_break_effect`（全队 `BREAKING_EFFECT +0.2`）；日消遐思长 = `trace_turn_start_energy`（`TURN_START` + `actor == self` → `GAIN_ENERGY 5`）；落烛照水燃 = 独立规则 `trace_overtone_extra_damage`（`value_live`：超出 120% 击破特攻后每 10% 追加 +6% 增伤，封顶 +36%，与【弦外音】同寿）。判据 `RuanMeiTest.tracesRaiseThePartysBreakEffectAndGiveHerEnergyOnHerTurn` / `theOvertoneRaisesThePartysBreakEfficiencyAndTracesAddUp`。"
   ],
   "rules": [
     {
@@ -216,10 +217,120 @@
           "permanent": true,
           "while_state": "char:1303/overtone",
           "target": "all_allies"
+        },
+        {
+          "op": "MODIFY_ATTR",
+          "attribute": "WEAKNESS_BREAK_EFFICIENCY",
+          "percent_from_skill_param": "SKILL:1",
+          "permanent": true,
+          "while_state": "char:1303/overtone",
+          "target": "all_allies",
+          "coexist": true
         }
       ],
       "source": "1303 阮•梅 战技 慢捻抹复挑 (130302, BPSkill/Support): 「当阮•梅拥有【弦外音】时，我方全体伤害提高32.00%…」",
-      "_note": "「**当阮•梅拥有【弦外音】时**，我方全体**伤害提高 32.00%**」—— ⭐ **2026-11-04 落地**：这就是此前登记为「跨单位状态条件不可写」的那一句。**`while_state` 的 gate 检查的是「规则主人」的状态**（`AbstractBuff.gateBroken` 读 `gateOwner` = `ctx.owner()`），**不是**修饰持有者的 ⇒ 「她持有 X ⇒ 全队得到修饰」正好能写 ✓，而且【弦外音】消失时 gate 断掉、修饰随之失效 ✓（不是 `permanent` 那样留下来 ✗）。⚠ 「**弱点击破效率 +50%**」这半**仍缺**：引擎没有「击破效率」这个属性（只有 `BREAKING_EFFECT` 击破特攻与 `BREAK_DAMAGE_BOOST` 击破伤害加成），两者语义不同 ⇒ 登记。"
+      "_note": "「**当阮•梅拥有【弦外音】时**，我方全体**伤害提高 32.00%**」= 第一个效果 `MODIFY_ATTR ALL_DAMAGE_TYPE_BOOST 0.32`（`while_state` 的门看规则主人 = 她持有 ⇒ 全队得到）。✅ **2026-12-20 补齐同句的「弱点击破效率提高 50%」**：第二个效果 `MODIFY_ATTR WEAKNESS_BREAK_EFFICIENCY percent_from_skill_param SKILL:1`（Lv10=0.50），同 `permanent` + `while_state` + `all_allies` + `coexist`（与 32% 同寿；旧登记「引擎没有击破效率属性」作废：`WEAKNESS_BREAK_EFFICIENCY` 已在 `BreakService.reduce` 里读）。✅ **行迹「落烛照水燃」的额外增伤**是独立规则 `trace_overtone_extra_damage`（同属性同规则 id 的两个修饰会互相替换、实测会吃掉 32% ⇒ 必须另一条规则 + `coexist`）。判据 `RuanMeiTest.theOvertoneRaisesThePartysBreakEfficiencyAndTracesAddUp`。"
+    },
+    {
+      "on": "BATTLE_START",
+      "id": "trace_party_break_effect",
+      "do": [
+        {
+          "op": "MODIFY_ATTR",
+          "attribute": "BREAKING_EFFECT",
+          "percent": 0.2,
+          "permanent": true,
+          "target": "all_allies",
+          "coexist": true
+        }
+      ],
+      "source": "1303 阮•梅 行迹 物体呼吸中 (1303101): 「我方全体击破特攻提高20%。」",
+      "_note": "「我方全体击破特攻提高 **20%**」= `BATTLE_START` + `MODIFY_ATTR BREAKING_EFFECT percent: 0.2 permanent target: all_allies`。常驻光环、含她自己（原文「我方全体」没有排除自己）；20% 是加算比例 0.2（与引擎 `BREAKING_EFFECT` 的分数单位一致）。判据 `RuanMeiTest.tracesRaiseThePartysBreakEffectAndGiveHerEnergyOnHerTurn`。"
+    },
+    {
+      "on": "TURN_START",
+      "id": "trace_turn_start_energy",
+      "when": ["actor == self"],
+      "do": [
+        {
+          "op": "GAIN_ENERGY",
+          "amount": 5,
+          "target": "self"
+        }
+      ],
+      "source": "1303 阮•梅 行迹 日消遐思长 (1303102): 「阮•梅的回合开始时，自身恢复5点能量。」",
+      "_note": "「阮•梅的**回合开始**时，自身恢复 **5** 点能量」= `TURN_START` + `actor == self` → `GAIN_ENERGY { amount: 5, target: self }`。只认她自己的回合（`actor == self`，不是全队回合）。判据 `RuanMeiTest.tracesRaiseThePartysBreakEffectAndGiveHerEnergyOnHerTurn`。"
+    },
+    {
+      "on": "SKILL_CAST",
+      "id": "trace_overtone_extra_damage",
+      "when": [
+        "actor == self"
+      ],
+      "do": [
+        {
+          "op": "MODIFY_ATTR",
+          "attribute": "ALL_DAMAGE_TYPE_BOOST",
+          "value": {
+            "type": "mul",
+            "inputs": [
+              {
+                "type": "const",
+                "value": 0.06
+              },
+              {
+                "type": "min",
+                "inputs": [
+                  {
+                    "type": "const",
+                    "value": 6
+                  },
+                  {
+                    "type": "floor",
+                    "input": {
+                      "type": "mul",
+                      "inputs": [
+                        {
+                          "type": "max",
+                          "inputs": [
+                            {
+                              "type": "const",
+                              "value": 0
+                            },
+                            {
+                              "type": "sub",
+                              "left": {
+                                "type": "attr",
+                                "attribute": "BREAKING_EFFECT",
+                                "whose": "owner"
+                              },
+                              "right": {
+                                "type": "const",
+                                "value": 1.2
+                              }
+                            }
+                          ]
+                        },
+                        {
+                          "type": "const",
+                          "value": 10
+                        }
+                      ]
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          "value_live": true,
+          "permanent": true,
+          "while_state": "char:1303/overtone",
+          "coexist": true,
+          "target": "all_allies"
+        }
+      ],
+      "source": "1303 阮•梅 行迹 落烛照水燃 (1303103): 「战斗中阮•梅的击破特攻大于120%时，每超过10%，则战技使我方全体伤害提高的效果额外提高6%，最高不超过36%。」",
+      "_note": "「战斗中阮•梅的**击破特攻大于 120%** 时，每超过 **10%**，则战技使我方全体伤害提高的效果额外提高 **6%**，最高不超过 **36%**」—— `SKILL_CAST` + `actor == self` → 第二个 `MODIFY_ATTR ALL_DAMAGE_TYPE_BOOST`，`value_live` = `0.06 × min(6, floor(max(0, BREAKING_EFFECT − 1.2) × 10))`；`while_state: 弦外音` 同寿，`coexist: true` 与战技基础的 32% 并存（注释：同一条规则里再加同属性修饰会被同类替换，实测会吃掉 32% ⇒ 必须独立规则）。判据 `RuanMeiTest.theOvertoneRaisesThePartysBreakEfficiencyAndTracesAddUp`。"
     }
   ]
 }
