@@ -159,6 +159,31 @@ public class Hysilens1410Test {
                 "盛会泡沫：终结技把两个 D (Fire+Physical) 都立即按原伤害的150%结算");
     }
 
+    /** 1415 忆灵技 22's final clause, written on the 1410 table: a Basic/Skill ticks each hit target's DoTs at 60%/80%. */
+    @Test
+    public void odeToOceanTicksDotsAfterHysilensBasicAndSkill() {
+        double basic = odeTickLoss(1, "internal:1410/arcane_basic_overflow", 6_000);
+        double skill = odeTickLoss(2, "internal:1410/arcane_skill_overflow", 8_000);
+        Assertions.assertTrue(basic > 0, "the Basic tick settles the planted DoT");
+        Assertions.assertTrue(skill > 0, "the Skill tick settles the planted DoT");
+        Assertions.assertEquals(4.0 / 3.0, skill / basic, 0.03,
+                "80% / 60% = 4/3 between the Skill and Basic shares");
+    }
+
+    private static double odeTickLoss(int skillId, String overflowResource, int basisPoints) {
+        Character hysilens = CharacterFactory.create(HYSILENS, LEVEL);
+        Enemy enemy = BattleFixture.dummy();
+        Battle battle = BattleFixture.started(List.of(hysilens), List.of(enemy), fixed());
+        battle.processRequests();
+        hysilens.getResources().gain(overflowResource, basisPoints);
+        enemy.getBuffManager().addBuff(new com.laosun.aluminium.buff.DotBuff(hysilens,
+                com.laosun.aluminium.enums.DamageElement.FIRE, 20_000, 3));
+        double before = enemy.getCurrentHp();
+        battle.fire(com.laosun.aluminium.trigger.TriggerPayload.Cast.of(TriggerEvent.ALLY_ATTACK,
+                hysilens, enemy, 1, 0.0, null, skillId, 0, List.of(enemy)));
+        return before - enemy.getCurrentHp();
+    }
+
     /**
      * Eidolon 1: 「我方目标造成的持续伤害为原伤害的 116%」 - 0.16 into the DoT boost zone, for the whole party.
      */
