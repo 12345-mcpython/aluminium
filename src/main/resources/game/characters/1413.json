@@ -1170,6 +1170,48 @@
       ],
       "source": "1413 长夜月 星魂 2 听，沉眠中的呓语: 「长夜月和忆灵「长夜」的暴击伤害提高40%，每当长夜月获得【忆质】时，使获得的【忆质】数量提高2点。施放终结技时，额外获得2点【至暗之谜】的充能。」",
       "_note": "星魂2 第二句「每当长夜月**获得【忆质】时**，使获得的【忆质】数量提高 **2 点**」= `RESOURCE_CHANGED` + `resource_changed:char:1413/myriad_essence` + `event_amount > 0`（只对正向获得，不把消耗当获得）+ min_eidolon2 + `!self has_state internal:1413/e2_memory_gain_guard` → APPLY_BUFF guard turns1 → GAIN_RESOURCE myriad_essence 2 → REMOVE_STATE guard。guard 防止额外+2自己再触发一次无限递归（嵌套 RESOURCE_CHANGED 看到guard跳过）。判据 `EvernightTest.herSecondEidolonRaisesEveryMemoryGainByTwo`（E0开局1 vs E2开局3）。⚠ 层数为1；每次正向gain事件加2一次。"
+    },
+    {
+      "on": "TURN_START",
+      "id": "eidolon4_all_memosprites_raise_break_efficiency",
+      "min_eidolon": 4,
+      "do": [
+        {
+          "op": "MODIFY_ATTR",
+          "attribute": "WEAKNESS_BREAK_EFFICIENCY",
+          "percent": 0.25,
+          "permanent": true,
+          "coexist": true,
+          "buff": "char:1413/e4_break_efficiency_base",
+          "target": "all_summons",
+          "target_when": [
+            "!target has_state char:1413/e4_break_efficiency_base"
+          ]
+        }
+      ],
+      "source": "1413 长夜月 星魂 4 醒来，便是你的明天: 「长夜月在场时，我方忆灵的弱点击破效率提高25%，忆灵「长夜」的弱点击破效率额外提高25%。」",
+      "_note": "星魂4「长夜月在场时，我方忆灵**弱点闪击破效率提高25%**」= TURN_START + min_eidolon4 → MODIFY_ATTR WEAKNESS_BREAK_EFFICIENCY 0.25 permanent coexist buff `char:1413/e4_break_efficiency_base` target all_summons，`target_when:[\"!target has_state char:1413/e4_break_efficiency_base\"]` 只给尚未持有该标记的忆灵加一次。⚠ 每回合开始时补当前所有忆灵，解决 SUMMONED 不到别人表、BATTLE_START 不覆盖后来召唤者的问题（新到场的忆灵最迟下个任意单位回合开始获得）。"
+    },
+    {
+      "on": "TURN_START",
+      "id": "eidolon4_evey_raises_break_efficiency_further",
+      "min_eidolon": 4,
+      "do": [
+        {
+          "op": "MODIFY_ATTR",
+          "attribute": "WEAKNESS_BREAK_EFFICIENCY",
+          "percent": 0.25,
+          "permanent": true,
+          "coexist": true,
+          "buff": "char:1413/e4_break_efficiency_evey",
+          "target": "summon",
+          "target_when": [
+            "!target has_state char:1413/e4_break_efficiency_evey"
+          ]
+        }
+      ],
+      "source": "1413 长夜月 星魂 4 醒来，便是你的明天: 「长夜月在场时，我方忆灵的弱点击破效率提高25%，忆灵「长夜」的弱点击破效率额外提高25%。」",
+      "_note": "星魂4「忆灵长夜的弱点闪击破效率**额外提高25%**」= TURN_START + min4 → 第二条 only target summon (+.25, buff char:1413/e4_break_efficiency_evey，target_when未见该标记才加)。判定：Evey合计+50%，其它我方忆灵+25%。判据 `EvernightTest.herFourthEidolonRaisesMemospriteBreakEfficiency`（需先触发一次TURN_START让aura上标）。"
     }
   ],
   "resources": [
@@ -1205,6 +1247,7 @@
     "⭐ **行迹 天亮了，雨落了 已落地（2026-12-20）**：四条 `trace_clear_sky_remembrance_count_1/2/3/4_raises_memosprite_crit`（SKILL_CAST+actor==self；`allies_with_path:remembrance` 恰好1/2/3/≥4 → `MODIFY_ATTR CRIT_ATTACK 0.05/0.15/0.50/0.65 turns2 coexist target:all_summons`，战技持续期间叠加）。判据 `EvernightTest.herClearSkyTraceTiersByRemembranceCount`（队伍用记忆命途角色个数1→4实测额外暴伤；基础战技暴伤份额另计）。",
     "⭐ **星魂6 第一句已落地（2026-12-20）**：`eidolon6_all_allies_gain_resistance_penetration`（BATTLE_START + min_eidolon6 → all_allies `MODIFY_ATTR DAMAGE_PENETRATION 0.2 permanent coexist`）。判据 `EvernightTest.herSixthEidolonPiercesForTheWholeParty`（长夜月与队友都+0.2；E0无）。仍开第二句：忆灵施放【迷梦，流失，如露】后，长夜月获得本次攻击消耗【忆质】数量的30%（需记录本次消耗量）。",
     "⭐ **星魂6 第二句已落地（2026-12-20）**：`eidolon6_snapshots_dream_spent_memory`（ATTACK_FINISHED actor==summon + from_skill_id7 + min6，插在 `memosprite_dream_dump_spends_everything` 之前 → 用 `internal:1413/e6_dream_spent` 记录消耗前忆质）+ `eidolon6_refunds_thirty_percent_of_dream_spent_memory`（同事件、排在其后 → `GAIN_RESOURCE myriad_essence value: floor(spent×0.3)`）。判据 `EvernightTest.herSixthEidolonRefundsThirtyPercentOfDreamMemory`（20点输入，E5余3 vs E6余9，差6）。资源已在 resources 和 state_names 注册。",
-    "⭐ **星魂2 第二句已落地（2026-12-20）**：`eidolon2_memory_gains_are_two_larger`（RESOURCE_CHANGED + `resource_changed:char:1413/myriad_essence` + `event_amount > 0` + min_eidolon2 + `!self has_state internal:1413/e2_memory_gain_guard` → APPLY_BUFF guard → GAIN_RESOURCE myriad_essence 2 → REMOVE_STATE guard；guard 防止额外gain递归）。判据 `EvernightTest.herSecondEidolonRaisesEveryMemoryGainByTwo`（E0开局1，E2开局3）。state_names 已登记 `internal:1413/e2_memory_gain_guard`。星魂2 仍余「施放终结技时额外获得2点至暗之谜充能」未写。"
+    "⭐ **星魂2 第二句已落地（2026-12-20）**：`eidolon2_memory_gains_are_two_larger`（RESOURCE_CHANGED + `resource_changed:char:1413/myriad_essence` + `event_amount > 0` + min_eidolon2 + `!self has_state internal:1413/e2_memory_gain_guard` → APPLY_BUFF guard → GAIN_RESOURCE myriad_essence 2 → REMOVE_STATE guard；guard 防止额外gain递归）。判据 `EvernightTest.herSecondEidolonRaisesEveryMemoryGainByTwo`（E0开局1，E2开局3）。state_names 已登记 `internal:1413/e2_memory_gain_guard`。星魂2 仍余「施放终结技时额外获得2点至暗之谜充能」未写。",
+    "⭐ **星魂4 已落地（2026-12-20，TURN_START aura实现）**：`eidolon4_all_memosprites_raise_break_efficiency` 与 `eidolon4_evey_raises_break_efficiency_further`（TURN_START + min4；每次对尚未持有 named buff 标记的忆灵加一次 WEAKNESS_BREAK_EFFICIENCY：all_summons +0.25、summon 再+0.25；target_when 防重复叠）。判据 `EvernightTest.herFourthEidolonRaisesMemospriteBreakEfficiency`。⚠ 实现取舍：SUMMONED 仅送到召唤者自己的表，Evernight收不到别人的召唤；故采用任意单位 TURN_START 补齐当前所有忆灵（新到场忆灵最迟下个任意单位回合开始获得），已如实登记。"
   ]
 }

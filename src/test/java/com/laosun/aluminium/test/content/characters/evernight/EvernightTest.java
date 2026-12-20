@@ -10,6 +10,7 @@ import com.laosun.aluminium.entity.Summon;
 import com.laosun.aluminium.enums.AttributeType;
 import com.laosun.aluminium.enums.DamageElement;
 import com.laosun.aluminium.enums.SkillType;
+import com.laosun.aluminium.enums.TriggerEvent;
 import com.laosun.aluminium.skill.Skill;
 import com.laosun.aluminium.skill.SkillExecutor;
 import com.laosun.aluminium.test.support.BattleFixture;
@@ -214,6 +215,34 @@ public class EvernightTest {
         battle.processRequests();
         Assertions.assertEquals(3, e2.getResources().value(MEMORY),
                 "E2: the battle-start gain of 1 becomes 1 + 2; the +2 itself does not recurse");
+    }
+
+    /** Eidolon 4: every allied memosprite gets +25% break efficiency; Evey gets another +25%. */
+    @Test
+    public void herFourthEidolonRaisesMemospriteBreakEfficiency() {
+        Character evernight = CharacterFactory.create(EVERNIGHT, LEVEL);
+        evernight.setEidolonRank(4);
+        Character hyacine = CharacterFactory.create(HYACINE, LEVEL);
+        Battle battle = BattleFixture.started(List.of(evernight, hyacine),
+                List.of(BattleFixture.monster()), BattleFixture.seeded());
+        battle.summonMemosprite(evernight);
+        battle.summonMemosprite(hyacine);
+        Summon evey = battle.memospriteOf(evernight);
+        Summon ika = battle.memospriteOf(hyacine);
+        Assertions.assertNotNull(evey, "precondition: 长夜 is out");
+        Assertions.assertNotNull(ika, "precondition: 小伊卡 is out");
+        battle.fire(com.laosun.aluminium.trigger.TriggerPayload.Simple.of(
+                TriggerEvent.TURN_START, evernight, evernight, 0, 0));
+        Assertions.assertEquals(0.25, ika.getAttribute(AttributeType.WEAKNESS_BREAK_EFFICIENCY).get(), 1e-9,
+                "another allied memosprite gets the 25% share");
+        Assertions.assertEquals(0.50, evey.getAttribute(AttributeType.WEAKNESS_BREAK_EFFICIENCY).get(), 1e-9,
+                "长夜 gets 25% + the extra 25%");
+        battle.fire(com.laosun.aluminium.trigger.TriggerPayload.Simple.of(
+                TriggerEvent.TURN_START, evernight, evernight, 0, 0));
+        Assertions.assertEquals(0.25, ika.getAttribute(AttributeType.WEAKNESS_BREAK_EFFICIENCY).get(), 1e-9,
+                "the named-buff guard prevents a second application");
+        Assertions.assertEquals(0.50, evey.getAttribute(AttributeType.WEAKNESS_BREAK_EFFICIENCY).get(), 1e-9,
+                "Evey also does not double-apply on later turn starts");
     }
 
     /** Third trace: with 1/2/3/4+ Remembrance characters, the Skill adds +5/15/50/65% memosprite CRIT DMG. */
