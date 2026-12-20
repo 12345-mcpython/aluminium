@@ -933,7 +933,10 @@ public final class SkillExecutor {
                     // area one the whole row is read with (`stanceFor(true)`). The drawn victim is NOT the cast's
                     // designated target, so `mainTarget` is false even when the draw lands on it - the same reading the
                     // ElationDamage branch states for its own random hits.
-                    double stance = data.getStanceList().single();
+                    // Like the ordinary BOUNCE branch above, the `single` column is the WHOLE skill's toughness
+                    // reduction; each instance gets its equal share. Without dividing by instances a 100-hit curated
+                    // bounce applied 30 toughness on every hit (3000 instead of30; measured in 1506 enhanced basic).
+                    double stance = data.getStanceList().single() / instances;
                     for (int repetition = 0; repetition < times; repetition++) {
                         for (Double ratio : ratios) {
                             CanHit victim = battle.randomOpponent(user);

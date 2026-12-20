@@ -108,6 +108,35 @@ public class SilverWolfEnhancedBasicDamageTest {
                 "the final converted-Elation hit also receives E6's +50% Elation amp");
     }
 
+    @Test
+    public void theHundredHitSplitSharesTheSkillsToughnessInsteadOfChargingItEveryHit() {
+        Character wolf = CharacterFactory.create(1506, 80);
+        var enemy = com.laosun.aluminium.entity.Enemy.fromAttributes("toughness target", 1e12, 100, 100, 100);
+        enemy.setStanceWeak(java.util.Set.of(com.laosun.aluminium.enums.DamageElement.IMAGINARY));
+        enemy.setMaxStance(300);
+        enemy.setStance(300);
+        Battle battle = BattleFixture.started(new ArrayList<>(List.of(wolf)),
+                new ArrayList<>(List.of(enemy)), BattleFixture.seeded());
+        wolf.setCurrentEnergy(wolf.getMaxEnergy());
+        battle.castImmediate(wolf.getSkills().get(SkillType.ULTRA), wolf, List.of());
+        battle.processRequests();
+        double[] planned = {0};
+        int[] instances = {0};
+        battle.addDamageObserver((d, a, l, s, died) -> {
+            if (d.getAttacker() == wolf) {
+                instances[0]++;
+                planned[0] += d.getPlannedStance();
+            }
+        });
+        battle.castImmediate(wolf.getSkills().get(SkillType.COMMON), wolf, List.of(enemy));
+        battle.processRequests();
+        Assertions.assertEquals(101, instances[0]);
+        Assertions.assertEquals(0.3, 30.0 / 100, 1e-12, "the 100 bounce instances share30 toughness as0.3 each");
+        Assertions.assertEquals(30.0, planned[0], 1e-9,
+                "the 100 bounce instances total the skill's30 toughness (the final hit adds none), not 3000");
+        Assertions.assertEquals(270.0, enemy.getStance(), 1e-9, "the target's 300-point bar loses only those30");
+    }
+
     private static double firstEnhancedBase(int hiddenBeforeUltimate) {
         return firstEnhancedBase(hiddenBeforeUltimate, 0);
     }
