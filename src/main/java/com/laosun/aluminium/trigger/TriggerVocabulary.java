@@ -82,6 +82,9 @@ public final class TriggerVocabulary {
                     // on the action order, addressable at last.
                     "countdown",
                     "target_and_summon", "target_summon", "all_enemies", "lowest_hp_ally",
+                    // 「场上不存在【饲饵】时，不死途立即使当前场上生命值最低的敌方单体目标成为【饲饵】」 (1504):
+                    // the enemy mirror of `lowest_hp_ally`; alive opponents only, ties keep roster order.
+                    "lowest_hp_enemy",
                     // the mirror of `target_summon`: the unit that SUMMONED the chosen one (8007/8008 Eidolon 1, "that target's
                     // memosprite / memosprite-master"). Neither `summon` (the rule owner's OWN memosprite) nor `target` (the
                     // memosprite itself) can name it. A chosen unit that is not a memosprite answers an EMPTY set.

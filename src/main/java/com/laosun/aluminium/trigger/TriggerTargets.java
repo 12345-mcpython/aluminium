@@ -186,6 +186,9 @@ public final class TriggerTargets {
             // Skill-Point event that carries no hit set at all, so `highest_hp_attack_hit` (same pool as
             // `random_hit_enemy`) cannot answer it. The pair is exactly like `random_hit_enemy` / `random_enemy`.
             case "highest_hp_enemy" -> require(highestHpEnemy(ctx), "highest_hp_enemy", ctx);
+            // 「若不存在【饲饵】…生命值最低的敌方单体」 (1504's Skill and Bait hand-over): the living opponent with the
+            // lowest CURRENT HP, the counterpart of `lowest_hp_ally`.
+            case "lowest_hp_enemy" -> require(lowestHpEnemy(ctx), "lowest_hp_enemy", ctx);
             // "the character holding [同袍]": the single-target path asks the same question the list path does, and a
             // single-target op has to name ONE unit -- so "nobody holds it" surfaces through `require`'s message
             // rather than silently applying to nobody (the list path's empty answer is documented on the prefix).

@@ -142,6 +142,9 @@ public class EffectSpec implements Magnitude {
         copy.perTarget = this.perTarget;
         copy.times = this.times;
         copy.timesFrom = this.timesFrom;
+        copy.stackCostBuff = this.stackCostBuff;
+        copy.stackCostPerHit = this.stackCostPerHit;
+        copy.stackCostRecord = this.stackCostRecord;
         copy.spendAll = this.spendAll;
         copy.control = this.control;
         copy.baseChance = this.baseChance;
@@ -1740,6 +1743,30 @@ public class EffectSpec implements Magnitude {
 
     @SerializedName("times")
     private Integer times;
+
+    /**
+     * A named stack counter a repeating {@code DAMAGE} pays from <b>for every instance it actually delivers</b>.
+     * Reads together with {@link #stackCostPerHit} and the optional {@link #stackCostRecord}. When stated on an
+     * effect with no {@code times}/{@code times_from}, the repeat continues while a living target remains and the
+     * attacker can afford the next payment; a lethal hit that changes the target is therefore paid by the next hit,
+     * and a hit that never lands (no target / cannot pay) costs nothing. Reader: 1504 Ashveil (不死途)'s enhanced
+     * Talent follow-up, which spends four Gluttony stacks per delivered 200% hit and stops when fewer than four remain.
+     */
+    @SerializedName("stack_cost_buff")
+    private String stackCostBuff;
+
+    /**
+     * How many layers of {@link #stackCostBuff} one delivered instance costs. Required with that field and at least 1.
+     */
+    @SerializedName("stack_cost_per_hit")
+    private Integer stackCostPerHit;
+
+    /**
+     * Optional counter that receives the number of layers <b>actually removed</b> by this effect, reset to zero
+     * before its first hit. The next effect of the same rule reads it (e.g. to refund a percentage at Eidolon 2).
+     */
+    @SerializedName("stack_cost_record")
+    private String stackCostRecord;
 
     /**
      * The <b>control state</b> this effect applies - the name the documents and the {@code has_state} condition

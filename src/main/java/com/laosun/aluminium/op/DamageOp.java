@@ -9,6 +9,7 @@ import com.laosun.aluminium.model.EffectSpec;
 import com.laosun.aluminium.model.TriggerSpec;
 import com.laosun.aluminium.entity.CanHit;
 import com.laosun.aluminium.enums.TriggerEvent;
+import com.laosun.aluminium.state.Resource;
 
 import java.util.List;
 
@@ -57,7 +58,10 @@ public final class DamageOp implements OpHandler<DamageArgs> {
                 effect.getCountedLaughsAtLeast(),
                 Boolean.TRUE.equals(effect.getSplit()),
                 Boolean.TRUE.equals(effect.getPerTarget()),
-                effect.getTimes());
+                effect.getTimes(),
+                effect.getStackCostBuff(),
+                effect.getStackCostPerHit(),
+                effect.getStackCostRecord());
     }
 
     @Override
@@ -75,6 +79,27 @@ public final class DamageOp implements OpHandler<DamageArgs> {
                     "Op " + op + " cannot combine \"times\" with \"per_target\": one repeats the whole "
                             + "settlement and the other multiplies a single one, so the pair has two "
                             + "readings (source: " + rule.getSource() + ")");
+        }
+        boolean costBuffered = effect.getStackCostBuff() != null && !effect.getStackCostBuff().isBlank();
+        if (costBuffered != (effect.getStackCostPerHit() != null)) {
+            throw new IllegalArgumentException(
+                    "Op " + op + " needs \"stack_cost_buff\" and \"stack_cost_per_hit\" together: the named stack "
+                            + "counter and the layers each delivered instance spends (source: " + rule.getSource() + ")");
+        }
+        if (costBuffered && effect.getStackCostPerHit() < 1) {
+            throw new IllegalArgumentException(
+                    "Op " + op + " has \"stack_cost_per_hit\" = " + effect.getStackCostPerHit()
+                            + "; a delivered instance must cost at least one layer (source: " + rule.getSource() + ")");
+        }
+        if (!costBuffered && effect.getStackCostRecord() != null) {
+            throw new IllegalArgumentException(
+                    "Op " + op + " states \"stack_cost_record\" without a stack cost; there is nothing to record "
+                            + "(source: " + rule.getSource() + ")");
+        }
+        if (effect.getStackCostRecord() != null && effect.getStackCostRecord().isBlank()) {
+            throw new IllegalArgumentException(
+                    "Op " + op + " states a blank \"stack_cost_record\"; name the counter that records the paid layers "
+                            + "(source: " + rule.getSource() + ")");
         }
         // "造成 90% 的虚数属性欢愉伤害，由敌方全体均分": the stated magnitude is the TOTAL, divided among the victims.
         if (Boolean.TRUE.equals(effect.getSplit())) {
@@ -196,17 +221,36 @@ public final class DamageOp implements OpHandler<DamageArgs> {
     public void apply(OpContext ctx, DamageArgs args) {
         // `times` may be a provider ("once per stack") or the event's hit count, so the count itself is still resolved at
         // fire time; only what the sentence STATES is in the arguments.
-        int times = TriggerInterpreter.timesCount(ctx.battle(), ctx.effect(), ctx.firing());
-        if (times <= 0) {
-            return;
-        }
+        boolean stackFinanced = args.stackCostBuff() != null && !args.stackCostBuff().isBlank();
         // Who deals these instances - the same answer the damage path gets, asked once, because the attack announcement
         // below needs it too.
         CanHit attacker = TriggerInterpreter.attackAttacker(args, ctx.firing());
+        int times = TriggerInterpreter.timesCount(ctx.battle(), ctx.effect(), ctx.firing());
+        if (stackFinanced && ctx.effect().getTimes() == null && ctx.effect().getTimesFrom() == null) {
+            // No stated count: a stack-financed chain continues for as long as it can pay for the next delivered
+            // instance and its target selector still finds a living target.
+            times = Integer.MAX_VALUE;
+        }
+        if (times <= 0) {
+            return;
+        }
+        Resource spentLedger = null;
+        if (stackFinanced && args.stackCostRecord() != null) {
+            spentLedger = attacker.getResources() == null ? null : attacker.getResources().get(args.stackCostRecord());
+            if (spentLedger == null) {
+                throw new IllegalStateException("Op DAMAGE records its spent stack layers in \""
+                        + args.stackCostRecord() + "\", but " + attacker.getName() + " does not declare that counter");
+            }
+            spentLedger.setExactValue(0);
+        }
         java.util.Set<CanHit> hit = new java.util.LinkedHashSet<>();
         CanHit firstHit = null;
-        for (int repeat = 0; repeat < times; repeat++) {
+        boolean cannotPay = false;
+        for (int repeat = 0; repeat < times && !cannotPay; repeat++) {
             List<CanHit> victims = ctx.targets();
+            if (stackFinanced && victims.stream().noneMatch(victim -> victim != null && !victim.isDeath())) {
+                break;
+            }
             int divisor = 1;
             if (args.split()) {
                 divisor = 0;
@@ -218,9 +262,27 @@ public final class DamageOp implements OpHandler<DamageArgs> {
                 divisor = Math.max(1, divisor);
             }
             for (CanHit victim : victims) {
-                if (victim != null && !victim.isDeath()) {
-                    hit.add(victim);
+                if (victim == null || victim.isDeath()) {
+                    TriggerInterpreter.damage(args, ctx.effect(), ctx.battle(), ctx.firing(), victim, divisor);
+                    continue;
                 }
+                if (stackFinanced) {
+                    int stacks = attacker.getBuffManager().stacksOf(args.stackCostBuff().trim());
+                    if (stacks < args.stackCostPerHit()) {
+                        cannotPay = true;
+                        break;
+                    }
+                    int removed = attacker.getBuffManager().removeNamedStacks(args.stackCostBuff().trim(),
+                            args.stackCostPerHit());
+                    if (removed < args.stackCostPerHit()) {
+                        cannotPay = true;
+                        break;
+                    }
+                    if (spentLedger != null) {
+                        spentLedger.setExactValue(spentLedger.exactValue() + removed);
+                    }
+                }
+                hit.add(victim);
                 TriggerInterpreter.damage(args, ctx.effect(), ctx.battle(), ctx.firing(), victim, divisor);
             }
         }

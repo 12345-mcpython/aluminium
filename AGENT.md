@@ -176,6 +176,7 @@
   ELATION 技能行实例在施放者带 `sys:elation_counts_as_follow_up` 时有 `Damage.countsAsFollowUp`，不改类型、结算后发 `FOLLOW_UP`（读者 1513 行迹 纵享惊涛，判据 `ElationCountsAsFollowUpTest`）。
 - 动作/目标：`attacker: "summon"` / `"actor"` / `"holder_of:<状态>"`、`target_summon`、`random_ally`（存活且可被选中的
   我方单位，含规则主人；每发独立抽）、`other_hit_enemies`、
+  `lowest_hp_enemy`（存活敌方中当前生命值最低者，平手按名册顺序；读者 1504 的【饲饵】转标）、
   `lowest_hp_attack_hit_below_half_else_lowest_hp_enemy`（本次攻击命中集合中仍存活且 ≤50% 的当前生命最低者；没有则回落全场最低生命的存活敌人，读者 1102）、`panel_less`
   召唤（含 `summon_speed`）、忆灵 spec 的 `health_link`（当前生命值百分比跟随主人；读 HP 时直接同步，不发治疗/伤害事件）、
   `out_of_bounds`（界外：双方主动选目标时跳过，映射到 `untargetable`；`Battle.targetableOpponents/targetableSide` 过滤）、
@@ -187,6 +188,7 @@
   `scope_category`、`ADD_STACK amount_from_skill_param`、`SHIELD` 的 `add_to_shield` + `cap_*`、`BOOST_TOUGHNESS` 的
   `per_stack`、`VulnerabilityBuff.stackCap` / `setPerDebuffStackCap`、`ADD_ELEMENTAL_WEAKNESS { resistance_down }`
   （植入时按**真插进去的元素**减抗，且「原有弱点」时不触发）。
+  `DAMAGE` 的 `stack_cost_buff` + `stack_cost_per_hit`（无 `times`/`times_from` 时按当前层数和存活目标逐发续打，每发真正命中前才扣层）+ `stack_cost_record`（清零后累加实际扣层，供后续返还读）；读者 1504 强化天赋逐发耗 4 层【婪酣】、击杀转标续打（判据 `StackCostDamageTest`、`AshveilChainTest`）。
   `WAIVE_SKILL_COST { skill_id }` 按数据槽免除战技点，在施放前生效（`CastService` 结算技能点之前）；`SUPER_BREAK`
   取事件 actor 的攻击者面板，以 `SUPER_BREAK` 伤害类型结算。
 - HP 设置：`SET_HP` 把一个单位的当前生命直接设为数值（`scale` + `percent` 或 `value`；不低于 1 点）。

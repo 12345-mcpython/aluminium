@@ -39,6 +39,9 @@ import java.util.List;
  * @param split           whether the magnitude is the TOTAL, divided among the victims
  * @param perTarget       whether the event's hit count multiplies the magnitude
  * @param times           how many independent settlements, or {@code null}
+ * @param stackCostBuff   the named counter financing each delivered instance, or {@code null}
+ * @param stackCostPerHit the layers of that counter one delivered instance costs, or {@code null}
+ * @param stackCostRecord optional counter that records the layers actually removed, or {@code null}
  */
 public record DamageArgs(String attacker,
                   Double blast,
@@ -61,5 +64,8 @@ public record DamageArgs(String attacker,
                   NumberProvider countedLaughsAtLeast,
                   boolean split,
                   boolean perTarget,
-                  Integer times) implements OpArgs {
+                  Integer times,
+                  String stackCostBuff,
+                  Integer stackCostPerHit,
+                  String stackCostRecord) implements OpArgs {
 }
