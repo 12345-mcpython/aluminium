@@ -459,6 +459,12 @@ public class SilverWolfLV999KitTest {
         // ⚠ The Eidolon gate is a FIELD on the compiled rule, not a loading filter: the same table serves every rank and the
         // interpreter decides at firing time (measured - the first version looked the rule up at E0 and still found it).
         Assertions.assertEquals(2, rule.minEidolon(), "「星魂 2」 gates the clause itself, not the base kit");
+        List<String> setupOrder = table.rulesFor(TriggerEvent.CAST_SETUP).stream().map(r -> r.id()).toList();
+        Assertions.assertTrue(
+                setupOrder.indexOf("p1506_e2_extends_her_buffs_on_entering_godmode")
+                        > setupOrder.indexOf("p1506_ult_enters_godmode"),
+                "「进入【无敌玩家】状态后」 requires the extension to run AFTER the rule that applies the state: "
+                        + setupOrder);
     }
 
     /**

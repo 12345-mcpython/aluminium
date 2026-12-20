@@ -119,25 +119,6 @@
     },
     {
       "on": "CAST_SETUP",
-      "id": "p1506_e2_extends_her_buffs_on_entering_godmode",
-      "min_eidolon": 2,
-      "when": [
-        "actor == self",
-        "from_category ULTRA"
-      ],
-      "do": [
-        {
-          "op": "EXTEND_BUFF",
-          "kind": "all",
-          "turns": 1,
-          "target": "self"
-        }
-      ],
-      "source": "1506 银狼LV.999 星魂 2 用这副躯壳，抵达真理的尽头: 「进入【无敌玩家】状态后，使自身所有增益效果延长 1 回合。」（同句后半「本次【无敌玩家】状态下每使【隐藏分】提高 120 点（含初始隐藏分），获得 1 个额外回合并恢复 1 次强化普攻的可施放次数」**由另一条规则出货** ✓ —— `p1506_e2_milestones_while_in_godmode` ✓：`RESOURCE_CHANGED` ＋ `里程碑配额` 记账 ✓，额外回合与强化普攻次数各按档一次 ✓。）",
-      "_note": "⭐ **星魂 2 的前半，用的是现成词汇** ✓：`EXTEND_BUFF` ＋ `kind: all` ＋ `turns: 1` ＋ `target: self` ✓ —— 「使自身**所有**增益效果延长 1 回合」✓（与 1415 那条 −1 的规则同形 ✓，符号相反 ✓）。⚠ **门与进状态那条完全相同** ✓（`CAST_SETUP` ＋ `actor == self` ＋ `from_category ULTRA` ✓）且**排在它之后** ✓ ⇒ 触发时【无敌玩家】已在身上 ✓，「进入后」的时序成立 ✓。⚠ `min_eidolon: 2` ✓ 是这句自己的门槛 ✓ —— 别加进进状态那条 ✗（那是本体技能 ✓）。"
-    },
-    {
-      "on": "CAST_SETUP",
       "id": "p1506_ult_enters_godmode",
       "when": [
         "actor == self",
@@ -182,6 +163,25 @@
       ],
       "source": "1506 银狼LV.999 终结技 无敌玩家，启动！ (150603): 「进入【无敌玩家】状态并且行动提前 100%」＋ 行迹 隐藏关卡全成就 (1506103): 「进入【无敌玩家】状态后，获得 20 点【隐藏分】」",
       "_note": "⭐ **【无敌玩家】就是让这个角色成为她自己的那个状态** ✓ —— 本会话之前它**只是被登记**（「状态若无任何规则读它就没有读者」）✓，而现在它有读者了 ✓：天赋的强化普攻计数 ✓、退出时清空隐藏分 ✓、星魂 2 ✓ ⇒ **读者数过线，可以建** ✓。⚠ 行迹 (1506103) 与本条**同轮出货** ✓ —— 它挂在**状态的施加点**上 ✓，而那个点就是这里 ✓。⚠ `to_max` 把强化普攻次数补满到 3 ✓（与 1503 的充能同一个词汇 ✓）✓。⭐ **2026-11-04「无法施放终结技」已落地**：`APPLY_BUFF` 的 **`blocks: \"ultimate\"`** —— 引擎的 `blocks` 词表早就有 `ultimate`（1315 【绝命对峙】是第一位读者），`SkillCastability.allows` 在槽 3 上就拒；⚠ 当初把它登记成「词表里没有」，是**错的**（正是「说缺之前先数一遍」那一类）。⚠ 同轮**修了一个引擎缺陷**：`UltimateService.cast` 原来先 `settle` 再让 `useSkill` 拒绝 ⇒ 被禁的终结技仍会**清空能量**且返回 `true`；现在在 `requestSkill` **之前**问一次 `SkillCastability` ✓（判据 `godmodeBansTheUltimateAndTheBanLeavesWithIt`：禁时返回 false、能量不动，摘掉状态后同一发通过）。⚠ 同句的**另两半**也都在 ✓：「免疫控制类负面状态」⇒ `p1506_godmode_immunity_to_control` ✓、「拥有强化普攻**和**强化欢愉技」⇒ 两条 `REPLACE_SKILL` ✓（⚠ 那两条一起出货时**发现了一个引擎缺陷** ✓：`SkillSwapBuff` 原先按**类**判同类 ⇒ 第二个交换把第一个**挤掉**了 ✓ —— 已修（按**槽位**判同类 ✓，`SkillSwapTest.twoSwapsOfDifferentSlotsCoexist` ✓）；⚠ 同句的**另两半都已出货** ✓：「免疫控制类负面状态」⇒ `p1506_godmode_immunity_to_control` ✓、「拥有强化普攻**和**强化欢愉技」⇒ 两条 `REPLACE_SKILL` ✓（⚠ 那两条一起出货时**发现了一个引擎缺陷** ✓：`SkillSwapBuff` 原先按**类**判同类 ⇒ 第二个交换把第一个**挤掉**了 ✓ —— 已修（按**槽位**判同类 ✓，`SkillSwapTest.twoSwapsOfDifferentSlotsCoexist` ✓）；⚠ **如实登记影响**：「无法施放终结技」期间她仍能施放大招 ✗（能量够就行 ✓）。"
+    },
+    {
+      "on": "CAST_SETUP",
+      "id": "p1506_e2_extends_her_buffs_on_entering_godmode",
+      "min_eidolon": 2,
+      "when": [
+        "actor == self",
+        "from_category ULTRA"
+      ],
+      "do": [
+        {
+          "op": "EXTEND_BUFF",
+          "kind": "all",
+          "turns": 1,
+          "target": "self"
+        }
+      ],
+      "source": "1506 银狼LV.999 星魂 2 用这副躯壳，抵达真理的尽头: 「进入【无敌玩家】状态后，使自身所有增益效果延长 1 回合。」（同句后半「本次【无敌玩家】状态下每使【隐藏分】提高 120 点（含初始隐藏分），获得 1 个额外回合并恢复 1 次强化普攻的可施放次数」**由另一条规则出货** ✓ —— `p1506_e2_milestones_while_in_godmode` ✓：`RESOURCE_CHANGED` ＋ `里程碑配额` 记账 ✓，额外回合与强化普攻次数各按档一次 ✓。）",
+      "_note": "⭐ **星魂 2 的前半，用的是现成词汇** ✓：`EXTEND_BUFF` ＋ `kind: all` ＋ `turns: 1` ＋ `target: self` ✓ —— 「使自身**所有**增益效果延长 1 回合」✓（与 1415 那条 −1 的规则同形 ✓，符号相反 ✓）。✅ 2026-12-20 时序纠正：两条都是 CAST_SETUP；此前本规则实际排在 `p1506_ult_enters_godmode` **之前**，note却写成之后。现把本规则移到进状态规则之后：先 APPLY_BUFF/计数/隐藏分，再 EXTEND_BUFF kind:all，故它只能看见已进入【无敌玩家】后的自身增益，与「进入…后」文句一致。判据 `SilverWolfLV999KitTest.eidolonTwoExtendsHerBuffsOnEnteringGodmode` 增加同表索引先后断言。⚠ `min_eidolon: 2` ✓ 是这句自己的门槛 ✓ —— 别加进进状态那条 ✗（那是本体技能 ✓）。"
     },
     {
       "on": "ULT_CAST",
