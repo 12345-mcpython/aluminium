@@ -39,6 +39,8 @@ public enum TriggerOperator {
     APPLY_BUFF(true),
     APPLY_CONTROL(true),
     APPLY_DOT(true),
+    /** Applies one uniformly random DoT option per target, preferring states the target does not already hold. */
+    APPLY_RANDOM_DOT(true),
     APPLY_REGEN(true),
     BOOST_DAMAGE(true),
     /**

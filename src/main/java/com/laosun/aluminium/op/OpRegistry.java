@@ -54,6 +54,7 @@ public final class OpRegistry {
             new RemoveStateOp(),
             new ApplyControlOp(),
             new ApplyDotOp(),
+            new ApplyRandomDotOp(),
             new AddStackOp(),
             new TauntOp(),
             new ExtendBuffOp(),

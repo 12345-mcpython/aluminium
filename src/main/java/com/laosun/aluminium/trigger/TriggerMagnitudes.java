@@ -403,7 +403,7 @@ public final class TriggerMagnitudes {
      * <p>Shared by {@code APPLY_DOT} and by {@code APPLY_CONTROL}'s per-turn payload, so the two cannot drift -
      * and both read the <b>rule owner</b>, never the victim.
      */
-    static double dotMagnitude(Magnitude effect, TriggerContext ctx) {
+    public static double dotMagnitude(Magnitude effect, TriggerContext ctx) {
         if (effect.getValue() != null) {
             return applyDerivedCeiling(effect, ctx, valueOf(effect, ctx));
         }
@@ -745,7 +745,7 @@ public final class TriggerMagnitudes {
      * The base chance an effect states: a literal {@code base_chance}, or one READ from the owner's skill row
      * ({@code base_chance_from_skill_param}), or {@code null} when it states neither (the callers default to 1.0).
      */
-    static Double baseChanceOf(Magnitude effect, TriggerContext ctx) {
+    public static Double baseChanceOf(Magnitude effect, TriggerContext ctx) {
         if (effect.getBaseChanceFromSkillParam() != null) {
             return ownerSkillParamValue(effect, ctx, effect.getBaseChanceFromSkillParam().trim());
         }

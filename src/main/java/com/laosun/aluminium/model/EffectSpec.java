@@ -91,6 +91,7 @@ public class EffectSpec implements Magnitude {
         copy.resource = this.resource;
         copy.resourceOptions = this.resourceOptions == null ? null : List.copyOf(this.resourceOptions);
         copy.sameOption = this.sameOption;
+        copy.dotOptions = this.dotOptions == null ? null : new ArrayList<>(this.dotOptions);
         copy.unitAmount = this.unitAmount;
         copy.maxPoints = this.maxPoints;
         copy.toMax = this.toMax;
@@ -1000,6 +1001,10 @@ public class EffectSpec implements Magnitude {
     /** When true, {@code GAIN_RANDOM_RESOURCE} picks ONE option and gives all {@code amount} to it (same-suit draw). */
     @SerializedName("same_option")
     private Boolean sameOption;
+
+    /** Choices for {@code APPLY_RANDOM_DOT}: one is picked uniformly, preferring the holder's absent DoTs. */
+    @SerializedName("dot_options")
+    private List<DotOption> dotOptions;
 
     /**
      * For {@code ABSORB_DAMAGE}: how much damage <b>one point</b> of {@link #resource} is worth.
@@ -1988,5 +1993,36 @@ public class EffectSpec implements Magnitude {
     public Integer stackCap() {
         return maxStacks != null ? maxStacks : stacks;
     }
+    /**
+     * A per-option copy for {@code APPLY_RANDOM_DOT}: sets the element/name and that option's magnitude.
+     * The cap percent is resolved by the caller (it may come from a skill row).
+     */
+    public EffectSpec withDotOption(DotOption option, double resolvedCapPercent) {
+        EffectSpec c = copy();
+        c.element = option.getElement();
+        c.buff = option.getBuff();
+        c.scale = option.getScale();
+        c.percent = option.getPercent();
+        c.percentFromSkillParam = option.getPercentFromSkillParam();
+        c.capScale = option.getCapScale();
+        if (option.getCapScale() == null) {
+            c.capPercent = option.getCapPercent();
+        } else if (option.getCapPercent() != null) {
+            c.capPercent = option.getCapPercent();
+        } else {
+            c.capPercent = resolvedCapPercent;
+        }
+        return c;
+    }
+
+    /** A tiny copy whose percent spelling is a skill row, used to resolve an option's dynamic ceiling. */
+    public EffectSpec withShareFromSkillParam(String scale, String skillParam) {
+        EffectSpec c = copy();
+        c.scale = scale;
+        c.percent = null;
+        c.percentFromSkillParam = skillParam;
+        return c;
+    }
+
 }
 

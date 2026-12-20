@@ -184,6 +184,47 @@ public class Hysilens1410Test {
         return before - enemy.getCurrentHp();
     }
 
+    /** 天赋: an ally attack plants one random DoT, preferring states the enemy does not already have. */
+    @Test
+    public void talentChoosesOneRandomDotAndPrefersTheMissingState() {
+        String[] names = {"dot:wind_shear", "dot:burn", "dot:shock", "dot:bleed"};
+        java.util.Set<String> firstOnes = new java.util.HashSet<>();
+        for (int seed = 0; seed < 24; seed++) {
+            Character h = CharacterFactory.create(HYSILENS, LEVEL);
+            Character ally = CharacterFactory.create(ALLY, LEVEL);
+            Enemy enemy = BattleFixture.monster();
+            Battle b = BattleFixture.started(List.of(h, ally), List.of(enemy), fixed());
+            b.fire(com.laosun.aluminium.trigger.TriggerPayload.Simple.of(TriggerEvent.ALLY_ATTACK,
+                    ally, enemy, 0, 0));
+            int found = 0;
+            String one = null;
+            for (String name : names) {
+                if (enemy.getBuffManager().hasState(name)) {
+                    found++;
+                    one = name;
+                }
+            }
+            Assertions.assertEquals(1, found, "one ally attack plants exactly one of the four DoTs");
+            firstOnes.add(one);
+        }
+        Assertions.assertTrue(firstOnes.size() > 1, "the chosen DoT is random across seeds");
+
+        Character h = CharacterFactory.create(HYSILENS, LEVEL);
+        Character ally = CharacterFactory.create(ALLY, LEVEL);
+        Enemy enemy = BattleFixture.monster();
+        Battle b = BattleFixture.started(List.of(h, ally), List.of(enemy), fixed());
+        enemy.getBuffManager().addBuff(new com.laosun.aluminium.buff.DotBuff(h,
+                com.laosun.aluminium.enums.DamageElement.WIND, 1000, 3, 0, "dot:wind_shear"));
+        for (int i = 0; i < 3; i++) {
+            b.fire(com.laosun.aluminium.trigger.TriggerPayload.Simple.of(TriggerEvent.ALLY_ATTACK,
+                    ally, enemy, 0, 0));
+        }
+        for (String name : names) {
+            Assertions.assertTrue(enemy.getBuffManager().hasState(name),
+                    "three more attacks fill the three still-missing DoTs before any state is repeated: " + name);
+        }
+    }
+
     /**
      * Eidolon 1: 「我方目标造成的持续伤害为原伤害的 116%」 - 0.16 into the DoT boost zone, for the whole party.
      */

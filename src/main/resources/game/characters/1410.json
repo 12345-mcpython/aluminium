@@ -11,9 +11,9 @@
   "_note": "（原 `level_convention` 规则的 `_note`，2026-12-02 随 `skill_levels` 迁移并入 `_gaps`：其中「本文件说明自己的数字来自哪一行」那部分已由 `skill_levels` 取代，其余是登记。）\n本文件说明自己的数字来自哪一行（M-32）。⚠⚠ **登记（整族停在 DoT 植入 + 结界上）**：① **天赋的植入** ✗ —— 「我方目标攻击时…有 100% 的基础概率使被击中的敌方目标陷入**风化/裂伤/灼烧/触电其中 1 种**，且会**优先陷入不同的状态**」✗（**四选一的随机** ✗ + \"**优先不同**\"的选择规则 ✗ + 基础概率 ✗）；虽然各 DoT 的**数值形状**都可写 ✓（风化/灼烧/触电 = `self_attr:ATTACK` **25.00%** 2 回合 ✓；裂伤 = **目标生命上限 20.00%**、**上限为海瑟音攻击力的 25.00%** ✓ —— 后者正是 `cap_scale`/`cap_percent` 那一对 ✓），但**没有施加者** ✗ ⇒ 数值写了也无处可用 ✗；② **终结技的结界** ✗ —— 「海瑟音**展开结界**，使敌方目标**攻击力降低 15.00%**，**防御力降低 25.00%**…处于结界中的敌方目标每受到 1 次持续伤害，海瑟音对其造成等同于自身 **80.00% 攻击力**的物理属性持续伤害，该伤害在**每回合开始时或我方目标单次攻击后**触发，且**最多触发 8 次**。该伤害**不会重复触发此效果**。结界持续 **3 回合**，自身每回合开始时减 1。当海瑟音陷入无法战斗状态时，结界也会被解除」✗ —— ⭐ 两句**减益**在**形式上可写** ✓，但它们挂在「**展开结界**」之下 ✗ ⇒ 用普通的 `turns: 3` 写会在**结界结束后仍然留着** ✗（**没有症状的错误** ✗）⇒ **按\"场条件\"政策登记** ✓（与 1504 的【饲饵】场条件、1321 的结界同一判断 ✓）；其余部分（触发点 ✗ + 8 次上限 ✗ + 递归护栏 ✗ + 随她倒下的解除 ✗）一并登记 ✓；③ **秘技** ✗（特殊领域 ✗ + 与天赋相同的**四选二**状态 ✗）；④ **行迹**段落**为空** ✓（文档未列 ✓）⇒ 无可写 ✓；⑤ **星魂 1** ✗（DoT 伤害 ×116% ✗ + 额外植入一次 ✗）、**星魂 2** ✗（**结界持续期间**让行迹对全队生效 ✗）。 ⚠ **普攻钉第 6 行，其余三槽第 10 行**：文档里每个角色的普攻都写「100% 攻击力」，而普攻表的**第 6 行**才是 1.0（第 10 行是 1.4）—— 逐角色比对，文档数值全部等于第 6 行（AGENT §0.2 第 29 条）。 ⚠ 2026-12-20：战技100%基础概率、行迹 征服的剑旗（开场结界+回1战技点）、珍珠的琴弦（EHR>60% 每10%+15%最多90%，自身）已落地；其余仍待。",
   "_gaps": [
     "✅ **战技的 100% 基础概率已落地（2026-12-20）**：`skill_damage_taken_up` 的效果加 `base_chance: 1`（走命中/抵抗管线，不再未经判定直接挂易伤）；判据 `Hysilens1410Test.theSkillRaisesTheDamageTheEnemiesTake`。",
-    "⛔ 天赋：四选一 DoT（风化/裂伤/灼烧/触电）+ 优先不同状态 + 100% 基础概率未写",
+    "⭐ **天赋 四选一随机 DoT 已落地（2026-12-20）**：`talent_random_dot_on_ally_attack`（ALLY_ATTACK + actor is_ally → 新 op `APPLY_RANDOM_DOT`，每目标先筛掉已持有状态、在剩余里均匀随机选1，若4种都有则从全部选；base_chance:1；turns2；四选项 Wind→`dot:wind_shear`/Fire→`dot:burn`/Thunder→`dot:shock` = self_attr:ATTACK×TALENT:1, Physical→`dot:bleed` = target_max_hp×TALENT:2 且 cap self_attr:ATTACK×TALENT:1）。引擎：新 op `APPLY_RANDOM_DOT` + DotOption 模型 + EffectSpec.dotOptions copy + `withDotOption`/`withShareFromSkillParam`；公开 TriggerMagnitudes.dotMagnitude/baseChanceOf；op 总数75。判据 `Hysilens1410Test.talentChoosesOneRandomDotAndPrefersTheMissingState`（24 seeds 只植入1种且会变化；预置风化后3次攻击补齐其余3种）。⛔ 仍开：① 星魂1后半「天赋使敌人陷入四种DoT时100%基础概率额外使其中一次相同且可同时存在的同类状态」；② 星魂6（结界DOT触发上限12/倍率+20%，依赖③）；③ 终结技结界「处于结界中的敌方目标每受到1次持续伤害，海瑟音对其造成80%ATK物理持续伤害；每回合开始时或我方目标单次攻击后触发，最多8次，该伤害不会重复触发此效果；结界持续3回合（自身回合开始减1）；海瑟音倒下即解除」。",
     "✅ **1415 忆灵技 22 最后一句已落地（复核，2026-12-20）**：`ocean_ode_captures_both_overflow_shares`（CAST_SETUP，从 cast_skill_param:1 / :2 捕获 60%/80% 份额到 internal:1410/arcane_basic_overflow 与 internal:1410/arcane_skill_overflow，basis points）；`ocean_ode_ticks_basic_physical` 等七元素规则与 `ocean_ode_ticks_skill_physical` 等七元素规则（共14条 `ALLY_ATTACK` + actor==self + from_skill_id 1/2 → `TICK_DOT` 对应元素、percent_from 该资源、target=target），使被击目标当前承受的全部 DoT 立即结算为原伤害60%/80%。行为判据 `Hysilens1410Test.odeToOceanTicksDotsAfterHysilensBasicAndSkill`（80/60=4/3）。",
-    "✅ **星魂 1前半 / 3 / 4 / 5 已落地**：1 前半 = `eidolon1_party_dot_damage_rises`（`MODIFY_ATTR DOT_DAMAGE_BOOST 0.16` + `all_allies` ——「116%」是加算区 +16%）；3/5 = 等级；4 = `eidolon4_zone_lowers_all_resistance`（`RESISTANCE_REDUCTION 0.2` + `all_enemies` + `buff: 结界` / `turns:3` / `ticks_on:self`，与结界同寿）。⭐ **星魂2 已落地（见 `_gaps` 后条）**：`eidolon2_pearl_strings_party_on_battle_start` / `..._on_ult` 给 `other_allies` 同一条 `value_live` `ALL_DAMAGE_TYPE_BOOST`，`turns:3`+`ticks_on:self`+`coexist`。⛔ 仍未写：① 星魂1后半「天赋使敌人陷入四种 DoT 时 100%基础概率额外使其中一次相同且可同时存在的同类状态」——依赖尚未写的天赋 DoT 植入；② 星魂6「结界期间每回合开始或我方单次攻击后，物理持续伤害触发次数上限提高到12、伤害倍率+20%」——依赖尚未写的结界 DoT 触发机制。",
+    "✅ **星魂 1前半 / 3 / 4 / 5 已落地**：1 前半 = `eidolon1_party_dot_damage_rises`（`MODIFY_ATTR DOT_DAMAGE_BOOST 0.16` + `all_allies` ——「116%」是加算区 +16%）；3/5 = 等级；4 = `eidolon4_zone_lowers_all_resistance`（`RESISTANCE_REDUCTION 0.2` + `all_enemies` + `buff: 结界` / `turns:3` / `ticks_on:self`，与结界同寿）。⭐ **星魂2 已落地（见 `_gaps` 后条）**：`eidolon2_pearl_strings_party_on_battle_start` / `..._on_ult` 给 `other_allies` 同一条 `value_live` `ALL_DAMAGE_TYPE_BOOST`，`turns:3`+`ticks_on:self`+`coexist`。⛔ 仍未写：① 星魂1后半「天赋使敌人陷入四种 DoT 时 100%基础概率额外使其中一次相同且可同时存在的同类状态」——天赋主植入已由 `talent_random_dot_on_ally_attack` 落地，但额外同型一份/可共存尚未写；② 星魂6「结界期间每回合开始或我方单次攻击后，物理持续伤害触发次数上限提高到12、伤害倍率+20%」——依赖尚未写的结界 DoT 触发机制。",
     "⭐ **行迹 征服的剑旗 / 珍珠的琴弦 已落地（2026-12-20）**：`trace_conquest_banner_opens_zone_and_refunds_sp`（BATTLE_START 展开与终结技相同的敌方 ATK−15%/DEF−25% 结界3回合，并 `GAIN_SKILL_POINT 1`；`ult_zone_opens_and_lowers` 也追加 `GAIN_SKILL_POINT 1`，所以每次展开结界回1点）；`trace_pearl_strings_effect_hit_damage_boost`（BATTLE_START `value_live`：效果命中超过60%后每10%使自身造成伤害+15%，最多+90%；`min(0.90,0.15×floor(max(0,EFFECT_HIT_RATE−0.6)×10))`）。判据 `Hysilens1410Test.tracesOpenTheZoneAndConvertEffectHitRateIntoDamage`。⭐ 2026-12-20 追加 **星魂2**：`eidolon2_pearl_strings_party_on_battle_start`（BATTLE_START）与 `eidolon2_pearl_strings_party_on_ult`（ULT_CAST）给 `other_allies` 同一条 `value_live` 的 `ALL_DAMAGE_TYPE_BOOST`，`turns:3`+`ticks_on:self`+`coexist`，与结界同寿（self 已有行迹常驻条，不重复给）。判据 `Hysilens1410Test.theSecondEidolonSpreadsThePearlBoostWhileTheZoneIsUp`。⭐ 2026-12-20 又追加 **盛会泡沫**：`trace_grand_banquet_ticks_dots_on_ult_{physical,fire,ice,wind,thunder,quantum,imaginary}`（ULT_CAST + actor==self → `TICK_DOT` 真元素名 + `percent:1.5` + `target:all_enemies`，7 条，无 DoT 目标空操作）；判据 `Hysilens1410Test.grandBanquetTicksAllCurrentDotsAtOneHundredFiftyPercent`。仍开（见其它条）：天赋四选一 DoT、E1 额外 DoT、E6。"
   ],
   "rules": [
@@ -899,6 +899,51 @@
       ],
       "source": "1410 海瑟音 行迹 盛会的泡沫 (1410102): 「海瑟音施放终结技时，若敌方目标处于持续伤害状态，使其当前承受的所有持续伤害立即产生相当于原伤害150%的伤害。」",
       "_note": "行迹 盛会的泡沫「海瑟音施放终结技时，若敌方目标处于持续伤害状态，使其当前承受的**所有持续伤害**立即产生相当于原伤害 **150%** 的伤害」= `ULT_CAST` + actor==self → `TICK_DOT element:Imaginary percent:1.5 target:all_enemies`。七个元素各一条（TICK_DOT 只认真元素名）；没有对应 DoT 的目标为空操作。判据 `Hysilens1410Test.grandBanquetTicksAllCurrentDotsAtOneHundredFiftyPercent`。"
+    },
+    {
+      "on": "ALLY_ATTACK",
+      "id": "talent_random_dot_on_ally_attack",
+      "when": [
+        "actor is_ally"
+      ],
+      "do": [
+        {
+          "op": "APPLY_RANDOM_DOT",
+          "dot_options": [
+            {
+              "element": "Wind",
+              "buff": "dot:wind_shear",
+              "scale": "self_attr:ATTACK",
+              "percent_from_skill_param": "TALENT:1"
+            },
+            {
+              "element": "Fire",
+              "buff": "dot:burn",
+              "scale": "self_attr:ATTACK",
+              "percent_from_skill_param": "TALENT:1"
+            },
+            {
+              "element": "Thunder",
+              "buff": "dot:shock",
+              "scale": "self_attr:ATTACK",
+              "percent_from_skill_param": "TALENT:1"
+            },
+            {
+              "element": "Physical",
+              "buff": "dot:bleed",
+              "scale": "target_max_hp",
+              "percent_from_skill_param": "TALENT:2",
+              "cap_scale": "self_attr:ATTACK",
+              "cap_percent_from_skill_param": "TALENT:1"
+            }
+          ],
+          "turns": 2,
+          "base_chance": 1,
+          "target": "target"
+        }
+      ],
+      "source": "1410 海瑟音 天赋 海妖在欢唱 (141004, Enhance): 「我方目标攻击时，海瑟音有100%的基础概率使被击中的敌方目标陷入风化/裂伤/灼烧/触电其中1种状态，且会优先陷入不同的状态。」",
+      "_note": "「我方目标攻击时，海瑟音有100%基础概率使被击中的敌方目标陷入风化/裂伤/灼烧/触电其中1种状态，且会优先陷入不同的状态」= `ALLY_ATTACK` + actor is_ally → 新 op `APPLY_RANDOM_DOT`（每目标先筛掉已持有的 dot:状态，再在候选里均匀随机选1；若四种都有则从全部选项选）；base_chance:1 走命中/抵抗管线。四选项：Wind→`dot:wind_shear`、Fire→`dot:burn`、Thunder→`dot:shock` 均 `self_attr:ATTACK` × `TALENT:1` Lv10=.25、turns2；Physical→`dot:bleed` 为 `target_max_hp` × `TALENT:2`=.20，cap `self_attr:ATTACK` × `TALENT:1`=.25，turns2。判据 `Hysilens1410Test.talentChoosesOneRandomDotAndPrefersTheMissingState`。"
     }
   ],
   "resources": [
