@@ -298,10 +298,10 @@
 1412 ULT_CAST ult_charge | actor == self
 1412 SKILL_CAST eidolon1_defence_ignore_for_marked | actor == self ;; target is_ally
 1413 SUMMONED memosprite_taunt_aggro | actor == summon
-1413 DEALING_DAMAGE talent_memosprite_damage_enemy_count_4 | enemy_count >= 4.0 ;; actor == summon
-1413 DEALING_DAMAGE talent_memosprite_damage_enemy_count_3 | enemy_count == 3.0 ;; actor == summon
-1413 DEALING_DAMAGE talent_memosprite_damage_enemy_count_2 | enemy_count == 2.0 ;; actor == summon
-1413 DEALING_DAMAGE talent_memosprite_damage_enemy_count_1 | enemy_count == 1.0 ;; actor == summon
+1413 DEALING_DAMAGE talent_memosprite_damage_enemy_count_4 | enemy_count >= 4.0 ;; actor is_summon ;; actor is_ally ;; !actor is_panel_less_summon
+1413 DEALING_DAMAGE talent_memosprite_damage_enemy_count_3 | enemy_count == 3.0 ;; actor is_summon ;; actor is_ally ;; !actor is_panel_less_summon
+1413 DEALING_DAMAGE talent_memosprite_damage_enemy_count_2 | enemy_count == 2.0 ;; actor is_summon ;; actor is_ally ;; !actor is_panel_less_summon
+1413 DEALING_DAMAGE talent_memosprite_damage_enemy_count_1 | enemy_count == 1.0 ;; actor is_summon ;; actor is_ally ;; !actor is_panel_less_summon
 1414 SKILL_CAST skill_bondmate_and_shield | actor == self
 1414 ULT_CAST ult_party_shield | actor == self
 1415 BASIC_ATTACK basic_recollection | actor == self ;; !self has_state char:1415/ripples_of_the_past

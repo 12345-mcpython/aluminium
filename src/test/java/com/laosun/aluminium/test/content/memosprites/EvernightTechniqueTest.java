@@ -3,6 +3,8 @@ package com.laosun.aluminium.test.content.memosprites;
 import com.laosun.aluminium.engine.Battle;
 import com.laosun.aluminium.buff.StateBuff;
 import com.laosun.aluminium.entity.Character;
+import com.laosun.aluminium.entity.Summon;
+import com.laosun.aluminium.enums.AttributeType;
 import com.laosun.aluminium.test.support.BattleFixture;
 import com.laosun.aluminium.utils.CharacterFactory;
 import org.junit.jupiter.api.Assertions;
@@ -25,6 +27,32 @@ public class EvernightTechniqueTest {
         double memoriaWithout = run(false);
         System.out.println("[1413] memoria: with technique " + memoriaWith + " ; without " + memoriaWithout);
         Assertions.assertEquals(1.0, memoriaWith - memoriaWithout, 1e-9, "「获得 1 点【忆质】」");
+    }
+
+    @Test
+    public void techniqueCritBuffDurationTicksOnEvernightsTurns() {
+        Character plain = CharacterFactory.create(1413, 80);
+        Battle plainBattle = BattleFixture.started(new ArrayList<>(List.of(plain)),
+                new ArrayList<>(List.of(BattleFixture.dummy())), BattleFixture.seeded());
+        plainBattle.processRequests();
+        double base = plainBattle.memospriteOf(plain).getAttribute(AttributeType.CRIT_ATTACK).get();
+
+        Character her = CharacterFactory.create(1413, 80);
+        her.getBuffManager().addBuff(new StateBuff("sys:technique", 1));
+        Battle battle = BattleFixture.started(new ArrayList<>(List.of(her)),
+                new ArrayList<>(List.of(BattleFixture.dummy())), BattleFixture.seeded());
+        battle.processRequests();
+        Summon evey = battle.memospriteOf(her);
+        Assertions.assertNotNull(evey, "precondition: Evey is on the field");
+        Assertions.assertTrue(evey.getAttribute(AttributeType.CRIT_ATTACK).get() > base,
+                "the technique grants the Skill's CRIT DMG buff to our memsprite");
+
+        evey.getBuffManager().tickForeign(her, true);
+        evey.getBuffManager().tickForeign(her, false);
+        evey.getBuffManager().tickForeign(her, true);
+        evey.getBuffManager().tickForeign(her, false);
+        Assertions.assertEquals(base, evey.getAttribute(AttributeType.CRIT_ATTACK).get(), 1e-9,
+                "the technique's buff, like the Skill's, counts down only at Evernight's turn boundaries");
     }
 
     private static double run(boolean technique) {
