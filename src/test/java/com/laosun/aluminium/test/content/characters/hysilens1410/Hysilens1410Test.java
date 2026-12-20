@@ -116,6 +116,49 @@ public class Hysilens1410Test {
         return ally.getAttribute(AttributeType.ALL_DAMAGE_TYPE_BOOST).get() - before;
     }
 
+    /** 行迹 盛会的泡沫: one Ultimate immediately settles every current DoT for 150% of its original damage. */
+    @Test
+    public void grandBanquetTicksAllCurrentDotsAtOneHundredFiftyPercent() {
+        Character baselineHysilens = CharacterFactory.create(HYSILENS, LEVEL);
+        Enemy baselineEnemy = BattleFixture.dummy();
+        Battle baselineBattle = BattleFixture.started(List.of(baselineHysilens), List.of(baselineEnemy), fixed());
+        baselineBattle.processRequests();
+        double baselineBefore = baselineEnemy.getCurrentHp();
+        baselineBattle.castImmediate(baselineHysilens.getSkills().get(SkillType.ULTRA),
+                baselineHysilens, List.of(baselineEnemy));
+        baselineBattle.processRequests();
+        double ultimateOnly = baselineBefore - baselineEnemy.getCurrentHp();
+
+        Character hysilens = CharacterFactory.create(HYSILENS, LEVEL);
+        Enemy enemy = BattleFixture.dummy();
+        Battle battle = BattleFixture.started(List.of(hysilens), List.of(enemy), fixed());
+        battle.processRequests();
+        enemy.getBuffManager().addBuff(new com.laosun.aluminium.buff.DotBuff(hysilens,
+                com.laosun.aluminium.enums.DamageElement.FIRE, 20_000, 3));
+        enemy.getBuffManager().addBuff(new com.laosun.aluminium.buff.DotBuff(hysilens,
+                com.laosun.aluminium.enums.DamageElement.PHYSICAL, 20_000, 3));
+        double before = enemy.getCurrentHp();
+        battle.castImmediate(hysilens.getSkills().get(SkillType.ULTRA), hysilens, List.of(enemy));
+        battle.processRequests();
+        double withDots = before - enemy.getCurrentHp();
+
+        Character ticker = CharacterFactory.create(HYSILENS, LEVEL);
+        Enemy tickEnemy = BattleFixture.dummy();
+        Battle tickBattle = BattleFixture.started(List.of(ticker), List.of(tickEnemy), fixed());
+        tickBattle.processRequests();
+        tickEnemy.getBuffManager().addBuff(new com.laosun.aluminium.buff.DotBuff(ticker,
+                com.laosun.aluminium.enums.DamageElement.FIRE, 20_000, 3));
+        tickEnemy.getBuffManager().addBuff(new com.laosun.aluminium.buff.DotBuff(ticker,
+                com.laosun.aluminium.enums.DamageElement.PHYSICAL, 20_000, 3));
+        double tickBefore = tickEnemy.getCurrentHp();
+        tickBattle.tickDots(tickEnemy);
+        double oneNormalTick = tickBefore - tickEnemy.getCurrentHp();
+
+        Assertions.assertTrue(oneNormalTick > 0, "precondition: the planted DoTs deal damage");
+        Assertions.assertEquals(1.5, (withDots - ultimateOnly) / oneNormalTick, 0.03,
+                "盛会泡沫：终结技把两个 D (Fire+Physical) 都立即按原伤害的150%结算");
+    }
+
     /**
      * Eidolon 1: 「我方目标造成的持续伤害为原伤害的 116%」 - 0.16 into the DoT boost zone, for the whole party.
      */
