@@ -170,6 +170,14 @@ public final class TriggerTargets {
             // not just any enemy. `random_enemy` draws from the whole side and would hit a target the sentence excludes - the
             // "wrong number with no symptom" this project refuses - so it gets its own spelling. Nobody holding it => no target.
             case "random_enemy_with_state" -> randomEnemyWithState(ctx, effect);
+            // 「优先攻击指定敌方单体」 (1404's next Godslayer): prefer the enemy HOLDING the state named by
+            // `require_state`; when nobody does (never marked, or the last holder is dead) fall back to the first
+            // living opponent - the same aim a commanded cast with no `cast_target` already takes.
+            case "enemy_with_state_else_first_enemy" -> {
+                CanHit holder = randomEnemyWithState(ctx, effect);
+                yield holder != null ? holder
+                        : require(firstLivingOpponent(ctx), "enemy_with_state_else_first_enemy", ctx);
+            }
             case "random_adjacent_enemy" ->
                     require(ctx.battle() == null ? null : ctx.battle().randomAdjacentEnemy(ctx.target()),
                             "random_adjacent_enemy", ctx);
@@ -399,6 +407,11 @@ public final class TriggerTargets {
             // It must not go through the singular path, whose convention is to throw when there is no answer.
             case "random_enemy_with_state" -> {
                 CanHit holder = randomEnemyWithState(ctx, effect);
+                return holder == null ? List.<CanHit>of() : List.<CanHit>of(holder);
+            }
+            case "enemy_with_state_else_first_enemy" -> {
+                CanHit holder = randomEnemyWithState(ctx, effect);
+                if (holder == null) holder = firstLivingOpponent(ctx);
                 return holder == null ? List.<CanHit>of() : List.<CanHit>of(holder);
             }
             case TriggerVocabulary.TARGET_LOWEST_HP_ALLY -> {
@@ -1050,6 +1063,19 @@ public final class TriggerTargets {
             }
         }
         return holders.isEmpty() ? null : holders.get(ctx.battle().getRng().nextInt(holders.size()));
+    }
+
+    /** The first living opponent in roster order, or {@code null} when the other side is empty. */
+    private static CanHit firstLivingOpponent(TriggerContext ctx) {
+        if (ctx.battle() == null) {
+            return null;
+        }
+        for (CanHit candidate : ctx.battle().getOpponents(ctx.owner())) {
+            if (candidate != null && !candidate.isDeath()) {
+                return candidate;
+            }
+        }
+        return null;
     }
 }
 

@@ -476,7 +476,7 @@ WAIVE_SKILL_COST
 | 自己人 | `self` `target` `attacker` `actor` `all_allies` `party` `other_allies` `next_ally` `party_first` `lowest_hp_ally` `random_ally_below_half_energy` `other_map_attackers` `highest_break_effect_ally` `allies_with_summons` |
 | 敌人 | `all_enemies` `random_enemy` `random_hit_enemy` `highest_hp_enemy` `target_else_random_enemy` `random_adjacent_enemy` `adjacent_enemies` `lowest_hp_attack_hit_below_half_else_lowest_hp_enemy` |
 | 召唤物 | `summon`（规则主人自己的忆灵）`all_summons` `target_and_summon`（被指定者**与其**召唤物）`target_summon`（**只有**被指定者的召唤物；没有则空集）`target_master`（**被指定者的主人**；被指定者不是忆灵则空集）|
-| 按标记找人 | `holder_of:<状态>` `lowest_stacks_enemy:<状态>`（敌方中该状态层数**最低**的一个，平手按名册顺序） |
+| 按标记找人 | `holder_of:<状态>` `lowest_stacks_enemy:<状态>`（敌方中该状态层数**最低**的一个，平手按名册顺序）`enemy_with_state_else_first_enemy`（`require_state` 的持有者优先；没有存活持有者时回落名册第一个存活敌人；读者 1404 的下一次【弑神登神】`cast_target`） |
 | 按命途 / id | `allies_of_path:<命途>` `allies_of_path_except:<命途>:<名单>` `ally_cid:<id>` |
 | 按波次 | `wave_monster` `wave_monsters` |
 | 特殊 | `all_allies_lethally_hit_this_action` `highest_hp_attack_hit` |

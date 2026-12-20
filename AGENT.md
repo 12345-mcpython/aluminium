@@ -159,6 +159,7 @@
   `aha_moment_already_open`（本次施放开启阿哈时刻前是否已有该状态，1/0/NaN）。
   `damage_is_adjacent_target`（只对 BLAST 的两侧实例为真）、`MULTIPLY_DAMAGE`（`DEALING_DAMAGE` 上乘 `BaseDamageMultiRatio` 层，不是 `BOOST_DAMAGE` 的加算增伤桶）与
   `sys:immune_to_all_damage_except_dot`（持有者的非 DOT 入伤在 `DamageService.assemble` 归零）；读者 1008 星魂 6 / 行迹 抗御，判据 `ArlanTest`。
+  `enemy_with_state_else_first_enemy`（配 `require_state`；`CAST_SKILL.cast_target` 用，持有标记的敌人优先，无存活持有者时回落名册第一个存活敌人；读者 1404 终结技标记的下一次【弑神登神】）。
   `BREAK_DAMAGE`（按 `BreakDamageCalculator.build` 用规则主人的等级 / 击破特攻结算；`value` 是标准 30 点击破的份额）、
   `EXTEND_BREAK`（给敌人的当前弱点击破状态加 `turns`）与 `BREAK_RECOVERING`（`BreakService.handleBrokenTurn` 在最后一回合倒计时前发）；读者 1303 阮•梅 天赋 / 星魂 6 / 终结技【残梅绽】，判据 `RuanMeiTest`。
   数值提供器 `damage_stance`（读 `Damage.plannedStance`：本次伤害实际将削减的韧性，考虑弱点 / 无视弱点 / 削韧效率 / 剩余韧性条 cap；供 1214 终结技增伤），

@@ -98,6 +98,10 @@ public final class TriggerVocabulary {
                     // effect's `require_state`. `random_enemy` draws from the whole side and would hit a target the sentence
                     // excludes - a wrong number with no symptom, which is what this set exists to prevent.
                     "random_enemy_with_state",
+                    // The same state-holding enemy, with a fallback when nobody holds it (or the last holder fell): the
+                    // ordinary random living enemy. Reader: 1404's 「下一次【弑神登神】优先攻击指定敌方单体」 - a
+                    // preference, not a filter, so the cast still aims somewhere after its marked target is gone.
+                    "enemy_with_state_else_first_enemy",
                     // The attack's hit set MINUS its main target: "同时对其**相邻目标**造成…" (1005 Kafka's Skill, the
                     // enhanced form). `all_hit_enemies` would include the main target and pay it twice.
                     "other_hit_enemies",
