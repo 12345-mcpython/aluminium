@@ -347,6 +347,36 @@ public class CipherTest {
                 "12% of the 501 actual HP loss; the rest of the 10000 settled hit is overflow and is not recorded");
     }
 
+    /** 「三百侠盗」: non-true damage to an enemy that is not the Patron records 8% of actual HP loss. */
+    @Test
+    public void herThreeHundredBanditsTraceRecordsEightPercentOnOtherEnemies() {
+        Character cipher = CharacterFactory.create(CIPHER, LEVEL);
+        Character ally = CharacterFactory.create(ALLY, LEVEL);
+        Enemy patron = BattleFixture.dummy();
+        Enemy other = BattleFixture.dummy();
+        Battle battle = BattleFixture.started(List.of(cipher, ally), List.of(patron, other),
+                BattleFixture.seeded());
+        battle.processRequests();
+        for (Enemy e : List.of(patron, other)) {
+            for (com.laosun.aluminium.buff.StateBuff b : e.getBuffManager()
+                    .allBuffsOf(com.laosun.aluminium.buff.StateBuff.class)) {
+                if ("char:1406/regular_customer".equals(b.getState())) {
+                    e.getBuffManager().removeBuff(b);
+                }
+            }
+        }
+        patron.getBuffManager().addBuff(new com.laosun.aluminium.buff.StateBuff(
+                "char:1406/regular_customer", 1, true));
+        cipher.getResources().get("char:1406/recorded_value").setValue(0);
+        double before = other.getCurrentHp();
+        battle.applyAdditionalDamage(ally, other, DamageElement.QUANTUM, 1000, null, null);
+        battle.processRequests();
+        double lost = before - other.getCurrentHp();
+        Assertions.assertTrue(lost > 0, "precondition: the non-Patron enemy actually loses HP");
+        Assertions.assertEquals(lost * 0.08, cipher.getResources().value("char:1406/recorded_value"), 1.5,
+                "8% of the actual HP loss on a non-Patron target, recorded even though the ally dealt the damage");
+    }
+
     /** Technique: its opening AoE triples the record gained from that damage (12% base + 200% more = 36%). */
     @Test
     public void herTechniqueOpeningDamageTriplesTheRecordGain() {

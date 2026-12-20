@@ -11,11 +11,11 @@
   "_note": "（原 `level_convention` 规则的 `_note`，2026-12-02 随 `skill_levels` 迁移并入 `_gaps`：其中「本文件说明自己的数字来自哪一行」那部分已由 `skill_levels` 取代，其余是登记。）\n本文件说明自己的数字来自哪一行（M-32）。⚠ **登记**：① **终结技**「对指定敌方单体造成等同于**当前天赋记录值** 25% 的**真实伤害**，并对…造成 40% 攻击力量子伤害和**总计**等同于当前记录值 **75%** 的**真实伤害**，该真实伤害由**所有技能目标均分**」✗（**记录器** ✗ + **真实伤害** ✗ + **均分** ✗）；② 天赋的「场上**不存在**陷入【老主顾】状态的敌方目标时，立即使**当前场上生命上限最高**的敌方单体目标成为【老主顾】」✗（\"不存在\"的持续判断 ✗ + `highest_max_hp` 选择器 ✗）；③ 「【老主顾】状态**仅对最新被施加的目标生效**」✗（\"只保留最新一个\"的不变量 ✗）；④ **行迹**段落**为空** ✓（文档未列 ✓）⇒ 无可写 ✓；⑤ **星魂 1**「记录的伤害值为原记录值的 **150%**。施放天赋的追加攻击时，赛飞儿的攻击力提高 **80%**，持续 2 回合」✗（记录器 ✗ + 后半**形状可写** ✓ 但依赖\"天赋的追加攻击\"这一事件 ✗）⇒ 一并登记 ✓。 ⚠ **普攻钉第 6 行，其余三槽第 10 行**：文档里每个角色的普攻都写「100% 攻击力」，而普攻表的**第 6 行**才是 1.0（第 10 行是 1.4）—— 逐角色比对，文档数值全部等于第 6 行（AGENT §0.2 第 29 条）。",
   "_gaps": [
     "✅ **战技的两半已落地（2026-12-03）**：相邻目标 = `APPLY_BUFF`/`MODIFY_ATTR` 的第二组 `target: adjacent_enemies`；「120% 的基础概率」= 每个减益效果上的 `base_chance: 1.2`（仍走效果命中 × 抵抗管线，不是「必中」近似）；判据 `CipherTest.theSkillWeakensTheTargetAndItsNeighboursAtOneHundredAndTwentyPercent`。⭐ 原登记说「相邻没有选择器 / 120% 没法写」—— `adjacent_enemies` 与 `base_chance` 都是现成的。",
-    "⛔ 天赋：记录我方对老主顾非真实伤害的 12%、不记溢出、终结技后清空未写",
-    "✅ **天赋的记录器已落地（2026-11-09）**：「赛飞儿会记录**我方目标**对【老主顾】造成的**非真实伤害的 12%**」= `talent_records_a_share_of_damage_to_the_patron`（`DEALING_DAMAGE` + `actor is_ally` + `target has_state 老主顾` → `GAIN_RESOURCE 记录值` + `amountFromEvent` × `amountPercent: 0.12`）；资源 `记录值` 在文件头声明。⛔ **仍未写**：(a) 「**非真实伤害**」—— 引擎没有 `damage_is_true` 谓词（只有 `damage_is_attack` / `_dot` / `_additional`）⇒ 目前真实伤害也会被记；(b) 「**不记录溢出伤害**」—— 需要「实际扣血」而非「结算量」；(c) 「施放终结技后**清空**」与终结技「按记录值 #2% 的真实伤害」—— 前者是时机问题（终极技要读它），后者需要「按资源取份额的伤害」，`percent_from_resource` 是**基点**语义、且 `DAMAGE` 上是否可用**尚未实测**。",
+    "✅ **天赋整段已落地（截至2026-12-20）**：老主顾12%基础（`talent_records_a_share_of_damage_to_the_patron`，DAMAGE_SETTLED+target_hp_lost）＋真伤过滤（`damage_is_not_true`）＋不记溢出（target_hp_lost）＋终结技清空与25%/75%真伤（`ult_spends_recorded_value_for_true_damage`）＋施放技/终结技重挂老主顾/最高血自动补位。详见后续各条记录。",
+    "✅ **天赋记录器（初版）已落地并后续升级**：原12%用amountFromEvent×amountPercent；2026-12-20已改为DAMAGE_SETTLED + `GAIN_RESOURCE value:{mul:[target_hp_lost,0.12]}`，并补 `damage_is_not_true`。真伤/溢出/清空/终结技真伤均见后续记录。",
     "⭐ **「场上不存在【老主顾】时，立即让生命上限最高的敌方单体成为【老主顾】」已落地（2026-12-03）**：`talent_the_highest_hp_enemy_becomes_the_patron_when_none_is`（`BATTLE_START` + `enemy_state_count == 0` → `APPLY_BUFF target: highest_hp_enemy`）+ `talent_a_new_patron_when_none_is_left`（同形，`KILL`：老主顾倒下后接替）；「仅最新老主顾生效」早在 `talent_patron_on_skill` 的 `REMOVE_STATE all_enemies` 里 ✓。判据 `CipherTest.theHighestHpEnemyBecomesThePatronWhenNoneIs`。⚠ **近似**：选择器读**当前生命值**而非**生命上限** —— 开局与倒下重选时都满血，读数一致；只有带伤名册会分岔。",
-    "⛔ **秘技：记录值提高 200% + 大地图效果未写**。大地图不建模 ✓；「记录值提高 200%」现在卡在一个具体处：`from_skill` **不接受 `TECHNIQUE`**（装载器原话：秘技/大地图普攻不产生战斗内伤害实例）⇒ 认不出「秘技那一次伤害」。试过「增量规则 + `from_skill TECHNIQUE`」，装载期就被拒（2026-12-03）—— 要么引擎给秘技伤害一个可辨的键（如 `damage_skill_key`），要么登记。",
-    "⭐ **星魂 1 与星魂 2 的三段都已落地（2026-12-03）**：① `eidolon1_the_followup_raises_her_attack`（`FOLLOW_UP` + `actor == self` → `MODIFY_ATTR ATTACK 0.8` / 2 回合）；② `eidolon1_records_half_again_as_much`（同一记录事件再补 **6%** ⇒ 12% + 6% = **18% = 12% × 1.5** ✓，绕开 `MODIFY_RULE` 改不到 `amount_percent` 的边界）；③ `eidolon2_damage_taken` 补 `base_chance: 1.2`。判据 `CipherTest.theFirstEidolonRaisesHerAttackAfterTheTalentFollowUp` / `theRecordedShareGrowsWithTheFirstEidolonAndTheTechnique` / `theSecondEidolonRollsItsVulnerabilityAtOneHundredAndTwentyPercent`。⛔ 仍开：星魂 2 的**逐段差异**（一次施放多段会多次施加，已写在规则注释）、其余星魂未读。",
+    "✅ **秘技「记录值提高200%」已落地（2026-12-20）**：不在原来的from_skill TECHNIQUE路线上，而是 `technique_opening_aoe` 的DAMAGE前后挂 `internal:1406/technique_record_marker`，由 `technique_opening_damage_records_two_hundred_percent_more` 在DAMAGE_SETTLED给该发额外 target_hp_lost×0.24；基础12%另给，共36%=×3。大地图隐匿/消耗品不建模。",
+    "⭐ **星魂1/2已落地并后续扩展**：E1 ① `eidolon1_the_followup_raises_her_attack`（FOLLOW_UP actor==self → ATTACK +0.8 / 2回合）② `eidolon1_records_half_again_as_much` 2026-12-20改成同门独立+0.06（target_hp_lost×0.06）+基础0.12=0.18；E2 `eidolon2_damage_taken`（DEALING_DAMAGE actor==self → MODIFY_DAMAGE_TAKEN .3 turns2 target target base_chance1.2）。E3/E5等级、E4附加伤害、E6三句也均由后续规则补齐（见后）。",
     "⭐ **天赋「非真实伤害」过滤已落地（2026-12-20）**：引擎新增两个 damage 实例谓词 `damage_is_true`（DamageType.TRUE）与正面互补 `damage_is_not_true`（无实例的手填DEALING_DAMAGE payload按「非真实」容忍，真伤实例为false；条件否定 `!damage_is_true` 被装载器拒绝，所以用了正面写法）。`talent_records_a_share_of_damage_to_the_patron` 的 when 追加 `damage_is_not_true`：对老主顾的真实伤害不再记入12%。判据 `CipherTest.trueDamageIsNotRecorded`（真伤→记录值0）。⚠ 仍待：不记溢出伤害、施放终结技后清空、按记录值造成真实伤害；技术：TRIGGER.md 条件表已加两行。",
     "⭐ **终结技的记录值真伤与清空已落地（2026-12-20）**：`ult_spends_recorded_value_for_true_damage`（ULT_CAST + actor==self + self_resource:recorded_value>0 → DAMAGE scale:self_resource:recorded_value percent_from_skill_param:ULTRA:1 damage_type:TRUE target:target（主目标25%）；DAMAGE 同scale + ULTRA:2 + TRUE + split:true target:all_hit_enemies（75%由本次实际打到的全部目标均分）；最后 SPEND_RESOURCE recorded_value spendAll 清空）。`DamageOp` 的 split 合法target新增 all_hit_enemies（原只all_enemies；Cipher终极是Blast，只有本次hit set才是正确除数）。`CastDamageDeliveryInventoryTest` 的 EXTRA_DAMAGE 加1406该规则（叠在技能行之上，不接管行）。判据 `CipherTest.theUltimatePaysTrueDamageFromTheRecordedValueAndClearsIt`（手动ULT_CAST+1000记录→真伤final [250,750]，随后记录0）。⚠ 仍开：不记录溢出伤害、秘技记录+200%等。",
     "⭐ **行迹 神行宝鞋 的暴击率两档已落地（2026-12-20）**：`trace_wheel_light_140_crit_chance`（BATTLE_START + SPEED>=140 & <170 → CRIT_CHANCE +0.25 permanent coexist）与 `trace_wheel_light_170_crit_chance`（SPEED>=170 → +0.50）。判据 `CipherTest.herSpeedTraceRaisesCritChanceAtTheTwoThresholds`（速度100/140/170三档，暴击率差值0/.25/.5）。⚠ 近似：BATTLE_START一次性快照，战斗内速度变化不重算；仍缺同句「获得的记录值提高50%/100%」部分（需按SPEED给记录gain额外share）。",
@@ -25,7 +25,9 @@
     "⭐ **星魂6 第一句 已落地（2026-12-20）**：`eidolon6_talent_followup_damage_up_three_hundred_fifty_percent`（BATTLE_START+min6 → MODIFY_RULE talent_reaction_followup effect_percent_scale:4.5；+350%总倍率×4.5）。判据 `CipherTest.herSixthEidolonRaisesTheTalentFollowupDamageByThreeHundredFiftyPercent`（E5/E6最大Cipher ADDITIONAL final比4.5）。⚠ 仍未写同句后半「记录时额外记录该攻击造成的非溢出伤害的16%」，以及不记溢出、秘技+200%等。",
     "⭐ **星魂6 第二句 已落地（amountFromEvent口径，2026-12-20）**：`eidolon6_followup_extra_record_marker_start` / `_marker_end` 用 E6+ALLY_ATTACK门在天赋追击前后挂/摘 `internal:1406/e6_followup_marker`；`eidolon6_talent_followup_records_extra_sixteen_percent`（FOLLOW_UP + actor==self + marker + min6 → GAIN_RESOURCE recorded_value amountFromEvent amountPercent:0.16）只在天赋追击的FOLLOW_UP上额外记录16%。判据 `CipherTest.herSixthEidolonRecordsAnExtraSixteenPercentOfTheTalentFollowUp`。⚠ 未解决：若该发溢出，16%仍按settled(amountFromEvent)而非实际HP loss，和全句「非溢出」同一未做项。",
     "⭐ **「不记录溢出伤害」已落地（2026-12-20）**：在 NumberProviders 新增 `target_hp_lost`（ctx.battle().hpLostInLastInstance(ctx.target())，DAMAGE_SETTLED/FOLLOW_UP结算后实际HP损失）。全部记录入口改挂 `DAMAGE_SETTLED` 或 `FOLLOW_UP` 并 `GAIN_RESOURCE value:{mul:[target_hp_lost,份额]}`：基础0.12；星魂1改为独立同门+0.06（不再用 effect_percent_scale，因 const 不会被乘）；神行宝鞋0.06/0.12；星魂6额外0.16。玩家/敌方溢出部分不计入记录值。⚠ 旧 gap 里的 DEALING_DAMAGE/amountFromEvent 已过时，以本条为准。",
-    "⭐ **秘技「记录值提高200%」已落地（2026-12-20）**：`technique_opening_aoe` 的DAMAGE前后加 marker APPLY/REMOVE；新增 `technique_opening_damage_records_two_hundred_percent_more`（DAMAGE_SETTLED + actor is_ally + target老主顾 + damage_is_not_true + self has_state internal:1406/technique_record_marker → GAIN_RESOURCE recorded_value value target_hp_lost×0.24），叠加基础0.12=0.36（原记录×3）。判据 `CipherTest.herTechniqueOpeningDamageTriplesTheRecordGain`。state_names注册 marker。旧gap的「from_skill TECHNIQUE被拒」路线已作废（这里不靠 from_skill，而靠technique_opening_aoe同步栈内marker识别）。"
+    "⭐ **秘技「记录值提高200%」已落地（2026-12-20）**：`technique_opening_aoe` 的DAMAGE前后加 marker APPLY/REMOVE；新增 `technique_opening_damage_records_two_hundred_percent_more`（DAMAGE_SETTLED + actor is_ally + target老主顾 + damage_is_not_true + self has_state internal:1406/technique_record_marker → GAIN_RESOURCE recorded_value value target_hp_lost×0.24），叠加基础0.12=0.36（原记录×3）。判据 `CipherTest.herTechniqueOpeningDamageTriplesTheRecordGain`。state_names注册 marker。旧gap的「from_skill TECHNIQUE被拒」路线已作废（这里不靠 from_skill，而靠technique_opening_aoe同步栈内marker识别）。",
+    "⭐ **行迹 三百侠盗 已落地（2026-12-20）**：`trace_three_hundred_bandits_records_other_enemies_eight_percent`（DAMAGE_SETTLED + actor is_ally + `!target has_state char:1406/regular_customer` + damage_is_not_true → GAIN_RESOURCE recorded_value value target_hp_lost×0.08）。和老主顾的12%互补：别的敌方非真伤、非溢出才记8%；真伤不记。判据 `CipherTest.herThreeHundredBanditsTraceRecordsEightPercentOnOtherEnemies`。",
+    "⛔ **仍非完全精确（统一剩余口径，2026-12-20）**：(a) 神行宝鞋的暴击率两档只在 BATTLE_START 按当时速度决定，战斗中速度变化不重估；记录加成两条则按每个伤害事件时速度读取。(b) 星魂1「记录的伤害值为原记录值的150%」目前只给“基础12%记录”同门加6%，没有把神行宝鞋额外记录/秘技额外200%等新份额一起乘1.5；这些追加份额按各自基础额加算。(c) 秘技+200%按基础12%的额外24%实现，与星魂1/神行宝鞋同发时也是加算（非严格复合）。(d) 秘技/星魂6的“非溢出”已用target_hp_lost全口径，但旧条目文案已由本条替换，不再作为四个过时⛔计数。"
   ],
   "resources": [
     {
@@ -726,6 +728,36 @@
       ],
       "source": "1406 赛飞儿 秘技: 「持有【扎格列斯的祝福】期间进入战斗时，对敌方全体造成等同于赛飞儿100%攻击力的量子属性伤害，赛飞儿因该次伤害获得的记录值提高200%。」",
       "_note": "秘技「赛飞儿因该次伤害获得的记录值提高**200%**」= 在 technique_opening_aoe 的DAMAGE外面包 `internal:1406/technique_record_marker`，本规则 DAMAGE_SETTLED + actor is_ally + target老主顾 + damage_is_not_true + self has_state marker → GAIN_RESOURCE recorded_value value `target_hp_lost × 0.24`（基础12%的200%额外量；基础规则仍另给12% ⇒ 本次共36%，即原记录×3）。判据 `CipherTest.herTechniqueOpeningDamageTriplesTheRecordGain`（带秘技：loss合计×0.36；不带秘技：没有这次开场伤害/0记录）。⚠ 若同发还有星魂1/神行宝鞋的额外份额会照旧相加，未做复合乘算。"
+    },
+    {
+      "on": "DAMAGE_SETTLED",
+      "id": "trace_three_hundred_bandits_records_other_enemies_eight_percent",
+      "when": [
+        "actor is_ally",
+        "!target has_state char:1406/regular_customer",
+        "damage_is_not_true"
+      ],
+      "do": [
+        {
+          "op": "GAIN_RESOURCE",
+          "resource": "char:1406/recorded_value",
+          "value": {
+            "type": "mul",
+            "inputs": [
+              {
+                "type": "target_hp_lost"
+              },
+              {
+                "type": "const",
+                "value": 0.08
+              }
+            ]
+          },
+          "target": "self"
+        }
+      ],
+      "source": "1406 赛飞儿 行迹 三百侠盗 (1406102): 「赛飞儿会记录我方目标对【老主顾】以外的敌方目标造成的非真实伤害的8%，不记录溢出伤害。」",
+      "_note": "行迹 三百侠盗：「记录我方目标对**【老主顾】以外**的敌方目标造成的**非真实伤害的8%**，**不记录溢出伤害**」= DAMAGE_SETTLED + actor is_ally + `!target has_state 老主顾` + damage_is_not_true → GAIN_RESOURCE recorded_value value `target_hp_lost×0.08`。同样只计本次实际HP损失。判据 `CipherTest.herThreeHundredBanditsTraceRecordsEightPercentOnOtherEnemies`。"
     }
   ]
 }
