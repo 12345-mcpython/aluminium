@@ -354,6 +354,13 @@ public class SkillEffectSpec {
          */
         @SerializedName("bonus_hits")
         private Boolean bonusHits;
+
+        /**
+         * For an {@code AoEAttack} part whose stated total is divided evenly among the living enemies (1506's final
+         * hit 「由敌方全体均分」). The divisor is sampled at each settlement, unlike a fixed {@code ratios} split.
+         */
+        @SerializedName("split")
+        private Boolean split;
     }
 
     /**

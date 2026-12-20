@@ -910,10 +910,13 @@ public final class SkillExecutor {
                 }
                 case AOE_ATTACK -> {
                     double stance = data.stanceFor(true) / instances;   // an area hit's per-victim column
+                    List<CanHit> victims = battle.targetableEnemies();
+                    double splitDivisor = Boolean.TRUE.equals(part.getSplit())
+                            ? Math.max(1, victims.size()) : 1.0;
                     for (int repetition = 0; repetition < times; repetition++) {
                         for (Double ratio : ratios) {
-                            for (CanHit target : battle.targetableEnemies()) {
-                                total += hit(battle, data, user, element, partBase * ratio, target, hitTargets, stance,
+                            for (CanHit target : victims) {
+                                total += hit(battle, data, user, element, partBase * ratio / splitDivisor, target, hitTargets, stance,
                                         skill.getSkillSlot(), target == mainTarget,
                                         asElation ? DamageType.ELATION : null);
                             }
