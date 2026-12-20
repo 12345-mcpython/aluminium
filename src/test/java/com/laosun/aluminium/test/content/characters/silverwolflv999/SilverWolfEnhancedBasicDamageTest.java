@@ -133,6 +133,23 @@ public class SilverWolfEnhancedBasicDamageTest {
     }
 
     @Test
+    public void theEnhancedBasicDoesNotRecoverASkillPoint() {
+        Character wolf = CharacterFactory.create(1506, 80);
+        Battle battle = BattleFixture.started(new ArrayList<>(List.of(wolf)),
+                new ArrayList<>(List.of(BattleFixture.dummy())), BattleFixture.seeded());
+        wolf.setCurrentEnergy(wolf.getMaxEnergy());
+        battle.castImmediate(wolf.getSkills().get(SkillType.ULTRA), wolf, List.of());
+        battle.processRequests();
+        int before = battle.getSkillPoints();
+        battle.setCurrentMove(new com.laosun.aluminium.engine.Signal(wolf));
+        Assertions.assertTrue(battle.useSkill(wolf.getSkills().get(SkillType.COMMON),
+                List.of(battle.enemyUnits().getFirst())), "the enhanced basic was accepted");
+        battle.processRequests();
+        Assertions.assertEquals(before, battle.getSkillPoints(),
+                "「强化普攻无法恢复战技点」: slot8 carries bp_add0, so the real cast neither gains nor costs SP");
+    }
+
+    @Test
     public void theHundredHitSplitSharesTheSkillsToughnessInsteadOfChargingItEveryHit() {
         Character wolf = CharacterFactory.create(1506, 80);
         var enemy = com.laosun.aluminium.entity.Enemy.fromAttributes("toughness target", 1e12, 100, 100, 100);
