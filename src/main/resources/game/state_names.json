@@ -1889,6 +1889,16 @@
       "key": "char:1413/myriad_essence"
     },
     {
+      "name": "char:1413/last_attacked_enemy",
+      "owner": "1413",
+      "kind": "char",
+      "used_by": [
+        "1413"
+      ],
+      "zh": "长夜月上次攻击的敌方目标",
+      "key": "char:1413/last_attacked_enemy"
+    },
+    {
       "name": "char:1414/comrade",
       "owner": "1414",
       "kind": "char",

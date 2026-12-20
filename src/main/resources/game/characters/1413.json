@@ -1854,6 +1854,29 @@
       ],
       "source": "1413 长夜月 星魂 6 就这样，一直: 「长夜月在场时，我方全体目标的全属性抗性穿透提高20%。…」",
       "_note": "星魂6「长夜月在场时，我方全体目标的全属性抗性穿透提高20%」的持续光环：开场 BATTLE_START 给当时全体挂同名 `char:1413/eidolon6_resistance_penetration`，自己的长夜由 SUMMONED 规则立即补；别的角色后来才召唤的忆灵/单位，长夜月收不到别人的 SUMMONED，故每次任意单位 TURN_START 对全体中尚未持同名标记者补挂 +20%（新到场的最迟下个回合开始获得）。已有标记的自身/同袍不会重复叠。判据 `EvernightResummonedPassivesTest.eidolonSixPenetrationReachesAnotherAlliedMemospriteOnNextTurnStart`。"
+    },
+    {
+      "on": "DEALING_DAMAGE",
+      "id": "her_attack_remembers_the_enemy_for_evey",
+      "when": [
+        "actor == self",
+        "target is_enemy"
+      ],
+      "do": [
+        {
+          "op": "REMOVE_STATE",
+          "buff": "char:1413/last_attacked_enemy",
+          "target": "all_enemies"
+        },
+        {
+          "op": "APPLY_BUFF",
+          "buff": "char:1413/last_attacked_enemy",
+          "permanent": true,
+          "target": "target"
+        }
+      ],
+      "source": "1413 长夜月 忆灵技能1 追忆，蹁跹，如雨: 「该技能自动选择目标施放，优先攻击长夜月上次攻击的敌方目标。」",
+      "_note": "「优先攻击长夜月上次攻击的敌方目标」：长夜月对敌方造成伤害时（DEALING_DAMAGE + actor==self + target is_enemy），先对 all_enemies 摘掉旧的 `char:1413/last_attacked_enemy` 标记，再只给本次命中的 target 挂同名 permanent 标记；忆灵规格 `memosprites/1413.json.target_preference` 读取该状态，AutoPolicy 在多个候选里优先选带标记者。多次攻击会移动标记、仍只保留最近一个目标；目标倒下无带标记者时 AutoPolicy 按既有规则回落普通抽取。判据 `EvernightEveyTargetPreferenceTest`。"
     }
   ],
   "resources": [
@@ -1916,6 +1939,7 @@
     "⭐ **忆灵技能2的在场增伤光环已落地（2026-12-20）**：补上「「长夜」在场时，长夜月和「长夜」造成的伤害提高50%」两条规则——`memosprite_field_raises_damage_for_both`（SUMMONED + actor==summon → 给长夜月与长夜各挂 0.5 `ALL_DAMAGE_TYPE_BOOST`，permanent + coexist + 同名 `char:1413/evey_on_field_damage_boost`）与 `memosprite_field_damage_boost_ends_when_she_leaves`（SUMMON_LEFT + actor==summon → 从长夜月与离场长夜摘掉同名）。新召唤或再次召唤的长夜都会重挂，+50% 只在她实际在场时生效。命名光环已在 state_names 注册。判据 `EvernightFieldAuraTest`（在场两方各得光环、离场双方失去、重召唤回来）。因这 +50% 与 E1 的 +20%/+50% 同在加算增伤区，`EvernightTest.fewerEnemiesMeansMoreMemospriteDamage` 与 `enemyCountScalingIsEidolonOneOnly` 的 E1 比值读数同步改为 20/17；`SummonEntryTest` 的 SUMMONED 规则计数同步更新；`ArcadiaDamageTest.theMemoSpriteIsBoostedToo` 的遗器12%比值在恒定+50%光环下改为 (1+0.50+0.12)/(1+0.50)，并重录了受影响的 demo 基线（长夜一击 267→400，仅此两处）。",
     "⭐ **重新召唤的长夜保留永久被动，星魂6光环也覆盖后来登场的友方忆灵（2026-12-20）**：① 行迹「长夜月和忆灵长夜的暴击率提高35%」、星魂2「长夜月和忆灵长夜的暴击伤害提高40%」、星魂6「我方全体目标全属性抗性穿透提高20%」原先只在 BATTLE_START 挂一次，长夜梦技后消失再被召唤就丢失。现给这三条永久修饰命名为 `char:1413/dark_sky_crit_rate`、`char:1413/eidolon2_crit_damage`、`char:1413/eidolon6_resistance_penetration`（均已注册 state_names），并新增 `dark_sky_crit_rate_refreshes_for_a_new_evey`、`eidolon2_crit_damage_refreshes_for_a_new_evey`、`eidolon6_resistance_penetration_refreshes_for_a_new_evey`（SUMMONED + actor==summon + 相应星魂门槛 → 先摘同名再重挂，初登场不叠、重召唤不丢）。② `eidolon6_resistance_penetration_reaches_later_allies`（TURN_START + min6 → 对全体中尚无同名标记者补 +20%，不叠层）覆盖别的角色后来召唤的忆灵——Evernight 收不到别人的 SUMMONED，新到场者最迟下个回合开始获得；自己的长夜已在 SUMMONED 立即补。判据 `EvernightResummonedPassivesTest`（E0 暴击率、E2 暴伤、E6 穿透各自跨重召唤保持；另一位友方忆灵在 TURN_START 得 +20% 且不重复叠）。SameEffectTwiceGuardTest 基线为这三组 one-effect-two-triggers 登记了理由。",
     "⭐ **星魂1覆盖我方全体忆灵，秘技暴伤时钟与战技同锚（2026-12-20）**：① 四条 `talent_memosprite_damage_enemy_count_*` 的 actor 条件从只认自己的 `actor==summon` 改为 `actor is_summon` + `actor is_ally` + `!actor is_panel_less_summon`——原文「我方忆灵造成的伤害为原伤害的120%/125%/130%/150%」包括队友的忆灵，不包括无面板的普通召唤物或敌方召唤物。判据 `EvernightAlliedMemospriteE1Test`（另一位友方忆灵单体伤害在 E1/一敌相对 E0 为1.5）；原有自己的长夜四档判据仍绿。② 秘技「获得与战技相同的提高我方全体忆灵暴击伤害的效果」补齐 `ticks_on:self`，2回合时钟同 `her_skill_raises_our_memosprites_crit_damage` 只在长夜月回合边界扣，不随时各忆灵自己的回合缩水。判据 `EvernightTechniqueTest.techniqueCritBuffDurationTicksOnEvernightsTurns`。四条 E1 规则的 `actor is_summon` 已在 `OwnSummonGateTest` 的 deliberate-any-summon 列表登记理由，condition golden 已用 regenerateConditions 重算。",
-    "⭐ **梦技「且长夜月不处于控制状态时施放」已落地（2026-12-20）**：先在引擎侧新增通用队伍条件 `is_controlled`（只认实际的 `ControlBuff`；减速、易伤、持续伤害不算；实现 PartyCondition 故 `!self is_controlled` 可用，缺主体仍判假），引擎判据 `IsControlledConditionTest`，并登记 TRIGGER.md 条件表与 AGENT 能力索引。内容侧 `skill_effects.json` 的 `11413/7.castable_when` 由仅忆质门槛扩为 `self_resource:char:1413/myriad_essence >= 16` + `!self is_controlled`；`SkillCastability` 以召唤者长夜月为 owner 判定，拒绝发生在结算前，不扣忆质、不让长夜消失、不造成伤害。判据 `EvernightDreamControlGateTest`（被控时梦技拒放且零后果；仅带减速等非控制负面时仍可放），原有 `EvernightTest.fifteenPointsCannotCast` / `sixteenPointsCanCast` 仍绿。"
+    "⭐ **梦技「且长夜月不处于控制状态时施放」已落地（2026-12-20）**：先在引擎侧新增通用队伍条件 `is_controlled`（只认实际的 `ControlBuff`；减速、易伤、持续伤害不算；实现 PartyCondition 故 `!self is_controlled` 可用，缺主体仍判假），引擎判据 `IsControlledConditionTest`，并登记 TRIGGER.md 条件表与 AGENT 能力索引。内容侧 `skill_effects.json` 的 `11413/7.castable_when` 由仅忆质门槛扩为 `self_resource:char:1413/myriad_essence >= 16` + `!self is_controlled`；`SkillCastability` 以召唤者长夜月为 owner 判定，拒绝发生在结算前，不扣忆质、不让长夜消失、不造成伤害。判据 `EvernightDreamControlGateTest`（被控时梦技拒放且零后果；仅带减速等非控制负面时仍可放），原有 `EvernightTest.fifteenPointsCannotCast` / `sixteenPointsCanCast` 仍绿。",
+    "⭐ **忆灵技能1「优先攻击长夜月上次攻击的敌方目标」已落地（2026-12-20）**：新状态 `char:1413/last_attacked_enemy`（已注册 state_names）。`her_attack_remembers_the_enemy_for_evey`（DEALING_DAMAGE + actor==self + target is_enemy）先把旧标记从 all_enemies 摘掉，再只给本次命中的 target 永久挂上标记——只保留长夜月最近一次攻击的敌方目标；`memosprites/1413.json.target_preference` 指向该状态，AutoPolicy 选择长夜的自动技能时优先命中带标记者，无标记者按既有规则回落。判据 `EvernightEveyTargetPreferenceTest`（长夜月普攻中敌后长夜自动选该敌；再攻右敌后旧标摘除、自动目标跟到右敌）。"
   ]
 }
