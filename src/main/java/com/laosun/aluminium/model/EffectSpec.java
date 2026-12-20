@@ -92,6 +92,7 @@ public class EffectSpec implements Magnitude {
         copy.resourceOptions = this.resourceOptions == null ? null : List.copyOf(this.resourceOptions);
         copy.sameOption = this.sameOption;
         copy.dotOptions = this.dotOptions == null ? null : new ArrayList<>(this.dotOptions);
+        copy.extraCopyFromEidolon = this.extraCopyFromEidolon;
         copy.unitAmount = this.unitAmount;
         copy.maxPoints = this.maxPoints;
         copy.toMax = this.toMax;
@@ -1005,6 +1006,10 @@ public class EffectSpec implements Magnitude {
     /** Choices for {@code APPLY_RANDOM_DOT}: one is picked uniformly, preferring the holder's absent DoTs. */
     @SerializedName("dot_options")
     private List<DotOption> dotOptions;
+
+    /** For {@code APPLY_RANDOM_DOT}: with at least this Eidolon rank, apply a second copy of the chosen DoT. */
+    @SerializedName("extra_copy_from_eidolon")
+    private Integer extraCopyFromEidolon;
 
     /**
      * For {@code ABSORB_DAMAGE}: how much damage <b>one point</b> of {@link #resource} is worth.

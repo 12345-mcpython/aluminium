@@ -87,6 +87,16 @@ public final class ApplyRandomDotOp implements OpHandler<RandomDotArgs> {
                     ctx.effect().getMaxStacks() == null ? 0 : ctx.effect().getMaxStacks(), chosen.getBuff());
             if (ctx.battle().tryApplyDebuff(ctx.firing().owner(), target, dot, baseChance, null)) {
                 ctx.battle().recordCastApplied(BuffManager.dotStateName(element));
+                // 1410 E1: the Talent's chosen state is additionally applied once more, same type and coexisting.
+                if (ctx.effect().getExtraCopyFromEidolon() != null
+                        && ctx.firing().owner() instanceof com.laosun.aluminium.entity.Character owner
+                        && owner.getEidolonRank() >= ctx.effect().getExtraCopyFromEidolon()) {
+                    DotBuff extra = new DotBuff(ctx.firing().owner(), element, damage, ctx.effect().getTurns(),
+                            ctx.effect().getMaxStacks() == null ? 0 : ctx.effect().getMaxStacks(), chosen.getBuff());
+                    if (ctx.battle().tryApplyDebuff(ctx.firing().owner(), target, extra, baseChance, null)) {
+                        ctx.battle().recordCastApplied(BuffManager.dotStateName(element));
+                    }
+                }
             }
         }
     }

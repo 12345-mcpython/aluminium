@@ -225,6 +225,24 @@ public class Hysilens1410Test {
         }
     }
 
+    /** E1 second half: the Talent's chosen DoT is applied a second time, same type and coexisting. */
+    @Test
+    public void theFirstEidolonAddsAnExtraCoexistingTalentDot() {
+        Assertions.assertEquals(1, talentDotsAtEidolon(0), "E0: one DoT instance per talent trigger");
+        Assertions.assertEquals(2, talentDotsAtEidolon(1), "E1: an additional same-type instance coexists");
+    }
+
+    private static int talentDotsAtEidolon(int eidolon) {
+        Character h = CharacterFactory.create(HYSILENS, LEVEL);
+        h.setEidolonRank(eidolon);
+        Character ally = CharacterFactory.create(ALLY, LEVEL);
+        Enemy enemy = BattleFixture.monster();
+        Battle b = BattleFixture.started(List.of(h, ally), List.of(enemy), fixed());
+        b.fire(com.laosun.aluminium.trigger.TriggerPayload.Simple.of(TriggerEvent.ALLY_ATTACK,
+                ally, enemy, 0, 0));
+        return enemy.getBuffManager().allBuffsOf(com.laosun.aluminium.buff.DotBuff.class).size();
+    }
+
     /**
      * Eidolon 1: 「我方目标造成的持续伤害为原伤害的 116%」 - 0.16 into the DoT boost zone, for the whole party.
      */
