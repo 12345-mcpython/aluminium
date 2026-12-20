@@ -77,16 +77,31 @@ public class SilverWolfEnhancedBasicDamageTest {
     @Test
     public void hiddenScoreRampActuallyMultipliesTheConvertedElationInstances() {
         double plain = firstEnhancedBase(0);
+        double plateauAt120 = firstEnhancedBase(120);
         double oneLayer = firstEnhancedBase(60);
         double twoLayers = firstEnhancedBase(180);
+        Assertions.assertEquals(1.15, plateauAt120 / plain, 1e-9,
+                "120 hidden score is still exactly one layer: +0.15-0.075+0.075 = +0.15, not an ever-growing slope");
         Assertions.assertEquals(1.15, oneLayer / plain, 1e-9,
                 "after at least60 hidden score (including the ultimate's initial20), the converted Elation hit is x1.15");
         Assertions.assertEquals(1.30, twoLayers / plain, 1e-9,
                 "at180 hidden score the two-layer plateau is x1.30");
     }
 
+    @Test
+    public void eidolonSixAmpActuallyRaisesTheConvertedEnhancedBasicDamage() {
+        double e5 = firstEnhancedBase(0, 5);
+        double e6 = firstEnhancedBase(0, 6);
+        Assertions.assertEquals(1.5, e6 / e5, 1e-9,
+                "E6's +50% ELATION_DAMAGE_AMP applies to converted enhanced-basic instances, not only native Elation skills");
+    }
+
     private static double firstEnhancedBase(int hiddenBeforeUltimate) {
-        Character wolf = CharacterFactory.create(1506, 80);
+        return firstEnhancedBase(hiddenBeforeUltimate, 0);
+    }
+
+    private static double firstEnhancedBase(int hiddenBeforeUltimate, int eidolon) {
+        Character wolf = CharacterFactory.create(1506, 80, false, null, null, eidolon);
         Battle battle = BattleFixture.started(new ArrayList<>(List.of(wolf)),
                 new ArrayList<>(List.of(BattleFixture.dummy())), BattleFixture.seeded());
         if (hiddenBeforeUltimate > 0) {
