@@ -412,6 +412,32 @@ public class AshveilTest {
                 "the same trace layers obey Eidolon 2's raised cap of 18");
     }
 
+    /** Ultimate: each 4 Gluttony layers buys one extra 200% hit and is consumed; E2 refunds 35% of what was removed. */
+    @Test
+    public void ultExtraHitsConsumeFourLayersPerGroupAndE2RefundsThirtyFivePercent() {
+        Assertions.assertEquals(2, layersAfterUlt(8, 0),
+                "8 seeded + 2 from casting the Ultimate = 10 -> 2 groups hit, 8 removed, 2 remain at E0");
+        Assertions.assertEquals(3, layersAfterUlt(9, 0),
+                "9 + 2 = 11 -> still 2 groups (8 removed), 3 remain");
+        Assertions.assertEquals(4, layersAfterUlt(8, 2),
+                "E2 refunds floor(2 removed groups × 4 layers × 35%) = floor(2.8) = 2, leaving 4");
+    }
+
+    private static int layersAfterUlt(int seededSkillCasts, int eidolon) {
+        Character ashveil = CharacterFactory.create(ASHVEIL, LEVEL, true, null, null, eidolon);
+        Enemy enemy = BattleFixture.dummy();
+        Battle battle = BattleFixture.started(new ArrayList<>(List.of(ashveil)), new ArrayList<>(List.of(enemy)),
+                BattleFixture.alwaysRoll(0.0));
+        battle.processRequests();
+        for (int i = 0; i < seededSkillCasts; i++) {
+            battle.fire(TriggerPayload.Simple.of(TriggerEvent.SKILL_CAST, ashveil, enemy, 0, 0));
+        }
+        battle.castImmediate(ashveil.getSkills().get(com.laosun.aluminium.enums.SkillType.ULTRA),
+                ashveil, List.of(enemy));
+        battle.processRequests();
+        return ashveil.getBuffManager().stacksOf(LAYERS);
+    }
+
     // ==================================================================
 
     private static final class Fixture {

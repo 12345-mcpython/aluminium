@@ -1983,6 +1983,16 @@
       "key": "char:1503/sand_absorb"
     },
     {
+      "name": "internal:1504/ult_groups",
+      "owner": "1504",
+      "kind": "internal",
+      "used_by": [
+        "1504"
+      ],
+      "zh": "终结技额外段数组数",
+      "key": "internal:1504/ult_groups"
+    },
+    {
       "name": "char:1504/bait",
       "owner": "1504",
       "kind": "char",
