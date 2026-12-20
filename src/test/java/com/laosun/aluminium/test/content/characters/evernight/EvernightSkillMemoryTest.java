@@ -41,11 +41,11 @@ public class EvernightSkillMemoryTest {
     @Test
     public void skillGrantsTwoMemoryAndTwelveMoreOnlyInDarkestRiddle() {
         // 7 = the skill's own +2 plus the kit's other gains on this cast (talent/trace: +1, +2, +2).
-        Assertions.assertEquals(7, memoryAfterSkill(0, false), "outside the state: the skill adds +2 (total 7)");
-        Assertions.assertEquals(19, memoryAfterSkill(0, true), "inside the state: the extra +12 lands (7 + 12)");
-        Assertions.assertEquals(15, memoryAfterSkill(2, false),
+        Assertions.assertEquals(5, memoryAfterSkill(0, false), "outside the state: skill +2, trace +1, talent once +2 (total 5)");
+        Assertions.assertEquals(17, memoryAfterSkill(0, true), "inside the state: the extra +12 lands (5 + 12)");
+        Assertions.assertEquals(11, memoryAfterSkill(2, false),
                 "Eidolon 2 adds 2 to each of the four positive gains (7 + 8)");
-        Assertions.assertEquals(29, memoryAfterSkill(2, true),
-                "Eidolon 2 adds 2 to the extra +12 gain too, then that gain itself gets +2 (19 + 10)");
+        Assertions.assertEquals(25, memoryAfterSkill(2, true),
+                "Eidolon 2 adds 2 to the extra +12 gain too, then that gain itself gets +2 (17 + 8)");
     }
 }
