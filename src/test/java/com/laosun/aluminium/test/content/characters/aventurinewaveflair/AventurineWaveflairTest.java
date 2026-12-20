@@ -571,6 +571,52 @@ public class AventurineWaveflairTest {
     }
 
     /**
+     * Eidolon 6: 「在阿哈时刻外施放欢愉技【All in！】造成额外伤害时不再消耗【热意】」.
+     *
+     * <p>Three arms on the same fixture: E5 outside and E6 inside an already-open moment spend the whole counter;
+     * E6 outside keeps it. The extra damage itself must still happen (it is the spend that is switched off).
+     */
+    @Test
+    public void theSixthEidolonKeepsFervorWhenTheEnhancedCastIsOutsideAnAhaMoment() {
+        build(5);
+        wolf.getResources().gain(FERVOR, 12);
+        castEnhancedElation();
+        Assertions.assertEquals(4, fervor(),
+                "E5 outside the moment: spends all 12, then Eidolon 2's own +4 lands");
+
+        build(6);
+        wolf.getResources().gain(FERVOR, 12);
+        int[] elationInstances = {0};
+        battle.addDamageObserver((damage, applied, hp, shield, died) -> {
+            if (damage.getType() == com.laosun.aluminium.enums.DamageType.ELATION) {
+                elationInstances[0]++;
+            }
+        });
+        castEnhancedElation();
+        System.out.println("[1513] E6 outside: heat " + fervor() + ", ELATION instances " + elationInstances[0]);
+        Assertions.assertEquals(16, fervor(),
+                "E6 outside an Aha moment: the 12 points are not consumed, and Eidolon 2 still pays 4");
+        Assertions.assertEquals(23, elationInstances[0],
+                "the extra damage still settles: 11 from the row (1 area + 10 random) + 12 heat-scaled hits");
+
+        build(6);
+        battle.castImmediate(ally.getSkills().get(SkillType.ELATION_SKILL), ally, List.of(enemy));
+        battle.processRequests();
+        int carriedIn = fervor();
+        Assertions.assertTrue(carriedIn > 0, "precondition: the teammate's cast inside the moment paid her 1 heat");
+        castEnhancedElation();
+        Assertions.assertEquals(4, fervor(),
+                "E6 inside an already-open moment: spends all " + carriedIn + ", then Eidolon 2 adds 4");
+    }
+
+    private void castEnhancedElation() {
+        var enhanced = wolf.getSkills().get(SkillType.ELATION_EXTRA);
+        Assertions.assertNotNull(enhanced, "precondition: slot 21 【All in！】 exists");
+        battle.castImmediate(enhanced, wolf, List.of(enemy));
+        battle.processRequests();
+    }
+
+    /**
      * ⚠ The trigger is the CROSSING, not a turn start and not a bare gain.
      *
      * <p>The shape this replaced would cast at the beginning of her turn whenever the counter happened to be high
