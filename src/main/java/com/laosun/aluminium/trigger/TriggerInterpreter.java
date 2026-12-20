@@ -1790,6 +1790,10 @@ public final class TriggerInterpreter {
             owner.raiseMemospriteSkillLevel(args.skillId(), (int) Math.round(args.delta()));
             return;
         }
+        if (args.skillId() != null) {
+            owner.raiseCharacterSkillLevel(args.skillId(), (int) Math.round(args.delta()));
+            return;
+        }
         if (args.skills() != null) {
             // One fact, one amount: ["COMMON", "SKILL", "ULTRA", "TALENT"] is the file's level convention, and the
             // validator has already refused a blank, unknown or repeated slot.

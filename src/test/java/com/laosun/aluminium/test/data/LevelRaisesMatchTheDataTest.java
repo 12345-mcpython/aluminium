@@ -97,12 +97,28 @@ public class LevelRaisesMatchTheDataTest {
                 Map<Integer, Integer> rows = addLevels.getOrDefault(cid * 100 + eidolon, Map.of());
                 java.util.Set<String> raisedSkills = new java.util.HashSet<>();
                 java.util.Set<Integer> raisedMemospriteSlots = new java.util.HashSet<>();
+                java.util.Set<Integer> raisedCharacterDataSlots = new java.util.HashSet<>();
                 for (JsonElement effectElement : effects) {
                     JsonObject effect = effectElement.getAsJsonObject();
                     if (!"RAISE_SKILL_LEVEL".equals(effect.has("op") ? effect.get("op").getAsString() : "")) {
                         continue;
                     }
                     int stated = effect.has("amount") ? effect.get("amount").getAsInt() : 0;
+                    boolean memospriteRaise = effect.has("memosprite") && effect.get("memosprite").getAsBoolean();
+                    if (!memospriteRaise && effect.has("skill_id") && !effect.has("skills") && !effect.has("skill")) {
+                        int dataSlot = effect.get("skill_id").getAsInt();
+                        raisedCharacterDataSlots.add(dataSlot);
+                        int row = cid * 100 + dataSlot;
+                        Integer amount = rows.get(row);
+                        if (amount == null) {
+                            problems.add(cid + " " + id + " raises character data slot " + dataSlot
+                                    + " but the data has no " + row + " in skill_add_level");
+                        } else if (amount != stated) {
+                            problems.add(cid + " " + id + " raises character data slot " + dataSlot + " by "
+                                    + stated + " but the data says " + amount);
+                        }
+                        continue;
+                    }
                     if (effect.has("memosprite") && effect.get("memosprite").getAsBoolean()) {
                         // The memosprite rows are NOT `1 + owner + slot`: the 8007/8008 pair shares one Mem, so both
                         // files raise 18007xx. Match by suffix among rows outside the owner-prefix instead.
@@ -156,6 +172,9 @@ public class LevelRaisesMatchTheDataTest {
                         continue;
                     }
                     int slot = rowId % 100;
+                    if (raisedCharacterDataSlots.contains(slot)) {
+                        continue;
+                    }
                     String skill = SLOTS.entrySet().stream()
                             .filter(entry -> entry.getValue() == slot)
                             .map(Map.Entry::getKey).findFirst().orElse(null);

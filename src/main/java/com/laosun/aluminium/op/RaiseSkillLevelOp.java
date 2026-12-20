@@ -12,8 +12,9 @@ import java.util.Locale;
  * {@code RAISE_SKILL_LEVEL}: raise one of the owner's skill slots by N levels for this battle.
  *
  * <p>The level a skill is read at is character data plus this battle's raises, and one op raises it - never a second
- * copy of the rule at another level. Three ways to name the slot ({@code skill}, {@code skills}, and a memosprite's
- * {@code skill_id}) are mutually exclusive, because each names a different thing.
+ * copy of the rule at another level. The ways to name the slot ({@code skill}, {@code skills}, a character's own
+ * data slot as {@code skill_id}, and a memosprite's data slot as {@code memosprite + skill_id}) are mutually
+ * exclusive, because each names a different thing.
  */
 public final class RaiseSkillLevelOp implements OpHandler<RaiseSkillLevelArgs> {
 
@@ -66,19 +67,28 @@ public final class RaiseSkillLevelOp implements OpHandler<RaiseSkillLevelArgs> {
             }
             if (effect.getSkillId() != null) {
                 throw new IllegalArgumentException(
-                        "Op " + op + " states \"skill_id\" without \"memosprite\": that field names one of a "
-                                + "memosprite's data slots; character slots are stated as \"skill\" or "
-                                + "\"skills\" (source: " + rule.getSource() + ")");
+                        "Op " + op + " combines \"skills\" with \"skill_id\" without \"memosprite\": a data slot is "
+                                + "raised one at a time with \"skill_id\", not beside a list of SkillType slots "
+                                + "(source: " + rule.getSource() + ")");
             }
             requireSkillSlots(effect.getSkills(), op, rule);
         } else {
             if (effect.getSkillId() != null) {
-                throw new IllegalArgumentException(
-                        "Op " + op + " states \"skill_id\" without \"memosprite\": that field names one of a "
-                                + "memosprite's data slots; a character's slot is stated as \"skill\" "
-                                + "(a SkillType) (source: " + rule.getSource() + ")");
+                if (effect.getSkill() != null && !effect.getSkill().isBlank()) {
+                    throw new IllegalArgumentException(
+                            "Op " + op + " states both \"skill\" and \"skill_id\": a character's slot is named either "
+                                    + "by SkillType or by its data slot, never both "
+                                    + "(source: " + rule.getSource() + ")");
+                }
+                if (effect.getSkillId() <= 0) {
+                    throw new IllegalArgumentException(
+                            "Op " + op + " states \"skill_id\" " + effect.getSkillId()
+                                    + ": a character skill's data slot is a positive number "
+                                    + "(source: " + rule.getSource() + ")");
+                }
+            } else {
+                TriggerValidator.requireSkill(effect, op, rule);
             }
-            TriggerValidator.requireSkill(effect, op, rule);
         }
         double amount = effect.getAmount() == null ? 0 : effect.getAmount();
         if (amount < 1 || amount != Math.floor(amount)) {

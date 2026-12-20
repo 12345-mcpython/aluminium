@@ -203,10 +203,12 @@ public class MemospriteSkillLevelTest {
         TriggerSpecs.set(noSlot, "skillId", null);
         assertRefused(noSlot, "skill_id");
 
-        // `skill_id` without the flag would raise nothing, since a character's slots are SkillTypes
-        EffectSpec noFlag = raiseMemospriteLevel(ODE, 1);
-        TriggerSpecs.set(noFlag, "memosprite", null);
-        assertRefused(noFlag, "memosprite");
+        // Without the flag, `skill_id` now names one of the CHARACTER's own data slots. It is still refused when a
+        // SkillType is named in the same effect: those are two ways to name the slot, not one effect doing both.
+        EffectSpec twoWays = raiseMemospriteLevel(ODE, 1);
+        TriggerSpecs.set(twoWays, "memosprite", null);
+        TriggerSpecs.set(twoWays, "skill", "TALENT");
+        assertRefused(twoWays, "both");
     }
 
     /**

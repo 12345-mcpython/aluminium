@@ -1170,6 +1170,17 @@ public abstract class CanHit implements BattleEvent, MoveEvent, DamageEvent, Att
     }
 
     /**
+     * Raises one of this character's own skills by its DATA slot; for slots with no {@link SkillType} spelling such
+     * as a replaced/enhanced row.
+     *
+     * @param dataSlot the skill's data slot
+     * @param delta    levels to add
+     */
+    public void raiseCharacterSkillLevel(int dataSlot, int delta) {
+        skillBonuses.raiseCharacterDataSlotLevel(dataSlot, delta);
+    }
+
+    /**
      * How many levels this unit's <b>memosprite</b> skills were raised by, for one data slot.
      *
      * <p>Reader: {@link #skillLevel}, when it resolves a skill that belongs to a {@code Summon} - the raise is filed on
@@ -1213,7 +1224,11 @@ public abstract class CanHit implements BattleEvent, MoveEvent, DamageEvent, Att
                     break;
                 }
             }
-            level = skill.getLevel() + skillBonuses.level(slot);
+            // A replaced/enhanced row is filed by its own DATA slot. It may still be reached through the map key of
+            // the slot it replaced (COMMON→8), whose SkillType raise targets the ordinary row, so never add BOTH:
+            // one applied level must move one skill row once (1506 E3 names 150601 and 150608 separately).
+            int dataSlotRaise = skillBonuses.characterDataSlotLevel(skill.getSkillSlot());
+            level = skill.getLevel() + (dataSlotRaise != 0 ? dataSlotRaise : skillBonuses.level(slot));
         } else {
             Integer dataSlot = dataSlotOf(skill);
             int bonus = dataSlot == null ? 0 : skillBonuses.memospriteLevel(dataSlot);

@@ -645,7 +645,7 @@ WAIVE_SKILL_COST
   ```json
   { "op": "RAISE_SKILL_LEVEL", "skills": ["COMMON", "SKILL", "ULTRA", "TALENT"], "amount": 9 }
   ```
-  `skill` 与 `skills` 互斥；空表、重复槽位、未知槽位装载期拒绝。忆灵用 `memosprite: true` + `skill_id`。
+  `skill` 与 `skills` 互斥；空表、重复槽位、未知槽位装载期拒绝。角色**自己的数据槽位**（`SkillType` 没有命名的强化/替换行，如 1506 的槽 8/10/12/18）用 `skill_id`（槽位数，不是完整技能编号）单独提升；忆灵用 `memosprite: true` + `skill_id`。`skill_id` 不能与 `skill`/`skills` 同用；角色按数据槽提升与按 SkillType 提升命中同一行时**取数据槽值而不相加**（替换后的槽8仍能经 COMMON map key 查到，不能把原普攻 +1 再叠一次）。判据 `SilverWolfLV999EidolonLevelsTest.eidolonThreeRaisesTheEnhancedBasicAndThreeBoxRowsByOneLevel`。
 - 文件级等级约定写成一条 `BATTLE_START` 规则，放在会读技能行的规则**之前**（同事件按文件顺序执行）。
 - 一个数只有一种来源：字面量与 `*_from_*` 同时写会装载期拒绝。
 

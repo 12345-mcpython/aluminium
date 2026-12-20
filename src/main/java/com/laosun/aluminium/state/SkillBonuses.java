@@ -19,6 +19,7 @@ public final class SkillBonuses {
 
     private final Map<SkillType, Integer> levels = new HashMap<>();
     private final Map<Integer, Integer> memospriteLevels = new HashMap<>();
+    private final Map<Integer, Integer> characterDataSlotLevels = new HashMap<>();
     private final Set<Integer> freeSkillSlots = new HashSet<>();
 
     /**
@@ -90,6 +91,27 @@ public final class SkillBonuses {
     }
 
     /**
+     * Raises one of the character's OWN skills addressed by its DATA slot rather than a {@link SkillType}. Used by
+     * enhanced/replaced rows that have no enum spelling (1506's slots 8/10/12/18).
+     *
+     * @param dataSlot the character skill's data slot
+     * @param delta    level raise
+     */
+    public void raiseCharacterDataSlotLevel(int dataSlot, int delta) {
+        if (dataSlot > 0 && delta != 0) {
+            characterDataSlotLevels.merge(dataSlot, delta, Integer::sum);
+        }
+    }
+
+    /**
+     * @param dataSlot a character skill's data slot
+     * @return level raise filed for that data slot
+     */
+    public int characterDataSlotLevel(int dataSlot) {
+        return characterDataSlotLevels.getOrDefault(dataSlot, 0);
+    }
+
+    /**
      * Waives the skill-point cost of one data slot for this battle.
      *
      * @param dataSlot the skill's data slot
@@ -136,6 +158,7 @@ public final class SkillBonuses {
     public void clearForNewBattle() {
         levels.clear();
         memospriteLevels.clear();
+        characterDataSlotLevels.clear();
         freeSkillSlots.clear();
         hitBonus.clear();
         multipliers.clear();
