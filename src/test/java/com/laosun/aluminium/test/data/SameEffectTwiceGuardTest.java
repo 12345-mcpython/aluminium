@@ -95,8 +95,8 @@ public class SameEffectTwiceGuardTest {
             // 1404 万敌：【血仇】的「防御力保持为0」要在两条不同的进入规则里各挂一次
             // （充满100自动进入 / E6战斗开始立即进入），one effect, two triggers.
             Map.entry("characters/1404.json :: MODIFY_ATTR|DEFENCE|-1.0|self|-|true", 2),
-            // 1406 赛飞儿：行迹 神行宝鞋 的暴击率两档要在 BATTLE_START 初挂，并在之后的 TURN_START 按当前速度
-            // 重新挂上（同值同buff）；up/down 只是同一效果的初挂与刷新，one effect, two triggers.
+            // 1406 赛飞儿：行迹 神行宝鞋 的暴击率两档要在 BATTLE_START 初挂，并在之后每次 SPEED_CHANGED 按当前速度
+            // 重新挂上（同值同buff）；初挂与刷新是同一效果的两个触发点，one effect, two triggers.
             Map.entry("characters/1406.json :: MODIFY_ATTR|CRIT_CHANCE|0.25|self|-|true", 2),
             Map.entry("characters/1406.json :: MODIFY_ATTR|CRIT_CHANCE|0.5|self|-|true", 2),
             // 1414 星魂6：同袍在场时全敌易伤+20%。战技建立同袍和秘技开场即带同袍两个入口都给同一效果，

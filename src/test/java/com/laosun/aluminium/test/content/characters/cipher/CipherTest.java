@@ -1,5 +1,6 @@
 package com.laosun.aluminium.test.content.characters.cipher;
 
+import com.laosun.aluminium.buff.StatModifierBuff;
 import com.laosun.aluminium.engine.Battle;
 import com.laosun.aluminium.model.DoubleValue;
 import com.laosun.aluminium.model.EffectSpec;
@@ -551,7 +552,7 @@ public class CipherTest {
         return cipher.getAttribute(AttributeType.CRIT_CHANCE).get() - before;
     }
 
-    /** The CRIT Rate tier can move up or down after speed changes at a later turn start. */
+    /** The CRIT Rate tier moves up or down at once when speed changes in battle, not at a later turn start. */
     @Test
     public void herSpeedTraceCritRateRefreshesWhenSpeedChanges() {
         Character cipher = CharacterFactory.create(CIPHER, LEVEL);
@@ -561,19 +562,21 @@ public class CipherTest {
                 BattleFixture.seeded());
         battle.processRequests();
         Assertions.assertEquals(base, cipher.getAttribute(AttributeType.CRIT_CHANCE).get(), 1e-9);
-        cipher.setAttribute(AttributeType.SPEED, new DoubleValue(150));
-        battle.fire(com.laosun.aluminium.trigger.TriggerPayload.Simple.of(
-                TriggerEvent.TURN_START, cipher, cipher, 0, 0));
+        StatModifierBuff haste = StatModifierBuff.flatBuff(AttributeType.SPEED, 50, 2);
+        cipher.getBuffManager().addBuff(haste);
+        battle.processRequests();
         Assertions.assertEquals(base + 0.25, cipher.getAttribute(AttributeType.CRIT_CHANCE).get(), 1e-9,
-                "refresh up to the +25% tier");
+                "a speed buff landing in the same turn refreshes up to the +25% tier immediately");
+        cipher.getBuffManager().removeBuff(haste);
+        battle.processRequests();
+        Assertions.assertEquals(base, cipher.getAttribute(AttributeType.CRIT_CHANCE).get(), 1e-9,
+                "losing the speed buff drops the tier back immediately");
         cipher.setAttribute(AttributeType.SPEED, new DoubleValue(170));
-        battle.fire(com.laosun.aluminium.trigger.TriggerPayload.Simple.of(
-                TriggerEvent.TURN_START, cipher, cipher, 0, 0));
+        battle.processRequests();
         Assertions.assertEquals(base + 0.50, cipher.getAttribute(AttributeType.CRIT_CHANCE).get(), 1e-9,
                 "move up to +50%, replacing the lower tier rather than stacking to +75%");
         cipher.setAttribute(AttributeType.SPEED, new DoubleValue(100));
-        battle.fire(com.laosun.aluminium.trigger.TriggerPayload.Simple.of(
-                TriggerEvent.TURN_START, cipher, cipher, 0, 0));
+        battle.processRequests();
         Assertions.assertEquals(base, cipher.getAttribute(AttributeType.CRIT_CHANCE).get(), 1e-9,
                 "dropping below 140 removes both buffs");
     }
