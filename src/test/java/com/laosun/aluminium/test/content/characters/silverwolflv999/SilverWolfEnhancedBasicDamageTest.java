@@ -31,8 +31,9 @@ public class SilverWolfEnhancedBasicDamageTest {
         battle.castImmediate(wolf.getSkills().get(SkillType.COMMON), wolf,
                 List.of(battle.enemyUnits().getFirst()));
         battle.processRequests();
-        Assertions.assertEquals(100, hits.size(),
-                "「均分为100段伤害弹射」 is 100 total instances; the old auto-read made 101 (100 additional + 1 base)");
+        Assertions.assertEquals(101, hits.size(),
+                "100 bounce instances followed by the final all-enemy hit; the old auto-read made 101 before the final "
+                        + "hit even existed (100 additional + 1 base)");
         Assertions.assertTrue(hits.stream().allMatch(d -> d.getType() == DamageType.ELATION),
                 "「技能伤害改为相同倍率的欢愉伤害」: every enhanced-basic instance is Elation, not Normal");
         double atk = wolf.getAttribute(com.laosun.aluminium.enums.AttributeType.ATTACK).get();
@@ -40,5 +41,36 @@ public class SilverWolfEnhancedBasicDamageTest {
                 * (1 + wolf.getAttribute(com.laosun.aluminium.enums.AttributeType.ELATION_DAMAGE_AMP).get());
         Assertions.assertEquals(0.0336 * atk * elation, hits.getFirst().getSkillBaseValue(), 1e-6,
                 "Lv10 total 336% split over 100: each hit carries 3.36% of ATK then the Elation factors");
+        Assertions.assertEquals(1.4 * atk * elation, hits.getLast().getSkillBaseValue(), 1e-6,
+                "「上述伤害全部结算后发动最后一击…」: with one enemy the 140% total is the whole final instance");
+    }
+
+    @Test
+    public void theFinalHitIsSplitAcrossAllLivingEnemies() {
+        Character wolf = CharacterFactory.create(1506, 80);
+        var first = com.laosun.aluminium.entity.Enemy.fromAttributes("a", 1e12, 100, 100, 100);
+        var second = com.laosun.aluminium.entity.Enemy.fromAttributes("b", 1e12, 100, 100, 100);
+        Battle battle = BattleFixture.started(new ArrayList<>(List.of(wolf)),
+                new ArrayList<>(List.of(first, second)), BattleFixture.seeded());
+        wolf.setCurrentEnergy(wolf.getMaxEnergy());
+        battle.castImmediate(wolf.getSkills().get(SkillType.ULTRA), wolf, List.of());
+        battle.processRequests();
+        List<com.laosun.aluminium.damage.Damage> hits = new ArrayList<>();
+        battle.addDamageObserver((d, a, l, s, died) -> {
+            if (d.getAttacker() == wolf) {
+                hits.add(d);
+            }
+        });
+        battle.castImmediate(wolf.getSkills().get(SkillType.COMMON), wolf,
+                List.of(battle.enemyUnits().getFirst()));
+        battle.processRequests();
+        Assertions.assertEquals(102, hits.size(), "100 bounce + one final hit on EACH of the two enemies");
+        double atk = wolf.getAttribute(com.laosun.aluminium.enums.AttributeType.ATTACK).get();
+        double elation = (1 + wolf.getAttribute(com.laosun.aluminium.enums.AttributeType.ELATION_DAMAGE_BOOST).get())
+                * (1 + wolf.getAttribute(com.laosun.aluminium.enums.AttributeType.ELATION_DAMAGE_AMP).get());
+        Assertions.assertEquals(0.7 * atk * elation, hits.get(100).getSkillBaseValue(), 1e-6,
+                "final 140% total split evenly over two living enemies = 70% ATK each");
+        Assertions.assertEquals(hits.get(100).getSkillBaseValue(), hits.get(101).getSkillBaseValue(), 1e-9,
+                "both living enemies receive the same final-hit share");
     }
 }
