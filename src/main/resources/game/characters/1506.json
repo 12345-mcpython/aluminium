@@ -243,7 +243,7 @@
         }
       ],
       "source": "1506 银狼LV.999 天赋: 「退出【无敌玩家】状态时【隐藏分】会被清空」＋ 同句「【无敌玩家】状态下…免疫控制类负面状态」（后者由 `p1506_godmode_immunity_to_control` 施加 ✓，这里**随状态一起摘掉** ✓）",
-      "_note": "⚠⚠ **清空与「星魂 1 保留 20%」必须在同一条规则里** ✓ —— **实测**：`previousCredited` **是每条规则独立、从 0 开始** ✓（`TriggerInterpreter.apply` 里 `double previousCredited = 0;` ✓，它只遍历**一条规则**的效果 ✓）⇒ 拆成两条规则时，保留那条**看不到**清空那条花掉了多少 ✓ ⇒ 它按 **0.2 × 0** 恢复 ✓（判据读到 **0** 而非 **12** ✓）。⭐ 现在这一条**一次做完**：先按**资源当前值**取走，再按**前一个效果实际入账的量**恢复五分之一 ✓ —— `previousCredited` **在同一条规则内是通的** ✓。⚠ 星魂门**写在效果上**（`min_eidolon` 在效果层 ✓），**不是规则层** ✓ —— 规则层的门会让整条规则消失 ✓，而基础清空必须**始终**发生 ✓。⭐ **本会话加的最后一个效果**：按名字摘掉【无敌玩家】的免疫 ✓ —— 免疫是**另一个 buff** ✓（名字 `无敌玩家-免疫控制` ✓，不与状态同名 ⇒ 引擎**不会**替我摘 ✗）⇒ 「【无敌玩家】状态下」这句寿命**必须在退出这条里兑现** ✓，否则她退出之后仍然免疫控制 ✓（`DebuffResistTest` 那条「名字就是寿命」的先例 ✓）。"
+      "_note": "⚠⚠ **清空与「星魂 1 保留 20%」必须在同一条规则里** ✓ —— **实测**：`previousCredited` **是每条规则独立、从 0 开始** ✓（`TriggerInterpreter.apply` 里 `double previousCredited = 0;` ✓，它只遍历**一条规则**的效果 ✓）⇒ 拆成两条规则时，保留那条**看不到**清空那条花掉了多少 ✓ ⇒ 它按 **0.2 × 0** 恢复 ✓（判据读到 **0** 而非 **12** ✓）。⭐ 现在这一条**一次做完**：先按**资源当前值**取走，再按**前一个效果实际入账的量**恢复五分之一 ✓ —— `previousCredited` **在同一条规则内是通的** ✓。⚠ 星魂门**写在效果上**（`min_eidolon` 在效果层 ✓），**不是规则层** ✓ —— 规则层的门会让整条规则消失 ✓，而基础清空必须**始终**发生 ✓。⭐ **本会话加的最后一个效果**：按名字摘掉【无敌玩家】的免疫 ✓ —— 免疫是**另一个 buff** ✓（名字 `无敌玩家-免疫控制` ✓，不与状态同名 ⇒ 引擎**不会**替我摘 ✗）⇒ 「【无敌玩家】状态下」这句寿命**必须在退出这条里兑现** ✓，否则她退出之后仍然免疫控制 ✓（`DebuffResistTest` 那条「名字就是寿命」的先例 ✓）。 ⭐ 2026-12-20：E6 的增笑也已纳管——同一 STATE_ENDED 规则按 min_eidolon6 摘 `internal:1506/e6_elation_amp`，与 E1 留20%、E2 清里程碑额度、免疫控制一起随【无敌玩家】结束而收尾。"
     },
     {
       "on": "BASIC_ATTACK",
@@ -521,12 +521,13 @@
           "op": "MODIFY_ATTR",
           "attribute": "ELATION_DAMAGE_AMP",
           "percent": 0.5,
-          "turns": 3,
-          "target": "self"
+          "target": "self",
+          "buff": "internal:1506/e6_elation_amp",
+          "permanent": true
         }
       ],
       "source": "1506 银狼LV.999 星魂 6 我独自满级！: 「强化普攻期间造成的欢愉伤害增笑 50%。」—— #2 = 0.5。「强化普攻期间」= 【无敌玩家】状态期间，而该状态由本条所在事件授予。",
-      "_note": "⭐ **「增笑」就是 `ELATION_DAMAGE_AMP`** ✓ —— 与 1503 真珠的增笑**同一个词汇** ✓（`AttributeType` 的注释写明它是「欢愉伤害自己的放大器，与欢愉度 `ELATION_DAMAGE_BOOST` 不同」✓）。⚠ 时长用 `turns: 3` ✓，与【无敌玩家】的寿命一致 ✓（**3 次**强化普攻 ✓）—— ⚠ 这是**登记在案的近似** ✓：真正的边界是那个状态 ✓，而**状态时长与回合数在这里重合** ✓（她每次行动都放强化普攻 ✓），但**不保证**总是重合 ✓。✅ 星魂6后半【禁限弱点】已落地（2026-12-20，见 `p1506_e6_forbidden_weakness_on_battle_start` / `..._on_late_arrival` 与引擎 `IMPLANT_RESTRICTED_WEAKNESS`；判据 `SilverWolfForbiddenWeaknessTest`）。"
+      "_note": "⭐ **「增笑」就是 `ELATION_DAMAGE_AMP`** ✓ —— 与 1503 真珠的增笑**同一个词汇** ✓。✅ 2026-12-20 把旧的 `turns:3` 近似改成精确寿命：MODIFY_ATTR ELATION_DAMAGE_AMP +0.5 写具名永久 buff `internal:1506/e6_elation_amp`；退出【无敌玩家】的 STATE_ENDED 规则 `p1506_leaving_godmode_clears_hidden` 末尾按 min_eidolon6 摘掉这个具名 buff。因此增笑只在强化普攻所属的【无敌玩家】状态存续期间生效，不依赖她是否已经过了3个自身回合；E5 不施加。判据 `SilverWolfLV999EidolonLevelsTest.eidolonSixAmpLeavesWithGodmodeInsteadOfAnUnrelatedThreeTurnClock`。"
     },
     {
       "on": "RESOURCE_CHANGED",
@@ -903,6 +904,23 @@
       ],
       "source": "1506 银狼LV.999 星魂 6 我独自满级！: 「敌方目标进入战斗时，会被植入【禁限弱点】：拥有全属性弱点并且全属性基础抗性降低至0（若基础抗性为0则改为对应属性抗性降低20%）。」",
       "_note": "【禁限弱点】的两半都在同一个 op：IMPLANT_RESTRICTED_WEAKNESS resistance_down:0.2。给该敌人挂上永久 `restrictedWeakness`：isWeakTo 对七元素全真、weaknessCount=7、hasAddedWeakness=true；基础抗性>0 的元素有效基础抗性归0，基础抗性为0的元素改为 −0.2（再由 DamageService 原本的 combat reductions 照常叠加）。不是回合数、不随回合到期，重复植入不覆盖第一次的 fallback 数值。首次真植入才发 WEAKNESS_ADDED（每个敌人一次）。两个入口：BATTLE_START 给 all_enemies（开局已在场敌人）；ENEMY_ENTERED 给 target（之后入场/召唤的敌人同样被植入）。规则 min_eidolon:6，E5 及以下不触发。判据 SilverWolfForbiddenWeaknessTest。 本条覆盖战斗中后续入场的敌人。"
+    },
+    {
+      "on": "STATE_ENDED",
+      "id": "p1506_e6_amp_ends_with_godmode",
+      "min_eidolon": 6,
+      "when": [
+        "actor state_ended char:1506/invincible_player"
+      ],
+      "do": [
+        {
+          "op": "REMOVE_STATE",
+          "buff": "internal:1506/e6_elation_amp",
+          "target": "self"
+        }
+      ],
+      "source": "1506 银狼LV.999 星魂 6: 「强化普攻期间造成的欢愉伤害增笑50%」——「强化普攻期间」=【无敌玩家】状态存续期间，离开时同步结束。",
+      "_note": "星魂6增笑的退出半边。与施加规则 p1506_e6_amp_while_in_godmode（ULT_CAST+min6，施加具名永久 internal:1506/e6_elation_amp）成对：STATE_ENDED（actor state_ended【无敌玩家】）+ min6 → REMOVE_STATE 该具名 buff。这样增笑不依赖固定3回合，也不受星魂6从句藏在非星魂规则中的问题影响。判据 SilverWolfLV999EidolonLevelsTest.eidolonSixAmpLeavesWithGodmodeInsteadOfAnUnrelatedThreeTurnClock。"
     }
   ]
 }

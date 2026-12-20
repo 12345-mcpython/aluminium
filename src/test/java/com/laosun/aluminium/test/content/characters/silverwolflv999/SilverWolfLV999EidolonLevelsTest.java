@@ -191,6 +191,36 @@ public class SilverWolfLV999EidolonLevelsTest {
                 "星魂 6: 「强化普攻期间造成的欢愉伤害增笑 50%」 - and 强化普攻期间 is the 【char:1506/invincible_player】 the Ultimate grants");
     }
 
+    /** E6's 增笑 belongs to 【无敌玩家】, not to an unrelated three-turn clock: it leaves the instant that state ends. */
+    @Test
+    public void eidolonSixAmpLeavesWithGodmodeInsteadOfAnUnrelatedThreeTurnClock() {
+        Battle battle = battleAt(6);
+        Character wolf = battle.characters().getFirst();
+        double before = wolf.getAttribute(AttributeType.ELATION_DAMAGE_AMP).get();
+        wolf.setCurrentEnergy(wolf.getMaxEnergy());
+        battle.castUltra(wolf, List.of(battle.enemyUnits().getFirst()));
+        battle.processRequests();
+        Assertions.assertEquals(0.5, wolf.getAttribute(AttributeType.ELATION_DAMAGE_AMP).get() - before, 1e-9,
+                "while 【无敌玩家】 is up, E6 adds 50% 增笑");
+        Assertions.assertTrue(wolf.getBuffManager().hasState("internal:1506/e6_elation_amp"),
+                "the amp is carried by its own named modifier so it can follow the state's lifetime");
+        battle.fireStateEnded(wolf, "char:1506/invincible_player");
+        battle.processRequests();
+        Assertions.assertEquals(before, wolf.getAttribute(AttributeType.ELATION_DAMAGE_AMP).get(), 1e-9,
+                "ending 【无敌玩家】 removes the amp immediately, even with no turn having passed since the Ultimate");
+        Assertions.assertFalse(wolf.getBuffManager().hasState("internal:1506/e6_elation_amp"),
+                "the named amp is gone rather than lingering for three own turns");
+
+        Battle e5 = battleAt(5);
+        Character control = e5.characters().getFirst();
+        double controlBefore = control.getAttribute(AttributeType.ELATION_DAMAGE_AMP).get();
+        control.setCurrentEnergy(control.getMaxEnergy());
+        e5.castUltra(control, List.of(e5.enemyUnits().getFirst()));
+        e5.processRequests();
+        Assertions.assertEquals(controlBefore, control.getAttribute(AttributeType.ELATION_DAMAGE_AMP).get(), 1e-9,
+                "E5 does not receive E6's 增笑");
+    }
+
     /**
      * The enhanced-basic ramp, pinned as the DECOMPOSITION it is: four linear terms whose sum is the plateau - and, on the
      * same compiled rule, the gate that makes them hers alone: her enhanced basic's own slot, her own damage.

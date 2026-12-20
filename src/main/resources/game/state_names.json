@@ -3840,6 +3840,16 @@
       "key": "internal:1506/enhanced_basic_count"
     },
     {
+      "name": "internal:1506/e6_elation_amp",
+      "owner": "1506",
+      "kind": "internal",
+      "used_by": [
+        "1506"
+      ],
+      "zh": "银狼LV.999星魂6【无敌玩家】期间的增笑50%",
+      "key": "internal:1506/e6_elation_amp"
+    },
+    {
       "name": "internal:1506/firewall",
       "owner": "1506",
       "kind": "internal",
