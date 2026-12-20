@@ -37,4 +37,23 @@ public class EvernightFarewellSpeedTest {
         Assertions.assertEquals(base, her.getAttribute(AttributeType.SPEED).get(), 1e-6,
                 "the boost is removed at the start of her next turn");
     }
+
+    @Test
+    public void anyFarewellGivesTenPercentAndDoesNotStack() {
+        Character her = CharacterFactory.create(EVERNIGHT, LEVEL);
+        Battle battle = BattleFixture.started(List.of(her), List.of(BattleFixture.monster()),
+                BattleFixture.seeded());
+        battle.processRequests();
+        Summon evey = battle.memospriteOf(her);
+        Assertions.assertNotNull(evey, "precondition: 长夜 is out");
+        double base = her.getAttribute(AttributeType.SPEED).get();
+        battle.fire(TriggerPayload.Simple.of(TriggerEvent.SUMMON_LEFT, evey, evey, 0, 0));
+        battle.processRequests();
+        Assertions.assertEquals(base * 1.10, her.getAttribute(AttributeType.SPEED).get(), 1e-6,
+                "a farewell that is not the Dream skill still raises her speed by 10%");
+        battle.fire(TriggerPayload.Simple.of(TriggerEvent.SUMMON_LEFT, evey, evey, 0, 0));
+        battle.processRequests();
+        Assertions.assertEquals(base * 1.10, her.getAttribute(AttributeType.SPEED).get(), 1e-6,
+                "a second boost replaces the named buff instead of stacking to 20%");
+    }
 }
