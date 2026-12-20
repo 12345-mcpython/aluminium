@@ -68,6 +68,19 @@ public class Enemy extends CanHit {
     private final java.util.Map<DamageElement, Integer> timedWeak = new java.util.LinkedHashMap<>();
 
     /**
+     * Silver Wolf LV.999's 【禁限弱点】: every element is weak to the enemy for the rest of the battle, and its
+     * immovable base resistance is overwritten by the rules the implant states. Unlike {@link #timedWeak}, this is
+     * not a turn countdown; it persists until the Battle ends.
+     */
+    private boolean restrictedWeakness;
+
+    /**
+     * The reduction applied where the base resistance was already zero. Positive in the attribute's direction,
+     * so 0.2 means "base zero becomes -20% resistance". Supplied by {@code IMPLANT_RESTRICTED_WEAKNESS}.
+     */
+    private double restrictedResistanceDown;
+
+    /**
      * Current toughness (toughness reduction decreases it; the value is given by
      * {@code EnemyScaler}: template  x  level group  x  instance multiplier).
      */
@@ -204,7 +217,7 @@ public class Enemy extends CanHit {
      * @return {@code true} if the element is a weakness
      */
     public boolean isWeakTo(DamageElement element) {
-        return element != null && (stanceWeak.contains(element) || timedWeak.containsKey(element));
+        return element != null && (restrictedWeakness || stanceWeak.contains(element) || timedWeak.containsKey(element));
     }
 
     /**
@@ -244,7 +257,49 @@ public class Enemy extends CanHit {
      * @return {@code true} when at least one effect-inserted weakness is still running
      */
     public boolean hasAddedWeakness() {
-        return !timedWeak.isEmpty();
+        return restrictedWeakness || !timedWeak.isEmpty();
+    }
+
+    /**
+     * Installs Silver Wolf LV.999's 【禁限弱点】. Permanent for this battle: the enemy is weak to every element and
+     * its base resistance is treated as zero where it was positive; where it was already zero it becomes
+     * {@code -resistanceDown} instead. A repeat implant leaves the first one's numbers alone.
+     *
+     * @param resistanceDown positive reduction used only where the base resistance is zero
+     */
+    public void implantRestrictedWeakness(double resistanceDown) {
+        if (!(resistanceDown > 0)) {
+            throw new IllegalArgumentException("restricted weakness needs a positive fallback resistance reduction");
+        }
+        if (!restrictedWeakness) {
+            restrictedResistanceDown = resistanceDown;
+        }
+        restrictedWeakness = true;
+    }
+
+    /**
+     * Whether 【禁限弱点】 is installed on this enemy.
+     *
+     * @return {@code true} after a successful implant, for the rest of this battle
+     */
+    public boolean hasRestrictedWeakness() {
+        return restrictedWeakness;
+    }
+
+    /**
+     * The resistance BEFORE combat reduction attributes, after applying 【禁限弱点】 to the data's base value.
+     * This is the one number DamageService starts from, so the implant cannot silently disagree with the damage
+     * formula.
+     *
+     * @param element damage element
+     * @return effective base resistance (positive resists, negative amplifies)
+     */
+    public double baseResistanceAgainst(DamageElement element) {
+        double base = element == null ? 0.0 : damageResist.getOrDefault(element, 0.0);
+        if (!restrictedWeakness) {
+            return base;
+        }
+        return base > 0.0 ? 0.0 : base - restrictedResistanceDown;
     }
 
     /**
@@ -271,6 +326,9 @@ public class Enemy extends CanHit {
      * weakness bar (a character, a summon) is not this class at all, so asking one is a type question the caller answers.
      */
     public int weaknessCount() {
+        if (restrictedWeakness) {
+            return DamageElement.values().length;
+        }
         java.util.Set<DamageElement> both = new java.util.HashSet<>(stanceWeak);
         both.addAll(timedWeak.keySet());
         return both.size();

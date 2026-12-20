@@ -68,6 +68,8 @@ public enum TriggerOperator {
      * refusing it. Read by SkillExecutor where a nominal reduction becomes a settled one.
      */
     IGNORE_WEAKNESS(true),
+    /** Silver Wolf LV.999 E6: implant all-element weakness and rewrite the victim's base resistance. */
+    IMPLANT_RESTRICTED_WEAKNESS(true),
     DISMISS_SUMMON(true),
     DISPEL(true),
     EXTEND_BUFF(true),

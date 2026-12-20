@@ -107,6 +107,7 @@ public final class OpRegistry {
             new RaiseSkillMultiplierOp(),
             new ResetTriggerLimitOp(),
             new AddElementalWeaknessOp(),
+            new ImplantRestrictedWeaknessOp(),
             new ShieldOp(),
             new AbsorbDamageOp(),
             new DamageOp(),

@@ -214,7 +214,7 @@ public final class DamageService {
         }
 
         double rawResist = defender instanceof Enemy enemy
-                ? enemy.getDamageResist().getOrDefault(damage.getElement(), 0.0)
+                ? enemy.baseResistanceAgainst(damage.getElement())
                 : 0.0;
         rawResist -= defender.getAttribute(AttributeType.RESISTANCE_REDUCTION).get();
         // "the WIND resistance of a target in 风化 drops by 25%" (1307 Eidolon 1): the same subtraction, per element, from the

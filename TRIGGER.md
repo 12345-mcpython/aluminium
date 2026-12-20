@@ -421,7 +421,7 @@ _note  _source  _status  _gaps  _divergences  _changelog  _literal_reason  _comm
 
 ## 5. 效果
 
-### 5.1 引擎能执行的 op（wired 闭集，共 75 个）
+### 5.1 引擎能执行的 op（wired 闭集，共 76 个）
 
 ```
 ABSORB_DAMAGE            ADD_DAMAGE               ADD_ELEMENTAL_WEAKNESS   ADD_STACK
@@ -432,7 +432,7 @@ CAST_SKILL               COMMAND_SUMMON           CONSUME_HP               CREDI
 DAMAGE                   DELAY                    DELEGATE_DAMAGE          DEPART
 DISMISS_SUMMON           DISPEL                   DRAW_ENERGY_BANK         EXTEND_BUFF
 EXTRA_TURN               GAIN_ENERGY              GAIN_RESOURCE            GAIN_SKILL_POINT
-HEAL                     IGNORE_WEAKNESS          INSERT_ACTION            MODIFY_ATTR
+HEAL                     IGNORE_WEAKNESS          IMPLANT_RESTRICTED_WEAKNESS INSERT_ACTION       MODIFY_ATTR
 MODIFY_DAMAGE_TAKEN      MODIFY_RULE              RAISE_ELATION_GIFT_TURNS RAISE_ENERGY_BANK
 MULTIPLY_DAMAGE
 BREAK_DAMAGE            EXTEND_BREAK
@@ -450,6 +450,7 @@ WAIVE_SKILL_COST
 ```
 
 - **`DEPART` / `RETURN`**：「**离场**」与它精确的反向 - `DEPART` 把目标设为**不可被选为目标**（`CanHit.setUntargetable`）并从**行动序列**移除（`Queue.removeCombatant`）；`RETURN` 把两件事都撤回（`Queue.addCombatant`，按引擎「中途加入」的规则**排一整周期之后**）。读者：1223 貊泽 天赋「场上存在【猎物】时进入【离场】状态」。⚠ 这正是 §6 那条：**一次性动作**必须成对写，读时活门（`while_state`）管不了它。
+- **`IMPLANT_RESTRICTED_WEAKNESS { resistance_down }`**：【禁限弱点】——该敌人本场拥有七元素全部弱点，且基础抗性被重写：原基础抗性 >0 的元素归 0，原基础抗性 =0 的元素改为 `−resistance_down`（0.2 = 20% 减抗；实付由 `DamageService` 以 `Enemy.baseResistanceAgainst(element)` 作为 rawResist，再叠加战斗减抗）。它不是回合状态，重复植入不覆盖第一次的 fallback；成功首次植入只发一次 `WEAKNESS_ADDED`。读者：1506 星魂6（判据 `SilverWolfForbiddenWeaknessTest`）。
 - **`WAIVE_SKILL_COST`**：`{ "skill_id": 9 }` 让指定**数据行**的战斗内战技点价格归零，在施放前生效；施放后再退点既不能让零战技点的施放发生，也会留下一次不该有的花费事件。读者：1310 星魂 1。
 - **`SET_HP`**：把一个单位的**当前生命直接设为**给定数值（`scale` + `percent` 或 `value`，不低于 1 点）。**降低**会发
   `HP_CONSUMED`（1205 的天赋充能、累计损失生命和星魂 4 都据此读到“把当前生命设为 50%”），**升高静默**——它不是 `HEAL`，
