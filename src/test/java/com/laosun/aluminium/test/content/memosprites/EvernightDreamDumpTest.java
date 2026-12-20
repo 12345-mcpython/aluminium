@@ -87,9 +87,9 @@ public class EvernightDreamDumpTest {
         // answers 「每次生命降低时…获得 2 点【忆质】」, so 2 comes straight back. The assertion is still sharp: without
         // `spendAll` the number would be 50 (what she started with), so this distinguishes "emptied, then refunded by
         // her kit" from "never emptied".
-        Assertions.assertEquals(2, scene.evernight().getResources().get("char:1413/myriad_essence").value(), 1e-9,
-                "「消耗全部【忆质】」 emptied the pool; the 2 left is her talent's grant for the HP this same clause "
-                        + "consumed (50 would mean the spend never happened)");
+        Assertions.assertEquals(3, scene.evernight().getResources().get("char:1413/myriad_essence").value(), 1e-9,
+                "「消耗全部【忆质】」 emptied the pool; 2 left is her talent's grant for the HP this same clause "
+                        + "consumed and 1 is the candle-light trace for 长夜's SUMMON_ATTACK (50 would mean the spend never happened)");
         Assertions.assertEquals(1, scene.evernight().getCurrentHp(), 1e-6,
                 "「消耗…生命值」: down to the op's documented 1-point floor");
         Assertions.assertFalse(scene.evernight().isDeath(), "…and she does not fall - the sentence does not say so");

@@ -50,8 +50,11 @@ public class EvernightServantSegmentsTest {
     public void theServantsSkillSettlesTheAbilitysSixSplitsInOrder() {
         Character evernight = CharacterFactory.create(EVERNIGHT, 80);
         Battle battle = BattleFixture.started(List.of(evernight),
-                List.of(BattleFixture.dummy(), BattleFixture.dummy()), BattleFixture.seeded());
+                List.of(BattleFixture.dummy(), BattleFixture.dummy()), BattleFixture.alwaysRoll(1.0));
         battle.processRequests();
+        // The candle-light trace now grants 1 memory at battle start; zero it so this structural segment case
+        // measures the unmodified six splits (resource_share would otherwise add (1/4)×#2 to each share).
+        evernight.getResources().get("char:1413/myriad_essence").setValue(0);
         Summon evey = battle.memospriteOf(evernight);
         Assertions.assertNotNull(evey, "precondition: her BATTLE_START talent summons 长夜");
         Skill skill = evey.skillAt(SKILL_SLOT);

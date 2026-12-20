@@ -94,13 +94,13 @@ public class EvernightTest {
     @Test
     public void herMemospriteSkillGrantsOneMemoryPerCast() {
         Fixture f = new Fixture();
-        Assertions.assertEquals(0, f.memory(), "precondition: nothing has been cast yet");
+        Assertions.assertEquals(1, f.memory(), "battle start: the candle-light trace gives 1 memory");
 
         f.castRainclouds();
-        Assertions.assertEquals(1, f.memory(), "「施放后获得 #4 点【char:1413/myriad_essence】」 -- #4 is 1 in the row");
+        Assertions.assertEquals(3, f.memory(), "battle-start 1 + the Dream-skill gain 1 + the candle-light memosprite Skill gain 1");
 
         f.castRainclouds();
-        Assertions.assertEquals(2, f.memory(), "and it accumulates, one per cast");
+        Assertions.assertEquals(5, f.memory(), "and each cast accumulates both +1 memory gains (3 -> 5)");
     }
 
     /**
@@ -115,8 +115,8 @@ public class EvernightTest {
         SkillExecutor.execute(f.battle, ika.skillAt(RAINCLOUDS), ika, List.of(f.battle.enemies().getFirst()));
         f.battle.processRequests();
 
-        Assertions.assertEquals(0, f.memory(),
-                "小伊卡 casting its own slot 1 must not feed 长夜月's 【char:1413/myriad_essence】 -- 「长夜施放后」 is HER memosprite");
+        Assertions.assertEquals(2, f.memory(),
+                "battle start 1 + the candle-light trace's 1 for any allied memosprite Skill: 小伊卡's cast is NOT 长夜's cast, so the Dream-skill refund rule grants nothing extra");
     }
 
     /**
@@ -267,6 +267,41 @@ public class EvernightTest {
         Assertions.assertTrue(scene.cast(), "precondition: the memory dump casts");
         Assertions.assertEquals(spBefore + 1, scene.battle.getSkillPoints(),
                 "after 长夜 casts 迷梦，流失，如露, recovers 1 skill point");
+    }
+
+    /** 行迹 烛火起，烛火熄: battle start gives 70 energy + 1 memory; self/memosprite Skill gives 5 + 1. */
+    @Test
+    public void herCandleLightTracePaysAtBattleStartAndOnSkills() {
+        Character evernight = CharacterFactory.create(EVERNIGHT, LEVEL);
+        double energyBefore = evernight.getEnergy().current();
+        int memoryBefore = evernight.getResources().value(MEMORY);
+        Enemy enemy = BattleFixture.monster();
+        Battle battle = BattleFixture.started(List.of(evernight), List.of(enemy), BattleFixture.seeded());
+        battle.processRequests();
+        Assertions.assertEquals(energyBefore + 70, evernight.getEnergy().current(), 1e-9,
+                "战斗开始时恢复70点能量");
+        Assertions.assertEquals(memoryBefore + 1, evernight.getResources().value(MEMORY),
+                "并获得1点忆质");
+
+        double beforeSkill = evernight.getEnergy().current();
+        int memoryBeforeSkill = evernight.getResources().value(MEMORY);
+        battle.fire(com.laosun.aluminium.trigger.TriggerPayload.Simple.of(
+                com.laosun.aluminium.enums.TriggerEvent.SKILL_CAST, evernight, enemy, 0, 0));
+        Assertions.assertEquals(beforeSkill + 5, evernight.getEnergy().current(), 1e-9,
+                "她施放技能时恢复5点能量");
+        Assertions.assertTrue(evernight.getResources().value(MEMORY) > memoryBeforeSkill,
+                "她施放技能时获得1点忆质（另有掉血天赋的忆质）");
+
+        Summon evey = battle.memospriteOf(evernight);
+        Assertions.assertNotNull(evey, "precondition: 长夜 on the field");
+        double beforeSummon = evernight.getEnergy().current();
+        int memoryBeforeSummon = evernight.getResources().value(MEMORY);
+        battle.fire(com.laosun.aluminium.trigger.TriggerPayload.Simple.of(
+                com.laosun.aluminium.enums.TriggerEvent.SUMMON_ATTACK, evey, enemy, 0, 0));
+        Assertions.assertEquals(beforeSummon + 5, evernight.getEnergy().current(), 1e-9,
+                "我方忆灵施放技能时，长夜月恢复5点能量");
+        Assertions.assertEquals(memoryBeforeSummon + 1, evernight.getResources().value(MEMORY),
+                "并获得1点忆质");
     }
 
     /**

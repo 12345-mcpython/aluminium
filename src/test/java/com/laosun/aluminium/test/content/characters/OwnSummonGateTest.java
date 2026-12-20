@@ -70,7 +70,9 @@ public class OwnSummonGateTest {
             "memosprite_ode_of_genesis_raises_his_attack_and_crit",
             "guest_summon_attack_grants_vibes",
             "eidolon2_another_memosprite_pays_energy",
-            "trace_memory_friends_give_a_new_memosprite_future");
+            "trace_memory_friends_give_a_new_memosprite_future",
+            // 1413 行迹 烛火起：「长夜月或我方忆灵施放技能时」 - any allied memosprite, not only her own 长夜.
+            "trace_candle_light_memosprite_skill_gains_energy_and_memory");
 
     private static final Map<Integer, List<String>> OWN_SUMMON_RULES = new LinkedHashMap<>();
 

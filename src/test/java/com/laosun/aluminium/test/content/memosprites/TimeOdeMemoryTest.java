@@ -28,8 +28,8 @@ public class TimeOdeMemoryTest {
         int with = memoryAfterSkill(true);
         int without = memoryAfterSkill(false);
         System.out.println("[time_memory] after her skill [忆质] (Memoria) is " + with + " with the ode ; " + without + " without it");
-        Assertions.assertEquals(1, with, "the ode's #2 is 1 at this level, captured and handed over");
-        Assertions.assertEquals(0, without, "without the ode nothing was captured, so nothing is granted");
+        Assertions.assertEquals(2, with, "the ode's #2 (1) plus the candle-light trace's 1 memory for her skill cast");
+        Assertions.assertEquals(1, without, "without the ode the cast still gives the candle-light trace's 1 memory");
     }
 
     private static int memoryAfterSkill(boolean castTheOde) {
