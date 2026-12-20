@@ -467,6 +467,7 @@ WAIVE_SKILL_COST
 - **`RAISE_ENERGY_BANK` / `DRAW_ENERGY_BANK`**：能量条的**溢出池**。`RAISE_ENERGY_BANK { amount | value }` 把「最多积攒 N 点溢出能量」的**额度**设为 N（池子默认 0 ⇒ 其它单位的溢出照旧丢弃；`amount: 0` 清额度并把已存超出新额度的部分裁掉，读者1505槽29升格窗口关闭）；`DRAW_ENERGY_BANK` 把池里的量倒回能量条并清空（**没有** `amount` —— 量就是池里剩多少；倒回不越过上限，且**不**乘回能效率，「恢复相应的能量值」是那个数本身）。⚠ 为什么不是「把上限调大」：那会让**下一次**终结技开场就充好，而句子说的是这一发放完**倒回去**。读者：1014 Saber 行迹 湖之祝福（120 / 星魂 6 的 200）＋ `ULT_CAST` 上的 `DRAW_ENERGY_BANK`。
 - **`RAISE_RESOURCE_MAX`**：把角色**声明**的资源上限抬高（`{ "resource": "热意", "amount": 20 }`）—— 与 **`RAISE_RESOURCE_CAP`** 不同：后者抬的是**溢出额度**（`max + maxOverflow` 那一层）。读者：1513 星魂 2「【热意】上限提高至 50 点」。
 - **`RAISE_ELATION_GIFT_TURNS`**：「X 的【好活当赏】持续时间增加 N 回合」（`{ "turns": 1 }`）—— 只改**一个单位**收到的礼物，且在**开场**声明（那时礼物还不存在，所以不是 `EXTEND_BUFF`）。⚠ 礼物有**两层**（状态 + 冻结笑点计数），引擎两处读**同一个**加成；只加一处会让状态与它的计数活成不同寿命。读者：1505 星魂 6、1513 天赋。
+- **`sys:elation_adds_ally_gifts`**：给伤害归属者挂的永久标记；带标记者的 ELATION 实例在普通合并的【好活当赏】冻结计数之外，再把**队友**（不含自己）持有的冻结笑点计一次（「额外计入队友持有的总和的100%」）。技能行、规则 `DAMAGE` 与 `ADD_DAMAGE` 三个折算式同口径；结算他人归属的伤害不读规则主人的标记。读者：1511 星魂 4，判据 `ElationAllyGiftBonusTest`、`AhaEidolonsTest`。
 - **`ADD_DAMAGE`**（只在 `DEALING_DAMAGE` 上）：加的是一个**数值**（不是百分比）。默认进**基数层**（「伤害**值**提高」⇒ 会被暴击/增伤/防御/抗性放大）；**`"after_zones": true`** 改成在所有区**之后**加（「伤害**额外提高**，提高数值等同于…」⇒ 不暴击、不被任何区放大）。读者：1001 星魂 4（基数层）、1205 星魂 1 / 星魂 6（`after_zones`）。
 - **`MULTIPLY_DAMAGE`**（只在 `DEALING_DAMAGE` 上）：把这一发的**伤害倍率本身**乘上去（`BaseDamageMultiRatio` 那层，`1 + percent` 或 `value`）；与 `BOOST_DAMAGE`（进加算增伤桶）不同，`BOOST_DAMAGE percent: 1.0` 会被已有增伤加算稀释。读者：1008 星魂 6「对相邻目标的伤害倍率提高到与主目标相同」= `value: ULTRA:0 ÷ ULTRA:1 − 1`；1505槽29「下一次终结技的伤害倍率及本次终结技通过天赋造成的欢愉伤害倍率提高原倍率的150%」——显式逐实例乘区也作用于已折入公式的 ELATION 实例（普通 `BOOST_DAMAGE` / 全属性增伤仍跳过 ELATION）。
 - **`BREAK_DAMAGE`**：按 `BreakDamageCalculator.build` 结算一发**击破伤害**（不是 ATK 份额的 `DAMAGE`）；`value`/`percent` 是「标准 30 点击破」的份额（`1.2` = 120%），`element` 必填，伤害用**规则主人**的等级 / 击破特攻。读者：1303 阮•梅 天赋「120% 冰属性击破伤害」与星魂 6 的 +200 个百分点、终结技【残梅绽】50%。
@@ -832,7 +833,6 @@ WAIVE_SKILL_COST
 
 
 **`countdown`** 选择器（2026-10-31）：规则主人放下的倒计时单位 —— `START_COUNTDOWN` 造、`COUNTDOWN_TURN` 看到期，而 `DELAY`/`ADVANCE` 现在能作用于它（读者：1507 星魂 1「使【无量忿怒】倒计时行动延后 15%」）。
-
 
 
 
