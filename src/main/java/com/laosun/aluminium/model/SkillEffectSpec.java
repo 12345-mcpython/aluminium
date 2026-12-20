@@ -177,6 +177,16 @@ public class SkillEffectSpec {
     @SerializedName("damage_parts")
     private List<DamagePart> damageParts;
 
+    /**
+     * A curated alias for a skill row whose extracted {@code param_list} is incomplete: read the parameter table
+     * (and its Max HP / DEF / ATK base description) from this other data slot of the same character at the cast's
+     * current effective level. Reader: 1507's enhanced Skill (slot 9) - the official Skill21 ability uses exactly
+     * the same dynamic hashes for its Max-HP damage and HP cost as Skill02 (slot 2), while the extracted slot-9
+     * row keeps only the [0.1] marker. The original row still supplies the skill's id, element and stance.
+     */
+    @SerializedName("param_slot")
+    private Integer paramSlot;
+
     /** Skill-row damage keeps its same multiplier row but settles as Elation damage (1506 enhanced Basic). */
     @SerializedName("damage_as_elation")
     private Boolean damageAsElation;

@@ -522,8 +522,21 @@ public final class SkillExecutor {
                     + data.getSkillType() + " (" + effect + ")");
         }
 
-        // 3) then take the multiplier: empty params really do exist (cid 1001 slot 6 has param_list = [[]])
-        List<List<Double>> levels = data.getSkills();
+        // 3) then take the multiplier: empty params really do exist (cid 1001 slot 6 has param_list = [[]]).
+        // A curated `param_slot` aliases an incomplete extracted row to another slot of the same character at this
+        // cast's effective level (1507 slot9 -> slot2: official Skill21/Skill02 use identical damage hashes).
+        com.laosun.aluminium.model.SkillEffectSpec rowSpec = com.laosun.aluminium.data.SkillEffects.forSkill(skill);
+        SkillData calcData = data;
+        if (rowSpec != null && rowSpec.getParamSlot() != null) {
+            Skill source = skill.atSlot(rowSpec.getParamSlot(), user.skillLevel(skill));
+            if (source == null || source.getData() == null || !source.getData().isLoaded()) {
+                throw new IllegalStateException("skill_effects.json for " + data.getSkillType() + " slot "
+                        + skill.getSkillSlot() + " aliases param_slot " + rowSpec.getParamSlot()
+                        + ", which is not a loaded data slot of this character");
+            }
+            calcData = source.getData();
+        }
+        List<List<Double>> levels = calcData.getSkills();
         int index = user.skillLevel(skill) - 1;
         if (index < 0 || index >= levels.size()) {
             return;
@@ -534,7 +547,7 @@ public final class SkillExecutor {
         }
         // Note: The description names the base: "DEF" -> DEF, "Max HP" -> Max HP, otherwise ATK. 18 documents scale a DAMAGE clause
         // off Max HP and 3 off DEF, and multiplying ATTACK for those dealt the wrong damage.
-        AttributeType baseAttribute = data.damageBaseAttribute();
+        AttributeType baseAttribute = calcData.damageBaseAttribute();
         // A row may state a share that GROWS with a resource: 11413/1's 「长夜月当前每有 #3 点【忆质】，则额外造成 #2%」,
         // which the game folds into the same six instances (the capture's one cast reads 0.09 where the row says 0.06).
         // Who DEALS this row's damage. A skill row may state that its damage is executed by the caster's summon (1413's
@@ -542,7 +555,6 @@ public final class SkillExecutor {
         // the ROW is the ultimate's while the HIT is the servant's). Attribution matters: 「长夜造成的伤害提高 60%」 and the
         // 24% zone rider key off the attacker, and the recorded fight stamps these instances with the servant as attacker.
         CanHit attacker = user;
-        com.laosun.aluminium.model.SkillEffectSpec rowSpec = com.laosun.aluminium.data.SkillEffects.forSkill(skill);
         if (rowSpec != null && "summon".equalsIgnoreCase(rowSpec.getExecutor())) {
             CanHit executedBy = battle.summonOf(user);
             // No summon on the field: the cast is DELEGATED (1415's ultimate activates another unit's ultimate) and such a
@@ -601,7 +613,7 @@ public final class SkillExecutor {
         // Reader: 1415 Cyrene (昔涟)'s enhanced basic 141508; see the field's own javadoc.
         List<SkillEffectSpec.DamagePart> parts = damagePartsOf(skill);
         if (!parts.isEmpty()) {
-            totalDamage += settleParts(battle, data, skill, user, element, params, mainTarget, parts, hitTargets,
+            totalDamage += settleParts(battle, calcData, skill, user, element, params, mainTarget, parts, hitTargets,
                     rowMultiplier(battle, skill, user), damageAsElationOf(skill));
             battle.fireAfterAttack(user, mainTarget, hitTargets, totalDamage, skill.getSkillSlot());
             return;
@@ -1073,6 +1085,10 @@ public final class SkillExecutor {
                 && user.getBuffManager().hasState(Battle.ULTIMATE_COUNTS_AS_FOLLOW_UP_STATE)) {
             damageType = DamageType.ADDITIONAL;
         }
+        boolean commandedFollowUp = damageType == DamageType.NORMAL && user.inCommandedFollowUp();
+        if (commandedFollowUp) {
+            damageType = DamageType.ADDITIONAL;
+        }
         // 「施放欢愉技造成伤害时，被视为发动了追加攻击」 (1513's solo-Elation trace). The Elation TYPE cannot be
         // rewritten to ADDITIONAL (its base fold and unboostable zones are gated on ELATION), so the instance carries a
         // classification beside the type and announces the same FOLLOW_UP event after it settles.
@@ -1133,7 +1149,7 @@ public final class SkillExecutor {
         damage.setHitIndex(battle.nextHitIndex());
         double settled = battle.applyDamage(target, damage);
         settled += applyStanceDamage(battle, user, element, damage, target, stanceDamage);
-        if (elationFollowUp) {
+        if (elationFollowUp || commandedFollowUp) {
             battle.fireFollowUp(user, target, settled);
         }
         return settled;

@@ -65,6 +65,7 @@ public class EffectSpec implements Magnitude {
         copy.elationBoostFromOwnerIfHigher = elationBoostFromOwnerIfHigher;
         copy.countedLaughs = countedLaughs;
         copy.castCountedLaughs = castCountedLaughs;
+        copy.asFollowUp = asFollowUp;
         copy.countedLaughsAtLeast = NumberProviders.copyOf(this.countedLaughsAtLeast);
         copy.amountFromMomentSpent = amountFromMomentSpent;
         copy.perSteps = perSteps;
@@ -473,6 +474,14 @@ public class EffectSpec implements Magnitude {
      */
     @SerializedName("cast_counted_laughs")
     private Integer castCountedLaughs;
+
+    /**
+     * {@code CAST_SKILL}: whether the commanded cast is a follow-up attack. The engine marks its normal damaging
+     * instances as {@code ADDITIONAL} and announces FOLLOW_UP, without changing the cast category. Reader: 1507's
+     * Talent extra Skill 「本次战技视为追加攻击」.
+     */
+    @SerializedName("as_follow_up")
+    private Boolean asFollowUp;
 
     /**
      * 「至少计入等同于 X 的【好活当赏】」: a FLOOR for the laugh count this instance folds with.

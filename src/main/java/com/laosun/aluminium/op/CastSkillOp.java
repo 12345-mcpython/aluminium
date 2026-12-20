@@ -28,7 +28,8 @@ public final class CastSkillOp implements OpHandler<CastSkillArgs> {
                 effect.getSkill(),
                 effect.getSkillId(),
                 effect.getCastTarget(),
-                effect.getCastCountedLaughs());
+                effect.getCastCountedLaughs(),
+                Boolean.TRUE.equals(effect.getAsFollowUp()));
     }
 
     @Override

@@ -1080,6 +1080,24 @@ public abstract class CanHit implements BattleEvent, MoveEvent, DamageEvent, Att
     private int ignoreWeaknessCasts;
 
     /**
+     * Depth of a rule-commanded cast that is declared a follow-up attack. While positive, this unit's normal skill
+     * damage is reclassified as ADDITIONAL and announces FOLLOW_UP. The depth restores after the commanded cast.
+     */
+    private int commandedFollowUpDepth;
+
+    public void beginCommandedFollowUp() {
+        commandedFollowUpDepth++;
+    }
+
+    public void endCommandedFollowUp() {
+        commandedFollowUpDepth = Math.max(0, commandedFollowUpDepth - 1);
+    }
+
+    public boolean inCommandedFollowUp() {
+        return commandedFollowUpDepth > 0;
+    }
+
+    /**
     /**
      * Files 「<b>that slot's</b> damage multiplier is raised by {@code percent}」 (2.4 = ×3.4), with an optional
      * enemy-count window. The bookkeeping lives in {@link com.laosun.aluminium.state.SkillBonuses}.

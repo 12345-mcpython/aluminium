@@ -546,7 +546,17 @@ public final class TriggerEffects {
             }
             opCtx.battle().markNextCastCountedLaughs(args.countedLaughs());
         }
-        skill.execute(opCtx.battle().engine(), actor, victims);
+        boolean commandedFollowUp = Boolean.TRUE.equals(args.asFollowUp());
+        if (commandedFollowUp) {
+            actor.beginCommandedFollowUp();
+        }
+        try {
+            skill.execute(opCtx.battle().engine(), actor, victims);
+        } finally {
+            if (commandedFollowUp) {
+                actor.endCommandedFollowUp();
+            }
+        }
         // The moment "after the surprise attack ends" names: the commanded cast has finished, the original continues afterwards. A
         // commanded cast announces the same CAST_SETUP / SKILL_CAST a real one does, so this is the only event that
         // tells it apart -- see `TriggerEvent.INSERTED_CAST_END`.

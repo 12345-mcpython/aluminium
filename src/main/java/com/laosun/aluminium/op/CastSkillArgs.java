@@ -12,5 +12,6 @@ package com.laosun.aluminium.op;
  * @param castTarget     the selector naming the main target, or {@code null}
  * @param countedLaughs  a fixed laugh count the commanded Elation cast must fold in, or {@code null}
  */
-public record CastSkillArgs(String skill, Integer skillId, String castTarget, Integer countedLaughs) implements OpArgs {
+public record CastSkillArgs(String skill, Integer skillId, String castTarget, Integer countedLaughs,
+                            Boolean asFollowUp) implements OpArgs {
 }
