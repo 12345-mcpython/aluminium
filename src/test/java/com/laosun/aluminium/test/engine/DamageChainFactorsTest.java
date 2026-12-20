@@ -67,6 +67,20 @@ public class DamageChainFactorsTest {
     }
 
     /**
+     * MULTIPLY_DAMAGE is an explicit per-instance multiplier, not the ordinary additive boost bucket. Elation damage
+     * has already folded its own formula into the base and still skips {@code BOOST_DAMAGE}; an explicit
+     * {@code MULTIPLY_DAMAGE} multiplier does scale it (reader: 1505's slot 29 next-Ultimate riders).
+     */
+    @Test
+    public void anExplicitBaseMultiplierScalesElationDamage() {
+        Damage damage = new Damage(attacker(), defender(), DamageElement.PHYSICAL, DamageType.ELATION, 1000)
+                .addBoost(1.0).addBaseMulti(1.5);
+
+        Assertions.assertEquals(2500, damage.toValue(), EPS,
+                "1.5x explicit base multiplier multiplies Elation's folded base; ordinary BOOST_DAMAGE stays skipped");
+    }
+
+    /**
      * The monster's own vulnerability is applied OUTSIDE the vulnerability cap.
      *
      * <p>This is the case a folded implementation cannot pass: at the cap (1 + 2.5 = 3.5) the capped zone is already

@@ -2234,6 +2234,22 @@ public class TriggerTable {
         }
 
         /**
+         * The highest Eidolon rank among living allied characters with this cid; 0 when nobody matches. Reader:
+         * 1505's series skill Lv2 unlock requires the granting ally 1511 at Eidolon 2.
+         */
+        private static double allyEidolonRank(TriggerContext ctx, String cidText) {
+            if (ctx.battle() == null) {
+                return Double.NaN;
+            }
+            int cid = Integer.parseInt(cidText.trim());
+            return ctx.battle().allies().stream()
+                    .filter(unit -> unit instanceof com.laosun.aluminium.entity.Character character
+                            && !character.isDeath() && character.getCid() == cid)
+                    .mapToInt(unit -> ((com.laosun.aluminium.entity.Character) unit).getEidolonRank())
+                    .max().orElse(0);
+        }
+
+        /**
          * One reader for every numeric variable, so a comparison can read two of them.
          */
         private double value(TriggerContext ctx, String variable, AttributeType attribute, String resource,
@@ -2245,6 +2261,10 @@ public class TriggerTable {
             if (variable.startsWith(SelectorPrefix.ALLIES_WITH_CID_PREFIX)) {
                 return alliesWithCidCount(ctx,
                         variable.substring(SelectorPrefix.ALLIES_WITH_CID_PREFIX.length()).trim());
+            }
+            if (variable.startsWith(SelectorPrefix.ALLY_EIDOLON_PREFIX)) {
+                return allyEidolonRank(ctx,
+                        variable.substring(SelectorPrefix.ALLY_EIDOLON_PREFIX.length()).trim());
             }
             if (variable.startsWith(SelectorPrefix.ENEMY_STATE_COUNT_PREFIX)) {
                 return enemyStateCount(ctx,
@@ -2329,6 +2349,12 @@ public class TriggerTable {
                         yield owner.getCid();
                     }
                     yield Double.NaN;      // a memosprite has no cid
+                }
+                case "actor_cid" -> {
+                    if (ctx.actor() instanceof com.laosun.aluminium.entity.Character actor) {
+                        yield actor.getCid();
+                    }
+                    yield Double.NaN;
                 }
                 case "last_elation_skill_id" -> {
                     // 「与上一次施放的欢愉技不同」 (light cone 23064): the slot of the owner is previous Elation-damage cast

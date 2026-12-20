@@ -60,6 +60,14 @@ public final class NumberProvider {
     @SerializedName("slot")
     private Integer slot;
 
+    /**
+     * {@code skill_param} with {@code slot}: the base level of the row to read before this battle's data-slot
+     * level raises are applied. Only meaningful for a slot that is not one of the character's intrinsic skills
+     * (a series skill such as 1505's slot 29 starts at level 1, not at the ordinary level-10 convention).
+     */
+    @SerializedName("base_level")
+    private Integer baseLevel;
+
     /** {@code resource}: the resource's name, as the character's own {@code resources} block declares it. */
     @SerializedName("resource")
     private String resource;

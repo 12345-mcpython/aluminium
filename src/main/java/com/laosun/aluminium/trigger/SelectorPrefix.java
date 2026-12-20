@@ -69,6 +69,13 @@ final class SelectorPrefix {
     static final String ALLIES_WITH_CID_PREFIX = "allies_with_cid:";
 
     /**
+     * The Eidolon rank of a named allied character: {@code ally_eidolon:1511 >= 2}. A series skill is unlocked at
+     * Lv1 by owning the granting character and at Lv2 by that ally's second Eidolon; the rule owner's own
+     * {@code eidolon} cannot answer a question about the granter. Absent or non-character matches read 0.
+     */
+    static final String ALLY_EIDOLON_PREFIX = "ally_eidolon:";
+
+    /**
      * The prefix of a whole-field count: {@code enemy_state_count:<STATE>} - "how many living enemies are in
      * that state right now".
      *

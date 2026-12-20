@@ -1346,6 +1346,15 @@ public final class TriggerMagnitudes {
      * ordinary max-level convention and receive {@code RAISE_SKILL_LEVEL.skill_id} bonuses.
      */
     static double ownerDataSlotParamValue(Magnitude effect, TriggerContext ctx, int slot, int index) {
+        return ownerDataSlotParamValue(effect, ctx, slot, index, null);
+    }
+
+    /**
+     * The same read with an explicit base level for a data slot that is not one of the character's intrinsic skills.
+     * {@code null} keeps the ordinary convention (the highest ordinary skill level, e.g. 10); a series skill such as
+     * 1505's slot 29 passes 1 and lets {@code RAISE_SKILL_LEVEL.skill_id} move it to the unlocked level 2.
+     */
+    static double ownerDataSlotParamValue(Magnitude effect, TriggerContext ctx, int slot, int index, Integer baseLevel) {
         com.laosun.aluminium.entity.Character owner;
         if (effect.getSkillParamCid() != null) {
             CanHit found = TriggerTargets.allyWithCid(ctx, effect.getSkillParamCid());
@@ -1365,14 +1374,14 @@ public final class TriggerMagnitudes {
             }
         }
         if (named == null) {
-            int baseLevel = owner.getSkills().values().stream()
+            int ordinaryBase = owner.getSkills().values().stream()
                     .filter(skill -> skill != null && skill.getLevel() > 0)
                     .mapToInt(Skill::getLevel).max().orElse(1);
             Skill any = owner.getSkills().values().stream().filter(skill -> skill != null).findFirst().orElse(null);
             if (any == null) {
                 throw new IllegalStateException("Op " + effect.getOp() + " cannot create a probe for " + owner.getName());
             }
-            named = any.atSlot(slot, baseLevel);
+            named = any.atSlot(slot, baseLevel == null ? ordinaryBase : baseLevel);
         }
         if (named.getData() == null || !named.getData().isLoaded()) {
             throw new IllegalStateException("Op " + effect.getOp() + " reads " + owner.getName()

@@ -28,7 +28,12 @@ public final class RaiseEnergyBankOp implements OpHandler<RaiseEnergyBankArgs> {
     @Override
     public void validate(RaiseEnergyBankArgs args, EffectSpec effect, TriggerSpec rule) {
         String op = op().name();
-        TriggerValidator.requirePositiveAmount(effect, op, rule);
+        TriggerValidator.requireAmount(effect, op, rule);
+        if (effect.getAmount() != null && effect.getAmount() < 0) {
+            throw new IllegalArgumentException(
+                    "Op " + op + " sets the energy bank allowance, so its amount cannot be negative; got "
+                            + effect.getAmount() + " (source: " + rule.getSource() + ")");
+        }
         TriggerValidator.requireNoDuration(effect, op, rule);
         TriggerValidator.requireNoStackArguments(effect, op, rule);
         if (effect.getResource() != null) {

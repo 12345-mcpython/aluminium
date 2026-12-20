@@ -62,7 +62,8 @@ public final class NumberProviders {
         return switch (provider.getType()) {
             case "const" -> requireValue(provider);
             case "skill_param" -> provider.getSlot() != null
-                    ? TriggerMagnitudes.ownerDataSlotParamValue(effect, ctx, requireSlot(provider), requireIndex(provider))
+                    ? TriggerMagnitudes.ownerDataSlotParamValue(effect, ctx, requireSlot(provider), requireIndex(provider),
+                            provider.getBaseLevel())
                     : TriggerMagnitudes.ownerSkillParamValue(effect, ctx,
                             requireSkill(provider) + ":" + requireIndex(provider));
             case "cast_param" -> TriggerMagnitudes.castParamValue(effect, ctx, String.valueOf(requireIndex(provider)));
@@ -193,6 +194,10 @@ public final class NumberProviders {
                     }
                     requireSlot(provider);
                     requireIndex(provider);
+                    if (provider.getBaseLevel() != null && provider.getBaseLevel() < 1) {
+                        throw new IllegalArgumentException("\"" + field + "\" of type \"skill_param\" states \"base_level\": "
+                                + provider.getBaseLevel() + "; it is a 1-based skill level" + where);
+                    }
                     break;
                 }
                 if (provider.getSkill() == null || provider.getSkill().isBlank()) {
@@ -334,6 +339,10 @@ public final class NumberProviders {
             default -> {
                 // Unreachable: the closed set above is checked first.
             }
+        }
+        if (provider.getBaseLevel() != null && (!"skill_param".equals(provider.getType()) || provider.getSlot() == null)) {
+            throw new IllegalArgumentException("\"" + field + "\" states \"base_level\", which only belongs to a "
+                    + "\"skill_param\" that names an unnamed data \"slot\"" + where);
         }
     }
 
@@ -691,6 +700,7 @@ public final class NumberProviders {
         copy.setSkill(provider.getSkill());
         copy.setIndex(provider.getIndex());
         copy.setSlot(provider.getSlot());
+        copy.setBaseLevel(provider.getBaseLevel());
         copy.setResource(provider.getResource());
         copy.setBasisPoints(provider.getBasisPoints());
         if (provider.getInputs() != null) {

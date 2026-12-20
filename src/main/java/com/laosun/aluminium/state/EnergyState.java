@@ -126,6 +126,8 @@ public final class EnergyState {
      */
     public void setBankCap(double cap) {
         bankCap = Math.max(0, cap);
+        // Lowering the allowance (e.g. an ascension window closes) cannot leave more banked than the new ceiling.
+        bank = Math.min(bank, bankCap);
     }
 
     /**

@@ -821,6 +821,7 @@ final class TriggerConditionParser {
                 && !variable.startsWith(SUMMON_RESOURCE_PREFIX)
                 && !variable.startsWith(ALLIES_WITH_PATH_PREFIX)
                 && !variable.startsWith(ALLIES_WITH_CID_PREFIX)
+                && !variable.startsWith(ALLY_EIDOLON_PREFIX)
                 && !variable.startsWith(ENEMY_STATE_COUNT_PREFIX)
                 && !variable.startsWith(OTHER_ALLY_STATE_COUNT_PREFIX)) {
             throw new IllegalArgumentException(
@@ -845,6 +846,7 @@ final class TriggerConditionParser {
         requireEnemyStateName(variable, raw, spec);
         requireOtherAllyStateName(variable, raw, spec);
         requireCidRoster(variable, raw, spec);
+        requireAllyEidolonCid(variable, raw, spec);
         boolean onActor = variable.startsWith(ACTOR_STACKS_PREFIX);
         return new TriggerTable.Numeric(variable, selfAttributeOf(variable, raw, spec),
                 selfResourceOf(variable, raw, spec),
@@ -905,6 +907,21 @@ final class TriggerConditionParser {
                         "Condition '" + raw + "' names '" + cid + "' after \"" + ALLIES_WITH_CID_PREFIX
                                 + "\", which is not a character id (source: " + spec.getSource() + ")");
             }
+        }
+    }
+
+    /** {@code ally_eidolon:<cid>} must name one numeric character id. */
+    private static void requireAllyEidolonCid(String variable, String raw, TriggerSpec spec) {
+        if (!variable.startsWith(ALLY_EIDOLON_PREFIX)) {
+            return;
+        }
+        String cid = variable.substring(ALLY_EIDOLON_PREFIX.length()).trim();
+        try {
+            Integer.parseInt(cid);
+        } catch (NumberFormatException e) {
+            throw new IllegalArgumentException(
+                    "Condition '" + raw + "' names '" + cid + "' after \"" + ALLY_EIDOLON_PREFIX
+                            + "\", which is not a character id (source: " + spec.getSource() + ")");
         }
     }
 
@@ -1209,6 +1226,7 @@ final class TriggerConditionParser {
                     && !variable.startsWith(TARGET_STACKS_PREFIX) && !variable.startsWith(ACTOR_STACKS_PREFIX)
                     && !variable.startsWith(SUMMON_RESOURCE_PREFIX) && !variable.startsWith(ALLIES_WITH_PATH_PREFIX)
                     && !variable.startsWith(ALLIES_WITH_CID_PREFIX)
+                    && !variable.startsWith(ALLY_EIDOLON_PREFIX)
                     && !variable.startsWith(ENEMY_STATE_COUNT_PREFIX)
                     && !variable.startsWith(OTHER_ALLY_STATE_COUNT_PREFIX)) {
                 throw new IllegalArgumentException(
@@ -1217,6 +1235,7 @@ final class TriggerConditionParser {
                                 + " (source: " + spec.getSource() + ")");
             }
             requireCidRoster(variable, raw, spec);
+            requireAllyEidolonCid(variable, raw, spec);
             requireOtherAllyStateName(variable, raw, spec);
             terms.add(new TriggerTable.Term(variable, selfAttributeOf(variable, raw, spec),
                     selfResourceOf(variable, raw, spec), stacksNameOf(variable, raw, spec),
@@ -1239,6 +1258,8 @@ final class TriggerConditionParser {
                                                           TriggerSpec spec) {
         requireCidRoster(left, raw, spec);
         requireCidRoster(right, raw, spec);
+        requireAllyEidolonCid(left, raw, spec);
+        requireAllyEidolonCid(right, raw, spec);
         requireOtherAllyStateName(left, raw, spec);
         requireOtherAllyStateName(right, raw, spec);
         return new TriggerTable.Numeric(left, selfAttributeOf(left, raw, spec), selfResourceOf(left, raw, spec),
@@ -1299,6 +1320,7 @@ final class TriggerConditionParser {
                 || name.startsWith(TARGET_STACKS_PREFIX) || name.startsWith(ACTOR_STACKS_PREFIX)
                 || name.startsWith(ALLIES_WITH_PATH_PREFIX)
                 || name.startsWith(ALLIES_WITH_CID_PREFIX)
+                || name.startsWith(ALLY_EIDOLON_PREFIX)
                 || name.startsWith(ENEMY_STATE_COUNT_PREFIX)
                 || name.startsWith(OTHER_ALLY_STATE_COUNT_PREFIX);
     }
@@ -2991,7 +3013,7 @@ final class TriggerConditionParser {
                     "last_elation_skill_id",
                     // 「开拓者·记忆装备时」 (light cone 22006): the rule owner own cid. A light cone file is shared by every
                     // wearer, so "when worn by X" can only be asked as a number; `ally_cid:` names a unit, not the owner.
-                    "self_cid",
+                    "self_cid", "actor_cid",
                     // 「当欢愉技的参演编号小于绯英的队友获得【好活当赏】时」 (1505 绯英 行迹 瞰众乐): the 参演编号 of the
                     // rule's owner and of the event's actor, so the two can be COMPARED (`actor_performance_order <
                     // self_performance_order`). Declared in the character file header; a unit without one answers NaN.

@@ -1216,7 +1216,10 @@ public class Damage {
     public static final class BaseMultiArea extends PercentArea {
         @Override
         public boolean applies(DamageType type) {
-            return type.isBoostable();
+            // MULTIPLY_DAMAGE is an explicit per-instance "damage multiplier" amendment, not part of the additive
+            // DMG-boost bucket. Elation has already folded its own formula into the base, so the factor still belongs
+            // to its settled value (1505's slot 29 raises the next Ultimate and its Talent Elation riders by 150%).
+            return type.isBoostable() || type == DamageType.ELATION;
         }
 
         public BaseMultiArea add(double pct) {
