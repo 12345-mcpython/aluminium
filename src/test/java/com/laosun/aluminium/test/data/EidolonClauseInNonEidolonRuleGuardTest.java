@@ -69,6 +69,10 @@ public class EidolonClauseInNonEidolonRuleGuardTest {
             // list: the base stack is E0's sentence and the extra one is a `min_eidolon: 1` twin on the SAME event, so a
             // separate rule would be the same rule written twice (and `ContentDuplicateGuardTest` says so).
             Map.entry("1213.json :: talent_righteous_heart", 1),
+            // 1406's Eidolon 6 refund reads `amountFromPrevious`: it must sit directly after the same rule's
+            // SPEND_RESOURCE recorded_value, because a separate rule has no predecessor to read. Base rule is E0's
+            // ultimate true damage; the refund is its `min_eidolon: 6` effect-level rider.
+            Map.entry("1406.json :: ult_spends_recorded_value_for_true_damage", 1),
             // 1415's story-spend rule is the one place that knows a true-self Minuet is about to be cast. E1 must bracket
             // that exact cast with +12/-12 temporary bounces and pay its 6 Recollection inside it; E6 must count the
             // trigger after the story counter has been spent. A separate rule would either race the spend or fire for

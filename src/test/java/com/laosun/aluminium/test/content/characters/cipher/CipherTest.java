@@ -347,6 +347,26 @@ public class CipherTest {
         Assertions.assertEquals(0.50, critGainAtSpeed(170), 1e-9, "at 170: +50% CRIT Rate");
     }
 
+    /** Eidolon 6: after the ultimate clears the record, 20% of the cleared value comes back. */
+    @Test
+    public void herSixthEidolonRefundsTwentyPercentOfTheClearedRecord() {
+        Assertions.assertEquals(0, recordedAfterUltAtEidolon(5), "E5 control: nothing is refunded");
+        Assertions.assertEquals(200, recordedAfterUltAtEidolon(6), "E6: 20% of the cleared 1000");
+    }
+
+    private static int recordedAfterUltAtEidolon(int eidolon) {
+        Character cipher = CharacterFactory.create(CIPHER, LEVEL);
+        cipher.setEidolonRank(eidolon);
+        Enemy enemy = BattleFixture.dummy();
+        Battle battle = BattleFixture.started(List.of(cipher), List.of(enemy), BattleFixture.seeded());
+        battle.processRequests();
+        cipher.getResources().get("char:1406/recorded_value").setValue(1000);
+        battle.fire(com.laosun.aluminium.trigger.TriggerPayload.Cast.of(
+                TriggerEvent.ULT_CAST, cipher, enemy, 1, 0, null, 3, 0, List.of(enemy)));
+        battle.processRequests();
+        return cipher.getResources().value("char:1406/recorded_value");
+    }
+
     private static double critGainAtSpeed(double speed) {
         Character cipher = CharacterFactory.create(CIPHER, LEVEL);
         cipher.setAttribute(AttributeType.SPEED, new DoubleValue(speed));

@@ -20,7 +20,8 @@
     "⭐ **终结技的记录值真伤与清空已落地（2026-12-20）**：`ult_spends_recorded_value_for_true_damage`（ULT_CAST + actor==self + self_resource:recorded_value>0 → DAMAGE scale:self_resource:recorded_value percent_from_skill_param:ULTRA:1 damage_type:TRUE target:target（主目标25%）；DAMAGE 同scale + ULTRA:2 + TRUE + split:true target:all_hit_enemies（75%由本次实际打到的全部目标均分）；最后 SPEND_RESOURCE recorded_value spendAll 清空）。`DamageOp` 的 split 合法target新增 all_hit_enemies（原只all_enemies；Cipher终极是Blast，只有本次hit set才是正确除数）。`CastDamageDeliveryInventoryTest` 的 EXTRA_DAMAGE 加1406该规则（叠在技能行之上，不接管行）。判据 `CipherTest.theUltimatePaysTrueDamageFromTheRecordedValueAndClearsIt`（手动ULT_CAST+1000记录→真伤final [250,750]，随后记录0）。⚠ 仍开：不记录溢出伤害、秘技记录+200%等。",
     "⭐ **行迹 神行宝鞋 的暴击率两档已落地（2026-12-20）**：`trace_wheel_light_140_crit_chance`（BATTLE_START + SPEED>=140 & <170 → CRIT_CHANCE +0.25 permanent coexist）与 `trace_wheel_light_170_crit_chance`（SPEED>=170 → +0.50）。判据 `CipherTest.herSpeedTraceRaisesCritChanceAtTheTwoThresholds`（速度100/140/170三档，暴击率差值0/.25/.5）。⚠ 近似：BATTLE_START一次性快照，战斗内速度变化不重算；仍缺同句「获得的记录值提高50%/100%」部分（需按SPEED给记录gain额外share）。",
     "⭐ **行迹 神行宝鞋 的记录值两档已落地（2026-12-20）**：`trace_wheel_light_140_adds_fifty_percent_records` 与 `trace_wheel_light_170_adds_hundred_percent_records`（DEALING_DAMAGE + actor is_ally + target老主顾 + damage_is_not_true + self_attr:SPEED >=140/<170 或>=170 → GAIN_RESOURCE recorded_value amountFromEvent amountPercent:0.06/0.12，即基础12%的额外50%/100%）。判据 `CipherTest.herSpeedTraceAlsoRaisesTheRecordedValue`（速度100/150/170→记录120/180/240）。⚠ 近似：与星魂1的150%按加算（基础+6%+6/12），不是严格全乘；SPEED按每个伤害事件当前值重算。",
-    "⭐ **星魂4 已落地（2026-12-20）**：`eidolon4_patron_takes_fifty_percent_quantum_additional_damage`（ALLY_ATTACK + actor is_ally + target has_state char:1406/regular_customer + min_eidolon4 → DAMAGE scale:self_attr:ATTACK element:Quantum damage_type:ADDITIONAL target:target percent:0.5）。判据 `CipherTest.herFourthEidolonAddsFiftyPercentQuantumDamageToThePatron`（E0天赋追击本身已标ADDITIONAL=1发；E4在ALLY_ATTACK上多出一发赛飞儿的ADDITIONAL=2发）。⚠ 仍待星魂6。"
+    "⭐ **星魂4 已落地（2026-12-20）**：`eidolon4_patron_takes_fifty_percent_quantum_additional_damage`（ALLY_ATTACK + actor is_ally + target has_state char:1406/regular_customer + min_eidolon4 → DAMAGE scale:self_attr:ATTACK element:Quantum damage_type:ADDITIONAL target:target percent:0.5）。判据 `CipherTest.herFourthEidolonAddsFiftyPercentQuantumDamageToThePatron`（E0天赋追击本身已标ADDITIONAL=1发；E4在ALLY_ATTACK上多出一发赛飞儿的ADDITIONAL=2发）。⚠ 仍待星魂6。",
+    "⭐ **星魂6 第三句 已落地（2026-12-20）**：在 `ult_spends_recorded_value_for_true_damage` 的do末尾追加 effect-level `min_eidolon:6` 的 `GAIN_RESOURCE recorded_value amountFromPrevious:true amountPercent:0.2 target:self`。它紧跟 `SPEND_RESOURCE recorded_value spendAll`，`amountFromPrevious`取实际消耗的清空值，返还20%。判据 `CipherTest.herSixthEidolonRefundsTwentyPercentOfTheClearedRecord`（E6种子1000，清空后记录=200；E5对照=0）。⚠ 星魂6仍未写：天赋追击伤害提高350%（总450%）与追击额外记录非溢出16%。"
   ],
   "resources": [
     {
@@ -435,10 +436,18 @@
           "resource": "char:1406/recorded_value",
           "spendAll": true,
           "target": "self"
+        },
+        {
+          "op": "GAIN_RESOURCE",
+          "resource": "char:1406/recorded_value",
+          "amountFromPrevious": true,
+          "amountPercent": 0.2,
+          "target": "self",
+          "min_eidolon": 6
         }
       ],
       "source": "1406 赛飞儿 终结技 猫咪怪盗，敬上！: 「之后，对指定敌方单体造成等同于当前天赋记录值25%的真实伤害，并对指定敌方单体及其相邻目标造成…总计等同于当前天赋记录值75%的真实伤害，该真实伤害由所有技能目标均分。」；天赋: 「施放终结技后清空记录值。」",
-      "_note": "终结技的记录值真伤与清空：`ULT_CAST` + actor==self + recorded_value>0 → ① `DAMAGE scale:self_resource:char:1406/recorded_value percent_from_skill_param:ULTRA:1 damage_type:TRUE target:target`（主目标25%记录值真伤）；② `DAMAGE` 同scale + `percent_from_skill_param:ULTRA:2` + `damage_type:TRUE` + `split:true` + `target:all_hit_enemies`（对本次技能实际打到的全部目标=主目标+相邻，各分750w/目标数）；③ 最后 `SPEND_RESOURCE recorded_value spendAll` 清空。两条伤害的 element 用Quantum只是通过校验，damage_type:TRUE 不吃抗性/防御/增伤。判据 `CipherTest.theUltimatePaysTrueDamageFromTheRecordedValueAndClearsIt`。"
+      "_note": "终结技的记录值真伤与清空：`ULT_CAST` + actor==self + recorded_value>0 → ① `DAMAGE scale:self_resource:char:1406/recorded_value percent_from_skill_param:ULTRA:1 damage_type:TRUE target:target`（主目标25%记录值真伤）；② `DAMAGE` 同scale + `percent_from_skill_param:ULTRA:2` + `damage_type:TRUE` + `split:true` + `target:all_hit_enemies`（对本次技能实际打到的全部目标=主目标+相邻，各分750w/目标数）；③ 最后 `SPEND_RESOURCE recorded_value spendAll` 清空。两条伤害的 element 用Quantum只是通过校验，damage_type:TRUE 不吃抗性/防御/增伤。判据 `CipherTest.theUltimatePaysTrueDamageFromTheRecordedValueAndClearsIt`。 ⭐ 2026-12-20 追加星魂6第四效果：清空(SPEND_RESOURCE recorded_value spendAll)之后 `GAIN_RESOURCE recorded_value amountFromPrevious:true amountPercent:0.2 min_eidolon:6 target:self`——`amountFromPrevious`读前一个SPEND实际消耗的值（本次清除的记录值），返还其20%。判据 `CipherTest.herSixthEidolonRefundsTwentyPercentOfTheClearedRecord`。"
     },
     {
       "on": "BATTLE_START",
