@@ -3,7 +3,9 @@ package com.laosun.aluminium.test.content.characters.evernight;
 import com.laosun.aluminium.engine.Battle;
 import com.laosun.aluminium.entity.Character;
 import com.laosun.aluminium.enums.DebuffClass;
+import com.laosun.aluminium.enums.AttributeType;
 import com.laosun.aluminium.enums.SkillType;
+import com.laosun.aluminium.entity.Summon;
 import com.laosun.aluminium.test.support.BattleFixture;
 import com.laosun.aluminium.utils.CharacterFactory;
 import org.junit.jupiter.api.Assertions;
@@ -25,5 +27,26 @@ public class EvernightRiddleImmunityTest {
         battle.processRequests();
         Assertions.assertEquals(1.0, her.getBuffManager().debuffResistOf(DebuffClass.CONTROL), 1e-9,
                 "during Darkest Riddle control-class debuffs are fully resisted");
+    }
+
+    @Test
+    public void skillCritDamageDurationTicksOnHerTurns() {
+        Character her = CharacterFactory.create(1413, 80);
+        Battle battle = BattleFixture.started(List.of(her), List.of(BattleFixture.monster()), BattleFixture.seeded());
+        battle.processRequests();
+        Summon evey = battle.memospriteOf(her);
+        double base = evey.getAttribute(AttributeType.CRIT_ATTACK).get();
+        Assertions.assertTrue(battle.castImmediate(her.getSkills().get(SkillType.SKILL), her, List.of(her)),
+                "precondition: the Skill casts");
+        battle.processRequests();
+        double boosted = evey.getAttribute(AttributeType.CRIT_ATTACK).get();
+        Assertions.assertTrue(boosted > base, "precondition: the Skill raised the memosprite's CRIT DMG");
+        evey.getBuffManager().tickForeign(her, true);
+        evey.getBuffManager().tickForeign(her, false);
+        evey.getBuffManager().tickForeign(her, true);
+        evey.getBuffManager().tickForeign(her, false);
+        Assertions.assertEquals(base + 0.15, evey.getAttribute(AttributeType.CRIT_ATTACK).get(), 1e-9,
+                "two of Evernight's turn boundaries end the 2-turn Skill buff; the +15% dark-sky trace buff "
+                        + "(clocked on Evey herself) remains");
     }
 }

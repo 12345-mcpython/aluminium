@@ -615,11 +615,12 @@
           "scale": "self_attr:crit_attack",
           "percent_from_skill_param": "SKILL:0",
           "turns": 2,
-          "target": "all_summons"
+          "target": "all_summons",
+          "ticks_on": "self"
         }
       ],
       "source": "1413 长夜月 战技「白昼悄然离去」（SkillID 141302）：「…并**使我方全体忆灵的暴击伤害提高，提高数值等同于长夜月暴击伤害的 #1%**，持续 #2 回合…」。",
-      "_note": "⭐ 数值不落字面：`percent_from_skill_param: SKILL:0` 读她自己战技的 `#1`（实测：0.12 → 0.264）；⭐ 份额的底是**她自己的暴伤**（`self_attr:crit_attack`，引擎里叫 `CRIT_ATTACK`）；⭐ 目标是新选择器 `all_summons`（本轮新增）。"
+      "_note": "⭐ 数值不落字面：`percent_from_skill_param: SKILL:0` 读她自己战技的 `#1`（实测：0.12 → 0.264）；⭐ 份额的底是**她自己的暴伤**（`self_attr:crit_attack`，引擎里叫 `CRIT_ATTACK`）；⭐ 目标是新选择器 `all_summons`（本轮新增）。 ⭐ 2026-12-20：持续时间按「长夜月每回合开始时持续回合数减1」→ 四条/本条 `MODIFY_ATTR` 加 `ticks_on: self`，钟挂长夜月自己的回合边界（忆灵自己的回合不扣）。判据 `EvernightRiddleImmunityTest.skillCritDamageDurationTicksOnHerTurns`。"
     },
     {
       "id": "time_ode_raises_her_skill_crit",
@@ -1055,11 +1056,12 @@
           "percent": 0.05,
           "turns": 2,
           "coexist": true,
-          "target": "all_summons"
+          "target": "all_summons",
+          "ticks_on": "self"
         }
       ],
       "source": "1413 长夜月 行迹 天亮了，雨落了 (1413103): 「队伍中「记忆」命途角色数量等于1/2/3/4或以上时，长夜月的战技持续期间额外使我方全体忆灵暴击伤害提高5%/15%/50%/65%。」",
-      "_note": "行迹 天亮了，雨落了：「队伍中「记忆」命途角色数量等于 **1**时，长夜月的战技持续期间**额外**使我方全体忆灵暴击伤害提高 **5%**」= SKILL_CAST + actor==self + allies_with_path:remembrance >= 1 & < 2 → `MODIFY_ATTR CRIT_ATTACK 0.05 turns2 coexist target:all_summons`（与既有战技暴伤加成并存，期限同为2回合=战技持续期间）。判据 `EvernightTest.herClearSkyTraceTiersByRemembranceCount`。"
+      "_note": "行迹 天亮了，雨落了：「队伍中「记忆」命途角色数量等于 **1**时，长夜月的战技持续期间**额外**使我方全体忆灵暴击伤害提高 **5%**」= SKILL_CAST + actor==self + allies_with_path:remembrance >= 1 & < 2 → `MODIFY_ATTR CRIT_ATTACK 0.05 turns2 coexist target:all_summons`（与既有战技暴伤加成并存，期限同为2回合=战技持续期间）。判据 `EvernightTest.herClearSkyTraceTiersByRemembranceCount`。 ⭐ 2026-12-20：持续时间按「长夜月每回合开始时持续回合数减1」→ 四条/本条 `MODIFY_ATTR` 加 `ticks_on: self`，钟挂长夜月自己的回合边界（忆灵自己的回合不扣）。判据 `EvernightRiddleImmunityTest.skillCritDamageDurationTicksOnHerTurns`。"
     },
     {
       "on": "SKILL_CAST",
@@ -1076,11 +1078,12 @@
           "percent": 0.15,
           "turns": 2,
           "coexist": true,
-          "target": "all_summons"
+          "target": "all_summons",
+          "ticks_on": "self"
         }
       ],
       "source": "1413 长夜月 行迹 天亮了，雨落了 (1413103): 「队伍中「记忆」命途角色数量等于1/2/3/4或以上时，长夜月的战技持续期间额外使我方全体忆灵暴击伤害提高5%/15%/50%/65%。」",
-      "_note": "行迹 天亮了，雨落了：「队伍中「记忆」命途角色数量等于 **2**时，长夜月的战技持续期间**额外**使我方全体忆灵暴击伤害提高 **15%**」= SKILL_CAST + actor==self + allies_with_path:remembrance >= 2 & < 3 → `MODIFY_ATTR CRIT_ATTACK 0.15 turns2 coexist target:all_summons`（与既有战技暴伤加成并存，期限同为2回合=战技持续期间）。判据 `EvernightTest.herClearSkyTraceTiersByRemembranceCount`。"
+      "_note": "行迹 天亮了，雨落了：「队伍中「记忆」命途角色数量等于 **2**时，长夜月的战技持续期间**额外**使我方全体忆灵暴击伤害提高 **15%**」= SKILL_CAST + actor==self + allies_with_path:remembrance >= 2 & < 3 → `MODIFY_ATTR CRIT_ATTACK 0.15 turns2 coexist target:all_summons`（与既有战技暴伤加成并存，期限同为2回合=战技持续期间）。判据 `EvernightTest.herClearSkyTraceTiersByRemembranceCount`。 ⭐ 2026-12-20：持续时间按「长夜月每回合开始时持续回合数减1」→ 四条/本条 `MODIFY_ATTR` 加 `ticks_on: self`，钟挂长夜月自己的回合边界（忆灵自己的回合不扣）。判据 `EvernightRiddleImmunityTest.skillCritDamageDurationTicksOnHerTurns`。"
     },
     {
       "on": "SKILL_CAST",
@@ -1097,11 +1100,12 @@
           "percent": 0.5,
           "turns": 2,
           "coexist": true,
-          "target": "all_summons"
+          "target": "all_summons",
+          "ticks_on": "self"
         }
       ],
       "source": "1413 长夜月 行迹 天亮了，雨落了 (1413103): 「队伍中「记忆」命途角色数量等于1/2/3/4或以上时，长夜月的战技持续期间额外使我方全体忆灵暴击伤害提高5%/15%/50%/65%。」",
-      "_note": "行迹 天亮了，雨落了：「队伍中「记忆」命途角色数量等于 **3**时，长夜月的战技持续期间**额外**使我方全体忆灵暴击伤害提高 **50%**」= SKILL_CAST + actor==self + allies_with_path:remembrance >= 3 & < 4 → `MODIFY_ATTR CRIT_ATTACK 0.5 turns2 coexist target:all_summons`（与既有战技暴伤加成并存，期限同为2回合=战技持续期间）。判据 `EvernightTest.herClearSkyTraceTiersByRemembranceCount`。"
+      "_note": "行迹 天亮了，雨落了：「队伍中「记忆」命途角色数量等于 **3**时，长夜月的战技持续期间**额外**使我方全体忆灵暴击伤害提高 **50%**」= SKILL_CAST + actor==self + allies_with_path:remembrance >= 3 & < 4 → `MODIFY_ATTR CRIT_ATTACK 0.5 turns2 coexist target:all_summons`（与既有战技暴伤加成并存，期限同为2回合=战技持续期间）。判据 `EvernightTest.herClearSkyTraceTiersByRemembranceCount`。 ⭐ 2026-12-20：持续时间按「长夜月每回合开始时持续回合数减1」→ 四条/本条 `MODIFY_ATTR` 加 `ticks_on: self`，钟挂长夜月自己的回合边界（忆灵自己的回合不扣）。判据 `EvernightRiddleImmunityTest.skillCritDamageDurationTicksOnHerTurns`。"
     },
     {
       "on": "SKILL_CAST",
@@ -1117,11 +1121,12 @@
           "percent": 0.65,
           "turns": 2,
           "coexist": true,
-          "target": "all_summons"
+          "target": "all_summons",
+          "ticks_on": "self"
         }
       ],
       "source": "1413 长夜月 行迹 天亮了，雨落了 (1413103): 「队伍中「记忆」命途角色数量等于1/2/3/4或以上时，长夜月的战技持续期间额外使我方全体忆灵暴击伤害提高5%/15%/50%/65%。」",
-      "_note": "行迹 天亮了，雨落了：「队伍中「记忆」命途角色数量等于 **4**或以上时，长夜月的战技持续期间**额外**使我方全体忆灵暴击伤害提高 **65%**」= SKILL_CAST + actor==self + allies_with_path:remembrance >= 4 → `MODIFY_ATTR CRIT_ATTACK 0.65 turns2 coexist target:all_summons`（与既有战技暴伤加成并存，期限同为2回合=战技持续期间）。判据 `EvernightTest.herClearSkyTraceTiersByRemembranceCount`。"
+      "_note": "行迹 天亮了，雨落了：「队伍中「记忆」命途角色数量等于 **4**或以上时，长夜月的战技持续期间**额外**使我方全体忆灵暴击伤害提高 **65%**」= SKILL_CAST + actor==self + allies_with_path:remembrance >= 4 → `MODIFY_ATTR CRIT_ATTACK 0.65 turns2 coexist target:all_summons`（与既有战技暴伤加成并存，期限同为2回合=战技持续期间）。判据 `EvernightTest.herClearSkyTraceTiersByRemembranceCount`。 ⭐ 2026-12-20：持续时间按「长夜月每回合开始时持续回合数减1」→ 四条/本条 `MODIFY_ATTR` 加 `ticks_on: self`，钟挂长夜月自己的回合边界（忆灵自己的回合不扣）。判据 `EvernightRiddleImmunityTest.skillCritDamageDurationTicksOnHerTurns`。"
     },
     {
       "on": "BATTLE_START",
@@ -1438,6 +1443,7 @@
     "⭐ **忆灵技能4「与你，再见，无期」的消失加速已落地（2026-12-20）**：`farewell_snapshots_dream_spent_memory`（ATTACK_FINISHED actor==summon from_skill_id==7，在梦技消耗前快照 `char:1413/myriad_essence` 到 `internal:1413/farewell_spent`）；`memosprite_farewell_raises_her_speed`（SUMMON_LEFT actor==summon → MODIFY_ATTR SPEED percent_from = 0.10 + min(spent,40)/100，named buff `char:1413/farewell_speed_boost` permanent，同名替换不叠加）；`farewell_speed_boost_ends_at_her_turn_start`（actor==self 且持有该 buff → REMOVE_STATE + 清空快照）。判据 `EvernightFarewellSpeedTest`（非梦技离场只+10%；梦技消耗20点→+30%；消耗45→封顶+50%；再次施加不叠；长夜月下个TURN_START回基础速度）。",
     "⭐ **战技的获得忆质已落地（2026-12-20）**：`skill_grants_memory_and_extra_in_darkest_riddle`（SKILL_CAST actor==self → +2 忆质；效果级 when self 持有 `char:1413/darkest_riddle` 再 +12）。星魂2的获得+2由既有 `eidolon2_memory_gains_are_two_larger` 照常触发。判据 `EvernightSkillMemoryTest.skillGrantsTwoMemoryAndTwelveMoreOnlyInDarkestRiddle`（无状态+2、有状态+14；E2各次获得再+2）。",
     "⭐ **战技的召唤与已在场治疗已落地（2026-12-20）**：`skill_summons_and_heals_evey_if_present`（SKILL_CAST actor==self → SUMMON；`when: [self_summon_count >= 1]` 的效果再对 summon 按 target_max_hp 50% HEAL）。判据 `EvernightFarewellSpeedTest.herSkillSummonsAndHealsEveyWhenSheIsAlreadyOut`。",
-    "⭐ **终结技【至暗之谜】的免疫控制已落地（2026-12-20）**：`ult_summons_and_darkens` 的 do 末尾追加第7个效果 `RESIST_DEBUFF kind: control percent: 1.0 turns: 3 target: self`，与状态/增伤同寿，E2 effect_turns+2 一并延长为5回合；SummonCommandTest 的 pinned effect count 6→7。判据 `EvernightRiddleImmunityTest`。"
+    "⭐ **终结技【至暗之谜】的免疫控制已落地（2026-12-20）**：`ult_summons_and_darkens` 的 do 末尾追加第7个效果 `RESIST_DEBUFF kind: control percent: 1.0 turns: 3 target: self`，与状态/增伤同寿，E2 effect_turns+2 一并延长为5回合；SummonCommandTest 的 pinned effect count 6→7。判据 `EvernightRiddleImmunityTest`。",
+    "⭐ **战技暴伤buff的计时锚点已修正（2026-12-20）**：`her_skill_raises_our_memosprites_crit_damage` 与四条 `trace_clear_sky_remembrance_count_*` 的 `MODIFY_ATTR CRIT_ATTACK` 补 `ticks_on: self`；原文「长夜月每回合开始时持续回合数减1」/「战技持续期间」⇒ 钟只在长夜月自己的回合边界扣，不按各忆灵自己的回合扣。判据 `EvernightRiddleImmunityTest.skillCritDamageDurationTicksOnHerTurns`。"
   ]
 }
