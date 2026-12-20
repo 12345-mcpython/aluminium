@@ -93,6 +93,10 @@ public class SameEffectTwiceGuardTest {
             // 衣匠那一层也由两个触发点各给一次（她行动给 summon，衣匠行动给 actor）。属于 one effect, two triggers。
             Map.entry("characters/1402.json :: MODIFY_ATTR|DEFENCE_IGNORE|0.14|self|-|true", 2),
             Map.entry("characters/1409.json :: MODIFY_ATTR|DAMAGE_PENETRATION|0.2|all_allies|-|true", 2),
+            // 1410 海瑟音：行迹「征服的剑旗」在战斗开始时展开与终结技相同的结界，所以两条减益要在
+            // 开场与终结技两个触发点各给一次（one effect, two triggers）。
+            Map.entry("characters/1410.json :: MODIFY_ATTR|ATTACK|-0.15|all_enemies|3|false", 2),
+            Map.entry("characters/1410.json :: MODIFY_ATTR|DEFENCE|-0.25|all_enemies|3|false", 2),
             Map.entry("characters/1504.json :: MODIFY_ATTR|CRIT_ATTACK|0.8|self|-|true", 2),
             Map.entry("characters/1506.json :: MODIFY_DAMAGE_TAKEN||0.2|all_enemies|-|true", 2),
             Map.entry("characters/1512.json :: MODIFY_ATTR|ALL_DAMAGE_TYPE_BOOST|0.028|actor|1|false", 2),

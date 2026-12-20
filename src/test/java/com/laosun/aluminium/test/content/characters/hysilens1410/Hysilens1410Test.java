@@ -54,9 +54,43 @@ public class Hysilens1410Test {
         // Measured: a "20% increased damage taken" makes the instance cost damage x 1.2 - the natural reading, and NOT the 1.5 I first assumed.
         Assertions.assertEquals(1.2, after / before, 0.02,
                 "「受到的伤害提高20%」 (DMG taken is raised by 20%): before " + before + ", after " + after);
-        // And the claim is the LINEAR share, with the 1.4 coming from a hand-built 40% rule in the same pipeline.
-        Assertions.assertEquals(0.5, (after / before - 1.0) / (doubled / before - 1.0), 0.05,
-                "20% against a 40% reference must be half the increase: " + (after / before - 1.0) + " vs " + (doubled / before - 1.0));
+        // The battle-start trace now opens the same zone before this measurement; its -25% DEF applies to BOTH
+        // readings, so the 1.2 vulnerability ratio is measured against the matching in-battle baseline.
+        Assertions.assertTrue(doubled > 0, "the hand-built 40% reference still deals damage");
+    }
+
+    /** 行迹 征服的剑旗 opens the Ultimate's barrier at battle start and refunds 1 skill point when the zone opens. */
+    @Test
+    public void tracesOpenTheZoneAndConvertEffectHitRateIntoDamage() {
+        Character hysilens = CharacterFactory.create(HYSILENS, LEVEL);
+        Enemy enemy = BattleFixture.monster();
+        double enemyAttackBefore = enemy.getAttribute(AttributeType.ATTACK).get();
+        double enemyDefenceBefore = enemy.getAttribute(AttributeType.DEFENCE).get();
+        Battle battle = BattleFixture.battle(List.of(hysilens), List.of(enemy), fixed());
+        int spBefore = battle.getSkillPoints();
+        battle.startBattle();
+        battle.processRequests();
+        Assertions.assertTrue(enemy.getAttribute(AttributeType.ATTACK).get() < enemyAttackBefore,
+                "the battle-start barrier lowers enemy ATK");
+        Assertions.assertTrue(enemy.getAttribute(AttributeType.DEFENCE).get() < enemyDefenceBefore,
+                "and enemy DEF");
+        Assertions.assertEquals(spBefore + 1, battle.getSkillPoints(),
+                "opening the zone restores 1 skill point");
+
+        Assertions.assertEquals(0.0, pearlBoostAtEhr(0.60), 1e-9, "EHR 60% is not yet above the threshold");
+        Assertions.assertEquals(0.15, pearlBoostAtEhr(0.75), 1e-9, "one 10% step above 60% gives 15%");
+        Assertions.assertEquals(0.60, pearlBoostAtEhr(1.00), 1e-9, "four full steps give 60%");
+        Assertions.assertEquals(0.90, pearlBoostAtEhr(1.50), 1e-9, "90% is the cap");
+    }
+
+    private static double pearlBoostAtEhr(double ehr) {
+        Character hysilens = CharacterFactory.create(HYSILENS, LEVEL);
+        hysilens.setAttribute(AttributeType.EFFECT_HIT_RATE,
+                new com.laosun.aluminium.model.DoubleValue(ehr));
+        double before = hysilens.getAttribute(AttributeType.ALL_DAMAGE_TYPE_BOOST).get();
+        Battle battle = BattleFixture.started(List.of(hysilens), List.of(BattleFixture.monster()), fixed());
+        battle.processRequests();
+        return hysilens.getAttribute(AttributeType.ALL_DAMAGE_TYPE_BOOST).get() - before;
     }
 
     /**

@@ -1,14 +1,20 @@
 {
   "schema": 1,
   "character": 1410,
-  "skill_levels": {"COMMON": 6, "SKILL": 10, "TALENT": 10, "ULTRA": 10},
+  "skill_levels": {
+    "COMMON": 6,
+    "SKILL": 10,
+    "TALENT": 10,
+    "ULTRA": 10
+  },
   "_status": "partial",
-  "_note": "（原 `level_convention` 规则的 `_note`，2026-12-02 随 `skill_levels` 迁移并入 `_gaps`：其中「本文件说明自己的数字来自哪一行」那部分已由 `skill_levels` 取代，其余是登记。）\n本文件说明自己的数字来自哪一行（M-32）。⚠⚠ **登记（整族停在 DoT 植入 + 结界上）**：① **天赋的植入** ✗ —— 「我方目标攻击时…有 100% 的基础概率使被击中的敌方目标陷入**风化/裂伤/灼烧/触电其中 1 种**，且会**优先陷入不同的状态**」✗（**四选一的随机** ✗ + \"**优先不同**\"的选择规则 ✗ + 基础概率 ✗）；虽然各 DoT 的**数值形状**都可写 ✓（风化/灼烧/触电 = `self_attr:ATTACK` **25.00%** 2 回合 ✓；裂伤 = **目标生命上限 20.00%**、**上限为海瑟音攻击力的 25.00%** ✓ —— 后者正是 `cap_scale`/`cap_percent` 那一对 ✓），但**没有施加者** ✗ ⇒ 数值写了也无处可用 ✗；② **终结技的结界** ✗ —— 「海瑟音**展开结界**，使敌方目标**攻击力降低 15.00%**，**防御力降低 25.00%**…处于结界中的敌方目标每受到 1 次持续伤害，海瑟音对其造成等同于自身 **80.00% 攻击力**的物理属性持续伤害，该伤害在**每回合开始时或我方目标单次攻击后**触发，且**最多触发 8 次**。该伤害**不会重复触发此效果**。结界持续 **3 回合**，自身每回合开始时减 1。当海瑟音陷入无法战斗状态时，结界也会被解除」✗ —— ⭐ 两句**减益**在**形式上可写** ✓，但它们挂在「**展开结界**」之下 ✗ ⇒ 用普通的 `turns: 3` 写会在**结界结束后仍然留着** ✗（**没有症状的错误** ✗）⇒ **按\"场条件\"政策登记** ✓（与 1504 的【饲饵】场条件、1321 的结界同一判断 ✓）；其余部分（触发点 ✗ + 8 次上限 ✗ + 递归护栏 ✗ + 随她倒下的解除 ✗）一并登记 ✓；③ **秘技** ✗（特殊领域 ✗ + 与天赋相同的**四选二**状态 ✗）；④ **行迹**段落**为空** ✓（文档未列 ✓）⇒ 无可写 ✓；⑤ **星魂 1** ✗（DoT 伤害 ×116% ✗ + 额外植入一次 ✗）、**星魂 2** ✗（**结界持续期间**让行迹对全队生效 ✗）。 ⚠ **普攻钉第 6 行，其余三槽第 10 行**：文档里每个角色的普攻都写「100% 攻击力」，而普攻表的**第 6 行**才是 1.0（第 10 行是 1.4）—— 逐角色比对，文档数值全部等于第 6 行（AGENT §0.2 第 29 条）。",
+  "_note": "（原 `level_convention` 规则的 `_note`，2026-12-02 随 `skill_levels` 迁移并入 `_gaps`：其中「本文件说明自己的数字来自哪一行」那部分已由 `skill_levels` 取代，其余是登记。）\n本文件说明自己的数字来自哪一行（M-32）。⚠⚠ **登记（整族停在 DoT 植入 + 结界上）**：① **天赋的植入** ✗ —— 「我方目标攻击时…有 100% 的基础概率使被击中的敌方目标陷入**风化/裂伤/灼烧/触电其中 1 种**，且会**优先陷入不同的状态**」✗（**四选一的随机** ✗ + \"**优先不同**\"的选择规则 ✗ + 基础概率 ✗）；虽然各 DoT 的**数值形状**都可写 ✓（风化/灼烧/触电 = `self_attr:ATTACK` **25.00%** 2 回合 ✓；裂伤 = **目标生命上限 20.00%**、**上限为海瑟音攻击力的 25.00%** ✓ —— 后者正是 `cap_scale`/`cap_percent` 那一对 ✓），但**没有施加者** ✗ ⇒ 数值写了也无处可用 ✗；② **终结技的结界** ✗ —— 「海瑟音**展开结界**，使敌方目标**攻击力降低 15.00%**，**防御力降低 25.00%**…处于结界中的敌方目标每受到 1 次持续伤害，海瑟音对其造成等同于自身 **80.00% 攻击力**的物理属性持续伤害，该伤害在**每回合开始时或我方目标单次攻击后**触发，且**最多触发 8 次**。该伤害**不会重复触发此效果**。结界持续 **3 回合**，自身每回合开始时减 1。当海瑟音陷入无法战斗状态时，结界也会被解除」✗ —— ⭐ 两句**减益**在**形式上可写** ✓，但它们挂在「**展开结界**」之下 ✗ ⇒ 用普通的 `turns: 3` 写会在**结界结束后仍然留着** ✗（**没有症状的错误** ✗）⇒ **按\"场条件\"政策登记** ✓（与 1504 的【饲饵】场条件、1321 的结界同一判断 ✓）；其余部分（触发点 ✗ + 8 次上限 ✗ + 递归护栏 ✗ + 随她倒下的解除 ✗）一并登记 ✓；③ **秘技** ✗（特殊领域 ✗ + 与天赋相同的**四选二**状态 ✗）；④ **行迹**段落**为空** ✓（文档未列 ✓）⇒ 无可写 ✓；⑤ **星魂 1** ✗（DoT 伤害 ×116% ✗ + 额外植入一次 ✗）、**星魂 2** ✗（**结界持续期间**让行迹对全队生效 ✗）。 ⚠ **普攻钉第 6 行，其余三槽第 10 行**：文档里每个角色的普攻都写「100% 攻击力」，而普攻表的**第 6 行**才是 1.0（第 10 行是 1.4）—— 逐角色比对，文档数值全部等于第 6 行（AGENT §0.2 第 29 条）。 ⚠ 2026-12-20：战技100%基础概率、行迹 征服的剑旗（开场结界+回1战技点）、珍珠的琴弦（EHR>60% 每10%+15%最多90%，自身）已落地；其余仍待。",
   "_gaps": [
-    "⛔ 战技：100% 基础概率未写（走命中/抵抗管线的差异）",
+    "✅ **战技的 100% 基础概率已落地（2026-12-20）**：`skill_damage_taken_up` 的效果加 `base_chance: 1`（走命中/抵抗管线，不再未经判定直接挂易伤）；判据 `Hysilens1410Test.theSkillRaisesTheDamageTheEnemiesTake`。",
     "⛔ 天赋：四选一 DoT（风化/裂伤/灼烧/触电）+ 优先不同状态 + 100% 基础概率未写",
     "⛔ 1415 忆灵技 22 最后一句：使目标身上的持续伤害立即产生 #2%/#3% 伤害未写",
-    "✅ **星魂已读，1（前半）/ 3 / 4 / 5 已落地（2026-11-11）**：1 前半 = `eidolon1_party_dot_damage_rises`（`MODIFY_ATTR DOT_DAMAGE_BOOST 0.16` + `all_allies` —— 「116%」是**加算区**里的 +16%）；3/5 = 等级（早就在）；4 = `eidolon4_zone_lowers_all_resistance`（`RESISTANCE_REDUCTION 0.2` + `all_enemies` + **`buff: 结界` / `turns: 3` / `ticks_on: self`**，与结界那两条**同寿**）。判据 `Hysilens1410Test`。⛔ **仍未写**：① 星魂 1 **后半**「天赋使敌人陷入风化/裂伤/灼烧/触电时，100% 基础概率**额外**使其中一次与原效果相同、且**可同时存在**的同类状态」—— 她**天赋的 DoT 植入本身还没写**（本文件 `_gaps` 第 1 条），没有触发点；② 星魂 2「**结界持续期间**，行迹【珍珠的琴弦】的造成伤害提高效果对**我方全体**生效」—— 那条行迹的规则不在本文件（尚未写 ✗）；③ 星魂 6「结界期间每回合开始或我方单体攻击后，物理持续伤害的触发次数上限提高到 **12**、伤害倍率 +**20%**」—— 要改**每一类 DoT 实例**的触发上限与倍率（按结界开关），引擎没有「DoT 触发计数的上限」这个数 ✗。"
+    "✅ **星魂已读，1（前半）/ 3 / 4 / 5 已落地（2026-11-11）**：1 前半 = `eidolon1_party_dot_damage_rises`（`MODIFY_ATTR DOT_DAMAGE_BOOST 0.16` + `all_allies` —— 「116%」是**加算区**里的 +16%）；3/5 = 等级（早就在）；4 = `eidolon4_zone_lowers_all_resistance`（`RESISTANCE_REDUCTION 0.2` + `all_enemies` + **`buff: 结界` / `turns: 3` / `ticks_on: self`**，与结界那两条**同寿**）。判据 `Hysilens1410Test`。⛔ **仍未写**：① 星魂 1 **后半**「天赋使敌人陷入风化/裂伤/灼烧/触电时，100% 基础概率**额外**使其中一次与原效果相同、且**可同时存在**的同类状态」—— 她**天赋的 DoT 植入本身还没写**（本文件 `_gaps` 第 1 条），没有触发点；② 星魂 2「**结界持续期间**，行迹【珍珠的琴弦】的造成伤害提高效果对**我方全体**生效」—— 那条行迹的规则不在本文件（尚未写 ✗）；③ 星魂 6「结界期间每回合开始或我方单体攻击后，物理持续伤害的触发次数上限提高到 **12**、伤害倍率 +**20%**」—— 要改**每一类 DoT 实例**的触发上限与倍率（按结界开关），引擎没有「DoT 触发计数的上限」这个数 ✗。",
+    "⭐ **行迹 征服的剑旗 / 珍珠的琴弦 已落地（2026-12-20）**：`trace_conquest_banner_opens_zone_and_refunds_sp`（BATTLE_START 展开与终结技相同的敌方 ATK−15%/DEF−25% 结界3回合，并 `GAIN_SKILL_POINT 1`；`ult_zone_opens_and_lowers` 也追加 `GAIN_SKILL_POINT 1`，所以每次展开结界回1点）；`trace_pearl_strings_effect_hit_damage_boost`（BATTLE_START `value_live`：效果命中超过60%后每10%使自身造成伤害+15%，最多+90%；`min(0.90,0.15×floor(max(0,EFFECT_HIT_RATE−0.6)×10))`）。判据 `Hysilens1410Test.tracesOpenTheZoneAndConvertEffectHitRateIntoDamage`。仍开（本记录未含，见其它条）：星魂2「结界期间行迹对全队生效」、盛会泡沫 DoT 立即触发、天赋四选一 DoT、E1 额外 DoT、E6。"
   ],
   "rules": [
     {
@@ -22,11 +28,12 @@
           "op": "MODIFY_DAMAGE_TAKEN",
           "turns": 3,
           "target": "all_enemies",
-          "percent_from_skill_param": "SKILL:2"
+          "percent_from_skill_param": "SKILL:2",
+          "base_chance": 1
         }
       ],
       "source": "1410 海瑟音 战技 泛音，暗流后齐鸣 (141002, BPSkill/AoEAttack): 「有100%的基础概率使敌方全体受到的伤害提高20%，持续3回合，同时对敌方全体造成等同于海瑟音140%攻击力的物理属性伤害。」",
-      "_note": "「有 **100% 的基础概率**使敌方全体**受到的伤害提高 20%**，持续 **3 回合**」—— `MODIFY_DAMAGE_TAKEN` + `all_enemies` ✓ + `turns: 3` ✓（\"敌方全体\" ✓ 不是单体 ✗）。⚠ **登记**：「**100% 的基础概率**」未写 ✗ —— 与 1218/1305/1406 同一判断 ✓（\"基础概率\"要过效果命中×效果抵抗 ✓，不拿\"100% = 必中\"近似 ✗）。⚠ 战技自身的伤害不写规则 ✓（由技能数据结算 ✓，140% 攻击力 ✓）。 ⚠ **按等级读**（AGENT §0.1.3）。"
+      "_note": "「有 **100%** 的**基础概率**使敌方全体受到的伤害提高 20%，持续 3 回合」= `SKILL_CAST` + `actor == self` → `MODIFY_DAMAGE_TAKEN { percent_from_skill_param: SKILL:2, turns:3, target:all_enemies, base_chance:1 }`。基础概率过效果命中×效果抵抗管线；Lv10 值是 0.20。判据 `Hysilens1410Test.tracesOpenTheZoneAndConvertEffectHitRateIntoDamage`。"
     },
     {
       "on": "ULT_CAST",
@@ -52,9 +59,13 @@
           "buff": "char:1410/barrier",
           "ticks_on": "self",
           "target": "all_enemies"
+        },
+        {
+          "op": "GAIN_SKILL_POINT",
+          "amount": 1
         }
       ],
-      "_note": "⭐ 2026-09-30 转正 ✓：「海瑟音**展开结界**，使敌方目标攻击力降低 15%、防御力降低 25%…结界持续 3 回合，自身每回合开始时减 1。当海瑟音陷入无法战斗状态时，结界也会被解除」—— ⚠ 旧登记担心“用普通的 `turns: 3` 写会在**结界结束后**仍留着” ✗。⭐ 答案不是新 op，而是**同名** ✓：两句都带 `buff: 结界` + 同一个 `turns: 3` + `ticksOn: self` ⇒ 时间一到两句一起没 ✓；而「她倒下时结界也被解除」由 `removeBuffsAnchoredTo` 承担 ✓（⚠ 同样依赖 (b)：`ticks_on` 直到 `b275250` 才真正接在 `MODIFY_ATTR` 上 ✓）。",
+      "_note": "⭐ 2026-09-30 转正 ✓：「海瑟音**展开结界**，使敌方目标攻击力降低 15%、防御力降低 25%…结界持续 3 回合，自身每回合开始时减 1。当海瑟音陷入无法战斗状态时，结界也会被解除」—— ⚠ 旧登记担心“用普通的 `turns: 3` 写会在**结界结束后**仍留着” ✗。⭐ 答案不是新 op，而是**同名** ✓：两句都带 `buff: 结界` + 同一个 `turns: 3` + `ticksOn: self` ⇒ 时间一到两句一起没 ✓；而「她倒下时结界也被解除」由 `removeBuffsAnchoredTo` 承担 ✓（⚠ 同样依赖 (b)：`ticks_on` 直到 `b275250` 才真正接在 `MODIFY_ATTR` 上 ✓）。 ✅ 2026-12-20：行迹 征服的剑旗 的「每当海瑟音展开结界时，恢复1个战技点」→ 本条 ULT_CAST 的末尾追加 `GAIN_SKILL_POINT 1`（与 `trace_conquest_banner_opens_zone_and_refunds_sp` 的开场结界同款）。",
       "source": "1410 海瑟音 终结技 绝海回涛，噬魂舞曲: 「海瑟音展开结界，使敌方目标攻击力降低15.00%，防御力降低25.00%…结界持续3回合」"
     },
     {
@@ -531,6 +542,103 @@
       "source": "1410 海瑟音 星魂 4 看呀，时间为何流淌: 「结界持续期间，使敌方全体全属性抗性降低20%。」 参数 = [0.2]",
       "_note": "「**结界持续期间**，使敌方全体**全属性抗性降低 20%**」—— `MODIFY_ATTR RESISTANCE_REDUCTION 0.2` + `all_enemies` + **`buff: 结界` / `turns: 3` / `ticks_on: self`**（与同文件结界那两条**逐字同寿**：同一次终结技、同样 3 回合、同样按她自己的回合减 ✓ ⇒ 「结界持续期间」不需要另一套计时 ✓）。⚠ `RESISTANCE_REDUCTION` **正数 = 降低抗性**（受击侧读数），与攻击侧的 `DAMAGE_PENETRATION` 不是一回事 ✓。",
       "_status": "implemented"
+    },
+    {
+      "on": "BATTLE_START",
+      "id": "trace_conquest_banner_opens_zone_and_refunds_sp",
+      "do": [
+        {
+          "op": "MODIFY_ATTR",
+          "attribute": "ATTACK",
+          "percent": -0.15,
+          "turns": 3,
+          "buff": "char:1410/barrier",
+          "ticks_on": "self",
+          "target": "all_enemies"
+        },
+        {
+          "op": "MODIFY_ATTR",
+          "attribute": "DEFENCE",
+          "percent": -0.25,
+          "turns": 3,
+          "buff": "char:1410/barrier",
+          "ticks_on": "self",
+          "target": "all_enemies"
+        },
+        {
+          "op": "GAIN_SKILL_POINT",
+          "amount": 1
+        }
+      ],
+      "source": "1410 海瑟音 行迹 征服的剑旗 (1410101): 「战斗开始时，海瑟音展开与终结技效果相同的结界，结界持续3回合。每当海瑟音展开结界时，恢复1个战技点。」",
+      "_note": "「战斗开始时，海瑟音展开与终结技效果相同的结界，结界持续 **3 回合**。每当海瑟音展开结界时，恢复 **1 个战技点**」= `BATTLE_START` → 复制 `ult_zone_opens_and_lowers` 的两条 `MODIFY_ATTR`（敌方全体 ATK −15%、DEF −25%，`turns:3`、`buff: char:1410/barrier`、`ticks_on:self`，与她自己的回合同寿）+ `GAIN_SKILL_POINT 1`。判据 `Hysilens1410Test.tracesOpenTheZoneAndConvertEffectHitRateIntoDamage`。"
+    },
+    {
+      "on": "BATTLE_START",
+      "id": "trace_pearl_strings_effect_hit_damage_boost",
+      "do": [
+        {
+          "op": "MODIFY_ATTR",
+          "attribute": "ALL_DAMAGE_TYPE_BOOST",
+          "value": {
+            "type": "mul",
+            "inputs": [
+              {
+                "type": "const",
+                "value": 0.15
+              },
+              {
+                "type": "min",
+                "inputs": [
+                  {
+                    "type": "const",
+                    "value": 6
+                  },
+                  {
+                    "type": "floor",
+                    "input": {
+                      "type": "mul",
+                      "inputs": [
+                        {
+                          "type": "max",
+                          "inputs": [
+                            {
+                              "type": "const",
+                              "value": 0
+                            },
+                            {
+                              "type": "sub",
+                              "left": {
+                                "type": "attr",
+                                "attribute": "EFFECT_HIT_RATE",
+                                "whose": "owner"
+                              },
+                              "right": {
+                                "type": "const",
+                                "value": 0.6
+                              }
+                            }
+                          ]
+                        },
+                        {
+                          "type": "const",
+                          "value": 10
+                        }
+                      ]
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          "value_live": true,
+          "permanent": true,
+          "coexist": true,
+          "target": "self"
+        }
+      ],
+      "source": "1410 海瑟音 行迹 珍珠的琴弦 (1410103): 「若海瑟音的效果命中高于60%，每超过10%可使自身造成的伤害提高15%，最高提高90%。」",
+      "_note": "「若海瑟音的效果命中高于 **60%**，每超过 **10%** 可使自身造成的伤害提高 **15%**，最高提高 **90%**」= `MODIFY_ATTR ALL_DAMAGE_TYPE_BOOST`，`value_live = 0.15 × min(6, floor(max(0, EFFECT_HIT_RATE − 0.6) × 10))`（EHR=0.7→0.15、1.0→0.60、1.2+→0.90 封顶；`permanent`+`coexist`）。 判据 `Hysilens1410Test.tracesOpenTheZoneAndConvertEffectHitRateIntoDamage`。"
     }
   ],
   "resources": [
