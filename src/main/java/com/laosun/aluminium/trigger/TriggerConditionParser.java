@@ -549,6 +549,29 @@ final class TriggerConditionParser {
             return new DamageIsDot(raw);
         }
 
+        // 「非真实伤害」: the instance carries DamageType.TRUE (never boosted, does not crit).
+        if (text.trim().equalsIgnoreCase(DAMAGE_IS_TRUE)) {
+            TriggerEvent event = TriggerEvent.fromString(spec.getOn());
+            if (event == null || !DAMAGE_CARRYING_EVENTS.contains(event)) {
+                throw new IllegalArgumentException(
+                        "Condition '" + raw + "' asks whether the instance is true damage, but " + spec.getOn()
+                                + " carries no damage instance; it belongs on an event that settles one "
+                                + "(source: " + spec.getSource() + ")");
+            }
+            return new DamageIsTrue(raw);
+        }
+
+        if (text.trim().equalsIgnoreCase(DAMAGE_IS_NOT_TRUE)) {
+            TriggerEvent event = TriggerEvent.fromString(spec.getOn());
+            if (event == null || !DAMAGE_CARRYING_EVENTS.contains(event)) {
+                throw new IllegalArgumentException(
+                        "Condition '" + raw + "' asks whether the instance is non-true damage, but " + spec.getOn()
+                                + " carries no damage instance; it belongs on an event that settles one "
+                                + "(source: " + spec.getSource() + ")");
+            }
+            return new DamageIsNotTrue(raw);
+        }
+
         // 「普攻或战技伤害**未造成暴击**时」 (light cone 23012): the instance crit roll is decided during settlement, so this
         // keyword is only honest on DAMAGE_SETTLED -- on the pre-settlement events the answer would always be "did not",
         // which is a false reading of every hit that does crit.
@@ -2200,6 +2223,48 @@ final class TriggerConditionParser {
         }
     }
 
+    /** {@code damage_is_not_true}: the carried damage instance is anything except TRUE damage. */
+    static final class DamageIsNotTrue implements Condition {
+        private final String raw;
+
+        DamageIsNotTrue(String raw) {
+            this.raw = raw;
+        }
+
+        @Override
+        public boolean test(TriggerContext ctx) {
+            // A hand-built DEALING_DAMAGE payload without an instance is treated as "not TRUE damage"; the positive
+            // true-damage predicate still requires the instance, so only this complement is tolerant.
+            return ctx.damage() == null
+                    || ctx.damage().getType() != com.laosun.aluminium.enums.DamageType.TRUE;
+        }
+
+        @Override
+        public String source() {
+            return raw;
+        }
+    }
+
+    /** {@code damage_is_true}: the carried damage instance has {@code DamageType.TRUE}. */
+    static final class DamageIsTrue implements Condition {
+        private final String raw;
+
+        DamageIsTrue(String raw) {
+            this.raw = raw;
+        }
+
+        @Override
+        public boolean test(TriggerContext ctx) {
+            return ctx.damage() != null
+                    && ctx.damage().getType() == com.laosun.aluminium.enums.DamageType.TRUE;
+        }
+
+        @Override
+        public String source() {
+            return raw;
+        }
+    }
+
     /** {@code damage_is_main_target}: the settled instance lands on the cast's designated target - see {@link #DAMAGE_IS_MAIN_TARGET}. */
     static final class DamageIsMainTarget implements Condition {
         private final String raw;
@@ -3315,6 +3380,12 @@ final class TriggerConditionParser {
      * {@link com.laosun.aluminium.enums.DamageType#DOT} ({@code TickService} builds it that way), so the guard is exact.
      */
     static final String DAMAGE_IS_DOT = "damage_is_dot";
+
+    /** The bare keyword {@code damage_is_true}: the carried instance is TRUE damage (not boosted, not recorded). */
+    static final String DAMAGE_IS_TRUE = "damage_is_true";
+
+    /** The positive complement: an instance that is NOT TRUE damage (the wording 「非真实伤害」). */
+    static final String DAMAGE_IS_NOT_TRUE = "damage_is_not_true";
 
     /**
      * The bare keyword {@code damage_has_no_cast}: "the instance being settled names no cast" (1415's passage ode, whose extra hit must react to the ENGINE's

@@ -257,6 +257,8 @@ _note  _source  _status  _gaps  _divergences  _changelog  _literal_reason  _comm
 | `damage_is_attack` | 这一发算不算一次攻击 |
 | `damage_did_not_crit` | 这一发**没有暴击**（只在 `DAMAGE_SETTLED` 上，掷骰已发生）|
 | `damage_is_additional` | 这一发是不是追加伤害 |
+| `damage_is_true` | 这一发是不是真实伤害（需要携带 Damage 实例；`damage_is_true` 为假时仍可能是未携带实例的手填 payload） |
+| `damage_is_not_true` | 这一发不是真实伤害（「非真实伤害」；无实例的手填 payload 也视为非真实） |
 | `damage_is_main_target` | 这一发是不是打在**指定目标**上（Blast 的**中心**为真、相邻为假；随机/弹射为假）|
 | `damage_is_adjacent_target` | 这一发是不是 **Blast 的相邻目标**（只有两侧实例为真；AoE 的其他受击者、弹射目标不算；读者 1008 星魂 6）|
 | `damage_is_joint_attack` | 这一发是不是**连携攻击**的一部分（`DAMAGE { joint_attack: true }`；数据技能那一半由 `damage_skill_key` 认，读者 1402 星魂 6）|

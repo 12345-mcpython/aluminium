@@ -303,6 +303,19 @@ public class CipherTest {
                         "E1: 「记录的伤害值为原记录值的 150%」 -> 18%"));
     }
 
+    /** 「非真实伤害」: true damage dealt to the Patron is not recorded. */
+    @Test
+    public void trueDamageIsNotRecorded() {
+        Character cipher = CharacterFactory.create(CIPHER, LEVEL);
+        Enemy enemy = BattleFixture.dummy();
+        Battle battle = BattleFixture.started(List.of(cipher), List.of(enemy), BattleFixture.seeded());
+        battle.processRequests();
+        battle.applyTrueDamage(cipher, enemy, DamageElement.ICE, 1000);
+        battle.processRequests();
+        Assertions.assertEquals(0, cipher.getResources().value("char:1406/recorded_value"),
+                "a TRUE-damage instance on the Patron is excluded from the record");
+    }
+
     private static int recorded(int eidolon, com.laosun.aluminium.enums.SkillCategory category) {
         Character cipher = CharacterFactory.create(CIPHER, LEVEL);
         cipher.setEidolonRank(eidolon);
