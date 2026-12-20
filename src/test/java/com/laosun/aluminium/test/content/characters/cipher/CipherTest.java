@@ -357,6 +357,26 @@ public class CipherTest {
         return cipher.getAttribute(AttributeType.CRIT_CHANCE).get() - before;
     }
 
+    /** The same Wheel-light trace tiers also raise the recorded 12% share by 50%/100%. */
+    @Test
+    public void herSpeedTraceAlsoRaisesTheRecordedValue() {
+        Assertions.assertEquals(120, recordedAtSpeed(100), "below 140: only the base 12%");
+        Assertions.assertEquals(180, recordedAtSpeed(150), "at 140+: +50% more record = 12% + 6%");
+        Assertions.assertEquals(240, recordedAtSpeed(170), "at 170+: +100% more record = 12% + 12%");
+    }
+
+    private static int recordedAtSpeed(double speed) {
+        Character cipher = CharacterFactory.create(CIPHER, LEVEL);
+        cipher.setAttribute(AttributeType.SPEED, new DoubleValue(speed));
+        Enemy enemy = BattleFixture.dummy();
+        Battle battle = BattleFixture.started(List.of(cipher), List.of(enemy), BattleFixture.seeded());
+        battle.processRequests();
+        battle.fire(com.laosun.aluminium.trigger.TriggerPayload.Cast.of(
+                TriggerEvent.DEALING_DAMAGE, cipher, enemy, 0, 1000,
+                com.laosun.aluminium.enums.SkillCategory.BPSKILL, 0, 0, List.of(enemy)));
+        return cipher.getResources().value("char:1406/recorded_value");
+    }
+
     private static int recorded(int eidolon, com.laosun.aluminium.enums.SkillCategory category) {
         Character cipher = CharacterFactory.create(CIPHER, LEVEL);
         cipher.setEidolonRank(eidolon);
