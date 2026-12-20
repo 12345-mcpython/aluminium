@@ -333,7 +333,7 @@ public class SummonCommandTest {
         List<EffectSpec> effects = rules.getFirst().effects();
         // CORRECTED (2026-10-18): the same rule also states the 【至暗之谜】 clause (vulnerability + her and her
         // memosprite damage boost), so it carries six effects; "one rule per ultimate" still holds.
-        Assertions.assertEquals(6, effects.size(), "summon, then command, then the darkening clause");
+        Assertions.assertEquals(7, effects.size(), "summon, command, the darkening clause, and the control immunity");
         Assertions.assertEquals("SUMMON", effects.get(0).getOp());
 
         EffectSpec command = effects.get(1);

@@ -249,6 +249,13 @@
           "turns": 3,
           "target": "summon",
           "percent_from_skill_param": "ULTRA:2"
+        },
+        {
+          "op": "RESIST_DEBUFF",
+          "kind": "control",
+          "percent": 1.0,
+          "turns": 3,
+          "target": "self"
         }
       ],
       "id": "ult_summons_and_darkens",
@@ -264,7 +271,7 @@
           "#4": 0.3
         }
       },
-      "_note": "「进入【至暗之谜】：敌方全体受到的伤害提高 **30%**、长夜月与忆灵「长夜」造成的伤害提高 **60%**、免疫控制」—— ① 状态 `APPLY_BUFF 至暗之谜` ✓；② 敌方易伤 `MODIFY_DAMAGE_TAKEN 0.3` + `coexist: true` ✓（与光锥/光环叠加 ✓）；③ 她与忆灵各一条 `ALL_DAMAGE_TYPE_BOOST 0.6` ✓。⚠ **单独成条**（不并进召唤那条）：`SummonCommandTest` 钉着\"召唤那条只声明 summon + command 两件事\" ✓，而且本条的 `target: summon` 必须在**召唤之后**解析 ✓ ⇒ 规则顺序上放在召唤那条**后面** ✓。⚠ 登记：「充能 2 点 / 忆灵施放【迷梦，流失，如露】消耗 1 点 / 无充能退出」用 `turns: 3` 近似 ✗；免疫控制未写 ✗。  ⚠ **一条规则**：`SUMMON` 必须在 `target: summon` 之前执行 ⇒ 它们同属一条（`do` 按顺序跑 ✓），这也满足了 `SummonCommandTest` 的\"她的终结技只有一条规则\" ✓。 ⚠ **按等级读**：易伤与暴击伤害份额取自终结技 #4 / #3。"
+      "_note": "「进入【至暗之谜】：敌方全体受到的伤害提高 **30%**、长夜月与忆灵「长夜」造成的伤害提高 **60%**、免疫控制」—— ① 状态 `APPLY_BUFF 至暗之谜` ✓；② 敌方易伤 `MODIFY_DAMAGE_TAKEN 0.3` + `coexist: true` ✓（与光锥/光环叠加 ✓）；③ 她与忆灵各一条 `ALL_DAMAGE_TYPE_BOOST 0.6` ✓。⚠ **单独成条**（不并进召唤那条）：`SummonCommandTest` 钉着\"召唤那条只声明 summon + command 两件事\" ✓，而且本条的 `target: summon` 必须在**召唤之后**解析 ✓ ⇒ 规则顺序上放在召唤那条**后面** ✓。⚠ 登记：「充能 2 点 / 忆灵施放【迷梦，流失，如露】消耗 1 点 / 无充能退出」用 `turns: 3` 近似 ✗；免疫控制未写 ✗。  ⚠ **一条规则**：`SUMMON` 必须在 `target: summon` 之前执行 ⇒ 它们同属一条（`do` 按顺序跑 ✓），这也满足了 `SummonCommandTest` 的\"她的终结技只有一条规则\" ✓。 ⚠ **按等级读**：易伤与暴击伤害份额取自终结技 #4 / #3。 ⭐ 2026-12-20：补「期间…免疫控制类负面状态」= do 末尾追加 `RESIST_DEBUFF kind: control percent: 1.0 turns: 3 target: self`（同属这条终结技规则，SummonCommandTest 钉的效果数由6改为7；星魂2的 effect_turns+2 同时延长到5）。判据 `EvernightRiddleImmunityTest`。"
     },
     {
       "on": "DEALING_DAMAGE",
@@ -1430,6 +1437,7 @@
     "⭐ **星魂2 第三句 已落地（近似，2026-12-20）**：`eidolon2_ult_adds_two_darkest_riddle_charges_via_turns`（BATTLE_START+min2 → `MODIFY_RULE ult_summons_and_darkens effect_turns:2`，把终结技的【至暗之谜】/易伤/增伤 turns 3→5）。判据 `EvernightTest.herSecondEidolonGivesTwoExtraDarkestRiddleCharges`（E0状态剩3、E2剩5）。⚠ 引擎没有独立「充能」资源，现有实现本就把充能近似成 turns（且没有梦技消耗1点）；故本句沿用同一近似，仅长度+2。精确充能计数待做；其余未完成面照旧。",
     "⭐ **忆灵技能4「与你，再见，无期」的消失加速已落地（2026-12-20）**：`farewell_snapshots_dream_spent_memory`（ATTACK_FINISHED actor==summon from_skill_id==7，在梦技消耗前快照 `char:1413/myriad_essence` 到 `internal:1413/farewell_spent`）；`memosprite_farewell_raises_her_speed`（SUMMON_LEFT actor==summon → MODIFY_ATTR SPEED percent_from = 0.10 + min(spent,40)/100，named buff `char:1413/farewell_speed_boost` permanent，同名替换不叠加）；`farewell_speed_boost_ends_at_her_turn_start`（actor==self 且持有该 buff → REMOVE_STATE + 清空快照）。判据 `EvernightFarewellSpeedTest`（非梦技离场只+10%；梦技消耗20点→+30%；消耗45→封顶+50%；再次施加不叠；长夜月下个TURN_START回基础速度）。",
     "⭐ **战技的获得忆质已落地（2026-12-20）**：`skill_grants_memory_and_extra_in_darkest_riddle`（SKILL_CAST actor==self → +2 忆质；效果级 when self 持有 `char:1413/darkest_riddle` 再 +12）。星魂2的获得+2由既有 `eidolon2_memory_gains_are_two_larger` 照常触发。判据 `EvernightSkillMemoryTest.skillGrantsTwoMemoryAndTwelveMoreOnlyInDarkestRiddle`（无状态+2、有状态+14；E2各次获得再+2）。",
-    "⭐ **战技的召唤与已在场治疗已落地（2026-12-20）**：`skill_summons_and_heals_evey_if_present`（SKILL_CAST actor==self → SUMMON；`when: [self_summon_count >= 1]` 的效果再对 summon 按 target_max_hp 50% HEAL）。判据 `EvernightFarewellSpeedTest.herSkillSummonsAndHealsEveyWhenSheIsAlreadyOut`。"
+    "⭐ **战技的召唤与已在场治疗已落地（2026-12-20）**：`skill_summons_and_heals_evey_if_present`（SKILL_CAST actor==self → SUMMON；`when: [self_summon_count >= 1]` 的效果再对 summon 按 target_max_hp 50% HEAL）。判据 `EvernightFarewellSpeedTest.herSkillSummonsAndHealsEveyWhenSheIsAlreadyOut`。",
+    "⭐ **终结技【至暗之谜】的免疫控制已落地（2026-12-20）**：`ult_summons_and_darkens` 的 do 末尾追加第7个效果 `RESIST_DEBUFF kind: control percent: 1.0 turns: 3 target: self`，与状态/增伤同寿，E2 effect_turns+2 一并延长为5回合；SummonCommandTest 的 pinned effect count 6→7。判据 `EvernightRiddleImmunityTest`。"
   ]
 }
