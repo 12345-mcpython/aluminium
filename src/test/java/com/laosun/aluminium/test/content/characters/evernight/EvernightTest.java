@@ -174,6 +174,31 @@ public class EvernightTest {
                 "at E1 the 120%/125%/130%/150% table applies");
     }
 
+    /** Eidolon 2 first clause: Evernight and 长夜 both gain +40% CRIT DMG. */
+    @Test
+    public void herSecondEidolonRaisesCritDamageForBoth() {
+        Character e2 = CharacterFactory.create(EVERNIGHT, LEVEL);
+        e2.setEidolonRank(2);
+        double selfBefore = e2.getAttribute(AttributeType.CRIT_ATTACK).get();
+        Character partner = CharacterFactory.create(HYACINE, LEVEL);
+        Battle battle = BattleFixture.started(List.of(e2, partner),
+                List.of(BattleFixture.monster()), BattleFixture.seeded());
+        battle.processRequests();
+        Assertions.assertEquals(selfBefore + 0.40, e2.getAttribute(AttributeType.CRIT_ATTACK).get(), 1e-9,
+                "Evernight herself gains 40% CRIT DMG");
+
+        Character e0 = CharacterFactory.create(EVERNIGHT, LEVEL);
+        Battle base = BattleFixture.started(List.of(e0), List.of(BattleFixture.monster()), BattleFixture.seeded());
+        base.processRequests();
+        Summon baselineEvey = base.memospriteOf(e0);
+        Summon evey = battle.memospriteOf(e2);
+        Assertions.assertNotNull(baselineEvey, "precondition: E0's 长夜 is out");
+        Assertions.assertNotNull(evey, "precondition: E2's 长夜 is out");
+        Assertions.assertEquals(baselineEvey.getAttribute(AttributeType.CRIT_ATTACK).get() + 0.40,
+                evey.getAttribute(AttributeType.CRIT_ATTACK).get(), 1e-9,
+                "长夜 also gains 40% CRIT DMG");
+    }
+
     /**
      * 1413 长夜月's ultimate deals its damage <b>through her memosprite</b> 「长夜」.
      *
