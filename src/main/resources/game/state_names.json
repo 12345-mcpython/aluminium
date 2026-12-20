@@ -1367,6 +1367,16 @@
       "key": "char:1403/revelation"
     },
     {
+      "name": "internal:1404/lethal_guard",
+      "owner": "1404",
+      "kind": "internal",
+      "used_by": [
+        "1404"
+      ],
+      "zh": "致命攻击后跳过本轮HP_LOST积攒守卫",
+      "key": "internal:1404/lethal_guard"
+    },
+    {
       "name": "char:1404/blood_feud",
       "owner": "1404",
       "kind": "char",

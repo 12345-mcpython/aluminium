@@ -386,6 +386,31 @@ public class Mydei1404Test {
                 "the state carries its own 「生命上限 +50%」, so entering it at battle start includes it");
     }
 
+    /** 天赋: every 1% of Max HP lost charges 1 point; the HP_LOST after a lethal save must not re-charge. */
+    @Test
+    public void talentChargesFromHpLostButNotAfterTheLethalBlow() {
+        Character him = CharacterFactory.create(MYDEI, 80, false, null, null, 0);
+        Battle battle = BattleFixture.started(List.of(him), List.of(BattleFixture.monster()),
+                BattleFixture.seeded());
+        battle.processRequests();
+        double maxHp = him.getMaxHp();
+        battle.applyTrueDamage(battle.enemies().getFirst(), him, DamageElement.ICE, maxHp * 0.25);
+        battle.processRequests();
+        Assertions.assertEquals(25, him.getResources().value(CHARGE),
+                "losing 25% of Max HP charges 25 points");
+
+        // Driving the bar the ordinary way enters Bloodfeud; a lethal blow then clears charge and exits it.
+        chargeToAHundred(battle, him);
+        Assertions.assertTrue(him.getBuffManager().hasState(STATE), "precondition: Bloodfeud is active");
+        battle.applyTrueDamage(battle.enemies().getFirst(), him, DamageElement.ICE, him.getCurrentHp() * 2.0);
+        battle.processRequests();
+        Assertions.assertFalse(him.isDeath(), "the lethal save keeps him alive");
+        Assertions.assertEquals(0.0, him.getResources().value(CHARGE), 1e-9,
+                "the HP_LOST following the lethal blow must not add charge back");
+        Assertions.assertFalse(him.getBuffManager().hasState("internal:1404/lethal_guard"),
+                "the one-shot guard is cleared after that HP_LOST");
+    }
+
     // ==================================================================
     // Helpers.
 
