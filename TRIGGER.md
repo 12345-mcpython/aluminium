@@ -157,8 +157,8 @@ _note  _source  _status  _gaps  _divergences  _changelog  _literal_reason  _comm
 | **`cooldown`** | 触发后冷却 N 回合（按持有者的回合递减） |
 | **`once_per_battle`** | 一场战斗只触发一次 |
 | **`once_per_wave`** | 每波一次 |
-| **`once_per_attack`** | 同一次攻击内只触发一次 |
-| **`per_attack`** | 同一次攻击内最多 N 次 |
+| **`once_per_attack`** | 同一个攻击窗口内只触发一次；新施放在 `CAST_SETUP` 前开新窗口（含施放前付款），攻击结束后的事件另起窗口 |
+| **`per_attack`** | 同一个攻击窗口内最多 N 次；窗口边界与 `once_per_attack` 相同 |
 | **`chance`** | 这条规则本身的触发概率（不是效果命中）|
 | **`chance_from`** | 概率**在掷骰那一刻**算出来（提供器，钳到 [0,1]）；有它时**覆盖** `chance`。读者：1305 天赋「目标每有 1 个负面效果，概率提高 20%」|
 | **`chance_decay`** | 每次触发后概率的衰减因子 |

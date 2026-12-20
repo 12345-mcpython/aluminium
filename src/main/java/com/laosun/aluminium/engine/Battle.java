@@ -835,6 +835,11 @@ public class Battle implements BattlePort {
      * @return the token identifying this cast
      */
     public PendingCast beginCast(Skill skill, CanHit caster) {
+        // A cast opens a new per-attack window BEFORE CAST_SETUP. HP costs and other reactions answered at cast setup
+        // belong to this action, not to the previous action's post-attack events. Without this boundary, a rule with
+        // per_attack=1 that fired after the previous hit would reject the next cast's pre-hit HP loss because the
+        // sequence had not moved between those two moments.
+        attackSequence.next();
         // A new cast's outcome starts empty, consuming the count a commanded cast claimed just before this call.
         castOutcome.begin();
         // The SEGMENT ordinal restarts with the cast: 「终结技首段」/「从第 4 段起」 count hits of THIS cast, and a nested
@@ -3224,7 +3229,9 @@ public class Battle implements BattlePort {
             new com.laosun.aluminium.battle.CounterNest();
 
     /**
-     * How many attacks have finished -- the boundary a rule-level {@code once_per_attack} reads.
+     * The current per-attack window -- the boundary a rule-level {@code once_per_attack} reads. It advances when a
+     * cast opens (before {@code CAST_SETUP}) and when an attack finishes (before its after-attack events), so both
+     * sides of an action belong to their own window rather than to the previous action.
      *
      * @return the sequence number
      */

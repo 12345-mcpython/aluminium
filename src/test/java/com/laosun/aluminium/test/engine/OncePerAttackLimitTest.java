@@ -113,4 +113,40 @@ public class OncePerAttackLimitTest {
         Assertions.assertEquals(0, second,
                 "but a SECOND attack in the same turn is blocked -- which once_per_attack allows");
     }
+
+    /**
+     * Opening a cast is a new per-attack window before CAST_SETUP. Previously the sequence only moved when the prior
+     * attack finished, so its after-attack events and the next action's pre-cast HP payment shared one number: a
+     * {@code per_attack: 1} talent recorded by the former wrongly rejected the latter.
+     */
+    @Test
+    public void openingACastStartsANewAttackWindowBeforePreCastEvents() {
+        TriggerSpec rule = TriggerSpecs.rule("HP_CONSUMED", null, TriggerSpecs.gainEnergy(1));
+        TriggerSpecs.set(rule, "oncePerAttack", true);
+        Battle battle = battleWith(rule);
+        int first = battle.fire(com.laosun.aluminium.trigger.TriggerPayload.Simple.of(
+                TriggerEvent.HP_CONSUMED, owner, owner, 0, 5));
+        Assertions.assertEquals(1, first, "the first HP payment fires");
+        int same = battle.fire(com.laosun.aluminium.trigger.TriggerPayload.Simple.of(
+                TriggerEvent.HP_CONSUMED, owner, owner, 0, 5));
+        Assertions.assertEquals(0, same, "a second HP payment in the same window is capped");
+
+        endAttack(battle);
+        int afterAttack = battle.fire(com.laosun.aluminium.trigger.TriggerPayload.Simple.of(
+                TriggerEvent.HP_CONSUMED, owner, owner, 0, 5));
+        Assertions.assertEquals(1, afterAttack, "after-attack events get the fresh window opened by fireAfterAttack");
+        int stillAfterAttack = battle.fire(com.laosun.aluminium.trigger.TriggerPayload.Simple.of(
+                TriggerEvent.HP_CONSUMED, owner, owner, 0, 5));
+        Assertions.assertEquals(0, stillAfterAttack, "more after-attack payments remain capped in that window");
+
+        Battle.PendingCast cast = battle.beginCast(null, owner);
+        try {
+            int beforeSetup = battle.fire(com.laosun.aluminium.trigger.TriggerPayload.Simple.of(
+                    TriggerEvent.HP_CONSUMED, owner, owner, 0, 5));
+            Assertions.assertEquals(1, beforeSetup,
+                    "the next cast's pre-hit payment belongs to a new window, not the previous cast's after-attack one");
+        } finally {
+            battle.endCast(cast);
+        }
+    }
 }
