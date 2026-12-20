@@ -4,6 +4,8 @@ import com.laosun.aluminium.engine.Battle;
 import com.laosun.aluminium.entity.Character;
 import com.laosun.aluminium.entity.Summon;
 import com.laosun.aluminium.enums.AttributeType;
+import com.laosun.aluminium.enums.DamageElement;
+import com.laosun.aluminium.enums.SkillType;
 import com.laosun.aluminium.enums.TriggerEvent;
 import com.laosun.aluminium.test.support.BattleFixture;
 import com.laosun.aluminium.trigger.TriggerPayload;
@@ -55,5 +57,24 @@ public class EvernightFarewellSpeedTest {
         battle.processRequests();
         Assertions.assertEquals(base * 1.10, her.getAttribute(AttributeType.SPEED).get(), 1e-6,
                 "a second boost replaces the named buff instead of stacking to 20%");
+    }
+
+    @Test
+    public void herSkillSummonsAndHealsEveyWhenSheIsAlreadyOut() {
+        Character her = CharacterFactory.create(EVERNIGHT, LEVEL);
+        Battle battle = BattleFixture.started(List.of(her), List.of(BattleFixture.monster()),
+                BattleFixture.seeded());
+        battle.processRequests();
+        Summon evey = battle.memospriteOf(her);
+        Assertions.assertNotNull(evey, "precondition: battle start summoned 长夜");
+        battle.applyTrueDamage(battle.enemies().getFirst(), evey, DamageElement.ICE, evey.getMaxHp() * 0.8);
+        battle.processRequests();
+        double before = evey.getCurrentHp();
+        Assertions.assertTrue(battle.castImmediate(her.getSkills().get(SkillType.SKILL), her, List.of(her)),
+                "precondition: the Skill casts");
+        battle.processRequests();
+        Assertions.assertEquals(before + evey.getMaxHp() * 0.5, evey.getCurrentHp(), evey.getMaxHp() * 0.01,
+                "an Evey already on the field is healed for 50% of her Max HP");
+        Assertions.assertSame(evey, battle.memospriteOf(her), "no second memosprite was created");
     }
 }
