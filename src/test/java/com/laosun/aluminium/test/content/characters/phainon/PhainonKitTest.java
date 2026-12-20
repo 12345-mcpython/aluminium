@@ -1,12 +1,16 @@
 package com.laosun.aluminium.test.content.characters.phainon;
 
 import com.laosun.aluminium.engine.Battle;
+import com.laosun.aluminium.battle.WaveManager;
+import com.laosun.aluminium.damage.Damage;
 import com.laosun.aluminium.entity.Enemy;
 import com.laosun.aluminium.enums.AttributeType;
+import com.laosun.aluminium.enums.DamageElement;
 import com.laosun.aluminium.enums.SkillType;
 import com.laosun.aluminium.enums.TriggerEvent;
 import com.laosun.aluminium.entity.Character;
 import com.laosun.aluminium.energy.EnergyGain;
+import com.laosun.aluminium.model.StageBean;
 import com.laosun.aluminium.skill.Skill;
 import com.laosun.aluminium.skill.SkillExecutor;
 import com.laosun.aluminium.test.support.BattleFixture;
@@ -16,7 +20,11 @@ import com.laosun.aluminium.utils.CharacterFactory;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 
+import java.util.ArrayList;
+import java.util.HashSet;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Random;
 
 /**
@@ -36,6 +44,7 @@ public class PhainonKitTest {
     private static final int LEVEL = 80;
     private static final double EPS = 1e-9;
     private static final String COREFLAME = "char:1408/ember";
+    private static final String RAVAGE = "char:1408/ravage";
 
     // ==================================================================
     // Former class: PhainonTest
@@ -74,30 +83,133 @@ public class PhainonKitTest {
     }
 
     /**
-     * Note: The technique restores the TEAM's energy (not hers) and grants one Skill Point.
+     * The technique's opening grants on the real start path: the TEAM gets 25 Energy (not Phainon), Phainon gets
+     * 2 Scourge, and the party gains 1 Skill Point. The control is the same board without {@code markTechniqueUsed}.
      */
     @Test
-    public void theTechniqueFeedsTheTeamButNotHerself() {
+    public void theTechniqueFeedsTheTeamAndGrantsHimScourgeAndASkillPoint() {
+        double[] used = openingDeltas(true);
+        double[] unused = openingDeltas(false);
+        Assertions.assertAll("终结之始：进入战斗后的回能、毁伤与战技点",
+                () -> Assertions.assertEquals(25.0, used[0] - unused[0], 1e-6,
+                        "「为我方队友恢复25点能量」—— 队友 +25，对照（未用秘技）不涨"),
+                () -> Assertions.assertEquals(0.0, used[1] - unused[1], 1e-6,
+                        "「我方队友」不含白厄自己：`target: other_allies`"),
+                () -> Assertions.assertEquals(2.0, used[3] - unused[3], EPS,
+                        "「获得2点【毁伤】」—— 秘技行 #2 = 2，写进 resources 声明的 ravage"),
+                () -> Assertions.assertEquals(1.0, used[2] - unused[2], EPS,
+                        "「获得1个战技点」—— 秘技行 #4 = 1"));
+    }
+
+    /**
+     * Returns the deltas produced by the opening hooks: { ally energy, Phainon energy, Skill Points, Scourge }.
+     * A durable dummy keeps the wave strike from killing it, so kill energy cannot contaminate the energy readings.
+     */
+    private static double[] openingDeltas(boolean techniqueUsed) {
         Character phainon = CharacterFactory.create(PHAINON, LEVEL);
         Character ally = CharacterFactory.create(ALLY, LEVEL);
-        Enemy enemy = BattleFixture.monster();
-        Battle battle = new Battle(List.of(phainon, ally), List.of(enemy), fixed());
-        battle.markTechniqueUsed(phainon);
-        battle.startBattle();
-        int points = battle.getSkillPoints();
-
-        // A grant cannot be clamped upward, so the claim is an equality -- and it is about the TEAM, not about her.
+        Battle battle = new Battle(List.of(phainon, ally), List.of(BattleFixture.dummy()), fixed());
         double allyBefore = ally.getCurrentEnergy();
-        double herBefore = phainon.getCurrentEnergy();
+        double phainonBefore = phainon.getCurrentEnergy();
+        int pointsBefore = battle.getSkillPoints();
+        int ravageBefore = phainon.getResources().value(RAVAGE);
+        if (techniqueUsed) {
+            battle.markTechniqueUsed(phainon);
+        }
+        battle.startBattle();
+        battle.processRequests();
+        return new double[]{
+                ally.getCurrentEnergy() - allyBefore,
+                phainon.getCurrentEnergy() - phainonBefore,
+                battle.getSkillPoints() - pointsBefore,
+                phainon.getResources().value(RAVAGE) - ravageBefore};
+    }
 
-        battle.fire(com.laosun.aluminium.trigger.TriggerPayload.Simple.of(TriggerEvent.BATTLE_START, phainon, ally, 0, 0));
+    /**
+     * 「每个波次开始时对敌方全体造成等同于白厄200%攻击力的物理属性伤害」: two real waves through WaveManager, each with two
+     * enemies. Every enemy is struck once per wave; the same stage without the technique deals no wave damage.
+     */
+    @Test
+    public void theTechniqueWaveStrikeHitsEveryEnemyAndRepeatsEveryWave() {
+        List<WaveReport> used = techniqueWaves(true);
+        List<WaveReport> unused = techniqueWaves(false);
+        Assertions.assertEquals(2, used.size(), "precondition: the fixture has two waves");
+        for (int wave = 0; wave < used.size(); wave++) {
+            WaveReport report = used.get(wave);
+            int index = wave + 1;
+            Assertions.assertAll("第 " + index + " 波：秘技的 200% 物理全体伤害",
+                    () -> Assertions.assertEquals(2, report.enemies().size(), "precondition: two enemies in wave " + index),
+                    () -> Assertions.assertEquals(2, report.hits().size(),
+                            "「对敌方全体」—— 两个敌人各吃一发，不是只打主目标"),
+                    () -> Assertions.assertEquals(new HashSet<>(report.enemies()),
+                            report.hits().stream().map(Damage::getDefender).collect(java.util.stream.Collectors.toSet()),
+                            "命中集合就是这一波入场的全体敌人"),
+                    () -> Assertions.assertTrue(report.hits().stream().allMatch(h -> h.getAttacker() == report.caster()),
+                            "伤害属于白厄"),
+                    () -> Assertions.assertTrue(unused.get(index - 1).hits().isEmpty(),
+                            "对照（未用秘技）在第 " + index + " 波开始时没有任何秘技伤害"));
+        }
+    }
 
-        Assertions.assertEquals(25.0, ally.getCurrentEnergy() - allyBefore, 1e-6,
-                "「为我方队友恢复25点能量」 (restores 25 Energy to allied teammates)");
-        Assertions.assertEquals(0.0, phainon.getCurrentEnergy() - herBefore, 1e-6,
-                "the target is `other_allies`: the energy goes to the TEAM, not to her");
-        Assertions.assertEquals(Math.min(points + 1, battle.getSkillPointMax()), battle.getSkillPoints(),
-                "「获得1个战技点」 (clamped by the pool's ceiling)");
+    /**
+     * The wave hit's magnitude is read from the technique row (#1 = 2.0 at the only level): 200% of Phainon's
+     * current ATK, Physical. A hard-coded or wrong-slot number would fail the base check.
+     */
+    @Test
+    public void theTechniqueWaveStrikeIsTwoHundredPercentOfAttackAsPhysicalDamage() {
+        WaveReport wave = techniqueWaves(true).getFirst();
+        double attack = wave.caster().getAttribute(AttributeType.ATTACK).get();
+        Assertions.assertAll("秘技的每波伤害读槽 7 #1 = 200% 攻击力、物理属性",
+                () -> Assertions.assertFalse(wave.hits().isEmpty(), "precondition: the wave hit landed"),
+                () -> Assertions.assertTrue(wave.hits().stream().allMatch(h -> h.getElement() == DamageElement.PHYSICAL),
+                        "「物理属性伤害」"),
+                () -> Assertions.assertTrue(wave.hits().stream().allMatch(h -> Math.abs(h.getSkillBaseValue() - attack * 2.0) < 1e-6),
+                        "「等同于白厄200%攻击力」—— 每发基值 = 当前攻击力 × 秘技行 #1 (2.0)"));
+    }
+
+    private record WaveReport(Character caster, List<Damage> hits, List<com.laosun.aluminium.entity.CanHit> enemies) {
+    }
+
+    /**
+     * Runs a two-wave stage through the real WaveManager, optionally marking the technique used first.
+     */
+    private static List<WaveReport> techniqueWaves(boolean techniqueUsed) {
+        Map<String, Integer> spawns = new LinkedHashMap<>();
+        spawns.put("Monster0", BattleFixture.MONSTER_ID);
+        spawns.put("Monster1", BattleFixture.MONSTER_ID);
+        List<Map<String, Integer>> waves = new ArrayList<>();
+        waves.add(new LinkedHashMap<>(spawns));
+        waves.add(new LinkedHashMap<>(spawns));
+        StageBean stage = new StageBean("Test", 1, BattleFixture.MONSTER_LEVEL, waves);
+
+        Character phainon = CharacterFactory.create(PHAINON, LEVEL);
+        Battle battle = new Battle(List.of(phainon), new ArrayList<>(), BattleFixture.alwaysRoll(0.9999));
+        new WaveManager(battle, stage);
+        List<Damage> settled = new ArrayList<>();
+        battle.addDamageObserver((damage, applied, hpLoss, shieldAbsorbed, died) -> settled.add(damage));
+        if (techniqueUsed) {
+            battle.markTechniqueUsed(phainon);
+        }
+        battle.startBattle();
+        battle.processRequests();
+        Assertions.assertTrue(settled.isEmpty(), "precondition: startBattle waited for the first wave");
+
+        List<WaveReport> reports = new ArrayList<>();
+        for (int wave = 0; wave < waves.size(); wave++) {
+            int before = settled.size();
+            Assertions.assertTrue(battle.getWaveManager().nextWave(), "the test stage has wave " + (wave + 1));
+            battle.processRequests();
+            reports.add(new WaveReport(phainon, List.copyOf(settled.subList(before, settled.size())),
+                    List.copyOf(battle.waveMonsters())));
+            // Clear this wave before the next one, as a real fight must. This is fixture cleanup, not a subject reading.
+            for (com.laosun.aluminium.entity.CanHit enemy : List.copyOf(battle.enemies())) {
+                if (!enemy.isDeath()) {
+                    battle.applyTrueDamage(phainon, enemy, DamageElement.PHYSICAL, enemy.getMaxHp() * 10);
+                }
+            }
+            battle.processRequests();
+        }
+        return reports;
     }
 
     /**
