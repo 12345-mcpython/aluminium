@@ -257,6 +257,31 @@ public class EvernightTest {
                 "every ally also gains 20% all-type RES penetration");
     }
 
+    /** Eidolon 6 second clause: after 长夜's memory dump, refund 30% (floored) of the memory it consumed. */
+    @Test
+    public void herSixthEidolonRefundsThirtyPercentOfDreamMemory() {
+        Assertions.assertEquals(3, memoryAfterDreamDump(5, 20),
+                "precondition: E5 leaves only the fixed gains after the dump");
+        Assertions.assertEquals(9, memoryAfterDreamDump(6, 20),
+                "E6 adds floor(20 × 30%) = 6 memory back after the dump");
+    }
+
+    private static int memoryAfterDreamDump(int eidolon, int points) {
+        Character owner = CharacterFactory.create(EVERNIGHT, LEVEL);
+        owner.setEidolonRank(eidolon);
+        Battle battle = BattleFixture.started(List.of(owner), List.of(BattleFixture.monster()),
+                BattleFixture.seeded());
+        battle.processRequests();
+        battle.summonMemosprite(owner);
+        Summon evey = battle.memospriteOf(owner);
+        Assertions.assertNotNull(evey, "precondition: 长夜 is out");
+        owner.getResources().get(MEMORY).setValue(points);
+        boolean cast = battle.castImmediate(evey.skillAt(7), evey, List.of(battle.enemies().getFirst()));
+        Assertions.assertTrue(cast, "precondition: Dream casts at " + points + " memory");
+        battle.processRequests();
+        return owner.getResources().value(MEMORY);
+    }
+
     /**
      * 1413 长夜月's ultimate deals its damage <b>through her memosprite</b> 「长夜」.
      *

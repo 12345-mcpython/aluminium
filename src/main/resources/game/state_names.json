@@ -1773,6 +1773,16 @@
       "key": "char:1413/long_night_dream_boost"
     },
     {
+      "name": "internal:1413/e6_dream_spent",
+      "owner": "1413",
+      "kind": "internal",
+      "used_by": [
+        "1413"
+      ],
+      "zh": "长夜月星魂6梦技消耗忆质快照",
+      "key": "internal:1413/e6_dream_spent"
+    },
+    {
       "name": "internal:1413/dark_sky_trace_pending",
       "owner": "1413",
       "kind": "internal",

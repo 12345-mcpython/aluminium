@@ -678,6 +678,34 @@
     },
     {
       "on": "ATTACK_FINISHED",
+      "id": "eidolon6_snapshots_dream_spent_memory",
+      "min_eidolon": 6,
+      "when": [
+        "actor == summon",
+        "from_skill_id == 7"
+      ],
+      "do": [
+        {
+          "op": "SPEND_RESOURCE",
+          "resource": "internal:1413/e6_dream_spent",
+          "spendAll": true,
+          "target": "self"
+        },
+        {
+          "op": "GAIN_RESOURCE",
+          "resource": "internal:1413/e6_dream_spent",
+          "value": {
+            "type": "resource",
+            "resource": "char:1413/myriad_essence"
+          },
+          "target": "self"
+        }
+      ],
+      "source": "1413 长夜月 星魂 6: 「忆灵「长夜」施放【迷梦，流失，如露】后，长夜月获得本次攻击消耗【忆质】数量的30%。」",
+      "_note": "在 `memosprite_dream_dump_spends_everything` 之前（必须排在其前面）给 E6 记下本次梦技**消耗前**的忆质数量：先 SPEND_RESOURCE `internal:1413/e6_dream_spent` spendAll，再 GAIN_RESOURCE 同一资源 `value: resource(char:1413/myriad_essence)`。判据 `EvernightTest.herSixthEidolonRefundsThirtyPercentOfDreamMemory`。"
+    },
+    {
+      "on": "ATTACK_FINISHED",
       "id": "memosprite_dream_dump_spends_everything",
       "_status": "implemented",
       "when": [
@@ -1077,6 +1105,40 @@
       ],
       "source": "1413 长夜月 星魂 6 就这样，一直: 「长夜月在场时，我方全体目标的全属性抗性穿透提高20%。忆灵「长夜」施放【迷梦，流失，如露】后，长夜月获得本次攻击消耗【忆质】数量的30%。」",
       "_note": "星魂6 第一句「长夜月在场时，**我方全体目标的全属性抗性穿透提高20%**」= BATTLE_START + min_eidolon6 → `MODIFY_ATTR DAMAGE_PENETRATION 0.2 permanent coexist target:all_allies`（抗性穿透是攻击侧属性；全队，不只是自己/忆灵）。判据 `EvernightTest.herSixthEidolonPiercesForTheWholeParty`。仍开：第二句忆灵施放迷梦后按本次消耗的30%回复忆质。"
+    },
+    {
+      "on": "ATTACK_FINISHED",
+      "id": "eidolon6_refunds_thirty_percent_of_dream_spent_memory",
+      "min_eidolon": 6,
+      "when": [
+        "actor == summon",
+        "from_skill_id == 7"
+      ],
+      "do": [
+        {
+          "op": "GAIN_RESOURCE",
+          "resource": "char:1413/myriad_essence",
+          "value": {
+            "type": "floor",
+            "input": {
+              "type": "mul",
+              "inputs": [
+                {
+                  "type": "resource",
+                  "resource": "internal:1413/e6_dream_spent"
+                },
+                {
+                  "type": "const",
+                  "value": 0.3
+                }
+              ]
+            }
+          },
+          "target": "self"
+        }
+      ],
+      "source": "1413 长夜月 星魂 6: 「…长夜月获得本次攻击消耗【忆质】数量的30%。」",
+      "_note": "梦技消费并结算（`memosprite_dream_dump_spends_everything` 的 SPEND_RESOURCE spendAll 之后）→ 本规则（排在其后）`GAIN_RESOURCE myriad_essence value: floor(e6_dream_spent × 0.3)`，即本次攻击消耗的30%（向下取整）。判据 `EvernightTest.herSixthEidolonRefundsThirtyPercentOfDreamMemory`（E5 vs E6差=floor(20×0.3)=6）。"
     }
   ],
   "resources": [
@@ -1094,6 +1156,12 @@
       "id": "internal:1413/ode_years_essence_points",
       "max": 2147483647,
       "source": "⚠ **不是数据里的名字** —— 数据行 24 的 `#2`（ParamList 下标 1）在施放那一刻被捕获后存放的地方（基点）。"
+    },
+    {
+      "id": "internal:1413/e6_dream_spent",
+      "max": 2147483647,
+      "source": "1413 长夜月 星魂6：「忆灵「长夜」施放【迷梦，流失，如露】后，长夜月获得本次攻击消耗【忆质】数量的30%。」",
+      "note": "内部快照：E6下在梦技ATTACK_FINISHED的spendAll之前记录当时忆质数量，随后按30%返还。"
     }
   ],
   "_gaps": [
@@ -1104,6 +1172,7 @@
     "⭐ **星魂1 的敌方数量忆灵增伤现已有门（2026-12-20）**：四条 `talent_memosprite_damage_enemy_count_4/3/2/1`（+20/25/30/50%）其实原文在星魂1「长夜月在场时，场上敌方目标数量等于4或以上/3/2/1名时，我方忆灵造成的伤害为原伤害的120%/125%/130%/150%」——之前漏了 `min_eidolon:1`，E0 也吃。现已加 `min_eidolon:1`。判据 `EvernightTest.fewerEnemiesMeansMoreMemospriteDamage`（改为E1），新增 `enemyCountScalingIsEidolonOneOnly`（E0 一敌/四敌比值1，E1 300/240=1.25）；`ArcadiaDamageTest.theMemoSpriteIsBoostedToo` 的 E0 ratio 从1.08改为精确1.12（唯一剩余的遗器+12%）。",
     "⭐ **星魂2 第一句已落地（2026-12-20）**：`eidolon2_evening_and_evey_crit_damage_up`（BATTLE_START + min_eidolon2 → self 与 summon 各 CRIT_ATTACK +0.4 permanent coexist）。判据 `EvernightTest.herSecondEidolonRaisesCritDamageForBoth`。仍开（未写）星魂2其余两句：「每当长夜月获得【忆质】时，获得的数量+2」（会递归改所有获得资源的事件）、「施放终结技时额外获得2点【至暗之谜】充能」。其它未完成面同旧记录。",
     "⭐ **行迹 天亮了，雨落了 已落地（2026-12-20）**：四条 `trace_clear_sky_remembrance_count_1/2/3/4_raises_memosprite_crit`（SKILL_CAST+actor==self；`allies_with_path:remembrance` 恰好1/2/3/≥4 → `MODIFY_ATTR CRIT_ATTACK 0.05/0.15/0.50/0.65 turns2 coexist target:all_summons`，战技持续期间叠加）。判据 `EvernightTest.herClearSkyTraceTiersByRemembranceCount`（队伍用记忆命途角色个数1→4实测额外暴伤；基础战技暴伤份额另计）。",
-    "⭐ **星魂6 第一句已落地（2026-12-20）**：`eidolon6_all_allies_gain_resistance_penetration`（BATTLE_START + min_eidolon6 → all_allies `MODIFY_ATTR DAMAGE_PENETRATION 0.2 permanent coexist`）。判据 `EvernightTest.herSixthEidolonPiercesForTheWholeParty`（长夜月与队友都+0.2；E0无）。仍开第二句：忆灵施放【迷梦，流失，如露】后，长夜月获得本次攻击消耗【忆质】数量的30%（需记录本次消耗量）。"
+    "⭐ **星魂6 第一句已落地（2026-12-20）**：`eidolon6_all_allies_gain_resistance_penetration`（BATTLE_START + min_eidolon6 → all_allies `MODIFY_ATTR DAMAGE_PENETRATION 0.2 permanent coexist`）。判据 `EvernightTest.herSixthEidolonPiercesForTheWholeParty`（长夜月与队友都+0.2；E0无）。仍开第二句：忆灵施放【迷梦，流失，如露】后，长夜月获得本次攻击消耗【忆质】数量的30%（需记录本次消耗量）。",
+    "⭐ **星魂6 第二句已落地（2026-12-20）**：`eidolon6_snapshots_dream_spent_memory`（ATTACK_FINISHED actor==summon + from_skill_id7 + min6，插在 `memosprite_dream_dump_spends_everything` 之前 → 用 `internal:1413/e6_dream_spent` 记录消耗前忆质）+ `eidolon6_refunds_thirty_percent_of_dream_spent_memory`（同事件、排在其后 → `GAIN_RESOURCE myriad_essence value: floor(spent×0.3)`）。判据 `EvernightTest.herSixthEidolonRefundsThirtyPercentOfDreamMemory`（20点输入，E5余3 vs E6余9，差6）。资源已在 resources 和 state_names 注册。"
   ]
 }
