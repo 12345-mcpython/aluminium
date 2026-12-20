@@ -199,6 +199,23 @@ public class EvernightTest {
                 "长夜 also gains 40% CRIT DMG");
     }
 
+    /** Eidolon 2 second clause: every positive memory gain is 2 larger (battle-start 1 becomes 3). */
+    @Test
+    public void herSecondEidolonRaisesEveryMemoryGainByTwo() {
+        Character e0 = CharacterFactory.create(EVERNIGHT, LEVEL);
+        Battle base = BattleFixture.started(List.of(e0), List.of(BattleFixture.monster()), BattleFixture.seeded());
+        base.processRequests();
+        Assertions.assertEquals(1, e0.getResources().value(MEMORY), "E0: battle-start gain is 1");
+
+        Character e2 = CharacterFactory.create(EVERNIGHT, LEVEL);
+        e2.setEidolonRank(2);
+        Battle battle = BattleFixture.started(List.of(e2), List.of(BattleFixture.monster()),
+                BattleFixture.seeded());
+        battle.processRequests();
+        Assertions.assertEquals(3, e2.getResources().value(MEMORY),
+                "E2: the battle-start gain of 1 becomes 1 + 2; the +2 itself does not recurse");
+    }
+
     /** Third trace: with 1/2/3/4+ Remembrance characters, the Skill adds +5/15/50/65% memosprite CRIT DMG. */
     @Test
     public void herClearSkyTraceTiersByRemembranceCount() {
@@ -260,10 +277,10 @@ public class EvernightTest {
     /** Eidolon 6 second clause: after 长夜's memory dump, refund 30% (floored) of the memory it consumed. */
     @Test
     public void herSixthEidolonRefundsThirtyPercentOfDreamMemory() {
-        Assertions.assertEquals(3, memoryAfterDreamDump(5, 20),
-                "precondition: E5 leaves only the fixed gains after the dump");
-        Assertions.assertEquals(9, memoryAfterDreamDump(6, 20),
-                "E6 adds floor(20 × 30%) = 6 memory back after the dump");
+        Assertions.assertEquals(7, memoryAfterDreamDump(5, 20),
+                "E5 includes E2's +2 per gain: the fixed gains (2 + 1, each +2) leave 7");
+        Assertions.assertEquals(15, memoryAfterDreamDump(6, 20),
+                "E6 refunds floor(20 × 30%) = 6; E2 also adds +2 to that gain, so E6 adds 8 more than E5");
     }
 
     private static int memoryAfterDreamDump(int eidolon, int points) {

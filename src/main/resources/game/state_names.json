@@ -1773,6 +1773,16 @@
       "key": "char:1413/long_night_dream_boost"
     },
     {
+      "name": "internal:1413/e2_memory_gain_guard",
+      "owner": "1413",
+      "kind": "internal",
+      "used_by": [
+        "1413"
+      ],
+      "zh": "星魂2忆质+2额外增益递归守卫",
+      "key": "internal:1413/e2_memory_gain_guard"
+    },
+    {
       "name": "internal:1413/e6_dream_spent",
       "owner": "1413",
       "kind": "internal",

@@ -1139,6 +1139,37 @@
       ],
       "source": "1413 长夜月 星魂 6: 「…长夜月获得本次攻击消耗【忆质】数量的30%。」",
       "_note": "梦技消费并结算（`memosprite_dream_dump_spends_everything` 的 SPEND_RESOURCE spendAll 之后）→ 本规则（排在其后）`GAIN_RESOURCE myriad_essence value: floor(e6_dream_spent × 0.3)`，即本次攻击消耗的30%（向下取整）。判据 `EvernightTest.herSixthEidolonRefundsThirtyPercentOfDreamMemory`（E5 vs E6差=floor(20×0.3)=6）。"
+    },
+    {
+      "on": "RESOURCE_CHANGED",
+      "id": "eidolon2_memory_gains_are_two_larger",
+      "min_eidolon": 2,
+      "when": [
+        "resource_changed:char:1413/myriad_essence",
+        "event_amount > 0",
+        "!self has_state internal:1413/e2_memory_gain_guard"
+      ],
+      "do": [
+        {
+          "op": "APPLY_BUFF",
+          "buff": "internal:1413/e2_memory_gain_guard",
+          "turns": 1,
+          "target": "self"
+        },
+        {
+          "op": "GAIN_RESOURCE",
+          "resource": "char:1413/myriad_essence",
+          "amount": 2,
+          "target": "self"
+        },
+        {
+          "op": "REMOVE_STATE",
+          "buff": "internal:1413/e2_memory_gain_guard",
+          "target": "self"
+        }
+      ],
+      "source": "1413 长夜月 星魂 2 听，沉眠中的呓语: 「长夜月和忆灵「长夜」的暴击伤害提高40%，每当长夜月获得【忆质】时，使获得的【忆质】数量提高2点。施放终结技时，额外获得2点【至暗之谜】的充能。」",
+      "_note": "星魂2 第二句「每当长夜月**获得【忆质】时**，使获得的【忆质】数量提高 **2 点**」= `RESOURCE_CHANGED` + `resource_changed:char:1413/myriad_essence` + `event_amount > 0`（只对正向获得，不把消耗当获得）+ min_eidolon2 + `!self has_state internal:1413/e2_memory_gain_guard` → APPLY_BUFF guard turns1 → GAIN_RESOURCE myriad_essence 2 → REMOVE_STATE guard。guard 防止额外+2自己再触发一次无限递归（嵌套 RESOURCE_CHANGED 看到guard跳过）。判据 `EvernightTest.herSecondEidolonRaisesEveryMemoryGainByTwo`（E0开局1 vs E2开局3）。⚠ 层数为1；每次正向gain事件加2一次。"
     }
   ],
   "resources": [
@@ -1173,6 +1204,7 @@
     "⭐ **星魂2 第一句已落地（2026-12-20）**：`eidolon2_evening_and_evey_crit_damage_up`（BATTLE_START + min_eidolon2 → self 与 summon 各 CRIT_ATTACK +0.4 permanent coexist）。判据 `EvernightTest.herSecondEidolonRaisesCritDamageForBoth`。仍开（未写）星魂2其余两句：「每当长夜月获得【忆质】时，获得的数量+2」（会递归改所有获得资源的事件）、「施放终结技时额外获得2点【至暗之谜】充能」。其它未完成面同旧记录。",
     "⭐ **行迹 天亮了，雨落了 已落地（2026-12-20）**：四条 `trace_clear_sky_remembrance_count_1/2/3/4_raises_memosprite_crit`（SKILL_CAST+actor==self；`allies_with_path:remembrance` 恰好1/2/3/≥4 → `MODIFY_ATTR CRIT_ATTACK 0.05/0.15/0.50/0.65 turns2 coexist target:all_summons`，战技持续期间叠加）。判据 `EvernightTest.herClearSkyTraceTiersByRemembranceCount`（队伍用记忆命途角色个数1→4实测额外暴伤；基础战技暴伤份额另计）。",
     "⭐ **星魂6 第一句已落地（2026-12-20）**：`eidolon6_all_allies_gain_resistance_penetration`（BATTLE_START + min_eidolon6 → all_allies `MODIFY_ATTR DAMAGE_PENETRATION 0.2 permanent coexist`）。判据 `EvernightTest.herSixthEidolonPiercesForTheWholeParty`（长夜月与队友都+0.2；E0无）。仍开第二句：忆灵施放【迷梦，流失，如露】后，长夜月获得本次攻击消耗【忆质】数量的30%（需记录本次消耗量）。",
-    "⭐ **星魂6 第二句已落地（2026-12-20）**：`eidolon6_snapshots_dream_spent_memory`（ATTACK_FINISHED actor==summon + from_skill_id7 + min6，插在 `memosprite_dream_dump_spends_everything` 之前 → 用 `internal:1413/e6_dream_spent` 记录消耗前忆质）+ `eidolon6_refunds_thirty_percent_of_dream_spent_memory`（同事件、排在其后 → `GAIN_RESOURCE myriad_essence value: floor(spent×0.3)`）。判据 `EvernightTest.herSixthEidolonRefundsThirtyPercentOfDreamMemory`（20点输入，E5余3 vs E6余9，差6）。资源已在 resources 和 state_names 注册。"
+    "⭐ **星魂6 第二句已落地（2026-12-20）**：`eidolon6_snapshots_dream_spent_memory`（ATTACK_FINISHED actor==summon + from_skill_id7 + min6，插在 `memosprite_dream_dump_spends_everything` 之前 → 用 `internal:1413/e6_dream_spent` 记录消耗前忆质）+ `eidolon6_refunds_thirty_percent_of_dream_spent_memory`（同事件、排在其后 → `GAIN_RESOURCE myriad_essence value: floor(spent×0.3)`）。判据 `EvernightTest.herSixthEidolonRefundsThirtyPercentOfDreamMemory`（20点输入，E5余3 vs E6余9，差6）。资源已在 resources 和 state_names 注册。",
+    "⭐ **星魂2 第二句已落地（2026-12-20）**：`eidolon2_memory_gains_are_two_larger`（RESOURCE_CHANGED + `resource_changed:char:1413/myriad_essence` + `event_amount > 0` + min_eidolon2 + `!self has_state internal:1413/e2_memory_gain_guard` → APPLY_BUFF guard → GAIN_RESOURCE myriad_essence 2 → REMOVE_STATE guard；guard 防止额外gain递归）。判据 `EvernightTest.herSecondEidolonRaisesEveryMemoryGainByTwo`（E0开局1，E2开局3）。state_names 已登记 `internal:1413/e2_memory_gain_guard`。星魂2 仍余「施放终结技时额外获得2点至暗之谜充能」未写。"
   ]
 }
