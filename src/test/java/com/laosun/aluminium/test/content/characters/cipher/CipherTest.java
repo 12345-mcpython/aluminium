@@ -339,6 +339,24 @@ public class CipherTest {
                 "「施放终结技后清空记录值」");
     }
 
+    /** Wheel-light trace: Speed 140/170 raises CRIT Rate by 25%/50%. */
+    @Test
+    public void herSpeedTraceRaisesCritChanceAtTheTwoThresholds() {
+        Assertions.assertEquals(0.0, critGainAtSpeed(100), 1e-9, "below 140: no CRIT Rate");
+        Assertions.assertEquals(0.25, critGainAtSpeed(140), 1e-9, "at 140: +25% CRIT Rate");
+        Assertions.assertEquals(0.50, critGainAtSpeed(170), 1e-9, "at 170: +50% CRIT Rate");
+    }
+
+    private static double critGainAtSpeed(double speed) {
+        Character cipher = CharacterFactory.create(CIPHER, LEVEL);
+        cipher.setAttribute(AttributeType.SPEED, new DoubleValue(speed));
+        double before = cipher.getAttribute(AttributeType.CRIT_CHANCE).get();
+        Battle battle = BattleFixture.started(List.of(cipher), List.of(BattleFixture.monster()),
+                BattleFixture.seeded());
+        battle.processRequests();
+        return cipher.getAttribute(AttributeType.CRIT_CHANCE).get() - before;
+    }
+
     private static int recorded(int eidolon, com.laosun.aluminium.enums.SkillCategory category) {
         Character cipher = CharacterFactory.create(CIPHER, LEVEL);
         cipher.setEidolonRank(eidolon);

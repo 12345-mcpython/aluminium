@@ -17,7 +17,8 @@
     "⛔ **秘技：记录值提高 200% + 大地图效果未写**。大地图不建模 ✓；「记录值提高 200%」现在卡在一个具体处：`from_skill` **不接受 `TECHNIQUE`**（装载器原话：秘技/大地图普攻不产生战斗内伤害实例）⇒ 认不出「秘技那一次伤害」。试过「增量规则 + `from_skill TECHNIQUE`」，装载期就被拒（2026-12-03）—— 要么引擎给秘技伤害一个可辨的键（如 `damage_skill_key`），要么登记。",
     "⭐ **星魂 1 与星魂 2 的三段都已落地（2026-12-03）**：① `eidolon1_the_followup_raises_her_attack`（`FOLLOW_UP` + `actor == self` → `MODIFY_ATTR ATTACK 0.8` / 2 回合）；② `eidolon1_records_half_again_as_much`（同一记录事件再补 **6%** ⇒ 12% + 6% = **18% = 12% × 1.5** ✓，绕开 `MODIFY_RULE` 改不到 `amount_percent` 的边界）；③ `eidolon2_damage_taken` 补 `base_chance: 1.2`。判据 `CipherTest.theFirstEidolonRaisesHerAttackAfterTheTalentFollowUp` / `theRecordedShareGrowsWithTheFirstEidolonAndTheTechnique` / `theSecondEidolonRollsItsVulnerabilityAtOneHundredAndTwentyPercent`。⛔ 仍开：星魂 2 的**逐段差异**（一次施放多段会多次施加，已写在规则注释）、其余星魂未读。",
     "⭐ **天赋「非真实伤害」过滤已落地（2026-12-20）**：引擎新增两个 damage 实例谓词 `damage_is_true`（DamageType.TRUE）与正面互补 `damage_is_not_true`（无实例的手填DEALING_DAMAGE payload按「非真实」容忍，真伤实例为false；条件否定 `!damage_is_true` 被装载器拒绝，所以用了正面写法）。`talent_records_a_share_of_damage_to_the_patron` 的 when 追加 `damage_is_not_true`：对老主顾的真实伤害不再记入12%。判据 `CipherTest.trueDamageIsNotRecorded`（真伤→记录值0）。⚠ 仍待：不记溢出伤害、施放终结技后清空、按记录值造成真实伤害；技术：TRIGGER.md 条件表已加两行。",
-    "⭐ **终结技的记录值真伤与清空已落地（2026-12-20）**：`ult_spends_recorded_value_for_true_damage`（ULT_CAST + actor==self + self_resource:recorded_value>0 → DAMAGE scale:self_resource:recorded_value percent_from_skill_param:ULTRA:1 damage_type:TRUE target:target（主目标25%）；DAMAGE 同scale + ULTRA:2 + TRUE + split:true target:all_hit_enemies（75%由本次实际打到的全部目标均分）；最后 SPEND_RESOURCE recorded_value spendAll 清空）。`DamageOp` 的 split 合法target新增 all_hit_enemies（原只all_enemies；Cipher终极是Blast，只有本次hit set才是正确除数）。`CastDamageDeliveryInventoryTest` 的 EXTRA_DAMAGE 加1406该规则（叠在技能行之上，不接管行）。判据 `CipherTest.theUltimatePaysTrueDamageFromTheRecordedValueAndClearsIt`（手动ULT_CAST+1000记录→真伤final [250,750]，随后记录0）。⚠ 仍开：不记录溢出伤害、秘技记录+200%等。"
+    "⭐ **终结技的记录值真伤与清空已落地（2026-12-20）**：`ult_spends_recorded_value_for_true_damage`（ULT_CAST + actor==self + self_resource:recorded_value>0 → DAMAGE scale:self_resource:recorded_value percent_from_skill_param:ULTRA:1 damage_type:TRUE target:target（主目标25%）；DAMAGE 同scale + ULTRA:2 + TRUE + split:true target:all_hit_enemies（75%由本次实际打到的全部目标均分）；最后 SPEND_RESOURCE recorded_value spendAll 清空）。`DamageOp` 的 split 合法target新增 all_hit_enemies（原只all_enemies；Cipher终极是Blast，只有本次hit set才是正确除数）。`CastDamageDeliveryInventoryTest` 的 EXTRA_DAMAGE 加1406该规则（叠在技能行之上，不接管行）。判据 `CipherTest.theUltimatePaysTrueDamageFromTheRecordedValueAndClearsIt`（手动ULT_CAST+1000记录→真伤final [250,750]，随后记录0）。⚠ 仍开：不记录溢出伤害、秘技记录+200%等。",
+    "⭐ **行迹 神行宝鞋 的暴击率两档已落地（2026-12-20）**：`trace_wheel_light_140_crit_chance`（BATTLE_START + SPEED>=140 & <170 → CRIT_CHANCE +0.25 permanent coexist）与 `trace_wheel_light_170_crit_chance`（SPEED>=170 → +0.50）。判据 `CipherTest.herSpeedTraceRaisesCritChanceAtTheTwoThresholds`（速度100/140/170三档，暴击率差值0/.25/.5）。⚠ 近似：BATTLE_START一次性快照，战斗内速度变化不重算；仍缺同句「获得的记录值提高50%/100%」部分（需按SPEED给记录gain额外share）。"
   ],
   "resources": [
     {
@@ -436,6 +437,45 @@
       ],
       "source": "1406 赛飞儿 终结技 猫咪怪盗，敬上！: 「之后，对指定敌方单体造成等同于当前天赋记录值25%的真实伤害，并对指定敌方单体及其相邻目标造成…总计等同于当前天赋记录值75%的真实伤害，该真实伤害由所有技能目标均分。」；天赋: 「施放终结技后清空记录值。」",
       "_note": "终结技的记录值真伤与清空：`ULT_CAST` + actor==self + recorded_value>0 → ① `DAMAGE scale:self_resource:char:1406/recorded_value percent_from_skill_param:ULTRA:1 damage_type:TRUE target:target`（主目标25%记录值真伤）；② `DAMAGE` 同scale + `percent_from_skill_param:ULTRA:2` + `damage_type:TRUE` + `split:true` + `target:all_hit_enemies`（对本次技能实际打到的全部目标=主目标+相邻，各分750w/目标数）；③ 最后 `SPEND_RESOURCE recorded_value spendAll` 清空。两条伤害的 element 用Quantum只是通过校验，damage_type:TRUE 不吃抗性/防御/增伤。判据 `CipherTest.theUltimatePaysTrueDamageFromTheRecordedValueAndClearsIt`。"
+    },
+    {
+      "on": "BATTLE_START",
+      "id": "trace_wheel_light_140_crit_chance",
+      "when": [
+        "self_attr:SPEED >= 140",
+        "self_attr:SPEED < 170"
+      ],
+      "do": [
+        {
+          "op": "MODIFY_ATTR",
+          "attribute": "CRIT_CHANCE",
+          "percent": 0.25,
+          "permanent": true,
+          "coexist": true,
+          "target": "self"
+        }
+      ],
+      "source": "1406 赛飞儿 行迹 神行宝鞋 (1406101): 「赛飞儿的速度大于等于140/170时，暴击率提高25%/50%，获得的记录值提高50%/100%。」",
+      "_note": "行迹 神行宝鞋 第一档「速度大于等于 **140** 时，暴击率提高 **25%**」= BATTLE_START + `self_attr:SPEED >= 140` & `<170` → `MODIFY_ATTR CRIT_CHANCE 0.25 permanent coexist target:self`。判据 `CipherTest.herSpeedTraceRaisesCritChanceAtTheTwoThresholds`。仍开：同句「获得的记录值提高50%/100%」与第二档暴击率（另条规则）。"
+    },
+    {
+      "on": "BATTLE_START",
+      "id": "trace_wheel_light_170_crit_chance",
+      "when": [
+        "self_attr:SPEED >= 170"
+      ],
+      "do": [
+        {
+          "op": "MODIFY_ATTR",
+          "attribute": "CRIT_CHANCE",
+          "percent": 0.5,
+          "permanent": true,
+          "coexist": true,
+          "target": "self"
+        }
+      ],
+      "source": "1406 赛飞儿 行迹 神行宝鞋 (1406101): 「赛飞儿的速度大于等于140/170时，暴击率提高25%/50%，获得的记录值提高50%/100%。」",
+      "_note": "行迹 神行宝鞋 第二档「速度大于等于 **170** 时，暴击率提高 **50%**」= BATTLE_START + self_attr:SPEED>=170 → `MODIFY_ATTR CRIT_CHANCE 0.5 permanent coexist target:self`。判据 `CipherTest.herSpeedTraceRaisesCritChanceAtTheTwoThresholds`。⚠ BATTLE_START快照：战斗中速度变化不会重估crit buff（当前近似；未写记录值+50/100%）。"
     }
   ]
 }
