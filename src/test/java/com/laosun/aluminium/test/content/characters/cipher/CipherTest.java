@@ -367,6 +367,32 @@ public class CipherTest {
         return cipher.getResources().value("char:1406/recorded_value");
     }
 
+    /** The first sentence of Eidolon 6 raises the talent's follow-up damage by 350%, i.e. x4.5. */
+    @Test
+    public void herSixthEidolonRaisesTheTalentFollowupDamageByThreeHundredFiftyPercent() {
+        double e5 = largestCipherAdditionalFinal(5);
+        double e6 = largestCipherAdditionalFinal(6);
+        Assertions.assertTrue(e5 > 0, "precondition: an ADDITIONAL damage instance settles");
+        Assertions.assertEquals(4.5, e6 / e5, 1e-6, "E6: 150% x (1 + 350%) = x4.5 the E5 talent follow-up");
+    }
+
+    private static double largestCipherAdditionalFinal(int eidolon) {
+        Character cipher = CharacterFactory.create(CIPHER, LEVEL);
+        cipher.setEidolonRank(eidolon);
+        Character ally = CharacterFactory.create(ALLY, LEVEL);
+        Enemy enemy = BattleFixture.monster();
+        Battle battle = BattleFixture.started(List.of(cipher, ally), List.of(enemy), fixed());
+        battle.processRequests();
+        List<Damage> settled = new ArrayList<>();
+        battle.addDamageObserver((damage, applied, hpLoss, shieldAbsorbed, died) -> settled.add(damage));
+        battle.fire(com.laosun.aluminium.trigger.TriggerPayload.Simple.of(
+                TriggerEvent.ALLY_ATTACK, ally, enemy, 0, 0));
+        battle.processRequests();
+        return settled.stream()
+                .filter(d -> d.getAttacker() == cipher && d.getType() == DamageType.ADDITIONAL)
+                .mapToDouble(d -> d.breakdown().get("final")).max().orElse(0);
+    }
+
     private static double critGainAtSpeed(double speed) {
         Character cipher = CharacterFactory.create(CIPHER, LEVEL);
         cipher.setAttribute(AttributeType.SPEED, new DoubleValue(speed));
