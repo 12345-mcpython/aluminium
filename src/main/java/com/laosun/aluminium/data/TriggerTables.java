@@ -151,7 +151,7 @@ public final class TriggerTables {
      */
     private static final Set<String> OBJECT_KEYS =
             withAnnotations("resources", "rules", "schema", "character", "skill_levels", "ultra_modes",
-                    "enhanced_skills");
+                    "enhanced_skills", "performance_order");
 
     private static Set<String> withAnnotations(String... keys) {
         Set<String> all = new java.util.TreeSet<>(List.of(keys));
@@ -384,6 +384,47 @@ public final class TriggerTables {
         return of(cid).getSkillLevels();
     }
 
+    /**
+     * The 参演编号 the character's file declares, or {@code 0} when it declares none.
+     *
+     * <p>Read from the same cached table as {@link #skillLevels(int)}, so a file can never have a rule set and a
+     * different number.
+     *
+     * @param cid the character id
+     * @return the declared 参演编号, or {@code 0} (not an Elation character / not declared)
+     */
+    public static int performanceOrder(int cid) {
+        return of(cid).getPerformanceOrder();
+    }
+
+    /**
+     * Reads {@code "performance_order"}: a positive whole number, or nothing.
+     *
+     * <p>Package-visible so a judge can pin the refusal half: a number that is not a positive whole number is
+     * refused here rather than becoming a comparison nobody can satisfy.
+     *
+     * @param object the file root
+     * @param cid    the character id, for the message
+     * @return the declared number, or {@code 0} when the file states none
+     */
+    static int performanceOrderOf(JsonObject object, int cid) {
+        JsonElement declared = object.get("performance_order");
+        if (declared == null || declared.isJsonNull()) {
+            return 0;
+        }
+        if (!declared.isJsonPrimitive() || !declared.getAsJsonPrimitive().isNumber()) {
+            throw new IllegalArgumentException(
+                    "\"performance_order\" must be a whole number, got " + declared + " (cid " + cid + ")");
+        }
+        double value = declared.getAsDouble();
+        if (value != Math.rint(value) || value < 1) {
+            throw new IllegalArgumentException(
+                    "\"performance_order\" must be a positive whole number, got " + declared + " (cid " + cid
+                            + "); 0 would read as \"no number\" and a fraction as an order nobody can be before");
+        }
+        return (int) value;
+    }
+
     private static TriggerTable load(int cid) {
         return load(cid, resourceFor(cid));
     }
@@ -418,6 +459,7 @@ public final class TriggerTables {
             Map<SkillType, Integer> levels = Map.of();
             List<Integer> ultraModes = List.of();
             boolean enhancedSkills = false;
+            int order = 0;
             try (Reader reader = new InputStreamReader(stream, StandardCharsets.UTF_8)) {
                 // Gson's parser is lenient, which is what lets a source file carry comments (and a trailing comma):
                 // the annotation lives next to the rule it explains instead of in a second file that can drift.
@@ -440,6 +482,7 @@ public final class TriggerTables {
                     }
                     requireFileHeader(object, cid);
                     levels = skillLevelsOf(object, cid);
+                    order = performanceOrderOf(object, cid);
                     ultraModes = ultraModesOf(object, cid);
                     enhancedSkills = enhancedSkillsOf(object, cid);
                     requireStatusObject(object, "status annotations in file " + cid);
@@ -481,7 +524,7 @@ public final class TriggerTables {
             }
             // Construction validates every rule (unknown event, unwired event, malformed condition,
             // unknown op); a bad file therefore fails here rather than at battle time.
-            return new TriggerTable(cid, specs, resources, levels, ultraModes, enhancedSkills);
+            return new TriggerTable(cid, specs, resources, levels, ultraModes, enhancedSkills, order);
         } catch (java.io.IOException e) {
             throw new IllegalStateException("Failed to read trigger table for cid " + cid, e);
         } catch (RuntimeException e) {

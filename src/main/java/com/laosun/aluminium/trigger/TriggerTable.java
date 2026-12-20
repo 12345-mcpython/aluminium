@@ -112,6 +112,15 @@ public class TriggerTable {
     private final boolean enhancedSkills;
 
     /**
+     * 参演编号 (Participant ID) declared in the character file header, or {@code 0} when it declares none.
+     *
+     * <p>Carried by the table for the same reason {@link #skillLevels} is: the loader has it in hand, and a second
+     * static cache of "number by cid" would be one more thing that can disagree with {@code of(cid)}.
+     */
+    @Getter
+    private final int performanceOrder;
+
+    /**
      * Builds a table from raw specs, validating everything.
      *
      * @param cid   the owning character id (informational; the engine never branches on it)
@@ -169,7 +178,25 @@ public class TriggerTable {
     public TriggerTable(int cid, List<TriggerSpec> specs, List<ResourceSpec> resources,
             Map<com.laosun.aluminium.enums.SkillType, Integer> skillLevels, List<Integer> ultraModes,
             boolean enhancedSkills) {
+        this(cid, specs, resources, skillLevels, ultraModes, enhancedSkills, 0);
+    }
+
+    /**
+     * The same, with the 参演编号 the file header declares ({@code 0} = none).
+     *
+     * @param cid             the owning character id
+     * @param specs           the raw rules, may be {@code null}
+     * @param resources       the declared resources, may be {@code null}
+     * @param skillLevels     the slot → base level map, may be {@code null}
+     * @param ultraModes      data slots of the Ultimate's selectable modes, may be {@code null}
+     * @param enhancedSkills  whether the content is written against the current skill rows
+     * @param performanceOrder the declared 参演编号, or {@code 0}
+     */
+    public TriggerTable(int cid, List<TriggerSpec> specs, List<ResourceSpec> resources,
+            Map<com.laosun.aluminium.enums.SkillType, Integer> skillLevels, List<Integer> ultraModes,
+            boolean enhancedSkills, int performanceOrder) {
         this.enhancedSkills = enhancedSkills;
+        this.performanceOrder = performanceOrder;
         this.skillLevels = skillLevels == null ? Map.of() : Map.copyOf(skillLevels);
         this.ultraModes = ultraModes == null ? List.of() : List.copyOf(ultraModes);
         this.cid = cid;
@@ -599,8 +626,15 @@ public class TriggerTable {
                             + "): one Ultimate, one mode list");
         }
         List<Integer> mergedModes = !ultraModes.isEmpty() ? ultraModes : other.ultraModes;
+        // One character has one 参演编号: a second declaration would silently decide who casts first.
+        if (performanceOrder != 0 && other.performanceOrder != 0 && performanceOrder != other.performanceOrder) {
+            throw new IllegalArgumentException(
+                    "Cannot merge two trigger tables that each declare a different performance_order (cid " + cid
+                            + "): one character, one 参演编号");
+        }
+        int mergedOrder = performanceOrder != 0 ? performanceOrder : other.performanceOrder;
         TriggerTable merged = new TriggerTable(cid, List.of(), declarations, Map.of(), mergedModes,
-                enhancedSkills || other.enhancedSkills);
+                enhancedSkills || other.enhancedSkills, mergedOrder);
         copyRulesInto(merged);
         other.copyRulesInto(merged);
         merged.referencedResources.addAll(referencedResources);
@@ -615,7 +649,7 @@ public class TriggerTable {
      * and the diagnostics want, while a merge has to treat declarations as content too.
      */
     private boolean hasNothing() {
-        return isEmpty() && resources.isEmpty() && ultraModes.isEmpty() && !enhancedSkills;
+        return isEmpty() && resources.isEmpty() && ultraModes.isEmpty() && !enhancedSkills && performanceOrder == 0;
     }
 
     /**
@@ -2313,6 +2347,13 @@ public class TriggerTable {
                 // pool, which is the same distinction the damage factor itself makes. A context with no battle answers
                 // NaN, like every other unreadable variable here.
                 case "counted_laughs" -> ctx.battle() == null ? Double.NaN : ctx.battle().countedLaughPoints();
+                // 「当欢愉技的参演编号小于绯英的队友…」 (1505 绯英 行迹 瞰众乐): the 参演编号 printed beside every
+                // Elation skill, which decides who casts first inside 「阿哈时刻」. TWO subjects, because the sentence
+                // COMPARES two units - the event's actor and the rule's owner - and the DSL already compares two
+                // variables. A unit that is not a character, or one whose file declares no number (1511 阿哈
+                // 「无视参演编号」), answers NaN, so the clause fails instead of comparing against a silent 0.
+                case "self_performance_order" -> performanceOrderOf(ctx.owner());
+                case "actor_performance_order" -> performanceOrderOf(ctx.actor());
                 case "target_weakness_count" -> ctx.target() instanceof com.laosun.aluminium.entity.Enemy weak
                         ? weak.weaknessCount() : 0;
                 case "target_debuff_count", "target_dot_count" -> ctx.target() == null ? Double.NaN
@@ -2404,6 +2445,18 @@ public class TriggerTable {
             };
         }
 
+        /**
+         * A unit's 参演编号 as a condition value: {@code NaN} when it cannot be read at all (not a character, or a
+         * file that declares none), which is the convention every other variable here follows - "cannot read it"
+         * must not read as "number 0", because 0 would be before everybody.
+         */
+        private static double performanceOrderOf(CanHit who) {
+            if (!(who instanceof com.laosun.aluminium.entity.Character character)) {
+                return Double.NaN;
+            }
+            int order = character.getPerformanceOrder();
+            return order > 0 ? order : Double.NaN;
+        }
         /**
          * How many living summons one unit has on the field.
          *
@@ -2611,9 +2664,14 @@ public class TriggerTable {
 
         @Override
         public String source() {
+            // The right-hand side is a VARIABLE in a two-variable comparison ({@code target_hp_percent >= self_hp_percent},
+            // {@code actor_performance_order < self_performance_order}), and rendering the literal slot instead printed a
+            // comparison against {@code 0.0} that no file ever wrote - which is what {@code CharacterConditionCoverageTest}
+            // caught when the first character rule used the form. The literal side keeps its old rendering exactly.
+            String right = otherVariable != null ? otherVariable : String.valueOf(literal);
             return literalOnLeft
-                    ? literal + " " + operator + " " + variable
-                    : variable + " " + operator + " " + literal;
+                    ? right + " " + operator + " " + variable
+                    : variable + " " + operator + " " + right;
         }
     }
 }

@@ -165,6 +165,20 @@ public class Character extends CanHit {
      */
     private int eidolonRank;
 
+    /**
+     * 参演编号 (Participant ID): the number printed beside every Elation skill, which decides in which order the
+     * Elation characters cast inside 「阿哈时刻」 - the smaller the earlier.
+     *
+     * <p>It is a fact about the DATA, like {@link #cid} or the skill levels, so it is read from the character's own
+     * file header ({@code performance_order}) when the character is built - not something the engine looks up by
+     * cid, and not a rule.
+     *
+     * <p>{@code 0} = the file declares none (1511 阿哈 「无视参演编号」, and every character that is not an Elation
+     * one), which the condition variables read as {@code NaN} so a comparison fails rather than comparing against
+     * a silent zero.
+     */
+    private int performanceOrder;
+
     protected Character(Translate name, DoubleValue[] attributes) {
         super(name.english(), Camp.PLAYER, attributes);
     }
@@ -186,6 +200,8 @@ public class Character extends CanHit {
         // Configuration, not battle state: a copy is the same character, so it keeps its Eidolon ranks (the
         // `CanHit` copy constructor deliberately resets the per-battle things, and this is not one of them).
         this.eidolonRank = other.eidolonRank;
+        // Configuration, not battle state: a copy is the same character, so it keeps its 参演编号.
+        this.performanceOrder = other.performanceOrder;
         this.triggerTable = other.triggerTable;
     }
 
@@ -556,6 +572,11 @@ public class Character extends CanHit {
             character.setTriggerTable(triggerTable);
             validateUltraModes(character);
             character.setEidolonRank(eidolonRank);
+            // 参演编号 comes from the character's own file header, on every assembly path (the factory, the replay
+            // harness, a test that builds with builder()) - the same reason the slot levels are read here.
+            character.setPerformanceOrder(cid <= 0
+                    ? 0
+                    : com.laosun.aluminium.data.TriggerTables.performanceOrder(cid));
             return character;
         }
 

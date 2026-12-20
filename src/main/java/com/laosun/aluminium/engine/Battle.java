@@ -1643,6 +1643,20 @@ public class Battle implements BattlePort {
     }
 
     /**
+     * {@inheritDoc}
+     *
+     * <p>The points ride in the event's AMOUNT slot (not the hit count) - measured, that is the slot
+     * {@code amountFromEvent} reads, and 「将其中的 50%」 is a share of it.
+     */
+    @Override
+    public void fireElationGiftGained(CanHit holder, int points) {
+        if (holder == null || points <= 0) {
+            return;
+        }
+        fire(TriggerPayload.Simple.of(TriggerEvent.ELATION_GIFT_GAINED, holder, holder, 0, points));
+    }
+
+    /**
      * One holder's frozen count, 0 when it holds none. For judges, and for the demo's output.
      */
     public int laughSnapshotOf(CanHit holder) {
@@ -2027,6 +2041,13 @@ public class Battle implements BattlePort {
                     holder.getBuffManager().addBuff(new com.laosun.aluminium.buff.StackableStateBuff(
                             ELATION_GIFT, elationGiftTurns(holder), false, Integer.MAX_VALUE));
                 }
+            }
+            // 1b) The GAIN itself, announced for every participant BEFORE the pool is spent below: a rule that
+            //     reads 「将其中的 50%」 wants the points this moment paid, and the spend empties the pool they
+            //     came from. Announced here rather than with the state-ended events, which the documents' own
+            //     readers hang on and which must stay where they are.
+            for (CanHit holder : holders) {
+                fireElationGiftGained(holder, Math.max(1, pool));
             }
             // 2) Record what the moment consumes, then consume it - BEFORE any announcement. The refund clause reads this
             //    number when it hears the end, so recording it after the firing would always pay zero (measured).

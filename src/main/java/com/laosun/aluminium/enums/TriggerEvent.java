@@ -530,7 +530,21 @@ public enum TriggerEvent {
      * An extra turn has been acted out - the counterpart of {@link #EXTRA_TURN_STARTED}: {@code actor} is the unit
      * that just took it. Reader: 1503 Pearl (真珠)'s "【美学底本】获得 30 点【好活当赏】…额外回合结束时移除".
      */
-    EXTRA_TURN_ENDED("EXTRA_TURN_ENDED", true);
+    EXTRA_TURN_ENDED("EXTRA_TURN_ENDED", true),
+
+    /**
+     * A unit has just RECEIVED 【好活当赏】 - the Aha moment's gift - announced with how many points it was given.
+     *
+     * <p><b>Why a dedicated event.</b> The gift has three entry points: the moment's close
+     * ({@code Battle.closeAhaMoment}, which lays the STATE down directly and touches no counter at all), a
+     * rule's {@code GAIN_RESOURCE}, and {@code CREDIT_LAUGH_POINTS}. 「当…队友获得【好活当赏】时」 asks about the
+     * GAINING, whoever caused it, and before this no event could see a <b>teammate</b> receive one - the moment's
+     * close announced nothing, and {@code RESOURCE_CHANGED} is raised by the two resource ops only.
+     *
+     * <p>{@code actor} is the unit that received the gift (it is the {@code target} too); the points ride in the
+     * event's {@code amount}, which is what 「将其中的 50%」 reads.
+     */
+    ELATION_GIFT_GAINED("ELATION_GIFT_GAINED", true);
 
     private static final Map<String, TriggerEvent> BY_NAME = new HashMap<>();
 

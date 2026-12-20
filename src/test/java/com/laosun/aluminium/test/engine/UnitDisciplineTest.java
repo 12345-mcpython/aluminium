@@ -60,6 +60,9 @@ public class UnitDisciplineTest {
             // `self_resource:笑点`, which reads a POOL's value: the pool and the count differ whenever the pool has moved
             // since the state arrived, which is the case that state exists to describe.
             "counted_laughs",
+            // 参演编号 of the rule's owner and of the event's actor (1505's trace 瞰众乐 compares the two). A COUNT,
+            // never a fraction: the numbers are 104 / 116 / 120 / 144 / 146 / 156 / 999.
+            "self_performance_order", "actor_performance_order",
             // Which SEGMENT of its cast a settled instance is (0-based; -1 when there is no instance). A COUNT, never a
             // fraction. Added with 1312 Misha trace 释放 - `hit_count` answers a different question (TARGETS).
             "hit_index",

@@ -194,6 +194,19 @@ public interface BattlePort {
     public void noteElationGift(CanHit holder, int turns);
 
     /**
+     * Announces that a unit has just RECEIVED 【好活当赏】, carrying how many points it was given
+     * ({@link com.laosun.aluminium.enums.TriggerEvent#ELATION_GIFT_GAINED}).
+     *
+     * <p>Every entry point that hands the gift to a unit calls this, so 「当…获得【好活当赏】时」 has one moment
+     * whichever spelling granted it: the moment's close, a rule's {@code GAIN_RESOURCE}, and
+     * {@code CREDIT_LAUGH_POINTS}.
+     *
+     * @param holder the unit that received the gift
+     * @param points how many points it was given (the event's amount); a non-positive count announces nothing
+     */
+    public void fireElationGiftGained(CanHit holder, int points);
+
+    /**
      * 「【好活当赏】的持续时间增加 N 回合」 for one unit - the STATE layer and the frozen count both read it.
      *
      * @param holder the unit whose gift lasts longer

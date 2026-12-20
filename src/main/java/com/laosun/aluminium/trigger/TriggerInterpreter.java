@@ -1000,6 +1000,9 @@ public final class TriggerInterpreter {
             return;
         }
         ctx.battle().noteElationGift(holder, ctx.battle().elationGiftTurnEnds(holder));
+        // The GAINING, announced with what was actually CREDITED (not the pool the snapshot froze): a sentence
+        // about a teammate receiving 【好活当赏】 has to hear it, and 「将其中的 50%」 is a share of the credit.
+        ctx.battle().fireElationGiftGained(holder, credited);
     }
 
     /**

@@ -51,5 +51,8 @@ public final class CreditLaughPointsOp implements OpHandler<CreditLaughArgs> {
     public void apply(OpContext ctx, CreditLaughArgs args) {
         CanHit holder = ctx.requireTarget("target");
         ctx.battle().noteElationGift(holder, args.count(), Math.max(1, args.turns()));
+        // The third entry point of the same gift: a STATED count is still "this unit received 【好活当赏】", so it
+        // announces the same event the other two do.
+        ctx.battle().fireElationGiftGained(holder, args.count());
     }
 }
