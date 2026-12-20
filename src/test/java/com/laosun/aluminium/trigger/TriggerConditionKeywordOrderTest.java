@@ -115,6 +115,7 @@ public class TriggerConditionKeywordOrderTest {
             new Family("FROM_PROVIDER", "actor has_shield from_provider self", "HasShield", "provider", "self"),
             new Family("IS_SLOWED", "target is_slowed", "IsSlowed", null, null),
             new Family("IS_DEBUFFED", "target is_debuffed", "IsDebuffed", null, null),
+            new Family("IS_CONTROLLED", "target is_controlled", "IsControlled", null, null),
             new Family("DAMAGE_TYPE_IS_KEYWORD", "damage_type_is TALENT", "DamageTypeIs", null, null),
             new Family("IS_OTHER_SAME_ELEMENT", "is_other_same_element_as_self", "IsSameElementAsSelf", "otherOnly", "true"),
             new Family("SHARES_PATH_WITH_AN_ALLY", "shares_path_with_an_ally", "SharesPathWithAnAlly", null, null),

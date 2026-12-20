@@ -430,6 +430,21 @@ final class TriggerConditionParser {
             return new TriggerTable.IsDebuffed(requireStateSubject(subject, raw, spec), raw);
         }
 
+        // `is_controlled`: "<who> is_controlled" - the control-class family specifically, not every debuff.
+        // Reader: 1413's Dream skill may be cast only while Evernight is not affected by Crowd Control.
+        Matcher isControlled = IS_CONTROLLED.matcher(text);
+        if (isControlled.find()) {
+            String subject = normalize(text.substring(0, isControlled.start()));
+            String trailing = text.substring(isControlled.end()).trim();
+            if (!trailing.isEmpty()) {
+                throw new IllegalArgumentException(
+                        "Condition '" + raw + "' writes something after \"is_controlled\": it takes no argument "
+                                + "(write \"self is_controlled\", or \"!self is_controlled\" for the opposite) "
+                                + "(source: " + spec.getSource() + ")");
+            }
+            return new TriggerTable.IsControlled(requireStateSubject(subject, raw, spec), raw);
+        }
+
         // `from_skill COMMON|SKILL|ULTRA|TALENT`: the causing instance's cast category. No subject: the "who" is
         // already a separate condition (`actor == self`), and the sentence never names a second unit.
         // `self_is_actor_or_target`: a bare keyword. It is the ONE disjunction the language offers, because a clause whose
@@ -3258,6 +3273,17 @@ final class TriggerConditionParser {
      */
     private static final Pattern IS_DEBUFFED =
             Pattern.compile("(?<![\\w])is_debuffed(?![\\w])", Pattern.CASE_INSENSITIVE);
+
+    /**
+     * The {@code is_controlled} keyword: "<b>that unit is affected by a control-class negative state</b>".
+     *
+     * <p>Narrower than {@code is_debuffed}: only {@code ControlBuff} counts (frozen, entangled, imprisoned,
+     * domination, ...), not a slow, vulnerability or damage-over-time. It is a party condition so {@code !} may
+     * ask the opposite ("not affected by Crowd Control"), and a missing subject still fails both spellings.
+     * Reader: 1413 长夜月's Dream castability 「且长夜月不处于控制状态时施放」.
+     */
+    private static final Pattern IS_CONTROLLED =
+            Pattern.compile("(?<![\\w])is_controlled(?![\\w])", Pattern.CASE_INSENSITIVE);
 
     /**
      * The {@code from_rule} qualifier of {@code has_shield}: the shield was created by the rule with this id.

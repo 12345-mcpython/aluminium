@@ -1910,6 +1910,47 @@ public class TriggerTable {
         }
     }
 
+    /**
+     * {@code <who> is_controlled}: that unit currently carries a control-class buff.
+     *
+     * <p>Reads the actual {@link com.laosun.aluminium.buff.ControlBuff} instances, so every control family and
+     * every source counts, while an ordinary debuff (slow, vulnerability, DoT) does not. Negation is supported
+     * through the normal {@link PartyCondition} route: {@code !self is_controlled} is false when the owner does
+     * not exist, and otherwise true exactly when no control buff is attached.
+     * Reader: 1413's Dream skill castability.
+     */
+    static final class IsControlled implements Condition, PartyCondition {
+        private final String subject;
+        private final String raw;
+
+        IsControlled(String subject, String raw) {
+            this.subject = subject;
+            this.raw = raw;
+        }
+
+        @Override
+        public CanHit partyOf(TriggerContext ctx) {
+            return switch (subject) {
+                case "self" -> ctx.owner();
+                case "actor" -> ctx.actor();
+                case "target" -> ctx.target();
+                default -> null;
+            };
+        }
+
+        @Override
+        public boolean test(TriggerContext ctx) {
+            CanHit who = partyOf(ctx);
+            return who != null && !who.getBuffManager()
+                    .allBuffsOf(com.laosun.aluminium.buff.ControlBuff.class).isEmpty();
+        }
+
+        @Override
+        public String source() {
+            return raw;
+        }
+    }
+
 
 
     /**

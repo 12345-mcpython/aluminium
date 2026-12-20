@@ -236,6 +236,7 @@ _note  _source  _status  _gaps  _divergences  _changelog  _literal_reason  _comm
 | `X has_state <名字>` | 是否持有某状态（`冻结` / `触电` / `结界` / `秘技` …） |
 | `X has_shield` | 是否有护盾（可加 `from_rule <id>` / `from_provider self\|actor\|target`） |
 | `X is_slowed` | 是否处于减速（`SPEED` 上有负修饰，不是“净速度低于基础值”） |
+| `X is_controlled` | 是否带有控制类负面状态（只认 `ControlBuff`：冻结/纠缠/禁锢等；减速、易伤、持续伤害不算；可否定，`!self is_controlled` 用于「不处于控制状态」） |
 | `X has_path <命途>` | 命途 |
 | `X has_skill <技能槽>` | 是否拥有某槽位的技能 |
 | `any_ally has_cid <角色id>` | 我方是否有该 cid 的存活角色（含装备者自己）—— 光锥 22009 的「星神★阿哈在场时」 |

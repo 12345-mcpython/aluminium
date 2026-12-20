@@ -138,7 +138,7 @@
 
 - 条件/选择器：`target_buff_count`、`adjacent_enemies`、`lowest_stacks_enemy:<状态>`、`highest_stacks_enemy:<状态>`、
   `random_enemy_with_state`、`prefer`、`allies_of_path:`、`allies_with_path:`、`allies_with_cid:<cid>,<cid>`、`other_ally_state_count:<STATE>`（我方除规则主人外的角色状态数，召唤物不计）、`cid_in`（实体谓词：Character 的 id 在列表内）、`lowest_ally_hp_percent`、
-  `target_toughness_percent`、`is_debuffed`、`any_ally has_state`、`self has_same_path_ally`、`!actor is_summon`（布尔可否定）、
+  `target_toughness_percent`、`is_debuffed`、`is_controlled`（只认控制类 `ControlBuff`，可否定；读者 1413 梦技施放门槛）、`any_ally has_state`、`self has_same_path_ally`、`!actor is_summon`（布尔可否定）、
   `is_panel_less_summon`（无面板召唤物；布尔可否定）、
   `damage_is_main_target`、`damage_is_joint_attack`（`DAMAGE { joint_attack: true }` / 数据技能识别出的连携攻击实例）、`damage_type_is`、
   `summon_attr:<属性>` / `actor_attr:<属性>`（条件变量：读规则主人的忆灵 / 事件 actor 的属性，对象不存在判假）、
