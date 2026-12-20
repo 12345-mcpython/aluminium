@@ -1,12 +1,17 @@
 {
   "schema": 1,
   "character": 1504,
-  "skill_levels": {"COMMON": 6, "SKILL": 10, "TALENT": 10, "ULTRA": 10},
+  "skill_levels": {
+    "COMMON": 6,
+    "SKILL": 10,
+    "TALENT": 10,
+    "ULTRA": 10
+  },
   "_status": "partial",
   "_note": "（原 `level_convention` 规则的 `_note`，2026-12-02 随 `skill_levels` 迁移并入 `_gaps`：其中「本文件说明自己的数字来自哪一行」那部分已由 `skill_levels` 取代，其余是登记。）\n本文件说明自己的数字来自哪一行（M-32）。⚠ **登记**：① **终结技** ✗ —— 「使指定敌方单体成为【饲饵】，对其造成 400% 攻击力雷伤，随后**立即对【饲饵】发动 1 次获得强化的天赋追加攻击**，且获得 **3 点充能**。强化天赋追加攻击**不消耗充能**，拥有【婪酣】时，**每消耗 4 层**【婪酣】**可额外造成 1 次** 200% 攻击力雷伤，且本次追加攻击过程中**对目标造成致命攻击时，会继续对新的【饲饵】造成伤害**，直至【婪酣】**小于 4 层**。若当前场上的**所有敌方目标都受到致命攻击**后强化天赋追加攻击会立即结束」✗ —— **立即施放一次技能** ✗ + **按层数阈值消耗并追加** ✗ + **击杀后改打新目标** ✗ + **按全场死亡状态结束** ✗（四样都缺 ✓）；② **星魂 2**「【婪酣】叠加上限提高至 **18 层**，每当不死途发动强化天赋追加攻击后，**返还**所移除【婪酣】层数的 **35%**」✗（**改写另一个规则的上限** ✗ + 返还 ✗）；③ **行迹**段落**为空** ✓（文档未列 ✓）⇒ 无可写 ✓。 ⚠ **普攻钉第 6 行，其余三槽第 10 行**：文档里每个角色的普攻都写「100% 攻击力」，而普攻表的**第 6 行**才是 1.0（第 10 行是 1.4）—— 逐角色比对，文档数值全部等于第 6 行（AGENT §0.2 第 29 条）。",
   "_gaps": [
     "⛔ 星魂 2 **后半**：「每当不死途发动**强化天赋追加攻击**后，**返还所移除【婪酣】层数的 35%**」—— 缺「这一下移除了几层」这个事实：引擎没有「层数被移除」的事件，也没有「按刚移除的数量再加回」的写法。",
-    "⭐ **行迹 罪途 / 影肢 已落地（2026-11-04）**：罪途 = 战技 +1 层 / 终结技 +2 层；影肢 = `damage_is_additional` 上的 `BOOST_DAMAGE { value: 0.8 + 0.1 × 层数 }`（`stacks whose: owner`）。行迹 头狼的两条（队伍暴伤 +40%、追加攻击暴伤 +80%）早已在 `trace_party_crit_damage_aura` 与 `trace_followup_crit_damage_extra_*` 里。⚠ 罪途的「追加攻击过程中每有 1 个敌人受到致命攻击时 +1 层」仍未写（需要「致命一击」的计数端）。",
+    "⭐ **行迹 罪途 / 影肢 已落地（2026-11-04）**：罪途 = 战技 +1 层 / 终结技 +2 层；影肢 = `damage_is_additional` 上的 `BOOST_DAMAGE { value: 0.8 + 0.1 × 层数 }`（`stacks whose: owner`）。行迹 头狼的两条（队伍暴伤 +40%、追加攻击暴伤 +80%）早已在 `trace_party_crit_damage_aura` 与 `trace_followup_crit_damage_extra_*` 里。⭐ 2026-12-20 补齐 罪途 的击杀支：`trace_guilt_kill_during_followup_grants_a_layer`（KILL + actor==self + from_skill TALENT → ADD_STACK gluttony amount:1 max12）+ `trace_guilt_kill_during_followup_grants_a_layer_e2_cap`（min_eidolon:2，max18）——追加攻击过程中每有1名敌人受到致命攻击时+1层【婪酣】，并遵循星魂2上限。判据 `AshveilTest.traceGuiltAddsOneLayerWhenHerFollowUpKills`（普通战技击杀不加；E2 20次击杀封顶18）。",
     "⭐ **终结技的「每 4 层再打一下」已落地（2026-11-08）**：`ult_every_four_layers_add_one_more_hit` —— `ULT_CAST` + `self_stacks:婪酣 >= 4` → `DAMAGE { percent: 2.0, times_from: steps:self_stacks:婪酣/4 }`。⭐ 这一轮给引擎加了 `times_from: \"steps:<counter>/<N>\"`（复用 `steps` / `per_steps` / `SPEND_STEPS` 的解析器，`floor(层数/N)`），并顺手修了两处让这条写不出来的地方：① `parseCounterSteps` 按**第一个**冒号切成 `counter:step`，而 `self_stacks:婪酣` 自带冒号 ⇒ 报「step 不是数字」，改成按**最后一个**冒号切；② `counterValue` 不认 `self_stacks:` / `target_stacks:` 前缀 ⇒ 已补。判据 `TimesFromStepsTest`（3/4/8/9 层 ⇒ 0/1/2/2 段）。⛔ **仍开两句**：① 「**消耗**那 4 层」需要一个「4 × 组数」的量（`REMOVE_STACK` 的 `amount` 没有 provider 通道）；② 「对目标造成**致命攻击**时继续对**新的【饲饵】**造成伤害」需要致死转伤链。",
     "⭐ **战技「若该目标为【饲饵】」已落地（2026-11-06）**：`skill_strikes_the_existing_bait_twice` —— `SKILL_CAST` + `target has_state 饲饵` → 100% 攻击力雷伤 + `GAIN_SKILL_POINT 1`，**排在 `skill_marks_the_bait` 之前**（同一次施放里先判旧状态、再摘再挂 ⇒ 文件顺序即执行顺序）。⚠ 100% 是**字面值**：`skills.json` 150402 那行的列映射仍未核清（旧的阻塞点），所以这里按**文档**写、不读行 —— 有意取舍。"
   ],
@@ -485,6 +490,47 @@
       "_note": "「拥有【婪酣】时，**每消耗 4 层**可额外造成 1 次 **200%** 雷伤，直至不足 4 层」—— 这一轮给 **`times_from`** 加了 **`steps:<counter>/<N>`** 拼法（复用 `steps`/`per_steps`/`SPEND_STEPS` 共用的解析器，`floor(层数 / 4)`），于是「几组就打几下」可以直接写 ✓。⚠ 条件 `self_stacks:婪酣 >= 4` 与 `times_from` 的取整是两件事：前者是「至少够一组」，后者是「够几组打几下」。⛔ 同句「**消耗**那 4 层」这半仍未写（`REMOVE_STACK` 需要一个「4 × 组数」的量，见 `_gaps`）。",
       "on": "ULT_CAST",
       "id": "ult_every_four_layers_add_one_more_hit"
+    },
+    {
+      "on": "KILL",
+      "id": "trace_guilt_kill_during_followup_grants_a_layer",
+      "when": [
+        "actor == self",
+        "from_skill TALENT"
+      ],
+      "do": [
+        {
+          "op": "ADD_STACK",
+          "buff": "char:1504/gluttony",
+          "amount": 1,
+          "max_stacks": 12,
+          "permanent": true,
+          "target": "self"
+        }
+      ],
+      "source": "1504 不死途 行迹 罪途 (1504101): 「不死途追加攻击过程中每有1个敌人受到致命攻击时，不死途获得1层【婪酣】。」",
+      "_note": "「不死途**追加攻击**过程中每有 **1** 个敌人受到致命攻击时，不死途获得 **1 层【婪酣】**」= `KILL` + actor==self + `from_skill TALENT`（她的追加攻击来自天赋 CAST_SKILL/DAMAGE）→ `ADD_STACK gluttony amount:1`。层数上限按星魂2切换：基础 max_stacks:12，2魂变体 max_stacks:18。判据 `AshveilTest.traceGuiltAddsOneLayerWhenHerFollowUpKills`。"
+    },
+    {
+      "on": "KILL",
+      "id": "trace_guilt_kill_during_followup_grants_a_layer_e2_cap",
+      "when": [
+        "actor == self",
+        "from_skill TALENT"
+      ],
+      "do": [
+        {
+          "op": "ADD_STACK",
+          "buff": "char:1504/gluttony",
+          "amount": 1,
+          "max_stacks": 18,
+          "permanent": true,
+          "target": "self"
+        }
+      ],
+      "source": "1504 不死途 行迹 罪途 (1504101): 「不死途追加攻击过程中每有1个敌人受到致命攻击时，不死途获得1层【婪酣】。」",
+      "_note": "「不死途**追加攻击**过程中每有 **1** 个敌人受到致命攻击时，不死途获得 **1 层【婪酣】**」= `KILL` + actor==self + `from_skill TALENT`（她的追加攻击来自天赋 CAST_SKILL/DAMAGE）→ `ADD_STACK gluttony amount:1`。层数上限按星魂2切换：基础 max_stacks:12，2魂变体 max_stacks:18。判据 `AshveilTest.traceGuiltAddsOneLayerWhenHerFollowUpKills`。",
+      "min_eidolon": 2
     }
   ]
 }

@@ -383,6 +383,35 @@ public class AshveilTest {
         return before - enemy.getCurrentHp();
     }
 
+    /** 行迹 罪途: each enemy killed during an Ashveil follow-up gives one [婪酣] layer. */
+    @Test
+    public void traceGuiltAddsOneLayerWhenHerFollowUpKills() {
+        Character ashveil = CharacterFactory.create(ASHVEIL, LEVEL, true, null, null, 0);
+        Enemy enemy = BattleFixture.dummy();
+        Battle battle = BattleFixture.started(new ArrayList<>(List.of(ashveil)), new ArrayList<>(List.of(enemy)),
+                BattleFixture.alwaysRoll(0.0));
+        int before = ashveil.getBuffManager().stacksOf(LAYERS);
+        battle.fire(new TriggerPayload.Cast(TriggerEvent.KILL, ashveil, enemy, 1, 0.0,
+                com.laosun.aluminium.enums.SkillCategory.UNSPECIFIED, 4, 0, List.of(enemy)));
+        Assertions.assertEquals(before + 1, ashveil.getBuffManager().stacksOf(LAYERS),
+                "a kill during her Talent follow-up gives 1 layer");
+        battle.fire(new TriggerPayload.Cast(TriggerEvent.KILL, ashveil, enemy, 1, 0.0,
+                com.laosun.aluminium.enums.SkillCategory.BPSKILL, 2, 0, List.of(enemy)));
+        Assertions.assertEquals(before + 1, ashveil.getBuffManager().stacksOf(LAYERS),
+                "a kill by a Skill is not 'during her follow-up' and adds nothing");
+
+        Character e2 = CharacterFactory.create(ASHVEIL, LEVEL, true, null, null, 2);
+        Enemy other = BattleFixture.dummy();
+        Battle e2Battle = BattleFixture.started(new ArrayList<>(List.of(e2)), new ArrayList<>(List.of(other)),
+                BattleFixture.alwaysRoll(0.0));
+        for (int i = 0; i < 20; i++) {
+            e2Battle.fire(new TriggerPayload.Cast(TriggerEvent.KILL, e2, other, 1, 0.0,
+                    com.laosun.aluminium.enums.SkillCategory.UNSPECIFIED, 4, 0, List.of(other)));
+        }
+        Assertions.assertEquals(18, e2.getBuffManager().stacksOf(LAYERS),
+                "the same trace layers obey Eidolon 2's raised cap of 18");
+    }
+
     // ==================================================================
 
     private static final class Fixture {
