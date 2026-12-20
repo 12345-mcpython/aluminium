@@ -719,11 +719,12 @@ public class Battle implements BattlePort {
     private PendingCast pendingCast;
 
     /**
-     * Positive skill-point amounts actually paid while queueing a request, waiting for that character's next
-     * {@link #beginCast}. The spend callback happens before the request is executed (CastService), while every
-     * ATTACK_FINISHED/CAST_SETUP reader needs the fact inside the cast window.
+     * Positive skill-point amounts actually paid while queueing requests, waiting for that character's casts.
+     * FIFO per spender: if two paid requests are queued before processing, each cast consumes its OWN payment; a
+     * single aggregated number would make the first cast read "paid" and the second silently read unpaid.
      */
-    private final java.util.Map<CanHit, Integer> skillPointsPaidForNextCast = new java.util.IdentityHashMap<>();
+    private final java.util.Map<CanHit, java.util.ArrayDeque<Integer>> skillPointsPaidForNextCast =
+            new java.util.IdentityHashMap<>();
 
     /**
      * One cast in flight: who is casting, which slot, and whether its damage has been handed to somebody else.
@@ -865,7 +866,11 @@ public class Battle implements BattlePort {
         // The SEGMENT ordinal restarts with the cast: 「终结技首段」/「从第 4 段起」 count hits of THIS cast, and a nested
         // (commanded) cast is a cast of its own - its hits must not continue the outer ordinal.
         hitOrdinalThisCast = 0;
-        Integer paidAmount = skillPointsPaidForNextCast.remove(caster);
+        java.util.ArrayDeque<Integer> payments = skillPointsPaidForNextCast.get(caster);
+        Integer paidAmount = payments == null ? null : payments.pollFirst();
+        if (payments != null && payments.isEmpty()) {
+            skillPointsPaidForNextCast.remove(caster);
+        }
         pendingCast = new PendingCast(caster, skill == null ? 0 : skill.getSkillSlot(), pendingCast,
                 paidAmount != null && paidAmount > 0);
         return pendingCast;
@@ -1265,7 +1270,9 @@ public class Battle implements BattlePort {
         if (spender != null && amount > 0) {
             // A successful Skill request pays BEFORE its action starts. Carry that real paid amount to that unit's
             // next cast window; waived/free casts never call this listener, so they do not get the flag.
-            skillPointsPaidForNextCast.merge(spender, amount, Integer::sum);
+            skillPointsPaidForNextCast
+                    .computeIfAbsent(spender, key -> new java.util.ArrayDeque<>())
+                    .addLast(amount);
         }
         fire(TriggerPayload.Simple.of(TriggerEvent.SKILL_POINT_SPENT, spender, null, 0, amount));
     }

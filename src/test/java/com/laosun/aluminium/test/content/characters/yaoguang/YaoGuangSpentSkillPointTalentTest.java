@@ -33,6 +33,30 @@ public class YaoGuangSpentSkillPointTalentTest {
                 "the skill category is still BPSKILL, but waiving its cost means no real skill point was spent");
     }
 
+    @Test
+    public void twoPaidRequestsQueuedTogetherEachConsumeTheirOwnPayment() {
+        Character her = CharacterFactory.create(WEARER, 80);
+        Character ally = CharacterFactory.create(ALLY, 80);
+        her.getBuffManager().addBuff(new StateBuff("elation:certified_banger", 1));
+        Battle battle = BattleFixture.started(new ArrayList<>(List.of(her, ally)),
+                new ArrayList<>(List.of(BattleFixture.monster())), BattleFixture.alwaysRoll(0.999));
+        battle.gainSkillPoint(5);
+        int[] riders = {0};
+        battle.addDamageObserver((damage, applied, loss, shield, died) -> {
+            if (damage.getAttacker() == her && damage.getType() == DamageType.ELATION) {
+                riders[0]++;
+            }
+        });
+        battle.setCurrentMove(new Signal(ally));
+        var skill = ally.getSkills().get(SkillType.SKILL);
+        Assertions.assertTrue(battle.useSkill(skill, List.of(battle.enemyUnits().getFirst())));
+        Assertions.assertTrue(battle.useSkill(skill, List.of(battle.enemyUnits().getFirst())));
+        Assertions.assertEquals(2, 5 - battle.getSkillPoints(), "precondition: two real payments were queued");
+        battle.processRequests();
+        Assertions.assertEquals(4, riders[0],
+                "each of the two paid casts has one base + one paid rider: an aggregated payment flag would yield 3");
+    }
+
     private static int ridersAfter(SkillType slot, boolean waiveCost) {
         Character her = CharacterFactory.create(WEARER, 80);
         Character ally = CharacterFactory.create(ALLY, 80);
