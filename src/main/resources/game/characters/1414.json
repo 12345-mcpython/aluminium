@@ -13,7 +13,8 @@
     "✅ **「护盾量可以叠加，最高不超过当前战技提供的护盾量的 300%」已落地（2026-11-09）**：`SkillEffectSpec` 之外的引擎侧新增了 **`add_to_shield`**（加上 `cap_scale`/`cap_percent`/`cap_amount` 三个既有字段）—— 覆盖语义下那条句子根本无从表达，所以这个字段是它要求的。⚠ **落地之前先把「两个作者」拆掉**：这条战技的盾原来由**引擎的 `Defence` 交付**（`skill_effects.json` 的槽 2）和**本文件的规则**各给一次，被瞄准的队友因此被写两次 —— 覆盖语义下看不出来，一试叠加就正好 2×。做法：删掉槽 2 的策展条目（护盾仍由规则交付），并让 `CAST_SKILL` 接受「效果由触发器表交付」（`TriggerEffects` 里查该角色有没有 `SHIELD`/`HEAL` 的施放规则），于是**一个作者**。判据 `ShieldStackingTest`（单成员队伍）：`[549.02, 1120.40, 1695.13, 1725.70, 1725.92, 1725.96]` —— **每发都在加**、并**收敛到 300% 天花板**（1725.96）。⚠ **取舍记在这里**：天花板是在**未加成**的空间里算的、而装上去的盾带「提供护盾量 +X%」加成，所以总量是**逼近**而不是精确落在天花板上（差 0.2%），句子说的是「不超过 300%」，这一条成立。",
     "⛔ **秘技的两半**：「切换行动角色时【同袍】转移」未写（跨单位的合同状态跟随，与 1314 的【收债人】同族）；「10 秒晕眩」是**大地图**效果，不建模。",
     "⛔ 忆灵技【地之颂】的「丹恒•腾荒施放终结技后**【龙灵】行动提前 100%**」**未交付**（原规则已撤下）。⚠ **原因不是选择器粒度，而是归属**：文档写「我方角色成为【同袍】时，丹恒•腾荒会**为其**召唤【龙灵】，【龙灵】初始拥有 **165 点速度**…丹恒•腾荒或【同袍】陷入无法战斗状态时【龙灵】消失」⇒ 【龙灵】是**附着在同袍（某个我方角色）身上**的召唤物，**不属于丹恒本人**。 ⇒ `target: 「summon」`（丹恒自己的召唤物）**选不到它**，`all_summons`（全场）又会连别人的一起提前，两者都不对；引擎现有的 `target_and_summon`（本次施放**瞄准的那个人**及其召唤物）只在施放对象正好是同袍时才成立。⚠ 而且文档的「忆灵」只出现在页头的数据说明里，**【龙灵】本身没有被称作忆灵** —— 它有速度、会被行动提前、有次数，但没有「按角色数据构建自己的属性」的描述。⚠ 规则已撤下，**未验证的东西不留在树上**。",
-    "⭐ **星魂1 已落地（2026-12-20）**：`eidolon1_ult_restores_sp_and_bondmate_penetration`（ULT_CAST+actor==self+min_eidolon1 → GAIN_SKILL_POINT1；`MODIFY_ATTR DAMAGE_PENETRATION 0.18 turns3` + target all_allies + target_when `target has_state char:1414/comrade`，仅当前同袍）。判据 `PermansorTerraeTest.hisFirstEidolonRestoresASkillPointAndPiercesForTheBondmate`。其余未完成面仍见前条（未逐节列出，仍是 partial）。"
+    "⭐ **星魂1 已落地（2026-12-20）**：`eidolon1_ult_restores_sp_and_bondmate_penetration`（ULT_CAST+actor==self+min_eidolon1 → GAIN_SKILL_POINT1；`MODIFY_ATTR DAMAGE_PENETRATION 0.18 turns3` + target all_allies + target_when `target has_state char:1414/comrade`，仅当前同袍）。判据 `PermansorTerraeTest.hisFirstEidolonRestoresASkillPointAndPiercesForTheBondmate`。其余未完成面仍见前条（未逐节列出，仍是 partial）。",
+    "⭐ **星魂4 已落地（2026-12-20）**：`eidolon4_the_bondmate_takes_twenty_percent_less_damage`（SKILL_CAST + actor==self + min_eidolon4 → 先 `REMOVE_STATE buff:char:1414/comrade_reduction` 清除上一任同袍的减伤，再 `MODIFY_DAMAGE_TAKEN percent:-0.2 permanent buff:char:1414/comrade_reduction coexist target:all_allies target_when:[\"target has_state char:1414/comrade\"]` 只给新同袍挂）。⚠ 最初 BATTLE_START + while_holder_state 同袍 的写法实测不生效（ratio 1.0，状态后来才加上 gate 不刷新），已改成战技时点移除+重挂，行为通过。判据 `PermansorTerraeTest.hisFourthEidolonLowersDamageTakenForTheBondmate`（同袍受伤为基准的0.8，E3对照1.0）。其余未完成面仍见前条，仍 partial。"
   ],
   "rules": [
     {
@@ -274,6 +275,34 @@
       ],
       "source": "1414 丹恒•腾荒 星魂 1 蜕却旧鳞的荒龙: 「丹恒•腾荒施放终结技时，恢复1个战技点，使【同袍】全属性抗性穿透提高18%，持续3回合。」",
       "_note": "「施放终结技时，恢复 **1 个战技点**，使【同袍】**全属性抗性穿透**提高 **18%**，持续 **3 回合**」= `ULT_CAST` + actor==self + `min_eidolon:1` → `GAIN_SKILL_POINT 1`；`MODIFY_ATTR DAMAGE_PENETRATION 0.18 turns:3 target:all_allies target_when:[\"target has_state char:1414/comrade\"]`（只命中当前同袍；抗性穿透是攻击侧 DAMAGE_PENETRATION，不是抗性削减；MODIFY_ATTR 必须 `coexist:true`——实测无它会把既有 DAMAGE_PENETRATION 0.36 覆盖成 0.18，加法后应0.54）。判据 `PermansorTerraeTest.hisFirstEidolonRestoresASkillPointAndPiercesForTheBondmate`。"
+    },
+    {
+      "on": "SKILL_CAST",
+      "id": "eidolon4_the_bondmate_takes_twenty_percent_less_damage",
+      "min_eidolon": 4,
+      "do": [
+        {
+          "op": "REMOVE_STATE",
+          "buff": "char:1414/comrade_reduction",
+          "target": "all_allies"
+        },
+        {
+          "op": "MODIFY_DAMAGE_TAKEN",
+          "percent": -0.2,
+          "permanent": true,
+          "buff": "char:1414/comrade_reduction",
+          "coexist": true,
+          "target": "all_allies",
+          "target_when": [
+            "target has_state char:1414/comrade"
+          ]
+        }
+      ],
+      "source": "1414 丹恒•腾荒 星魂 4 金石立誓，此身为舟: 「【同袍】受到的伤害降低20%。」",
+      "_note": "「【同袍】受到的伤害降低 **20%**」= `SKILL_CAST` + actor==self + min_eidolon4 → 每次战技指定同袍后：先 `REMOVE_STATE buff:char:1414/comrade_reduction target:all_allies` 清掉上一任同袍的减伤，再 `MODIFY_DAMAGE_TAKEN percent:-0.2 permanent buff:char:1414/comrade_reduction coexist target:all_allies target_when:[\"target has_state char:1414/comrade\"]` 只给新同袍挂。⚠ 一开始写 BATTLE_START + while_holder_state:同袍 实测不生效（ratio 1.0，状态在战后新增不刷新 gate），改成战技时点的显式移除+按 target_when 重挂。判据 `PermansorTerraeTest.hisFourthEidolonLowersDamageTakenForTheBondmate`。",
+      "when": [
+        "actor == self"
+      ]
     }
   ]
 }

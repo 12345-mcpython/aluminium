@@ -88,6 +88,41 @@ public class PermansorTerraeTest {
                 "E0 gives the Bondmate no penetration");
     }
 
+    /** Eidolon 4: only the current Bondmate takes 20% less damage. */
+    @Test
+    public void hisFourthEidolonLowersDamageTakenForTheBondmate() {
+        Character dhpt = CharacterFactory.create(DHPT, LEVEL);
+        dhpt.setEidolonRank(4);
+        Character ally = CharacterFactory.create(ALLY, LEVEL);
+        Character bystander = CharacterFactory.create(ALLY, LEVEL);
+        Enemy enemy = BattleFixture.monster();
+        Battle battle = BattleFixture.started(List.of(dhpt, ally, bystander), List.of(enemy), fixed());
+        double before = taken(battle, enemy, ally);
+        battle.castImmediate(dhpt.getSkills().get(SkillType.SKILL), dhpt, List.of(ally));
+        ally.setShield(0);
+        double after = taken(battle, enemy, ally);
+        Assertions.assertEquals(0.8, after / before, 0.02,
+                "【同袍】受到的伤害降低20%");
+
+        Character e3 = CharacterFactory.create(DHPT, LEVEL);
+        e3.setEidolonRank(3);
+        Character other = CharacterFactory.create(ALLY, LEVEL);
+        Battle noE4 = BattleFixture.started(List.of(e3, other), List.of(BattleFixture.monster()), fixed());
+        double controlBefore = taken(noE4, noE4.enemyUnits().getFirst(), other);
+        noE4.castImmediate(e3.getSkills().get(SkillType.SKILL), e3, List.of(other));
+        other.setShield(0);
+        double controlAfter = taken(noE4, noE4.enemyUnits().getFirst(), other);
+        Assertions.assertEquals(1.0, controlAfter / controlBefore, 0.02, "E3 has no such damage reduction");
+    }
+
+    private static double taken(Battle battle, Enemy enemy, Character victim) {
+        double before = victim.getCurrentHp();
+        battle.applyDamage(victim, new com.laosun.aluminium.damage.Damage(enemy, victim,
+                com.laosun.aluminium.enums.DamageElement.PHYSICAL,
+                com.laosun.aluminium.enums.DamageType.NORMAL, 100));
+        return before - victim.getCurrentHp();
+    }
+
 
     private static Random fixed() {
         return BattleFixture.alwaysRoll(1.0);
