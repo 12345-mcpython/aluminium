@@ -25,8 +25,8 @@ public class BladeZoneDelayTest {
 
     private static final int BLADE = 1507;
     private static final int LEVEL = 80;
-    /** The Talent's extra skill row. */
-    private static final int TALENT_CAST = 150705;
+    /** The cast payload's skill key is the SLOT number, as SkillExecutor.broadcastSkillCast emits it. */
+    private static final int ENHANCED_SKILL_SLOT = 9;
 
     @Test
     public void theTalentExtraSkillDelaysTheZoneCountdown() {
@@ -40,7 +40,7 @@ public class BladeZoneDelayTest {
         Assertions.assertTrue(before > 0, "precondition: the zone countdown is on the action order");
 
         battle.fire(new TriggerPayload.Cast(TriggerEvent.SKILL_CAST, blade, enemy, 1, 0.0,
-                SkillCategory.BPSKILL, TALENT_CAST, 0, List.of(enemy)));
+                SkillCategory.BPSKILL, ENHANCED_SKILL_SLOT, 0, List.of(enemy)));
         double after = remaining(battle, zone);
         System.out.println("[1507] countdown remaining " + before + " -> " + after);
         Assertions.assertEquals(before + 10000.0 / zone.getAttribute(com.laosun.aluminium.enums.AttributeType.SPEED).get() * 0.15,

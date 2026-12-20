@@ -53,7 +53,39 @@
         "self has_state char:1507/infinite_fury",
         "self_hp > 1"
       ],
-      "source": "1507 千冶•刃 战技 刃下，归葬: 「未处于【无量忿怒】状态或当前生命值小于等于1时，千冶•刃无法施放战技。」—— 此处写「不在形态里则不可施放」；「当前生命值 > 1」那半写 **`self_hp > 1`**（2026-12-03 补的原始血量变量；`hp_percent` 量百分比，1 点血在几千点上限下等于 0，表达不了）。"
+      "damage_parts": [
+        {
+          "shape": "AoEAttack",
+          "index": 0
+        },
+        {
+          "shape": "Bounce",
+          "index": 2,
+          "times": 4
+        }
+      ],
+      "source": "1507 千冶•刃 战技 刃下，归葬 (150702): 「消耗等同于千冶•刃生命上限10.00%的生命值对敌方全体造成等同于千冶•刃72%生命上限的火属性伤害，并额外造成4次伤害，每次伤害对随机敌方单体造成等同于千冶•刃24.00%生命上限的火属性伤害。」 Lv10 row [0.72,4,0.24,0.1] ⇒ 全体 #1、额外4次随机单体各 #3、HP代价 #4。",
+      "_note": "基础行在正常形态不可施放、在【无量忿怒】内被 REPLACE_SKILL 换成9号行；策展它只为让公式与强化行共享（Skill21与Skill02的原始动态哈希相同），强化行通过 param_slot:2读取同一等级行。"
+    },
+    "9": {
+      "param_slot": 2,
+      "castable_when": [
+        "self has_state char:1507/infinite_fury",
+        "self_hp > 1"
+      ],
+      "damage_parts": [
+        {
+          "shape": "AoEAttack",
+          "index": 0
+        },
+        {
+          "shape": "Bounce",
+          "index": 2,
+          "times": 4
+        }
+      ],
+      "source": "1507 千冶•刃 强化战技 刃下，归葬 (150709): 原始 ConfigAbility 的 Skill21_Phase02 对 Max-HP 伤害/削韧/HP代价使用与 Skill02_Phase02 相同的动态哈希（ByMaxHP damage、LoseHPByRatio、stance），提取的 slot9 param_list 只剩 [0.1]；因此 `param_slot: 2` 在同一有效等级读基础战技行，基值用该行的「生命上限」描述。战技代价10%、全体一段72%生命上限、额外4次随机单体各24%均按官方公式；狂怒内或1血不可用，且施放不耗战技点。",
+      "_note": "`param_slot:2` 只在同角色同名/同公式的两行间做参数别名（官方 Skill21/Skill02 hashes 相同），不是用旧行给新行猜数；等级取本次 slot9 的有效等级。全体段与4次弹射各自的削韧按该行 all/single 列。"
     }
   },
   "1505": {

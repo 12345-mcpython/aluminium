@@ -88,6 +88,9 @@ public class UnitDisciplineTest {
             // The event actor's character id; a character id is a whole number, not a 0..1 share. Reader: 1505
             // slot29 opens its Energy Bank when Aha (1511) is the ULT_CAST actor.
             "actor_cid",
+            // The rule owner's raw current HP, a point count (not a 0..1 percentage). Reader: 1507's Talent
+            // pays its charge threshold only while current HP is greater than 1.
+            "self_hp",
             "skill_point_spent_this_cast");
 
     /**
