@@ -1,5 +1,6 @@
 package com.laosun.aluminium.test.content.characters.danhengpt;
 
+import com.laosun.aluminium.battle.EntryMethod;
 import com.laosun.aluminium.buff.DotBuff;
 import com.laosun.aluminium.damage.Damage;
 import com.laosun.aluminium.engine.Battle;
@@ -33,6 +34,7 @@ public class DanHengPTCompletionTest {
     private static final int DHPT = 1414;
     private static final int ALLY = 1002;
     private static final int OTHER_ALLY = 1002;
+    private static final int THIRD_ALLY = 1003;
     private static final int CYRENE = 1415;
     private static final int LEVEL = 80;
     private static final double EPS = 1e-6;
@@ -76,6 +78,101 @@ public class DanHengPTCompletionTest {
                 "the old Bondmate's Shenxiu attack is taken back");
         Assertions.assertEquals(secondBase + 0.15 * hisAttack, second.getAttribute(AttributeType.ATTACK).get(), 1e-5,
                 "the new Bondmate gets exactly the same attack buff, with no stale copy from the first");
+    }
+
+    /**
+     * 1414 丹恒•腾荒's technique:「使用秘技后获得【同袍】，切换行动角色时【同袍】转移至当前行动角色。下一次战斗开始时
+     * 自动对持有【同袍】的角色施放 1 次战技，此次战技不消耗战技点」. Dan Heng and teammate B both released their
+     * techniques, but B entered: B holds 【同袍】, the Souldragon answers B, and the automatic Skill is cast on B for free.
+     */
+    @Test
+    public void theTechniqueMarksTheEnteringTeammateAndAutoCastsOnThatHolder() {
+        Character dhpt = CharacterFactory.create(DHPT, LEVEL);
+        Character enteringAlly = CharacterFactory.create(ALLY, LEVEL);
+        Character bystander = CharacterFactory.create(THIRD_ALLY, LEVEL);
+        Enemy enemy = hugeEnemy();
+        Battle battle = new Battle(List.of(dhpt, enteringAlly, bystander), List.of(enemy), BattleFixture.seeded());
+        battle.markTechniqueUsed(dhpt);
+        battle.markTechniqueUsed(enteringAlly);
+        battle.declareEntrant(enteringAlly, EntryMethod.TECHNIQUE);
+        int pointsBefore = battle.getSkillPoints();
+        battle.startBattle();
+        battle.processRequests();
+
+        Assertions.assertAll("the technique follows the entering teammate",
+                () -> Assertions.assertTrue(enteringAlly.getBuffManager().hasState(COMRADE),
+                        "the teammate who entered holds 【同袍】"),
+                () -> Assertions.assertFalse(dhpt.getBuffManager().hasState(COMRADE),
+                        "Dan Heng released the technique but did not enter, so he is not the holder"),
+                () -> Assertions.assertFalse(bystander.getBuffManager().hasState(COMRADE),
+                        "a teammate who neither entered nor held the mark is untouched"),
+                () -> Assertions.assertTrue(enteringAlly.getShield() > 0,
+                        "the automatic Skill cast its shield on the entering holder"),
+                () -> Assertions.assertNotNull(battle.summonOf(dhpt),
+                        "the Skill cast on the entering Bondmate summoned the Souldragon"),
+                () -> Assertions.assertEquals(pointsBefore, battle.getSkillPoints(),
+                        "「此次战技不消耗战技点」 -- the automatic cast is free"));
+    }
+
+    /**
+     * The other legal entrance: Dan Heng released the technique, the teammate entered by map basic attack, and
+     * that teammate is still the 【同袍】 holder. Without Dan Heng's technique there is no mark and no auto-cast.
+     */
+    @Test
+    public void theTechniqueFollowsAMapAttackEntrant() {
+        Character dhpt = CharacterFactory.create(DHPT, LEVEL);
+        Character attackingAlly = CharacterFactory.create(ALLY, LEVEL);
+        Enemy enemy = hugeEnemy();
+        Battle battle = new Battle(List.of(dhpt, attackingAlly), List.of(enemy), BattleFixture.seeded());
+        battle.markTechniqueUsed(dhpt);
+        battle.declareMapAttack(attackingAlly, enemy);
+        battle.startBattle();
+        battle.processRequests();
+        Assertions.assertAll("the map-attack entrance holder",
+                () -> Assertions.assertTrue(attackingAlly.getBuffManager().hasState(COMRADE),
+                        "the first map attacker entered, so 【同袍】 lands on that teammate"),
+                () -> Assertions.assertFalse(dhpt.getBuffManager().hasState(COMRADE),
+                        "the technique's caster is not the holder just because he released it"),
+                () -> Assertions.assertTrue(attackingAlly.getShield() > 0,
+                        "the automatic Skill fired on that holder"));
+
+        Character plain = CharacterFactory.create(DHPT, LEVEL);
+        Character otherAttacker = CharacterFactory.create(ALLY, LEVEL);
+        Enemy otherEnemy = hugeEnemy();
+        Battle control = new Battle(List.of(plain, otherAttacker), List.of(otherEnemy), BattleFixture.seeded());
+        control.declareMapAttack(otherAttacker, otherEnemy);
+        control.startBattle();
+        control.processRequests();
+        Assertions.assertFalse(otherAttacker.getBuffManager().hasState(COMRADE),
+                "control: without Dan Heng's released technique the map attacker gets no 【同袍】");
+        Assertions.assertEquals(0, otherAttacker.getShield(), 1e-6,
+                "control: and no automatic Skill grants a shield");
+    }
+
+    /**
+     * The E6 opening aura reads the Bondmate holder, not Dan Heng himself: when the entering teammate holds the
+     * mark, every enemy still takes the extra damage without Dan Heng carrying 【同袍】.
+     */
+    @Test
+    public void theEidolonSixTechniqueAuraFollowsTheEnteringBondmate() {
+        Character dhpt = CharacterFactory.create(DHPT, LEVEL);
+        dhpt.setEidolonRank(6);
+        Character enteringAlly = CharacterFactory.create(ALLY, LEVEL);
+        Enemy enemy = hugeEnemy();
+        Battle battle = new Battle(List.of(dhpt, enteringAlly), List.of(enemy), BattleFixture.seeded());
+        battle.markTechniqueUsed(dhpt);
+        battle.markTechniqueUsed(enteringAlly);
+        battle.declareEntrant(enteringAlly, EntryMethod.TECHNIQUE);
+        battle.startBattle();
+        battle.processRequests();
+
+        Assertions.assertAll("E6's opening aura while the entrant holds 【同袍】",
+                () -> Assertions.assertTrue(enteringAlly.getBuffManager().hasState(COMRADE),
+                        "precondition: the entering teammate holds 【同袍】"),
+                () -> Assertions.assertFalse(dhpt.getBuffManager().hasState(COMRADE),
+                        "precondition: Dan Heng himself does not hold it"),
+                () -> Assertions.assertTrue(enemy.getBuffManager().hasState("char:1414/comrade_vulnerability"),
+                        "「场上存在【同袍】时，使敌方全体受到的伤害提高20%」: the aura is on the enemies"));
     }
 
     @Test

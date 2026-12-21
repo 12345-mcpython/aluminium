@@ -1,6 +1,7 @@
 package com.laosun.aluminium.test.engine;
 
 
+import com.laosun.aluminium.battle.EntryMethod;
 import com.laosun.aluminium.engine.Battle;
 import com.laosun.aluminium.model.EffectSpec;
 import com.laosun.aluminium.enums.AttributeType;
@@ -122,6 +123,7 @@ public class BondmateHolderTest {
         Character him = CharacterFactory.create(DHPT, LEVEL);
         Battle battle = new Battle(List.of(him), List.of(dummy()), BattleFixture.seeded());
         battle.markTechniqueUsed(him);
+        battle.declareEntrant(him, EntryMethod.TECHNIQUE);
         battle.startBattle();
 
         Assertions.assertTrue(him.getBuffManager().hasState(BONDMATE),

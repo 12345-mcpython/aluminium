@@ -1,5 +1,6 @@
 package com.laosun.aluminium.test.content.lightcones;
 
+import com.laosun.aluminium.battle.EntryMethod;
 import com.laosun.aluminium.engine.Battle;
 import com.laosun.aluminium.model.DoubleValue;
 import com.laosun.aluminium.entity.CanHit;
@@ -24,8 +25,9 @@ import java.util.List;
  * <p>勿忘她的火焰 (23050): 「进入战斗时，使装备者和另一位开战的队友造成的击破伤害提高 #2%，若不存在开战的队友则对装备者和
  * 击破特攻最高的队友生效」.
  *
- * <p><b>What it needed.</b> "Another teammate who <b>triggered combat</b>" is the teammate whose map attack started the
- * fight - the engine already records that declaration ({@code Battle.declareMapAttack}). The two new selectors read it:
+ * <p><b>What it needed.</b> "Another teammate who <b>triggered combat</b>" is the teammate who opened the fight, by
+ * either a map basic attack ({@code Battle.declareMapAttack}) or a technique entry ({@code Battle.declareEntrant}).
+ * The two selectors read that unified opening fact ({@code Battle.battleStarters()}):
  * {@code other_map_attackers} (all of them except the wearer) and, for the no-starter branch,
  * {@code highest_break_effect_ally}. {@code map_attacker_count} is the gate that tells the two branches apart.
  */
@@ -94,6 +96,21 @@ public class NeverForgetHerFlameTest {
     }
 
     /**
+     * A teammate who enters by an attacking technique also triggered combat. Both the count gate and the
+     * plural selector read that entrance, so this is a partner branch rather than the fallback.
+     */
+    @Test
+    public void aTeammateWhoEntersByTechniqueGetsTheShare() {
+        Fixture f = new Fixture(1, STARTER, EntryMethod.TECHNIQUE);
+        Assertions.assertEquals(0.32, f.boost(f.wearer), 1e-9, "the wearer still gets the wearer share");
+        Assertions.assertEquals(0.32, f.boost(f.starter), 1e-9,
+                "the technique entrant is the teammate who triggered combat");
+        Assertions.assertEquals(0.0, f.boost(f.highest), 1e-9,
+                "the fallback is not taken when a technique entrant opened the fight");
+        Assertions.assertEquals(0.0, f.boost(f.other), 1e-9, "a teammate who did not trigger combat gets nothing");
+    }
+
+    /**
      * The share is per rank (32 / 42 / 52 / 62 / 72%).
      */
     @Test
@@ -121,6 +138,15 @@ public class NeverForgetHerFlameTest {
          * @param mapAttacker  which character declared the map attack, or {@code 0} for nobody
          */
         private Fixture(int rank, int mapAttacker) {
+            this(rank, mapAttacker, null);
+        }
+
+        /**
+         * @param rank       the superimposition rank
+         * @param opener     which character opened the fight, or {@code 0} for nobody
+         * @param technique  {@code TECHNIQUE} when the opener used a technique; otherwise the opener map-attacked
+         */
+        private Fixture(int rank, int opener, EntryMethod technique) {
             wearer = CharacterFactory.create(CONE_WEARER, LEVEL, true, Weapon.build(CONE, LEVEL, false, rank));
             starter = CharacterFactory.create(STARTER, LEVEL);
             highest = CharacterFactory.create(HIGHEST, LEVEL);
@@ -129,9 +155,12 @@ public class NeverForgetHerFlameTest {
 
             battle = new Battle(new ArrayList<>(List.of(wearer, starter, highest, other)),
                     new ArrayList<>(List.of(enemy)), BattleFixture.seeded());
-            if (mapAttacker == STARTER) {
+            if (technique == EntryMethod.TECHNIQUE && opener == STARTER) {
+                battle.markTechniqueUsed(starter);
+                battle.declareEntrant(starter, EntryMethod.TECHNIQUE);
+            } else if (opener == STARTER) {
                 battle.declareMapAttack(starter, enemy);
-            } else if (mapAttacker == CONE_WEARER) {
+            } else if (opener == CONE_WEARER) {
                 battle.declareMapAttack(wearer, enemy);
             }
             battle.startBattle();

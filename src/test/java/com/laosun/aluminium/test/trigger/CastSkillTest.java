@@ -1,6 +1,7 @@
 package com.laosun.aluminium.test.trigger;
 
 
+import com.laosun.aluminium.battle.EntryMethod;
 import com.laosun.aluminium.engine.Battle;
 import com.laosun.aluminium.model.EffectSpec;
 import com.laosun.aluminium.enums.SkillType;
@@ -290,21 +291,27 @@ public class CastSkillTest {
      */
     @Test
     public void aCommandedSupportCastShieldsOurSide() {
-        // Note: The Bondmate is 1414 HIMSELF (his technique grants it to him), and he is deliberately NOT first in the
-        // party: an aim that fell back to "the first ally" would re-designate the wrong unit, which is what
-        // `cast_target: holder_of:同袍` exists to prevent.
+        // Note: Dan Heng released his technique, but a THIRD teammate (not first and not the caster) is the
+        // declared entrant. The Bondmate follows that entrant, and an aim that fell back to "the first ally" or
+        // "the caster" would miss the holder, which is what `cast_target: holder_of:同袍` exists to prevent.
         Character ally = CharacterFactory.create(CASTER, LEVEL);
         Character him = CharacterFactory.create(DHPT, LEVEL);
+        Character entrant = CharacterFactory.create(OWNER, LEVEL);
         // Note: Read BEFORE the battle starts: the shield is computed inside the cast, i.e. BEFORE the post-cast
         // SKILL_CAST event that raises his ATK by the Shenxiu (神秀) trace -- so the number to compare against is this one.
         double attackBefore = him.getAttribute(com.laosun.aluminium.enums.AttributeType.ATTACK).get();
-        Battle battle = new Battle(List.of(ally, him), List.of(BattleFixture.monster()), BattleFixture.seeded());
+        double entrantAttackBefore = entrant.getAttribute(com.laosun.aluminium.enums.AttributeType.ATTACK).get();
+        Battle battle = new Battle(List.of(ally, him, entrant), List.of(BattleFixture.monster()), BattleFixture.seeded());
         battle.markTechniqueUsed(him);
+        battle.markTechniqueUsed(entrant);
+        battle.declareEntrant(entrant, EntryMethod.TECHNIQUE);
         double pointsBefore = battle.getSkillPoints();
         battle.startBattle();
 
-        Assertions.assertTrue(him.getBuffManager().hasState("char:1414/comrade"),
-                "precondition: the technique put 【char:1414/comrade】 (Bondmate) on him (the aim's true side)");
+        Assertions.assertTrue(entrant.getBuffManager().hasState("char:1414/comrade"),
+                "precondition: the technique put 【char:1414/comrade】 (Bondmate) on the entrant");
+        Assertions.assertFalse(him.getBuffManager().hasState("char:1414/comrade"),
+                "the caster did not enter, so the commanded cast must not keep the Bondmate on him");
         Assertions.assertFalse(ally.getBuffManager().hasState("char:1414/comrade"),
                 "and the commanded cast must NOT have moved it onto the first ally");
 
@@ -313,6 +320,8 @@ public class CastSkillTest {
                 "the shield is the skill's OWN Lv10 row -- which also pins that the row was applied BEFORE the "
                         + "commanded cast (at Lv1 the row would be 0.14 x ATK + 100)");
         Assertions.assertEquals(expected, ally.getShield(), 1e-6, "「为我方全体提供…char:1001/shield」 (provides a shield to all allies): the ally too");
+        Assertions.assertEquals(expected, entrant.getShield(), 1e-6,
+                "the entering Bondmate is shielded by the commanded cast as well");
         // Note: THE discriminating assertion for the op's side choice: a non-damaging cast reaches OUR camp. The ally's
         // shield above cannot show it (his own SKILL_CAST rule grants one to all_allies anyway), but a shield on the
         // ENEMY can only come from the commanded cast.
@@ -320,9 +329,11 @@ public class CastSkillTest {
                 "「为我方全体提供…char:1001/shield」 (provides a shield to all allies) -- the commanded cast must never shield the other side");
         Assertions.assertEquals(pointsBefore, battle.getSkillPoints(),
                 "「此次战技不消耗战技点」 -- a commanded cast never spends one (that is the caller's act)");
-        Assertions.assertEquals(attackBefore * 1.15, Attack(him), 1e-6,
-                "and the cast's own SKILL_CAST event ran Empyreanity (神秀) in the same breath: +15% of his ATK, on the holder "
-                        + "(one commanded cast, both halves of the clause)");
+        Assertions.assertEquals(entrantAttackBefore + attackBefore * 0.15, Attack(entrant), 1e-6,
+                "and the cast's own SKILL_CAST event ran Empyreanity (神秀) in the same breath: +15% of his ATK, on "
+                        + "the entering holder (one commanded cast, both halves of the clause)");
+        Assertions.assertEquals(attackBefore, Attack(him), 1e-6,
+                "the caster, who is not the Bondmate, gets none of Shenxiu's holder-only attack buff");
     }
 
     /**

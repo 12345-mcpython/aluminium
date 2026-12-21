@@ -1,5 +1,6 @@
 package com.laosun.aluminium.test.content.characters.cerydra;
 
+import com.laosun.aluminium.battle.EntryMethod;
 import com.laosun.aluminium.engine.Battle;
 import com.laosun.aluminium.buff.StateBuff;
 import com.laosun.aluminium.enums.AttributeType;
@@ -132,44 +133,30 @@ public class CerydraTest {
     // ==================================================================
 
     /**
-     * 1412 刻律德菈's technique:「使用秘技后获得【军功】」- the technique state at battle start hands her the merit.
-     *
-     * <p>The mapping-side transfer on switching is registered as a gap, not tested here; the free Skill cast is tested by
-     * {@link #theTechniqueAutoCastsHerSkillForFree()}.
+     * 1412 刻律德菈's technique:「使用秘技后获得【军功】…下一次战斗开始时自动对持有【军功】的角色施放 1 次战技，
+     * 此次战技不消耗战技点」. Cerydra released the technique, but teammate B entered with their own technique: the
+     * mark belongs to B, and the automatic free Skill is cast on B as well.
      */
     @Test
-    public void theTechniqueGrantsMeritOnEntry() {
-        boolean withTechnique = merit(true);
-        boolean withoutTechnique = merit(false);
-        Assertions.assertAll("「使用秘技后获得【char:1412/merit】」: the technique hands her the merit, and only it does",
-                () -> Assertions.assertTrue(withTechnique, "「使用秘技后获得【char:1412/merit】」"),
-                () -> Assertions.assertFalse(withoutTechnique, "the control: without the technique there is no merit"));
-    }
-
-    /**
-     * 1412 刻律德菈's technique, second half:「下一次战斗开始时自动对持有【军功】的角色施放 1 次战技，此次战技不消耗战技点」.
-     *
-     * <p>The party is ordered with the ally first so a fallback to "the first ally" would re-designate the wrong unit;
-     * `cast_target: holder_of:char:1412/merit` must aim at Cerydra herself. The commanded cast must not spend skill
-     * points.
-     */
-    @Test
-    public void theTechniqueAutoCastsHerSkillForFree() {
+    public void theTechniqueMarksTheEnteringTeammateAndAutoCastsOnThatHolder() {
         Character cerydra = CharacterFactory.create(CERYDRA, LEVEL);
-        Character ally = CharacterFactory.create(ALLY, LEVEL);
+        Character enteringAlly = CharacterFactory.create(ALLY, LEVEL);
         Enemy enemy = BattleFixture.monster();
-        Battle battle = new Battle(List.of(ally, cerydra), List.of(enemy), fixed());
+        Battle battle = new Battle(List.of(cerydra, enteringAlly), List.of(enemy), fixed());
         battle.markTechniqueUsed(cerydra);
+        battle.markTechniqueUsed(enteringAlly);
+        battle.declareEntrant(enteringAlly, EntryMethod.TECHNIQUE);
         int pointsBefore = battle.getSkillPoints();
         battle.startBattle();
+        battle.processRequests();
 
         Assertions.assertAll("「下一次战斗开始时自动对持有【军功】的角色施放 1 次战技」",
-                () -> Assertions.assertTrue(cerydra.getBuffManager().hasState("char:1412/merit"),
-                        "precondition: the technique put Military Merit on Cerydra"),
-                () -> Assertions.assertFalse(ally.getBuffManager().hasState("char:1412/merit"),
-                        "the commanded cast aims at the merit holder, not the first ally"),
+                () -> Assertions.assertTrue(enteringAlly.getBuffManager().hasState("char:1412/merit"),
+                        "「【军功】转移至当前行动角色」: the entrance holder is the teammate who entered"),
+                () -> Assertions.assertFalse(cerydra.getBuffManager().hasState("char:1412/merit"),
+                        "Cerydra cast the technique but did not enter, so she is not the holder"),
                 () -> Assertions.assertEquals(1, cerydra.getResources().value("char:1412/charge"),
-                        "the auto-cast Skill grants one charge"),
+                        "the commanded Skill was cast and granted its one charge"),
                 () -> Assertions.assertEquals(pointsBefore, battle.getSkillPoints(),
                         "「此次战技不消耗战技点」 -- a commanded cast never spends one"));
 
@@ -177,9 +164,35 @@ public class CerydraTest {
         Character otherAlly = CharacterFactory.create(ALLY, LEVEL);
         Battle control = BattleFixture.started(List.of(otherAlly, plain), List.of(BattleFixture.monster()), fixed());
         Assertions.assertFalse(plain.getBuffManager().hasState("char:1412/merit"),
-                "control: without the technique there is no merit");
+                "control: without a released technique there is no merit");
+        Assertions.assertFalse(otherAlly.getBuffManager().hasState("char:1412/merit"),
+                "control: and no teammate receives it in her place");
         Assertions.assertEquals(0, plain.getResources().value("char:1412/charge"),
                 "control: without the technique the Skill is not auto-cast");
+    }
+
+    /**
+     * A teammate who opens the fight with a map basic attack is the entrance holder even when only Cerydra
+     * released a technique. No separate entrance call is needed beyond declaring that map attack.
+     */
+    @Test
+    public void theTechniqueFollowsAMapAttackEntrant() {
+        Character cerydra = CharacterFactory.create(CERYDRA, LEVEL);
+        Character attackingAlly = CharacterFactory.create(ALLY, LEVEL);
+        Enemy enemy = BattleFixture.monster();
+        Battle battle = new Battle(List.of(cerydra, attackingAlly), List.of(enemy), fixed());
+        battle.markTechniqueUsed(cerydra);
+        battle.declareMapAttack(attackingAlly, enemy);
+        battle.startBattle();
+        battle.processRequests();
+
+        Assertions.assertAll("the entrance holder after a map basic attack",
+                () -> Assertions.assertTrue(attackingAlly.getBuffManager().hasState("char:1412/merit"),
+                        "the map attacker entered the fight, so 【军功】 lands on that teammate"),
+                () -> Assertions.assertFalse(cerydra.getBuffManager().hasState("char:1412/merit"),
+                        "the technique's caster is not the holder just because she released it"),
+                () -> Assertions.assertEquals(1, cerydra.getResources().value("char:1412/charge"),
+                        "her automatic Skill still fired on the entrance holder"));
     }
 
     // ==================================================================
@@ -474,20 +487,6 @@ public class CerydraTest {
 
     private static Random fixed() {
         return BattleFixture.alwaysRoll(0.0);
-    }
-
-    /**
-     * Whether the battle-start state carries 【军功】, with or without the technique declared.
-     */
-    private static boolean merit(boolean technique) {
-        Character her = CharacterFactory.create(1412, 80);
-        if (technique) {
-            her.getBuffManager().addBuff(new StateBuff("sys:technique", 1));
-        }
-        Battle battle = BattleFixture.started(new ArrayList<>(List.of(her)),
-                new ArrayList<>(List.of(BattleFixture.dummy())), BattleFixture.alwaysRoll(0.0));
-        System.out.println("[1412] technique=" + technique + " merit=" + her.getBuffManager().hasState("char:1412/merit"));
-        return her.getBuffManager().hasState("char:1412/merit");
     }
 
     /**

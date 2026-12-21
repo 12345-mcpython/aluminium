@@ -1,5 +1,6 @@
 package com.laosun.aluminium.test.engine;
 
+import com.laosun.aluminium.battle.EntryMethod;
 import com.laosun.aluminium.engine.Battle;
 import com.laosun.aluminium.entity.Character;
 import com.laosun.aluminium.entity.Enemy;
@@ -54,6 +55,24 @@ public class FirstOtherMapAttackerSelectorTest {
         none.battle.processRequests();
         Assertions.assertEquals(0, none.stacks(none.first), "nobody declared: an empty selection, not an error");
         Assertions.assertEquals(0, none.stacks(none.second), "and no fallback pick inside the selector itself");
+    }
+
+    /**
+     * An attacking technique can be the way a teammate opens the fight; the selector reads the unified
+     * opening fact, so that teammate is reached without any map basic attack declaration.
+     */
+    @Test
+    public void aTeammateWhoEntersByTechniqueIsTheOtherStarter() {
+        Fixture entered = new Fixture();
+        entered.battle.markTechniqueUsed(entered.first);
+        entered.battle.declareEntrant(entered.first, EntryMethod.TECHNIQUE);
+        entered.battle.startBattle();
+        entered.battle.processRequests();
+
+        Assertions.assertEquals(1, entered.stacks(entered.first),
+                "the technique entrant is the other teammate who opened the fight");
+        Assertions.assertEquals(0, entered.stacks(entered.owner), "the rule owner is not their own other starter");
+        Assertions.assertEquals(0, entered.stacks(entered.second), "a teammate who did not enter is not named");
     }
 
     private static EffectSpec marker() {
