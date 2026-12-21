@@ -52,7 +52,7 @@ public class TriggerOperatorVocabularyTest {
             "APPLY_RANDOM_DOT",
             "SPEND_LEAST_RESOURCE",
             "TICK_DOT", "WAIVE_SKILL_COST", "RESTORE_SKILL_POINTS_FROM_RESOURCE",
-            "REDUCE_TOUGHNESS");
+            "REDUCE_TOUGHNESS", "RAISE_STACK_MAX");
 
     /**
      * Declared in the roadmap, not yet performed. A rule naming one is refused with the reason.
