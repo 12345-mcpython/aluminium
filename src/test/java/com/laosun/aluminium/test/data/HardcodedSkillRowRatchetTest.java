@@ -187,10 +187,10 @@ public class HardcodedSkillRowRatchetTest {
             Map.entry("1414 eidolon6_technique_comrade_makes_every_enemy_take_more_damage MODIFY_DAMAGE_TAKEN percent=0.2",
                     "the same Eidolon-6 constant (eidolons.json rank 6 param #1 = 0.2) re-applied on the technique-granted "
                             + "Bondmate's BATTLE_START path; not a skill row."),
-            Map.entry("1501 technique_opening_aoe_and_skill_points DAMAGE percent=0.5",
-                    "a technique parameter with no level axis "
-                            + "(…若主动攻击陷入【拉黑】状态的敌人，进入战斗后，对敌方全体造成等同于火花50%攻击力的火属性伤害，并为我方恢复2个战技点。); the column it matched (ultra(3) #2 "
-                            + "0.3/0.5/0.6) is a different clause: 获得#1[i]个笑点。对敌方全体造成等同于火花（#3[f1]*欢愉度+#2[f1]%）攻击力的"),
+            Map.entry("1501 eidolon6_all_type_res_penetration MODIFY_ATTR percent=0.2",
+                    "an Eidolon parameter with no level axis (eidolons.json 1501 rank 6 param [1, 40, 0.2]) - "
+                            + "the clause is 「全属性抗性穿透提高20%」; the column it matched (talent(4) / ultra(3)) "
+                            + "is a different clause, not this constant"),
             Map.entry("1502 eidolon1_elation_damage_ignores_part_of_defence MODIFY_ATTR percent=0.2",
                     "an Eidolon parameter with no level axis (eidolons.json rank 1 param [0.2, 40]); the column it matched "
                             + "(talent(4) #1 0.1/0.2/0.25) is a different clause: 使我方目标施放攻击后触发【大吉大利】效果，对随机1个击中的目标额外造成1次#1[f1]%的对应属性"),
