@@ -81,8 +81,12 @@ public class YunliTest {
             TriggerSpecs.set(effect, "percent", 2.4);
             TriggerSpecs.set(effect, "element", "Physical");
             TriggerSpecs.set(effect, "target", "attacker");
+            // The same 真刚 trace buff the shipped rule applies before its counter, so the 2.4x reference is
+            // measured at the same ATK (otherwise the shipped 1.2x would look larger by the +30% ATK trace).
+            com.laosun.aluminium.model.EffectSpec attackTrace =
+                    TriggerSpecs.modifyAttr("ATTACK", 0.3, 1, null, null, null, "self");
             yunli.setTriggerTable(new TriggerTable(YUNLI, List.of(TriggerSpecs.rule(
-                    TriggerEvent.TAKING_HIT.name(), List.of("target == self"), effect))));
+                    TriggerEvent.TAKING_HIT.name(), List.of("target == self"), attackTrace, effect))));
         }
         Enemy attacker = BattleFixture.monster();
         Enemy bystander = BattleFixture.monster();

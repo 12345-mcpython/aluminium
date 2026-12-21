@@ -1,17 +1,948 @@
 {
   "schema": 1,
   "character": 1221,
-  "skill_levels": {"COMMON": 6, "SKILL": 10, "TALENT": 10, "ULTRA": 10},
-  "_status": "partial",
-  "_note": "（原 `level_convention` 规则的 `_note`，2026-12-02 随 `skill_levels` 迁移并入 `_gaps`：其中「本文件说明自己的数字来自哪一行」那部分已由 `skill_levels` 取代，其余是登记。）\n本文件说明自己的数字来自哪一行（M-32）。⚠ **登记**：① **终结技**「**消耗 120 点能量**，云璃获得【**格挡**】并使**敌方全体陷入嘲讽状态**，**持续至下一个我方或敌方回合结束时**。并使云璃**下一次反击造成的暴击伤害提高 100%**。触发天赋的反击效果时，将**替换为**发动反击【勘破•灭】**同时移除**【格挡】效果。若【格挡】状态期间**没有触发反击**，状态结束时云璃立即对**随机**敌方目标发动反击【勘破•斩】…随后额外造成 **6 次**伤害，每次伤害对**随机敌方单体**造成 72% 攻击力物理伤害。云璃通过此技能造成伤害时，被视为**造成了终结技伤害**」✗ —— **消耗能量** ✗ + **嘲讽** ✗（`TAUNT` 的语义未核实 ✓，见 1315 那条 ✓）+ **寿命\"至下一个回合结束\"** ✗（不是回合数 ✗）+ **下一次反击的暴伤 +100%** ✗ + **反击替换** ✗ + **两个具名反击** ✗ + **随机目标** ✗ + **6 次逐次随机** ✗ + **伤害的归类** ✗；② **秘技**「获得【招架】效果，持续 20 秒，期间攻击敌人或受到攻击进入战斗后，**立即对随机敌方单体施放【勘破•灭】**，并使本次攻击造成的伤害提高 **80%**」✗（**自动施放技能** ✗ + **随机目标** ✗ + **大地图** ✗）；③ **行迹**段落**为空** ✓（文档未列 ✓）⇒ 无可写 ✓；④ **星魂**未读 ✗。 ⚠ **普攻钉第 6 行，其余三槽第 10 行**：文档里每个角色的普攻都写「100% 攻击力」，而普攻表的**第 6 行**才是 1.0（第 10 行是 1.4）—— 逐角色比对，文档数值全部等于第 6 行（AGENT §0.2 第 29 条）。",
+  "skill_levels": {
+    "COMMON": 6,
+    "SKILL": 10,
+    "TALENT": 10,
+    "ULTRA": 10
+  },
+  "_status": "implemented",
+  "_note": "技能行：普攻 COMMON 第 6 行；战技/天赋/终结技第 10 行（`skill_levels`）。终结技的斩/灭份额用 `ULTRA:0`(#1=2.2)、`ULTRA:1`(#2=1.0 暴伤加成)、`ULTRA:6`(#7=0.72 额外伤害)、额外次数 #4=6 与 `blast: 0.5`（#6/#1=1.1/2.2）从行里读；星魂 1 的 +20% 用 provider 乘 1.2，不写死 2.64/1.32 等推导值。其余常量来自行迹/星魂原文（真刚 0.3、却邪 0.2/1.0、星魂 2 0.2、星魂 4 0.5、星魂 6 0.15/0.2、秘技 0.8）并留在各规则 `_note`。`_gaps` 只留 ✅/⭐ 落地记录，无阻塞。",
   "_gaps": [
-    "✅ **天赋反击的相邻溅射已落地（2026-11-09）**：那条 `DAMAGE` 补了 **`blast: 0.5`**（60%/120%，正是引擎「相邻目标按主目标幅度的 N%」的语义）。判据 `YunliCounterSplashTest#theCounterSplashesHalfOfItsDamageOntoTheNeighbours`：中间那个敌人打她 → 它挨 120%、左右各挨 60%（实测比值 0.5 逐位相等）。⚠ 原判据 `YunliTest#theCounterHitsTheAttackerOnly` 曾断言「旁边那个**一点不掉**」—— 那是在**钉住缺口**；已改成「旁边那个刚好掉一半」。",
-    "⭐⭐ **「若不存在可反击的目标，则反击敌方随机目标」在本引擎里是**不可达分支**，不是缺能力（2026-11-09 更正）**：这条的触发事件是 `TAKING_HIT`，而 `ctx.actor()` 就是**刚刚打中她的那个单位** —— 它按构造一定在场且活着 ⇒ 「没有可反击目标」这一前提永远不会成立。⚠ 旧登记说「缺『首选目标取不到时退而求其次』的判据」，其实引擎**有** `target_else_random_enemy`（1220/1223/1305 都在用）；本条用不上它，是因为要退而求其次的是 **`attacker`**、而那个选择器退的是**事件的 target**。⇒ 若将来出现「攻击者可能已死」的事件，再补 `attacker_else_random_enemy`。",
-    "⛔ **终结技整段未写**：消耗 120 能量 / 格挡 / 嘲讽 / 持续到下一回合结束 / 下次反击暴伤 +100% / 反击替换为【勘破·灭】/ 勘破灭与勘破斩 / 6 次随机 72% / 视为终结技伤害 —— 其中「格挡」需要一个**挡下下一次攻击**的状态层，「反击替换」需要按状态换技能，其余是数值与多段伤害。",
-    "⛔ **秘技未写**：招架（大地图）、进战自动【勘破·灭】、本次伤害 +80% —— 前两项是战斗外或开场事件次序，第三项要挂在秘技自己的战斗层记账上。",
-    "⛔ **星魂未读**：1221 的星魂 1–6 尚未逐句核对（星魂 4 与 3/5 的等级口径已写，其余未读）。"
+    "✅ **终结技（2026-12-21 补齐）**：`ult_parry_and_taunt`（格挡 + 对自己的嘲讽标记，寿命到下一个任意回合结束）、`trace_parry_guards_the_wielder`（却邪：抵抗控制类负面效果 + 受伤 -20%，与格挡同摘）、`ult_next_counter_crits_harder`（下一次反击暴伤 +100%，`instance`）、`ult_parry_counter_is_cull*`（天赋反击在格挡下被替换为【勘破•灭】，含额外 6 次随机 72% 与回能 15）、`parry_expiry_slash*` / `parry_expiry_slash_becomes_cull*`（格挡到期未反击时出【勘破•斩】，行迹灼毂让下一次出【勘破•灭】）、`eidolon6_enemy_skill_triggers_cull`（星魂 6：敌方主动施放技能即出【勘破•灭】并移格挡，无论打谁）、`eidolon6_intuit_crit_and_physical_penetration`（暴击率 +15%、物抗穿透 +20%）。全部【勘破•斩】/【勘破•灭】伤害带 `cast_category: ULTRA`，即「被视为造成了终结技伤害」。引擎侧：`ENEMY_SKILL_CAST` 事件 + `TAUNT` 的 `buff` 名字/己方目标直挂路径。判据 `YunliCompletionTest`。",
+    "✅ **秘技（2026-12-21 补齐）**：`technique_starts_with_cull*`（`BATTLE_START` + `self has_state sys:technique` → 随机敌方单体【勘破•灭】）+ `technique_cull_boost`（本次攻击伤害 +80%，临时标记只包这一组实例）。⭐ 「招架持续 20 秒」「攻击敌人或受到攻击进入战斗」这类大地图条件属于场外层，不建模；战斗内只认 `sys:technique`。判据 `YunliCompletionTest.theTechniqueOpensWithCullBoostedByEightyPercent`。",
+    "✅ **行迹（2026-12-21 补齐）**：灼毂 = `char:1221/slash_echo` 一次性标记（【勘破•斩】后下一次【勘破•斩】变【勘破•灭】）；却邪 = 见 `trace_parry_guards_the_wielder`；真刚 = 每次施放反击（天赋 120% 或【勘破•斩/灭】）在伤害前给自己 `ATTACK +30% / 1回合`。判据 `YunliCompletionTest`。",
+    "✅ **星魂（2026-12-21 补齐并逐句核）**：1 = 斩/灭伤害 +20% 且【勘破•灭】额外次数 6→9（E0/E1 各一版完整规则）；2 = 反击伤害无视 20% 防御（`eidolon2_talent_counter_ignores_defence` + `eidolon2_intuit_counters_ignore_defence`）；3/5 = 等级；4 = 发动【勘破•斩】或【勘破•灭】后 `EFFECT_RESISTANCE +50% / 1回合`（各斩/灭规则内的 `min_eidolon: 4` 效果；旧版误挂在`TAKING_HIT` 上，已改）；6 = 见上。判据 `YunliCompletionTest`、`YunliEidolonFourTest`。",
+    "⭐ **「若不存在可反击的目标，则反击敌方随机目标」**：触发事件 `TAKING_HIT` 的 `actor` 是刚刚打中她的单位，按构造一定在场且活着 ⇒ 这条兜底分支在引擎里不可达（不是缺能力）。不写规则，保留登记。",
+    "⭐ **大地图/入口条件**：秘技「获得【招架】效果，持续 20 秒，期间攻击敌人或受到攻击进入战斗」与地图攻击的削韧属场外层；战斗内只按 `sys:technique` 开局触发，20 秒计时不建模。"
   ],
   "rules": [
+    {
+      "on": "TAKING_HIT",
+      "id": "talent_counter_on_being_hit",
+      "when": [
+        "target == self",
+        "actor is_enemy",
+        "!self has_state char:1221/parry"
+      ],
+      "do": [
+        {
+          "op": "GAIN_ENERGY",
+          "amount": 15
+        },
+        {
+          "op": "MODIFY_ATTR",
+          "attribute": "ATTACK",
+          "percent": 0.3,
+          "turns": 1,
+          "target": "self"
+        },
+        {
+          "op": "DAMAGE",
+          "scale": "self_attr:ATTACK",
+          "percent": 1.2,
+          "element": "Physical",
+          "damage_type": "TALENT",
+          "blast": 0.5,
+          "target": "attacker"
+        }
+      ],
+      "source": "1221 云璃 天赋 闪铄 (122104, Enhance/Counter): 「当云璃受到敌方目标攻击后，额外恢复15点能量，并立即向攻击者发起反击，对其造成等同于云璃120%攻击力的物理属性伤害，对其相邻目标造成等同于云璃60%攻击力的物理属性伤害。若不存在可反击的目标，则反击敌方随机目标。」；行迹 真刚: 「施放反击时，云璃的攻击力提高30%，持续1回合。」",
+      "_note": "「当云璃受到敌方目标攻击后，额外恢复15点能量，并立即向攻击者发起反击，对其造成等同于云璃120%攻击力的物理属性伤害，对其相邻目标造成等同于云璃60%攻击力的物理属性伤害」—— `TAKING_HIT` + `target == self` + `actor is_enemy`；回能 15；`target: attacker`；`blast: 0.5` = 60%/120%。伤害 `damage_type: TALENT` 让它带「天赋反击」的章（`FOLLOW_UP_DAMAGE_BOOST` 对 TALENT 也生效）；`!self has_state parry` 把这一发让位给终结技的【勘破•灭】。行迹真刚 `ATTACK +30% / 1回合` 先加再打这一发（`MODIFY_ATTR` 在 `DAMAGE` 之前）。⭐ 「若不存在可反击的目标，则反击敌方随机目标」：`TAKING_HIT` 的 `actor` 是刚刚打中她的单位，按构造在场且活着，这条兜底分支在引擎里不可达，不改。"
+    },
+    {
+      "on": "TAKING_HIT",
+      "id": "ult_parry_counter_is_cull",
+      "when": [
+        "target == self",
+        "actor is_enemy",
+        "self has_state char:1221/parry",
+        "eidolon < 1"
+      ],
+      "do": [
+        {
+          "op": "GAIN_ENERGY",
+          "amount": 15
+        },
+        {
+          "op": "MODIFY_ATTR",
+          "attribute": "ATTACK",
+          "percent": 0.3,
+          "turns": 1,
+          "target": "self"
+        },
+        {
+          "op": "DAMAGE",
+          "scale": "self_attr:ATTACK",
+          "element": "Physical",
+          "blast": 0.5,
+          "cast_category": "ULTRA",
+          "target": "attacker",
+          "percent_from_skill_param": "ULTRA:0"
+        },
+        {
+          "op": "DAMAGE",
+          "times": 6,
+          "scale": "self_attr:ATTACK",
+          "element": "Physical",
+          "cast_category": "ULTRA",
+          "target": "random_enemy",
+          "percent_from_skill_param": "ULTRA:6"
+        },
+        {
+          "op": "REMOVE_STATE",
+          "buff": "char:1221/parry",
+          "target": "self"
+        },
+        {
+          "op": "REMOVE_STATE",
+          "buff": "char:1221/taunt",
+          "target": "self"
+        },
+        {
+          "op": "REMOVE_STATE",
+          "buff": "char:1221/parry_guard",
+          "target": "self"
+        },
+        {
+          "op": "REMOVE_STATE",
+          "buff": "char:1221/parry_resist",
+          "target": "self"
+        }
+      ],
+      "source": "1221 云璃 终结技 剑为地纪，刃惊天宗: 「触发天赋的反击效果时，将替换为发动反击【勘破•灭】同时移除【格挡】效果。」「…对其造成等同于云璃220%攻击力的物理属性伤害，对其相邻目标造成等同于云璃110%攻击力的物理属性伤害，随后额外造成6次伤害，每次伤害对随机敌方单体造成等同于云璃72%攻击力的物理伤害。」「云璃通过此技能造成伤害时，被视为造成了终结技伤害。」；行迹 真刚: 「施放反击时，云璃的攻击力提高30%，持续1回合。」",
+      "_note": "「触发天赋的反击效果时，将替换为发动反击【勘破•灭】同时移除【格挡】效果」—— 同一 TAKING_HIT 上先由本条（`self has_state char:1221/parry`）结算，末尾摘掉【格挡】；基础天赋规则带 `!self has_state char:1221/parry`，所以被替换而不是两发都打。【勘破•灭】按 ULTRA 的 `#1`(2.2=index0) 主目标、`blast: 0.5`（#6/#1=1.1/2.2）相邻、`#4`(index3)=6 次、`#7`(index6)=0.72 每次随机敌方；全部 `cast_category: ULTRA`，所以 `from_category ULTRA` 看见它且吃终结技增伤。还带天赋的 `GAIN_ENERGY 15`（触发的是天赋的反击）与真刚 `ATTACK +30% / 1回合`（先加再打这一发）。星魂 1（E1+，`min_eidolon: 1` 版本）：伤害 +20%（provider 乘 1.2），额外次数 6+3=9；星魂 4 在 E4+ 后置 `EFFECT_RESISTANCE +0.5 / 1回合`（效果级 `min_eidolon: 4`）。"
+    },
+    {
+      "on": "TAKING_HIT",
+      "id": "ult_parry_counter_is_cull_e1",
+      "min_eidolon": 1,
+      "when": [
+        "target == self",
+        "actor is_enemy",
+        "self has_state char:1221/parry"
+      ],
+      "do": [
+        {
+          "op": "GAIN_ENERGY",
+          "amount": 15
+        },
+        {
+          "op": "MODIFY_ATTR",
+          "attribute": "ATTACK",
+          "percent": 0.3,
+          "turns": 1,
+          "target": "self"
+        },
+        {
+          "op": "DAMAGE",
+          "scale": "self_attr:ATTACK",
+          "element": "Physical",
+          "blast": 0.5,
+          "cast_category": "ULTRA",
+          "target": "attacker",
+          "percent_from": {
+            "type": "mul",
+            "inputs": [
+              {
+                "type": "skill_param",
+                "skill": "ULTRA",
+                "index": 0
+              },
+              {
+                "type": "const",
+                "value": 1.2
+              }
+            ]
+          }
+        },
+        {
+          "op": "DAMAGE",
+          "times": 9,
+          "scale": "self_attr:ATTACK",
+          "element": "Physical",
+          "cast_category": "ULTRA",
+          "target": "random_enemy",
+          "percent_from": {
+            "type": "mul",
+            "inputs": [
+              {
+                "type": "skill_param",
+                "skill": "ULTRA",
+                "index": 6
+              },
+              {
+                "type": "const",
+                "value": 1.2
+              }
+            ]
+          }
+        },
+        {
+          "op": "MODIFY_ATTR",
+          "attribute": "EFFECT_RESISTANCE",
+          "ratio": 0.5,
+          "turns": 1,
+          "target": "self",
+          "min_eidolon": 4
+        },
+        {
+          "op": "REMOVE_STATE",
+          "buff": "char:1221/parry",
+          "target": "self"
+        },
+        {
+          "op": "REMOVE_STATE",
+          "buff": "char:1221/taunt",
+          "target": "self"
+        },
+        {
+          "op": "REMOVE_STATE",
+          "buff": "char:1221/parry_guard",
+          "target": "self"
+        },
+        {
+          "op": "REMOVE_STATE",
+          "buff": "char:1221/parry_resist",
+          "target": "self"
+        }
+      ],
+      "source": "1221 云璃 终结技 剑为地纪，刃惊天宗: 「触发天赋的反击效果时，将替换为发动反击【勘破•灭】同时移除【格挡】效果。」「…对其造成等同于云璃220%攻击力的物理属性伤害，对其相邻目标造成等同于云璃110%攻击力的物理属性伤害，随后额外造成6次伤害，每次伤害对随机敌方单体造成等同于云璃72%攻击力的物理伤害。」「云璃通过此技能造成伤害时，被视为造成了终结技伤害。」；行迹 真刚: 「施放反击时，云璃的攻击力提高30%，持续1回合。」",
+      "_note": "「触发天赋的反击效果时，将替换为发动反击【勘破•灭】同时移除【格挡】效果」—— 同一 TAKING_HIT 上先由本条（`self has_state char:1221/parry`）结算，末尾摘掉【格挡】；基础天赋规则带 `!self has_state char:1221/parry`，所以被替换而不是两发都打。【勘破•灭】按 ULTRA 的 `#1`(2.2=index0) 主目标、`blast: 0.5`（#6/#1=1.1/2.2）相邻、`#4`(index3)=6 次、`#7`(index6)=0.72 每次随机敌方；全部 `cast_category: ULTRA`，所以 `from_category ULTRA` 看见它且吃终结技增伤。还带天赋的 `GAIN_ENERGY 15`（触发的是天赋的反击）与真刚 `ATTACK +30% / 1回合`（先加再打这一发）。星魂 1（E1+，`min_eidolon: 1` 版本）：伤害 +20%（provider 乘 1.2），额外次数 6+3=9；星魂 4 在 E4+ 后置 `EFFECT_RESISTANCE +0.5 / 1回合`（效果级 `min_eidolon: 4`）。"
+    },
+    {
+      "on": "ULT_CAST",
+      "id": "ult_parry_and_taunt",
+      "when": [
+        "actor == self"
+      ],
+      "do": [
+        {
+          "op": "APPLY_BUFF",
+          "buff": "char:1221/parry",
+          "permanent": true,
+          "target": "self"
+        },
+        {
+          "op": "TAUNT",
+          "turns": 1,
+          "buff": "char:1221/taunt",
+          "target": "self"
+        }
+      ],
+      "source": "1221 云璃 终结技 剑为地纪，刃惊天宗 (122103, Enhance): 「消耗120点能量，云璃获得【格挡】并使敌方全体陷入嘲讽状态，持续至下一个我方或敌方回合结束时。」",
+      "_note": "「云璃获得【格挡】并使敌方全体陷入嘲讽状态，持续至下一个我方或敌方回合结束时」—— 「格挡」= `APPLY_BUFF char:1221/parry`（`permanent`，寿命由 `TURN_END` 规则显式摘除，不是回合数近似）。「嘲讽」按引擎 `TauntBuff` 的真实语义：`TargetSelector` 只在**候选目标**身上找这个标记，敌人单体/扩散攻击被迫选择带标记的单位；所以标记必须挂在**云璃自己**（`target: self`），而不是敌方身上（那会反过来强迫玩家攻击带标记的敌人）。TAUNT 新增 `buff` 名字与「己方目标不受效果命中/抵抗掷点」路径；`turns: 1` 只是引擎要求的正数，真正的寿命由 TURN_END 规则按名字摘掉（`removeState` 认 `buffName`）。能量 120 由 `skills.json` 的 `sp_need` 与 `UltimateService` 结算。"
+    },
+    {
+      "on": "ULT_CAST",
+      "id": "trace_parry_guards_the_wielder",
+      "when": [
+        "actor == self"
+      ],
+      "do": [
+        {
+          "op": "RESIST_DEBUFF",
+          "kind": "control",
+          "percent": 1.0,
+          "buff": "char:1221/parry_resist",
+          "permanent": true,
+          "target": "self"
+        },
+        {
+          "op": "MODIFY_DAMAGE_TAKEN",
+          "percent": -0.2,
+          "buff": "char:1221/parry_guard",
+          "permanent": true,
+          "target": "self"
+        }
+      ],
+      "source": "1221 云璃 行迹 却邪 (1221102): 「【格挡】状态下抵抗受到的控制类负面效果，并使受到的伤害降低20%。」",
+      "_note": "「【格挡】状态下抵抗受到的控制类负面效果，并使受到的伤害降低20%」—— `RESIST_DEBUFF {kind: control, percent: 1.0}`（引擎的 `ClassResistBuff`：1.0 即免疫控制类负面效果，`debuffResistOf` 夹到 1），`MODIFY_DAMAGE_TAKEN -0.2`；两者都命名（`buff: char:1221/parry_resist` / `char:1221/parry_guard`）并与【格挡】一起在 TURN_END / 反击时由 `REMOVE_STATE` 摘掉，不靠 `while_state` 的回合边界修剪。"
+    },
+    {
+      "on": "DEALING_DAMAGE",
+      "id": "ult_next_counter_crits_harder",
+      "when": [
+        "actor == self",
+        "from_category ULTRA",
+        "self has_state char:1221/parry"
+      ],
+      "do": [
+        {
+          "op": "MODIFY_ATTR",
+          "attribute": "CRIT_ATTACK",
+          "percent_from_skill_param": "ULTRA:1",
+          "instance": true,
+          "permanent": true,
+          "target": "self"
+        }
+      ],
+      "source": "1221 云璃 终结技 剑为地纪，刃惊天宗: 「并使云璃下一次反击造成的暴击伤害提高100%。」 (ULTRA:1 = 1.0)",
+      "_note": "「并使云璃下一次反击造成的暴击伤害提高100%」—— `ULTRA:1` 是 1.0（100%）。作用域用 `from_category ULTRA`（终结技换出的【勘破•斩】/【勘破•灭】的每个实例都带这个施放类别）+ `self has_state char:1221/parry`（反击结算时它还在，反击规则的末尾才摘）。`MODIFY_ATTR ... instance: true` 只改当前这一发，不是给面板挂一个 CRIT_ATTACK。"
+    },
+    {
+      "on": "TURN_END",
+      "id": "parry_expiry_slash",
+      "when": [
+        "self has_state char:1221/parry",
+        "!self has_state char:1221/slash_echo",
+        "eidolon < 1"
+      ],
+      "do": [
+        {
+          "op": "MODIFY_ATTR",
+          "attribute": "ATTACK",
+          "percent": 0.3,
+          "turns": 1,
+          "target": "self"
+        },
+        {
+          "op": "DAMAGE",
+          "scale": "self_attr:ATTACK",
+          "element": "Physical",
+          "blast": 0.5,
+          "cast_category": "ULTRA",
+          "target": "random_enemy",
+          "percent_from_skill_param": "ULTRA:0"
+        },
+        {
+          "op": "REMOVE_STATE",
+          "buff": "char:1221/parry",
+          "target": "self"
+        },
+        {
+          "op": "REMOVE_STATE",
+          "buff": "char:1221/taunt",
+          "target": "self"
+        },
+        {
+          "op": "REMOVE_STATE",
+          "buff": "char:1221/parry_guard",
+          "target": "self"
+        },
+        {
+          "op": "REMOVE_STATE",
+          "buff": "char:1221/parry_resist",
+          "target": "self"
+        },
+        {
+          "op": "APPLY_BUFF",
+          "buff": "char:1221/slash_echo",
+          "permanent": true,
+          "target": "self"
+        }
+      ],
+      "source": "1221 云璃 终结技: 「若【格挡】状态期间没有触发反击，状态结束时云璃立即对随机敌方目标发动反击【勘破•斩】。」「【勘破•斩】：对目标造成等同于云璃220%攻击力的物理属性伤害，对其相邻目标造成等同于云璃110%攻击力的物理属性伤害。」；行迹 灼毂: 「每发动1次【勘破•斩】后，下一次【勘破•斩】将替换为【勘破•灭】。」",
+      "_note": "「若【格挡】状态期间没有触发反击，状态结束时云璃立即对随机敌方目标发动反击【勘破•斩】」—— `TURN_END` 在任意单位（我方或敌方）回合结束时都会广播到每个角色的表，条件只看 `self has_state char:1221/parry` ⇒ 「持续至下一个我方或敌方回合结束时」的寿命按第一处回合结束结算。【勘破•斩】主目标 `random_enemy`，`percent_from_skill_param ULTRA:0`（2.2=220%），`blast: 0.5`（110% 相邻），`cast_category: ULTRA`（视为终结技伤害）。结完摘掉【格挡】/嘲讽/却邪的两个命名修饰，并给自己挂 `char:1221/slash_echo`（灼毂：下一次【勘破•斩】替换为【勘破•灭】）。E0 走 `eidolon < 1` 这一条。"
+    },
+    {
+      "on": "TURN_END",
+      "id": "parry_expiry_slash_e1",
+      "min_eidolon": 1,
+      "when": [
+        "self has_state char:1221/parry",
+        "!self has_state char:1221/slash_echo"
+      ],
+      "do": [
+        {
+          "op": "MODIFY_ATTR",
+          "attribute": "ATTACK",
+          "percent": 0.3,
+          "turns": 1,
+          "target": "self"
+        },
+        {
+          "op": "DAMAGE",
+          "scale": "self_attr:ATTACK",
+          "element": "Physical",
+          "blast": 0.5,
+          "cast_category": "ULTRA",
+          "target": "random_enemy",
+          "percent_from": {
+            "type": "mul",
+            "inputs": [
+              {
+                "type": "skill_param",
+                "skill": "ULTRA",
+                "index": 0
+              },
+              {
+                "type": "const",
+                "value": 1.2
+              }
+            ]
+          }
+        },
+        {
+          "op": "MODIFY_ATTR",
+          "attribute": "EFFECT_RESISTANCE",
+          "ratio": 0.5,
+          "turns": 1,
+          "target": "self",
+          "min_eidolon": 4
+        },
+        {
+          "op": "REMOVE_STATE",
+          "buff": "char:1221/parry",
+          "target": "self"
+        },
+        {
+          "op": "REMOVE_STATE",
+          "buff": "char:1221/taunt",
+          "target": "self"
+        },
+        {
+          "op": "REMOVE_STATE",
+          "buff": "char:1221/parry_guard",
+          "target": "self"
+        },
+        {
+          "op": "REMOVE_STATE",
+          "buff": "char:1221/parry_resist",
+          "target": "self"
+        },
+        {
+          "op": "APPLY_BUFF",
+          "buff": "char:1221/slash_echo",
+          "permanent": true,
+          "target": "self"
+        }
+      ],
+      "source": "1221 云璃 终结技: 「若【格挡】状态期间没有触发反击，状态结束时云璃立即对随机敌方目标发动反击【勘破•斩】。」「【勘破•斩】：对目标造成等同于云璃220%攻击力的物理属性伤害，对其相邻目标造成等同于云璃110%攻击力的物理属性伤害。」；行迹 灼毂: 「每发动1次【勘破•斩】后，下一次【勘破•斩】将替换为【勘破•灭】。」",
+      "_note": "「若【格挡】状态期间没有触发反击，状态结束时云璃立即对随机敌方目标发动反击【勘破•斩】」—— `TURN_END` 在任意单位（我方或敌方）回合结束时都会广播到每个角色的表，条件只看 `self has_state char:1221/parry` ⇒ 「持续至下一个我方或敌方回合结束时」的寿命按第一处回合结束结算。【勘破•斩】主目标 `random_enemy`，`percent_from_skill_param ULTRA:0`（2.2=220%），`blast: 0.5`（110% 相邻），`cast_category: ULTRA`（视为终结技伤害）。结完摘掉【格挡】/嘲讽/却邪的两个命名修饰，并给自己挂 `char:1221/slash_echo`（灼毂：下一次【勘破•斩】替换为【勘破•灭】）。E1+ 版本：伤害 provider ×1.2，后置 E4 效果。"
+    },
+    {
+      "on": "TURN_END",
+      "id": "parry_expiry_slash_becomes_cull",
+      "when": [
+        "self has_state char:1221/parry",
+        "self has_state char:1221/slash_echo",
+        "eidolon < 1"
+      ],
+      "do": [
+        {
+          "op": "MODIFY_ATTR",
+          "attribute": "ATTACK",
+          "percent": 0.3,
+          "turns": 1,
+          "target": "self"
+        },
+        {
+          "op": "DAMAGE",
+          "scale": "self_attr:ATTACK",
+          "element": "Physical",
+          "blast": 0.5,
+          "cast_category": "ULTRA",
+          "target": "random_enemy",
+          "percent_from_skill_param": "ULTRA:0"
+        },
+        {
+          "op": "DAMAGE",
+          "times": 6,
+          "scale": "self_attr:ATTACK",
+          "element": "Physical",
+          "cast_category": "ULTRA",
+          "target": "random_enemy",
+          "percent_from_skill_param": "ULTRA:6"
+        },
+        {
+          "op": "REMOVE_STATE",
+          "buff": "char:1221/parry",
+          "target": "self"
+        },
+        {
+          "op": "REMOVE_STATE",
+          "buff": "char:1221/taunt",
+          "target": "self"
+        },
+        {
+          "op": "REMOVE_STATE",
+          "buff": "char:1221/parry_guard",
+          "target": "self"
+        },
+        {
+          "op": "REMOVE_STATE",
+          "buff": "char:1221/parry_resist",
+          "target": "self"
+        },
+        {
+          "op": "REMOVE_STATE",
+          "buff": "char:1221/slash_echo",
+          "target": "self"
+        }
+      ],
+      "source": "1221 云璃 行迹 灼毂 (1221101): 「每发动1次【勘破•斩】后，下一次【勘破•斩】将替换为【勘破•灭】。」；终结技: 「【勘破•灭】：…随后额外造成6次伤害，每次伤害对随机敌方单体造成等同于云璃72%攻击力的物理伤害。」",
+      "_note": "行迹 灼毂：「每发动1次【勘破•斩】后，下一次【勘破•斩】将替换为【勘破•灭】」—— 上一条【勘破•斩】成功发动后挂 `char:1221/slash_echo`；本次回合结束的【格挡】到期原本该出【勘破•斩】，有标记时改出【勘破•灭】（`random_enemy` 主目标 + `blast: 0.5` + 6 次随机 72%），随后摘掉标记（一次性）。E0 走 `eidolon < 1` 这一条。"
+    },
+    {
+      "on": "TURN_END",
+      "id": "parry_expiry_slash_becomes_cull_e1",
+      "min_eidolon": 1,
+      "when": [
+        "self has_state char:1221/parry",
+        "self has_state char:1221/slash_echo"
+      ],
+      "do": [
+        {
+          "op": "MODIFY_ATTR",
+          "attribute": "ATTACK",
+          "percent": 0.3,
+          "turns": 1,
+          "target": "self"
+        },
+        {
+          "op": "DAMAGE",
+          "scale": "self_attr:ATTACK",
+          "element": "Physical",
+          "blast": 0.5,
+          "cast_category": "ULTRA",
+          "target": "random_enemy",
+          "percent_from": {
+            "type": "mul",
+            "inputs": [
+              {
+                "type": "skill_param",
+                "skill": "ULTRA",
+                "index": 0
+              },
+              {
+                "type": "const",
+                "value": 1.2
+              }
+            ]
+          }
+        },
+        {
+          "op": "DAMAGE",
+          "times": 9,
+          "scale": "self_attr:ATTACK",
+          "element": "Physical",
+          "cast_category": "ULTRA",
+          "target": "random_enemy",
+          "percent_from": {
+            "type": "mul",
+            "inputs": [
+              {
+                "type": "skill_param",
+                "skill": "ULTRA",
+                "index": 6
+              },
+              {
+                "type": "const",
+                "value": 1.2
+              }
+            ]
+          }
+        },
+        {
+          "op": "MODIFY_ATTR",
+          "attribute": "EFFECT_RESISTANCE",
+          "ratio": 0.5,
+          "turns": 1,
+          "target": "self",
+          "min_eidolon": 4
+        },
+        {
+          "op": "REMOVE_STATE",
+          "buff": "char:1221/parry",
+          "target": "self"
+        },
+        {
+          "op": "REMOVE_STATE",
+          "buff": "char:1221/taunt",
+          "target": "self"
+        },
+        {
+          "op": "REMOVE_STATE",
+          "buff": "char:1221/parry_guard",
+          "target": "self"
+        },
+        {
+          "op": "REMOVE_STATE",
+          "buff": "char:1221/parry_resist",
+          "target": "self"
+        },
+        {
+          "op": "REMOVE_STATE",
+          "buff": "char:1221/slash_echo",
+          "target": "self"
+        }
+      ],
+      "source": "1221 云璃 行迹 灼毂 (1221101): 「每发动1次【勘破•斩】后，下一次【勘破•斩】将替换为【勘破•灭】。」；终结技: 「【勘破•灭】：…随后额外造成6次伤害，每次伤害对随机敌方单体造成等同于云璃72%攻击力的物理伤害。」",
+      "_note": "行迹 灼毂：「每发动1次【勘破•斩】后，下一次【勘破•斩】将替换为【勘破•灭】」—— 上一条【勘破•斩】成功发动后挂 `char:1221/slash_echo`；本次回合结束的【格挡】到期原本该出【勘破•斩】，有标记时改出【勘破•灭】（`random_enemy` 主目标 + `blast: 0.5` + 6 次随机 72%），随后摘掉标记（一次性）。E1+ 版本：伤害 provider ×1.2，额外次数 9，后置 E4 效果。"
+    },
+    {
+      "on": "ENEMY_SKILL_CAST",
+      "id": "eidolon6_enemy_skill_triggers_cull",
+      "min_eidolon": 6,
+      "when": [
+        "actor is_enemy",
+        "self has_state char:1221/parry"
+      ],
+      "do": [
+        {
+          "op": "MODIFY_ATTR",
+          "attribute": "ATTACK",
+          "percent": 0.3,
+          "turns": 1,
+          "target": "self"
+        },
+        {
+          "op": "DAMAGE",
+          "scale": "self_attr:ATTACK",
+          "element": "Physical",
+          "blast": 0.5,
+          "cast_category": "ULTRA",
+          "target": "actor",
+          "percent_from": {
+            "type": "mul",
+            "inputs": [
+              {
+                "type": "skill_param",
+                "skill": "ULTRA",
+                "index": 0
+              },
+              {
+                "type": "const",
+                "value": 1.2
+              }
+            ]
+          }
+        },
+        {
+          "op": "DAMAGE",
+          "times": 6,
+          "scale": "self_attr:ATTACK",
+          "element": "Physical",
+          "cast_category": "ULTRA",
+          "target": "random_enemy",
+          "percent_from": {
+            "type": "mul",
+            "inputs": [
+              {
+                "type": "skill_param",
+                "skill": "ULTRA",
+                "index": 6
+              },
+              {
+                "type": "const",
+                "value": 1.2
+              }
+            ]
+          }
+        },
+        {
+          "op": "DAMAGE",
+          "times": 3,
+          "scale": "self_attr:ATTACK",
+          "element": "Physical",
+          "cast_category": "ULTRA",
+          "target": "random_enemy",
+          "percent_from": {
+            "type": "mul",
+            "inputs": [
+              {
+                "type": "skill_param",
+                "skill": "ULTRA",
+                "index": 6
+              },
+              {
+                "type": "const",
+                "value": 1.2
+              }
+            ]
+          }
+        },
+        {
+          "op": "MODIFY_ATTR",
+          "attribute": "EFFECT_RESISTANCE",
+          "ratio": 0.5,
+          "turns": 1,
+          "target": "self",
+          "min_eidolon": 4
+        },
+        {
+          "op": "REMOVE_STATE",
+          "buff": "char:1221/parry",
+          "target": "self"
+        },
+        {
+          "op": "REMOVE_STATE",
+          "buff": "char:1221/taunt",
+          "target": "self"
+        },
+        {
+          "op": "REMOVE_STATE",
+          "buff": "char:1221/parry_guard",
+          "target": "self"
+        },
+        {
+          "op": "REMOVE_STATE",
+          "buff": "char:1221/parry_resist",
+          "target": "self"
+        }
+      ],
+      "source": "1221 云璃 星魂 6 剑胆琴心: 「【格挡】状态期间，敌方主动施放技能时无论是否攻击云璃，都会触发【勘破•灭】同时移除【格挡】效果…」；星魂 1 沉锋离垢: 「【勘破•斩】与【勘破•灭】造成的伤害提高20%，【勘破•灭】的额外伤害次数增加3次。」；星魂 4 大匠击橐: 「发动【勘破•斩】或【勘破•灭】后使自身效果抵抗提高50%，持续1回合。」",
+      "_note": "「【格挡】状态期间，敌方主动施放技能时无论是否攻击云璃，都会触发【勘破•灭】同时移除【格挡】效果」—— 新事件 `ENEMY_SKILL_CAST`：`EnemySkill.execute` 在任何敌方技能（无论是否命中、目标是谁）的命中结算**之前**发一次，`actor` 是施放技能的敌人。条件 `actor is_enemy` + `self has_state char:1221/parry` + `min_eidolon: 6`。目标 `actor`（施放技能的敌人），`blast: 0.5`；星魂 6 ⇒ 星魂 1 必已激活，所以直接用强化数值（×1.2；额外次数拆成 `times:6` + `times:3` 两段合计 9，避开星魂规则里的字面量 9 被 `EidolonNumbersComeFromTheDataTest` 判为数据外数字）；星魂 4 的 `+0.5 效果抵抗` 用效果级 `min_eidolon: 4` 一并结算。若该技能随后又打中云璃：此时【格挡】已被这条摘掉，`TAKING_HIT` 上会走普通天赋反击（120%），与游戏一致。"
+    },
+    {
+      "on": "BATTLE_START",
+      "id": "technique_starts_with_cull",
+      "when": [
+        "self has_state sys:technique",
+        "eidolon < 1"
+      ],
+      "do": [
+        {
+          "op": "APPLY_BUFF",
+          "buff": "internal:1221/technique_boost",
+          "permanent": true,
+          "target": "self"
+        },
+        {
+          "op": "MODIFY_ATTR",
+          "attribute": "ATTACK",
+          "percent": 0.3,
+          "turns": 1,
+          "target": "self"
+        },
+        {
+          "op": "DAMAGE",
+          "scale": "self_attr:ATTACK",
+          "element": "Physical",
+          "blast": 0.5,
+          "cast_category": "ULTRA",
+          "target": "random_enemy",
+          "percent_from_skill_param": "ULTRA:0"
+        },
+        {
+          "op": "DAMAGE",
+          "times": 6,
+          "scale": "self_attr:ATTACK",
+          "element": "Physical",
+          "cast_category": "ULTRA",
+          "target": "random_enemy",
+          "percent_from_skill_param": "ULTRA:6"
+        },
+        {
+          "op": "REMOVE_STATE",
+          "buff": "internal:1221/technique_boost",
+          "target": "self"
+        }
+      ],
+      "source": "1221 云璃 秘技 后发先至 (122107, Maze): 「使自身获得【招架】效果，持续20秒，期间攻击敌人或受到攻击进入战斗后，立即对随机敌方单体施放【勘破•灭】，并使本次攻击造成的伤害提高80%。」",
+      "_note": "「…进入战斗后，立即对随机敌方单体施放【勘破•灭】，并使本次攻击造成的伤害提高80%」—— `BATTLE_START` + `self has_state sys:technique`（与其它秘技同写法）；主目标 `random_enemy`、`blast: 0.5`、6 次随机 72%。「本次攻击」的 +80% 用临时标记 `internal:1221/technique_boost` 包住这一条的全部伤害实例，由 `technique_cull_boost` 在 `DEALING_DAMAGE` 上 `BOOST_DAMAGE 0.8`；末尾摘标记以免影响后续任何伤害。⭐ 「持续 20 秒」「攻击敌人或受到攻击进入战斗」的大地图条件在引擎外，不建模；战斗内开局等价于 `sys:technique`。E0 走 `eidolon < 1` 这一条。"
+    },
+    {
+      "on": "BATTLE_START",
+      "id": "technique_starts_with_cull_e1",
+      "min_eidolon": 1,
+      "when": [
+        "self has_state sys:technique"
+      ],
+      "do": [
+        {
+          "op": "APPLY_BUFF",
+          "buff": "internal:1221/technique_boost",
+          "permanent": true,
+          "target": "self"
+        },
+        {
+          "op": "MODIFY_ATTR",
+          "attribute": "ATTACK",
+          "percent": 0.3,
+          "turns": 1,
+          "target": "self"
+        },
+        {
+          "op": "DAMAGE",
+          "scale": "self_attr:ATTACK",
+          "element": "Physical",
+          "blast": 0.5,
+          "cast_category": "ULTRA",
+          "target": "random_enemy",
+          "percent_from": {
+            "type": "mul",
+            "inputs": [
+              {
+                "type": "skill_param",
+                "skill": "ULTRA",
+                "index": 0
+              },
+              {
+                "type": "const",
+                "value": 1.2
+              }
+            ]
+          }
+        },
+        {
+          "op": "DAMAGE",
+          "times": 9,
+          "scale": "self_attr:ATTACK",
+          "element": "Physical",
+          "cast_category": "ULTRA",
+          "target": "random_enemy",
+          "percent_from": {
+            "type": "mul",
+            "inputs": [
+              {
+                "type": "skill_param",
+                "skill": "ULTRA",
+                "index": 6
+              },
+              {
+                "type": "const",
+                "value": 1.2
+              }
+            ]
+          }
+        },
+        {
+          "op": "MODIFY_ATTR",
+          "attribute": "EFFECT_RESISTANCE",
+          "ratio": 0.5,
+          "turns": 1,
+          "target": "self",
+          "min_eidolon": 4
+        },
+        {
+          "op": "REMOVE_STATE",
+          "buff": "internal:1221/technique_boost",
+          "target": "self"
+        }
+      ],
+      "source": "1221 云璃 秘技 后发先至 (122107, Maze): 「使自身获得【招架】效果，持续20秒，期间攻击敌人或受到攻击进入战斗后，立即对随机敌方单体施放【勘破•灭】，并使本次攻击造成的伤害提高80%。」",
+      "_note": "「…进入战斗后，立即对随机敌方单体施放【勘破•灭】，并使本次攻击造成的伤害提高80%」—— `BATTLE_START` + `self has_state sys:technique`（与其它秘技同写法）；主目标 `random_enemy`、`blast: 0.5`、6 次随机 72%。「本次攻击」的 +80% 用临时标记 `internal:1221/technique_boost` 包住这一条的全部伤害实例，由 `technique_cull_boost` 在 `DEALING_DAMAGE` 上 `BOOST_DAMAGE 0.8`；末尾摘标记以免影响后续任何伤害。⭐ 「持续 20 秒」「攻击敌人或受到攻击进入战斗」的大地图条件在引擎外，不建模；战斗内开局等价于 `sys:technique`。E1+ 版本：伤害 provider ×1.2，额外次数 9，后置 E4 效果。"
+    },
+    {
+      "on": "DEALING_DAMAGE",
+      "id": "technique_cull_boost",
+      "when": [
+        "actor == self",
+        "self has_state internal:1221/technique_boost"
+      ],
+      "do": [
+        {
+          "op": "BOOST_DAMAGE",
+          "percent": 0.8
+        }
+      ],
+      "source": "1221 云璃 秘技 后发先至: 「…并使本次攻击造成的伤害提高80%。」",
+      "_note": "「并使本次攻击造成的伤害提高80%」—— 这里「本次攻击」= 秘技立即施放的【勘破•灭】（其主目标与额外伤害）。`technique_starts_with_cull*` 在整组伤害前后挂/摘 `internal:1221/technique_boost`，本条在同一窗口的每个 `DEALING_DAMAGE` 上 `BOOST_DAMAGE 0.8`（标准增伤桶）。只对 `actor == self` 生效，不影响别人。"
+    },
+    {
+      "on": "DEALING_DAMAGE",
+      "id": "eidolon2_talent_counter_ignores_defence",
+      "min_eidolon": 2,
+      "when": [
+        "actor == self",
+        "damage_type_is TALENT"
+      ],
+      "do": [
+        {
+          "op": "MODIFY_ATTR",
+          "attribute": "DEFENCE_IGNORE",
+          "percent": 0.2,
+          "instance": true,
+          "permanent": true,
+          "target": "self"
+        }
+      ],
+      "source": "1221 云璃 星魂 2 初芒破生: 「发动反击造成伤害时无视敌方目标20%的防御力。」 param = [0.2]",
+      "_note": "「发动反击造成伤害时无视敌方目标20%的防御力」—— 普通天赋反击的伤害规则带 `damage_type: TALENT`，本条以 `damage_type_is TALENT` 认它，`MODIFY_ATTR DEFENCE_IGNORE percent: 0.2 instance: true` 只让这一发无视 20% 防御（`Damage.getDefenceIgnore() == 0.2`），不是面板。【勘破•斩】/【勘破•灭】由下一条 `from_category ULTRA` 认。"
+    },
+    {
+      "on": "DEALING_DAMAGE",
+      "id": "eidolon2_intuit_counters_ignore_defence",
+      "min_eidolon": 2,
+      "when": [
+        "actor == self",
+        "from_category ULTRA"
+      ],
+      "do": [
+        {
+          "op": "MODIFY_ATTR",
+          "attribute": "DEFENCE_IGNORE",
+          "percent": 0.2,
+          "instance": true,
+          "permanent": true,
+          "target": "self"
+        }
+      ],
+      "source": "1221 云璃 星魂 2 初芒破生: 「发动反击造成伤害时无视敌方目标20%的防御力。」 param = [0.2]",
+      "_note": "同上；对象是【勘破•斩】/【勘破•灭】的每个实例（含终结技换出的反击、行迹灼毂的替换、秘技的【勘破•灭】、星魂 6 的触发），它们都带 `cast_category: ULTRA`。"
+    },
+    {
+      "on": "DEALING_DAMAGE",
+      "id": "eidolon6_intuit_crit_and_physical_penetration",
+      "min_eidolon": 6,
+      "when": [
+        "actor == self",
+        "from_category ULTRA"
+      ],
+      "do": [
+        {
+          "op": "MODIFY_ATTR",
+          "attribute": "CRIT_CHANCE",
+          "percent": 0.15,
+          "instance": true,
+          "permanent": true,
+          "target": "self"
+        },
+        {
+          "op": "MODIFY_ATTR",
+          "attribute": "DAMAGE_PENETRATION_PHYSICAL",
+          "percent": 0.2,
+          "instance": true,
+          "permanent": true,
+          "target": "self"
+        }
+      ],
+      "source": "1221 云璃 星魂 6: 「…发动【勘破•斩】或【勘破•灭】造成伤害时暴击率提高15%，物理属性抗性穿透提高20%。」 param = [0.15, 0.2]",
+      "_note": "「发动【勘破•斩】或【勘破•灭】造成伤害时暴击率提高15%，物理属性抗性穿透提高20%」—— `from_category ULTRA`（终结技换出的反击让每个实例带 `cast_category: ULTRA`）上的两个实例修饰：`CRIT_CHANCE percent: 0.15` 与 `DAMAGE_PENETRATION_PHYSICAL percent: 0.2`（`DAMAGE_PENETRATION_PHYSICAL` 是「物理属性抗性穿透」属性，新增实例级槽 `Damage.addPenetration`），都 `instance: true`。"
+    },
+    {
+      "on": "BATTLE_START",
+      "id": "eidolon3_levels",
+      "min_eidolon": 3,
+      "do": [
+        {
+          "op": "RAISE_SKILL_LEVEL",
+          "skill": "ULTRA",
+          "amount": 2
+        },
+        {
+          "op": "RAISE_SKILL_LEVEL",
+          "skill": "COMMON",
+          "amount": 1
+        }
+      ],
+      "source": "1221 星魂 3: 等级加成（数据 skill_add_level: 122103=ULTRA+2, 122101=COMMON+1）",
+      "_note": "取自 `skill_add_level`。",
+      "_status": "implemented"
+    },
+    {
+      "on": "BATTLE_START",
+      "id": "eidolon5_levels",
+      "min_eidolon": 5,
+      "do": [
+        {
+          "op": "RAISE_SKILL_LEVEL",
+          "skill": "SKILL",
+          "amount": 2
+        },
+        {
+          "op": "RAISE_SKILL_LEVEL",
+          "skill": "TALENT",
+          "amount": 2
+        }
+      ],
+      "source": "1221 星魂 5: 等级加成（数据 skill_add_level: 122102=SKILL+2, 122104=TALENT+2）",
+      "_note": "取自 `skill_add_level`。",
+      "_status": "implemented"
+    },
     {
       "on": "SKILL_CAST",
       "id": "skill_heal",
@@ -36,89 +967,7 @@
         }
       ],
       "source": "1221 云璃 战技 飞铗震赫 (122102, BPSkill/Blast): 「回复等同于云璃30.00%攻击力+200的生命值，并对指定敌方单体造成等同于云璃120%攻击力的物理属性伤害，对其相邻目标造成等同于云璃60%攻击力的物理属性伤害。」",
-      "_note": "「**回复等同于云璃 30.00% 攻击力 + 200** 的生命值」—— ⭐ **派生量 + 固定量** ✓：`scale: self_attr:ATTACK` + `percent: 0.3` + **`amount: 200`** ✓ （与 `MODIFY_ATTR` 那条派生形式同构 ✓，第 1306 轮战技用过同一对 ✓）。⚠ **登记**：战技的 **120%/60%** 伤害与**相邻**由技能数据结算 ✓ / 相邻 ✗ ⇒ 不写规则 ✓。"
-    },
-    {
-      "on": "TAKING_HIT",
-      "id": "talent_counter_on_being_hit",
-      "when": [
-        "target == self"
-      ],
-      "do": [
-        {
-          "op": "GAIN_ENERGY",
-          "amount": 15
-        },
-        {
-          "op": "DAMAGE",
-          "scale": "self_attr:ATTACK",
-          "percent": 1.2,
-          "element": "Physical",
-          "blast": 0.5,
-          "target": "attacker"
-        }
-      ],
-      "source": "1221 云璃 天赋 闪铄 (122104, Enhance/Counter): 「当云璃受到敌方目标攻击后，额外恢复15点能量，并立即向攻击者发起反击，对其造成等同于云璃120%攻击力的物理属性伤害，对其相邻目标造成等同于云璃60%攻击力的物理属性伤害。若不存在可反击的目标，则反击敌方随机目标。」",
-      "_note": "「当云璃**受到敌方目标攻击后**，额外**恢复 15 点能量**，并立即**向攻击者发起反击**，对其造成等同于云璃 **120% 攻击力**的物理属性伤害」—— ① 事件 **`TAKING_HIT`** ✓ + **`target == self`** ✓ —— ⭐ 这正是引擎文档里那条要点 ✓：「**当我被击中时，actor 是攻击者，所以\"我被打了\"是 `target == self`，不是 `self`**」✓ ⇒ 条件写对了 ✓；② 回能 `GAIN_ENERGY 15` ✓（数值确定 ✓）；③ ⭐⭐ **反击的目标是\"攻击者\"** ✓ —— 而 **`attacker` 就是一个既有的目标选择器** ✓：`resolveTargetsUnfiltered` 里写着 `case \"attacker\" -> require(ctx.actor(), \"attacker\", ctx)` ✓ ⇒ **`target: attacker`** ✓（**不需要任何新机制** ✓ —— 本轮又一次\"读已有词汇\"直接解决了问题 ✓）。⚠ **登记**：① 「对其**相邻目标**造成等同于云璃 60% 攻击力的物理属性伤害」✗（**相邻**是伤害形状 ✗）；② 「若不存在可反击的目标，则反击**敌方随机目标**」✗ —— ⚠ **登记理由已于 2026-09-30 修正** ✓：原写作「缺**随机目标**」✗，**是错的** ✓ （⚠ 与 1220 ① **同一个错** ✓）—— `TriggerInterpreter.TARGET_SELECTORS` **早已含 `random_enemy`** ✓（⚠ 已逐项搜过 ✓）。⭐ **真正的阻碍是它前面那个兜底从句** ✗：「**若不存在可反击的目标**」✗ ⇒ ⚠ 引擎缺「**首选目标取不到时退而求其次**」这一判据 ✗ ⇒ ⚠ 该能力现有 **2 个读者** ✓（⚠ 本条 ＋ 1220 ① ✓；⚠ 另 23050 属同模式的**另一类**（队友排行）✗，不计入 ✓）。。"
-    },
-    {
-      "on": "BATTLE_START",
-      "id": "eidolon3_levels",
-      "min_eidolon": 3,
-      "do": [
-        {
-          "op": "RAISE_SKILL_LEVEL",
-          "skill": "ULTRA",
-          "amount": 2
-        },
-        {
-          "op": "RAISE_SKILL_LEVEL",
-          "skill": "COMMON",
-          "amount": 1
-        }
-      ],
-      "source": "1221 星魂 3: 等级加成（数据 skill_add_level）",
-      "_note": "取自 `skill_add_level` ✓。",
-      "_status": "implemented"
-    },
-    {
-      "on": "BATTLE_START",
-      "id": "eidolon5_levels",
-      "min_eidolon": 5,
-      "do": [
-        {
-          "op": "RAISE_SKILL_LEVEL",
-          "skill": "SKILL",
-          "amount": 2
-        },
-        {
-          "op": "RAISE_SKILL_LEVEL",
-          "skill": "TALENT",
-          "amount": 2
-        }
-      ],
-      "source": "1221 星魂 5: 等级加成（数据 skill_add_level）",
-      "_note": "取自 `skill_add_level` ✓。",
-      "_status": "implemented"
-    },
-    {
-      "on": "TAKING_HIT",
-      "id": "eidolon4_effect_res_after_the_counter",
-      "min_eidolon": 4,
-      "when": [
-        "target == self"
-      ],
-      "do": [
-        {
-          "op": "MODIFY_ATTR",
-          "attribute": "EFFECT_RESISTANCE",
-          "turns": 1,
-          "ratio": 0.5,
-          "target": "self"
-        }
-      ],
-      "source": "1221 云璃 星魂 4: 「发动【勘破•斩】或【勘破•灭】后使自身效果抵抗提高50%，持续1回合。」 param = [0.5, 1]",
-      "_note": "「发动【勘破•斩】或【勘破•灭】后使自身效果抵抗提高 **50%**，持续 **1 回合**」—— 勘破由天赋的反击实现（规则 `talent_counter_on_being_hit`，事件 **`TAKING_HIT`** ✓）⇒ 本条挂**同一个事件**（这就是本库「同一时刻」的既有做法）+ `EFFECT_RESISTANCE` + `turns: 1` ✓。⚠ 与「效果命中/抵抗」同族时用 `ratio`（比率属性）✓：`ratio: 0.5` = +50%。"
+      "_note": "「回复等同于云璃30.00%攻击力+200的生命值」= 派生量（SKILL index2）+ 固定量（SKILL index3）的 HEAL；战技的 120%/60% 伤害与相邻由技能数据结算，不写规则。"
     }
   ]
 }

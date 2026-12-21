@@ -115,6 +115,14 @@ public class SameEffectTwiceGuardTest {
             Map.entry("characters/1410.json :: MODIFY_ATTR|ATTACK|-0.15|all_enemies|3|false", 2),
             Map.entry("characters/1410.json :: MODIFY_ATTR|DEFENCE|-0.25|all_enemies|3|false", 2),
             Map.entry("characters/1504.json :: MODIFY_ATTR|CRIT_ATTACK|0.8|self|-|true", 2),
+            // 1221 云璃：行迹 真刚「施放反击时，云璃的攻击力提高30%，持续1回合」是**一句**，但反击有多个
+            // 施放入口（无格挡的天赋反击、格挡替换的【勘破•灭】、格挡到期【勘破•斩】/灼毂替换的【勘破•灭】、
+            // 星魂 6 的敌方技能触发、秘技开场【勘破•灭】）；每个入口的规则都要在伤害前加这同一个 +30%。
+            // one effect, many triggers。
+            Map.entry("characters/1221.json :: MODIFY_ATTR|ATTACK|0.3|self|1|false", 10),
+            // 1221 星魂 2「发动反击造成伤害时无视敌方目标20%的防御力」覆盖两族反击：普通天赋反击（damage_type
+            // TALENT）与【勘破•斩/灭】（from_category ULTRA）；一句、两个触发面，数值形状必须相同。
+            Map.entry("characters/1221.json :: MODIFY_ATTR|DEFENCE_IGNORE|0.2|self|-|true", 2),
             Map.entry("characters/1506.json :: MODIFY_DAMAGE_TAKEN||0.2|all_enemies|-|true", 2),
             Map.entry("characters/1512.json :: MODIFY_ATTR|ALL_DAMAGE_TYPE_BOOST|0.028|actor|1|false", 2),
             Map.entry("characters/8001.json :: MODIFY_ATTR|ATTACK|0.2|self|-|true", 2),

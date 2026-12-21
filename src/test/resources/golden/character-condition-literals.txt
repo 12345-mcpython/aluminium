@@ -153,7 +153,7 @@
 1220 DEALING_DAMAGE ult_damage_multiplier_when_unbroken | actor == self ;; from_skill ULTRA ;; !target has_state break:weakness
 1220 DEALING_DAMAGE trace_followup_crit_damage | actor == self
 1221 SKILL_CAST skill_heal | actor == self
-1221 TAKING_HIT talent_counter_on_being_hit | target == self
+1221 TAKING_HIT talent_counter_on_being_hit | target == self ;; actor is_enemy ;; !self has_state char:1221/parry
 1222 SKILL_CAST skill_party_heal | actor == self
 1222 ULT_CAST ult_befog_break_damage_taken | actor == self
 1222 ULT_CAST ult_party_heal | actor == self

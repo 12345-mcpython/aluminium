@@ -4596,6 +4596,66 @@
       ],
       "zh": "大地之诗同袍增伤(万分位)",
       "key": "char:1414/earth_ode_damage_ratio_bp"
+    },
+    {
+      "name": "char:1221/parry",
+      "owner": "1221",
+      "kind": "char",
+      "used_by": [
+        "1221"
+      ],
+      "zh": "格挡",
+      "key": "char:1221/parry"
+    },
+    {
+      "name": "char:1221/taunt",
+      "owner": "1221",
+      "kind": "char",
+      "used_by": [
+        "1221"
+      ],
+      "zh": "嘲讽（云璃的标记挂在云璃自己身上）",
+      "key": "char:1221/taunt"
+    },
+    {
+      "name": "char:1221/parry_guard",
+      "owner": "1221",
+      "kind": "char",
+      "used_by": [
+        "1221"
+      ],
+      "zh": "格挡减伤",
+      "key": "char:1221/parry_guard"
+    },
+    {
+      "name": "char:1221/parry_resist",
+      "owner": "1221",
+      "kind": "char",
+      "used_by": [
+        "1221"
+      ],
+      "zh": "格挡控制类负面效果免疫",
+      "key": "char:1221/parry_resist"
+    },
+    {
+      "name": "char:1221/slash_echo",
+      "owner": "1221",
+      "kind": "char",
+      "used_by": [
+        "1221"
+      ],
+      "zh": "灼毂：下一次勘破斩替换为勘破灭",
+      "key": "char:1221/slash_echo"
+    },
+    {
+      "name": "internal:1221/technique_boost",
+      "owner": "1221",
+      "kind": "internal",
+      "used_by": [
+        "1221"
+      ],
+      "zh": "秘技本次攻击伤害提高窗口",
+      "key": "internal:1221/technique_boost"
     }
   ]
 }
