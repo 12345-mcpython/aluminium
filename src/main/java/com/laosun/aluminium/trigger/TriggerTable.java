@@ -1217,7 +1217,9 @@ public class TriggerTable {
         String selector = TriggerTargets.normalizeSelector(written);
         boolean known = TriggerVocabulary.TARGET_SELECTORS.contains(selector)
                 || selector.startsWith(SelectorPrefix.ALLY_CID_PREFIX)
-                || selector.startsWith(SelectorPrefix.HOLDER_OF_PREFIX);
+                || selector.startsWith(SelectorPrefix.HOLDER_OF_PREFIX)
+                || selector.startsWith(SelectorPrefix.HIGHEST_STACKS_ENEMY_PREFIX)
+                || selector.startsWith(SelectorPrefix.LOWEST_STACKS_ENEMY_PREFIX);
         if (!known) {
             throw new IllegalArgumentException(
                     "rule states \"pick\": \"" + written + "\", which is not a target selector; known: "

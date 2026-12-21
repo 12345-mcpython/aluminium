@@ -166,6 +166,15 @@ public class Character extends CanHit {
     private int eidolonRank;
 
     /**
+     * Whether the character's 奇缘星魂 (EX rank) is equipped for this assembly.
+     *
+     * <p>Independent of {@link #eidolonRank}: an EX rank exists even at zero ordinary Eidolons.
+     * The flag is construction-time configuration like the relic suit; the mechanics themselves
+     * live in {@code game/ex_ranks/<cid>.json} and are merged only when this is {@code true}.
+     */
+    private boolean exRank;
+
+    /**
      * 参演编号 (Participant ID): the number printed beside every Elation skill, which decides in which order the
      * Elation characters cast inside 「阿哈时刻」 - the smaller the earlier.
      *
@@ -200,6 +209,7 @@ public class Character extends CanHit {
         // Configuration, not battle state: a copy is the same character, so it keeps its Eidolon ranks (the
         // `CanHit` copy constructor deliberately resets the per-battle things, and this is not one of them).
         this.eidolonRank = other.eidolonRank;
+        this.exRank = other.exRank;
         // Configuration, not battle state: a copy is the same character, so it keeps its 参演编号.
         this.performanceOrder = other.performanceOrder;
         this.triggerTable = other.triggerTable;
@@ -268,6 +278,7 @@ public class Character extends CanHit {
         private int cid;
         private int level = 1;
         private int eidolonRank;
+        private boolean exRank;
         private RelicSuit relicSuit = new RelicSuit();
         private Weapon weapon = new Weapon(0, 1, new Translate("EMPTY", "EMPTY"), "", 0, 0, 0, null, List.of());
         private boolean isPromote = false;
@@ -463,6 +474,17 @@ public class Character extends CanHit {
         }
 
         /**
+         * Equips or removes the character's 奇缘星魂 for this assembly.
+         *
+         * @param equipped whether the EX rank is equipped
+         * @return this builder
+         */
+        public Builder exRank(boolean equipped) {
+            this.exRank = equipped;
+            return this;
+        }
+
+        /**
          * Replaces where the base levels come from (tests and unusual assemblies).
          *
          * @param provider cid → slot → level
@@ -572,6 +594,7 @@ public class Character extends CanHit {
             character.setTriggerTable(triggerTable);
             validateUltraModes(character);
             character.setEidolonRank(eidolonRank);
+            character.setExRank(exRank);
             // 参演编号 comes from the character's own file header, on every assembly path (the factory, the replay
             // harness, a test that builds with builder()) - the same reason the slot levels are read here.
             character.setPerformanceOrder(cid <= 0

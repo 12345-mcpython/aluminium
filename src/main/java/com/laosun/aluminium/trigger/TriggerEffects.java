@@ -855,6 +855,11 @@ public final class TriggerEffects {
         Double repeatChance = repeatFactor == null ? null
                 : TriggerMagnitudes.baseChanceOf(magnitude, ctx.firing());
         for (CanHit target : ctx.targets()) {
+            // A live counter whose ceiling was raised keeps that higher ceiling on later additions,
+            // even when the adding rule was authored with the base cap. Reader: Jing Yuan EX rank.
+            boolean pendingRaise = target.getBuffManager().stackMaxOf(name) == 0
+                    && target.getBuffManager().stackCapFor(name, cap) > cap;
+            int targetCap = target.getBuffManager().stackCapFor(name, cap);
             int attempts = repeatFactor == null ? 1 : 99;
             double attemptChance = repeatChance == null ? 1.0 : repeatChance;
             for (int attempt = 0; attempt < attempts; attempt++) {
@@ -863,7 +868,7 @@ public final class TriggerEffects {
                     // 「累计**溢出**的层数」: layers the counter cannot take go to a BANK counter instead of being dropped. No
                     // sentence elsewhere states one, so the field is opt-in and absent = old behaviour.
                     String credited = name;
-                    int creditedCap = cap;
+                    int creditedCap = targetCap;
                     if (args.overflowTo() != null && !args.overflowTo().isBlank()
                             && target.getBuffManager().stacksOf(credited) >= creditedCap) {
                         credited = args.overflowTo().trim();
@@ -907,6 +912,10 @@ public final class TriggerEffects {
                         continue;                   // the roll failed: no layer, and no STACK_GAINED to announce
                     }
                     appliedAny = true;
+                    if (pendingRaise) {
+                        target.getBuffManager().consumeStackCapBonus(name);
+                        pendingRaise = false;
+                    }
                     // 「每获得 1 层【X】」: one firing PER LAYER, so a rule that pays "3 energy each" needs no arithmetic.
                     // ⚠ A rule that adds a counter itself must not listen to its own event without a guard.
                     if (ctx.battle() != null) {

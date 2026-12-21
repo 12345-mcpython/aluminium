@@ -202,10 +202,12 @@ public final class TriggerInterpreter {
         // A rule-level `pick`: resolved ONCE, before any effect runs, so several effects can name the same randomly chosen
         // unit. The stack in Battle keeps a nested firing (an effect that triggers another rule) from leaking its pick.
         boolean picked = battle != null && rule != null && rule.pick() != null && !rule.pick().isBlank();
+        boolean pickEntered = false;
         try {
             if (picked) {
                 battle.beginRulePick(TriggerTargets.resolveSelector(
                         TriggerTargets.normalizeSelector(rule.pick()), null, ctx));
+                pickEntered = true;
             }
             // Every effect of every rule passes through here, so this is the one seam that can name the rule a failure came
             // from: the context's own rule id is empty on the paths that resolve a target before a rule scope exists
@@ -221,7 +223,7 @@ public final class TriggerInterpreter {
                 throw new IllegalStateException(message + " [rule: " + id + "]", failure);
             }
         } finally {
-            if (picked) {
+            if (pickEntered) {
                 battle.endRulePick();
             }
         }
@@ -2458,7 +2460,6 @@ public final class TriggerInterpreter {
         return category;
     }
 }
-
 
 
 

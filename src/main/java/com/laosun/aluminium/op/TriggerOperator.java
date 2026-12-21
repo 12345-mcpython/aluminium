@@ -35,6 +35,11 @@ public enum TriggerOperator {
     ADD_DAMAGE(true),
     ADD_ELEMENTAL_WEAKNESS(true),
     ADD_STACK(true),
+    /**
+     * 「【神君】攻击段数上限提高 N 层」: raises the ceiling of existing marks of a named
+     * {@link com.laosun.aluminium.buff.StackBuff} counter on every target. Reader: 1204's EX rank.
+     */
+    RAISE_STACK_MAX(true),
     ADVANCE(true),
     APPLY_BUFF(true),
     APPLY_CONTROL(true),

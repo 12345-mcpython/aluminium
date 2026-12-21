@@ -2,7 +2,9 @@ package com.laosun.aluminium.utils;
 
 import com.laosun.aluminium.content.Constant;
 import com.laosun.aluminium.content.GameData;
+import com.laosun.aluminium.data.ExRanks;
 import com.laosun.aluminium.data.Memosprites;
+import com.laosun.aluminium.data.TriggerTables;
 import com.laosun.aluminium.energy.EnergyProvider;
 import com.laosun.aluminium.energy.NoConventionalEnergyProvider;
 import com.laosun.aluminium.entity.Character;
@@ -183,6 +185,17 @@ public final class CharacterFactory {
     }
 
     /**
+     * The full entry point, also choosing whether the character wears the 奇缘星魂 (EX rank).
+     *
+     * <p>EX rank is independent of the ordinary Eidolon rank; its rules are merged from
+     * {@code game/ex_ranks/<cid>.json} only for this assembly when {@code exRank} is true.
+     */
+    public static Character create(int cid, int level, boolean promoted, Weapon weapon, RelicSuit relicSuit,
+                                   int eidolonRank, boolean exRank) {
+        return create(GameData.DEFAULT, cid, level, promoted, weapon, relicSuit, eidolonRank, exRank);
+    }
+
+    /**
      * The same, reading the character's base row from a chosen data pack.
      *
      * <p>The pack currently supplies the character row; skills and traces still resolve through the
@@ -193,13 +206,28 @@ public final class CharacterFactory {
      */
     public static Character create(GameData data, int cid, int level, boolean promoted, Weapon weapon,
                                    RelicSuit relicSuit, int eidolonRank) {
+        return create(data, cid, level, promoted, weapon, relicSuit, eidolonRank, false);
+    }
+
+    /**
+     * The same, with the optional 奇缘星魂 (EX rank) equipped for this assembly.
+     *
+     * @param exRank whether this character's EX-rank mechanics and kit are active
+     */
+    public static Character create(GameData data, int cid, int level, boolean promoted, Weapon weapon,
+                                   RelicSuit relicSuit, int eidolonRank, boolean exRank) {
         if (eidolonRank < 0 || eidolonRank > Constant.EIDOLON_MAX_RANK) {
             throw new IllegalArgumentException(
                     "eidolonRank must be 0-" + Constant.EIDOLON_MAX_RANK + " (0 = no Eidolons), got "
                             + eidolonRank);
         }
+        if (exRank && !ExRanks.exists(cid)) {
+            throw new IllegalArgumentException(
+                    "character " + cid + " has no EX rank to equip (data/ex_ranks.json has no row for it)");
+        }
         boolean enhancedSkills = data.triggerTables().of(cid).isEnhancedSkills();
         Character.Builder builder = Character.builder().cid(cid).level(level).eidolonRank(eidolonRank)
+                .exRank(exRank)
                 .characterDataProvider(data.characters()::get)
                 .skillTraces(data.skillTraces())
                 .skills(data.skillsFor(cid, enhancedSkills));
@@ -221,6 +249,9 @@ public final class CharacterFactory {
         // assembly point as a relic set's -- one line, because the create method already receives the Weapon.
         if (weapon != null) {
             table = table.plus(data.weaponTriggerTables().of(weapon.getWid(), weapon.getRank()));
+        }
+        if (exRank) {
+            table = requireReadableResources(cid, table.plus(TriggerTables.exRank(cid)));
         }
         builder = builder.triggerTable(table);
         Character character = builder.build();

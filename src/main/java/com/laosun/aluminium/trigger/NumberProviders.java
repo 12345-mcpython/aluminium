@@ -1,5 +1,6 @@
 package com.laosun.aluminium.trigger;
 
+import com.laosun.aluminium.data.ExRanks;
 import com.laosun.aluminium.entity.CanHit;
 import com.laosun.aluminium.entity.Character;
 import com.laosun.aluminium.model.NumberProvider;
@@ -35,6 +36,8 @@ public final class NumberProviders {
      */
     static final Set<String> TYPES = Set.of(
             "const", "skill_param", "cast_param", "summon_param", "resource", "attr", "hp_percent", "stacks",
+            // A parameter of the equipped 奇缘星魂 (EX rank) row; index is the description's #N - 1.
+            "ex_param",
             // "目标每有 1 个负面效果" (1006 Eidolon 1): a debuff COUNT as a number.
             "debuffs",
             // "场上每有 1 个敌方目标" (1312 Eidolon 1): a head COUNT.
@@ -71,6 +74,7 @@ public final class NumberProviders {
             case "cast_param" -> TriggerMagnitudes.castParamValue(effect, ctx, String.valueOf(requireIndex(provider)));
             case "summon_param" -> TriggerMagnitudes.summonSkillParamValue(effect, ctx,
                     requireSlot(provider) + ":" + requireIndex(provider));
+            case "ex_param" -> exParamOf(provider, ctx);
             case "resource" -> resourceOf(provider, ctx);
             case "add" -> fold(provider, effect, ctx, "add", 0.0, (left, right) -> left + right);
             case "mul" -> fold(provider, effect, ctx, "mul", 1.0, (left, right) -> left * right);
@@ -217,6 +221,7 @@ public final class NumberProviders {
                 requireSlot(provider);
                 requireIndex(provider);
             }
+            case "ex_param" -> requireIndex(provider);
             case "resource" -> {
                 if (provider.getResource() == null || provider.getResource().isBlank()) {
                     throw new IllegalArgumentException("\"" + field + "\" of type \"resource\" needs \"resource\" "
@@ -436,6 +441,29 @@ public final class NumberProviders {
         }
         double raw = owner.getResources().get(provider.getResource().trim()).exactValue();
         return Boolean.TRUE.equals(provider.getBasisPoints()) ? raw / 10000.0 : raw;
+    }
+
+    /**
+     * One parameter of the rule owner's equipped 奇缘星魂, read from {@code data/ex_ranks.json}.
+     *
+     * <p>The index is zero-based, like {@code skill_param}: the description's {@code #1} is index 0.
+     * Refused loudly when the owner has no EX rank equipped or the index is outside its row.
+     */
+    private static double exParamOf(NumberProvider provider, TriggerContext ctx) {
+        int index = requireIndex(provider);
+        if (!(ctx.owner() instanceof Character owner)) {
+            throw new IllegalStateException("an \"ex_param\" provider needs its rule owner to be a character");
+        }
+        if (!owner.isExRank()) {
+            throw new IllegalStateException("an \"ex_param\" provider was read for " + owner.getName()
+                    + ", who has no 奇缘星魂 equipped");
+        }
+        ExRanks.ExRank rank = ExRanks.of(owner.getCid());
+        if (rank == null || index < 0 || index >= rank.param().size()) {
+            throw new IllegalStateException("EX-rank parameter #" + (index + 1) + " is outside "
+                    + owner.getName() + "'s row");
+        }
+        return rank.param().get(index);
     }
 
     /**

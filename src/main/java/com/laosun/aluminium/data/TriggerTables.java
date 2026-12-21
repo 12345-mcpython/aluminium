@@ -100,6 +100,9 @@ public final class TriggerTables {
      */
     private static final Map<Integer, TriggerTable> CACHE = new HashMap<>();
 
+    /** EX-rank rules live in their own directory and are merged only when the EX rank is equipped. */
+    private static final Map<Integer, TriggerTable> EX_RANK_CACHE = new HashMap<>();
+
 
     /**
      * Gson instance for this loader.
@@ -231,6 +234,29 @@ public final class TriggerTables {
             }
             TriggerTable loaded = load(cid);
             CACHE.put(cid, loaded);
+            return loaded;
+        }
+    }
+
+    /**
+     * The mechanics belonging to a character's EX rank, from {@code game/ex_ranks/<cid>.json}.
+     *
+     * <p>Kept out of {@link #of(int)} on purpose: an EX rank is optional equipment, so its
+     * rules must not be compiled into a character that did not equip it. A character with no
+     * EX-rank file answers {@link TriggerTable#EMPTY}; an invalid file fails loudly like any
+     * other trigger file.
+     *
+     * @param cid the character id
+     * @return the EX-rank table, or empty when this character has none
+     */
+    public static TriggerTable exRank(int cid) {
+        synchronized (EX_RANK_CACHE) {
+            TriggerTable cached = EX_RANK_CACHE.get(cid);
+            if (cached != null) {
+                return cached;
+            }
+            TriggerTable loaded = load(cid, "/game/ex_ranks/" + cid + ".json");
+            EX_RANK_CACHE.put(cid, loaded);
             return loaded;
         }
     }

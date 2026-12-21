@@ -53,6 +53,7 @@ public final class OpRegistry {
             new ApplyDotOp(),
             new ApplyRandomDotOp(),
             new AddStackOp(),
+            new RaiseStackMaxOp(),
             new TauntOp(),
             new ExtendBuffOp(),
             new ReplaceSkillOp(),

@@ -38,11 +38,23 @@ public class StackBuff extends AbstractBuff {
     /**
      * How many marks this counter accepts ({@code 1} = a plain flag) - read by {@code BuffManager.addStackable}.
      */
-    private final int maxStacks;
+    private int maxStacks;
 
     @Override
     public int maxStacks() {
         return maxStacks;
+    }
+
+    /**
+     * Raises this counter's ceiling by {@code delta} (never below one).
+     *
+     * <p>Reader: Jing Yuan's EX rank raises Lightning-Lord's hits-per-action ceiling from ten to thirty.
+     * The marks already attached keep their own identity; only the cap changes.
+     *
+     * @param delta how many more marks this counter accepts
+     */
+    public void raiseMaxStacks(int delta) {
+        maxStacks = Math.max(1, maxStacks + delta);
     }
 
     /**

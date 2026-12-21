@@ -53,7 +53,8 @@ public final class TriggerValidator {
             // The energy bar's overflow allowance: 1512's 「终结技最多储存 2 次」 states it as ONE FULL BAR, so the magnitude
             // has to be read off her own Max Energy rather than written as a number.
             "RAISE_ENERGY_BANK",
-            "ABSORB_DAMAGE", "RESIST_DEBUFF", "BREAK_DAMAGE", "DELAY", "REDUCE_TOUGHNESS");
+            "ABSORB_DAMAGE", "RESIST_DEBUFF", "BREAK_DAMAGE", "DELAY", "REDUCE_TOUGHNESS",
+            "RAISE_STACK_MAX");
 
     /**
      * Every legacy magnitude field. Stating one beside {@code value} would be two answers to one question; the pair
@@ -1687,5 +1688,4 @@ public final class TriggerValidator {
             "next_turn_start", "next_elation_skill");
 
 }
-
 

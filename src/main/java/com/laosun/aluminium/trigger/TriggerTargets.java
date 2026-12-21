@@ -200,11 +200,11 @@ public final class TriggerTargets {
                 }
                 // 「叠加给场上存活的【烬煨】层数最低的敌人」 (1218 Jiaoqiu's Eidolon 6): ONE enemy, picked by a counter rather than
                 // by health — the counterpart of `lowest_hp_ally`, which is our side and reads HP. Ties keep roster order.
+                if (selector.startsWith(SelectorPrefix.HIGHEST_STACKS_ENEMY_PREFIX)) {
+                    String state = selector.substring(SelectorPrefix.HIGHEST_STACKS_ENEMY_PREFIX.length()).trim();
+                    yield require(highestStackedEnemy(ctx, state), selector, ctx);
+                }
                 if (selector.startsWith(SelectorPrefix.LOWEST_STACKS_ENEMY_PREFIX)) {
-                    if (selector.startsWith(SelectorPrefix.HIGHEST_STACKS_ENEMY_PREFIX)) {
-                        String state = selector.substring(SelectorPrefix.HIGHEST_STACKS_ENEMY_PREFIX.length()).trim();
-                        yield require(highestStackedEnemy(ctx, state), selector, ctx);
-                    }
                     String state = selector.substring(SelectorPrefix.LOWEST_STACKS_ENEMY_PREFIX.length()).trim();
                     yield require(lowestStackedEnemy(ctx, state), selector, ctx);
                 }
