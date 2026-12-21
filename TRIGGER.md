@@ -468,6 +468,8 @@ WAIVE_SKILL_COST
   `HP_CONSUMED`（1205 的天赋充能、累计损失生命和星魂 4 都据此读到“把当前生命设为 50%”），**升高静默**——它不是 `HEAL`，
   不吃受疗加成、不触发「接受治疗后」的转化。读者：1205 终结技。
 - **`REDUCE_TOUGHNESS`**：**固定点数**削韧，**背后没有伤害实例**（「额外造成 20 点火属性固定削韧」）。数值照常写 `amount` / `scale`+`percent` 或 `value` 提供器（「等同于其韧性上限 25%」= `toughness` 读者）。它走 `Battle.reduceToughness`，所以弱点判定、击破与击破伤害和技能自带的削韧**同一条口径**；`element` 缺省取攻击者自己的属性，`ignoreWeakness: true` 则不看弱点照削。攻击者是事件的 `actor`（条款挂在别人攻击上时），没有则规则主人。读者：1321 行迹「弃旧，恋新」与星魂 1。
+- **秘技开场的默认削韧**：`markTechniqueUsed` 的每个角色在 `startBattle()` 里按槽 7 的 `stance_list.single` 对全体存活且弱于该元素的敌人做一次固定削韧（走同一个 `reduceToughness` / `SkillCategory.MAZE`）。内容已经用 `DAMAGE { skill: "TECHNIQUE", stance: ... }` 显式写出该次秘技削韧，或该秘技只命中随机单体并由内容自行写 `REDUCE_TOUGHNESS` / `DAMAGE.stance` 时，以内容为准，不再叠加默认（判据 `TechniqueOpeningToughnessTest`、`TechniqueOpeningDamageTest`）。读者：1005/1205/1206/1214/1218/1301/1308/1317/1408/1414/1505 等秘技入场。
+- **忆灵面板的 `source: "resource:<名字>"`**：读该队伍资源的**上限**（`Battle.partyResourceMaxValue`：声明的 `max` 加上战斗内抬升），不是当前值；因此 1407 的死龙在【新蕊】仍为 0 的秘技开场也有【新蕊】上限 100% 的生命上限。读者：`memosprites/1407.json` 的 HEALTH 条目；判据 `CastoriceTechniqueTest`。
 - **`BOOST_TOUGHNESS` 的 `buff`**：可选具名身份。同名加成再次施加时**刷新**而不是相加，未命名仍保持不同来源相加；读者：1321 战技与秘技共用 `char:1321/zone_efficiency`，重复开启结界不把全队 50% 效率叠成 100%，大丽花倒下时也按该名撤掉。
 - **`ADD_ELEMENTAL_WEAKNESS` 的元素来源**：除元素名外还有 `party_first`、`random_absent` 与 **`holders_of:<状态>`** —— 规则主人一侧**存活的**该状态持有者各自的属性（去重、按站位顺序）；没有人持有时**什么都不加**（不报错）。读者：1321 终结技【败谢】「添加所有【共舞者】属性的弱点」。
 - **`SHARE_DAMAGE`**（只在 `DEALING_DAMAGE` 上）：`{"percent": 0.65, "target": "self"}` 表示「这一发的 65% **由目标承担**」—— 本发只保留 35%，并按**同元素/同攻击者/同 65% 基数**给 `target` 另开一发（走它自己的防御/抗性区，结算在当次之后）。读者：1208 符玄【穷观阵】。
