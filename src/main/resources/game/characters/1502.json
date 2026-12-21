@@ -421,6 +421,23 @@
       ],
       "source": "1502 爻光 天赋 屏开千光，遍观自在: 「爻光持有【好活当赏】时：使我方目标施放攻击后触发【大吉大利】效果，对随机1个击中的目标额外造成1次20.00%的对应属性欢愉伤害，本次攻击若消耗战技点，则额外触发1次【大吉大利】效果。触发【大吉大利】效果时若攻击者欢愉度低于爻光，则该次欢愉伤害使用爻光欢愉度来计算。触发【大吉大利】效果不视为1次攻击。」 天赋 Lv10 = [0.2]",
       "_note": "天赋第一句后半：「本次攻击若消耗战技点，则额外触发1次【大吉大利】效果」。与基础 `talent_lucky_followup` 同事件同伤害模板；本规则额外门 `skill_point_spent_this_cast >= 1`，所以普通攻击不触发，真实付费的战技在基础一次之外再触发一次。该数值变量只认真实正数扣点（Battle.onSkillPointSpent 记录了 CastService 的支付，beginCast 将其带入当前施放窗口）；被WAIVE_SKILL_COST/免战技点减费的战技没有扣点回调，读0不触发，不能拿 from_category BPSKILL 顶替。多付也仍只额外1次。DAMAGE仍带 `elation_boost_from_owner_if_higher:true`，第二条触发同样遵循较高欢愉度。判据 `YaoGuangSpentSkillPointTalentTest`。"
+    },
+    {
+      "on": "BATTLE_START",
+      "id": "technique_autocasts_skill",
+      "when": [
+        "self has_state sys:technique"
+      ],
+      "do": [
+        {
+          "op": "CAST_SKILL",
+          "skill": "SKILL",
+          "target": "self"
+        }
+      ],
+      "source": "1502 爻光 秘技 浮光过隙，百无禁忌：「使用秘技后，使下一次战斗开始时自动触发1次战技，此次触发不消耗战技点。」",
+      "_note": "`BATTLE_START` + `self has_state sys:technique` ⇒ `CAST_SKILL { skill: SKILL, target: self }`；命令施放走战技的真实规则（`skill_opens_the_zone` / `zone_pays_three_laughs_after_skill`）且 `CAST_SKILL` 不经战技点 ⇒「不消耗战技点」✓。⭐ 场外的「击碎可破坏物得红包、每周最多8个」是地图/周常层，未建模。判据 `YaoGuangTest.theTechniqueAutoCastsTheSkillWithoutSpendingSkillPoints`。",
+      "_status": "implemented"
     }
   ],
   "resources": [
