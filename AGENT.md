@@ -194,6 +194,7 @@
   （植入时按**真插进去的元素**减抗，且「原有弱点」时不触发）；`IMPLANT_RESTRICTED_WEAKNESS { resistance_down }`
   （1506 E6【禁限弱点】：永久全属性弱点，正基础抗性归0、零基础抗性改−N，`Enemy.baseResistanceAgainst` 单点供 DamageService；判据 `SilverWolfForbiddenWeaknessTest`）。
   秘技入场的默认固定削韧读槽 7 `stance_list.single`（对全体弱点相符的敌人；内容显式 `DAMAGE.skill: TECHNIQUE` + `stance` 或单目标 `REDUCE_TOUGHNESS`/`stance` 时不叠默认，判据 `TechniqueOpeningToughnessTest`）；忆灵面板的 `resource:<名>` 读该队伍资源上限（不是当前值，判据 `CastoriceTechniqueTest`）。
+  奇缘星魂是独立于普通星魂/强化星魂的装备：`data/ex_ranks.json`（生成自 `AvatarExRankConfig`，按角色 id）给名称、描述、原始参数与养成成本；`CharacterFactory.create(..., exRank=true)` 只并入 `game/ex_ranks/<cid>.json` 的规则/资源，`Character.isExRank` 随组装携带。规则用 `NumberProvider {type:"ex_param", index}` 读该行参数；`RAISE_STACK_MAX` 抬活层数上限（含无层时待生效、首层消费）；规则级 `pick` 接受 `highest_stacks_enemy:<状态>`。读者 1204/1213/1308，判据 `JingYuanExRankTest`、`DanHengExRankTest`、`AcheronExRankTest`、`ExRankDataTest`。
   `DAMAGE` 的 `stack_cost_buff` + `stack_cost_per_hit`（无 `times`/`times_from` 时按当前层数和存活目标逐发续打，每发真正命中前才扣层）+ `stack_cost_record`（清零后累加实际扣层，供后续返还读）；读者 1504 强化天赋逐发耗 4 层【婪酣】、击杀转标续打（判据 `StackCostDamageTest`、`AshveilChainTest`）。
   `DAMAGE` 的 `times_from: "target_stacks:<计数器>"`：对每个候选目标分别按它自己的层数重复结算（不与 split/stack_cost 同用）；读者 1410 海瑟音结界报复 DoT（判据 `TargetStacksDamageTest`、`HysilensBarrierRetaliationTest`）。
   `RAISE_SKILL_LEVEL { skill_id }`（不带 `memosprite`）可提升角色自己没有 `SkillType` 命名的数据槽位（1506 E3 的强化普攻与盲盒子技能8/10/12/18）；`CanHit.skillLevel` 对 Character 同时读该 per-battle 数据槽等级，命中同一行时优先数据槽、不与 SkillType raise 相加（判据 `SilverWolfLV999EidolonLevelsTest`）。

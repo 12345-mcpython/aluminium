@@ -424,7 +424,7 @@ _note  _source  _status  _gaps  _divergences  _changelog  _literal_reason  _comm
 
 ## 5. 效果
 
-### 5.1 引擎能执行的 op（wired 闭集，共 78 个）
+### 5.1 引擎能执行的 op（wired 闭集，共 79 个）
 
 ```
 ABSORB_DAMAGE            ADD_DAMAGE               ADD_ELEMENTAL_WEAKNESS   ADD_STACK
@@ -442,6 +442,7 @@ BREAK_DAMAGE            EXTEND_BREAK
 GAIN_RANDOM_RESOURCE
 SPEND_LEAST_RESOURCE
 RAISE_ENERGY_TO          RAISE_RESOURCE_CAP       RAISE_RESOURCE_MAX       RAISE_SKILL_HITS
+RAISE_STACK_MAX
 RAISE_SKILL_LEVEL        RAISE_SKILL_MULTIPLIER   RAISE_SKILL_POINT_CAP    REGISTER_HEAL_BONUS
 REMOVE_BUFF              REMOVE_COUNTDOWN         REMOVE_RESOURCE          REMOVE_STACK
 REMOVE_STATE             REPLACE_SKILL            RESERVE_MAX_HP           RESET_RESOURCE_CAP
@@ -468,6 +469,7 @@ WAIVE_SKILL_COST
   `HP_CONSUMED`（1205 的天赋充能、累计损失生命和星魂 4 都据此读到“把当前生命设为 50%”），**升高静默**——它不是 `HEAL`，
   不吃受疗加成、不触发「接受治疗后」的转化。读者：1205 终结技。
 - **`REDUCE_TOUGHNESS`**：**固定点数**削韧，**背后没有伤害实例**（「额外造成 20 点火属性固定削韧」）。数值照常写 `amount` / `scale`+`percent` 或 `value` 提供器（「等同于其韧性上限 25%」= `toughness` 读者）。它走 `Battle.reduceToughness`，所以弱点判定、击破与击破伤害和技能自带的削韧**同一条口径**；`element` 缺省取攻击者自己的属性，`ignoreWeakness: true` 则不看弱点照削。攻击者是事件的 `actor`（条款挂在别人攻击上时），没有则规则主人。读者：1321 行迹「弃旧，恋新」与星魂 1。
+- **`RAISE_STACK_MAX`**：把 `target` 上**具名 `StackBuff` 计数器**的 `maxStacks` 抬高 `value`/`amount`（读者 1204 奇缘星魂：神君段数上限 10→30；1213 奇缘星魂：逆鳞 3→4）。对一个已经存在的计数器，同步抬高其所有已附加层；在还没有层时先记待生效加额，首次落层消费该加额不会重复叠加。之后带旧上限的 `ADD_STACK` 取「声明上限与现有层上限的较大者」，所以旧内容不用逐条改写。
 - **秘技开场的默认削韧**：`markTechniqueUsed` 的每个角色在 `startBattle()` 里按槽 7 的 `stance_list.single` 对全体存活且弱于该元素的敌人做一次固定削韧（走同一个 `reduceToughness` / `SkillCategory.MAZE`）。内容已经用 `DAMAGE { skill: "TECHNIQUE", stance: ... }` 显式写出该次秘技削韧，或该秘技只命中随机单体并由内容自行写 `REDUCE_TOUGHNESS` / `DAMAGE.stance` 时，以内容为准，不再叠加默认（判据 `TechniqueOpeningToughnessTest`、`TechniqueOpeningDamageTest`）。读者：1005/1205/1206/1214/1218/1301/1308/1317/1408/1414/1505 等秘技入场。
 - **忆灵面板的 `source: "resource:<名字>"`**：读该队伍资源的**上限**（`Battle.partyResourceMaxValue`：声明的 `max` 加上战斗内抬升），不是当前值；因此 1407 的死龙在【新蕊】仍为 0 的秘技开场也有【新蕊】上限 100% 的生命上限。读者：`memosprites/1407.json` 的 HEALTH 条目；判据 `CastoriceTechniqueTest`。
 - **`BOOST_TOUGHNESS` 的 `buff`**：可选具名身份。同名加成再次施加时**刷新**而不是相加，未命名仍保持不同来源相加；读者：1321 战技与秘技共用 `char:1321/zone_efficiency`，重复开启结界不把全队 50% 效率叠成 100%，大丽花倒下时也按该名撤掉。
@@ -636,6 +638,7 @@ WAIVE_SKILL_COST
 | `skill_param` | `skill` + `index`，或 `slot` + `index` | 规则主人自己某个命名槽位、当前等级那一行的第 index 项；`slot` 是任意角色数据槽（如1408的槽5变身天赋，按角色等级惯例+数据槽升级读取）；`slot` 形式可选 `base_level` 指定该无名数据槽的基础等级（系列技能槽29为1，否则按角色常驻技能最高等级约定；`RAISE_SKILL_LEVEL.skill_id` 仍在其上叠加，读者1505槽29） |
 | `cast_param` | `index` | 产生这次事件的技能当前等级那一行 |
 | `summon_param` | `slot` + `index` | 规则主人忆灵某个数据槽位 |
+| `ex_param` | `index` | 规则主人**已装备的奇缘星魂** `data/ex_ranks.json` 参数行第 index 项（0 起，对应描述 #N−1）；未装备或越界在读取时报错。读者：1204/1213/1308 奇缘星魂全部条件数值 |
 | `resource` | `resource`（+ `basis_points`） | 规则主人的资源 |
 | `add` / `mul` / `min` / `max` / `avg` | `inputs` | 逐项求值后归约（`add` 空表=0、`mul` 空表=1；`min`/`max`/`avg` 空表拒绝） |
 | `sub` / `div` | `left` + `right` | 二元运算 |
