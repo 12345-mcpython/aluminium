@@ -49,6 +49,26 @@ public class TechniqueOpeningToughnessTest {
         assertOpeningStance(1005, true, 0);
     }
 
+    /**
+     * Declaring Cyrene's technique must not make startBattle classify her list-valued state conditions as if each were
+     * a single string. The opening path asks every technique rule for its source, even when it only wants to decide
+     * whether to apply the default toughness hit.
+     */
+    @Test
+    public void aListValuedStateRuleDoesNotBreakTheTechniqueOpening() {
+        Character caster = CharacterFactory.create(1415, 80);
+        Enemy enemy = BattleFixture.monster();
+        enemy.setStance(1000);
+        Battle battle = new Battle(new ArrayList<>(List.of(caster)), new ArrayList<>(List.of(enemy)),
+                BattleFixture.alwaysRoll(0.99));
+        battle.markTechniqueUsed(caster);
+
+        Assertions.assertDoesNotThrow(battle::startBattle,
+                "the technique classifier must read list-valued state predicates without treating them as a string");
+        Assertions.assertTrue(caster.getBuffManager().hasState("sys:technique"),
+                "the declared technique still opens through the normal path");
+    }
+
     private static void assertOpeningStance(int cid, boolean techniqueOff, double expectedLoss) {
         Character caster = CharacterFactory.create(cid, 80);
         Enemy weak = BattleFixture.monster();

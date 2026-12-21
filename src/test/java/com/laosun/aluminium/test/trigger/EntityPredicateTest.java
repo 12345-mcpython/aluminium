@@ -129,6 +129,21 @@ public class EntityPredicateTest {
     }
 
     /**
+     * A list-valued state predicate is valid, but it has no single-spelling form: reading it back must fall back to
+     * the raw JSON rather than asking Gson for a string from an array. The technique classifier in startBattle reads
+     * every technique rule's source even when it only wants to know whether a target is a single enemy.
+     */
+    @Test
+    public void aListValuedStateCanStillBeReadBackAsASource() {
+        PredicateSpec spec = entity("actor",
+                "{\"state\": [\"char:8007/ode_to_creation\", \"char:8008/ode_to_creation\"]}");
+        var compiled = Predicates.compile(spec, rule(), null);
+        String source = Assertions.assertDoesNotThrow(compiled::source,
+                "a state list must not throw while a rule's source is rendered");
+        Assertions.assertTrue(source.contains("ode_to_creation"), "the fallback still names the states: " + source);
+    }
+
+    /**
      * A missing subject fails: a predicate about the target cannot pass on an event with no target.
      */
     @Test
