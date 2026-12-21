@@ -8,10 +8,10 @@
     "ULTRA": 10
   },
   "_status": "implemented",
-  "_note": "1414 丹恒•腾荒已逐句实现（旧登记已由本轮收尾，全部换为落地判据）。本文件是角色数据：战技/终结技/天赋/行迹/星魂/秘技原文与 141403/141404/1414101–1414103 等配置行对齐；【龙灵】是非忆灵召唤物（原文只给速度，没有独立生命/攻击/防御面板），以 `panel_less` 召唤物承载，速度 165 取自 TALENT 行第 4 项，它只有一个且始终服务当前同袍，因此归属按规则主人丹恒建模。数值能随等级变化的都读当前技能行；行迹/星魂/秘技无等级轴的参数用字面或 const provider 并在规则 note 说明。",
+  "_note": "1414 丹恒•腾荒已逐句实现（旧登记已由本轮收尾，全部换为落地判据）。本文件是角色数据：战技/终结技/天赋/行迹/星魂/秘技原文与 141403/141404/1414101–1414103 等配置行对齐；【龙灵】是非忆灵召唤物（原文只给速度，没有独立生命/攻击/防御面板），以 `panel_less` 召唤物承载，速度 165 取自 TALENT 行第 4 项，它只有一个且始终服务当前同袍，因此归属按规则主人丹恒建模。数值能随等级变化的都读当前技能行；行迹/星魂/秘技无等级轴的参数用字面或 const provider 并在规则 note 说明。秘技【同袍】的开战持有者取调用方声明的入场队友（`entrant`：可用秘技或地图普攻入场），不再假定施术者本人入场；之后的免费战技与星魂 6 易伤都读同一个持有者。",
   "_gaps": [
     "✅ **护盾叠加与 300% 上限**：`skill_bondmate_and_shield` 与 `ult_party_shield` 都走 `add_to_shield`，上限用 `cap_percent_from` / `cap_amount_from` 读当前 SKILL 行的 3×份额与 3×常数（Lv10 为 0.6 攻击力+1200，E5 随等级移动）。判据 `PermansorTerraeTest` / `ShieldStackingTest` / `DanHengPTCompletionTest`。",
-    "⭐ **地图层的两半不建模**：秘技「使一定区域内的敌人陷入 10 秒的晕眩」属于大地图时长；「切换行动角色时【同袍】转移至当前行动角色」需要探索时的当前行动角色，而引擎没有地图层。战斗内能观察到的部分是：使用秘技后自身获得同袍，开战自动对持有同袍者施放一次免费战技；这两句仍由 `technique_grants_bondmate` 与 `technique_autocasts_skill_on_the_bondmate` 交付。",
+    "⭐ **大地图时长与探索切换过程不建模，战斗内持有者按入场事实交付**：秘技「使一定区域内的敌人陷入 10 秒的晕眩」属于大地图时长；「切换行动角色时【同袍】转移至当前行动角色」的探索过程不在战斗引擎内，但开战瞬间的持有者由调用方声明（`Battle.declareEntrant` 的 `TECHNIQUE` 或 `MAP_ATTACK`，地图普攻也由 `declareMapAttack` 直接给出入场者）。`technique_grants_bondmate` 把【同袍】挂到 `entrant`，`technique_autocasts_skill_on_the_bondmate` 对同一持有者施放免费战技；施术者丹恒不必是入场者。判据 `DanHengPTCompletionTest`、`TechniqueEntrantTest`。",
     "✅ **【龙灵】行动链**：`talent_souldragon_answers_a_new_bondmate`（panel-less, 165 速，只有一个）；行动时 `souldragon_cleanses_a_debuff` 解除我方全体 1 个负面；`souldragon_shield_*` 给全体 10% 攻击力+200/按强化倍率与 300% 上限叠加；`souldragon_sublimity_shields_the_weakest_ally` 额外给当前护盾最低者 5% 攻击力+100；`souldragon_leaves_when_the_bondmate_falls` / `dan_heng_falling_ends_the_bondmate_mark` 覆盖任一方倒下消失。判据 `DanHengPTCompletionTest`。",
     "✅ **终结技强化龙灵**：`ult_enhances_souldragon` 置 2 次；`eidolon2_extends_the_souldragon_enhancement` 改 4 次并使龙灵立即行动提前 100%。每次强化行动由 `souldragon_enhanced_followup_puts_dan_heng_attack` 打丹恒 80% 物理追加，随后同袍打 80% 自身属性附加（E2 为 160%）；`souldragon_sublimity_extra_hit_on_highest_hp` 对生命最高敌单打 40%（E2 为 80%）。判据 `DanHengPTCompletionTest`。⭐ E2 的 200% 与大地之诗的 150% 同落在一次行动时按乘算为 300%，这是两条独立倍率作用于同一『本次提供的护盾量』的口径；原文没有给两者同时触发的单独样例。",
     "✅ **行迹 神秀 / 葳蕤 / 峥嵘**：神秀给新同袍 15% 丹恒攻击力、换同袍即由 `bondmate_ending_takes_its_personal_buffs` 失效并重挂（`trace_empyreanity_buffs_the_bondmate`）；葳蕤开战推进 40%、同袍攻击时回 6 能并推进龙灵 15%（`trace_sylvanity_*`）；峥嵘两半由 `souldragon_sublimity_*` 交付。判据 `BondmateHolderTest` / `DanHengPTCompletionTest`。",
@@ -304,11 +304,11 @@
           "op": "APPLY_BUFF",
           "buff": "char:1414/comrade",
           "permanent": true,
-          "target": "self"
+          "target": "entrant"
         }
       ],
       "source": "1414 丹恒•腾荒 秘技 地坼 (141407, Maze): 「使用秘技后获得【同袍】并使一定区域内的敌人陷入10秒的晕眩状态…切换行动角色时【同袍】转移至当前行动角色。」",
-      "_note": "「**使用秘技后获得【同袍】**」—— ① 门用 `self has_state 秘技` ✓（引擎在 `startBattle` 之前把\"用过秘技\"落成一个具名状态 ✓，见 `Battle.applyTechniqueStates` ✓）；② 状态用 `APPLY_BUFF 同袍` ✓ + **`permanent: true`** ✓ —— 文档只给了一个\"什么时候失去它\"（下一次战技把它移走 / 切换角色 ✓），没有回合数 ✓ ⇒ 这里不编回合 ✓，摘除交给战技那条的 `REMOVE_STATE` ✓（顺序即语义 ✓）。⚠ **登记**：① 「使一定区域内的敌人陷入 **10 秒**晕眩」✗（**10 秒**是地图上的时长 ✗，战斗里没有\"秒\"这个刻度 ✓，而\"晕眩状态下敌人不会主动攻击\"是秘技的**地图**效果 ✓）；② 「切换行动角色时【同袍】**转移至当前行动角色**」✗（引擎没有\"切换行动角色\"这件事 ✓ ⇒ 同袍在开战时就停在**使用者自己**身上 ✓；⚠ 这正是下一轮那条\"对持有【同袍】的角色施放\"的**瞄准**所要的输入 ✓）。⚠ 本条的**唯一读者**是 `holder_of:同袍` 这个新选择器 ✓（外加下面那条葳蕤的后半句 ✓）—— 没有它，那两条规则会瞄到\"名单第一个\"，而文档说的是\"持有者\" ✗。"
+      "_note": "「使用秘技后获得【同袍】」：`BATTLE_START` + `self has_state sys:technique`（`applyTechniqueStates` 在所有 BATTLE_START 前挂上）→ `APPLY_BUFF char:1414/comrade permanent target: entrant`。标记落在实际入场的队友（`Battle.declareEntrant`，或 `declareMapAttack` 给出的首位地图普攻者）而非机械落在施术者 `self`；`technique_grants_bondmate` 与 `technique_autocasts_skill_on_the_bondmate` 同读这一事实。10 秒范围眩晕仍是大地图事实，未建模。判据 `DanHengPTCompletionTest#theTechniqueMarksTheEnteringTeammateAndAutoCastsOnThatHolder`。"
     },
     {
       "on": "BATTLE_START",
@@ -1058,7 +1058,7 @@
         }
       ],
       "source": "1414 丹恒•腾荒 秘技 地坼 (141407, Maze) 后半: 「…下一次战斗开始时自动对持有【同袍】的角色施放1次战技，此次战技不消耗战技点。」",
-      "_note": "「**下一次战斗开始时自动对持有【同袍】的角色施放 1 次战技**，此次战技**不消耗战技点**」—— ⚠ **这句话有两个角色，所以是两个字段** ✓（2026-10-02 新加 `cast_target` ✓）：**施放的是他** ✓（`target: self` ✓），**瞄准的是持有者** ✓（`cast_target: holder_of:同袍` ✓）—— 合成一个字段不行 ✗：战技自己那句是「使**指定我方单体**角色成为【同袍】」✓，**瞄准谁就决定同袍落到谁身上** ✓，而\"由持有者来施放\"是另一句话 ✓。② ⚠ **顺序有两处要求，本条因此排在文件最后** ✓：`technique_grants_bondmate` 必须先跑 ✓（否则解析\"持有者\"时没人持有 ⇒ **响亮报错** ✓，不会静默瞄空 ✓），`level_convention` 也必须先跑 ✓（否则读的是**Lv1 那一行**：护盾 `0.14×攻击力+100` 而不是文档的 `20%+400` ✗ —— 判据里把**这个数**钉住了 ✓）。③ `CAST_SKILL` 现在交付**非伤害技能** ✓（`skill.execute` 那条引擎自己的路 ✓ → `SkillExecutor.dispatchNonDamaging` ✓ → `skill_effects.json` 里 `1414` 的 `Defence` 定义 ✓）：**护盾给全体我方** ✓（由技能自己的定义决定 ✓），而【同袍】的**重新指定**由本文件那条 `SKILL_CAST` 规则顺手完成 ✓（指令施放会广播 `SKILL_CAST` ✓，它的 `target` 正是**这次施放瞄准的那个** ✓）⇒ 一次指令施放，两半都落地 ✓。④ 「**不消耗战技点**」是**免费**的 ✓：花技能点是**调用方**的事 ✓（判据里钉住 ✓）。⚠ **登记**：① 「**切换行动角色时【同袍】转移至当前行动角色**」✗（引擎没有\"切换行动角色\"✓ ⇒ 开战时它停在**使用者自己**身上 ✓，本条因此瞄到自己 ✓ —— 文档自己写着「使用秘技后**获得**【同袍】」✓）；② 「使一定区域内的敌人陷入 **10 秒**晕眩」✗（地图效果 +\"秒\"这个刻度 ✓）。"
+      "_note": "「下一次战斗开始时自动对持有【同袍】的角色施放 1 次战技，此次战技不消耗战技点」：`target: self` 是施放者丹恒，`cast_target: holder_of:char:1414/comrade` 是上一条挂在入场队友身上的【同袍】持有者；指令施放不扣战技点。施放时技能自己的 `SKILL_CAST` 规则把【同袍】重新指定给同一施放目标（入场队友），随后 `SKILL_CAST` 星魂效果也落在同袍持有者。判据 `DanHengPTCompletionTest#theTechniqueMarksTheEnteringTeammateAndAutoCastsOnThatHolder`。"
     },
     {
       "id": "memosprite_ode_of_earth_marks_dan_heng",
@@ -1373,7 +1373,7 @@
       "id": "eidolon6_technique_comrade_makes_every_enemy_take_more_damage",
       "min_eidolon": 6,
       "when": [
-        "self has_state char:1414/comrade"
+        "any_ally has_state char:1414/comrade"
       ],
       "do": [
         {
@@ -1391,7 +1391,7 @@
         }
       ],
       "source": "1414 丹恒•腾荒 星魂 6 草木微尘皆入梦中: 「场上存在【同袍】时，使敌方全体受到的伤害提高20%，…」",
-      "_note": "星魂6第一句的秘技开场入口：秘技的 `technique_grants_bondmate` 先挂【同袍】，本条 BATTLE_START（文件顺序在后）+ self has_state同袍+min6 → 同效重挂全敌易伤。"
+      "_note": "星魂 6「场上存在【同袍】时…」的秘技开场入口：`BATTLE_START` + `any_ally has_state char:1414/comrade` + `min_eidolon: 6` → 重挂全敌易伤。持有者可以是入场的队友而不是丹恒本人，所以门读我方是否存在持有者。"
     },
     {
       "on": "STATE_ENDED",

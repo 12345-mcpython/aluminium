@@ -14,7 +14,7 @@
         }
       ],
       "once_per_battle": true,
-      "_note": "「装备者**为敌方目标添加弱点时**恢复 1 个战技点，**最多触发 1 次**，**施放终结技时重置**可触发次数」—— `WEAKNESS_ADDED` ＋ `actor == self` ＋ `GAIN_SKILL_POINT(1)` ＋ `once_per_battle` 语义由 `RESET_TRIGGER_LIMIT` ✓ 承担（引擎里正是为这类句子加的 ✓）。\n✅ 已写：`cone23050_break_damage_wearer`（装备者）+ `_partner`（`other_map_attackers`，即战前用地图攻击开战的队友）+ `_fallback`（`map_attacker_count == 0` 时取 `highest_break_effect_ally`）✓ —— 引擎的战前声明已经记录「谁开战」✓。",
+      "_note": "「装备者**为敌方目标添加弱点时**恢复 1 个战技点，**最多触发 1 次**，**施放终结技时重置**可触发次数」—— `WEAKNESS_ADDED` ＋ `actor == self` ＋ `GAIN_SKILL_POINT(1)` ＋ `once_per_battle` 语义由 `RESET_TRIGGER_LIMIT` ✓ 承担（引擎里正是为这类句子加的 ✓）。\n✅ 已写：`cone23050_break_damage_wearer`（装备者）+ `_partner`（`other_map_attackers`，即战前用地图普攻或秘技入场的开战队友）+ `_fallback`（`map_attacker_count == 0` 时取 `highest_break_effect_ally`）✓ —— 引擎的战前声明已经记录「谁开战」✓。",
       "source": "光锥 23050 勿忘她的火焰（焚身）: 「装备者为敌方目标添加弱点时，恢复1个战技点，该效果最多触发1次，施放终结技时重置可触发次数。」"
     },
     {
@@ -64,7 +64,7 @@
         }
       ],
       "source": "光锥 23050: 「进入战斗时，使装备者和**另一位开战的队友**造成的击破伤害提高#2[i]%。」 param Lv1 #2 = 0.32",
-      "_note": "「**另一位开战的队友**」= other_map_attackers ✓ —— 引擎在战前记录谁的地图攻击开战（Battle.declareMapAttack 的 PreBattle.MapAttack），「开战」因此是事实而不是猜测；**除装备者外** ✓（装备者自己由 cone23050_break_damage_wearer 付）。⚠ 没有声明过地图攻击时这个选择器是**空集** ⇒ 本条什么都不做 ✓，由 cone23050_break_damage_fallback 接住。"
+      "_note": "「**另一位开战的队友**」= other_map_attackers ✓ —— 引擎在战前记录谁开战（统一读 `Battle.battleStarters()`：地图普攻 `Battle.declareMapAttack` 或秘技入场 `Battle.declareEntrant(..., TECHNIQUE)`），「开战」因此是事实而不是猜测；**除装备者外** ✓（装备者自己由 cone23050_break_damage_wearer 付）。⚠ 没有声明过任何开战队友时这个选择器是**空集** ⇒ 本条什么都不做 ✓，由 cone23050_break_damage_fallback 接住。"
     },
     {
       "on": "BATTLE_START",
@@ -100,7 +100,7 @@
         }
       ],
       "once_per_battle": true,
-      "_note": "「装备者**为敌方目标添加弱点时**恢复 1 个战技点，**最多触发 1 次**，**施放终结技时重置**可触发次数」—— `WEAKNESS_ADDED` ＋ `actor == self` ＋ `GAIN_SKILL_POINT(1)` ＋ `once_per_battle` 语义由 `RESET_TRIGGER_LIMIT` ✓ 承担（引擎里正是为这类句子加的 ✓）。\n✅ 已写：`cone23050_break_damage_wearer`（装备者）+ `_partner`（`other_map_attackers`，即战前用地图攻击开战的队友）+ `_fallback`（`map_attacker_count == 0` 时取 `highest_break_effect_ally`）✓ —— 引擎的战前声明已经记录「谁开战」✓。",
+      "_note": "「装备者**为敌方目标添加弱点时**恢复 1 个战技点，**最多触发 1 次**，**施放终结技时重置**可触发次数」—— `WEAKNESS_ADDED` ＋ `actor == self` ＋ `GAIN_SKILL_POINT(1)` ＋ `once_per_battle` 语义由 `RESET_TRIGGER_LIMIT` ✓ 承担（引擎里正是为这类句子加的 ✓）。\n✅ 已写：`cone23050_break_damage_wearer`（装备者）+ `_partner`（`other_map_attackers`，即战前用地图普攻或秘技入场的开战队友）+ `_fallback`（`map_attacker_count == 0` 时取 `highest_break_effect_ally`）✓ —— 引擎的战前声明已经记录「谁开战」✓。",
       "source": "光锥 23050 勿忘她的火焰（焚身）: 「装备者为敌方目标添加弱点时，恢复1个战技点，该效果最多触发1次，施放终结技时重置可触发次数。」"
     },
     {
@@ -150,7 +150,7 @@
         }
       ],
       "source": "光锥 23050: 「进入战斗时，使装备者和**另一位开战的队友**造成的击破伤害提高#2[i]%。」 param Lv2 #2 = 0.42",
-      "_note": "「**另一位开战的队友**」= other_map_attackers ✓ —— 引擎在战前记录谁的地图攻击开战（Battle.declareMapAttack 的 PreBattle.MapAttack），「开战」因此是事实而不是猜测；**除装备者外** ✓（装备者自己由 cone23050_break_damage_wearer 付）。⚠ 没有声明过地图攻击时这个选择器是**空集** ⇒ 本条什么都不做 ✓，由 cone23050_break_damage_fallback 接住。"
+      "_note": "「**另一位开战的队友**」= other_map_attackers ✓ —— 引擎在战前记录谁开战（统一读 `Battle.battleStarters()`：地图普攻 `Battle.declareMapAttack` 或秘技入场 `Battle.declareEntrant(..., TECHNIQUE)`），「开战」因此是事实而不是猜测；**除装备者外** ✓（装备者自己由 cone23050_break_damage_wearer 付）。⚠ 没有声明过任何开战队友时这个选择器是**空集** ⇒ 本条什么都不做 ✓，由 cone23050_break_damage_fallback 接住。"
     },
     {
       "on": "BATTLE_START",
@@ -186,7 +186,7 @@
         }
       ],
       "once_per_battle": true,
-      "_note": "「装备者**为敌方目标添加弱点时**恢复 1 个战技点，**最多触发 1 次**，**施放终结技时重置**可触发次数」—— `WEAKNESS_ADDED` ＋ `actor == self` ＋ `GAIN_SKILL_POINT(1)` ＋ `once_per_battle` 语义由 `RESET_TRIGGER_LIMIT` ✓ 承担（引擎里正是为这类句子加的 ✓）。\n✅ 已写：`cone23050_break_damage_wearer`（装备者）+ `_partner`（`other_map_attackers`，即战前用地图攻击开战的队友）+ `_fallback`（`map_attacker_count == 0` 时取 `highest_break_effect_ally`）✓ —— 引擎的战前声明已经记录「谁开战」✓。",
+      "_note": "「装备者**为敌方目标添加弱点时**恢复 1 个战技点，**最多触发 1 次**，**施放终结技时重置**可触发次数」—— `WEAKNESS_ADDED` ＋ `actor == self` ＋ `GAIN_SKILL_POINT(1)` ＋ `once_per_battle` 语义由 `RESET_TRIGGER_LIMIT` ✓ 承担（引擎里正是为这类句子加的 ✓）。\n✅ 已写：`cone23050_break_damage_wearer`（装备者）+ `_partner`（`other_map_attackers`，即战前用地图普攻或秘技入场的开战队友）+ `_fallback`（`map_attacker_count == 0` 时取 `highest_break_effect_ally`）✓ —— 引擎的战前声明已经记录「谁开战」✓。",
       "source": "光锥 23050 勿忘她的火焰（焚身）: 「装备者为敌方目标添加弱点时，恢复1个战技点，该效果最多触发1次，施放终结技时重置可触发次数。」"
     },
     {
@@ -236,7 +236,7 @@
         }
       ],
       "source": "光锥 23050: 「进入战斗时，使装备者和**另一位开战的队友**造成的击破伤害提高#2[i]%。」 param Lv3 #2 = 0.52",
-      "_note": "「**另一位开战的队友**」= other_map_attackers ✓ —— 引擎在战前记录谁的地图攻击开战（Battle.declareMapAttack 的 PreBattle.MapAttack），「开战」因此是事实而不是猜测；**除装备者外** ✓（装备者自己由 cone23050_break_damage_wearer 付）。⚠ 没有声明过地图攻击时这个选择器是**空集** ⇒ 本条什么都不做 ✓，由 cone23050_break_damage_fallback 接住。"
+      "_note": "「**另一位开战的队友**」= other_map_attackers ✓ —— 引擎在战前记录谁开战（统一读 `Battle.battleStarters()`：地图普攻 `Battle.declareMapAttack` 或秘技入场 `Battle.declareEntrant(..., TECHNIQUE)`），「开战」因此是事实而不是猜测；**除装备者外** ✓（装备者自己由 cone23050_break_damage_wearer 付）。⚠ 没有声明过任何开战队友时这个选择器是**空集** ⇒ 本条什么都不做 ✓，由 cone23050_break_damage_fallback 接住。"
     },
     {
       "on": "BATTLE_START",
@@ -272,7 +272,7 @@
         }
       ],
       "once_per_battle": true,
-      "_note": "「装备者**为敌方目标添加弱点时**恢复 1 个战技点，**最多触发 1 次**，**施放终结技时重置**可触发次数」—— `WEAKNESS_ADDED` ＋ `actor == self` ＋ `GAIN_SKILL_POINT(1)` ＋ `once_per_battle` 语义由 `RESET_TRIGGER_LIMIT` ✓ 承担（引擎里正是为这类句子加的 ✓）。\n✅ 已写：`cone23050_break_damage_wearer`（装备者）+ `_partner`（`other_map_attackers`，即战前用地图攻击开战的队友）+ `_fallback`（`map_attacker_count == 0` 时取 `highest_break_effect_ally`）✓ —— 引擎的战前声明已经记录「谁开战」✓。",
+      "_note": "「装备者**为敌方目标添加弱点时**恢复 1 个战技点，**最多触发 1 次**，**施放终结技时重置**可触发次数」—— `WEAKNESS_ADDED` ＋ `actor == self` ＋ `GAIN_SKILL_POINT(1)` ＋ `once_per_battle` 语义由 `RESET_TRIGGER_LIMIT` ✓ 承担（引擎里正是为这类句子加的 ✓）。\n✅ 已写：`cone23050_break_damage_wearer`（装备者）+ `_partner`（`other_map_attackers`，即战前用地图普攻或秘技入场的开战队友）+ `_fallback`（`map_attacker_count == 0` 时取 `highest_break_effect_ally`）✓ —— 引擎的战前声明已经记录「谁开战」✓。",
       "source": "光锥 23050 勿忘她的火焰（焚身）: 「装备者为敌方目标添加弱点时，恢复1个战技点，该效果最多触发1次，施放终结技时重置可触发次数。」"
     },
     {
@@ -322,7 +322,7 @@
         }
       ],
       "source": "光锥 23050: 「进入战斗时，使装备者和**另一位开战的队友**造成的击破伤害提高#2[i]%。」 param Lv4 #2 = 0.62",
-      "_note": "「**另一位开战的队友**」= other_map_attackers ✓ —— 引擎在战前记录谁的地图攻击开战（Battle.declareMapAttack 的 PreBattle.MapAttack），「开战」因此是事实而不是猜测；**除装备者外** ✓（装备者自己由 cone23050_break_damage_wearer 付）。⚠ 没有声明过地图攻击时这个选择器是**空集** ⇒ 本条什么都不做 ✓，由 cone23050_break_damage_fallback 接住。"
+      "_note": "「**另一位开战的队友**」= other_map_attackers ✓ —— 引擎在战前记录谁开战（统一读 `Battle.battleStarters()`：地图普攻 `Battle.declareMapAttack` 或秘技入场 `Battle.declareEntrant(..., TECHNIQUE)`），「开战」因此是事实而不是猜测；**除装备者外** ✓（装备者自己由 cone23050_break_damage_wearer 付）。⚠ 没有声明过任何开战队友时这个选择器是**空集** ⇒ 本条什么都不做 ✓，由 cone23050_break_damage_fallback 接住。"
     },
     {
       "on": "BATTLE_START",
@@ -358,7 +358,7 @@
         }
       ],
       "once_per_battle": true,
-      "_note": "「装备者**为敌方目标添加弱点时**恢复 1 个战技点，**最多触发 1 次**，**施放终结技时重置**可触发次数」—— `WEAKNESS_ADDED` ＋ `actor == self` ＋ `GAIN_SKILL_POINT(1)` ＋ `once_per_battle` 语义由 `RESET_TRIGGER_LIMIT` ✓ 承担（引擎里正是为这类句子加的 ✓）。\n✅ 已写：`cone23050_break_damage_wearer`（装备者）+ `_partner`（`other_map_attackers`，即战前用地图攻击开战的队友）+ `_fallback`（`map_attacker_count == 0` 时取 `highest_break_effect_ally`）✓ —— 引擎的战前声明已经记录「谁开战」✓。",
+      "_note": "「装备者**为敌方目标添加弱点时**恢复 1 个战技点，**最多触发 1 次**，**施放终结技时重置**可触发次数」—— `WEAKNESS_ADDED` ＋ `actor == self` ＋ `GAIN_SKILL_POINT(1)` ＋ `once_per_battle` 语义由 `RESET_TRIGGER_LIMIT` ✓ 承担（引擎里正是为这类句子加的 ✓）。\n✅ 已写：`cone23050_break_damage_wearer`（装备者）+ `_partner`（`other_map_attackers`，即战前用地图普攻或秘技入场的开战队友）+ `_fallback`（`map_attacker_count == 0` 时取 `highest_break_effect_ally`）✓ —— 引擎的战前声明已经记录「谁开战」✓。",
       "source": "光锥 23050 勿忘她的火焰（焚身）: 「装备者为敌方目标添加弱点时，恢复1个战技点，该效果最多触发1次，施放终结技时重置可触发次数。」"
     },
     {
@@ -408,7 +408,7 @@
         }
       ],
       "source": "光锥 23050: 「进入战斗时，使装备者和**另一位开战的队友**造成的击破伤害提高#2[i]%。」 param Lv5 #2 = 0.72",
-      "_note": "「**另一位开战的队友**」= other_map_attackers ✓ —— 引擎在战前记录谁的地图攻击开战（Battle.declareMapAttack 的 PreBattle.MapAttack），「开战」因此是事实而不是猜测；**除装备者外** ✓（装备者自己由 cone23050_break_damage_wearer 付）。⚠ 没有声明过地图攻击时这个选择器是**空集** ⇒ 本条什么都不做 ✓，由 cone23050_break_damage_fallback 接住。"
+      "_note": "「**另一位开战的队友**」= other_map_attackers ✓ —— 引擎在战前记录谁开战（统一读 `Battle.battleStarters()`：地图普攻 `Battle.declareMapAttack` 或秘技入场 `Battle.declareEntrant(..., TECHNIQUE)`），「开战」因此是事实而不是猜测；**除装备者外** ✓（装备者自己由 cone23050_break_damage_wearer 付）。⚠ 没有声明过任何开战队友时这个选择器是**空集** ⇒ 本条什么都不做 ✓，由 cone23050_break_damage_fallback 接住。"
     },
     {
       "on": "BATTLE_START",

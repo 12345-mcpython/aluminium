@@ -1,11 +1,16 @@
 {
   "schema": 1,
   "character": 1412,
-  "skill_levels": {"COMMON": 6, "SKILL": 10, "TALENT": 10, "ULTRA": 10},
+  "skill_levels": {
+    "COMMON": 6,
+    "SKILL": 10,
+    "TALENT": 10,
+    "ULTRA": 10
+  },
   "_status": "implemented",
-  "_note": "（原 `level_convention` 规则的 `_note`，2026-12-02 随 `skill_levels` 迁移并入 `_gaps`：其中「本文件说明自己的数字来自哪一行」那部分已由 `skill_levels` 取代，其余是登记。）\n本文件说明自己的数字来自哪一行（M-32）。⚠ **登记**：① 「【军功】**仅对最新被施加的目标生效**，**目标改变时**使刻律德菈**充能重置为 0 点**」—— 「只保留最新一个」由授予规则先摘后安实现 ✓；「改目标即重置资源」由 `skill_resets_charge_when_the_merit_target_changes` 实现 ✓（先清零，本发战技再 +1；顺序与上游 `Skill02_Target` 的 `OnDestroy` / `Others_Phase02` 一致，判据 `CerydraTest#theMeritTargetChangeResetsChargeBeforeTheSkillGainsOne`）；② **秘技**「使用秘技后获得【军功】，切换行动角色时【军功】**转移**至当前行动角色。下一次战斗开始时**自动对持有【军功】的角色施放 1 次战技**，此次战技**不消耗战技点**」（自动施放/免战技点已由 `technique_autocasts_skill_on_the_merit_holder` 落地 ✓；大地图转移未建模 ⭐）；③ **行迹**段落**为空** ✓（文档未列 ✓）⇒ 无可写 ✓；④ **星魂 1** 已全部落地（16% 全伤无视 = `eidolon1_defence_ignore_for_marked`、额外 20% 战技伤害无视 = `peerage_skill_extra_pierce`（`min_eidolon: 1`）、施放战技时目标回能 2 点 = `eidolon1_skill_restores_energy_to_the_target`；判据 `CerydraPeerageTest#thePeerPiercesMoreOnSkillDamage` / `CerydraTest#theEidolonOneSkillRestoresTwoEnergyToTheTarget`）、**星魂 2** 两半已落地（`eidolon2_merit_holder_deals_more` 的持有者 +40% 与 `eidolon2_self_boost_while_an_ally_has_merit` 的自身 +160%；后者「场上有队友持有【军功】」按回合开始判定，见 gap 末尾的时机登记）。 ⚠ **普攻钉第 6 行，其余三槽第 10 行**：文档里每个角色的普攻都写「100% 攻击力」，而普攻表的**第 6 行**才是 1.0（第 10 行是 1.4）—— 逐角色比对，文档数值全部等于第 6 行（AGENT §0.2 第 29 条）。",
+  "_note": "（原 `level_convention` 规则的 `_note`，2026-12-02 随 `skill_levels` 迁移并入 `_gaps`：其中「本文件说明自己的数字来自哪一行」那部分已由 `skill_levels` 取代，其余是登记。）\n本文件说明自己的数字来自哪一行（M-32）。⚠ **登记**：① 「【军功】**仅对最新被施加的目标生效**，**目标改变时**使刻律德菈**充能重置为 0 点**」—— 「只保留最新一个」由授予规则先摘后安实现 ✓；「改目标即重置资源」由 `skill_resets_charge_when_the_merit_target_changes` 实现 ✓（先清零，本发战技再 +1；顺序与上游 `Skill02_Target` 的 `OnDestroy` / `Others_Phase02` 一致，判据 `CerydraTest#theMeritTargetChangeResetsChargeBeforeTheSkillGainsOne`）；② **秘技**「使用秘技后获得【军功】，切换行动角色时【军功】**转移**至当前行动角色。下一次战斗开始时**自动对持有【军功】的角色施放 1 次战技**，此次战技**不消耗战技点**」（开战瞬间【军功】落在调用方声明的入场队友 `entrant` 身上，由 `technique_grants_merit_at_battle_start` 交付；自动施放由 `technique_autocasts_skill_on_the_merit_holder` 对同一持有者免战技点交付 ✓；仅探索时的逐次切换过程不建模 ⭐）；③ **行迹**段落**为空** ✓（文档未列 ✓）⇒ 无可写 ✓；④ **星魂 1** 已全部落地（16% 全伤无视 = `eidolon1_defence_ignore_for_marked`、额外 20% 战技伤害无视 = `peerage_skill_extra_pierce`（`min_eidolon: 1`）、施放战技时目标回能 2 点 = `eidolon1_skill_restores_energy_to_the_target`；判据 `CerydraPeerageTest#thePeerPiercesMoreOnSkillDamage` / `CerydraTest#theEidolonOneSkillRestoresTwoEnergyToTheTarget`）、**星魂 2** 两半已落地（`eidolon2_merit_holder_deals_more` 的持有者 +40% 与 `eidolon2_self_boost_while_an_ally_has_merit` 的自身 +160%；后者「场上有队友持有【军功】」按回合开始判定，见 gap 末尾的时机登记）。 ⚠ **普攻钉第 6 行，其余三槽第 10 行**：文档里每个角色的普攻都写「100% 攻击力」，而普攻表的**第 6 行**才是 1.0（第 10 行是 1.4）—— 逐角色比对，文档数值全部等于第 6 行（AGENT §0.2 第 29 条）。",
   "_gaps": [
-    "⭐ 已实现且**有判据**：等级口径、普攻（技能行）、战技授予【军功】（仅最新持有者，目标改变时充能清零后本发 +1）、天赋三段、终结技充能、**终结技「无人持有时授给队伍第一位」**、星魂 1、爵位升级、爵位战技的穿透与暴击伤害、奇袭及其结束（含复制期间的回能禁令）、忆灵加成与两个读数器、星魂 3/5、秘技的「开场获得【军功】」、秘技的开战自动施放战技（免战技点）、星魂 2 的两半、星魂 6 的两段穿透、星魂 4 的终结技倍率、星魂 6 的附加伤害 ×4、天赋附加伤害的 20 次触发与终结技重置。⭐ **不建模（大地图）**：秘技的「切换行动角色时【军功】转移至当前行动角色」是战斗外行为 —— 本库只建模战斗内结算（同 1112、1223、1503、8007/8008 的大地图登记）。✅ **这条「附加伤害为 0」的告警作废（2026-11-11）**：`talent_additional_damage_after_marked_attack` 自己的注记里就有实测 —— 队友一次普攻让目标掉 **3127.06**，同一击**不触发**它时只有 **2619.25**，差 **507.8** ≈ 她的攻击力 732.7 × 0.6 × 区加成 1.155 ✓ ⇒ 附加伤害**在工作**。旧的「E5 与 E6 总掉血都是 3127.06 ⇒ 伤害为 0」是**读数错**：3127.06 里**已经包含**那 507.8，「两侧相等」说明的是**星魂没有再加成**，而不是这条伤害没落地。⚠ 教训见 §254。✅ 20 次计数与终结技重置已落地（`talent_additional_damage_after_marked_attack` 的 <20 门 + `talent_resets_the_additional_damage_count_on_ultimate`）。⚠ **读法登记**：终结技的「第一位」用 `next_ally` 而非 `party_first` —— 后者会选中刻律德菈自己，实测会把 `OdeToLawChargeTest` 的充能从 6 推到 8；两个人的例子见 `CerydraUltimateSelectionTest`。⚠ 时机：两条 `any_ally has_state` 挂 `TURN_START`。"
+    "⭐ 已实现且**有判据**：等级口径、普攻（技能行）、战技授予【军功】（仅最新持有者，目标改变时充能清零后本发 +1）、天赋三段、终结技充能、**终结技「无人持有时授给队伍第一位」**、星魂 1、爵位升级、爵位战技的穿透与暴击伤害、奇袭及其结束（含复制期间的回能禁令）、忆灵加成与两个读数器、星魂 3/5、秘技的「开场获得【军功】」、秘技的开战自动施放战技（免战技点）、星魂 2 的两半、星魂 6 的两段穿透、星魂 4 的终结技倍率、星魂 6 的附加伤害 ×4、天赋附加伤害的 20 次触发与终结技重置。⭐ **探索时逐次切换不建模，开战瞬间的持有者按入场事实交付**：`technique_grants_merit_at_battle_start` 把【军功】挂到 `entrant`（`Battle.declareEntrant` 的 `TECHNIQUE` 或 `MAP_ATTACK`，地图普攻也由 `declareMapAttack` 直接给出入场者）；`technique_autocasts_skill_on_the_merit_holder` 再对同一持有者施放免费战技，刻律德菈不必是入场者。判据 `CerydraTest#theTechniqueMarksTheEnteringTeammateAndAutoCastsOnThatHolder`、`TechniqueEntrantTest`。✅ **这条「附加伤害为 0」的告警作废（2026-11-11）**：`talent_additional_damage_after_marked_attack` 自己的注记里就有实测 —— 队友一次普攻让目标掉 **3127.06**，同一击**不触发**它时只有 **2619.25**，差 **507.8** ≈ 她的攻击力 732.7 × 0.6 × 区加成 1.155 ✓ ⇒ 附加伤害**在工作**。旧的「E5 与 E6 总掉血都是 3127.06 ⇒ 伤害为 0」是**读数错**：3127.06 里**已经包含**那 507.8，「两侧相等」说明的是**星魂没有再加成**，而不是这条伤害没落地。⚠ 教训见 §254。✅ 20 次计数与终结技重置已落地（`talent_additional_damage_after_marked_attack` 的 <20 门 + `talent_resets_the_additional_damage_count_on_ultimate`）。⚠ **读法登记**：终结技的「第一位」用 `next_ally` 而非 `party_first` —— 后者会选中刻律德菈自己，实测会把 `OdeToLawChargeTest` 的充能从 6 推到 8；两个人的例子见 `CerydraUltimateSelectionTest`。⚠ 时机：两条 `any_ally has_state` 挂 `TURN_START`。"
   ],
   "resources": [
     {
@@ -507,11 +512,11 @@
           "op": "APPLY_BUFF",
           "buff": "char:1412/merit",
           "permanent": true,
-          "target": "self"
+          "target": "entrant"
         }
       ],
       "source": "1412 刻律德菈 秘技 先手优势: 「使用秘技后获得【军功】…下一次战斗开始时自动对持有【军功】的角色施放1次战技，此次战技不消耗战技点。」",
-      "_note": "「使用秘技后**获得【军功】**」= `BATTLE_START` + `self has_state 「秘技」` → `APPLY_BUFF 军功`（给自己）✓。✅ 「下一次战斗开始时**自动对持有【军功】的角色施放 1 次战技，此次战技不消耗战技点**」由下面的 `technique_autocasts_skill_on_the_merit_holder` 落地（先由本条授予军功，再用 `holder_of` 瞄准持有者；`CAST_SKILL` 不经战技点）。⭐ 「切换行动角色时【军功】转移至当前行动角色」= 大地图行为，不在战斗引擎内（未建模）。"
+      "_note": "「使用秘技后获得【军功】」：`BATTLE_START` + `self has_state sys:technique`（`applyTechniqueStates` 在所有 BATTLE_START 前挂上）→ `APPLY_BUFF char:1412/merit permanent target: entrant`。标记落在实际入场的队友（`Battle.declareEntrant`，或 `declareMapAttack` 给出的首位地图普攻者），不再机械落在施术者 `self`。下面的 `technique_autocasts_skill_on_the_merit_holder` 用 `holder_of:char:1412/merit` 瞄准同一持有者，指令施放不经战技点。逐次探索切换过程不建模，开战持有者由入场声明给出。"
     },
     {
       "on": "BATTLE_START",
@@ -528,7 +533,7 @@
         }
       ],
       "source": "1412 刻律德菈 秘技 先手优势 后半: 「…下一次战斗开始时自动对持有【军功】的角色施放1次战技，此次战技不消耗战技点。」",
-      "_note": "「自动对**持有【军功】的角色**施放 1 次战技，此次战技**不消耗战技点**」—— `BATTLE_START` + `self has_state sys:technique`；施放者是 `self`（`target`），瞄准持有者是 `cast_target: holder_of:char:1412/merit`。`CAST_SKILL` 走技能自己的行与规则表，**不经战技点**（同 1303、1414 秘技写法）；1412 的战技在 `skill_effects.json` 有 `Rules` 条目，故 `SkillExecutor.canDeliver` 接受这次命令施放。⭐ 开战时「切换行动角色」不可得，军功停在使用者身上，所以本条的持有者解析为刻律德菈自己——与 1414 的【同袍】同一建模边界。判据 `CerydraTest#theTechniqueAutoCastsHerSkillForFree`。",
+      "_note": "「自动对持有【军功】的角色施放 1 次战技，此次战技不消耗战技点」：`BATTLE_START` + `self has_state sys:technique`；施放者是 `self`（`target`），瞄准持有者是 `cast_target: holder_of:char:1412/merit`。上一条把【军功】挂到入场的队友，所以本条打在这个持有者身上而不是假定刻律德菈自己入场；`CAST_SKILL` 走技能自己的规则表且不扣战技点。判据 `CerydraTest#theTechniqueMarksTheEnteringTeammateAndAutoCastsOnThatHolder`。",
       "_status": "implemented"
     },
     {
