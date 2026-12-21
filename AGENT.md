@@ -200,8 +200,10 @@
   `DAMAGE { elation_boost_from_owner_if_higher: true }`：规则主人结算的欢愉实例，比较**触发事件 actor（攻击者）**与规则主人的 `ELATION_DAMAGE_BOOST`，取较高者的欢愉度因子；实例仍由规则主人造成，增笑/笑点等其余项不改。读者 1502 天赋「若攻击者欢愉度低于爻光，则使用爻光欢愉度计算」（判据 `YaoGuangHigherElationTalentTest`）。
   `skill_point_spent_this_cast` 数值变量（1=本次请求真实支付过战技点，0=未支付如普攻/被waive的战技，施放外NaN）：`Battle.onSkillPointSpent` 记录正数支付，`beginCast` 带入 PendingCast。读者 1502 天赋实际消耗战技点额外触发一次（判据 `YaoGuangSpentSkillPointTalentTest`）。
   `skill_effects.json` 条目的 `damage_as_elation:true`：curated `damage_parts` 的实例保留原 ATK/row 乘区但在 `SkillExecutor.hit` 按 `DamageType.ELATION` 结算；1506强化普攻槽8用 `times:100` + `ratios:[0.01]` 把 Lv10总336%均分100段（旧自动读成101 NORMAL段）。判据 `SilverWolfEnhancedBasicDamageTest`；同条目第二段 AoEAttack {index:3, split:true} 是最后全体一击，按当前存活敌人数动态均分（判据同测试的第二条）；盲盒按段插入/再施放仍未做。转换型Elation实例不吃普通增伤，专用 `ELATION_CONVERTED_DAMAGE_BOOST` 由 `hit` 乘入（1506隐藏分ramp）；其规则须在 `CAST_SETUP` 预先重挂并对四个 `self_attr_above` 项 `max_points:1`，实测60/180隐藏分给×1.15/×1.30。curated Bounce的韧性同普通BOUNCE分支按 instances 均分（single列为整段总削韧；1506强化普攻100段此前每段误扣30合计3000，现总30；最后AoE段不再额外削韧，300韧性靶余270，判据同测试 toughness 条）。
-  `WAIVE_SKILL_COST { skill_id }` 按数据槽免除战技点，在施放前生效（`CastService` 结算技能点之前）；`SUPER_BREAK`
-  取事件 actor 的攻击者面板，以 `SUPER_BREAK` 伤害类型结算。
+  `WAIVE_SKILL_COST { skill_id }` 按数据槽免除战技点，在施放前生效（`CastService` 结算技能点之前）；带 `next_use: true`
+  只免该行下一次实际结算（策略消费后即失效，池满也消费），读者 1306 强化后行迹 人造花。`RESTORE_SKILL_POINTS_FROM_RESOURCE { resource }`
+  按战技点缺口从资源补点、只扣实际补入量，读者 1306 溢出记录（判据 `SkillPointFlowTest`）。非永久 `StackBuff` 的 `turns`
+  现在真的在持有者回合末递减，读者 1306【幻相】。`SUPER_BREAK` 取事件 actor 的攻击者面板，以 `SUPER_BREAK` 伤害类型结算。
 - HP 设置：`SET_HP` 把一个单位的当前生命直接设为数值（`scale` + `percent` 或 `value`；不低于 1 点）。
   **降低**会发 `HP_CONSUMED`（所以 1205 的天赋充能、累计损失生命和星魂 4 都看得到这次“把当前生命设为 50%”），
   **升高静默**——它不是 `HEAL`，不吃受疗加成、不触发行迹的受疗转化。读者：1205 终结技「将刃的当前生命值转化为生命上限的 50%」。

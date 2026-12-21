@@ -424,7 +424,7 @@ _note  _source  _status  _gaps  _divergences  _changelog  _literal_reason  _comm
 
 ## 5. 效果
 
-### 5.1 引擎能执行的 op（wired 闭集，共 76 个）
+### 5.1 引擎能执行的 op（wired 闭集，共 77 个）
 
 ```
 ABSORB_DAMAGE            ADD_DAMAGE               ADD_ELEMENTAL_WEAKNESS   ADD_STACK
@@ -445,7 +445,8 @@ RAISE_ENERGY_TO          RAISE_RESOURCE_CAP       RAISE_RESOURCE_MAX       RAISE
 RAISE_SKILL_LEVEL        RAISE_SKILL_MULTIPLIER   RAISE_SKILL_POINT_CAP    REGISTER_HEAL_BONUS
 REMOVE_BUFF              REMOVE_COUNTDOWN         REMOVE_RESOURCE          REMOVE_STACK
 REMOVE_STATE             REPLACE_SKILL            RESERVE_MAX_HP           RESET_RESOURCE_CAP
-RESET_RULE_CHANCE        RESET_TRIGGER_LIMIT      RESIST_DEBUFF            RETURN
+RESET_RULE_CHANCE        RESET_TRIGGER_LIMIT      RESIST_DEBUFF            RESTORE_SKILL_POINTS_FROM_RESOURCE
+RETURN
 SET_HP                   SET_STACKS               SHARE_DAMAGE             SHIELD
 SPEND_RESOURCE           SPEND_STEPS              START_COUNTDOWN          SUMMON
 SUMMON_SERVANT           SUPER_BREAK              TAUNT                    TICK_DOT
@@ -454,7 +455,8 @@ WAIVE_SKILL_COST
 
 - **`DEPART` / `RETURN`**：「**离场**」与它精确的反向 - `DEPART` 把目标设为**不可被选为目标**（`CanHit.setUntargetable`）并从**行动序列**移除（`Queue.removeCombatant`）；`RETURN` 把两件事都撤回（`Queue.addCombatant`，按引擎「中途加入」的规则**排一整周期之后**）。读者：1223 貊泽 天赋「场上存在【猎物】时进入【离场】状态」。⚠ 这正是 §6 那条：**一次性动作**必须成对写，读时活门（`while_state`）管不了它。
 - **`IMPLANT_RESTRICTED_WEAKNESS { resistance_down }`**：【禁限弱点】——该敌人本场拥有七元素全部弱点，且基础抗性被重写：原基础抗性 >0 的元素归 0，原基础抗性 =0 的元素改为 `−resistance_down`（0.2 = 20% 减抗；实付由 `DamageService` 以 `Enemy.baseResistanceAgainst(element)` 作为 rawResist，再叠加战斗减抗）。它不是回合状态，重复植入不覆盖第一次的 fallback；成功首次植入只发一次 `WEAKNESS_ADDED`。读者：1506 星魂6（判据 `SilverWolfForbiddenWeaknessTest`）。
-- **`WAIVE_SKILL_COST`**：`{ "skill_id": 9 }` 让指定**数据行**的战斗内战技点价格归零，在施放前生效；施放后再退点既不能让零战技点的施放发生，也会留下一次不该有的花费事件。读者：1310 星魂 1。
+- **`WAIVE_SKILL_COST`**：`{ "skill_id": 9 }` 让指定**数据行**的战斗内战技点价格归零，在施放前生效；施放后再退点既不能让零战技点的施放发生，也会留下一次不该有的花费事件。加 `next_use: true` 则是**一次性**免点：只免掉该行下一次实际结算的施放，结算时消费，即使池子本来是满的也消费；不加仍永久。读者：1310 星魂 1；1306 强化后行迹 人造花。
+- **`RESTORE_SKILL_POINTS_FROM_RESOURCE`**：`{ "resource": "char:1306/sp_overflow" }` 按队伍战技点缺口从命名资源补点，只消耗**实际补入**的数量；池满不扣资源、资源不够就补到空。没有独立 amount（量由缺口与资源上限共同决定）。读者：1306 强化后终结技的溢出记录在任意我方角色回合结束后回填。
 - **`CAST_SKILL` 的 `as_follow_up: true`**：命令施放仍走技能自己的行、类别与全部事件，但这次命令施放结算的 NORMAL 伤害改报 `ADDITIONAL` 并逐发播 `FOLLOW_UP`（ELATION 保持自己的类型与折算式）；只在该次 `skill.execute` 调用内有作用。读者：1507 天赋「额外施放1次战技，本次战技视为追加攻击」，判据 `MortenaxCompletionTest`。
 - **`skill_effects.json` 的 `param_slot`**：某个强化数据行的提取 `param_list` 不完整时，声明在同一有效等级从同角色另一数据槽读参数表与 `damageBaseAttribute` 描述（原槽仍决定技能id/元素/削韧）。读者：1507 强化战技槽9 → 槽2（官方 Skill21/Skill02 的伤害/代价动态哈希完全相同），判据 `MortenaxCompletionTest`。
 - **`SET_HP`**：把一个单位的**当前生命直接设为**给定数值（`scale` + `percent` 或 `value`，不低于 1 点）。**降低**会发
@@ -835,5 +837,3 @@ WAIVE_SKILL_COST
 
 
 **`countdown`** 选择器（2026-10-31）：规则主人放下的倒计时单位 —— `START_COUNTDOWN` 造、`COUNTDOWN_TURN` 看到期，而 `DELAY`/`ADVANCE` 现在能作用于它（读者：1507 星魂 1「使【无量忿怒】倒计时行动延后 15%」）。
-
-
