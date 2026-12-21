@@ -21,7 +21,8 @@ public final class BoostToughnessOp implements OpHandler<BoostToughnessArgs> {
 
     @Override
     public BoostToughnessArgs parse(EffectSpec effect) {
-        return new BoostToughnessArgs(effect, effect.getTurns(), effect.getPerStack(), effect.getPerStackCap());
+        return new BoostToughnessArgs(effect, effect.getTurns(), effect.getPerStack(), effect.getPerStackCap(),
+                effect.getBuff());
     }
 
     @Override

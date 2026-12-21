@@ -183,6 +183,10 @@ public final class TriggerVocabulary {
                     // not a guess. This plural selector is the "other than the owner" half: a wearer who started the
                     // fight herself has no teammate in this sense, which is the fallback branch of the sentence.
                     "other_map_attackers",
+                    // 「另一位开战的队友」 when the clause admits exactly ONE teammate (1321's Dance Partner pairing,
+                    // whose game configuration caps the selection at one). Same facts as the plural selector, but the
+                    // first living other starter in declaration order, or nobody when there is none.
+                    "first_other_map_attacker",
                     // 「击破特攻最高的队友」 (the same cone, fallback branch): the living OTHER ally with the highest
                     // BREAKING_EFFECT. Ties keep roster order. Handled in the plural path, because "no other ally" is an
                     // ordinary battle state, not an error.

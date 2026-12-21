@@ -97,10 +97,16 @@ public class ToughnessBoostBuff extends AbstractBuff {
     }
 
     /**
-     * Two of these on one attacker add up ("提高 50%" on top of "提高 100%"), so they are never "the same buff".
+     * Unnamed boosts are independent sources and add up ("提高 50%" on top of "提高 100%"), which stays the default.
+     * A named boost is one identified effect: the same name applied again refreshes it instead of raising the total.
+     * Reader: 1321's zone efficiency (technique and Skill are two doors to the same 50% aura).
      */
     @Override
     public boolean isSameKind(AbstractBuff other) {
-        return false;
+        if (!(other instanceof ToughnessBoostBuff that)) {
+            return false;
+        }
+        String mine = getBuffName();
+        return !mine.isEmpty() && mine.equals(that.getBuffName());
     }
 }

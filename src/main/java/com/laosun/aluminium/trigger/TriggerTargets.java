@@ -283,6 +283,21 @@ public final class TriggerTargets {
                 }
                 return java.util.List.copyOf(starters);
             }
+            case "first_other_map_attacker" -> {
+                // 「另一位开战的队友」 with a one-teammate cap (1321 The Dahlia's Dance Partner pairing; its raw
+                // ability uses MaxNumber=1). The plural selector above is deliberately left untouched for the light
+                // cone that wants every declared starter. Nobody is an ordinary answer, not an error.
+                if (battle == null) {
+                    throw new IllegalStateException(
+                            "Effect targets \"first_other_map_attacker\" but no battle was supplied to read the declarations");
+                }
+                for (CanHit attacker : battle.mapAttackers()) {
+                    if (attacker != ctx.owner() && !attacker.isDeath()) {
+                        return java.util.List.of(attacker);
+                    }
+                }
+                return List.of();
+            }
             case "highest_break_effect_ally" -> {
                 // 「击破特攻最高的队友」 (the same cone, fallback branch): the living other ally with the highest
                 // BREAKING_EFFECT; ties keep roster order. No other ally is an empty answer, not an error.

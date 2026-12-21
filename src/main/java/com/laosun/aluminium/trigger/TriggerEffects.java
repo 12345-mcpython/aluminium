@@ -1343,6 +1343,9 @@ public final class TriggerEffects {
                             TriggerMagnitudes.shareOf(args.magnitude(), ctx.firing()), args.turns(),
                             args.perStack(), args.perStackCap() == null ? 0 : args.perStackCap()),
                     ctx.effect()), ctx.firing());
+            if (args.buffName() != null && !args.buffName().isBlank()) {
+                boost.setBuffName(args.buffName().trim());
+            }
             target.getBuffManager().addBuff(boost);
         }
     }
