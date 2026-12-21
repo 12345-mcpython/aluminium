@@ -14,10 +14,8 @@ import java.util.List;
 /**
  * 星神★阿哈 (1511) 秘技 一场「欢愉」的预谋 (槽 7): 「…进入战斗后使阿哈立即获得 1 个固定计入 20 点笑点的额外回合，该回合不消耗笑点。」
  *
- * <p><b>What this judge covers, and what it cannot.</b> Only the extra turn. The other two clauses name numbers this project
- * has nowhere to put: 「固定计入 20 点笑点」 needs the turn's laugh reading overridden to 20, and 「该回合不消耗笑点」 needs the
- * engine to consume punchline at all - <b>nothing does</b> ({@code PartyResources} reads the pool and never spends it), so a
- * "does not consume" flag would be a field no reader reads. Both are registered in the file's {@code _gaps}.
+ * <p><b>What this judge covers.</b> The technique gate, the extra turn, and the frozen twenty-point laugh count.
+ * Without the technique state neither the turn nor the count may appear.
  *
  * <p>It also does not cover the out-of-battle half (the field, 【视错】, enemies not noticing the party): that is the overworld,
  * the same boundary {@code Maze} effects live behind.
@@ -52,7 +50,15 @@ public class AhaTechniqueTest {
     public void theExtraTurnIsNotGrantedByAnyOtherClause() {
         Board board = new Board();
 
-        // The only grant is the technique's; a board built WITHOUT Aha has no pending extra turn at all.
+        // The control: the same Aha, with her technique switched off, gets nothing from the technique rule.
+        Character withoutTechnique = CharacterFactory.create(AHA, LEVEL);
+        Battle off = new Battle(List.of(withoutTechnique), List.of(BattleFixture.monster()), BattleFixture.seeded());
+        off.startBattle();
+        off.processRequests();
+        Assertions.assertNull(off.getExtraTurnActor(), "no declared technique, no extra turn");
+        Assertions.assertEquals(0, off.countedLaughPoints(), "and no frozen twenty-point punchline");
+
+        // An unrelated character with every technique declared also grants none.
         Battle other = BattleFixture.started(new ArrayList<>(List.of(CharacterFactory.create(1001, LEVEL))),
                 new ArrayList<>(List.of(BattleFixture.monster())), BattleFixture.seeded());
         other.processRequests();
@@ -72,7 +78,9 @@ public class AhaTechniqueTest {
             aha = CharacterFactory.create(AHA, LEVEL);
             List<Enemy> foes = new ArrayList<>();
             foes.add(BattleFixture.monster());
-            battle = BattleFixture.started(new ArrayList<>(List.of(aha)), foes, BattleFixture.seeded());
+            battle = new Battle(List.of(aha), foes, BattleFixture.seeded());
+            battle.markTechniqueUsed(aha);
+            battle.startBattle();
             battle.processRequests();
         }
     }

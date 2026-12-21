@@ -88,6 +88,9 @@ public class SameEffectTwiceGuardTest {
             Map.entry("characters/1321.json :: MODIFY_ATTR|BREAKING_EFFECT|0.24|other_allies|3|false", 2),
             Map.entry("characters/1408.json :: MODIFY_ATTR|ATTACK|0.5|self|-|true", 2),
             Map.entry("characters/1408.json :: MODIFY_ATTR|CRIT_ATTACK|0.06|self|-|true", 6),
+            // 1407 遐蝶：终结技与秘技都展开同一个境界【遗世冥域】，敌方全体全属性抗性降低 20% / 3 回合
+            // 是同一句的两个触发点（ULT_CAST 与 BATTLE_START 的秘技），one effect, two triggers.
+            Map.entry("characters/1407.json :: MODIFY_ATTR|RESISTANCE_REDUCTION|0.2|all_enemies|3|false", 2),
             // 1402 阿格莱雅：星魂 2「当阿格莱雅或衣匠行动时，使阿格莱雅与衣匠造成的伤害无视目标 14% 防御，最多 3 层」。
             // 「她行动」与「衣匠行动」是同一句话的两个触发点，而条件 DSL 没有析取 ⇒ 两条规则都要给阿格莱雅自己一层；
             // 衣匠那一层也由两个触发点各给一次（她行动给 summon，衣匠行动给 actor）。属于 one effect, two triggers。

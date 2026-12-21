@@ -167,6 +167,25 @@ public class PhainonKitTest {
                         "「等同于白厄200%攻击力」—— 每发基值 = 当前攻击力 × 秘技行 #1 (2.0)"));
     }
 
+    @Test
+    public void theTechniqueWaveStrikeReducesToughnessInEveryWave() {
+        List<WaveReport> used = techniqueWaves(true, 1002030);
+        List<WaveReport> unused = techniqueWaves(false, 1002030);
+        for (int wave = 0; wave < used.size(); wave++) {
+            WaveReport report = used.get(wave);
+            for (var enemy : report.enemies()) {
+                var foe = (com.laosun.aluminium.entity.Enemy) enemy;
+                Assertions.assertEquals(foe.getMaxStance() - foe.getStance(), 60.0, 1e-6,
+                        "wave " + (wave + 1) + " reads its 60-point toughness reduction from the technique row");
+            }
+            for (var enemy : unused.get(wave).enemies()) {
+                var foe = (com.laosun.aluminium.entity.Enemy) enemy;
+                Assertions.assertEquals(foe.getStance(), foe.getMaxStance(), 1e-9,
+                        "without the technique the physical-weak enemy keeps its full toughness");
+            }
+        }
+    }
+
     private record WaveReport(Character caster, List<Damage> hits, List<com.laosun.aluminium.entity.CanHit> enemies) {
     }
 
@@ -174,9 +193,13 @@ public class PhainonKitTest {
      * Runs a two-wave stage through the real WaveManager, optionally marking the technique used first.
      */
     private static List<WaveReport> techniqueWaves(boolean techniqueUsed) {
+        return techniqueWaves(techniqueUsed, BattleFixture.MONSTER_ID);
+    }
+
+    private static List<WaveReport> techniqueWaves(boolean techniqueUsed, int monsterId) {
         Map<String, Integer> spawns = new LinkedHashMap<>();
-        spawns.put("Monster0", BattleFixture.MONSTER_ID);
-        spawns.put("Monster1", BattleFixture.MONSTER_ID);
+        spawns.put("Monster0", monsterId);
+        spawns.put("Monster1", monsterId);
         List<Map<String, Integer>> waves = new ArrayList<>();
         waves.add(new LinkedHashMap<>(spawns));
         waves.add(new LinkedHashMap<>(spawns));

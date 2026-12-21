@@ -426,6 +426,9 @@ public class HookTest {
             // The stated 100% base chance is rolled against effect resistance; a zero-resistance target makes the
             // fixture measure the clause, not the roll.
             for (Enemy enemy : enemies) {
+                // The technique now also applies its authored 60 toughness reduction. Leave the bar above
+                // that so this judge still measures the burn clause alone, not the extra fire-break burn.
+                enemy.setStance(1000);
                 DoubleValue resistance = enemy.getAttribute(AttributeType.EFFECT_RESISTANCE);
                 if (resistance != null && resistance.get() != 0) {
                     resistance.addModifier(DoubleValue.Modifier.pure(-resistance.get()));

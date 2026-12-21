@@ -345,6 +345,11 @@ public class HardcodedSkillRowRatchetTest {
                             + "that number IS ultra(3) #4 0.1/0.2/0.25, whose clause reads "
                             + "死龙使其行动提前100%，同时展开境界【遗世冥域】，使敌方全体全属性抗性降低#4[i]%，若遐蝶持有 — the literal freezes a row that moves with the level "
                             + "(max_level 15): read it, or record why not"),
+            Map.entry("1407 technique_wakes_the_dragon_and_opens_the_realm MODIFY_ATTR percent=0.2",
+                    "the technique opens the same Netherland with all-type RES -20% for 3 turns; the 20% is not a "
+                            + "technique-row slot (the technique row is Lv1 with [0.4, 0.5, 20, 0.3], whose 20 is a "
+                            + "duration in seconds), so no level-varying value is frozen: the field's 20% is the same "
+                            + "fixed clause as ult_opens_the_nether_realm and its ult(3) #4 row"),
             Map.entry("1502 skill_opens_the_zone MODIFY_ATTR percent=0.2",
                     "the document states 展开结界，持续3回合，自身每回合开始时结界持续回合数减1。 — its _note records: : "
                             + "「self_attr:ELATION_DAMAGE_BOOST」, percent: 0.2, turns: 3, target: 「all_allies」 }` ✓（`self_a and that "
