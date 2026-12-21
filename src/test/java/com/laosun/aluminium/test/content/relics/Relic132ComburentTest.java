@@ -56,7 +56,9 @@ public class Relic132ComburentTest {
     /** The control: an attack that lowers no defence grants nothing. */
     @Test
     public void anAttackWithoutDefenceReductionGrantsNothing() {
-        Run run = new Run();
+        // 1307's enhanced kit now also shreds defence after a Basic ATK (行迹 杯底端倪), so the "no reduction"
+        // control wears the set on 1001 instead - her Basic ATK carries no defence reduction.
+        Run run = new Run(1001);
         run.basicAttack();
         Assertions.assertFalse(run.ally.getBuffManager().hasState(COMBURENT), "no reduction ⇒ no 【relic:132/combustion】");
         Assertions.assertEquals(0.0, run.ally.getAttribute(AttributeType.ALL_DAMAGE_TYPE_BOOST).get(), 1e-9,
@@ -87,16 +89,24 @@ public class Relic132ComburentTest {
 
     private static final class Run {
         private final Character wearer;
-        private final Character ally = CharacterFactory.create(1001, LEVEL);
+        private final Character ally;
         private final Enemy reduced;
         private final Enemy plain;
         private final Battle battle;
 
         private Run() {
-            wearer = CharacterFactory.create(WEARER, LEVEL, true, null, RelicFactory.suit(SET, 4, RELIC_LEVEL));
+            this(WEARER);
+        }
+
+        private Run(int wearerCid) {
+            wearer = CharacterFactory.create(wearerCid, LEVEL, true, null, RelicFactory.suit(SET, 4, RELIC_LEVEL));
+            ally = CharacterFactory.create(wearerCid == 1001 ? 1002 : 1001, LEVEL);
             reduced = BattleFixture.monster();
             plain = BattleFixture.monster();
-            battle = BattleFixture.started(new ArrayList<>(List.of(wearer, ally)),
+            // Not startBattle(): 1307's enhanced trace (杯底端倪) now also shreds every enemy's defence on entry,
+            // which would trigger the relic before the cast this judge is about. The relic has no BATTLE_START clause,
+            // so the casts below are the whole board.
+            battle = BattleFixture.battle(new ArrayList<>(List.of(wearer, ally)),
                     new ArrayList<>(List.of(reduced, plain)), BattleFixture.alwaysRoll(0.0));
             battle.processRequests();
         }

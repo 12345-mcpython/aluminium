@@ -209,8 +209,30 @@
 1306 TURN_END trace_artificial_flower_grants_free_next_skill | actor is_ally ;; !actor is_summon ;; self_resource:char:1306/spent_this_turn >= 3.0
 1306 BATTLE_START technique_skill_points_and_energy | self has_state sys:technique
 1306 BASIC_ATTACK trace_almanac_basic_energy | actor == self
-1307 SKILL_CAST skill_arcana_stack | actor == self
+1307 ATTACK_FINISHED trace_dirty_restlessness_five_stacks | actor == self
 1307 SKILL_CAST skill_defence_down | actor == self
+1307 SKILL_CAST skill_defence_down_on_adjacent | actor == self
+1307 BASIC_ATTACK trace_basic_or_ultimate_attack_lowers_defence | actor == self
+1307 BATTLE_START technique_arcana_repeats_until_failure | self has_state sys:technique
+1307 TURN_START talent_arcana_dot_at_the_targets_turn_start | actor != self ;; actor has_state char:1307/arcana
+1307 TURN_START talent_arcana_trims_excess_to_fifty | actor != self ;; actor has_state char:1307/arcana ;; target_stacks:char:1307/arcana > 50.0
+1307 TURN_START talent_arcana_trims_excess_to_eighty | actor != self ;; actor has_state char:1307/arcana ;; target_stacks:char:1307/arcana > 80.0
+1307 TURN_START talent_arcana_adjacent_damage_on_turn_start | actor != self ;; actor has_state char:1307/arcana
+1307 TURN_START talent_arcana_halves_after_damage_unless_epiphany | actor != self ;; actor has_state char:1307/arcana ;; !actor has_state char:1307/epiphany
+1307 DEALING_DAMAGE talent_arcana_damage_ignores_defence | actor == self ;; damage_is_dot
+1307 DEALING_DAMAGE talent_each_dot_tick_may_add_a_layer | target is_enemy ;; damage_is_dot
+1307 CAST_SETUP ult_epiphany_on_every_enemy | actor == self ;; from_category ULTRA
+1307 CAST_SETUP ult_epiphany_raises_damage_taken | actor == self ;; from_category ULTRA
+1307 CAST_SETUP eidolon4_epiphany_targets_take_twenty_more | actor == self ;; from_category ULTRA
+1307 TURN_START eidolon4_energy_at_the_epiphany_turn | actor has_state char:1307/epiphany
+1307 KILL eidolon4_energy_when_an_epiphany_target_dies | target has_state char:1307/epiphany
+1307 ALLY_ATTACK eidolon6_teammate_attacks_stack_arcana | actor is_other_ally
+1307 STACK_GAINED epiphany_arcana_application_may_add_one_extra_layer | target stack_added char:1307/arcana ;; target has_state char:1307/epiphany ;; !self has_state internal:1307/e6_arcana_echo_guard
+1307 STACK_GAINED eidolon6_arcana_application_adds_one_more_layer | target stack_added char:1307/arcana ;; !self has_state internal:1307/e6_arcana_echo_guard
+1307 TURN_START eidolon1_wind_resist_for_windshear | actor has_state dot:wind_shear
+1307 TURN_START eidolon1_physical_resist_for_bleed | actor has_state dot:bleed
+1307 TURN_START eidolon1_fire_resist_for_burn | actor has_state dot:burn
+1307 TURN_START eidolon1_thunder_resist_for_shock | actor has_state dot:shock
 1308 SKILL_CAST skill_slashed_dream | actor == self
 1308 BATTLE_START talent_ult_damage_taken | 
 1309 DEALING_DAMAGE trace_followup_crit_aura | self has_state char:1309/concerto

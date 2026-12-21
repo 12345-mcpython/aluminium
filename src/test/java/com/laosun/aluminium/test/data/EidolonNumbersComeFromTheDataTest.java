@@ -48,7 +48,12 @@ public class EidolonNumbersComeFromTheDataTest {
             // extracted eidolons.json still carries the superseded rank text and only param [0.4]; the corpus's
             // enhanced text and the shipped Advanced ability both state 15%, so this is the reviewed missing-param case.
             "1306 eidolon1_speed_at_battle_start 0.15",
-            "1306 eidolon1_speed_on_skill 0.15");
+            "1306 eidolon1_speed_on_skill 0.15",
+            // 1307's current (enhanced) Eidolon 2 replaces the old kill-spread with 30 Arcana on entry. The guard's pool
+            // reads eidolons.json / skills.json only; the 30 lives in enhanced_ranks.json rank 2 param [1, 30], which is
+            // the data the enhanced text is written from.
+            "1307 eidolon2_enters_with_thirty_arcana 30.0",
+            "1307 eidolon2_newcomer_enters_with_thirty_arcana 30.0");
     private static final double EPS = 1e-9;
 
     @Test
