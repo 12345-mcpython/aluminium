@@ -2,6 +2,7 @@ package com.laosun.aluminium.test.engine;
 
 
 import com.laosun.aluminium.engine.Battle;
+import com.laosun.aluminium.buff.ToughnessBoostBuff;
 import com.laosun.aluminium.model.EffectSpec;
 import com.laosun.aluminium.model.TriggerSpec;
 import com.laosun.aluminium.enums.SkillType;
@@ -55,6 +56,27 @@ public class ToughnessBoostTest {
     public void aPartialBoostIsProportional() {
         double plain = stanceAfterAttack(-1);
         Assertions.assertEquals(plain * 1.5, stanceAfterAttack(0.5), 1e-6, "「提高50%」 (raised by 50%) is half of the doubling");
+    }
+
+    /**
+     * A named boost is one identified effect and refreshes, while an unnamed boost remains an independent source
+     * that adds. Reader: 1321's Zone efficiency, opened by both the Skill and the technique.
+     */
+    @Test
+    public void aNamedBoostRefreshesWhileAnUnnamedOneStillAdds() {
+        Character hero = CharacterFactory.create(CID, LEVEL);
+        ToughnessBoostBuff named = new ToughnessBoostBuff(0.5, 2);
+        named.setBuffName("test:zone_efficiency");
+        ToughnessBoostBuff again = new ToughnessBoostBuff(0.5, 2);
+        again.setBuffName("test:zone_efficiency");
+        hero.getBuffManager().addBuff(named);
+        hero.getBuffManager().addBuff(again);
+        Assertions.assertEquals(0.5, hero.getBuffManager().toughnessBoost(), 1e-9,
+                "reapplying the same named boost refreshes it instead of adding");
+
+        hero.getBuffManager().addBuff(new ToughnessBoostBuff(0.25, 1));
+        Assertions.assertEquals(0.75, hero.getBuffManager().toughnessBoost(), 1e-9,
+                "an unnamed boost from another source still adds to the named one");
     }
 
     // ==================================================================

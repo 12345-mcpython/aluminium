@@ -11,6 +11,7 @@ import com.laosun.aluminium.entity.Character;
 import com.laosun.aluminium.entity.Enemy;
 import com.laosun.aluminium.trigger.TriggerTable;
 import com.laosun.aluminium.test.support.BattleFixture;
+import com.laosun.aluminium.test.support.TestTurns;
 import com.laosun.aluminium.test.support.TriggerSpecs;
 import com.laosun.aluminium.utils.CharacterFactory;
 import org.junit.jupiter.api.Assertions;
@@ -145,6 +146,31 @@ public class ShieldGrantedEventTest {
     }
 
     /**
+     * The raw config uses one cooldown marker for healing and shield alike. A rule with both events shares its
+     * rule-level per-turn limit: once the healing half has fired, the shield half cannot fire again this turn.
+     */
+    @Test
+    public void aHealAndAShieldInTheSameTurnShareOneLimit() {
+        Fixture f = new Fixture();
+        f.hurt();
+        double baseline = f.dahlia.getCurrentHp();
+        f.battle.heal(f.ally, f.dahlia, 100);
+        Assertions.assertEquals(200, f.dahlia.getCurrentHp() - baseline, EPS,
+                "the teammate heal restores its own 100 and fires the trace's 100 once");
+
+        baseline = f.dahlia.getCurrentHp();
+        f.battle.grantShield(f.ally, f.dahlia, 500);
+        Assertions.assertEquals(0, f.dahlia.getCurrentHp() - baseline, EPS,
+                "the shield half is the same per-turn effect: it does not fire again after the heal half");
+
+        TestTurns.take(f.battle, f.dahlia);
+        baseline = f.dahlia.getCurrentHp();
+        f.battle.grantShield(f.ally, f.dahlia, 500);
+        Assertions.assertEquals(100, f.dahlia.getCurrentHp() - baseline, EPS,
+                "the next turn resets the shared allowance");
+    }
+
+    /**
      * The shipped trace states both halves, each as the trace's own effect with the trace's own durations.
      *
      * <p>Note: Structural pin on purpose: her file's numbers are the document's ({@code [0.24, 1, 0.5, 3]} to 24% of her own
@@ -199,8 +225,9 @@ public class ShieldGrantedEventTest {
         private final Battle battle;
 
         private Fixture() {
-            dahlia.setTriggerTable(new TriggerTable(DAHLIA, List.of(
-                    trigger(TriggerEvent.HEALED), trigger(TriggerEvent.SHIELD_GRANTED))));
+            TriggerSpec both = trigger(TriggerEvent.HEALED);
+            TriggerSpecs.set(both, "onAny", List.of(TriggerEvent.SHIELD_GRANTED.value()));
+            dahlia.setTriggerTable(new TriggerTable(DAHLIA, List.of(both)));
             ally.setTriggerTable(new TriggerTable(ALLY, List.of()));
             battle = BattleFixture.started(List.of(dahlia, ally), List.of(enemy()), fixed());
         }
