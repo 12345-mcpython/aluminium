@@ -223,6 +223,34 @@ public class YaoGuangTest {
         Assertions.assertEquals(0, battle.partyResourceValue("elation:punchline"), "no zone, no laughs");
     }
 
+    @Test
+    public void theTechniqueAutoCastsTheSkillWithoutSpendingSkillPoints() {
+        Character yao = CharacterFactory.create(WEARER, LEVEL);
+        Battle battle = new Battle(new ArrayList<>(List.of(yao)),
+                new ArrayList<>(List.of(BattleFixture.dummy())), BattleFixture.alwaysRoll(0.0));
+        int pointsBefore = battle.getSkillPoints();
+        battle.markTechniqueUsed(yao);
+        battle.startBattle();
+        battle.processRequests();
+
+        Assertions.assertTrue(yao.getBuffManager().hasState(ZONE),
+                "the declared technique triggers one real Skill cast at battle start");
+        Assertions.assertEquals(pointsBefore, battle.getSkillPoints(),
+                "the technique-triggered Skill consumes no Skill Point");
+        Assertions.assertEquals(3, battle.partyResourceValue(LAUGH),
+                "the auto-cast Skill runs its own zone-payment rule once");
+
+        Character control = CharacterFactory.create(WEARER, LEVEL);
+        Battle without = new Battle(new ArrayList<>(List.of(control)),
+                new ArrayList<>(List.of(BattleFixture.dummy())), BattleFixture.alwaysRoll(0.0));
+        without.startBattle();
+        without.processRequests();
+        Assertions.assertFalse(control.getBuffManager().hasState(ZONE),
+                "without a declared technique the opening Skill does not fire");
+        Assertions.assertEquals(0, without.partyResourceValue(LAUGH),
+                "and no Skill-payment rule runs");
+    }
+
     private static Battle zoneBattle(Character yao, Enemy enemy) {
         Battle battle = BattleFixture.started(new ArrayList<>(List.of(yao, CharacterFactory.create(1001, LEVEL))),
                 new ArrayList<>(List.of(enemy)), BattleFixture.alwaysRoll(0.0));
