@@ -193,15 +193,22 @@
 1305 ULT_CAST ult_marks_wisemans_folly | actor == self
 1305 ALLY_ATTACK ult_reaction_followup | actor is_other_ally ;; target has_state char:1305/sage_shortcoming
 1305 BATTLE_START technique_speed_down | self has_state sys:technique
-1306 SKILL_CAST skill_crit_damage_share_and_advance | actor == self
-1306 ULT_CAST ult_skill_points_and_cipher | actor == self
-1306 SKILL_POINT_SPENT talent_party_damage_on_spend | 
-1306 BATTLE_START technique_skill_points | self has_state sys:technique
-1306 SKILL_POINT_SPENT eidolon2_defence_ignore_per_layer | 
-1306 SKILL_POINT_SPENT talent_phantasm_stack | 
-1306 SKILL_POINT_SPENT talent_phantasm_damage_taken | 
-1306 BATTLE_START eidolon1_the_phantasm_lasts_a_turn_longer | 
-1306 ULT_CAST eidolon1_the_phantasm_holders_hit_harder | actor == self
+1306 SKILL_CAST skill_dreamdiver | actor == self
+1306 SKILL_CAST eidolon1_speed_on_skill | actor == self
+1306 SKILL_CAST eidolon6_skill_shares_the_boost_with_cipher_holders | actor == self
+1306 ULT_CAST ult_skill_points_record_overflow_and_cipher | actor == self
+1306 ULT_CAST eidolon1_riddle_holders_attack | actor == self
+1306 ULT_CAST eidolon4_extra_point_and_cap | actor == self
+1306 ULT_CAST eidolon6_ultimate_spreads_dreamdiver | actor == self ;; any_ally has_state char:1306/dreamdiver
+1306 SKILL_POINT_SPENT talent_phantasm_stack | actor is_ally
+1306 SKILL_POINT_SPENT trace_almanac_holder_spends_energy | actor has_state char:1306/dreamdiver
+1306 SKILL_POINT_SPENT trace_artificial_flower_counts_spent_points | actor is_ally ;; !actor is_summon
+1306 SKILL_POINT_OVERFLOWED ult_overflow_records_only_while_restoring | self has_state char:1306/overflow_window
+1306 TURN_END ult_overflow_refills_after_an_ally_turn_ends | actor is_ally ;; !actor is_summon ;; self_resource:char:1306/sp_overflow > 0.0 ;; skill_point < skill_point_max
+1306 TURN_START trace_artificial_flower_resets_on_turn_start | actor is_ally ;; !actor is_summon
+1306 TURN_END trace_artificial_flower_grants_free_next_skill | actor is_ally ;; !actor is_summon ;; self_resource:char:1306/spent_this_turn >= 3.0
+1306 BATTLE_START technique_skill_points_and_energy | self has_state sys:technique
+1306 BASIC_ATTACK trace_almanac_basic_energy | actor == self
 1307 SKILL_CAST skill_arcana_stack | actor == self
 1307 SKILL_CAST skill_defence_down | actor == self
 1308 SKILL_CAST skill_slashed_dream | actor == self

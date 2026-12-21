@@ -861,6 +861,16 @@
       "key": "char:1305/technique_slow"
     },
     {
+      "name": "char:1306/dreamdiver",
+      "owner": "1306",
+      "kind": "char",
+      "used_by": [
+        "1306"
+      ],
+      "zh": "梦游鱼",
+      "key": "char:1306/dreamdiver"
+    },
+    {
       "name": "char:1306/illusion",
       "owner": "1306",
       "kind": "char",
@@ -871,14 +881,14 @@
       "key": "char:1306/illusion"
     },
     {
-      "name": "char:1306/narrative_trick",
+      "name": "char:1306/overflow_window",
       "owner": "1306",
       "kind": "char",
       "used_by": [
         "1306"
       ],
-      "zh": "叙述性诡计",
-      "key": "char:1306/narrative_trick"
+      "zh": "溢出记录窗口",
+      "key": "char:1306/overflow_window"
     },
     {
       "name": "char:1306/riddle",
@@ -889,6 +899,36 @@
       ],
       "zh": "谜诡",
       "key": "char:1306/riddle"
+    },
+    {
+      "name": "char:1306/riddle_attack",
+      "owner": "1306",
+      "kind": "char",
+      "used_by": [
+        "1306"
+      ],
+      "zh": "谜诡攻击力提高",
+      "key": "char:1306/riddle_attack"
+    },
+    {
+      "name": "char:1306/sp_overflow",
+      "owner": "1306",
+      "kind": "char",
+      "used_by": [
+        "1306"
+      ],
+      "zh": "溢出战技点记录",
+      "key": "char:1306/sp_overflow"
+    },
+    {
+      "name": "char:1306/spent_this_turn",
+      "owner": "1306",
+      "kind": "char",
+      "used_by": [
+        "1306"
+      ],
+      "zh": "单回合消耗战技点",
+      "key": "char:1306/spent_this_turn"
     },
     {
       "name": "char:1307/arcana",

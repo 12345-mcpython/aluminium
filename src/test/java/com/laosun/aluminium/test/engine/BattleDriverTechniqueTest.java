@@ -47,8 +47,8 @@ public class BattleDriverTechniqueTest {
 
         Assertions.assertEquals(Constant.SKILL_POINT_START, without,
                 "with no technique declared the battle must open at the ordinary starting points");
-        Assertions.assertEquals(Constant.SKILL_POINT_MAX, with,
-                "花火's technique recovers 3 points, which from the starting 3 reaches the cap of 5");
+        Assertions.assertEquals(Constant.SKILL_POINT_START + 3, with,
+                "花火's enhanced technique recovers 3 points after her talent has raised the cap to 7");
         Assertions.assertTrue(with > without,
                 "declaring the technique must make a difference, or the wiring does nothing");
     }
@@ -67,8 +67,8 @@ public class BattleDriverTechniqueTest {
         int with = openingPointsOfDrivenBattle(Battle.Techniques.released(SPARKLE));
         int without = openingPointsOfDrivenBattle(null);
 
-        Assertions.assertEquals(Constant.SKILL_POINT_MAX, with,
-                "a driven battle must see the declared technique's points at its first turn");
+        Assertions.assertEquals(Constant.SKILL_POINT_START + 3, with,
+                "a driven battle must see the declared technique's six opening points at its first turn");
         Assertions.assertEquals(Constant.SKILL_POINT_START, without);
     }
 

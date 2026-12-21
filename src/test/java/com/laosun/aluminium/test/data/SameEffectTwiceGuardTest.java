@@ -145,6 +145,12 @@ public class SameEffectTwiceGuardTest {
             // 与 1110 玲可的软嘲讽（「毁灭或存护」）是同一族：one effect, two triggers。
             Map.entry("characters/8003.json :: MODIFY_ATTR|DEFENCE|0.1|self|-|true", 2),
             Map.entry("characters/8004.json :: MODIFY_ATTR|DEFENCE|0.1|self|-|true", 2),
+            // 1306 花火（强化后）：星魂1 的 +15% 速度同时写在「战斗开始时」与「施放战技时」两个入口；
+            // 星魂6 的额外30%暴伤与随行10%全抗穿，则要各自在「施放战技时」与「施放终结技时扩散」两个入口出现。
+            // 三组都是同一句效果、两个触发面（one effect, two triggers）。
+            Map.entry("characters/1306.json :: MODIFY_ATTR|SPEED|0.15|self|2|false", 2),
+            Map.entry("characters/1306.json :: MODIFY_ATTR|CRIT_ATTACK|0.3|all_allies|2|false", 2),
+            Map.entry("characters/1306.json :: MODIFY_ATTR|DAMAGE_PENETRATION|0.1|all_allies|2|false", 2),
             // 1205 刃：星魂 4 的一句话是「当前生命值百分比**从大于 50% 降低至小于等于 50%** 时，生命上限提高 20%」——
             // 引擎把「掉血」分成**两个通道**：受到伤害 = `HP_LOST`，自己付的血（战技的 30%）= `HP_CONSUMED`。
             // 句子不问原因，所以同一条效果必须挂两次；两条的 `when`（跨越那一对）逐字相同。属于 one effect, two triggers。

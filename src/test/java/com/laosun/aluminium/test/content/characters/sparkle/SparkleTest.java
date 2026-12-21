@@ -1,425 +1,585 @@
 package com.laosun.aluminium.test.content.characters.sparkle;
 
-import com.laosun.aluminium.engine.Battle;
-import com.laosun.aluminium.data.TriggerTables;
+import com.laosun.aluminium.buff.StateBuff;
 import com.laosun.aluminium.damage.Damage;
+import com.laosun.aluminium.engine.Battle;
+import com.laosun.aluminium.engine.Signal;
 import com.laosun.aluminium.entity.Character;
 import com.laosun.aluminium.entity.Enemy;
-import com.laosun.aluminium.entity.EnemyFactory;
 import com.laosun.aluminium.enums.AttributeType;
 import com.laosun.aluminium.enums.DamageElement;
 import com.laosun.aluminium.enums.DamageType;
-import com.laosun.aluminium.enums.SkillCategory;
 import com.laosun.aluminium.enums.SkillType;
 import com.laosun.aluminium.enums.TriggerEvent;
 import com.laosun.aluminium.test.support.BattleFixture;
-import com.laosun.aluminium.trigger.TriggerInterpreter;
 import com.laosun.aluminium.trigger.TriggerPayload;
-import com.laosun.aluminium.trigger.TriggerTable;
 import com.laosun.aluminium.utils.CharacterFactory;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 
+import java.util.ArrayList;
 import java.util.List;
-import java.util.Random;
 
 /**
- * 1306 Sparkle (花火), consolidated: the base kit's Skill / Ultimate / talent, the per-point talent stack, the [幻相]
- * vulnerability zone, and the eidolons that move those numbers (E1, E2, E4).
- *
- * <p>From her own file: the CRIT DMG share the Skill hands over, the party-wide boost her talent accrues on every Skill Point
- * spent, and the skill-point cap her talent raises. 「每消耗 1 点战技点，花火获得 1 层[幻相]」 is PER POINT, not per spending
- * action: the rule carries `scale: event_amount` + `percent: 1`, and the other 1306 judges all spend one point per call, where
- * per-action and per-point agree, so this one hands the rule a context whose amount is 2 and expects two stacks.
- *
- * <p>The talent's zone: 「每层[幻相]使敌方全体受到的伤害提高 4.00%，持续 2 回合，最多叠加 3 层」, judged on the COMPILED rules
- * and on the counter they depend on - the stacking rule must be there and the scaled zone must read the wearer's own counter.
- *
- * <p>Eidolon 1: 「【谜诡】持续时间 +1 回合」 and 「持有【谜诡】的我方目标攻击力提高 40%」, plus the Ultimate's own per-layer rider.
- * The 40% clause is conditional on the HOLDER (「持有【谜诡】的我方目标」), not on the rule owner; {@code while_holder_state} is
- * the gate that asks the carrier, so the case walks the state off one ally and checks that only that ally loses the 40%. The
- * rider 「每层额外提高 10%」 is the <b>base kit's</b> clause (it is in the Ultimate's own text), so it must already be there at
- * E0 - that is asserted as its own reading, not as an Eidolon difference.
- *
- * <p>Eidolon 2 (before enhancement): "each layer of the talent additionally makes our targets ignore 8% of the target's defence
- * when dealing damage". The layers are the talent's own, which is why that modifier had to be named first; the value is read
- * with the counter scale, and DEFENCE_IGNORE is a ratio attribute, so that is the right shape. Three ways: rank 2 states 8% per
- * layer, the count tracks the events, and rank 0 states nothing (the gate is half the clause).
- *
- * <p>Eidolon 4: 「终结技可以额外恢复 1 点战技点，天赋的战技点上限增加效果额外增加 1 点」 - the talent raises the party's
- * skill-point <b>cap</b> by 2, and this Eidolon raises <b>that effect</b> by 1, not "grants one more point". Measured as a cap,
- * because a point grant would be spent. The Skill's 「当花火对自身施放该技能时，无法触发行动提前效果」 splits ONE cast into two:
- * the crit-damage share is granted either way, the advance only when the ally is someone else - an effect-level filter, so the
- * criterion reads the ally's action value before and after.
+ * 1306 Sparkle (花火), current enhanced kit. The clauses are pinned on observable consequences: stat totals, damage
+ * ratios, energy, skill points, and state lifetime. Old pre-enhancement clauses are superseded by the opt-in current
+ * skill rows (enhanced_skills.json).
  */
 public class SparkleTest {
     private static final int SPARKLE = 1306;
-    private static final int ALLY = 1002;
-    /** A character with no rule file of its own, so no other content moves its panel (1210 Guinaifen). */
-    private static final int ALLY_WITHOUT_RULES = 1210;
+    private static final int ALLY = 1210;
     private static final int LEVEL = 80;
-    private static final double EPS = 1e-9;
-    private static final String COUNTER = "char:1306/narrative_trick";
-    private static final String PHANTASM = "char:1306/riddle";
-
-    /**
-     * Note: "等同于花火24.00%暴击伤害+45.00%" -- a derived share PLUS a flat amount, both read from the engine.
-     */
-    @Test
-    public void theSkillHandsOverHerCritDamageShare() {
-        Character sparkle = CharacterFactory.create(SPARKLE, LEVEL);
-        Character ally = CharacterFactory.create(ALLY, LEVEL);
-        Enemy enemy = BattleFixture.monster();
-        Battle battle = BattleFixture.started(List.of(sparkle, ally), List.of(enemy), fixed());
-        double before = ally.getAttribute(AttributeType.CRIT_ATTACK).get();
-        double expected = sparkle.getAttribute(AttributeType.CRIT_ATTACK).get() * 0.24 + 0.45;
-
-        battle.castImmediate(sparkle.getSkills().get(SkillType.SKILL), sparkle, List.of(ally));
-
-        Assertions.assertEquals(expected, ally.getAttribute(AttributeType.CRIT_ATTACK).get() - before, expected * 0.02,
-                "24% of her CRIT_ATTACK plus a flat 45%: expected " + expected);
-    }
-
-    /**
-     * Note: The talent's party-wide boost on a Skill Point spent, capped at the document's three stacks.
-     */
-    @Test
-    public void everySpentSkillPointRaisesThePartysDamage() {
-        Character sparkle = CharacterFactory.create(SPARKLE, LEVEL);
-        Character ally = CharacterFactory.create(ALLY, LEVEL);
-        Enemy enemy = BattleFixture.monster();
-        Battle battle = BattleFixture.started(List.of(sparkle, ally), List.of(enemy), fixed());
-        double before = ally.getAttribute(AttributeType.ALL_DAMAGE_TYPE_BOOST).get();
-
-        battle.fire(com.laosun.aluminium.trigger.TriggerPayload.Simple.of(TriggerEvent.SKILL_POINT_SPENT, ally, enemy, 0, 0));
-        double afterOne = ally.getAttribute(AttributeType.ALL_DAMAGE_TYPE_BOOST).get();
-        for (int i = 0; i < 4; i++) {
-            battle.fire(com.laosun.aluminium.trigger.TriggerPayload.Simple.of(TriggerEvent.SKILL_POINT_SPENT, ally, enemy, 0, 0));
-        }
-        double afterFive = ally.getAttribute(AttributeType.ALL_DAMAGE_TYPE_BOOST).get();
-
-        Assertions.assertEquals(0.06, afterOne - before, 1e-6,
-                "「每消耗 1 点战技点…伤害提高 6.00%」 (for every 1 Skill Point consumed ... DMG is raised by 6.00%)");
-        Assertions.assertEquals(0.18, afterFive - before, 1e-6,
-                "「最多可叠加 3 层」 (stacks at most 3 times) -- five firings must still read three stacks of 6%");
-    }
-
-    /**
-     * Note: The Ultimate: four Skill Points and the [谜诡] state on every ally.
-     */
-    @Test
-    public void theUltimateGrantsSkillPointsAndCipher() {
-        Character sparkle = CharacterFactory.create(SPARKLE, LEVEL);
-        Character ally = CharacterFactory.create(ALLY, LEVEL);
-        Enemy enemy = BattleFixture.monster();
-        Battle battle = BattleFixture.started(List.of(sparkle, ally), List.of(enemy), fixed());
-        Assertions.assertTrue(battle.spendSkillPoint(), "the fixture must have a point to spend");
-        int before = battle.getSkillPoints();
-
-        battle.fire(com.laosun.aluminium.trigger.TriggerPayload.Simple.of(TriggerEvent.ULT_CAST, sparkle, enemy, 0, 0));
-
-        Assertions.assertEquals(Math.min(before + 4, battle.getSkillPointMax()), battle.getSkillPoints(),
-                "「为我方恢复 4 个战技点」 (clamped by the pool's ceiling)");
-        Assertions.assertTrue(ally.getBuffManager().hasState("char:1306/riddle"),
-                "「并使我方全体获得【char:1306/riddle】」 (and grants all allies Cipher (【char:1306/riddle】))");
-    }
-
-    /**
-     * Note: Her talent: "while Sparkle is on the field the skill point cap is raised by 2" (tbgd 130604).
-     */
-    @Test
-    public void herTalentRaisesTheTeamCap() {
-        int withHer = capWith(List.of(CharacterFactory.create(SPARKLE, LEVEL), CharacterFactory.create(ALLY, LEVEL)));
-        int withoutHer = capWith(List.of(CharacterFactory.create(ALLY, LEVEL)));
-        System.out.println("[sparkle_cap] the team cap with her = " + withHer + " ; without her = " + withoutHer);
-        Assertions.assertEquals(5, withoutHer, "the conventional cap, with nobody raising it");
-        Assertions.assertEquals(7, withHer, "her talent raises the team's cap by 2 (tbgd 130604 param #3)");
-    }
-
-    // ==================================================================
-
-    /**
-     * 「当我方目标每消耗 1 点战技点，花火获得 1 层[幻相]」 -- per point, so two points handed to one context are two stacks.
-     */
-    @Test
-    public void twoSpentPointsGrantTwoStacks() {
-        Assertions.assertEquals(1, phantasmAfter(1), "one point is one stack");
-        Assertions.assertEquals(2, phantasmAfter(2),
-                "two points must be two stacks -- that is what per-point means, and a per-action reading gives 1");
-        System.out.println("[1306] per-point ok: 1 point -> " + phantasmAfter(1) + ", 2 points -> " + phantasmAfter(2));
-    }
-
-    // ==================================================================
+    private static final double EPS = 1e-6;
+    private static final String DREAMDIVER = "char:1306/dreamdiver";
+    private static final String ILLUSION = "char:1306/illusion";
+    private static final String RIDDLE = "char:1306/riddle";
+    private static final String OVERFLOW = "char:1306/sp_overflow";
+    private static final String SPENT = "char:1306/spent_this_turn";
 
     @Test
-    public void theCounterIsStackedAndTheZoneScalesOffIt() {
-        Character unit = CharacterFactory.create(SPARKLE, LEVEL);
-        Enemy enemy = BattleFixture.monster();
-        Battle battle = BattleFixture.started(List.of(unit), List.of(enemy), BattleFixture.seeded());
-        battle.fire(com.laosun.aluminium.trigger.TriggerPayload.Simple.of(TriggerEvent.SKILL_POINT_SPENT, unit, enemy, 1, 0));
-        int layers = unit.getBuffManager().stacksOf("char:1306/illusion");
-        System.out.println("[1306] layersAfterOneSpend=" + layers);
-        var rules = unit.getTriggerTable().matching(TriggerEvent.SKILL_POINT_SPENT,
-                new TriggerTable.TriggerContext(unit, unit, enemy, 1, 0));
-        String scale = null;
-        double percent = -1;
-        double cap = -1;
-        for (var rule : rules) {
-            for (var effect : rule.effects()) {
-                if ("MODIFY_DAMAGE_TAKEN".equals(effect.getOp())) {
-                    scale = effect.getScale();
-                    percent = effect.getPercent();
-                    cap = effect.getCapAmount();
-                    System.out.println("[1306] rule id=" + rule.id() + " scale=" + scale + " percent=" + percent
-                            + " capAmount=" + cap + " turns=" + effect.getTurns());
-                }
-            }
-        }
-        Assertions.assertEquals(1, layers, "the spend stacked one layer");
-        Assertions.assertEquals("self_stacks:char:1306/illusion", scale, "the layers live on the wearer");
-        Assertions.assertEquals(0.04, percent, 1e-9, "each layer adds 4%");
-        Assertions.assertEquals(0.12, cap, 1e-9, "three layers cap it at 12%");
+    public void theSkillGivesHerCritDamageShareAndPenetrationToItsTarget() {
+        Character other = CharacterFactory.create(ALLY, LEVEL);
+        Fixture f = new Fixture(0, CharacterFactory.create(ALLY, LEVEL), other);
+        double before = f.ally.getAttribute(AttributeType.CRIT_ATTACK).get();
+        double otherBefore = other.getAttribute(AttributeType.CRIT_ATTACK).get();
+        double sparkleCrit = f.sparkle.getAttribute(AttributeType.CRIT_ATTACK).get();
+
+        f.castSkillOn(f.ally);
+
+        Assertions.assertEquals(sparkleCrit * 0.24 + 0.45,
+                f.ally.getAttribute(AttributeType.CRIT_ATTACK).get() - before, EPS,
+                "24% of Sparkle's CRIT DMG plus 45%, read from the enhanced Skill row");
+        Assertions.assertEquals(0.10, f.ally.getAttribute(AttributeType.DAMAGE_PENETRATION).get(), EPS,
+                "Nocturne: holding the Skill's CRIT DMG boost raises all-type RES PEN by 10%");
+        Assertions.assertEquals(otherBefore, other.getAttribute(AttributeType.CRIT_ATTACK).get(), EPS,
+                "a teammate outside the Skill receives nothing");
+        Assertions.assertEquals(0.0, other.getAttribute(AttributeType.DAMAGE_PENETRATION).get(), EPS,
+                "and does not receive Nocturne's RES PEN because it holds no Skill boost");
     }
 
     @Test
-    public void moreLayersMeanMoreDamageTaken() {
-        Character unit = CharacterFactory.create(SPARKLE, LEVEL);
-        Enemy enemy = BattleFixture.monster();
-        Battle battle = BattleFixture.started(List.of(unit), List.of(enemy), BattleFixture.seeded());
-        double none = battle.applyDamage(enemy, new Damage(unit, enemy, DamageElement.QUANTUM, DamageType.NORMAL, 1000));
-        battle.fire(com.laosun.aluminium.trigger.TriggerPayload.Simple.of(TriggerEvent.SKILL_POINT_SPENT, unit, enemy, 1, 0));
-        double one = battle.applyDamage(enemy, new Damage(unit, enemy, DamageElement.QUANTUM, DamageType.NORMAL, 1000));
-        System.out.println("[1306] none=" + none + " oneLayer=" + one + " ratio=" + (one / none));
-        // Note: The measured ratio is 1.04 x 1.06, and the second factor is NOT this clause: the same event also fires
-        // `talent_party_damage_on_spend`, which raises every ally's ALL_DAMAGE_TYPE_BOOST by 6%. Stating the product keeps the
-        // assertion honest about what the fixture can see (the spec-level judge above isolates this clause).
-        Assertions.assertEquals(1.04 * 1.06, one / none, 1e-6,
-                "the zone adds 4% on top of the sibling rule's 6% all-damage boost");
+    public void theSkillCritBuffLastsTwoTargetTurnsAndExpiresBeforeTheNextTurnStarts() {
+        Fixture f = new Fixture(0);
+        f.castSkillOn(f.ally);
+        double baseCrit = f.ally.getAttribute(AttributeType.CRIT_ATTACK).get()
+                - (f.sparkle.getAttribute(AttributeType.CRIT_ATTACK).get() * 0.24 + 0.45);
+
+        Assertions.assertTrue(f.ally.getBuffManager().hasState(DREAMDIVER));
+        passTurn(f.battle, f.ally);
+        Assertions.assertTrue(f.ally.getBuffManager().hasState(DREAMDIVER),
+                "Artificial Flower: the boost is still there through the first target turn");
+        passTurn(f.battle, f.ally);
+
+        Assertions.assertFalse(f.ally.getBuffManager().hasState(DREAMDIVER),
+                "after two target turns the effect ends at the next turn boundary");
+        Assertions.assertEquals(baseCrit, f.ally.getAttribute(AttributeType.CRIT_ATTACK).get(), EPS,
+                "the CRIT DMG contribution leaves together with the named effect");
+        Assertions.assertEquals(0.0, f.ally.getAttribute(AttributeType.DAMAGE_PENETRATION).get(), EPS);
     }
 
-    // ==================================================================
-
-    /**
-     * 「持有【谜诡】的我方目标攻击力提高 40%」.
-     */
-    @Test
-    public void theFirstEidolonRaisesTheAttackOfWhoeverHoldsThePhantasm() {
-        Run e0 = new Run(0);
-        Run e1 = new Run(1);
-        System.out.println("[1306-E1] ally ATK delta: E0=" + e0.attackDelta() + " ; E1=" + e1.attackDelta());
-        Assertions.assertEquals(0.0, e0.attackDelta(), 1e-6, "E0 states nothing of the sort");
-        Assertions.assertEquals(0.4 * e1.allyBaseAttack, e1.attackDelta(), 1e-6, "「攻击力提高 40%」");
-    }
-
-    /**
-     * The gate asks the CARRIER: take 谜诡 off the ally, and only that ally loses the 40%.
-     */
-    @Test
-    public void theBonusLeavesWithTheStateOfItsCarrier() {
-        Run run = new Run(1);
-        Assertions.assertEquals(0.4 * run.allyBaseAttack, run.attackDelta(), 1e-6);
-
-        run.ally.getBuffManager().removeState(PHANTASM);
-        // A `while_holder_state` modifier is pruned at the next turn boundary, like every read-time gate.
-        run.battle.setCurrentMove(new com.laosun.aluminium.engine.Signal(run.ally));
-        run.battle.beforeMove();
-        run.battle.processRequests();
-
-        Assertions.assertEquals(0.0, run.attackDelta(), 1e-6,
-                "the gate is `while_holder_state`, so the state going takes the bonus with it");
-        Assertions.assertTrue(run.sparkle.getBuffManager().hasState(PHANTASM),
-                "her own copy is untouched (the removal was on the ally)");
-    }
-
-    /**
-     * 「触发花火天赋造成的伤害提高效果每层额外提高 10%」 - the rider is in the Ultimate's own text, so E0 has it too.
-     */
-    @Test
-    public void theUltimateRaisesTheTalentsBoostPerLayer() {
-        Run e0 = new Run(0);
-        Run e1 = new Run(1);
-        double plain = e0.boostAfterThreeSpends();
-        double raised = e1.boostAfterThreeSpends();
-        System.out.println("[1306] ally all-damage boost after three spends: E0=" + plain + " ; E1=" + raised);
-        Assertions.assertEquals(0.06 * 3 + 0.1 * 3, plain, 1e-6,
-                "6% per spent point (3 layers) plus 10% per layer of that same boost, for the char:1306/riddle holder");
-        Assertions.assertEquals(plain, raised, 1e-6, "the rider is base kit, not an Eidolon");
-    }
-
-    // ==================================================================
-
-    /**
-     * Eidolon 2's reading: rank 2 states 8% per talent layer, the count tracks the events, and rank 0 states nothing.
-     */
-    @Test
-    public void rankTwoTurnsEachTalentLayerIntoEightPercentDefenceIgnore() {
-        Assertions.assertEquals(0.08, ignoreAfter(2, 1), EPS, "one layer is 8%");
-        Assertions.assertEquals(0.24, ignoreAfter(2, 3), EPS, "three layers, the talent's cap, are 24%");
-        Assertions.assertEquals(0.0, ignoreAfter(0, 3), EPS, "eidolon 2 is the gate: without it nothing is stated");
-    }
-
-    // ==================================================================
-
-    /**
-     * The cap half: 2 (talent) + 1 (Eidolon 4) over the engine's base.
-     */
-    @Test
-    public void eidolon4RaisesTheSkillPointCapByOneMore() {
-        Fixture e4 = new Fixture(4);
-        int baseCap = new Fixture(0).battle.getSkillPointMax();
-        e4.castUltimate();
-        Assertions.assertEquals(baseCap + 1, e4.battle.getSkillPointMax(),
-                "「天赋的战技点上限增加效果额外增加 1 点」 — one MORE on top of the talent's own raise");
-    }
-
-    /**
-     * The point half: the Ultimate pays its own 4 plus this Eidolon's 1 (clamped at the cap).
-     */
-    @Test
-    public void eidolon4PaysOneMorePointWithTheUltimate() {
-        Fixture e4 = new Fixture(4);
-        int before = e4.battle.getSkillPoints();
-        e4.castUltimate();
-        Assertions.assertEquals(Math.min(e4.battle.getSkillPointMax(), before + 5), e4.battle.getSkillPoints(),
-                "「终结技可以额外恢复 1 点战技点」 — the Ultimate's own 4 plus this Eidolon's 1");
-
-        Fixture e0 = new Fixture(0);
-        int beforeE0 = e0.battle.getSkillPoints();
-        e0.castUltimate();
-        Assertions.assertEquals(Math.min(e0.battle.getSkillPointMax(), beforeE0 + 4), e0.battle.getSkillPoints(),
-                "control: at E0 the Ultimate pays 4");
-    }
-
-    /**
-     * 战技:「…并使该目标行动提前 50%。**当花火对自身施放该技能时，无法触发行动提前效果**」.
-     *
-     * <p>The sentence splits ONE cast into two: the crit-damage share is granted either way, the advance only when the ally is
-     * someone else. That is an effect-level filter, so the criterion reads the ally's action value before and after - unchanged
-     * for a self-cast, pushed forward for a cast on a teammate.
-     */
     @Test
     public void theSkillAdvancesOnlyWhenCastOnSomeoneElse() {
         Fixture self = new Fixture(0);
-        double selfBefore = self.allyActionValue();
+        double selfBefore = self.actionValue(self.sparkle);
         self.castSkillOn(self.sparkle);
-        Assertions.assertEquals(selfBefore, self.allyActionValue(), 1e-6,
-                "「当花火对自身施放该技能时，无法触发行动提前效果」 - the caster is her own target, so nothing advances");
-        Assertions.assertTrue(self.sparkle.getAttribute(com.laosun.aluminium.enums.AttributeType.CRIT_ATTACK).get() > 0,
-                "and the crit-damage share is still granted to her");
+        Assertions.assertEquals(selfBefore, self.actionValue(self.sparkle), EPS,
+                "Sparkle cannot advance herself with Dreamdiver");
+        Assertions.assertTrue(self.sparkle.getBuffManager().hasState(DREAMDIVER),
+                "but she still receives the CRIT DMG boost");
 
         Fixture ally = new Fixture(0);
-        double allyBefore = ally.allyActionValue();
+        double allyBefore = ally.actionValue(ally.ally);
         ally.castSkillOn(ally.ally);
-        Assertions.assertTrue(ally.allyActionValue() < allyBefore,
-                "on a teammate the advance happens: " + allyBefore + " -> " + ally.allyActionValue());
+        Assertions.assertTrue(ally.actionValue(ally.ally) < allyBefore,
+                "the 50% advance lands when the target is a teammate");
     }
 
-    // ==================================================================
+    @Test
+    public void everySpentPointStacksOneFigmentUpToThreeAndExpiresWithItsTwoTurnClock() {
+        Fixture f = new Fixture(0);
+        double baseline = hit(f.battle, f.sparkle, f.enemy);
+        f.spend(f.ally, 2);
+        Assertions.assertEquals(2, f.sparkle.getBuffManager().stacksOf(ILLUSION),
+                "two points spent at once give two stacks");
+        Assertions.assertEquals(0.0, f.ally.getAttribute(AttributeType.ALL_DAMAGE_TYPE_BOOST).get(), EPS,
+                "the enhanced talent is an enemy vulnerability, not an ally damage boost");
+        double two = hit(f.battle, f.sparkle, f.enemy);
+        hush("two stacks", baseline, two);
+        Assertions.assertEquals(1.08, two / baseline, EPS, "two Figment stacks raise damage taken by 8%");
 
-    private static int phantasmAfter(int pointsSpent) {
-        Character c = CharacterFactory.create(SPARKLE, LEVEL, true, null, null);
-        Enemy e = EnemyFactory.create(1002011, 90, 1);
-        Battle b = BattleFixture.started(List.of(c), List.of(e), BattleFixture.seeded());
-        TriggerTable.TriggerContext ctx = new TriggerTable.TriggerContext(c, c, e, 1, pointsSpent, null, b,
-                SkillCategory.UNSPECIFIED);
-        var rules = TriggerTables.of(SPARKLE).rulesFor(TriggerEvent.SKILL_POINT_SPENT).stream()
-                .filter(r -> "talent_phantasm_stack".equals(r.id())).toList();
-        Assertions.assertEquals(1, rules.size(), "the stack rule must exist");
-        TriggerInterpreter.apply(b, rules.getFirst(), ctx);
-        return c.getBuffManager().stacksOf("char:1306/illusion");
+        f.spend(f.ally, 5);
+        Assertions.assertEquals(3, f.sparkle.getBuffManager().stacksOf(ILLUSION),
+                "Figment is capped at three stacks");
+        double three = hit(f.battle, f.sparkle, f.enemy);
+        hush("three stacks", baseline, three);
+        Assertions.assertEquals(1.12, three / baseline, EPS, "three stacks raise damage taken by 12%");
+
+        passTurn(f.battle, f.sparkle);
+        Assertions.assertEquals(3, f.sparkle.getBuffManager().stacksOf(ILLUSION));
+        passTurn(f.battle, f.sparkle);
+        Assertions.assertEquals(0, f.sparkle.getBuffManager().stacksOf(ILLUSION),
+                "Figment lasts two of Sparkle's turns");
+        Assertions.assertEquals(baseline, hit(f.battle, f.sparkle, f.enemy), EPS,
+                "the live vulnerability drops to zero when Figment expires");
     }
 
-    private static double ignoreAfter(int rank, int layers) {
-        Character sparkle = CharacterFactory.create(SPARKLE, LEVEL, true, null, null, rank);
-        Character ally = CharacterFactory.create(ALLY_WITHOUT_RULES, LEVEL);
-        Enemy enemy = BattleFixture.monster();
-        Battle battle = BattleFixture.started(List.of(sparkle, ally), List.of(enemy), BattleFixture.seeded());
-        for (int i = 0; i < layers; i++) {
-            battle.fire(com.laosun.aluminium.trigger.TriggerPayload.Simple.of(TriggerEvent.SKILL_POINT_SPENT, sparkle, enemy, 1, 1));
+    @Test
+    public void theUltimateRestoresSixSkillPointsAndGivesEveryoneCipher() {
+        Fixture f = new Fixture(0);
+        f.battle.spendSkillPoint();
+        int before = f.battle.getSkillPoints();
+
+        f.castUltimate();
+
+        Assertions.assertEquals(Math.min(before + 6, f.battle.getSkillPointMax()), f.battle.getSkillPoints(),
+                "the enhanced Ultimate restores six Skill Points");
+        Assertions.assertTrue(f.ally.getBuffManager().hasState(RIDDLE));
+        Assertions.assertTrue(f.sparkle.getBuffManager().hasState(RIDDLE));
+    }
+
+    @Test
+    public void ultimateOverflowIsRecordedUpToTenAndOnlyUsedWhenThePoolIsBelowItsCap() {
+        Fixture f = new Fixture(0);
+        f.battle.gainSkillPoint(20);
+        Assertions.assertEquals(7, f.battle.getSkillPoints());
+
+        f.castUltimate();
+        Assertions.assertEquals(7, f.battle.getSkillPoints(), "the pool stays at its cap");
+        Assertions.assertEquals(6, f.resource(f.sparkle, OVERFLOW),
+                "six points overflowed while restoring at full skill points");
+        f.castUltimate();
+        Assertions.assertEquals(10, f.resource(f.sparkle, OVERFLOW),
+                "the overflow record is itself capped at ten");
+
+        f.battle.spendSkillPoint();
+        f.battle.spendSkillPoint();
+        f.battle.fire(TriggerPayload.Simple.of(TriggerEvent.TURN_END, f.enemy, f.enemy, 0, 0));
+        Assertions.assertEquals(5, f.battle.getSkillPoints(),
+                "an enemy's turn ending does not spend Sparkle's overflow record");
+        Assertions.assertEquals(10, f.resource(f.sparkle, OVERFLOW));
+        passTurn(f.battle, f.ally);
+        Assertions.assertEquals(7, f.battle.getSkillPoints(), "after an ally's turn ends the bank restores to the cap");
+        Assertions.assertEquals(8, f.resource(f.sparkle, OVERFLOW),
+                "only the two points actually restored are consumed");
+    }
+
+    @Test
+    public void recordedOverflowKeepsFeedingTurnsUntilEmptyAndNeverExceedsThePool() {
+        Fixture f = new Fixture(0);
+        f.battle.gainSkillPoint(20);
+        f.castUltimate();
+        Assertions.assertEquals(6, f.resource(f.sparkle, OVERFLOW));
+
+        while (f.battle.spendSkillPoint()) {
+            // Spend the whole pool to force the bank to cover as much as it can.
         }
-        Assertions.assertEquals(layers, sparkle.getBuffManager().stacksOf(COUNTER),
-                "precondition: the talent counted " + layers + " layer(s)");
-        return ally.getAttribute(AttributeType.DEFENCE_IGNORE).get();
+        f.battle.gainSkillPoint(2);
+        passTurn(f.battle, f.sparkle);
+        Assertions.assertEquals(7, f.battle.getSkillPoints());
+        Assertions.assertEquals(1, f.resource(f.sparkle, OVERFLOW),
+                "five of the six recorded points were needed and the sixth remains");
+
+        passTurn(f.battle, f.ally);
+        Assertions.assertEquals(7, f.battle.getSkillPoints());
+        Assertions.assertEquals(1, f.resource(f.sparkle, OVERFLOW),
+                "a turn ending at the cap consumes no recorded point");
+
+        f.battle.spendSkillPoint();
+        passTurn(f.battle, f.ally);
+        Assertions.assertEquals(7, f.battle.getSkillPoints());
+        Assertions.assertEquals(0, f.resource(f.sparkle, OVERFLOW));
+        passTurn(f.battle, f.ally);
+        Assertions.assertEquals(7, f.battle.getSkillPoints(), "an empty bank is a no-op");
     }
 
-    private static Random fixed() {
-        return BattleFixture.alwaysRoll(0.0);
+    @Test
+    public void theUltimateMakesCipherHoldersTriggerSixPercentMoreTalentVulnerabilityPerStack() {
+        Fixture f = new Fixture(0);
+        double baseline = hit(f.battle, f.sparkle, f.enemy);
+        f.spend(f.ally, 3);
+        double talentOnly = hit(f.battle, f.sparkle, f.enemy);
+        Assertions.assertEquals(1.12, talentOnly / baseline, EPS, "three Figment stacks: 4% each");
+
+        f.castUltimate();
+        double withUltimate = hit(f.battle, f.sparkle, f.enemy);
+        hush("cipher amplification", talentOnly, withUltimate);
+        Assertions.assertEquals(1.30, withUltimate / baseline, EPS,
+                "three stacks of 4% plus the Ultimate's extra 6% per stack make 30% vulnerability");
     }
 
-    private static int capWith(List<Character> team) {
-        Battle battle = BattleFixture.started(team, List.of(BattleFixture.monster()), fixed());
-        return battle.getSkillPointMax();
+    @Test
+    public void eidolonOneRaisesTheAttackOfCipherHoldersAndTheBonusLeavesWithCipher() {
+        double e0 = attackDeltaAfterUltimate(0);
+        double e1 = attackDeltaAfterUltimate(1);
+        Fixture run = new Fixture(1);
+        double allyBase = run.ally.getAttribute(AttributeType.ATTACK).baseValue();
+        double before = run.ally.getAttribute(AttributeType.ATTACK).get();
+        run.castUltimate();
+        Assertions.assertEquals(e0, 0.0, EPS, "E0 has no Cipher attack bonus");
+        Assertions.assertEquals(0.4 * allyBase, e1, EPS, "E1 gives Cipher holders +40% ATK");
+        Assertions.assertEquals(0.4 * allyBase, attackDeltaAfterUltimate(1), EPS);
+        Assertions.assertTrue(run.ally.getBuffManager().hasState(RIDDLE));
+
+        run.ally.getBuffManager().removeState(RIDDLE);
+        run.battle.setCurrentMove(new Signal(run.ally));
+        run.battle.beforeMove();
+        run.battle.processRequests();
+        Assertions.assertEquals(before, run.ally.getAttribute(AttributeType.ATTACK).get(), EPS,
+                "without Cipher the same ally loses the 40% attack bonus");
+        Assertions.assertTrue(run.sparkle.getBuffManager().hasState(RIDDLE),
+                "removing Cipher from one carrier leaves Sparkle's own Cipher untouched");
     }
 
-    // ==================================================================
+    @Test
+    public void eidolonOneRaisesSpeedAtBattleStartAndAgainOnSkillCast() {
+        Character e0 = sparkle(0);
+        Character e1 = sparkle(1);
+        BattleFixture.started(List.of(e0), List.of(BattleFixture.monster()), BattleFixture.seeded());
+        Battle b1 = BattleFixture.started(List.of(e1), List.of(BattleFixture.monster()), BattleFixture.seeded());
+        double base = e0.getAttribute(AttributeType.SPEED).get();
+        double e1Base = e1.getAttribute(AttributeType.SPEED).baseValue();
+        Assertions.assertEquals(101.0, base, EPS, "the plain E0 panel has no E1 speed modifier at battle start");
+        Assertions.assertEquals(base + 0.15 * e1Base, e1.getAttribute(AttributeType.SPEED).get(), EPS,
+                "E1 raises Sparkle's speed by 15% at battle start");
+        passTurn(b1, e1);
+        passTurn(b1, e1);
+        Assertions.assertEquals(base, e1.getAttribute(AttributeType.SPEED).get(), EPS,
+                "the two-turn battle-start speed buff has expired");
+        Assertions.assertTrue(b1.castImmediate(e1.getSkills().get(SkillType.SKILL), e1, List.of(e1)));
+        b1.processRequests();
+        Assertions.assertEquals(base + 0.15 * e1Base, e1.getAttribute(AttributeType.SPEED).get(), EPS,
+                "casting Skill refreshes the same E1 speed buff on Sparkle");
+    }
 
-    private static final class Run {
-        private final Character sparkle;
-        private final Character ally;
-        private final Battle battle;
-        private final double allyBaseAttack;
-        private final double allyAttackBefore;
+    @Test
+    public void eidolonTwoLowersAllEnemyDefenceByTenPercentPerFigmentStack() {
+        Fixture e0 = new Fixture(0);
+        Fixture e2 = new Fixture(2);
+        double enemyBase = e2.enemy.getAttribute(AttributeType.DEFENCE).baseValue();
+        double e0Baseline = e0.enemy.getAttribute(AttributeType.DEFENCE).get();
+        Assertions.assertEquals(enemyBase, e2.enemy.getAttribute(AttributeType.DEFENCE).get(), EPS,
+                "with zero Figment stacks E2 lowers nothing");
+        Assertions.assertEquals(enemyBase, e0Baseline, EPS);
 
-        Run(int eidolon) {
-            sparkle = CharacterFactory.create(SPARKLE, LEVEL);
-            sparkle.setEidolonRank(eidolon);
-            ally = CharacterFactory.create(ALLY_WITHOUT_RULES, LEVEL);
-            allyBaseAttack = ally.getAttribute(AttributeType.ATTACK).baseValue();
-            Enemy enemy = BattleFixture.monster();
-            battle = BattleFixture.started(List.of(sparkle, ally), List.of(enemy), BattleFixture.seeded());
-            allyAttackBefore = ally.getAttribute(AttributeType.ATTACK).get();
-            battle.castImmediate(sparkle.getSkills().get(SkillType.ULTRA), sparkle, List.of(enemy));
-            battle.processRequests();
+        e0.spend(e0.ally, 1);
+        e2.spend(e2.ally, 1);
+        Assertions.assertEquals(enemyBase, e0.enemy.getAttribute(AttributeType.DEFENCE).get(), EPS,
+                "E0 has no defence reduction");
+        Assertions.assertEquals(enemyBase * 0.90, e2.enemy.getAttribute(AttributeType.DEFENCE).get(), EPS,
+                "one stack lowers the enemy's DEF by 10%");
+        e2.spend(e2.ally, 2);
+        Assertions.assertEquals(enemyBase * 0.70, e2.enemy.getAttribute(AttributeType.DEFENCE).get(), EPS,
+                "three stacks lower DEF by 30%");
+        e0.spend(e0.ally, 1);
+        Assertions.assertEquals(enemyBase, e0.enemy.getAttribute(AttributeType.DEFENCE).get(), EPS,
+                "E1 does not unlock E2's defence reduction");
+    }
+
+    @Test
+    public void eidolonLevelRaisesMatchTheirSkillTypes() {
+        Character e0 = sparkle(0);
+        Character e3 = sparkle(3);
+        Character e5 = sparkle(5);
+        BattleFixture.started(List.of(e0), List.of(BattleFixture.monster()), BattleFixture.seeded());
+        BattleFixture.started(List.of(e3), List.of(BattleFixture.monster()), BattleFixture.seeded());
+        BattleFixture.started(List.of(e5), List.of(BattleFixture.monster()), BattleFixture.seeded());
+        Assertions.assertEquals(e0.skillLevelBonus(SkillType.COMMON) + 1, e3.skillLevelBonus(SkillType.COMMON));
+        Assertions.assertEquals(e0.skillLevelBonus(SkillType.SKILL) + 2, e3.skillLevelBonus(SkillType.SKILL));
+        Assertions.assertEquals(e0.skillLevelBonus(SkillType.ULTRA), e3.skillLevelBonus(SkillType.ULTRA));
+        Assertions.assertEquals(e0.skillLevelBonus(SkillType.ULTRA) + 2, e5.skillLevelBonus(SkillType.ULTRA));
+        Assertions.assertEquals(e0.skillLevelBonus(SkillType.TALENT) + 2, e5.skillLevelBonus(SkillType.TALENT));
+        Assertions.assertEquals(e3.skillLevelBonus(SkillType.SKILL), e5.skillLevelBonus(SkillType.SKILL),
+                "E5 keeps the Skill raise that E3 already gave");
+    }
+
+    @Test
+    public void eidolonFourRaisesTheCapAndPaysSeventhSkillPoint() {
+        Fixture e0 = new Fixture(0);
+        Fixture e4 = new Fixture(4);
+        Assertions.assertEquals(7, e0.battle.getSkillPointMax());
+        Assertions.assertEquals(7, e4.battle.getSkillPointMax());
+        e4.castUltimate();
+        Assertions.assertEquals(8, e4.battle.getSkillPointMax(), "E4 raises the cap by one more");
+        Assertions.assertEquals(8, e4.battle.getSkillPoints(), "E4 adds one more restored point (6 + 1)");
+        Assertions.assertEquals(2, e4.resource(e4.sparkle, OVERFLOW),
+                "starting from three and restoring seven asks for two beyond the new cap of eight");
+        e0.castUltimate();
+        Assertions.assertEquals(7, e0.battle.getSkillPoints());
+        Assertions.assertEquals(2, e0.resource(e0.sparkle, OVERFLOW));
+    }
+
+    @Test
+    public void eidolonSixAddsThirtyPercentOfHerCritDamageAndSharesItWithCipherHolders() {
+        Character cipher5 = CharacterFactory.create(ALLY, LEVEL);
+        Character outsider5 = CharacterFactory.create(ALLY, LEVEL);
+        Fixture e5 = new Fixture(5, CharacterFactory.create(ALLY, LEVEL), cipher5, outsider5);
+        Character cipher6 = CharacterFactory.create(ALLY, LEVEL);
+        Character outsider6 = CharacterFactory.create(ALLY, LEVEL);
+        Fixture e6 = new Fixture(6, CharacterFactory.create(ALLY, LEVEL), cipher6, outsider6);
+        cipher5.getBuffManager().addBuff(new StateBuff(RIDDLE, 3));
+        cipher6.getBuffManager().addBuff(new StateBuff(RIDDLE, 3));
+
+        double e5TargetBefore = e5.ally.getAttribute(AttributeType.CRIT_ATTACK).get();
+        double e6TargetBefore = e6.ally.getAttribute(AttributeType.CRIT_ATTACK).get();
+        double otherCritBefore = cipher6.getAttribute(AttributeType.CRIT_ATTACK).get();
+        double otherPenBefore = cipher6.getAttribute(AttributeType.DAMAGE_PENETRATION).get();
+        double e5Crit = e5.sparkle.getAttribute(AttributeType.CRIT_ATTACK).get();
+        double e6Crit = e6.sparkle.getAttribute(AttributeType.CRIT_ATTACK).get();
+        // Both E5 and E6 include E3, which raises the Skill row to level 12 (26.4% of Sparkle's CRIT DMG + 48.6%).
+        double e5Share = e5Crit * 0.264 + 0.486;
+        double e6Share = e6Crit * 0.264 + 0.486;
+        e5.castSkillOn(e5.ally);
+        e6.castSkillOn(e6.ally);
+
+        Assertions.assertEquals(e5Share,
+                e5.ally.getAttribute(AttributeType.CRIT_ATTACK).get() - e5TargetBefore, EPS,
+                "E5: only the Skill's own CRIT DMG share");
+        Assertions.assertFalse(cipher5.getBuffManager().hasState(DREAMDIVER),
+                "E5 does not share the boost with a Cipher holder who was not targeted");
+        Assertions.assertEquals(e6Share + 0.30 * e6Crit,
+                e6.ally.getAttribute(AttributeType.CRIT_ATTACK).get() - e6TargetBefore, EPS,
+                "E6: the level-12 Skill share plus 30% of her CRIT DMG");
+        Assertions.assertEquals(e6Share + 0.30 * e6Crit,
+                cipher6.getAttribute(AttributeType.CRIT_ATTACK).get() - otherCritBefore, EPS,
+                "E6 shares the same Skill CRIT DMG effect with the Cipher-holding ally");
+        Assertions.assertEquals(0.10, cipher6.getAttribute(AttributeType.DAMAGE_PENETRATION).get() - otherPenBefore, EPS,
+                "the shared Skill boost also carries Nocturne's 10% RES PEN");
+        Assertions.assertEquals(0.0, outsider6.getAttribute(AttributeType.DAMAGE_PENETRATION).get(), EPS,
+                "an ally without Cipher gets neither the boost nor its RES PEN");
+        Assertions.assertFalse(outsider6.getBuffManager().hasState(DREAMDIVER));
+    }
+
+    @Test
+    public void eidolonSixUltimateSpreadsAnExistingSkillBoostToCipherHolders() {
+        Character second5 = CharacterFactory.create(ALLY, LEVEL);
+        Fixture e5 = new Fixture(5, CharacterFactory.create(ALLY, LEVEL), second5);
+        Character second6 = CharacterFactory.create(ALLY, LEVEL);
+        Fixture e6 = new Fixture(6, CharacterFactory.create(ALLY, LEVEL), second6);
+        e5.castSkillOn(e5.ally);
+        e6.castSkillOn(e6.ally);
+        Assertions.assertTrue(e5.ally.getBuffManager().hasState(DREAMDIVER));
+        double second5Crit = second5.getAttribute(AttributeType.CRIT_ATTACK).get();
+        double second6Crit = second6.getAttribute(AttributeType.CRIT_ATTACK).get();
+
+        e5.castUltimate();
+        e6.castUltimate();
+
+        Assertions.assertTrue(e6.ally.getBuffManager().hasState(RIDDLE));
+        Assertions.assertTrue(second6.getBuffManager().hasState(RIDDLE));
+        Assertions.assertTrue(second6.getBuffManager().hasState(DREAMDIVER),
+                "E6 Ultimate spreads the existing Skill boost to the Cipher-holding teammate");
+        Assertions.assertTrue(e6.sparkle.getBuffManager().hasState(DREAMDIVER),
+                "Sparkle herself has Cipher and receives the spread effect too");
+        Assertions.assertTrue(second6.getAttribute(AttributeType.CRIT_ATTACK).get() > second6Crit + 1,
+                "the spread adds real CRIT DMG to the teammate");
+        Assertions.assertTrue(e5.ally.getBuffManager().hasState(DREAMDIVER), "E5 keeps only the original holder");
+        Assertions.assertFalse(second5.getBuffManager().hasState(DREAMDIVER),
+                "E5 does not spread to the other Cipher holder");
+        Assertions.assertFalse(e5.sparkle.getBuffManager().hasState(DREAMDIVER));
+        Assertions.assertEquals(second5Crit, second5.getAttribute(AttributeType.CRIT_ATTACK).get(), EPS);
+    }
+
+    @Test
+    public void eidolonSixUltimateDoesNothingWhenNobodyHoldsTheSkillBoost() {
+        Character second = CharacterFactory.create(ALLY, LEVEL);
+        Fixture f = new Fixture(6, CharacterFactory.create(ALLY, LEVEL), second);
+        double before = second.getAttribute(AttributeType.CRIT_ATTACK).get();
+
+        f.castUltimate();
+
+        Assertions.assertTrue(second.getBuffManager().hasState(RIDDLE), "the Ultimate itself always grants Cipher");
+        Assertions.assertFalse(second.getBuffManager().hasState(DREAMDIVER),
+                "there was no Skill boost to spread, so Cipher alone does not create one");
+        Assertions.assertEquals(before, second.getAttribute(AttributeType.CRIT_ATTACK).get(), EPS);
+    }
+
+    @Test
+    public void theEnhancedTechniqueGivesThreeSkillPointsAndTwentyEnergy() {
+        Character plain = sparkle(0);
+        Battle without = new Battle(List.of(plain), List.of(BattleFixture.monster()), BattleFixture.seeded());
+        without.startBattle();
+        Assertions.assertEquals(3, without.getSkillPoints());
+        Assertions.assertEquals(0.0, plain.getCurrentEnergy(), EPS);
+
+        Character used = sparkle(0);
+        Battle with = new Battle(List.of(used), List.of(BattleFixture.monster()), BattleFixture.seeded(),
+                Battle.Techniques.released(SPARKLE));
+        with.startBattle();
+        Assertions.assertEquals(7, with.getSkillPointMax(), "the talent raises the cap by two");
+        Assertions.assertEquals(6, with.getSkillPoints(), "the technique adds three to the opening three");
+        Assertions.assertEquals(20.0, used.getCurrentEnergy(), EPS, "and gives Sparkle twenty Energy");
+    }
+
+    @Test
+    public void thePartyAttackTraceIsAlwaysOnAndIsNotLostWhenEidolonOneApplies() {
+        Character ally = CharacterFactory.create(ALLY, LEVEL);
+        double baseAttack = ally.getAttribute(AttributeType.ATTACK).baseValue();
+        Battle baseline = BattleFixture.started(List.of(ally), List.of(BattleFixture.monster()), BattleFixture.seeded());
+        double withoutSparkle = ally.getAttribute(AttributeType.ATTACK).get();
+        Assertions.assertTrue(baseline.getSkillPoints() >= 0);
+
+        Character with = CharacterFactory.create(ALLY, LEVEL);
+        Fixture f = new Fixture(0, with);
+        Assertions.assertEquals(withoutSparkle + 0.45 * baseAttack,
+                with.getAttribute(AttributeType.ATTACK).get(), 1e-5,
+                "Nocturne raises every ally's ATK by 45% from battle start");
+        double beforeUlt = with.getAttribute(AttributeType.ATTACK).get();
+        f.castUltimate();
+        Assertions.assertEquals(beforeUlt, with.getAttribute(AttributeType.ATTACK).get(), 1e-5,
+                "the E0 Ultimate neither removes nor duplicates the permanent 45% trace attack");
+    }
+
+    @Test
+    public void almanacPaysTenExtraEnergyOnBasicAndOneWhenAChosenHolderSpends() {
+        Fixture f = new Fixture(0);
+        double energy0 = f.sparkle.getCurrentEnergy();
+        Assertions.assertTrue(f.battle.castImmediate(f.sparkle.getSkills().get(SkillType.COMMON),
+                f.sparkle, List.of(f.enemy)));
+        f.battle.processRequests();
+        double afterBasic = f.sparkle.getCurrentEnergy();
+        hush("basic energy", energy0, afterBasic);
+        Assertions.assertEquals(30.0, afterBasic - energy0, EPS,
+                "Basic restores its own 20 Energy plus Almanac's extra 10");
+
+        double beforeUnheldSpend = f.sparkle.getCurrentEnergy();
+        f.spend(f.ally, 1);
+        Assertions.assertEquals(beforeUnheldSpend, f.sparkle.getCurrentEnergy(), EPS,
+                "an ally without the Skill CRIT DMG boost does not trigger the energy clause");
+        f.castSkillOn(f.ally);
+        double beforeHeldSpend = f.sparkle.getCurrentEnergy();
+        f.spend(f.ally, 1);
+        Assertions.assertEquals(beforeHeldSpend + 1.0, f.sparkle.getCurrentEnergy(), EPS,
+                "while the spender holds Dreamdiver, Sparkle regenerates 1 extra Energy");
+    }
+
+    @Test
+    public void threeSpentPointsInOneTurnMakeTheNextSkillFreeAndOnlyThatOne() {
+        Fixture f = new Fixture(0);
+        while (f.battle.spendSkillPoint()) {
+            // Leave zero skill points: only a real waiver can let the next Skill resolve.
         }
+        f.spend(f.ally, 3);
+        Assertions.assertEquals(3, f.resource(f.sparkle, SPENT));
+        f.battle.fire(TriggerPayload.Simple.of(TriggerEvent.TURN_END, f.ally, f.ally, 0, 0));
+        Assertions.assertEquals(0, f.resource(f.sparkle, SPENT), "the per-turn tally is cleared on payout");
+        var skill = f.sparkle.getSkills().get(SkillType.SKILL);
+        Assertions.assertTrue(f.sparkle.waivesSkillPointCost(skill), "the next Skill is armed to cost zero");
 
-        double attackDelta() {
-            return ally.getAttribute(AttributeType.ATTACK).get() - allyAttackBefore;
-        }
+        f.battle.setCurrentMove(new Signal(f.sparkle));
+        Assertions.assertTrue(f.battle.useSkill(skill, List.of(f.ally)),
+                "with zero points the waived Skill is still accepted");
+        f.battle.processRequests();
+        Assertions.assertEquals(0, f.battle.getSkillPoints());
+        Assertions.assertFalse(f.sparkle.waivesSkillPointCost(skill), "the one-use waiver was consumed");
+        Assertions.assertTrue(f.ally.getBuffManager().hasState(DREAMDIVER), "the free Skill really resolved");
 
-        /** Three skill points spent: the talent stacks its 6% three times, then the rider reads the same layers. */
-        double boostAfterThreeSpends() {
-            for (int i = 0; i < 3; i++) {
-                battle.fire(TriggerPayload.Simple.of(TriggerEvent.SKILL_POINT_SPENT, ally,
-                        battle.enemies().getFirst(), 1, 0));
-                battle.processRequests();
-            }
-            return ally.getAttribute(AttributeType.ALL_DAMAGE_TYPE_BOOST).get();
-        }
+        f.battle.setCurrentMove(new Signal(f.sparkle));
+        Assertions.assertFalse(f.battle.useSkill(skill, List.of(f.ally)),
+                "a second Skill at zero points is not free");
     }
 
-    // ==================================================================
+    @Test
+    public void threePointsMustBeSpentWithinTheSameTurn() {
+        Fixture f = new Fixture(0);
+        f.battle.fire(TriggerPayload.Simple.of(TriggerEvent.TURN_START, f.ally, f.ally, 0, 0));
+        f.spend(f.ally, 2);
+        f.battle.fire(TriggerPayload.Simple.of(TriggerEvent.TURN_END, f.ally, f.ally, 0, 0));
+        Assertions.assertFalse(f.sparkle.waivesSkillPointCost(f.sparkle.getSkills().get(SkillType.SKILL)),
+                "only two points do not meet the threshold");
+        Assertions.assertEquals(0, f.resource(f.sparkle, SPENT));
+
+        f.battle.fire(TriggerPayload.Simple.of(TriggerEvent.TURN_START, f.ally, f.ally, 0, 0));
+        f.spend(f.ally, 2);
+        f.battle.fire(TriggerPayload.Simple.of(TriggerEvent.TURN_START, f.ally, f.ally, 0, 0));
+        Assertions.assertEquals(0, f.resource(f.sparkle, SPENT),
+                "the tally resets at the next ally turn start");
+        f.spend(f.ally, 1);
+        f.battle.fire(TriggerPayload.Simple.of(TriggerEvent.TURN_END, f.ally, f.ally, 0, 0));
+        Assertions.assertFalse(f.sparkle.waivesSkillPointCost(f.sparkle.getSkills().get(SkillType.SKILL)),
+                "three points split across turns do not grant the free Skill");
+    }
+
+    // ------------------------------------------------------------------
+
+    private static Character sparkle(int eidolon) {
+        return CharacterFactory.create(SPARKLE, LEVEL, true, null, null, eidolon);
+    }
+
+    private static double hit(Battle battle, Character attacker, Enemy enemy) {
+        return battle.applyDamage(enemy, new Damage(attacker, enemy, DamageElement.QUANTUM, DamageType.NORMAL, 1000));
+    }
+
+    private static void hush(String what, double before, double after) {
+        System.out.println("[1306] " + what + ": " + before + " -> " + after + " ratio=" + (after / before));
+    }
+
+    private static int resource(Character who, String id) {
+        return who.getResources().value(id);
+    }
+
+    private static void passTurn(Battle battle, Character who) {
+        battle.setCurrentMove(new Signal(who));
+        battle.beforeMove();
+        battle.afterMove();
+        battle.processRequests();
+    }
+
+    private static double attackDeltaAfterUltimate(int eidolon) {
+        Fixture f = new Fixture(eidolon);
+        double before = f.ally.getAttribute(AttributeType.ATTACK).get();
+        f.castUltimate();
+        return f.ally.getAttribute(AttributeType.ATTACK).get() - before;
+    }
 
     private static final class Fixture {
         private final Character sparkle;
         private final Character ally;
-        private final Enemy enemy = BattleFixture.enemy(BattleFixture.MONSTER_ID, BattleFixture.MONSTER_LEVEL);
+        private final Enemy enemy = BattleFixture.monster();
         private final Battle battle;
 
-        private Fixture(int eidolon) {
-            sparkle = CharacterFactory.create(SPARKLE, 80, false, null, null, eidolon);
-            ally = CharacterFactory.create(1001, 80);
-            battle = BattleFixture.started(List.of(sparkle, ally), List.of(enemy), BattleFixture.seeded());
-            battle.processRequests();
-        }
-
-        private void castUltimate() {
-            battle.castImmediate(sparkle.getSkills().get(SkillType.ULTRA), sparkle, List.of(sparkle));
+        private Fixture(int eidolon, Character... allies) {
+            sparkle = SparkleTest.sparkle(eidolon);
+            List<Character> party = new ArrayList<>();
+            party.add(sparkle);
+            if (allies.length == 0) {
+                party.add(CharacterFactory.create(ALLY, LEVEL));
+            } else {
+                party.addAll(List.of(allies));
+            }
+            this.ally = party.get(1);
+            battle = BattleFixture.started(party,
+                    new ArrayList<>(List.of(enemy)), BattleFixture.seeded());
             battle.processRequests();
         }
 
         private void castSkillOn(Character target) {
-            battle.castImmediate(sparkle.getSkills().get(SkillType.SKILL), sparkle, List.of(target));
+            Assertions.assertTrue(battle.castImmediate(sparkle.getSkills().get(SkillType.SKILL),
+                    sparkle, List.of(target)));
             battle.processRequests();
         }
 
-        /** The ally's remaining wait on the action queue (smaller = further forward). */
-        private double allyActionValue() {
+        private void castUltimate() {
+            Assertions.assertTrue(battle.castImmediate(sparkle.getSkills().get(SkillType.ULTRA),
+                    sparkle, List.of(sparkle)));
+            battle.processRequests();
+        }
+
+        private void spend(Character actor, int points) {
+            battle.fire(TriggerPayload.Simple.of(TriggerEvent.SKILL_POINT_SPENT, actor, null, 0, points));
+            battle.processRequests();
+        }
+
+        private int resource(Character who, String id) {
+            return who.getResources().value(id);
+        }
+
+        private double actionValue(Character who) {
             for (var signal : battle.queue().snapshot()) {
-                if (signal.getCanHit() == ally) {
+                if (signal.getCanHit() == who) {
                     return battle.queue().getTimeRemaining(signal);
                 }
             }
-            throw new AssertionError("the ally is not in the action order");
+            throw new AssertionError("the unit is not in the action order");
         }
     }
 }

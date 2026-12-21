@@ -1,181 +1,40 @@
 {
   "schema": 1,
   "character": 1306,
-  "skill_levels": {"COMMON": 6, "SKILL": 10, "TALENT": 10, "ULTRA": 10},
-  "_status": "partial",
-  "_note": "（原 `level_convention` 规则的 `_note`，2026-12-02 随 `skill_levels` 迁移并入 `_gaps`：其中「本文件说明自己的数字来自哪一行」那部分已由 `skill_levels` 取代，其余是登记。）\n本文件说明自己的数字来自哪一行（M-32）。⚠ **登记**：① 本角色的文档**通篇给了\"强化前/强化后\"两套** ✗ ⇒ 本文件一律写**强化前** ✓（基准 ✓），所有**强化后**的从句逐条登记在上面的规则注释里 ✓（不混用、不取平均 ✗）；② **行迹**段落**为空** ✓（文档未列 ✓）⇒ 无可写 ✓；③ **星魂**未读 ✗。 ⚠ **普攻钉第 6 行，其余三槽第 10 行**：文档里每个角色的普攻都写「100% 攻击力」，而普攻表的**第 6 行**才是 1.0（第 10 行是 1.4）—— 逐角色比对，文档数值全部等于第 6 行（AGENT §0.2 第 29 条）。",
+  "enhanced_skills": true,
+  "skill_levels": {
+    "COMMON": 6,
+    "SKILL": 10,
+    "TALENT": 10,
+    "ULTRA": 10
+  },
+  "_status": "implemented",
+  "_note": "1306 花火按当前「强化后」全套技能、行迹与星魂实现，角色文件以 enhanced_skills:true 选用 enhanced_skills.json 的当前技能行。旧版（强化前）不是本文件的目标；当前版本里战技暴伤提高持续2回合、终结技恢复6点并可记录溢出、天赋给敌方易伤而非我方增伤、秘技额外回20能量，星魂1/2也按强化后的文本实现。所有数值按当前技能行读取；行迹与星魂的固定参数逐条注明出处。",
+  "resources": [
+    {
+      "id": "char:1306/sp_overflow",
+      "max": 10,
+      "initial": 0,
+      "source": "1306 花火 终结技 一人千役（强化后）: 「若恢复时战技点溢出，则记录溢出的战技点数，最多记录10点。」",
+      "note": "终结技恢复时真正溢出的战技点记录，最多10点；我方角色回合结束且战技点未满时按缺口消耗。"
+    },
+    {
+      "id": "char:1306/spent_this_turn",
+      "max": 3,
+      "initial": 0,
+      "source": "1306 花火 行迹 人造花（强化后）: 「若我方角色单回合内消耗的战技点大于等于3，则花火下一次施放战技时不会消耗战技点。」",
+      "note": "本回合我方角色已消耗的战技点累计；达到3即足够，回合结束兑现后清零，下个我方回合开始也清零。"
+    }
+  ],
   "_gaps": [
-    "✅ **战技「对自身施放时不触发行动提前」已落地（2026-11-09）**：`ADVANCE` 那条效果带 **`target_when: [\"target != self\"]`** —— 效果级筛选器，所以同一条规则里「暴击伤害照给、行动提前跳过」可以分开表达（当初登记说这不可能，是因为没查 `target_when`）。判据 `SparkleTest#theSkillAdvancesOnlyWhenCastOnSomeoneElse`（对自身施放：暴伤照给、行动值不动；对队友施放：行动值前移）。",
-    "✅ **终结技的「谜诡每层 +10% 增伤」已落地（2026-11-11）**：`ult_skill_points_and_cipher` 第三条效果 `MODIFY_ATTR ALL_DAMAGE_TYPE_BOOST percent: 0.1` + **`per_stack: \"叙述性诡计\"`**（裸名 = **载体自己**的层数）+ `per_stack_cap: 3` + `per_stack_live: true` + **`while_holder_state: 谜诡`**。⚠ 旧登记「`per_stack` 只跟自己的计数器」**过期**。判据 `SparkleTest`。",
-    "⭐ **「战技点上限 +2」其实早就落地（2026-11-09 更正）**：`talent_raises_skill_point_cap`（`BATTLE_START` → `RAISE_SKILL_POINT_CAP 2`）写的就是它 —— 旧登记把这条同时列成「未写」，是登记过期。⛔ 本条真正剩下的只有**强化后**的幻相「每层 4% 易伤」（强化形态整体未建模）。",
-    "⛔ **秘技的大地图侧未写**：「迷误状态下不被发现」是战斗外效果；战斗层的 +20 能量（强化后）也未写（强化形态整体未建模）。",
-    "⭐ **星魂 4 已于 2026-11-03 落地**（终结技额外 +1 战技点、天赋的战技点上限增加效果再 +1）：`RAISE_SKILL_POINT_CAP 1` **必须排在** `GAIN_SKILL_POINT 1` **之前** —— 反过来时那 1 点会被旧上限钳掉（实测踩过）。判据 `SparkleTest`（上限 +1、终结技 4+1）。",
-    "✅ **星魂 1 两句都已落地（2026-11-11）**：「【谜诡】持续时间 +1 回合」= `eidolon1_the_phantasm_lasts_a_turn_longer`（`MODIFY_RULE { rule: ult_skill_points_and_cipher, effect_turns: 1 }`）；「持有【谜诡】的我方目标攻击力提高 40%」= `eidolon1_the_phantasm_holders_hit_harder`（`MODIFY_ATTR ATTACK 0.4` + **`while_holder_state: 谜诡`**）。⚠ 旧登记「只能在施加时点给一次」**过期**：`while_holder_state` 让修饰**跟着载体自己的状态**走。判据 `SparkleTest`（含「把状态从队友身上摘掉，只有他掉那 40%」）。",
-    "⛔ 星魂 6：战技的暴击伤害提高效果**额外提高**（数值 = 花火暴击伤害的 30%）+ 施放战技时该效果也作用于持有【谜诡】的队友 + 施放终结技时扩散 —— 是「按某个属性的 30% 追加到**另一条效果**上」，需要 `MODIFY_RULE` 接受**提供器**（现在只收字面值）。",
-    "⛔ ⚠ 星魂 2（强化前已写）+ 强化后形态未写（强化形态整体未建模）"
+    "✅ 强化后战技、终结技、天赋、秘技、三条行迹与星魂 1–6 已逐句落地；判据见 SparkleTest 与 SkillPointFlowTest。",
+    "✅ 旧版（强化前）全套被当前游戏版本的强化后技能取代：本角色声明 enhanced_skills:true，选用 enhanced_skills.json 中的当前技能行；与 1102、1205 的迁移口径相同。",
+    "⭐ 秘技的 20 秒【迷误】状态与「不会被敌人发现」属于大地图效果，战斗引擎不建模；战斗内的恢复战技点与回能已实现。"
   ],
   "rules": [
     {
-      "on": "SKILL_CAST",
-      "id": "skill_crit_damage_share_and_advance",
-      "when": [
-        "actor == self"
-      ],
-      "do": [
-        {
-          "op": "MODIFY_ATTR",
-          "attribute": "CRIT_ATTACK",
-          "scale": "self_attr:CRIT_ATTACK",
-          "amount": 0.45,
-          "turns": 1,
-          "target": "target",
-          "percent_from_skill_param": "SKILL:0"
-        },
-        {
-          "op": "ADVANCE",
-          "percent": 0.5,
-          "target": "target",
-          "target_when": [
-            "target != self"
-          ]
-        }
-      ],
-      "source": "1306 花火 战技 梦游鱼 (130602, BPSkill/Support): 「强化前：使指定我方单体的暴击伤害提高，提高数值等同于花火24.00%暴击伤害+45.00%，持续1回合，并使该目标行动提前50%。当花火对自身施放该技能时，无法触发行动提前效果。」",
-      "_note": "「使指定我方单体的**暴击伤害提高**，提高数值**等同于花火 24.00% 暴击伤害 + 45.00%**，持续 **1 回合**，并使该目标**行动提前 50%**」—— ① ⭐ **派生量 + 固定量**：`scale: self_attr:CRIT_ATTACK` + `percent: 0.24` + **`amount: 0.45`** ✓ —— 引擎的派生形式正是 `percent × 属性 + amount` ✓ ⇒ 这一句**逐字**对得上 ✓；⚠ `CRIT_ATTACK` 是**分数**属性 ✓（45% 写作 `0.45` ✓）；② 「行动提前 50%」用 **`ADVANCE percent: 0.5`** ✓（引擎的\"立即行动/提前\"入口 ✓，与 1005 同形 ✓）。⭐ **「当花火对自身施放该技能时，无法触发行动提前效果」已落地（2026-11-09）**：`ADVANCE` 那条效果带 **`target_when: [\"target != self\"]`** —— 效果级筛选器，所以同一条规则里「暴击伤害照给、行动提前跳过」可以分开表达（当初登记说这不可能，是因为没查 `target_when`）；② 文档给了**强化前/强化后**两套（持续 1 回合 / 2 回合 ✓）✗ ⇒ ⭐ 本文件按**统一约定**写**强化前**（基准 ✓），强化后登记 ✓。 ⚠ **按等级读**（AGENT §0.1.3）。"
-    },
-    {
-      "on": "ULT_CAST",
-      "id": "ult_skill_points_and_cipher",
-      "when": [
-        "actor == self"
-      ],
-      "do": [
-        {
-          "op": "GAIN_SKILL_POINT",
-          "amount": 4
-        },
-        {
-          "op": "APPLY_BUFF",
-          "buff": "char:1306/riddle",
-          "turns": 2,
-          "target": "all_allies"
-        },
-        {
-          "op": "MODIFY_ATTR",
-          "attribute": "ALL_DAMAGE_TYPE_BOOST",
-          "percent": 0.1,
-          "per_stack": "char:1306/narrative_trick",
-          "per_stack_cap": 3,
-          "per_stack_live": true,
-          "while_holder_state": "char:1306/riddle",
-          "turns": 2,
-          "target": "all_allies"
-        }
-      ],
-      "source": "1306 花火 终结技 一人千役 (130603, Ultra/Support): 「强化前：为我方恢复4个战技点，并使我方全体获得【谜诡】。持有【谜诡】的我方目标触发花火天赋造成的伤害提高效果每层额外提高10.00%，持续2回合。」",
-      "_note": "「为我方**恢复 4 个战技点**，并使我方**全体**获得【谜诡】…持续 **2 回合**」—— ① 战技点 `GAIN_SKILL_POINT 4` ✓；② 状态 `APPLY_BUFF 谜诡 turns 2` + `all_allies` ✓；③ 「持有【谜诡】的我方目标触发**花火天赋造成的伤害提高效果每层额外提高 10.00%**」= **再给一条修饰**：`MODIFY_ATTR ALL_DAMAGE_TYPE_BOOST percent: 0.1` + **`per_stack: \"叙述性诡计\"`**（**裸名 = 载体自己**的层数 ✓ —— 谜诡挂在每个队友身上，每条修饰就按**那个人**自己的天赋层数算 ✓）+ `per_stack_cap: 3` + `per_stack_live: true` + **`while_holder_state: 谜诡`**（只在**持有者**身上生效 ✓，2 回合后随状态一起走 ✓）。⚠ 旧登记「`per_stack` 只跟本次加成自己的计数器」**过期**：裸名读的正是**载体**的计数器（引擎里 `perStackCount` 的注释写着「a bare name the target」）✓。⛔ **仍未写**：**强化后**形态（恢复 6 个战技点 + 溢出记录器 + 回合结束时自动补足）✗（与强化形态整体一起登记）。",
-      "_status": "implemented"
-    },
-    {
-      "on": "SKILL_POINT_SPENT",
-      "id": "talent_party_damage_on_spend",
-      "do": [
-        {
-          "op": "MODIFY_ATTR",
-          "attribute": "ALL_DAMAGE_TYPE_BOOST",
-          "turns": 2,
-          "max_stacks": 3,
-          "target": "all_allies",
-          "buff": "char:1306/narrative_trick",
-          "percent_from_skill_param": "TALENT:1"
-        }
-      ],
-      "source": "1306 花火 天赋 叙述性诡计 (130604, Enhance): 「强化前：花火在场时，战技点上限额外增加2点。当我方目标每消耗1点战技点，则使我方全体造成的伤害提高6.00%，该效果持续2回合，最多可叠加3层。」",
-      "_note": "「当我方目标**每消耗 1 点战技点**，则使我方**全体**造成的伤害提高 **6.00%**，该效果持续 **2 回合**，**最多可叠加 3 层**」—— ① ⭐ **`SKILL_POINT_SPENT` 是既有事件** ✓（第 210 轮**读**事件枚举确认 ✓，不是猜的 ✓）；② 增伤 `MODIFY_ATTR ALL_DAMAGE_TYPE_BOOST percent 0.06` + **`all_allies`** ✓；③ **叠加上限**用 `max_stacks: 3` ✓（文档原话 ✓；⭐ 与资源不同，**修饰**的层数正是 `max_stacks` ✓）。⚠ ⚠ **一处必须说明的语义差**：文档写\"**每消耗 1 点** ⇒ 叠一层\" ✓，而 `SKILL_POINT_SPENT` 是**每次消耗动作发一次** ✓ ⇒ 一次花 2 点**只叠一层** ✗（文档读起来是 2 层 ✓）⇒ 差异写在注释里 ✓，不装作等价 ✗。⚠ **登记**：① 「花火在场时，**战技点上限额外增加 2 点**」✗（**没有**改战技点池上限的 op ✗）；② **强化后**「花火获得 1 层【幻相】，**每层【幻相】使敌方全体受到的伤害提高 4.00%**…最多 3 层」✗（**按层数缩放** ✗）。 ⚠ **2026-09-29 增补**：本条的增伤修饰**加了名字** `叙述性诡计` ✓ —— 这是**星魂 2**「天赋**每层**效果额外使我方目标造成伤害时**无视目标 8% 的防御力**」的**前置** ✓（没有名字就没有\"层数\"可读 ✓）。⚠ 具名只影响 `REMOVE_STATE` 与叠层分组 ✓，**上限仍是 `max_stacks: 3`** ✓，数值一字未改 ✓。 ⚠ **按等级读**（AGENT §0.1.3）。"
-    },
-    {
-      "on": "BATTLE_START",
-      "id": "technique_skill_points",
-      "when": [
-        "self has_state sys:technique"
-      ],
-      "do": [
-        {
-          "op": "GAIN_SKILL_POINT",
-          "amount": 3
-        }
-      ],
-      "source": "1306 花火 秘技 不可靠叙事者 (130607, Maze/Enhance): 「强化前：使用秘技后，我方全体进入持续20秒的【迷误】状态。【迷误】状态下不会被敌人发现。【迷误】状态期间进入战斗时为我方恢复3个战技点。」",
-      "_note": "「【迷误】状态期间进入战斗时为我方**恢复 3 个战技点**」—— 门槛 `self has_state 秘技` ✓；`GAIN_SKILL_POINT 3` ✓。⚠ **登记**：① 「【迷误】状态下**不会被敌人发现**」✗（大地图 ✗）；② **强化后**「并使花火**恢复 20 点能量**」✗（⭐ **形式可写** ✓ `GAIN_ENERGY 20` ✓，但与上面同属\"强化后\"那一套 ✗ ⇒ 一并登记 ✓）。"
-    },
-    {
-      "on": "SKILL_POINT_SPENT",
-      "id": "eidolon2_defence_ignore_per_layer",
-      "min_eidolon": 2,
-      "do": [
-        {
-          "op": "MODIFY_ATTR",
-          "attribute": "DEFENCE_IGNORE",
-          "scale": "self_stacks:char:1306/narrative_trick",
-          "percent": 0.08,
-          "permanent": true,
-          "target": "all_allies"
-        }
-      ],
-      "source": "1306 花火 星魂 2 虚构无端 (强化前): 「天赋每层效果额外使我方目标造成伤害时无视目标8%的防御力」（强化后是\"额外使敌方目标的防御力降低10%\" ✗ ⇒ 按约定写强化前 ✓、并登记强化后 ✓）",
-      "_note": "「天赋**每层效果**额外使我方目标造成伤害时**无视目标 8% 的防御力**」—— ① ⚠ **出处是\"强化前\"** ✓：**强化后**是「额外使**敌方目标的防御力降低 10%**」✗ ⇒ 按统一约定写**强化前** ✓、并登记强化后 ✓；② 「无视目标 **8%** 的防御力」= **`DEFENCE_IGNORE`** ✓（第 1302/1304 等已出货的同一属性 ✓）；③ 「天赋**每层**」⇒ `scale: self_stacks:叙述性诡计` + `percent: 0.08` ✓ —— ⭐ 这是**比率型属性** ⇒ 按层缩放正是它的适用场合 ✓（第 20/270 轮量出的边界 ✓）；⚠ 它读的是**规则持有者（花火）**的层数 ✓，而效果施加在**我方全体** ✓（「使我方目标…无视」✓）；④ 门槛 `min_eidolon: 2` ✓；⑤ 挂在与天赋**同一个** `SKILL_POINT_SPENT` 事件上 ✓（在本条之后 ✓）⇒ 每次层数变化都重算 ✓，且**本条自身不可叠** ✓ ⇒ 值 = `0.08 × 层数` ✓。⚠ **登记（同文件）**：终结技「持有【谜诡】的我方目标触发花招天赋的伤害提高效果**每层额外提高 10.00%**」✗（**按层数改写另一条规则的值** ✗ —— `MODIFY_RULE` 存在但**不按层缩放** ✗）、天赋与星魂 2 的**强化后** ✗、以及「花火在场时**战技点上限额外增加 2 点**」✗（没有改战技点池上限的 op ✗）。"
-    },
-    {
-      "on": "SKILL_POINT_SPENT",
-      "id": "talent_phantasm_stack",
-      "when": null,
-      "do": [
-        {
-          "op": "ADD_STACK",
-          "buff": "char:1306/illusion",
-          "max_stacks": 3,
-          "turns": 2,
-          "target": "self",
-          "scale": "event_amount",
-          "percent": 1
-        }
-      ],
-      "source": "1306 花火 天赋: 「当我方目标每消耗 1 点战技点，花火获得 1 层【幻相】…最多可叠加 3 层」",
-      "_note": "⭐ **先有计数，再有缩放** ✓：本条只负责**堆层** ✓（`amount 1` ✓、`max_stacks 3` ✓、`turns 2` ✓、目标 `self` ✓），下一条才读它 ✓。⚠ 数值绑定到该句原文 ✓（第 106 条纪律 ✓）。 ⭐ **每点一层，而非每次动作一层** ✓（2026-09-30 修订 ✓）：⚠ 原先写 `amount: 1` ✗ ⇒ ⚠ **一次花 2 点只得 1 层** ✗（⚠ 原注记已声明该差异 ✓）。⚠ 引擎早已支持 ⚠ `scale: event_amount` ＋ `percent` ✗ —— ⚠ `addStack` 里为**光锥 23021**（「每恢复 1 个战技点，获得 1 层【彩焰】」✓）建的那一行 ✓，⚠ 其注释写明：⚠ `Battle.gainSkillPoint(2)` 发**一个**事件、⚠ 携带 **2** ✓ ⇒ ⚠ 「每 1 个」就是**两层** ✓。⚠ 所以这是**内容精确化** ✓，⚠ 不是新能力 ✓。"
-    },
-    {
-      "on": "SKILL_POINT_SPENT",
-      "id": "talent_phantasm_damage_taken",
-      "when": null,
-      "do": [
-        {
-          "op": "MODIFY_DAMAGE_TAKEN",
-          "scale": "self_stacks:char:1306/illusion",
-          "percent": 0.04,
-          "cap_amount": 0.12,
-          "turns": 2,
-          "target": "all_enemies"
-        }
-      ],
-      "source": "1306 花火 天赋: 「每层【幻相】使敌方全体受到的伤害提高 4.00%，该效果持续 2 回合，最多可叠加 3 层」",
-      "_note": "⭐⭐ **完全用既有词汇** ✓：`MODIFY_DAMAGE_TAKEN` 的**派生量** ✓ 配 **`scale: \"self_stacks:幻相\"`** ✓ —— 层数在**花火自己**身上 ✓（`stackScale` 的两个前缀之一 ✓），所以用 `self_stacks:` ✓ 而不是 `target_stacks:` ✓。⚠ 无 `amount` ⇒ 基线为 **0** ✓（0 层 ⇒ 0% ✓，原文未给\"1 层时\"的固定值 ✓）；上限 **`cap_amount 0.12`** ✓（= 3 层 × 4% ✓，对应\"最多可叠加 3 层\" ✓）。"
-    },
-    {
-      "id": "talent_raises_skill_point_cap",
-      "on": "BATTLE_START",
-      "do": [
-        {
-          "op": "RAISE_SKILL_POINT_CAP",
-          "amount": 2
-        }
-      ],
-      "source": "talent 130604: while Sparkle is on the field the skill point cap is raised by 2 (tbgd ParamList #3 = 2 at every level). The other half of the same talent, the party damage on spending a point, is talent_party_damage_on_spend.",
-      "_note": "「花火在场时，战技点上限提高 **2**」= `BATTLE_START` → `RAISE_SKILL_POINT_CAP { amount: 2 }` ✓ —— 战技点上限属于**队伍的 policy**（`Battle` 持有），不是某个单位的属性，所以这是一条**队伍级**的 op（与 `GAIN_SKILL_POINT` 的单点获得不同）。⚠ 数值来自 `tbgd ParamList #3 = 2`（各等级相同）。同一天赋的另一半（消耗战技点时全队增伤）是 `talent_party_damage_on_spend`。"
-    },
-    {
       "on": "BATTLE_START",
       "id": "eidolon3_levels",
-      "min_eidolon": 3,
       "do": [
         {
           "op": "RAISE_SKILL_LEVEL",
@@ -188,14 +47,13 @@
           "amount": 2
         }
       ],
-      "source": "1306 星魂 3: 等级加成（数据 skill_add_level: 130601=COMMON+1, 130602=SKILL+2）",
-      "_note": "「等级 +N」取自 eidolons.json 的 `skill_add_level` ✓；⚠ 只映射 1/2/3/4 号槽，8/9/10/12 是强化行、没有 `SkillType` ⇒ 未写（见缺口）。",
-      "_status": "implemented"
+      "source": "1306 花火 星魂 3 梦幻泡影: 「战技等级+2，最多不超过15级；普攻等级+1，最多不超过10级。」",
+      "_note": "等级加成取自 eidolons.json 的 skill_add_level；强化后的普攻与战技仍使用对应 SkillType 的有效等级。",
+      "min_eidolon": 3
     },
     {
       "on": "BATTLE_START",
       "id": "eidolon5_levels",
-      "min_eidolon": 5,
       "do": [
         {
           "op": "RAISE_SKILL_LEVEL",
@@ -208,66 +66,555 @@
           "amount": 2
         }
       ],
-      "source": "1306 星魂 5: 等级加成（数据 skill_add_level: 130603=ULTRA+2, 130604=TALENT+2）",
-      "_note": "「等级 +N」取自 eidolons.json 的 `skill_add_level` ✓；⚠ 只映射 1/2/3/4 号槽，8/9/10/12 是强化行、没有 `SkillType` ⇒ 未写（见缺口）。",
-      "_status": "implemented"
+      "source": "1306 花火 星魂 5 双面真相: 「终结技等级+2，最多不超过15级；天赋等级+2，最多不超过15级。」",
+      "_note": "等级加成取自 eidolons.json 的 skill_add_level；强化后的普攻与战技仍使用对应 SkillType 的有效等级。",
+      "min_eidolon": 5
     },
     {
       "on": "BATTLE_START",
-      "id": "eidolon1_the_phantasm_lasts_a_turn_longer",
-      "min_eidolon": 1,
+      "id": "talent_raises_skill_point_cap",
       "do": [
         {
-          "op": "MODIFY_RULE",
-          "rule": "ult_skill_points_and_cipher",
-          "effect_turns": 1
+          "op": "RAISE_SKILL_POINT_CAP",
+          "amount": 2
         }
       ],
-      "source": "1306 花火 星魂 1 独角戏: 「【谜诡】持续时间 +1 回合…」 参数 = [0.4]",
-      "_note": "「【谜诡】**持续时间 +1 回合**」= `MODIFY_RULE { rule: ult_skill_points_and_cipher, effect_turns: 1 }` ✓ —— 那条规则里带 `turns` 的两个效果（状态本身与「每层 +10%」那条修饰）**一起** +1 ✓（两者本来就是同寿的）。⚠ 必须挂 `BATTLE_START`：`MODIFY_RULE` 改整场。",
-      "_status": "implemented"
+      "source": "1306 花火 天赋 叙述性诡计（强化后）: 「花火在场时，战技点上限额外增加2点。当我方目标每消耗1点战技点，花火获得1层【幻相】，每层【幻相】使敌方全体受到的伤害提高4.00%，该效果持续2回合，最多可叠加3层。」",
+      "_note": "「花火在场时，战技点上限额外增加2点」= BATTLE_START 抬队伍战技点上限；排在秘技恢复之前，使同一次开场恢复按抬高后的上限结算。"
     },
     {
-      "on": "ULT_CAST",
-      "id": "eidolon1_the_phantasm_holders_hit_harder",
+      "on": "BATTLE_START",
+      "id": "trace_nocturne_party_attack",
+      "do": [
+        {
+          "op": "MODIFY_ATTR",
+          "attribute": "ATTACK",
+          "percent": 0.45,
+          "permanent": true,
+          "target": "all_allies"
+        }
+      ],
+      "source": "1306 花火 行迹 夜想曲（强化后）: 「我方全体的攻击力提高45%。我方角色持有战技的暴击伤害提高效果时，全属性抗性穿透提高10%。」",
+      "_note": "「我方全体的攻击力提高45%」常驻全队攻击；后半句由同一次战技/终结技扩散时随 dreamdiver 状态挂上的 nocturne_pen 修饰承担。"
+    },
+    {
+      "on": "BATTLE_START",
+      "id": "technique_skill_points_and_energy",
+      "do": [
+        {
+          "op": "GAIN_SKILL_POINT",
+          "amount_from_skill_param": "TECHNIQUE:0"
+        },
+        {
+          "op": "GAIN_ENERGY",
+          "target": "self",
+          "amount_from_skill_param": "TECHNIQUE:1"
+        }
+      ],
+      "source": "1306 花火 秘技 不可靠叙事者（强化后）: 「使用秘技后，我方全体进入持续20秒的【迷误】状态。【迷误】状态下不会被敌人发现。【迷误】状态期间进入战斗时为我方恢复3个战技点，并使花火恢复20点能量。」",
+      "_note": "开战时持有 sys:technique：恢复 #1 个战技点并为花火恢复 #2 点能量，两数都随秘技行读取。⭐ 20 秒【迷误】与不被敌人发现是大地图效果，本引擎不建模。",
+      "when": [
+        "self has_state sys:technique"
+      ]
+    },
+    {
+      "on": "BATTLE_START",
+      "id": "eidolon1_speed_at_battle_start",
+      "do": [
+        {
+          "op": "MODIFY_ATTR",
+          "attribute": "SPEED",
+          "percent": 0.15,
+          "turns": 2,
+          "target": "self"
+        }
+      ],
+      "source": "1306 花火 星魂 1 悬置怀疑（强化后）: 「持有【谜诡】的我方目标攻击力提高40%，战斗开始时或施放战技时，花火的速度提高15%，持续2回合。」",
+      "_note": "「战斗开始时…花火的速度提高15%，持续2回合」的启动分支。E1 攻击力分支是 eidolon1_riddle_holders_attack，施放战技分支是 eidolon1_speed_on_skill。",
+      "min_eidolon": 1
+    },
+    {
+      "on": "BATTLE_START",
+      "id": "talent_phantasm_zone",
+      "do": [
+        {
+          "op": "MODIFY_DAMAGE_TAKEN",
+          "percent_from_skill_param": "TALENT:1",
+          "per_stack": "self_stacks:char:1306/illusion",
+          "per_stack_cap": 3,
+          "per_stack_live": true,
+          "permanent": true,
+          "buff": "char:1306/phantasm_zone",
+          "target": "all_enemies"
+        }
+      ],
+      "source": "1306 花火 天赋 叙述性诡计（强化后）: 「花火在场时，战技点上限额外增加2点。当我方目标每消耗1点战技点，花火获得1层【幻相】，每层【幻相】使敌方全体受到的伤害提高4.00%，该效果持续2回合，最多可叠加3层。」",
+      "_note": "「每层【幻相】使敌方全体受到的伤害提高4.00%」：常驻易伤区，每次结算按花火当前【幻相】层数实时取 #2（4%），每层乘一次，最多3层。层数本身由 talent_phantasm_stack 在每次真实消耗战技点时增加；【幻相】持续2回合、最多3层由那里的 ADD_STACK 承担，所以层数归零或到期时这一区自然回到0。"
+    },
+    {
+      "on": "BATTLE_START",
+      "id": "eidolon2_talent_lowers_defence",
+      "do": [
+        {
+          "op": "MODIFY_ATTR",
+          "attribute": "DEFENCE",
+          "percent": -0.1,
+          "per_stack": "self_stacks:char:1306/illusion",
+          "per_stack_cap": 3,
+          "per_stack_live": true,
+          "permanent": true,
+          "target": "all_enemies"
+        }
+      ],
+      "source": "1306 花火 星魂 2 虚构无端（强化后）: 「天赋每层效果额外使敌方目标的防御力降低10%。」",
+      "_note": "强化后的 E2 不再是强化前的全队防御无视：天赋每层使敌方全体防御力降低10%。常驻修饰按花火当前【幻相】层数实时取 -10%，与天赋易伤区共用同一计数器、同一3层上限；0层时贡献为0。",
+      "min_eidolon": 2
+    },
+    {
+      "on": "SKILL_CAST",
+      "id": "skill_dreamdiver",
+      "do": [
+        {
+          "op": "REMOVE_STATE",
+          "buff": "char:1306/dreamdiver",
+          "target": "target"
+        },
+        {
+          "op": "MODIFY_ATTR",
+          "attribute": "CRIT_ATTACK",
+          "scale": "self_attr:CRIT_ATTACK",
+          "percent_from_skill_param": "SKILL:0",
+          "amount_from_skill_param": "SKILL:1",
+          "turns": 2,
+          "buff": "char:1306/dreamdiver",
+          "target": "target"
+        },
+        {
+          "op": "MODIFY_ATTR",
+          "attribute": "DAMAGE_PENETRATION",
+          "percent": 0.1,
+          "turns": 2,
+          "buff": "char:1306/nocturne_pen",
+          "while_holder_state": "char:1306/dreamdiver",
+          "target": "target"
+        },
+        {
+          "op": "ADVANCE",
+          "percent_from_skill_param": "SKILL:3",
+          "target": "target",
+          "target_when": [
+            "target != self"
+          ]
+        }
+      ],
+      "source": "1306 花火 战技 梦游鱼（强化后）: 「使指定我方单体的暴击伤害提高，提高数值等同于花火24.00%暴击伤害+45.00%，持续2回合，并使该目标行动提前50%。当花火对自身施放该技能时，无法触发行动提前效果。」",
+      "_note": "① 暴伤提高 = 花火自身暴击伤害 × 当前战技行 #1（24%）+ #2（45%）；命名修饰 char:1306/dreamdiver 同时是「持有战技的暴击伤害提高效果」的身份。② 持续2回合适用于目标自己的后计时钟：在目标第二个回合结束后到期，即保留到其再下一个回合开始之前（行迹 人造花）。③ 对自己施放时暴伤照给、ADVANCE 由 target_when 跳过。④ 行迹 夜想曲的「持有该效果时全属性抗性穿透提高10%」由 nocturne_pen 修饰承担，它跟随目标身上的 dreamdiver。⑤ E6 的额外30%花火暴伤与对持有【谜诡】队友的共享由单独的 eidolon6_skill_shares_the_boost_with_cipher_holders 承担，避免把星魂从句混入基础规则。",
+      "when": [
+        "actor == self"
+      ]
+    },
+    {
+      "on": "SKILL_CAST",
+      "id": "eidolon1_speed_on_skill",
+      "do": [
+        {
+          "op": "MODIFY_ATTR",
+          "attribute": "SPEED",
+          "percent": 0.15,
+          "turns": 2,
+          "target": "self"
+        }
+      ],
+      "source": "1306 花火 星魂 1 悬置怀疑（强化后）: 「持有【谜诡】的我方目标攻击力提高40%，战斗开始时或施放战技时，花火的速度提高15%，持续2回合。」",
+      "_note": "「或施放战技时，花火的速度提高15%，持续2回合」的施放分支；每次施放刷新自身速度修饰。",
       "min_eidolon": 1,
       "when": [
         "actor == self"
-      ],
+      ]
+    },
+    {
+      "on": "SKILL_CAST",
+      "id": "eidolon6_skill_shares_the_boost_with_cipher_holders",
       "do": [
+        {
+          "op": "MODIFY_ATTR",
+          "attribute": "CRIT_ATTACK",
+          "scale": "self_attr:CRIT_ATTACK",
+          "percent": 0.3,
+          "turns": 2,
+          "buff": "char:1306/dreamdiver",
+          "coexist": true,
+          "target": "target"
+        },
+        {
+          "op": "REMOVE_STATE",
+          "buff": "char:1306/dreamdiver",
+          "target": "all_allies",
+          "target_when": [
+            "target has_state char:1306/riddle"
+          ]
+        },
+        {
+          "op": "MODIFY_ATTR",
+          "attribute": "CRIT_ATTACK",
+          "scale": "self_attr:CRIT_ATTACK",
+          "percent_from_skill_param": "SKILL:0",
+          "amount_from_skill_param": "SKILL:1",
+          "turns": 2,
+          "buff": "char:1306/dreamdiver",
+          "target": "all_allies",
+          "target_when": [
+            "target has_state char:1306/riddle"
+          ]
+        },
+        {
+          "op": "MODIFY_ATTR",
+          "attribute": "CRIT_ATTACK",
+          "scale": "self_attr:CRIT_ATTACK",
+          "percent": 0.3,
+          "turns": 2,
+          "buff": "char:1306/dreamdiver",
+          "coexist": true,
+          "target": "all_allies",
+          "target_when": [
+            "target has_state char:1306/riddle"
+          ]
+        },
+        {
+          "op": "MODIFY_ATTR",
+          "attribute": "DAMAGE_PENETRATION",
+          "percent": 0.1,
+          "turns": 2,
+          "buff": "char:1306/nocturne_pen",
+          "while_holder_state": "char:1306/dreamdiver",
+          "target": "all_allies",
+          "target_when": [
+            "target has_state char:1306/riddle"
+          ]
+        }
+      ],
+      "source": "1306 花火 星魂 6 多重解答（强化后）: 「战技的暴击伤害提高效果额外提高，提高数值等同于花火暴击伤害的30%，花火施放战技时，使战技的暴击伤害提高效果对持有【谜诡】的队友都会生效，花火施放终结技时，若我方单体中有目标持有战技的暴击伤害提高效果，使该效果扩散至持有【谜诡】的队友。」",
+      "_note": "E6 有两半，全在星魂规则里：① 战技的暴击伤害提高效果额外提高花火暴击伤害的30%——对本次指定的主目标追加第二个 coexist 修饰（基础效果仍由 dreamdiver 规则给出）；② 对每个持有【谜诡】的我方目标刷新同一 dreamdiver 效果（基础 + 额外30%），并随效果挂上夜想曲的10%全属性抗性穿透。持有【谜诡】的友方分支先按名摘掉旧 dreamdiver 再施加，避免 coexist 额外段在重复施放时累积。",
+      "min_eidolon": 6,
+      "when": [
+        "actor == self"
+      ]
+    },
+    {
+      "on": "SKILL_POINT_SPENT",
+      "id": "talent_phantasm_stack",
+      "do": [
+        {
+          "op": "ADD_STACK",
+          "buff": "char:1306/illusion",
+          "max_stacks": 3,
+          "turns": 2,
+          "target": "self",
+          "scale": "event_amount",
+          "percent": 1
+        }
+      ],
+      "source": "1306 花火 天赋 叙述性诡计（强化后）: 「花火在场时，战技点上限额外增加2点。当我方目标每消耗1点战技点，花火获得1层【幻相】，每层【幻相】使敌方全体受到的伤害提高4.00%，该效果持续2回合，最多可叠加3层。」",
+      "_note": "「当我方目标每消耗1点战技点，花火获得1层【幻相】…持续2回合，最多可叠加3层」：SKILL_POINT_SPENT 的 amount 是本次真正消耗的点数，scale:event_amount 保证一次消耗2点就叠2层；max_stacks:3、turns:2 是同一句的后半。",
+      "when": [
+        "actor is_ally"
+      ]
+    },
+    {
+      "on": "SKILL_POINT_SPENT",
+      "id": "trace_almanac_holder_spends_energy",
+      "do": [
+        {
+          "op": "GAIN_ENERGY",
+          "amount": 1,
+          "target": "self"
+        }
+      ],
+      "source": "1306 花火 行迹 岁时记（强化后）: 「施放普攻时额外恢复10点能量。持有战技的暴击伤害提高效果的我方角色在消耗战技点时，花火额外恢复1点能量。」",
+      "_note": "「持有战技的暴击伤害提高效果的我方角色在消耗战技点时，花火额外恢复1点能量」：事件的 actor 是消耗者，条件直接问它是否持有 dreamdiver；恢复对象固定为规则主人花火。",
+      "when": [
+        "actor has_state char:1306/dreamdiver"
+      ]
+    },
+    {
+      "on": "SKILL_POINT_SPENT",
+      "id": "trace_artificial_flower_counts_spent_points",
+      "do": [
+        {
+          "op": "GAIN_RESOURCE",
+          "resource": "char:1306/spent_this_turn",
+          "amountFromEvent": true,
+          "target": "self"
+        }
+      ],
+      "source": "1306 花火 行迹 人造花（强化后）: 「若我方角色单回合内消耗的战技点大于等于3，则花火下一次施放战技时不会消耗战技点。」",
+      "_note": "单回合消耗计数：每次我方角色的真实 SKILL_POINT_SPENT 按事件点数入账，资源上限3把「大于等于3」压在同一阈值上；每个我方角色回合开始、以及回合结束兑现后清零。",
+      "when": [
+        "actor is_ally",
+        "!actor is_summon"
+      ]
+    },
+    {
+      "on": "TURN_START",
+      "id": "trace_artificial_flower_resets_on_turn_start",
+      "do": [
+        {
+          "op": "SPEND_RESOURCE",
+          "resource": "char:1306/spent_this_turn",
+          "spendAll": true,
+          "target": "self"
+        }
+      ],
+      "source": "1306 花火 行迹 人造花（强化后）: 「若我方角色单回合内消耗的战技点大于等于3，则花火下一次施放战技时不会消耗战技点。」",
+      "_note": "「单回合内」的边界：任一我方角色新回合开始时清零上回合的消耗计数。",
+      "when": [
+        "actor is_ally",
+        "!actor is_summon"
+      ]
+    },
+    {
+      "on": "TURN_END",
+      "id": "trace_artificial_flower_grants_free_next_skill",
+      "do": [
+        {
+          "op": "WAIVE_SKILL_COST",
+          "skill_id": 2,
+          "next_use": true
+        }
+      ],
+      "source": "1306 花火 行迹 人造花（强化后）: 「若我方角色单回合内消耗的战技点大于等于3，则花火下一次施放战技时不会消耗战技点。」",
+      "_note": "回合结束时若本回合计数达到3：给花火的数据槽2装一次性免点（WAIVE_SKILL_COST next_use）。免点在下一次实际施放并结算战技点时消费；免费的这次不会发 SKILL_POINT_SPENT，也不会再给天赋叠层。紧随其后的 trace_artificial_flower_clears_spent_points_on_turn_end 负责无条件清零。",
+      "when": [
+        "actor is_ally",
+        "!actor is_summon",
+        "self_resource:char:1306/spent_this_turn >= 3"
+      ]
+    },
+    {
+      "on": "TURN_END",
+      "id": "trace_artificial_flower_clears_spent_points_on_turn_end",
+      "do": [
+        {
+          "op": "SPEND_RESOURCE",
+          "resource": "char:1306/spent_this_turn",
+          "spendAll": true,
+          "target": "self"
+        }
+      ],
+      "source": "1306 花火 行迹 人造花（强化后）: 「若我方角色单回合内消耗的战技点大于等于3，则花火下一次施放战技时不会消耗战技点。」",
+      "_note": "无论是否达到3，我方角色回合结束时都清空「本回合已消耗」计数；因此不足3点的零头不会带入下一个回合。"
+    },
+    {
+      "on": "ULT_CAST",
+      "id": "ult_skill_points_record_overflow_and_cipher",
+      "do": [
+        {
+          "op": "APPLY_BUFF",
+          "buff": "char:1306/overflow_window",
+          "permanent": true,
+          "target": "self"
+        },
+        {
+          "op": "GAIN_SKILL_POINT",
+          "amount_from_skill_param": "ULTRA:1"
+        },
+        {
+          "op": "REMOVE_STATE",
+          "buff": "char:1306/overflow_window",
+          "target": "self"
+        },
+        {
+          "op": "APPLY_BUFF",
+          "buff": "char:1306/riddle",
+          "turns": 3,
+          "target": "all_allies"
+        },
+        {
+          "op": "MODIFY_DAMAGE_TAKEN",
+          "percent_from_skill_param": "ULTRA:2",
+          "per_stack": "self_stacks:char:1306/illusion",
+          "per_stack_cap": 3,
+          "per_stack_live": true,
+          "turns": 3,
+          "ticks_on": "self",
+          "buff": "char:1306/cipher_amplification",
+          "target": "all_enemies"
+        }
+      ],
+      "source": "1306 花火 终结技 一人千役（强化后）: 「为我方恢复6个战技点，若恢复时战技点溢出，则记录溢出的战技点数，最多记录10点。我方角色回合结束后若战技点小于上限，花火消耗记录值为我方恢复战技点，直至恢复至上限。随后使我方全体获得【谜诡】。持有【谜诡】的我方目标触发花火天赋造成的敌方受到伤害提高效果每层额外提高6.00%，持续3回合。」",
+      "_note": "① 恢复量读强化终结技行 #2（Lv10=6）。② 临时 overflow_window 包住这次 GAIN_SKILL_POINT：它同步发出的 SKILL_POINT_OVERFLOWED 携带真实溢出点数，由 ult_overflow_records_only_while_restoring 记入 char:1306/sp_overflow（max=强化行 #5=10）。③ 随后给全队挂【谜诡】3回合。④ 「每层额外提高6.00%」是敌方易伤区：对敌方全体挂 cipher_amplification，份额取强化终结技行 #3，与天赋的4%一样按花火当前【幻相】层数实时缩放、最多3层；它由花火自己的3回合时钟计时，与花火身上的【谜诡】同寿。",
+      "when": [
+        "actor == self"
+      ]
+    },
+    {
+      "on": "SKILL_POINT_OVERFLOWED",
+      "id": "ult_overflow_records_only_while_restoring",
+      "do": [
+        {
+          "op": "GAIN_RESOURCE",
+          "resource": "char:1306/sp_overflow",
+          "amountFromEvent": true,
+          "target": "self"
+        }
+      ],
+      "source": "1306 花火 终结技 一人千役（强化后）: 「若恢复时战技点溢出，则记录溢出的战技点数，最多记录10点。」",
+      "_note": "SKILL_POINT_OVERFLOWED 的 amount 就是本次恢复请求中未被池子收到的溢出值；只有终结技恢复期间挂的 overflow_window 存在时才记录，普通回点溢出不会入账。资源上限10由 ULTRA:4（Lv10=10）声明。",
+      "when": [
+        "self has_state char:1306/overflow_window"
+      ]
+    },
+    {
+      "on": "TURN_END",
+      "id": "ult_overflow_refills_after_an_ally_turn_ends",
+      "do": [
+        {
+          "op": "RESTORE_SKILL_POINTS_FROM_RESOURCE",
+          "resource": "char:1306/sp_overflow",
+          "target": "self"
+        }
+      ],
+      "source": "1306 花火 终结技 一人千役（强化后）: 「我方角色回合结束后若战技点小于上限，花火消耗记录值为我方恢复战技点，直至恢复至上限。」",
+      "_note": "每个我方角色回合结束时若仍有溢出记录且战技点未满：从 char:1306/sp_overflow 取 min(记录值, 上限-当前战技点) 补回战技点，并只消耗实际补回的那部分；池满时不扣记录，没有记录时不回点。",
+      "when": [
+        "actor is_ally",
+        "!actor is_summon",
+        "self_resource:char:1306/sp_overflow > 0",
+        "skill_point < skill_point_max"
+      ]
+    },
+    {
+      "on": "ULT_CAST",
+      "id": "eidolon1_riddle_holders_attack",
+      "do": [
+        {
+          "op": "REMOVE_STATE",
+          "buff": "char:1306/riddle_attack",
+          "target": "all_allies"
+        },
         {
           "op": "MODIFY_ATTR",
           "attribute": "ATTACK",
           "percent": 0.4,
           "while_holder_state": "char:1306/riddle",
-          "turns": 2,
+          "turns": 3,
+          "buff": "char:1306/riddle_attack",
+          "coexist": true,
           "target": "all_allies"
         }
       ],
-      "source": "1306 花火 星魂 1 独角戏: 「…持有【谜诡】的我方目标攻击力提高40%。」 参数 = [0.4]",
-      "_note": "「**持有【谜诡】的我方目标**攻击力提高 **40%**」—— `MODIFY_ATTR ATTACK 0.4` + **`while_holder_state: 谜诡`** ✓（第五个活门槛：问**载体自己**有没有那个状态，而不是规则主人 —— 与 `while_holder_state` 的既有读者 1110/1112 同法）。⚠ 旧登记「需要在施加时点给一次」**过期**：读时活门让修饰**跟着状态走**（谜诡转移/到期，加成随之）✓。⚠ `turns: 2` 与谜诡同寿（星魂 1 的 +1 回合由另一条 `MODIFY_RULE` 抬到 3 ✓ —— 但 `turns` 是**装入时**算的数，两者是否同步以判据为准）。",
-      "_status": "implemented"
-    }
-    ,
+      "source": "1306 花火 星魂 1 悬置怀疑（强化后）: 「持有【谜诡】的我方目标攻击力提高40%」",
+      "_note": "「持有【谜诡】的我方目标攻击力提高40%」：在终结技施放后给全队挂攻击修饰，寿命与本次【谜诡】同为3回合，while_holder_state 让只有仍持有【谜诡】的载体得到这40%；强化后不再有「谜诡持续时间额外增加1回合」。",
+      "min_eidolon": 1,
+      "when": [
+        "actor == self"
+      ]
+    },
     {
       "on": "ULT_CAST",
       "id": "eidolon4_extra_point_and_cap",
-      "min_eidolon": 4,
-      "when": [
-        "actor == self"
-      ],
       "do": [
         {
           "op": "RAISE_SKILL_POINT_CAP",
           "amount": 1
         },
         {
+          "op": "APPLY_BUFF",
+          "buff": "char:1306/overflow_window",
+          "permanent": true,
+          "target": "self"
+        },
+        {
           "op": "GAIN_SKILL_POINT",
           "amount": 1
+        },
+        {
+          "op": "REMOVE_STATE",
+          "buff": "char:1306/overflow_window",
+          "target": "self"
         }
       ],
-      "source": "1306 花火 星魂 4 游戏人间: 「终结技可以额外恢复1点战技点，天赋的战技点上限增加效果额外增加1点。」 参数 = [1, 1]",
-      "_note": "「终结技**额外恢复 1 点战技点**，天赋的**战技点上限增加效果额外增加 1 点**」—— 两半各一条效果 ✓：① `GAIN_SKILL_POINT 1`（与终结技自己那条的 4 点相加 ✓）；② **`RAISE_SKILL_POINT_CAP 1`** ✓ —— 「天赋的战技点**上限增加**效果额外增加 1 点」抬的是**上限**（天赋那条是 `RAISE_SKILL_POINT_CAP 2` ✓），不是再给点数 ✗。⚠ **顺序：先抬上限、再给点** —— 反过来时那 1 点会被**旧上限**钳掉（实测：终结技自己的 4 点先把点数顶到 7，若先给点就白给）✓。语序与原句相反，但效果必须这个次序。"
+      "source": "1306 花火 星魂 4 游戏人间: 「终结技可以额外恢复1点战技点，天赋的战技点上限增加效果额外增加1点。」",
+      "_note": "先抬上限1点再额外恢复1点；这1点也处于终结技恢复窗口内，因此若它本身造成溢出也同样记入溢出池。与基础终结技的6点相加是7点。",
+      "min_eidolon": 4,
+      "when": [
+        "actor == self"
+      ]
+    },
+    {
+      "on": "ULT_CAST",
+      "id": "eidolon6_ultimate_spreads_dreamdiver",
+      "do": [
+        {
+          "op": "REMOVE_STATE",
+          "buff": "char:1306/dreamdiver",
+          "target": "all_allies",
+          "target_when": [
+            "target has_state char:1306/riddle"
+          ]
+        },
+        {
+          "op": "MODIFY_ATTR",
+          "attribute": "CRIT_ATTACK",
+          "scale": "self_attr:CRIT_ATTACK",
+          "percent_from_skill_param": "SKILL:0",
+          "amount_from_skill_param": "SKILL:1",
+          "turns": 2,
+          "buff": "char:1306/dreamdiver",
+          "target": "all_allies",
+          "target_when": [
+            "target has_state char:1306/riddle"
+          ]
+        },
+        {
+          "op": "MODIFY_ATTR",
+          "attribute": "CRIT_ATTACK",
+          "scale": "self_attr:CRIT_ATTACK",
+          "percent": 0.3,
+          "turns": 2,
+          "buff": "char:1306/dreamdiver",
+          "coexist": true,
+          "target": "all_allies",
+          "target_when": [
+            "target has_state char:1306/riddle"
+          ]
+        },
+        {
+          "op": "MODIFY_ATTR",
+          "attribute": "DAMAGE_PENETRATION",
+          "percent": 0.1,
+          "turns": 2,
+          "buff": "char:1306/nocturne_pen",
+          "while_holder_state": "char:1306/dreamdiver",
+          "target": "all_allies",
+          "target_when": [
+            "target has_state char:1306/riddle"
+          ]
+        }
+      ],
+      "source": "1306 花火 星魂 6 多重解答（强化后）: 「战技的暴击伤害提高效果额外提高，提高数值等同于花火暴击伤害的30%，花火施放战技时，使战技的暴击伤害提高效果对持有【谜诡】的队友都会生效，花火施放终结技时，若我方单体中有目标持有战技的暴击伤害提高效果，使该效果扩散至持有【谜诡】的队友。」",
+      "_note": "「花火施放终结技时，若我方单体中有目标持有战技的暴击伤害提高效果，使该效果扩散至持有【谜诡】的队友」：终结技施放且场上有人持有 dreamdiver 时，把同一暴伤效果（含E6额外30%）和随效果的10%全属性抗性穿透给每个持有【谜诡】的我方目标。先按名摘旧再挂新，防止 coexist 额外段重复叠加；终极技刚给的【谜诡】使这次扩散覆盖拿到谜诡的队友。",
+      "min_eidolon": 6,
+      "when": [
+        "actor == self",
+        "any_ally has_state char:1306/dreamdiver"
+      ]
+    },
+    {
+      "on": "BASIC_ATTACK",
+      "id": "trace_almanac_basic_energy",
+      "do": [
+        {
+          "op": "GAIN_ENERGY",
+          "amount": 10,
+          "target": "self"
+        }
+      ],
+      "source": "1306 花火 行迹 岁时记（强化后）: 「施放普攻时额外恢复10点能量。持有战技的暴击伤害提高效果的我方角色在消耗战技点时，花火额外恢复1点能量。」",
+      "_note": "「施放普攻时额外恢复10点能量」：只收 actor==self 的普攻事件，在技能行自带的回能之外再给花火10点。",
+      "when": [
+        "actor == self"
+      ]
     }
   ]
 }

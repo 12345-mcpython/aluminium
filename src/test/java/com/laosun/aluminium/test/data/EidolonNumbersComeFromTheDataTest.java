@@ -43,7 +43,12 @@ public class EidolonNumbersComeFromTheDataTest {
      */
     private static final Set<String> KNOWN_FROZEN_DERIVATIONS = Set.of(
             "1505 eidolon6_amp_base_and_per_hundred 100.0",
-            "1505 eidolon6_amp_follows_the_banger 100.0");
+            "1505 eidolon6_amp_follows_the_banger 100.0",
+            // 1306's current (enhanced) Eidolon 1 reads 15% SPEED from the Advanced ability's Skill02 branches. The
+            // extracted eidolons.json still carries the superseded rank text and only param [0.4]; the corpus's
+            // enhanced text and the shipped Advanced ability both state 15%, so this is the reviewed missing-param case.
+            "1306 eidolon1_speed_at_battle_start 0.15",
+            "1306 eidolon1_speed_on_skill 0.15");
     private static final double EPS = 1e-9;
 
     @Test
