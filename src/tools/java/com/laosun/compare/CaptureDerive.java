@@ -293,6 +293,26 @@ public final class CaptureDerive {
             enemies.add(key, unit);
         }
         root.add("enemies", enemies);
+        // The old export kept only what the damage comparator needed. That made a real recording look as if it had
+        // no turns, no non-damaging casts, no enemy setup and no RNG stream. Preserve every non-stat event in its
+        // original order, plus the source summary, so replay/validation tools read the recording instead of a
+        // damage-only projection. `OnStatChange` remains in the raw archive: it is by far the largest stream and the
+        // replay must not turn it into a state dump it feeds back to the engine.
+        JsonObject source = new JsonObject();
+        if (Files.isDirectory(capture) && Files.isRegularFile(capture.resolve("manifest.json"))) {
+            try (Reader reader = Files.newBufferedReader(capture.resolve("manifest.json"), StandardCharsets.UTF_8)) {
+                source.add("manifest", JsonParser.parseReader(reader));
+            } catch (IOException | RuntimeException e) {
+                System.out.println("derive: cannot read the capture manifest (" + e.getMessage() + ")");
+                return 2;
+            }
+        }
+        source.addProperty("event_count", recording.eventCount);
+        source.addProperty("first_seq", recording.firstSeq);
+        source.addProperty("last_seq", recording.lastSeq);
+        source.add("event_counts", recording.eventCounts);
+        root.add("source", source);
+        root.add("flow_events", recording.flowEvents);
         try {
             Path parent = out.toAbsolutePath().getParent();
             if (parent != null) {
@@ -303,7 +323,8 @@ public final class CaptureDerive {
             System.out.println("derive: cannot write " + out.toAbsolutePath() + " (" + e.getMessage() + ")");
             return 2;
         }
-        System.out.println("derive: wrote " + recording.damages.size() + " damage events to " + out);
+        System.out.println("derive: wrote " + recording.damages.size() + " damage events and "
+                + recording.flowEvents.size() + " flow events to " + out);
         System.out.println("Now run: gradlew run --args=\"compare-capture " + out + "\"");
         return 0;
     }
@@ -557,6 +578,13 @@ public final class CaptureDerive {
     private static final class Recording {
 
         private final List<JsonObject> damages = new ArrayList<>();
+        /** Every non-stat, non-damage packet, unchanged, so the complete flow survives the scenario export. */
+        private final JsonArray flowEvents = new JsonArray();
+        /** How many rows the raw stream carried, by packet name. */
+        private final JsonObject eventCounts = new JsonObject();
+        private int eventCount;
+        private long firstSeq;
+        private long lastSeq;
         private boolean sawBegin;
         private boolean sawEnd;
 
@@ -588,6 +616,25 @@ public final class CaptureDerive {
                         continue;
                     }
                     String name = text(row, "name");
+                    recording.eventCount++;
+                    JsonElement seq = row.get("seq");
+                    if (seq != null && seq.isJsonPrimitive()) {
+                        long number = seq.getAsLong();
+                        if (recording.firstSeq == 0 || number < recording.firstSeq) {
+                            recording.firstSeq = number;
+                        }
+                        if (number > recording.lastSeq) {
+                            recording.lastSeq = number;
+                        }
+                    }
+                    if (name != null) {
+                        int seen = recording.eventCounts.has(name)
+                                ? recording.eventCounts.get(name).getAsInt() : 0;
+                        recording.eventCounts.addProperty(name, seen + 1);
+                        if (!"OnDamage".equals(name) && !"OnStatChange".equals(name)) {
+                            recording.flowEvents.add(row);
+                        }
+                    }
                     JsonElement payload = row.get("payload");
                     if (name == null || payload == null || !payload.isJsonObject()) {
                         continue;

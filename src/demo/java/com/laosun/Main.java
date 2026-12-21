@@ -106,6 +106,7 @@ public class Main {
             case "derive" -> System.exit(com.laosun.compare.CaptureDerive.run(args));
             case "compare-capture" -> System.exit(com.laosun.compare.CaptureComparator.run(args));
             case "capture-flow" -> System.exit(com.laosun.compare.CaptureFlow.run(args));
+            case "battle-record" -> System.exit(com.laosun.compare.BattleRecord.run(args));
             case "derive-casts" -> System.exit(com.laosun.compare.DerivedCasts.run(args));
             case "rule-audit" -> System.exit(com.laosun.compare.RuleAudit.run(args));
             // Drives a whole captured fight through `Battle`, one cast at a time. Like `compare`, this is a
@@ -114,7 +115,7 @@ public class Main {
             default -> System.out.println("unknown demo '" + args[0]
                     + "'; use 'battle' (default), 'technique', 'driven', 'mechanics', 'all' or "
                     + "'compare <scenario.json>' or 'compare-capture <capture.json>' or "
-                    + "'capture-flow <capture.json>' or 'replay <plan.replay.json>'");
+                    + "'capture-flow <capture.json>' or 'battle-record <capture.json>' or 'replay <plan.replay.json>'");
         }
     }
 
