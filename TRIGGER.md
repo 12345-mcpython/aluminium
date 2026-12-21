@@ -475,13 +475,14 @@ WAIVE_SKILL_COST
 - **`GAIN_RANDOM_RESOURCE`**：`resource_options` 里等概率随机选一个未满资源加 `amount`（不给满的）；`same_option: true` 则只选一个选项，把 `amount` 全加给它。读者：1201 青雀三花色琼玉牌（每次抽牌独立随机 / 终结技四张同花色）。
 - **`APPLY_RANDOM_DOT`**：`dot_options` 每项有 element/buff/scale/percent（或 percent_from_skill_param）/cap_scale/cap_percent（或 cap_percent_from_skill_param）；对每个目标先筛掉它已拥有的状态，在剩余里均匀随机选一个，若全有则从全部选项选；`turns`、`base_chance`、`max_stacks` 共用；`extra_copy_from_eidolon` 为整数 N 时，施放者星魂≥N 则主 DoT 成功后再施加一份同型、可共存的副本。读者：1410 海瑟音天赋四选一 DoT + 优先不同状态（E1 额外同型一份）。
 - **`SPEND_LEAST_RESOURCE`**：从 `resource_options` 中**正数最少**的资源扣 `amount`（每次扣1、按选项顺序破平手；0 不当候选）。读者：1201 青雀普攻「使用1张当前花色最少的琼玉牌」。
+- **`SHIELD` 的动态上限**：`cap_scale` + `cap_percent` 是静态字面量；`cap_percent_from` / `cap_amount_from` 可放 NumberProvider，让叠加上限按当前技能行或实时值计算（读者 1414：300% 当前战技护盾量在 E5 升到 Lv12 后随行移动）。
 - **每个 op 的参数以 `op/` 包里它自己的 handler 为准**（`parse` / `validate` 声明它接受什么），本文不复制；op 闭集是 `TriggerOperator` 的 wired 常量。
 
 ### 5.2 目标（`target`）
 
 | 分类 | 选择器 |
 |---|---|
-| 自己人 | `self` `target` `attacker` `actor` `all_allies` `party` `other_allies` `next_ally` `party_first` `lowest_hp_ally` `random_ally_below_half_energy` `other_map_attackers` `highest_break_effect_ally` `allies_with_summons` |
+| 自己人 | `self` `target` `attacker` `actor` `all_allies` `party` `other_allies` `next_ally` `party_first` `lowest_hp_ally` `lowest_shield_ally` `random_ally_below_half_energy` `other_map_attackers` `highest_break_effect_ally` `allies_with_summons` |
 | 敌人 | `all_enemies` `random_enemy` `random_hit_enemy` `highest_hp_enemy` `lowest_hp_enemy` `target_else_random_enemy` `random_adjacent_enemy` `adjacent_enemies` `lowest_hp_attack_hit_below_half_else_lowest_hp_enemy` |
 | 召唤物 | `summon`（规则主人自己的忆灵）`all_summons` `target_and_summon`（被指定者**与其**召唤物）`target_summon`（**只有**被指定者的召唤物；没有则空集）`target_master`（**被指定者的主人**；被指定者不是忆灵则空集）|
 | 按标记找人 | `holder_of:<状态>` `lowest_stacks_enemy:<状态>`（敌方中该状态层数**最低**的一个，平手按名册顺序）`enemy_with_state_else_first_enemy`（`require_state` 的持有者优先；没有存活持有者时回落名册第一个存活敌人；读者 1404 的下一次【弑神登神】`cast_target`） |
@@ -636,6 +637,7 @@ WAIVE_SKILL_COST
 | `cast_applied` | `state` | 本次施放实际施加了该状态的次数 |
 | `party_resource` | `resource` | 战利品级的队伍计数器 |
 | `energy` | `whose`（+ `relation`） | 能量条：`current`（默认）/ `max` |
+| `shield` | `whose`（`owner` / `target` / `actor` / `holder_of:<状态>`） | 该单位的实时护盾值；`holder_of:` 查存活持有者，找不到则报错 |
 | `skill_point` | — | 战技点 |
 | `steps` | `counter` + `step` | 阶梯计数 `floor(值 / 步长)` |
 | `uniform` | `min` + `max` | 区间内均匀随机 |
@@ -833,7 +835,6 @@ WAIVE_SKILL_COST
 
 
 **`countdown`** 选择器（2026-10-31）：规则主人放下的倒计时单位 —— `START_COUNTDOWN` 造、`COUNTDOWN_TURN` 看到期，而 `DELAY`/`ADVANCE` 现在能作用于它（读者：1507 星魂 1「使【无量忿怒】倒计时行动延后 15%」）。
-
 
 
 

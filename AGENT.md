@@ -137,7 +137,7 @@
 以下能力已有判据与首个读者；写内容前先查，不要重复造：
 
 - 条件/选择器：`target_buff_count`、`adjacent_enemies`、`lowest_stacks_enemy:<状态>`、`highest_stacks_enemy:<状态>`、
-  `random_enemy_with_state`、`prefer`、`allies_of_path:`、`allies_with_path:`、`allies_with_cid:<cid>,<cid>`、`other_ally_state_count:<STATE>`（我方除规则主人外的角色状态数，召唤物不计）、`cid_in`（实体谓词：Character 的 id 在列表内）、`lowest_ally_hp_percent`、
+  `random_enemy_with_state`、`prefer`、`allies_of_path:`、`allies_with_path:`、`allies_with_cid:<cid>,<cid>`、`other_ally_state_count:<STATE>`（我方除规则主人外的角色状态数，召唤物不计）、`cid_in`（实体谓词：Character 的 id 在列表内）、`lowest_ally_hp_percent`、`lowest_shield_ally`（存活且可选中我方中当前护盾值最低者，平手按名册顺序；排除无血条的 panel-less 召唤物；读者 1414 天赋行迹峥嵘）、
   `target_toughness_percent`、`is_debuffed`、`is_controlled`（只认控制类 `ControlBuff`，可否定；读者 1413 梦技施放门槛）、`any_ally has_state`、`actor_cid`（事件发起者的角色 id）、`ally_eidolon:<cid>`（我方该角色的最高星魂）、`self has_same_path_ally`、`!actor is_summon`（布尔可否定）、
   `is_panel_less_summon`（无面板召唤物；布尔可否定）、
   `damage_is_main_target`、`damage_is_joint_attack`（`DAMAGE { joint_attack: true }` / 数据技能识别出的连携攻击实例）、`damage_type_is`、
@@ -159,6 +159,7 @@
   `aha_moment_already_open`（本次施放开启阿哈时刻前是否已有该状态，1/0/NaN）。
   `damage_is_adjacent_target`（只对 BLAST 的两侧实例为真）、`MULTIPLY_DAMAGE`（`DEALING_DAMAGE` 上乘 `BaseDamageMultiRatio` 层，不是 `BOOST_DAMAGE` 的加算增伤桶；显式逐实例也乘 ELATION，普通增伤桶仍跳过 ELATION，读者1505槽29）与
   `sys:immune_to_all_damage_except_dot`（持有者的非 DOT 入伤在 `DamageService.assemble` 归零）；读者 1008 星魂 6 / 行迹 抗御，判据 `ArlanTest`。
+  `NumberProvider.shield`（`whose`: owner/target/actor/holder_of:<状态>，读实时护盾值；读者 1415 大地之诗交给 1414 的护盾量附加伤害，判据 `DanHengPTCompletionTest`）；`SHIELD` 的 `cap_scale` 可配 `cap_percent_from` / `cap_amount_from` 让上限随当前技能行移动（读者 1414，判据 `DanHengPTCompletionTest`）。
   `enemy_with_state_else_first_enemy`（配 `require_state`；`CAST_SKILL.cast_target` 用，持有标记的敌人优先，无存活持有者时回落名册第一个存活敌人；读者 1404 终结技标记的下一次【弑神登神】）。
   `CAST_SKILL.as_follow_up: true`（命令施放的NORMAL伤害逐发改报ADDITIONAL并播FOLLOW_UP，保留施放类别；读者1507天赋额外战技）；`MortenaxCompletionTest`。
   `BREAK_DAMAGE`（按 `BreakDamageCalculator.build` 用规则主人的等级 / 击破特攻结算；`value` 是标准 30 点击破的份额）、
