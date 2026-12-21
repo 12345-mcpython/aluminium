@@ -849,6 +849,13 @@ public class Damage {
     private double extraCritDamage = 0;
 
     /**
+     * Extra resistance penetration carried by THIS hit, added by a rule on {@code DEALING_DAMAGE}:
+     * "发动【勘破•斩】或【勘破•灭】造成伤害时…物理属性抗性穿透提高20%" is a property of the hit, not a
+     * permanent stat of the wearer (the same reasoning as {@link #extraDefenceIgnore}).
+     */
+    private double extraPenetration = 0;
+
+    /**
      * Records how much energy the producing cast spent; the settlement reads it (light cone 23062).
      */
     public Damage withCastEnergySpent(double value) {
@@ -894,6 +901,21 @@ public class Damage {
     }
 
     /**
+     * Adds resistance penetration to THIS instance only.
+     */
+    public Damage addPenetration(double value) {
+        this.extraPenetration += value;
+        return this;
+    }
+
+    /**
+     * The resistance penetration this instance carries beyond the attacker's attributes, as a fraction.
+     */
+    public double getExtraPenetration() {
+        return this.extraPenetration;
+    }
+
+    /**
      * Whether this instance's crit roll came out as a hit - {@code false} when the instance has no crit zone at all (a
      * DOT, break damage, Elation damage: none of them can crit).
      *
@@ -931,7 +953,7 @@ public class Damage {
      * Resistance zone: coefficient = 1 - clamp(RES - penetration, {@link Constant#RESIST_MIN}, {@link Constant#RESIST_MAX}).
      */
     public Damage resist(double resist, double penetration) {
-        resistArea().set(resist, penetration);
+        resistArea().set(resist, penetration + extraPenetration);
         return this;
     }
 

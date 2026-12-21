@@ -179,6 +179,12 @@ public class EnemySkill extends Skill {
         if (victim == null || victim.isDeath() || victim.isUntargetable()) {
             return;
         }
+        // "敌方主动施放技能时无论是否攻击云璃": a connected hit is announced later by ENEMY_ATTACK; this
+        // one is the act of casting itself, so it fires once before any hit settles and for every enemy
+        // skill (a buff or a skill aimed at another ally connects with nobody yet was still cast).
+        if (user instanceof com.laosun.aluminium.entity.Enemy) {
+            battle.fire(TriggerPayload.Simple.of(TriggerEvent.ENEMY_SKILL_CAST, user, victim, 0, 0));
+        }
         Set<CanHit> hitTargets = new LinkedHashSet<>();
         double total = 0;
         for (CanHit struck : struckBy(victim, user, battle)) {

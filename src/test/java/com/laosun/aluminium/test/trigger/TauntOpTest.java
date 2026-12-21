@@ -84,6 +84,43 @@ public class TauntOpTest {
     }
 
     /**
+     * 1221 Yunli's ◤格挡◢ does not put a debuff on the enemies: it puts the marker on the TAUNTER so that
+     * enemies' single-target/blast attacks can only choose her. Such an own-side marker is not a resisted
+     * application (the RNG below would fail any roll) and carries the rule's {@code buff} name so the
+     * Parry's own end can take it off.
+     */
+    @Test
+    public void aNamedTauntOnTheOwnSideIsPlacedWithoutAResistRoll() {
+        EffectSpec effect = tauntEffect(1);
+        TriggerSpecs.set(effect, "target", "self");
+        TriggerSpecs.set(effect, "buff", "char:1003/taunt_mark");
+        Character owner = characterWith(TriggerSpecs.rule("ALLY_ATTACK", null, effect));
+        Character ally = CharacterFactory.create(1002, LEVEL);
+        Enemy enemy = dummy();
+        Battle battle = BattleFixture.started(List.of(owner, ally), List.of(enemy),
+                BattleFixture.alwaysRoll(0.999));
+
+        battle.fire(com.laosun.aluminium.trigger.TriggerPayload.Simple.of(
+                TriggerEvent.ALLY_ATTACK, owner, enemy, 1, 0));
+
+        List<TauntBuff> onOwner = owner.getBuffManager().allBuffsOf(TauntBuff.class);
+        Assertions.assertEquals(1, onOwner.size(), "the own-side taunt sits on the taunter despite the failing roll");
+        Assertions.assertEquals("char:1003/taunt_mark", onOwner.getFirst().getBuffName(),
+                "the rule's buff name is on the marker");
+        Assertions.assertTrue(ally.getBuffManager().allBuffsOf(TauntBuff.class).isEmpty(),
+                "the ally is not taunted");
+        Assertions.assertTrue(enemy.getBuffManager().allBuffsOf(TauntBuff.class).isEmpty(),
+                "the enemy is not taunted - the marker is on the unit that must be aimed at");
+        Assertions.assertSame(owner,
+                com.laosun.aluminium.ai.TargetSelector.select(battle, List.of(ally, owner),
+                        com.laosun.aluminium.ai.TargetSelector.Intent.SINGLE, new java.util.Random(3)),
+                "an attack choosing among the two allies must pick the taunter");
+        Assertions.assertEquals(1, owner.getBuffManager().removeState("char:1003/taunt_mark"),
+                "the name is what REMOVE_STATE removes");
+        Assertions.assertTrue(owner.getBuffManager().allBuffsOf(TauntBuff.class).isEmpty());
+    }
+
+    /**
      * Mortenax Blade (千冶-刃)'s Skill states it: one cast, one taunted enemy.
      */
     @Test

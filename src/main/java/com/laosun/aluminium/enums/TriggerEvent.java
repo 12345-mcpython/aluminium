@@ -386,6 +386,18 @@ public enum TriggerEvent {
      * expressible as {@code target == self}.
      */
     ENEMY_ATTACK("ENEMY_ATTACK", true),
+    /**
+     * An <b>enemy actively cast a skill</b>: fired once by {@code EnemySkill.execute} for an
+     * {@link com.laosun.aluminium.entity.Enemy} caster, before any of its hits settle and whether or not
+     * the skill hits anything. Its subject is the caster and its target is the aimed victim (which may be
+     * an ally of the rule owner).
+     *
+     * <p><b>Why it is not {@link #ENEMY_ATTACK}.</b> That event only announces a connected attack; a
+     * sentence like "while the caster is in the Parry state, when an enemy actively uses an ability -
+     * whether or not it targets Yunli - ..." must also answer an enemy's buff/debuff skill or a skill
+     * aimed at another ally, which never raises {@code ENEMY_ATTACK}. Reader: 1221 Yunli's Eidolon 6.
+     */
+    ENEMY_SKILL_CAST("ENEMY_SKILL_CAST", true),
     SUMMON_ATTACK("SUMMON_ATTACK", true),
     /**
      * A <b>summon entered the field</b> ( memosprites): fired by {@code Battle.processRequests} for
@@ -619,5 +631,4 @@ public enum TriggerEvent {
         return raw == null ? null : BY_NAME.get(raw.trim().toUpperCase(java.util.Locale.ROOT));
     }
 }
-
 

@@ -404,6 +404,17 @@ public enum AttributeType {
                 || this == RESISTANCE_REDUCTION_THUNDER || this == RESISTANCE_REDUCTION_WIND
                 || this == RESISTANCE_REDUCTION_QUANTUM || this == RESISTANCE_REDUCTION_IMAGINARY;
     }
+
+    /**
+     * Whether this is one of the attacker-side penetration attributes (all-type and the seven
+     * per-element siblings). The instance-level slot of {@code MODIFY_ATTR} reads this family.
+     */
+    public boolean isPenetration() {
+        return this == DAMAGE_PENETRATION || this == DAMAGE_PENETRATION_PHYSICAL
+                || this == DAMAGE_PENETRATION_FIRE || this == DAMAGE_PENETRATION_ICE
+                || this == DAMAGE_PENETRATION_THUNDER || this == DAMAGE_PENETRATION_WIND
+                || this == DAMAGE_PENETRATION_QUANTUM || this == DAMAGE_PENETRATION_IMAGINARY;
+    }
     private static final Map<String, AttributeType> BY_STRING = new HashMap<>();
 
     static {
@@ -569,4 +580,3 @@ public enum AttributeType {
                 || this == ATTACK_PERCENT || this == SPEED_PERCENT;
     }
 }
-

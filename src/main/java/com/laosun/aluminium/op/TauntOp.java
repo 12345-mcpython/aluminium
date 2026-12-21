@@ -22,7 +22,7 @@ public final class TauntOp implements OpHandler<TauntArgs> {
 
     @Override
     public TauntArgs parse(EffectSpec effect) {
-        return new TauntArgs(effect.getTurns());
+        return new TauntArgs(effect.getTurns(), effect.getBuff());
     }
 
     @Override

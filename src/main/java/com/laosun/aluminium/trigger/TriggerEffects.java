@@ -175,8 +175,16 @@ public final class TriggerEffects {
                 ctx.damage().addBoost(instanceBoost);
                 return;
             }
-            throw new IllegalStateException("Op MODIFY_ATTR with instance=true supports DEFENCE_IGNORE, CRIT_CHANCE and CRIT_ATTACK on "
-                    + "DEALING_DAMAGE; " + attribute + " has no instance-level slot yet");
+            // 「发动【勘破•斩】或【勘破•灭】造成伤害时…物理属性抗性穿透提高20%」 (1221 Yunli Eidolon 6):
+            // penetration is the attacker-side twin of resistance reduction and already sits on `Damage`'s
+            // resistance zone (`resist(rawResist, penetration)`), so this hit alone can carry some.
+            if (attribute.isPenetration()) {
+                ctx.damage().addPenetration(TriggerMagnitudes.magnitudeOf(spec, ctx));
+                return;
+            }
+            throw new IllegalStateException("Op MODIFY_ATTR with instance=true supports DEFENCE_IGNORE, CRIT_CHANCE, "
+                    + "CRIT_ATTACK, ALL_DAMAGE_TYPE_BOOST and the penetration attributes on DEALING_DAMAGE; "
+                    + attribute + " has no instance-level slot yet");
         }
         // Whether the magnitude is a PRODUCT (scale x share, i.e. already an absolute number in the attribute's units)
         // or a bare SHARE of the target's base. This is the flag everything below needs: a scaled magnitude must be
@@ -1005,11 +1013,24 @@ public final class TriggerEffects {
 
     public static void taunt(OpContext ctx, TauntArgs args) {
         for (CanHit target : ctx.targets()) {
+            if (target == null || target.isDeath()) {
+                continue;
+            }
+            AbstractBuff marker = TriggerInterpreter.named(
+                    TriggerInterpreter.withSource(new TauntBuff(args.turns()), ctx.firing()),
+                    args.buffName());
+            // A marker placed on a unit of the owner's OWN side is not an attempted debuff: "yunli
+            // gains Parry and Taunts all enemies" means enemies can only aim at her, so the marker
+            // sits on the taunter and is not rolled through Effect Hit / Effect RES. A marker put on
+            // an opponent keeps the original resistible path unchanged.
+            if (!ctx.battle().getOpponents(ctx.firing().owner()).contains(target)) {
+                target.getBuffManager().addBuff(marker);
+                continue;
+            }
             // Note: Through the resist pipeline like every other negative state: "make the target enter the taunt state" states no
             // probability, which means a 100% BASE chance - the game still runs it through Effect Hit Rate / Effect RES. Writing
             // the marker directly made the engine's taunt unconditionally certain, which no document says.
-            ctx.battle().tryApplyDebuff(ctx.firing().owner(), target,
-                    TriggerInterpreter.withSource(new TauntBuff(args.turns()), ctx.firing()), 1.0, null);
+            ctx.battle().tryApplyDebuff(ctx.firing().owner(), target, marker, 1.0, null);
         }
     }
 
