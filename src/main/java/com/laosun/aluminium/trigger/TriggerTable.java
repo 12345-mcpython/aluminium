@@ -2374,12 +2374,12 @@ public class TriggerTable {
                     yield ctx.owner().getLastElationSkillId();
                 }
                 case "map_attacker_count" -> {
-                    // 「若不存在开战的队友」 (light cone 23050): how many of OUR units other than the rule owner declared a
-                    // map attack on the way in. Zero is the fallback branch, not an error.
+                    // 「若不存在开战的队友」 (light cone 23050): how many of OUR units other than the rule owner opened
+                    // the fight, whether by a map basic attack or a technique entry. Zero is the fallback branch.
                     if (ctx.battle() == null) {
                         yield Double.NaN;
                     }
-                    yield ctx.battle().mapAttackers().stream()
+                    yield ctx.battle().battleStarters().stream()
                             .filter(unit -> unit != ctx.owner() && !unit.isDeath())
                             .count();
                 }
@@ -2818,7 +2818,6 @@ public class TriggerTable {
         }
     }
 }
-
 
 
 

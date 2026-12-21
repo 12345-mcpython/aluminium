@@ -88,6 +88,9 @@ public final class TriggerTargets {
             return require(allyWithCid(ctx, cid), selector, ctx);
         }
         return switch (selector) {
+            // The teammate who actually entered the fight (by their technique or a map basic attack). At a
+            // BATTLE_START this is the holder a technique mark lands on, even when another teammate cast it.
+            case "entrant" -> require(livingEntrant(ctx), "entrant", ctx);
             case "self" -> ctx.owner();
             case "target" -> require(ctx.target(), "target", ctx);
             case "attacker" -> require(ctx.actor(), "attacker", ctx);
@@ -245,6 +248,10 @@ public final class TriggerTargets {
             return List.copyOf(alliesOfPathExcept(selector, ctx));
         }
         switch (selector) {
+            case "entrant" -> {
+                CanHit entrant = livingEntrant(ctx);
+                return entrant == null ? List.of() : List.of(entrant);
+            }
             case "wave_monsters" -> {
                 if (battle == null) {
                     throw new IllegalStateException(
@@ -274,7 +281,7 @@ public final class TriggerTargets {
                             "Effect targets \"other_map_attackers\" but no battle was supplied to read the declarations");
                 }
                 java.util.List<CanHit> starters = new ArrayList<>();
-                for (CanHit attacker : battle.mapAttackers()) {
+                for (CanHit attacker : battle.battleStarters()) {
                     if (attacker != ctx.owner() && !attacker.isDeath()) {
                         starters.add(attacker);
                     }
@@ -289,7 +296,7 @@ public final class TriggerTargets {
                     throw new IllegalStateException(
                             "Effect targets \"first_other_map_attacker\" but no battle was supplied to read the declarations");
                 }
-                for (CanHit attacker : battle.mapAttackers()) {
+                for (CanHit attacker : battle.battleStarters()) {
                     if (attacker != ctx.owner() && !attacker.isDeath()) {
                         return java.util.List.of(attacker);
                     }
@@ -662,6 +669,15 @@ public final class TriggerTargets {
         }
         CanHit holder = holderOfOrNull(battle, state, ctx.owner());
         return holder == null ? List.of() : List.of(holder);
+    }
+
+    /**
+     * The stated entrant when still alive, otherwise {@code null}: a defeated unit cannot receive an
+     * effect. No stated entrance is also an empty answer.
+     */
+    private static CanHit livingEntrant(TriggerContext ctx) {
+        CanHit entrant = ctx.battle() == null ? null : ctx.battle().entrant();
+        return entrant != null && !entrant.isDeath() ? entrant : null;
     }
 
     /**
@@ -1120,4 +1136,3 @@ public final class TriggerTargets {
         return null;
     }
 }
-

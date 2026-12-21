@@ -104,7 +104,10 @@ public final class TriggerVocabulary {
      * variables being a closed set.
      */
     static final Set<String> TARGET_SELECTORS =
-            Set.of("party_first", "next_ally", "self", "target", "attacker", "all_allies", "party", "other_allies", "summon",
+            Set.of("party_first", "next_ally", "self", "target", "attacker", "entrant", "all_allies", "party", "other_allies", "summon",
+                    // The teammate who actually entered the fight, stated by `Battle.declareEntrant` or inferred from the
+                    // first declared map basic attack; not necessarily the character who cast a technique. Reader: 1414
+                    // and 1412 put their technique mark on this teammate.
                     // "使【无量忿怒】倒计时行动延后 15%" (1507 Eidolon 1): the countdown the rule owner PLACED - a real unit
                     // on the action order, addressable at last.
                     "countdown",
@@ -178,9 +181,9 @@ public final class TriggerVocabulary {
                     // Reader: 1109 Hook's Eidolon 4 ("the adjacent targets of the designated enemy also burn").
                     "adjacent_enemies",
                     // "the wearer and another teammate who triggered combat" (light cone 23050). The engine records who
-                    // landed a map attack before the battle (`Battle.declareMapAttack`), so "triggered combat" is a fact,
-                    // not a guess. This plural selector is the "other than the owner" half: a wearer who started the
-                    // fight herself has no teammate in this sense, which is the fallback branch of the sentence.
+                    // entered by technique or map basic attack (`Battle.battleStarters`), so "triggered combat" is a
+                    // fact, not a guess. This plural selector is the "other than the owner" half: a wearer who started
+                    // the fight herself has no teammate in this sense, which is the fallback branch of the sentence.
                     "other_map_attackers",
                     // 「另一位开战的队友」 when the clause admits exactly ONE teammate (1321's Dance Partner pairing,
                     // whose game configuration caps the selection at one). Same facts as the plural selector, but the

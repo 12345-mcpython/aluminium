@@ -218,6 +218,16 @@ public interface BattlePort {
 
     public List<CanHit> mapAttackers();
 
+    /**
+     * Every teammate who opened the battle, through either a map basic attack or a technique entry.
+     */
+    public List<CanHit> battleStarters();
+
+    /**
+     * The teammate who actually entered the battle, or {@code null} when no entrance was stated.
+     */
+    public CanHit entrant();
+
     public List<CanHit> waveMonsters();
 
     public List<Character> characters();

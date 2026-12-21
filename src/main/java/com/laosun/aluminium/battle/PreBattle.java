@@ -1,14 +1,16 @@
 package com.laosun.aluminium.battle;
 
 import com.laosun.aluminium.entity.CanHit;
+import com.laosun.aluminium.entity.Character;
 import com.laosun.aluminium.entity.Enemy;
 
 import java.util.ArrayList;
 import java.util.List;
 
 /**
- * What the caller declared before the battle started: which units used a technique, who holds the
- * technique archetype mark, and which map basic attacks landed.
+ * What the caller declared before the battle started: which units used a technique, who actually
+ * entered the battle and how, who holds the technique archetype mark, and which map basic attacks
+ * landed.
  *
  * <p><b>Why this is a separate object.</b> These facts happen on the map, before a {@code Battle}
  * exists, so the engine cannot observe them - it has to be told. They are also consumed once, during
@@ -20,6 +22,8 @@ public final class PreBattle {
     private final List<CanHit> techniqueUsers = new ArrayList<>();
     private final List<MapAttack> mapAttacks = new ArrayList<>();
     private CanHit archetypeHolder;
+    private CanHit entrant;
+    private EntryMethod entryMethod;
 
     /**
      * Records that this unit used its technique before the battle.
@@ -37,6 +41,55 @@ public final class PreBattle {
      */
     public List<CanHit> techniqueUsers() {
         return List.copyOf(techniqueUsers);
+    }
+
+    /**
+     * Records who actually entered the battle and how. This is not necessarily the unit that used a
+     * technique: the map lets the active character change between the technique and the battle, so
+     * the two facts are stated separately.
+     *
+     * @param unit   the entering teammate
+     * @param method how that teammate entered
+     */
+    public void declareEntrant(CanHit unit, EntryMethod method) {
+        if (unit == null || method == null) {
+            throw new IllegalArgumentException(
+                    "declareEntrant needs both the entering teammate and how they entered (TECHNIQUE or MAP_ATTACK)");
+        }
+        entrant = unit;
+        entryMethod = method;
+    }
+
+    /**
+     * The stated entrant, or the first declared map attacker when only map hits name who opened the
+     * fight.
+     *
+     * @return the entrant, or {@code null} when neither fact was stated
+     */
+    public CanHit entrant() {
+        if (entrant != null) {
+            return entrant;
+        }
+        for (MapAttack hit : mapAttacks) {
+            // Only a player character can be an entrant. An invalid declaration such as an enemy
+            // "using a map skill" is still refused by that declaration's own reader, with its own message.
+            if (hit.attacker() instanceof Character) {
+                return hit.attacker();
+            }
+        }
+        return null;
+    }
+
+    /**
+     * How the entrant entered, or {@code null} when nobody was named.
+     *
+     * @return the entry method
+     */
+    public EntryMethod entryMethod() {
+        if (entryMethod != null) {
+            return entryMethod;
+        }
+        return entrant() == null ? null : EntryMethod.MAP_ATTACK;
     }
 
     /**

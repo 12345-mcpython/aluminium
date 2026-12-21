@@ -1822,6 +1822,7 @@ public class Battle implements BattlePort {
                             + ". A second call would re-run every opening hook (BATTLE_START, party "
                             + "resources, technique states) and double their effects.");
         }
+        validateEntry();
         battleResult.start();
         // [WAREHOUSE] "after the character is obtained, or while the character is in the party": a member carrying a `warehouse/<cid>.json` is heard through it, with her own
         // battle table untouched. Registered before every hook below, so a warehouse clause can answer the opening too.
@@ -4314,6 +4315,90 @@ public class Battle implements BattlePort {
     }
 
     /**
+     * States who actually entered the battle and how, before {@link #startBattle()}.
+     *
+     * <p>This is distinct from {@link #markTechniqueUsed}: a technique can be cast by one teammate
+     * while another is the active character who enters. A map basic attack already states its
+     * attacker through {@link #declareMapAttack}, so the first such attacker is the entrant when no
+     * separate declaration is made.
+     *
+     * @param unit   the entering teammate
+     * @param method how that teammate entered
+     */
+    public void declareEntrant(CanHit unit, EntryMethod method) {
+        preBattle.declareEntrant(unit, method);
+    }
+
+    /**
+     * The teammate who actually entered the battle, or {@code null} when no entrance was stated.
+     *
+     * @return the entrant
+     */
+    public CanHit entrant() {
+        return preBattle.entrant();
+    }
+
+    /**
+     * How {@link #entrant()} entered, or {@code null} when nobody was named.
+     *
+     * @return the entry method
+     */
+    public EntryMethod entryMethod() {
+        return preBattle.entryMethod();
+    }
+
+    /**
+     * Every teammate who opened the fight, whether through a map basic attack or a technique entry.
+     *
+     * <p>The opening selectors {@code other_map_attackers}, {@code first_other_map_attacker} and
+     * {@code map_attacker_count} keep their published names, but read this unified fact rather than
+     * map attacks alone.
+     *
+     * @return the opening teammates, in declaration order without duplicates
+     */
+    public List<CanHit> battleStarters() {
+        List<CanHit> starters = new ArrayList<>();
+        CanHit entry = entrant();
+        if (entry != null) {
+            starters.add(entry);
+        }
+        for (CanHit attacker : mapAttackers()) {
+            if (!starters.contains(attacker)) {
+                starters.add(attacker);
+            }
+        }
+        return List.copyOf(starters);
+    }
+
+    /**
+     * Refuses an entrance that could not have happened, before any opening hook runs.
+     */
+    private void validateEntry() {
+        CanHit entry = entrant();
+        if (entry == null) {
+            return;
+        }
+        EntryMethod method = entryMethod();
+        if (!(entry instanceof Character) || !characters.contains(entry)) {
+            throw new IllegalArgumentException(
+                    "the declared entrant " + entry.getName() + " is not a character in this battle's party");
+        }
+        if (entry.isDeath()) {
+            throw new IllegalArgumentException("the declared entrant " + entry.getName() + " is already defeated");
+        }
+        if (method == EntryMethod.TECHNIQUE && !preBattle.techniqueUsers().contains(entry)) {
+            throw new IllegalArgumentException(
+                    "the declared entrant " + entry.getName() + " entered by TECHNIQUE, but was not declared "
+                            + "to have used their technique");
+        }
+        if (method == EntryMethod.MAP_ATTACK && !mapAttackers().contains(entry)) {
+            throw new IllegalArgumentException(
+                    "the declared entrant " + entry.getName() + " entered by MAP_ATTACK, but no map basic attack "
+                            + "by that character was declared");
+        }
+    }
+
+    /**
      * The units that declared a map basic attack on the way into this battle, in the order they were declared and without
      * duplicates.
      *
@@ -4387,7 +4472,6 @@ public class Battle implements BattlePort {
     }
 
 }
-
 
 
 
