@@ -195,7 +195,9 @@ public class EffectSpec implements Magnitude {
         copy.whileSummonCount = this.whileSummonCount;
         copy.capScale = this.capScale;
         copy.capPercent = this.capPercent;
+        copy.capPercentFrom = NumberProviders.copyOf(this.capPercentFrom);
         copy.capAmount = this.capAmount;
+        copy.capAmountFrom = NumberProviders.copyOf(this.capAmountFrom);
         copy.addToShield = this.addToShield;
         copy.scopeCategory = this.scopeCategory;
         copy.skillId = this.skillId;
@@ -694,6 +696,14 @@ public class EffectSpec implements Magnitude {
     private Double capPercent;
 
     /**
+     * A level-scoped or otherwise derived spelling of {@link #capPercent}, for a ceiling that follows the skill
+     * row rather than a frozen number. Reader: 1414's shield cap is three times the CURRENT Skill row's shield
+     * (20% ATK + 400 at Lv10; 21.2% + 445 at Lv12).
+     */
+    @SerializedName("cap_percent_from")
+    private NumberProvider capPercentFrom;
+
+    /**
      * A <b>constant</b> ceiling on this effect's magnitude: {@code cap_amount}.
      *
      * <p>{@code cap_scale}+{@code cap_percent} state a ceiling DERIVED from another value; "最多使造成的伤害提高 #4%" states a
@@ -701,6 +711,12 @@ public class EffectSpec implements Magnitude {
      */
     @SerializedName("cap_amount")
     private Double capAmount;
+
+    /**
+     * The provider spelling of {@link #capAmount}; see {@link #capPercentFrom}.
+     */
+    @SerializedName("cap_amount_from")
+    private NumberProvider capAmountFrom;
 
     /**
      * Whether this shield <b>adds to the one already standing</b> instead of replacing it («护盾量可以叠加», 1414 Dan Heng •
@@ -2075,4 +2091,3 @@ public class EffectSpec implements Magnitude {
     }
 
 }
-

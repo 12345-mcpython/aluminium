@@ -3,6 +3,7 @@ import com.laosun.aluminium.trigger.TriggerInterpreter;
 import com.laosun.aluminium.trigger.TriggerMagnitudes;
 import com.laosun.aluminium.trigger.TriggerPayload;
 import com.laosun.aluminium.trigger.TriggerValidator;
+import com.laosun.aluminium.trigger.NumberProviders;
 
 import com.laosun.aluminium.model.EffectSpec;
 import com.laosun.aluminium.model.TriggerSpec;
@@ -35,7 +36,9 @@ public final class ShieldOp implements OpHandler<ShieldArgs> {
                 Boolean.TRUE.equals(effect.getAddToShield()),
                 effect.getCapScale(),
                 effect.getCapPercent(),
-                effect.getCapAmount());
+                effect.getCapPercentFrom(),
+                effect.getCapAmount(),
+                effect.getCapAmountFrom());
     }
 
     @Override
@@ -43,6 +46,29 @@ public final class ShieldOp implements OpHandler<ShieldArgs> {
         String op = op().name();
         TriggerValidator.requireAmountOrScale(effect, op, rule, TriggerValidator.SCALES, "Max HP");
         TriggerValidator.requireNoStackArguments(effect, op, rule);
+        if (args.capPercentFrom() != null) {
+            if (args.capScale() == null || args.capScale().isBlank()) {
+                throw new IllegalArgumentException(
+                        "Op " + op + " states \"cap_percent_from\" without \"cap_scale\" (source: "
+                                + rule.getSource() + ")");
+            }
+            if (args.capPercent() != null) {
+                throw new IllegalArgumentException(
+                        "Op " + op + " states both \"cap_percent\" and \"cap_percent_from\"; choose one (source: "
+                                + rule.getSource() + ")");
+            }
+            NumberProviders.validate(args.capPercentFrom(),
+                    "cap_percent_from", op, rule);
+        }
+        if (args.capAmountFrom() != null) {
+            if (args.capAmount() != null) {
+                throw new IllegalArgumentException(
+                        "Op " + op + " states both \"cap_amount\" and \"cap_amount_from\"; choose one (source: "
+                                + rule.getSource() + ")");
+            }
+            NumberProviders.validate(args.capAmountFrom(),
+                    "cap_amount_from", op, rule);
+        }
         if (args.turns() != null && args.turns() <= 0) {
             throw new IllegalArgumentException(
                     "Op " + op + " needs a positive \"turns\" when it states one (how many of the "
@@ -62,9 +88,18 @@ public final class ShieldOp implements OpHandler<ShieldArgs> {
                     && (target.getShield() <= 0 || target.getShieldProvider() == owner)) {
                 double standing = target.getShield();
                 double wanted = standing + amount;
-                if (args.capScale() != null || args.capPercent() != null || args.capAmount() != null) {
-                    double ceiling = TriggerMagnitudes.resolveScale(args.capScale(), args.capPercent(), ctx.firing())
-                            + (args.capAmount() == null ? 0 : args.capAmount());
+                if (args.capScale() != null || args.capPercent() != null || args.capPercentFrom() != null
+                        || args.capAmount() != null || args.capAmountFrom() != null) {
+                    double capShare = args.capPercent() != null ? args.capPercent()
+                            : args.capPercentFrom() != null ? NumberProviders.resolve(
+                                    args.capPercentFrom(), args.magnitude(), ctx.firing())
+                            : 0.0;
+                    double ceiling = args.capScale() == null ? 0.0
+                            : TriggerMagnitudes.resolveScale(args.capScale(), capShare, ctx.firing());
+                    ceiling += args.capAmount() != null ? args.capAmount()
+                            : args.capAmountFrom() != null ? NumberProviders.resolve(
+                                    args.capAmountFrom(), args.magnitude(), ctx.firing())
+                            : 0.0;
                     if (ceiling > 0) {
                         wanted = Math.min(wanted, ceiling);
                     }

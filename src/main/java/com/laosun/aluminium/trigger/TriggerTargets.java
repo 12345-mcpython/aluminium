@@ -438,6 +438,28 @@ public final class TriggerTargets {
                 }
                 return lowest == null ? List.of() : List.of(lowest);
             }
+            case TriggerVocabulary.TARGET_LOWEST_SHIELD_ALLY -> {
+                if (battle == null) {
+                    throw new IllegalStateException(
+                            "Effect targets \"" + TriggerVocabulary.TARGET_LOWEST_SHIELD_ALLY
+                                    + "\" but no battle was supplied to read the party's shields from");
+                }
+                CanHit weakest = null;
+                double least = Double.POSITIVE_INFINITY;
+                for (CanHit ally : battle.allies()) {
+                    if (ally == null || ally.isDeath()
+                            || (ally instanceof com.laosun.aluminium.entity.Summon summon && summon.isPanelLess())) {
+                        continue;
+                    }
+                    double shield = ally.getShield();
+                    // Strictly less: a tie keeps the earlier unit, so the answer is roster order's, not luck.
+                    if (shield < least) {
+                        least = shield;
+                        weakest = ally;
+                    }
+                }
+                return weakest == null ? List.of() : List.of(weakest);
+            }
             case TriggerVocabulary.TARGET_ALL_ENEMIES -> {
                 if (battle == null) {
                     throw new IllegalStateException(
@@ -1081,5 +1103,4 @@ public final class TriggerTargets {
         return null;
     }
 }
-
 

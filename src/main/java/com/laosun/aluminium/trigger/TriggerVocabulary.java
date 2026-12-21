@@ -81,7 +81,7 @@ public final class TriggerVocabulary {
                     // "使【无量忿怒】倒计时行动延后 15%" (1507 Eidolon 1): the countdown the rule owner PLACED - a real unit
                     // on the action order, addressable at last.
                     "countdown",
-                    "target_and_summon", "target_summon", "all_enemies", "lowest_hp_ally",
+                    "target_and_summon", "target_summon", "all_enemies", "lowest_hp_ally", "lowest_shield_ally",
                     // 「场上不存在【饲饵】时，不死途立即使当前场上生命值最低的敌方单体目标成为【饲饵】」 (1504):
                     // the enemy mirror of `lowest_hp_ally`; alive opponents only, ties keep roster order.
                     "lowest_hp_enemy",
@@ -252,6 +252,15 @@ public final class TriggerVocabulary {
      * selectors.
      */
     static final String TARGET_LOWEST_HP_ALLY = "lowest_hp_ally";
+    /**
+     * The living ally with the lowest current Shield Effect.
+     *
+     * <p>This ranks a different quantity from {@link #TARGET_LOWEST_HP_ALLY}: an ally at full health can still
+     * have the weakest shield, and one at low health can have none missing. Ties keep roster order. Units with no
+     * targetable health bar (the panel-less summons such as Souldragon) are not allies a Shield can land on.
+     * Reader: 1414 Dan Heng - Permansor Terrae's Sublimity trace.
+     */
+    static final String TARGET_LOWEST_SHIELD_ALLY = "lowest_shield_ally";
     /**
      * The ops that actually read {@code damage_type} (see the guard in
      * {@link TriggerValidator#validateOne}).

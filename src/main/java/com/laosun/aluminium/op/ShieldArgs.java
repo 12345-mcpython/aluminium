@@ -1,4 +1,5 @@
 package com.laosun.aluminium.op;
+import com.laosun.aluminium.model.NumberProvider;
 import com.laosun.aluminium.trigger.Magnitude;
 
 /**
@@ -14,8 +15,11 @@ import com.laosun.aluminium.trigger.Magnitude;
  * @param addToShield whether a second grant stacks on the standing shield instead of replacing it
  * @param capScale    the attribute the ceiling is a share of, or {@code null}
  * @param capPercent  that attribute's share, or {@code null}
+ * @param capPercentFrom a live provider for that share, or {@code null}; mutually exclusive with capPercent
  * @param capAmount   a constant ceiling, or {@code null}
+ * @param capAmountFrom a live provider for the constant term, or {@code null}; mutually exclusive with capAmount
  */
 public record ShieldArgs(Magnitude magnitude, Integer turns, boolean addToShield,
-                  String capScale, Double capPercent, Double capAmount) implements OpArgs {
+                  String capScale, Double capPercent, NumberProvider capPercentFrom,
+                  Double capAmount, NumberProvider capAmountFrom) implements OpArgs {
 }

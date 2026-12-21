@@ -39,7 +39,7 @@ public final class NumberProviders {
             "debuffs",
             // "场上每有 1 个敌方目标" (1312 Eidolon 1): a head COUNT.
             "units",
-            "original_damage", "settled_damage_this_event", "event_amount", "target_hp_lost", "damage_stance", "elation_base", "cast_applied",
+            "original_damage", "settled_damage_this_event", "event_amount", "target_hp_lost", "damage_stance", "elation_base", "cast_applied", "shield",
             "party_resource", "energy", "skill_point", "steps",
             "add", "sub", "mul", "div", "min", "max", "negate", "abs", "avg", "floor",
             "uniform", "weighted_list");
@@ -102,6 +102,8 @@ public final class NumberProviders {
             // fraction of Max HP, so a rule can compose the reduction curve from the same live reading
             // the condition language calls `hp_percent`.
             case "hp_percent" -> hpPercentOf(provider, ctx);
+            // A live shield amount, not a table row. Reader: 1414's Ode to Earth additional damage.
+            case "shield" -> shieldOf(provider, ctx);
             case "stacks" -> stacksOf(provider, ctx);
             // "目标每有 1 个负面效果" (1006 Eidolon 1): a COUNT of debuffs, so a rule can pay one point per debuff.
             // A provider rather than a scale because GAIN_ENERGY reads every `scale` as a share of max energy;
@@ -250,6 +252,14 @@ public final class NumberProviders {
                         && !provider.getWhose().equals("target")) {
                     throw new IllegalArgumentException("\"" + field + "\" of type \"hp_percent\" names whose \""
                             + provider.getWhose() + "\"; it is owner or target" + where);
+                }
+            }
+            case "shield" -> {
+                if (provider.getWhose() != null && !provider.getWhose().equals("owner")
+                        && !provider.getWhose().equals("target") && !provider.getWhose().equals("actor")
+                        && !provider.getWhose().startsWith(SelectorPrefix.HOLDER_OF_PREFIX)) {
+                    throw new IllegalArgumentException("\"" + field + "\" of type \"shield\" names whose \""
+                            + provider.getWhose() + "\"; it is owner, target, actor or holder_of:<state>" + where);
                 }
             }
             case "stacks" -> {
@@ -475,6 +485,60 @@ public final class NumberProviders {
                     + ", whose Max HP is " + unit.getMaxHp());
         }
         return unit.getCurrentHp() / unit.getMaxHp();
+    }
+
+    /**
+     * A unit's <b>current Shield Effect</b>.
+     *
+     * <p>{@code owner} / {@code target} / {@code actor} read those units directly. A
+     * {@code holder_of:<state>} answer searches the allied roster first, then the opponents, for the first living
+     * unit carrying the state; ties are roster order, the same convention the holder selectors use. An absent
+     * unit is loud rather than a fabricated zero.
+     */
+    private static double shieldOf(NumberProvider provider, TriggerContext ctx) {
+        String whose = provider.getWhose() == null ? "owner" : provider.getWhose().trim();
+        CanHit unit;
+        if ("owner".equals(whose)) {
+            unit = ctx.owner();
+        } else if ("target".equals(whose)) {
+            unit = ctx.target();
+        } else if ("actor".equals(whose)) {
+            unit = ctx.actor();
+        } else if (whose.startsWith(SelectorPrefix.HOLDER_OF_PREFIX)) {
+            String state = whose.substring(SelectorPrefix.HOLDER_OF_PREFIX.length()).trim();
+            if (state.isEmpty()) {
+                throw new IllegalStateException("a \"shield\" provider names no state after \"holder_of:\"");
+            }
+            unit = null;
+            if (ctx.battle() != null) {
+                for (CanHit ally : ctx.battle().allies()) {
+                    if (ally != null && !ally.isDeath() && ally.getBuffManager().hasState(state)) {
+                        unit = ally;
+                        break;
+                    }
+                }
+                if (unit == null) {
+                    for (CanHit enemy : ctx.battle().enemies()) {
+                        if (enemy != null && !enemy.isDeath() && enemy.getBuffManager().hasState(state)) {
+                            unit = enemy;
+                            break;
+                        }
+                    }
+                }
+            }
+            if (unit == null) {
+                throw new IllegalStateException("a \"shield\" provider asked for the holder of \"" + state
+                        + "\", but no living unit carries it");
+            }
+        } else {
+            throw new IllegalStateException("a \"shield\" provider names whose \"" + whose
+                    + "\"; it is owner, target, actor or holder_of:<state>");
+        }
+        if (unit == null) {
+            throw new IllegalStateException("a \"shield\" provider with whose \"" + whose
+                    + "\" has no such unit in this event");
+        }
+        return unit.getShield();
     }
 
     /**
@@ -736,6 +800,3 @@ public final class NumberProviders {
         return copy;
     }
 }
-
-
-

@@ -161,6 +161,53 @@ public class NumberProviderSourcesTest {
         assertRefused(provider("uniform", p -> p.setMin(constant(1))), "max");
         assertRefused(provider("weighted_list", p -> p.setDistribution(List.of())), "distribution");
         assertRefused(provider("hp_percent", p -> p.setWhose("bogus")), "whose");
+        assertRefused(provider("shield", p -> p.setWhose("bogus")), "whose");
+    }
+
+    /**
+     * {@code shield} reads the live Shield Effect of the owner or of a named state holder.
+     */
+    @Test
+    public void aShieldProviderReadsTheLiveShieldOfTheNamedUnit() {
+        Character owner = CharacterFactory.create(OWNER, LEVEL);
+        Character ally = CharacterFactory.create(1002, LEVEL);
+        Battle battle = BattleFixture.started(List.of(owner, ally), List.of(BattleFixture.monster()),
+                BattleFixture.seeded());
+        owner.setShield(123);
+        ally.setShield(456);
+        ally.getBuffManager().addBuff(new com.laosun.aluminium.buff.StateBuff("test:holder", 3, false));
+        TriggerTable.TriggerContext ctx =
+                new TriggerTable.TriggerContext(owner, owner, ally, 0, 0, null, battle);
+
+        Assertions.assertEquals(123, NumberProviders.resolve(provider("shield", p -> p.setWhose("owner")),
+                new EffectSpec(), ctx), 1e-9, "the owner's live shield is 123");
+        Assertions.assertEquals(456, NumberProviders.resolve(provider("shield", p -> p.setWhose("target")),
+                new EffectSpec(), ctx), 1e-9, "the event target's live shield is 456");
+        Assertions.assertEquals(456, NumberProviders.resolve(
+                        provider("shield", p -> p.setWhose("holder_of:test:holder")), new EffectSpec(), ctx), 1e-9,
+                "holder_of:<state> reads the living holder of that state");
+    }
+
+    /**
+     * The dynamic shield-ceiling spellings are refused at load when incomplete or doubled with their literal twin.
+     */
+    @Test
+    public void dynamicShieldCeilingsAreRefusedWhenIncompleteOrDoubled() {
+        EffectSpec orphan = literal(10);
+        TriggerSpecs.set(orphan, "addToShield", true);
+        TriggerSpecs.set(orphan, "capPercentFrom", constant(0.5));
+        IllegalArgumentException missingScale = Assertions.assertThrows(IllegalArgumentException.class,
+                () -> new TriggerTable(OWNER, List.of(TriggerSpecs.rule("BATTLE_START", null, orphan))));
+        Assertions.assertTrue(missingScale.getMessage().contains("cap_scale"), missingScale.getMessage());
+
+        EffectSpec both = literal(10);
+        TriggerSpecs.set(both, "addToShield", true);
+        TriggerSpecs.set(both, "capScale", "self_attr:ATTACK");
+        TriggerSpecs.set(both, "capPercent", 0.5);
+        TriggerSpecs.set(both, "capPercentFrom", constant(0.5));
+        IllegalArgumentException doubled = Assertions.assertThrows(IllegalArgumentException.class,
+                () -> new TriggerTable(OWNER, List.of(TriggerSpecs.rule("BATTLE_START", null, both))));
+        Assertions.assertTrue(doubled.getMessage().contains("cap_percent"), doubled.getMessage());
     }
 
     // --- fixtures ---------------------------------------------------------------------------------------------------
