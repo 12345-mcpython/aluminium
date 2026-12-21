@@ -107,6 +107,17 @@ public class StandardSkillPointPolicy implements SkillPointPolicy {
          * {@code actor == self} then simply does not fire for it.
          */
         void onSpent(CanHit user, int amount);
+
+        /**
+         * A skill-point payment taken out of one of the spender's own counters instead of the team pool
+         * （「消耗【X】视为消耗战技点」）. The battle announces the resource move as a RESOURCE_CHANGED event.
+         *
+         * @param user     who paid
+         * @param resource the counter that paid
+         * @param amount   how many points of it were spent
+         */
+        default void onResourcePaid(CanHit user, String resource, int amount) {
+        }
     }
 
     private static final Listener NO_OP = new Listener() {
@@ -116,6 +127,10 @@ public class StandardSkillPointPolicy implements SkillPointPolicy {
 
         @Override
         public void onSpent(CanHit user, int amount) {
+        }
+
+        @Override
+        public void onResourcePaid(CanHit user, String resource, int amount) {
         }
     };
 
@@ -153,6 +168,17 @@ public class StandardSkillPointPolicy implements SkillPointPolicy {
             case BPSKILL -> {
                 if (user.consumeWaivedSkillPointCost(skill)) {
                     yield true;                 // the skill costs no point: nothing to spend and no spend event
+                }
+                // 「可用来抵扣…的战技点消耗；消耗【X】视为消耗战技点」: a counter the declaration marks as a payment
+                // resource pays first, and the payment is announced exactly like a pool spend.
+                String payer = user.getResources() == null ? null : user.getResources().skillPointPaymentResource();
+                if (payer != null) {
+                    com.laosun.aluminium.state.Resource counter = user.getResources().get(payer);
+                    if (counter != null && counter.spendExactly(1)) {
+                        listener.onResourcePaid(user, payer, 1);
+                        listener.onSpent(user, 1);
+                        yield true;
+                    }
                 }
                 if (spend()) {
                     listener.onSpent(user, 1);

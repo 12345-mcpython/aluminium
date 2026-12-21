@@ -6,7 +6,9 @@ import lombok.Getter;
 
 import java.util.Collection;
 import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
 import java.util.Map;
+import java.util.Set;
 import java.util.function.Consumer;
 
 /**
@@ -48,6 +50,12 @@ public class ResourceManager {
      * document states both.
      */
     private final Map<String, Integer> gainedThisRound = new LinkedHashMap<>();
+
+    /**
+     * The resources that may pay for this unit's Skill casts instead of the party's skill points
+     * （「可用来抵扣…的战技点消耗」）: marked by a declaration's {@code pays_skill_points}.
+     */
+    private final Set<String> skillPointPaymentResources = new LinkedHashSet<>();
 
     /**
      * @param owner the combatant these resources belong to
@@ -111,6 +119,32 @@ public class ResourceManager {
      */
     public Resource get(String id) {
         return resources.get(id);
+    }
+
+    /**
+     * Marks one of the registered counters as a skill-point payment resource.
+     *
+     * @param id the resource id
+     */
+    public void markSkillPointPayment(String id) {
+        if (id != null && resources.containsKey(id)) {
+            skillPointPaymentResources.add(id);
+        }
+    }
+
+    /**
+     * The first marked payment resource that can actually pay right now, or {@code null}.
+     *
+     * @return the resource id, or {@code null} when no marked counter has a point to spend
+     */
+    public String skillPointPaymentResource() {
+        for (String id : skillPointPaymentResources) {
+            Resource resource = resources.get(id);
+            if (resource != null && resource.getValue() > 0) {
+                return id;
+            }
+        }
+        return null;
     }
 
     /**

@@ -23,18 +23,30 @@ public final class SkillPoints {
     private final Battle battle;
     private final IntConsumer onGained;
     private final ObjIntConsumer<CanHit> onSpent;
+    private final ResourcePaidListener onResourcePaid;
     private SkillPointPolicy policy = new StandardSkillPointPolicy();
 
     /**
      * @param battle   the battle whose trigger tables hear direct grants
      * @param onGained announces a policy-reported gain
      * @param onSpent  announces a policy-reported spend
+     * @param onResourcePaid announces a spend out of one of the spender's own payment resources
      */
-    public SkillPoints(Battle battle, IntConsumer onGained, ObjIntConsumer<CanHit> onSpent) {
+    public SkillPoints(Battle battle, IntConsumer onGained, ObjIntConsumer<CanHit> onSpent,
+                       ResourcePaidListener onResourcePaid) {
         this.battle = battle;
         this.onGained = onGained;
         this.onSpent = onSpent;
+        this.onResourcePaid = onResourcePaid == null ? (user, resource, amount) -> { } : onResourcePaid;
         listen();
+    }
+
+    /**
+     * A payment taken from the spender's own resource rather than the party pool.
+     */
+    @FunctionalInterface
+    public interface ResourcePaidListener {
+        void onResourcePaid(CanHit user, String resource, int amount);
     }
 
     /**
@@ -134,6 +146,11 @@ public final class SkillPoints {
                 @Override
                 public void onSpent(CanHit spender, int amount) {
                     onSpent.accept(spender, amount);
+                }
+
+                @Override
+                public void onResourcePaid(CanHit user, String resource, int amount) {
+                    onResourcePaid.onResourcePaid(user, resource, amount);
                 }
             });
         }

@@ -126,6 +126,15 @@ public class SkillEffectSpec {
         /** Column capping the attribute's own value («最多计算 #7% 击破特攻» ⇒ the column of that 360%); {@code null} = no cap. */
         @SerializedName("cap")
         private Integer cap;
+        /**
+         * An optional second factor of the caster's own panel that scales this term, e.g. {@code "ATTACK"}.
+         *
+         * <p>Reader: 1501 Sparxie's Ultimate 「等同于火花（0.60*欢愉度+50.00%）攻击力」: the degree term reads the
+         * ratio attribute {@code ELATION_DAMAGE_BOOST} but is a PERCENTAGE OF ATTACK. Without this factor the term
+         * would add 0.6 x 0.28 absolute points instead of 0.6 x 0.28 x ATK, and the reported answer is the 50% only.
+         */
+        @SerializedName("multiply_by")
+        private String multiplyBy;
 
     }
 
@@ -190,6 +199,17 @@ public class SkillEffectSpec {
     /** Skill-row damage keeps its same multiplier row but settles as Elation damage (1506 enhanced Basic). */
     @SerializedName("damage_as_elation")
     private Boolean damageAsElation;
+
+    /**
+     * 「施放本技能不视为使用战技」: the cast still pays its own skill-point cost (and still grants its energy), but it
+     * is not announced as a SKILL cast - no {@code SKILL_CAST} event fires and the payloads carry
+     * {@code SkillCategory.UNSPECIFIED} instead of the row's declared {@code BPSKILL}.
+     *
+     * <p>Readers: 1501 Sparxie (火花)'s live-stream Skill and her repeated 【互动陷阱】 row (150102 / 150109).
+     * The row's data still says {@code BPSKILL}; this curated flag is the exception the row itself states.
+     */
+    @SerializedName("not_a_skill")
+    private Boolean notASkill;
 
     /**
      * A share that <b>grows with a resource</b>: 「每有 #3 点【X】，则额外造成 #2%」 - or {@code null} for the ordinary

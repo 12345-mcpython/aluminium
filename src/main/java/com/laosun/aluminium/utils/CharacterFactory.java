@@ -239,6 +239,9 @@ public final class CharacterFactory {
             // The declared overflow rides along.
             character.getResources().register(spec.id(), spec.max(), spec.initial(),
                     spec.overflow() == null ? 0 : spec.overflow());
+            if (Boolean.TRUE.equals(spec.paysSkillPoints())) {
+                character.getResources().markSkillPointPayment(spec.id());
+            }
         }
         // stack/special-resource characters: swap out conventional energy gain (otherwise they could fill the bar just by getting hit and fire an ultimate they should not have)
         if (SPECIAL_RESOURCE_CHARACTERS.contains(cid)) {

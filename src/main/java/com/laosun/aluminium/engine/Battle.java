@@ -926,7 +926,8 @@ public class Battle implements BattlePort {
      */
     private final com.laosun.aluminium.battle.SkillPoints skillPoints =
             new com.laosun.aluminium.battle.SkillPoints(this,
-                    this::broadcastSkillPointGained, this::onSkillPointSpent);
+                    this::broadcastSkillPointGained, this::onSkillPointSpent,
+                    this::onSkillPointPaidFromResource);
 
     /**
      * The policy that owns this battle's skill points.
@@ -1275,6 +1276,21 @@ public class Battle implements BattlePort {
                     .addLast(amount);
         }
         fire(TriggerPayload.Simple.of(TriggerEvent.SKILL_POINT_SPENT, spender, null, 0, amount));
+    }
+
+    /**
+     * Announces a skill-point payment taken out of the spender's own counter (「消耗【X】视为消耗战技点」): the
+     * counter move is a RESOURCE_CHANGED event with the spender as its holder.
+     *
+     * @param user     who paid
+     * @param resource the counter that paid
+     * @param amount   how many of it were spent
+     */
+    private void onSkillPointPaidFromResource(CanHit user, String resource, int amount) {
+        if (user == null || resource == null || amount <= 0) {
+            return;
+        }
+        fire(TriggerPayload.ResourceChanged.of(TriggerEvent.RESOURCE_CHANGED, user, resource, -amount));
     }
 
     /**
@@ -2176,7 +2192,8 @@ public class Battle implements BattlePort {
             //    (1501's extra turn, 1511's damage-total reset, the ascension refund) hang on that event and would miss it
             //    on an explicit removal.
             for (CanHit holder : holders) {
-                fireStateEnded(holder, AHA_MOMENT_STATE, 0);
+                // Announce directly: fireStateEnded would re-enter closeAhaMoment and fall through to a second event.
+                fire(TriggerPayload.StateEnded.of(TriggerEvent.STATE_ENDED, holder, AHA_MOMENT_STATE, 0));
             }
             for (CanHit holder : holders) {
                 holder.getBuffManager().removeState(AHA_MOMENT_STATE);
@@ -3383,8 +3400,15 @@ public class Battle implements BattlePort {
         // 「阿哈时刻」 ends as ONE moment: an explicit removal has to close it exactly the way an expiry does, or the
         // gift and the spend would only happen on the clock. The close announces every participant itself, so this call
         // is answered by it when it ran.
-        if (AHA_MOMENT_STATE.equals(stateName) && closeAhaMoment(carrier)) {
-            return;
+        if (AHA_MOMENT_STATE.equals(stateName)) {
+            if (closeAhaMoment(carrier)) {
+                return;
+            }
+            // A close already in progress has announced every participant itself; the removeState that takes the
+            // state off inside closeAhaMoment must not announce it a second time.
+            if (closingAhaMoment) {
+                return;
+            }
         }
         fire(TriggerPayload.StateEnded.of(TriggerEvent.STATE_ENDED, carrier, stateName, magnitude));
     }

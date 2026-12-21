@@ -58,6 +58,21 @@ public final class SkillEffects {
     }
 
     /**
+     * Whether the curated row states 「施放本技能不视为使用战技」.
+     *
+     * <p>Read by {@link com.laosun.aluminium.skill.SkillExecutor} when it decides which cast event(s) announce the row:
+     * a flagged row announces none of the three, and its payloads carry {@code UNSPECIFIED} instead of
+     * {@code BPSKILL}. The skill-point cost is untouched - the row still pays (and its rules refund).
+     *
+     * @param skill the skill being cast
+     * @return {@code true} when the row carries the flag
+     */
+    public static boolean notASkill(Skill skill) {
+        SkillEffectSpec spec = forSkill(skill);
+        return spec != null && Boolean.TRUE.equals(spec.getNotASkill());
+    }
+
+    /**
      * How many times the resource was actually read - lets a test assert "loaded once".
      */
     public static int loadCount() {

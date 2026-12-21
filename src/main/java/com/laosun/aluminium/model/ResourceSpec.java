@@ -55,7 +55,11 @@ public record ResourceSpec(@SerializedName("id") String id,
                            // refuses an unwired scope, and what `Battle` now provides.
                            @SerializedName("scope") String scope,
                            @SerializedName("source") String source,
-                           @SerializedName("note") String note) {
+                           @SerializedName("note") String note,
+                           // 「可用来抵扣自身战技点消耗」: this counter may pay for the owner's Skill casts in place of the
+                           // party's skill-point pool, and that payment counts as spending a skill point. Reader: 1501
+                           // Sparxie's 【爆点】 (thrill).
+                           @SerializedName("paysSkillPoints") Boolean paysSkillPoints) {
 
     /**
      * @throws IllegalArgumentException when the id is blank or contains whitespace, when {@code max} is
@@ -104,13 +108,21 @@ public record ResourceSpec(@SerializedName("id") String id,
      * A declaration that starts at 0 and states no provenance - the ordinary case in a test.
      */
     public ResourceSpec(String id, int max) {
-        this(id, max, 0, null, null, null, null);
+        this(id, max, 0, null, null, null, null, null);
+    }
+
+    /**
+     * The seven-argument form without the payment flag (existing hand-built probes read as before).
+     */
+    public ResourceSpec(String id, Integer max, Integer initial, Integer overflow, String scope, String source,
+                        String note) {
+        this(id, max, initial, overflow, scope, source, note, null);
     }
 
     /**
      * The same, starting at a stated value.
      */
     public ResourceSpec(String id, int max, int initial) {
-        this(id, max, initial, null, null, null, null);
+        this(id, max, initial, null, null, null, null, null);
     }
 }

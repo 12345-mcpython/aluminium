@@ -104,9 +104,7 @@ public final class SkillExecutor {
         // Which cast this is, computed ONCE and early: `CAST_SETUP` is the pre-cast hook and the only
         // place a rule can raise something the cast's OWN heal must see, so it has to know the slot -- cones 20001 /
         // 21000 state exactly that. The expression is the same one the after-events use, so the two cannot disagree.
-        SkillCategory category = skill == null || skill.getData() == null
-                ? SkillCategory.UNSPECIFIED
-                : skill.getData().getCategory();
+        SkillCategory category = effectiveCategory(skill);
         Battle.PendingCast cast = battle.beginCast(skill, user);
         // 「阿哈时刻」 opens on ANY Elation-skill cast - a system fact (13 rows are ElationDamage), applied before the
         // pre-cast hook so a rule on CAST_SETUP already sees the moment it is opening.
@@ -165,6 +163,24 @@ public final class SkillExecutor {
         if (category == SkillCategory.ELATION_DAMAGE && skill != null) {
             user.setLastElationSkillId(skill.getSkillSlot());
         }
+    }
+
+    /**
+     * The category a cast announces in its events: the parsed skill data's category, unless the curated row states
+     * 「不视为使用战技」 ({@code skill_effects.json}'s {@code not_a_skill}) - then no cast event fires and the payloads
+     * carry {@code UNSPECIFIED}. The row's skill-point cost is not decided here.
+     *
+     * @param skill the skill being cast
+     * @return the category the events of this cast carry
+     */
+    private static SkillCategory effectiveCategory(Skill skill) {
+        if (skill == null || skill.getData() == null) {
+            return SkillCategory.UNSPECIFIED;
+        }
+        if (com.laosun.aluminium.data.SkillEffects.notASkill(skill)) {
+            return SkillCategory.UNSPECIFIED;
+        }
+        return skill.getData().getCategory();
     }
 
     /**
@@ -234,9 +250,7 @@ public final class SkillExecutor {
         // A skill with no data (an EnemySkill, a hand-made placeholder constructed by a test) has no
         // attack_type to testify and is treated as UNSPECIFIED: it fires none of the three events.
         // Guessing from the slot instead would make the answer depend on how the skill was built.
-        SkillCategory category = skill == null || skill.getData() == null
-                ? SkillCategory.UNSPECIFIED
-                : skill.getData().getCategory();
+        SkillCategory category = effectiveCategory(skill);
         switch (category) {
             case ULTRA ->
                     battle.fire(TriggerPayload.Cast.of(TriggerEvent.ULT_CAST, user, aimed, hits.size(),
@@ -595,6 +609,10 @@ public final class SkillExecutor {
                   if (term.getCap() != null) {
                       // 「最多计算 #7% 击破特攻」: the attribute itself is clamped before it is multiplied.
                       termValue = Math.min(termValue, params.get(term.getCap()));
+                  }
+                  if (term.getMultiplyBy() != null && !term.getMultiplyBy().isBlank()) {
+                      // 「0.60*欢愉度+50.00%攻击力」: the degree term is read as a RATIO but priced as a share of ATK.
+                      termValue *= attacker.damageBase(AttributeType.fromString(term.getMultiplyBy().trim()));
                   }
                   centreSum += params.get(centreColumn) * termValue;
                   neighbourSum += params.get(neighbourColumn) * termValue;

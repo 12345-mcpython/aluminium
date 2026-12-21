@@ -986,7 +986,11 @@ public final class TriggerEffects {
         // table lookup, not an attribute, so it is resolved here rather than by `derivedMagnitude`.
         Magnitude magnitude = args.magnitude();
         double amountOf = "elation_base".equals(magnitude.getScale() == null ? "" : magnitude.getScale().trim())
-                ? TriggerMagnitudes.elationBase(ctx.firing()) * (magnitude.getPercent() == null ? 1 : magnitude.getPercent())
+                // The share may come in any of the spellings (percent, percent_from, percent_from_skill_param, ...):
+                // 「造成40%的火属性欢愉伤害」 with the 40% read out of the talent row. Reading only the literal
+                // `percent` charged the full elation base whenever the share came from the row (measured on 1501).
+                ? TriggerMagnitudes.elationBase(ctx.firing()) * (TriggerMagnitudes.statesShare(magnitude)
+                        ? TriggerMagnitudes.shareOf(magnitude, ctx.firing()) : 1.0)
                 : TriggerMagnitudes.derivedMagnitude(magnitude, ctx.firing());
         com.laosun.aluminium.enums.DamageType only = args.damageType() == null
                 ? null

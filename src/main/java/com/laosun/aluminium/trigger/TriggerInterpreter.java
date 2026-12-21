@@ -2099,6 +2099,13 @@ public final class TriggerInterpreter {
             // which multiplies one magnitude.
             return Math.max(0, ctx.hitCount());
         }
+        if ("counted_laughs".equals(from)) {
+            // 「欢愉技每计入 1 个笑点使其造成的额外伤害次数增加 1 次，最多…」 (1501 Sparxie's Eidolon 6): the repeat
+            // count is the laugh points the Elation damage will fold right now; the rule's own `times` is its ceiling.
+            int count = ctx.battle() == null ? 0 : ctx.battle().countedLaughPoints();
+            Integer cap = effect.getTimes();
+            return Math.max(0, cap == null ? count : Math.min(count, cap));
+        }
         // 「拥有【婪酣】时，每**消耗 4 层**可额外造成 1 次…，直至不足 4 层」 (1504 Ashveil 不死途 Ultimate): the repeat count is how many
         // WHOLE groups of N the counter holds - floor(value / N) - which `resource:` cannot say (it returns the raw points).
         // Delegates to the parser `steps` / `per_steps` / `SPEND_STEPS` already share, so one string keeps one meaning.
@@ -2132,7 +2139,8 @@ public final class TriggerInterpreter {
         }
         throw new IllegalStateException("times_from '" + effect.getTimesFrom()
                 + "' is not a spelling this engine has: \"event_amount\", \"hit_count\", \"distinct_hit_targets\", "
-                + "\"target_debuffs\", \"resource:<name>\", \"target_stacks:<name>\" or \"steps:<counter>/<N>\"");
+                + "\"target_debuffs\", \"counted_laughs\", \"resource:<name>\", \"target_stacks:<name>\" or "
+                + "\"steps:<counter>/<N>\"");
     }
 
     /**
