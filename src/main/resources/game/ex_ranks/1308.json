@@ -1,0 +1,103 @@
+{
+  "schema": 1,
+  "character": 1308,
+  "_note": "1308 黄泉 奇缘星魂「虚隙一顾…枯骨眠霜」(130801)。参数取自 data/ex_ranks.json： #1=3 全体倍率、#2=1 残梦/集真赤层数、#3=1 每回合次数、#4=0.8 六次随机单体倍率。基础终结技连招等既有 partial 缺口不在本文件范围内。",
+  "rules": [
+    {
+      "on": "DAMAGE_SETTLED",
+      "id": "ex_teammate_hits_a_crimson_knot_target",
+      "when": [
+        "actor is_other_ally",
+        "target has_state char:1308/true_red",
+        "damage_is_attack"
+      ],
+      "pick": "highest_stacks_enemy:char:1308/true_red",
+      "per_turn": 1,
+      "do": [
+        {
+          "op": "DAMAGE",
+          "scale": "self_attr:ATTACK",
+          "percent_from": {
+            "type": "ex_param",
+            "index": 0
+          },
+          "element": "Thunder",
+          "damage_type": "ULTRA",
+          "cast_category": "ULTRA",
+          "stance": 30,
+          "target": "all_enemies"
+        },
+        {
+          "op": "DAMAGE",
+          "scale": "self_attr:ATTACK",
+          "percent_from": {
+            "type": "ex_param",
+            "index": 3
+          },
+          "times": 6,
+          "element": "Thunder",
+          "damage_type": "ULTRA",
+          "cast_category": "ULTRA",
+          "target": "random_enemy"
+        },
+        {
+          "op": "GAIN_RESOURCE",
+          "resource": "char:1308/residual_dream",
+          "value": {
+            "type": "ex_param",
+            "index": 1
+          },
+          "target": "self"
+        },
+        {
+          "op": "ADD_STACK",
+          "buff": "char:1308/true_red",
+          "value": {
+            "type": "ex_param",
+            "index": 1
+          },
+          "max_stacks": 99,
+          "permanent": true,
+          "target": "pick"
+        }
+      ],
+      "source": "1308 黄泉 奇缘星魂：「队友攻击带有【集真赤】的敌方目标后，黄泉发动追加攻击，对敌方全体造成等同于黄泉#1%攻击力的雷属性伤害，随后造成6次伤害，每次伤害对敌方随机单体造成等同于黄泉#4%攻击力的雷属性伤害，获得#2点残梦并为【集真赤】最多的敌方目标附上#2层【集真赤】。本次追加攻击造成伤害时，被视为造成了终结技伤害。该效果每回合最多触发#3次。黄泉回合开始时重置可触发次数。」",
+      "_note": "队友攻击命中带 `char:1308/true_red` 的敌方后（`DAMAGE_SETTLED` 后置触发；`damage_is_attack` 排除持续伤害），黄泉发动一次追加攻击：全体 `ex_param` #1 = 3（300%）攻击力雷伤（原始 Ability 该段 StanceValue 30），随后 6 次随机单体各 `ex_param` #4 = 0.8（80%）；然后 +`#2`=1 残梦、给集真赤最多的敌人 +1 层（`max_stacks: 99`，活层数会被后续叠层继承防止旧规则 1 层上限卡死）。两段 `damage_type: ULTRA, cast_category: ULTRA` = 本次追加攻击视为终结技伤害，会命中既有 E2/E4/E6 的 ULTRA 门。`per_turn: 1`（EX #3）由黄泉的回合开始清零。判据 `AcheronExRankTest`。"
+    },
+    {
+      "on": "DEALING_DAMAGE",
+      "id": "ex_trace_the_abyss_boosts_with_one_other_nihility_ally",
+      "when": [
+        "actor == self",
+        "damage_type_is ULTRA",
+        "allies_with_path:nihility >= 2",
+        "allies_with_path:nihility < 3"
+      ],
+      "do": [
+        {
+          "op": "MULTIPLY_DAMAGE",
+          "percent": 0.15
+        }
+      ],
+      "source": "1308 黄泉 行迹 奈落：「我方队伍中存在1名/2名除黄泉之外的「虚无」命途角色时，使黄泉普攻、战技、终结技造成的伤害为原伤害的115%/160%。」奇缘星魂结语：「行迹【奈落】对本次追加攻击也会生效。」",
+      "_note": "本规则只服务 EX 追加攻击（`damage_type_is ULTRA` 是它独有的实例类型）：队中除黄泉外有 1 名虚无时 `allies_with_path:nihility == 2`（含黄泉自己），伤害 ×1.15。用 `MULTIPLY_DAMAGE`（实例自身倍率）而不是增伤桶，才是原文「为原伤害的115%」的乘算，且不污染其他伤害。"
+    },
+    {
+      "on": "DEALING_DAMAGE",
+      "id": "ex_trace_the_abyss_boosts_with_two_or_more_other_nihility_allies",
+      "when": [
+        "actor == self",
+        "damage_type_is ULTRA",
+        "allies_with_path:nihility >= 3"
+      ],
+      "do": [
+        {
+          "op": "MULTIPLY_DAMAGE",
+          "percent": 0.6
+        }
+      ],
+      "source": "1308 黄泉 行迹 奈落：「我方队伍中存在1名/2名除黄泉之外的「虚无」命途角色时，使黄泉普攻、战技、终结技造成的伤害为原伤害的115%/160%。」奇缘星魂结语：「行迹【奈落】对本次追加攻击也会生效。」",
+      "_note": "除黄泉外有 2 名或更多虚无队友时 `allies_with_path:nihility >= 3`，EX 追加攻击伤害 ×1.6；与上一条 `>=2 且 <3` 互斥，不会叠乘。"
+    }
+  ]
+}

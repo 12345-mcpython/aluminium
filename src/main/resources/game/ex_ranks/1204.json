@@ -1,0 +1,129 @@
+{
+  "schema": 1,
+  "character": 1204,
+  "_note": "1204 景元 奇缘星魂「万钧入盏，风静灯明」(120401)。参数取自 data/ex_ranks.json： #1=1 次神君行动、#2=2.4 增伤、#3=6 / #4=12 额外段数、#5=4 回合、#6=20 段数上限。规则只在装备该 EX 星魂时合并。",
+  "rules": [
+    {
+      "on": "BATTLE_START",
+      "id": "ex_raises_the_lords_hit_ceiling",
+      "do": [
+        {
+          "op": "RAISE_STACK_MAX",
+          "buff": "internal:1204/attack_segments",
+          "value": {
+            "type": "ex_param",
+            "index": 5
+          },
+          "target": "summon"
+        }
+      ],
+      "source": "1204 景元 奇缘星魂 万钧入盏，风静灯明：「【神君】攻击段数上限提高#6层」",
+      "_note": "「【神君】攻击段数上限提高 #6 层」= `RAISE_STACK_MAX` 对神君已有的 `internal:1204/attack_segments` 计数器 + `ex_param` #6 = 20（基础 10 -> 30）。用活计数器抬上限，之后原有的 +2/+3 与秘技 +3 仍按原值叠加但不会再把封顶拉回 10；判据 `JingYuanExRankTest`。"
+    },
+    {
+      "on": "BATTLE_START",
+      "id": "ex_enhances_the_lord_at_battle_start",
+      "do": [
+        {
+          "op": "MODIFY_ATTR",
+          "attribute": "ALL_DAMAGE_TYPE_BOOST",
+          "percent_from": {
+            "type": "ex_param",
+            "index": 1
+          },
+          "turns": 4,
+          "buff": "char:1204/ex_enhance",
+          "target": "self"
+        }
+      ],
+      "source": "1204 景元 奇缘星魂：「战斗开始及【神君】每行动#1次后，【神君】获得强化，景元造成的伤害提高#2%，…持续#5回合。」",
+      "_note": "战斗开始时获得强化：景元 `ALL_DAMAGE_TYPE_BOOST` + `ex_param` #2 = 2.4（240%），持续 `ex_param` #5 = 4 回合；以此具名 `char:1204/ex_enhance` 的状态作后续战技/终结技额外段数的门。`turns: 4` 对应 EX 参数 #5，不存在技能等级轴。"
+    },
+    {
+      "on": "SUMMON_ATTACK",
+      "id": "ex_enhances_the_lord_after_it_acts",
+      "when": [
+        "actor is_my_summon"
+      ],
+      "do": [
+        {
+          "op": "MODIFY_ATTR",
+          "attribute": "ALL_DAMAGE_TYPE_BOOST",
+          "percent_from": {
+            "type": "ex_param",
+            "index": 1
+          },
+          "turns": 4,
+          "buff": "char:1204/ex_enhance",
+          "target": "self"
+        }
+      ],
+      "source": "1204 景元 奇缘星魂：「…【神君】每行动#1次后，【神君】获得强化，景元造成的伤害提高#2%，…持续#5回合。」",
+      "_note": "【神君】每次行动后重新获得同一强化（`SUMMON_ATTACK`，`actor is_my_summon`）；EX 参数 #1 = 1，所以每一次行动都刷新。同名 buff 刷新 4 回合，不叠成多份。"
+    },
+    {
+      "on": "SKILL_CAST",
+      "id": "ex_skill_adds_six_more_hits",
+      "when": [
+        "actor == self",
+        "self has_state char:1204/ex_enhance"
+      ],
+      "do": [
+        {
+          "op": "ADD_STACK",
+          "buff": "internal:1204/attack_segments",
+          "value": {
+            "type": "ex_param",
+            "index": 2
+          },
+          "max_stacks": 30,
+          "permanent": true,
+          "target": "summon"
+        }
+      ],
+      "source": "1204 景元 奇缘星魂：「…施放战技/终结技时额外增加#3/#4段【神君】攻击段数，持续#5回合。」",
+      "_note": "强化期间施放战技，额外 +`ex_param` #3 = 6 段；原战技规则的 +2 仍在，合计 +8。`max_stacks: 30` 只是声明上限，活计数器被 EX 抬到 30 后按活上限截断。"
+    },
+    {
+      "on": "CAST_SETUP",
+      "id": "ex_ultimate_adds_twelve_more_hits",
+      "when": [
+        "actor == self",
+        "from_category ULTRA",
+        "self has_state char:1204/ex_enhance"
+      ],
+      "do": [
+        {
+          "op": "ADD_STACK",
+          "buff": "internal:1204/attack_segments",
+          "value": {
+            "type": "ex_param",
+            "index": 3
+          },
+          "max_stacks": 30,
+          "permanent": true,
+          "target": "summon"
+        }
+      ],
+      "source": "1204 景元 奇缘星魂：「…施放战技/终结技时额外增加#3/#4段【神君】攻击段数，持续#5回合。」",
+      "_note": "强化期间施放终结技，`CAST_SETUP` 额外 +`ex_param` #4 = 12 段；原终结技规则的 +3 仍在，合计 +15。"
+    },
+    {
+      "on": "STACK_GAINED",
+      "id": "ex_full_lord_acts_immediately",
+      "when": [
+        "target is_my_summon",
+        "target stack_added internal:1204/attack_segments",
+        "target_stacks:internal:1204/attack_segments >= 30"
+      ],
+      "do": [
+        {
+          "op": "EXTRA_TURN",
+          "target": "summon"
+        }
+      ],
+      "source": "1204 景元 奇缘星魂：「…【神君】攻击段数达到上限时立即行动。」",
+      "_note": "「神君攻击段数达到上限时立即行动」= 监听 `STACK_GAINED`（`target` 是获得层数的神君），达到被抬高的 30 层时给神君 `EXTRA_TURN`。行动后原有 `talent_the_lord_resets_after_acting` 把段数设回 3。判据 `JingYuanExRankTest`。"
+    }
+  ]
+}

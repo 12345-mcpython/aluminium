@@ -4806,6 +4806,26 @@
       ],
       "zh": "恍恍惚惚",
       "key": "char:1501/gift_gray"
+    },
+    {
+      "name": "char:1204/ex_enhance",
+      "owner": "1204",
+      "kind": "char",
+      "used_by": [
+        "1204"
+      ],
+      "zh": "神君强化",
+      "key": "char:1204/ex_enhance"
+    },
+    {
+      "name": "char:1213/ex_sp_spent",
+      "owner": "1213",
+      "kind": "char",
+      "used_by": [
+        "1213"
+      ],
+      "zh": "奇缘星魂战技点计数",
+      "key": "char:1213/ex_sp_spent"
     }
   ]
 }

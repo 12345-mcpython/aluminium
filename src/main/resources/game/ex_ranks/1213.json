@@ -1,0 +1,103 @@
+{
+  "schema": 1,
+  "character": 1213,
+  "_note": "1213 丹恒•饮月 奇缘星魂「沧溟间，月落潮平」(121301)。参数取自 data/ex_ranks.json： #1=5 每5战技点、#2=5 伤害倍率、#3=1 逆鳞、#4=2.4 增伤、#5=1 逆鳞上限增量、#6=3 回合。原天赋/战技阶梯的未写部分不在本文件范围内。",
+  "resources": [
+    {
+      "id": "char:1213/ex_sp_spent",
+      "max": 9,
+      "initial": 0,
+      "source": "1213 奇缘星魂：我方每消耗 #1=5 个战技点发动一次追加攻击（计数取模，单次最多消耗5点）"
+    }
+  ],
+  "rules": [
+    {
+      "on": "BATTLE_START",
+      "id": "ex_raises_reverse_scale_cap",
+      "do": [
+        {
+          "op": "RAISE_STACK_MAX",
+          "buff": "char:1213/reverse_scale",
+          "value": {
+            "type": "ex_param",
+            "index": 4
+          },
+          "target": "self"
+        }
+      ],
+      "source": "1213 丹恒•饮月 奇缘星魂 沧溟间，月落潮平：「逆鳞上限增加#5个。」",
+      "_note": "「逆鳞上限增加 #5 个」——EX 参数 #5 = 1，把 `char:1213/reverse_scale` 这个层数计数器（终结技与 EX 追加攻击共用）的活上限提前抬 1；第一次实际加层时从原来的 3 变成 4。`RAISE_STACK_MAX` 在还没有任何层时记下待生效加额，首次落层后消费该加额，不会重复叠加。"
+    },
+    {
+      "on": "SKILL_POINT_SPENT",
+      "id": "ex_sp_spend_counts_toward_followup",
+      "when": [
+        "actor is_ally"
+      ],
+      "do": [
+        {
+          "op": "GAIN_RESOURCE",
+          "resource": "char:1213/ex_sp_spent",
+          "amountFromEvent": true,
+          "target": "self"
+        }
+      ],
+      "source": "1213 丹恒•饮月 奇缘星魂：「我方每消耗#1个战技点，丹恒•饮月发动追加攻击…」",
+      "_note": "真实消耗战技点的事件 `SKILL_POINT_SPENT` 把本次消耗点数记入丹恒的 EX 计数。上限 9 足够保留 0..8 的余数；`amountFromEvent` 允许一次消耗多点的技能一次计入。"
+    },
+    {
+      "on": "SKILL_POINT_SPENT",
+      "id": "ex_five_skill_points_launch_his_followup",
+      "when": [
+        "actor is_ally",
+        "self_resource:char:1213/ex_sp_spent >= 5"
+      ],
+      "do": [
+        {
+          "op": "SPEND_RESOURCE",
+          "resource": "char:1213/ex_sp_spent",
+          "amount": 5,
+          "target": "self"
+        },
+        {
+          "op": "MODIFY_ATTR",
+          "attribute": "ALL_DAMAGE_TYPE_BOOST",
+          "percent_from": {
+            "type": "ex_param",
+            "index": 3
+          },
+          "turns": 3,
+          "buff": "char:1213/ex_enhance",
+          "target": "self"
+        },
+        {
+          "op": "DAMAGE",
+          "scale": "self_attr:ATTACK",
+          "percent_from": {
+            "type": "ex_param",
+            "index": 1
+          },
+          "times": 6,
+          "element": "Imaginary",
+          "damage_type": "NORMAL",
+          "cast_category": "NORMAL",
+          "stance": 30,
+          "target": "all_enemies"
+        },
+        {
+          "op": "ADD_STACK",
+          "buff": "char:1213/reverse_scale",
+          "value": {
+            "type": "ex_param",
+            "index": 2
+          },
+          "max_stacks": 3,
+          "permanent": true,
+          "target": "self"
+        }
+      ],
+      "source": "1213 丹恒•饮月 奇缘星魂：「…我方每消耗#1个战技点，丹恒•饮月发动追加攻击，使自身造成的伤害提高#4%，持续3回合。随后施放6段攻击对敌方全体造成等同于丹恒•饮月#2%攻击力的虚数属性伤害，使自身获得#3个逆鳞。本次追加攻击造成伤害时，被视为造成了普攻伤害。」",
+      "_note": "每累计 5 点（`self_resource >= 5`，EX 参数 #1）先扣计数，再按原文顺序：自身 `ALL_DAMAGE_TYPE_BOOST` +`ex_param` #4 = 2.4（240%）/3回合（同名刷新）；6 段对敌方全体，每段 `ex_param` #2 = 5（500%）攻击力虚数伤害（原始 Ability 五次循环 + 末段一次，每段 30 削韧）；`ex_param` #3 = 1 个逆鳞，走与终结技同一 `char:1213/reverse_scale` 计数器（EX 上限 4）。伤害 `damage_type: NORMAL, cast_category: NORMAL` = 「视为造成普攻伤害」，同时仍是追加攻击（引擎规则伤害会播 `FOLLOW_UP`）。判据 `DanHengExRankTest`。"
+    }
+  ]
+}
