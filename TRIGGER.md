@@ -464,6 +464,7 @@ WAIVE_SKILL_COST
   `HP_CONSUMED`（1205 的天赋充能、累计损失生命和星魂 4 都据此读到“把当前生命设为 50%”），**升高静默**——它不是 `HEAL`，
   不吃受疗加成、不触发「接受治疗后」的转化。读者：1205 终结技。
 - **`REDUCE_TOUGHNESS`**：**固定点数**削韧，**背后没有伤害实例**（「额外造成 20 点火属性固定削韧」）。数值照常写 `amount` / `scale`+`percent` 或 `value` 提供器（「等同于其韧性上限 25%」= `toughness` 读者）。它走 `Battle.reduceToughness`，所以弱点判定、击破与击破伤害和技能自带的削韧**同一条口径**；`element` 缺省取攻击者自己的属性，`ignoreWeakness: true` 则不看弱点照削。攻击者是事件的 `actor`（条款挂在别人攻击上时），没有则规则主人。读者：1321 行迹「弃旧，恋新」与星魂 1。
+- **`BOOST_TOUGHNESS` 的 `buff`**：可选具名身份。同名加成再次施加时**刷新**而不是相加，未命名仍保持不同来源相加；读者：1321 战技与秘技共用 `char:1321/zone_efficiency`，重复开启结界不把全队 50% 效率叠成 100%，大丽花倒下时也按该名撤掉。
 - **`ADD_ELEMENTAL_WEAKNESS` 的元素来源**：除元素名外还有 `party_first`、`random_absent` 与 **`holders_of:<状态>`** —— 规则主人一侧**存活的**该状态持有者各自的属性（去重、按站位顺序）；没有人持有时**什么都不加**（不报错）。读者：1321 终结技【败谢】「添加所有【共舞者】属性的弱点」。
 - **`SHARE_DAMAGE`**（只在 `DEALING_DAMAGE` 上）：`{"percent": 0.65, "target": "self"}` 表示「这一发的 65% **由目标承担**」—— 本发只保留 35%，并按**同元素/同攻击者/同 65% 基数**给 `target` 另开一发（走它自己的防御/抗性区，结算在当次之后）。读者：1208 符玄【穷观阵】。
 - `REPLACE_SKILL` 有两个方向：**装上**（`skill` + `skill_id` + 一个寿命）与 **`"remove": true`**（把该槽位的替换取下、恢复原来的行；不带 `skill_id`、不带寿命）。重复装上**同一**替换是 no-op（否则第二个会把强化行记成「原始」，卸下时反而装回去）。替换技能沿用**当前槽位的技能表**（`Skill.atSlot`）——`enhanced_skills` 角色的强化普攻读当前行；构造裸 `DefaultSkill` 会退回基座行。读者：1111 卢卡「≥2 层时强化 / <2 层时恢复」、1205 强化普攻。
@@ -486,7 +487,7 @@ WAIVE_SKILL_COST
 
 | 分类 | 选择器 |
 |---|---|
-| 自己人 | `self` `target` `attacker` `actor` `all_allies` `party` `other_allies` `next_ally` `party_first` `lowest_hp_ally` `lowest_shield_ally` `random_ally_below_half_energy` `other_map_attackers` `highest_break_effect_ally` `allies_with_summons` |
+| 自己人 | `self` `target` `attacker` `actor` `all_allies` `party` `other_allies` `next_ally` `party_first` `lowest_hp_ally` `lowest_shield_ally` `random_ally_below_half_energy` `other_map_attackers` `first_other_map_attacker` `highest_break_effect_ally` `allies_with_summons` |
 | 敌人 | `all_enemies` `random_enemy` `random_hit_enemy` `highest_hp_enemy` `lowest_hp_enemy` `target_else_random_enemy` `random_adjacent_enemy` `adjacent_enemies` `lowest_hp_attack_hit_below_half_else_lowest_hp_enemy` |
 | 召唤物 | `summon`（规则主人自己的忆灵）`all_summons` `target_and_summon`（被指定者**与其**召唤物）`target_summon`（**只有**被指定者的召唤物；没有则空集）`target_master`（**被指定者的主人**；被指定者不是忆灵则空集）|
 | 按标记找人 | `holder_of:<状态>` `lowest_stacks_enemy:<状态>`（敌方中该状态层数**最低**的一个，平手按名册顺序）`enemy_with_state_else_first_enemy`（`require_state` 的持有者优先；没有存活持有者时回落名册第一个存活敌人；读者 1404 的下一次【弑神登神】`cast_target`） |
@@ -495,7 +496,7 @@ WAIVE_SKILL_COST
 | 特殊 | `all_allies_lethally_hit_this_action` `highest_hp_attack_hit` |
 | 规则抽签 | `pick`（引用本规则 `pick` 字段解析出的那一个单位）|
 
-⚠ `other_map_attackers` 是**除装备者外**、本场之前用**地图攻击**开战的队友（`Battle.declareMapAttack` 的记录）；没有就是空集。`highest_break_effect_ally` 是**除装备者外**击破特攻最高的存活队友（并列取名册顺序）；没有别的队友就是空集（不报错）。`allies_with_summons` 是**拥有至少一个忆灵**的存活队友（读者：23051）。
+⚠ `other_map_attackers` 是**除装备者外**、本场之前用**地图攻击**开战的队友（`Battle.declareMapAttack` 的记录）；没有就是空集。`first_other_map_attacker` 取其中声明顺序的第一位存活者，至多一人；没有就是空集（读者：1321 的【共舞者】报名上限 `MaxNumber=1`）。`highest_break_effect_ally` 是**除装备者外**击破特攻最高的存活队友（并列取名册顺序）；没有别的队友就是空集（不报错）。`allies_with_summons` 是**拥有至少一个忆灵**的存活队友（读者：23051）。
 
 ⚠ 选择器是闭集；拼错的 `target` 装载期拒绝（曾经会静默当成 `self`，那是没有症状的错误）。
 

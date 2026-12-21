@@ -137,7 +137,7 @@
 以下能力已有判据与首个读者；写内容前先查，不要重复造：
 
 - 条件/选择器：`target_buff_count`、`adjacent_enemies`、`lowest_stacks_enemy:<状态>`、`highest_stacks_enemy:<状态>`、
-  `random_enemy_with_state`、`prefer`、`allies_of_path:`、`allies_with_path:`、`allies_with_cid:<cid>,<cid>`、`other_ally_state_count:<STATE>`（我方除规则主人外的角色状态数，召唤物不计）、`cid_in`（实体谓词：Character 的 id 在列表内）、`lowest_ally_hp_percent`、`lowest_shield_ally`（存活且可选中我方中当前护盾值最低者，平手按名册顺序；排除无血条的 panel-less 召唤物；读者 1414 天赋行迹峥嵘）、
+  `random_enemy_with_state`、`prefer`、`allies_of_path:`、`allies_with_path:`、`allies_with_cid:<cid>,<cid>`、`other_ally_state_count:<STATE>`（我方除规则主人外的角色状态数，召唤物不计）、`cid_in`（实体谓词：Character 的 id 在列表内）、`lowest_ally_hp_percent`、`lowest_shield_ally`（存活且可选中我方中当前护盾值最低者，平手按名册顺序；排除无血条的 panel-less 召唤物；读者 1414 天赋行迹峥嵘）、`first_other_map_attacker`（除规则主人外、按声明顺序的第一位存活地图攻击开战队友，至多一人；读者 1321【共舞者】报名的 `MaxNumber=1`）、
   `target_toughness_percent`、`is_debuffed`、`is_controlled`（只认控制类 `ControlBuff`，可否定；读者 1413 梦技施放门槛）、`any_ally has_state`、`actor_cid`（事件发起者的角色 id）、`ally_eidolon:<cid>`（我方该角色的最高星魂）、`self has_same_path_ally`、`!actor is_summon`（布尔可否定）、
   `is_panel_less_summon`（无面板召唤物；布尔可否定）、
   `damage_is_main_target`、`damage_is_joint_attack`（`DAMAGE { joint_attack: true }` / 数据技能识别出的连携攻击实例）、`damage_type_is`、
@@ -150,7 +150,7 @@
   `cap`）、`parts`（一发多基数；每段取 SingleAttack / AoEAttack / `Bounce`（每发重抽一个随机目标））、`blast`（主目标幅度溅射）、`DAMAGE.addSettledFlat` + `ADD_DAMAGE{after_zones:true}`
   （已结算实例上的绝对加算）、`RAISE_SKILL_MULTIPLIER`（按行份额的倍率，可带敌人数窗口）、`RAISE_RESOURCE_MAX`（抬声明上限，区别于抬溢出额度的
   `RAISE_RESOURCE_CAP`）、`per_stack_cap`、`per_stack_live`、`per_stack: target_debuff_count`（`MODIFY_DAMAGE_TAKEN` 上也生效）、
-  `while_resource` + `while_resource_min`、`hp_percent`（number-provider，读规则主人或目标当前生命比例）、`value_live`（`MODIFY_ATTR` 的 `value` provider 在每次属性读取时重算）；`MODIFY_RULE effect_percent_scale` 同时乘 `percent_from` number-provider 份额
+  `toughness`（number-provider：`whose` = owner/target/actor、`relation` = max/current，读敌人的韧性上限或当前值）、`while_resource` + `while_resource_min`、`hp_percent`（number-provider，读规则主人或目标当前生命比例）、`value_live`（`MODIFY_ATTR` 的 `value` provider 在每次属性读取时重算）；`MODIFY_RULE effect_percent_scale` 同时乘 `percent_from` number-provider 份额
   （与字面 `percent`、行份额同一个乘口径）。`attack_type: ElationDamage` 的技能行与规则 `scale: elation_base` 同用欢愉等级表作基数
   （`ELATION_DAMAGE_BOOST` / `ELATION_DAMAGE_AMP` / 笑点系数照乘，攻击力不参与；读者 1505 槽 20，判据 `ElationSkillRowBaseTest`）。
   `ElationDamage` 行的列布局不是 8009/8010 那种 `[次数, 每段份额, 末段份额]` 时，在 `skill_effects.json` 写 `damage_parts`
@@ -188,6 +188,7 @@
   `index` 读 share/flat，读者 1402 的 TALENT:4/5）；`DAMAGE { joint_attack: true }` 给实例盖连携攻击章，
   `DISMISS_SUMMON`、`SUBLIMATED` 控制状态、`blocks: "skill,ultimate"`、
   `REPLACE_SKILL { remove: true }`、`DISPEL { kind: control }`、`MODIFY_DAMAGE_TAKEN { damage_type: BREAK }`、
+  `REDUCE_TOUGHNESS`（固定点数削韧、不产生伤害实例；`value` 可读 `toughness`，`ignoreWeakness`/`element` 走 `Battle.reduceToughness`）、`BOOST_TOUGHNESS { buff }`（同名刷新而非叠加，未命名仍相加；读者 1321 结界的全队弱点击破效率）、`ADD_ELEMENTAL_WEAKNESS { element: "holders_of:<状态>" }`（按规则主人一侧存活持有者各自的属性逐个植入，去重且已有弱点不重插；读者 1321【败谢】）、
   `scope_category`、`ADD_STACK amount_from_skill_param`、`SHIELD` 的 `add_to_shield` + `cap_*`、`BOOST_TOUGHNESS` 的
   `per_stack`、`VulnerabilityBuff.stackCap` / `setPerDebuffStackCap`、`ADD_ELEMENTAL_WEAKNESS { resistance_down }`
   （植入时按**真插进去的元素**减抗，且「原有弱点」时不触发）；`IMPLANT_RESTRICTED_WEAKNESS { resistance_down }`
@@ -225,6 +226,7 @@
   `MODIFY_ATTR` 的 `instance: true` 在 `DEALING_DAMAGE` 上新增 `DAMAGE_PENETRATION` / `DAMAGE_PENETRATION_<元素>`
   实例槽（`Damage.addPenetration`，叠加在 `resist` 之前只影响当前这一发）；读者 1221 星魂 6 的物理属性抗性穿透
   （判据 `InstancePenetrationModifierTest`、`YunliCompletionTest`）。
+  `on_any` 只把**该规则自己**编译出的条件/效果复制到额外事件，不再把同一主事件桶里的其他规则一起搬过去；一条监听两个事件的规则每个事件各触发一次（读者 1321 星魂 6，判据 `OnAnyFiresOncePerEventTest`）。
 
 ### 3.8 最新缺口六族（按机制排，不按角色）
 
