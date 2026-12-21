@@ -662,6 +662,11 @@ public final class BattleReplay {
             // The bars are put where the capture had them BEFORE this cast, not only after it: an add that left the field
             // between two casts must be gone from this cast's target list, and only a pre-cast sync can say that.
             syncBars(row, capture, enemies, plan, true);
+            // The battle mode's 贪饕 bosses are HP-locked (LockTargetHP): damage still settles in full and may overkill,
+            // but the bar is clamped to 1 and the unit does not die. Cast 162: the capture leaves the three bosses at
+            // 0.554/0.554/1 HP after the main hits, and the cone 23042 rider that follows still lands on all three
+            // (1238.0824 x3). Put the floor on for this cast and take it off afterwards.
+            List<Enemy> hpLocked = hpLockedForCast(capture, row.cast, enemies, plan);
             seedResources(row, battle, byCid);
             CanHit target = row.spec.getTarget() == null || row.spec.getTarget() < 1
                     || row.spec.getTarget() > enemies.size()
@@ -696,7 +701,19 @@ public final class BattleReplay {
                 System.out.printf(Locale.ROOT, "     isolated: %d of %d settlements belong to cast %d; the rest came from "
                         + "an extra action it scheduled%n", own.size(), window.size(), row.cast);
             }
+            if (System.getenv("REPLAY_DEBUG") != null) {
+                for (Settled each : window) {
+                    var d = each.damage();
+                    System.out.printf(Locale.ROOT, "     window: seq=%d type=%s base=%.4f attacker=%s defender=%s "
+                                    + "cast=%s skillKey=%d%n", d.castSequence(), d.getType(),
+                            d.breakdown().getOrDefault("base", 0.0), d.getAttacker().getName(),
+                            d.getDefender().getName(), d.getCastCategory(), d.getSkillKey());
+                }
+            }
             syncBars(row, capture, enemies, plan);
+            for (Enemy locked : hpLocked) {
+                locked.setHpFloor(0);
+            }
             driven++;
             if (System.getenv("REPLAY_DEBUG") != null && window.isEmpty()) {
                 System.out.println("     debug: nothing settled - caster=" + (caster == null ? "null" : caster.getName())
@@ -707,7 +724,15 @@ public final class BattleReplay {
                         + " skill=" + skill.getSkillSlot() + " level=" + row.spec.getLevel()
                         + " casterKind=" + row.spec.getCaster());
             }
-            List<Settled> counted = own.isEmpty() ? window : own;
+            // A rule-delivered rider (castSequence 0: the 1415 zone's TRUE companion, the cone 23042 ADDITIONAL) is part
+            // of THIS cast even when the skill's own hits carry the cast's sequence. Dropping it from `counted` when
+            // `own` is non-empty hid every 1415 cone rider from the folded-group match (measured: cast 54's
+            // 2587.3317 x2 existed in `window` but `allBases` read only the two NORMAL main hits). Keep the rule
+            // instances; exclude only the extra action that was given its own sequence (castSequence > castBefore + 1).
+            List<Settled> counted = own.isEmpty() ? window : window.stream()
+                    .filter(each -> each.damage().castSequence() == 0
+                            || each.damage().castSequence() == castBefore + 1)
+                    .toList();
             double settled = counted.stream().mapToDouble(Settled::applied).sum();
             // The capture's group lists what the SKILL's row dealt; a rule-delivered rider (an ADDITIONAL instance such as
             // cone 23042's burst, or a TRUE one such as 1415's zone) is booked by the engine under the same cast but is not
@@ -733,7 +758,6 @@ public final class BattleReplay {
             // ones the row comparison just excluded.
             // A rule-delivered row states no share, and the engine books it as ADDITIONAL rather than NORMAL - so it is
             // compared against EVERY instance of the cast, not just the NORMAL ones.
-            BaseVerdict verdict = compareBases(row.group, engineBases);
             // The folded groups (derived hits, breaks) carry their own bases: match each against the engine instances
             // this cast settled, so "18 groups" means 18 numbers checked rather than 13 checked and 5 summed.
             List<Double> spare = new ArrayList<>(allBases);
@@ -741,25 +765,55 @@ public final class BattleReplay {
             int derivedOk = 0;
             int derivedMissing = 0;
             for (CaptureFlow.Cast derived : row.derived()) {
-                int found = -1;
-                double tolerance = Math.max(1e-6, Math.abs(derived.base()) * 1e-9);
-                for (int i = 0; i < spare.size(); i++) {
-                    if (Math.abs(spare.get(i) - derived.base()) <= tolerance) {
-                        found = i;
-                        break;
+                // A folded group can have SEVERAL instances of the same base (the cone 23042 rider lands on every
+                // target the memosprite attack hit: 1614.4628 x5 on cast 9, 1238.0824 x3 on cast 162). Match every
+                // hit base of the group, not only its first - otherwise a fully produced rider reads as missing.
+                List<Double> wanted = derived.hitBases().isEmpty() ? List.of(derived.base()) : derived.hitBases();
+                List<Double> got = new ArrayList<>();
+                for (Double want : wanted) {
+                    int found = -1;
+                    double tolerance = Math.max(1e-6, Math.abs(want) * 1e-9);
+                    for (int i = 0; i < spare.size(); i++) {
+                        if (Math.abs(spare.get(i) - want) <= tolerance) {
+                            found = i;
+                            break;
+                        }
+                    }
+                    if (found >= 0) {
+                        got.add(spare.remove(found));
                     }
                 }
-                if (found >= 0) {
-                    spare.remove(found);
+                if (got.size() == wanted.size()) {
                     derivedOk++;
                     foldedMatched++;
                 } else {
+                    spare.addAll(got);                      // put the partially matched instances back for the report
                     derivedMissing++;
                     foldedUnmatched++;
-                    System.out.printf(Locale.ROOT, "     %-9s %-10s capture base %-14.6f -> no engine instance (engine had %s)%n",
-                            derived.classification(), derived.kind(), derived.base(), describeBases(spare));
+                    System.out.printf(Locale.ROOT, "     %-9s %-10s capture base %-14.6f x%d -> %d of %d matched "
+                                    + "(engine had %s)%n", derived.classification(), derived.kind(), derived.base(),
+                            wanted.size(), got.size(), wanted.size(), describeBases(spare));
                 }
             }
+            // A rule-delivered row (damage_percentage 0) takes every instance of the cast, so while its folded riders
+            // were missing from the engine this comparison could only pass when none were produced. Now they are
+            // matched above: judge the row on what is left, not on the riders already accounted for. Drop EVERY engine
+            // instance carrying a folded group's base (not only the matched count): an engine that reaches one more
+            // target than the capture did is a count difference the base comparison has always tolerated, and the
+            // extra rider must not turn it into a base DIFFERS.
+            if (row.group != null && row.group.percentage() == 0 && !row.derived().isEmpty()) {
+                List<Double> rowBases = new ArrayList<>(allBases);
+                for (CaptureFlow.Cast derived : row.derived()) {
+                    List<Double> riderBases = derived.hitBases().isEmpty()
+                            ? List.of(derived.base()) : derived.hitBases();
+                    for (Double want : riderBases) {
+                        double tolerance = Math.max(1e-6, Math.abs(want) * 1e-9);
+                        rowBases.removeIf(v -> Math.abs(v - want) <= tolerance);
+                    }
+                }
+                engineBases = rowBases;
+            }
+            BaseVerdict verdict = compareBases(row.group, engineBases);
             if (verdict.agrees()) {
                 matched++;
             } else if (verdict.comparable()) {
@@ -1046,6 +1100,76 @@ public final class BattleReplay {
                 }
             }
         }
+    }
+
+    /**
+     * Seeds the light cone 23042's 「生命值消耗总量」 counter from the capture's own rider base.
+     *
+     * <p>The cone (「愿虹光永驻天空」, worn by 1409 and 1415 here) counts every point of HP its wearer's Basic/Skill/
+     * Ultimate consumes until the next attack of that wearer's memosprite, then deals {@code percent} of the accumulated
+     * total as Additional damage to every target the memosprite attack hit. The capture's rider base ({@code 1238.0824}
+     * on cast 162) is that total times the cone's own percentage, so the total is the base divided by the percentage the
+     * engine will read - the same "read a hidden counter backwards off the capture's arithmetic" rule as
+     * {@link #seedPrefix}. The casts that feed the counter are mostly non-damaging (1409's skill/ultimate in between),
+     * which this driver does not hold; the counter is the window's unobserved prefix.
+     *
+     * @param spec    the cast being derived
+     * @param plan    the plan (for which cone each member wears)
+     * @param capture the parsed capture
+     */
+    private static void seedCone23042Counter(CastSpec spec, Plan plan, com.google.gson.JsonObject capture) {
+        int actor = spec.getActor() == null ? 0 : spec.getActor();
+        if (actor == 0) {
+            return;
+        }
+        boolean wears = false;
+        int coneRank = 1;
+        for (MemberSpec member : plan.getParty()) {
+            if (member.getOwner() != null && member.getOwner() == actor
+                    && member.getCone() != null && member.getCone().getId() != null
+                    && member.getCone().getId() == 23042) {
+                wears = true;
+                coneRank = member.getCone().getRank() == null ? 1 : member.getCone().getRank();
+                break;
+            }
+        }
+        if (!wears) {
+            return;
+        }
+        double riderBase = 0;
+        for (com.google.gson.JsonElement element : capture.getAsJsonArray("damage_events")) {
+            com.google.gson.JsonObject event = element.getAsJsonObject();
+            if (event.get("cast_index").getAsInt() != spec.getCast()
+                    || !"Additional".equals(event.get("type").getAsString())
+                    || event.getAsJsonObject("attacker").get("uid").getAsLong() != actor) {
+                continue;
+            }
+            riderBase = event.getAsJsonObject("zones").get("raw_damage_before_modifiers").getAsDouble();
+            break;
+        }
+        if (riderBase <= 0) {
+            return;
+        }
+        double percent = 0;
+        for (com.laosun.aluminium.trigger.TriggerTable.CompiledRule rule
+                : com.laosun.aluminium.data.WeaponTriggerTables.of(23042, coneRank)
+                .rulesFor(com.laosun.aluminium.enums.TriggerEvent.SUMMON_ATTACK)) {
+            if (!"cone23042_next_memosprite_attack_pays_it_out".equals(rule.id())) {
+                continue;
+            }
+            for (com.laosun.aluminium.model.EffectSpec effect : rule.effects()) {
+                if ("DAMAGE".equals(effect.getOp()) && effect.getPercent() != null) {
+                    percent = effect.getPercent();
+                }
+            }
+        }
+        if (percent <= 0) {
+            return;
+        }
+        Map<String, Double> resources = spec.getResources() == null
+                ? new LinkedHashMap<>() : new LinkedHashMap<>(spec.getResources());
+        resources.put("internal:23042/iridescence_spent", riderBase / percent);
+        spec.setResources(resources);
     }
 
     /**
@@ -1506,6 +1630,7 @@ public final class BattleReplay {
             spec.setTarget(targetIndex == null || targetIndex < 0 || targetIndex >= plan.getEnemies().size()
                     ? null : targetIndex + 1);
             seedPrefix(spec, group, skillId == 0 ? -1 : cid, slot);
+            seedCone23042Counter(spec, plan, capture);
             spec.setNote("derived from cast_index " + group.index() + " (" + group.kind() + ") / skill " + skillId);
             casts.add(spec);
             seenGroups.add(specKey(group.index(), group.kind()));
@@ -2059,20 +2184,35 @@ public final class BattleReplay {
      */
     private static void syncBars(Row row, com.google.gson.JsonObject capture, List<Enemy> enemies, Plan plan,
                                  boolean beforeCast) {
-        for (java.util.Map.Entry<Long, java.util.TreeMap<Integer, Double>> each : timeline(capture).entrySet()) {
+        timeline(capture);
+        for (java.util.Map.Entry<Long, java.util.TreeMap<Integer, Double>> each : TIMELINE.entrySet()) {
             int index = TARGET_UIDS.indexOf(each.getKey());
             if (index < 0 || index >= enemies.size() || index >= plan.getEnemies().size()) {
                 continue;
             }
-            java.util.Map.Entry<Integer, Double> bar = beforeCast
-                    ? each.getValue().lowerEntry(row.cast)
-                    : each.getValue().floorEntry(row.cast);
+            // The capture states hp_before and target_max_hp on EVERY damage event. Before a cast those are the bar
+            // and the ceiling the cast actually met - the previous cast's hp_after can be stale: the 万色返空主 group
+            // heals its leader from 1 HP back to a larger maximum between casts, and reading only the previous hp_after
+            // left it at 1 HP, so a multi-hit skill lost every hit after the first and the cast settled 2 instances
+            // where the capture has 5.
+            java.util.TreeMap<Integer, Double> beforeLine = TIMELINE_BEFORE.get(each.getKey());
+            Double statedBefore = beforeCast && beforeLine != null ? beforeLine.get(row.cast) : null;
+            java.util.Map.Entry<Integer, Double> bar = statedBefore != null
+                    ? new java.util.AbstractMap.SimpleImmutableEntry<>(row.cast, statedBefore)
+                    : (beforeCast ? each.getValue().lowerEntry(row.cast) : each.getValue().floorEntry(row.cast));
             if (bar == null) {
                 continue;                               // it had not been hit yet
             }
             Enemy enemy = enemies.get(index);
             if (CURRENT_BATTLE == null || !CURRENT_BATTLE.enemyUnits().contains(enemy)) {
                 continue;                               // it has not joined yet
+            }
+            // The ceiling moves too: the boss's maximum HP grows during the fight (27.7M -> 49.8M around cast 135),
+            // and a bar restored to the capture's hp_before without its target_max_hp is capped at the stale ceiling.
+            java.util.TreeMap<Integer, Double> maxLine = TIMELINE_MAX.get(each.getKey());
+            java.util.Map.Entry<Integer, Double> cap = maxLine == null ? null : maxLine.floorEntry(row.cast);
+            if (cap != null && cap.getValue() > 0 && Math.abs(enemy.getMaxHp() - cap.getValue()) > 1e-4) {
+                enemy.setAttribute(AttributeType.HEALTH, new DoubleValue(cap.getValue()));
             }
             if (row.cast > each.getValue().lastKey() && bar.getValue() > 0) {
                 // The capture HIT it for the last time before this cast and never brings it back, with its bar still above
@@ -2109,7 +2249,63 @@ public final class BattleReplay {
     }
 
     /**
-     * Every enemy's bar over the recorded fight: uid to {@code (cast index -> hp_after)}.
+     * Gives every enemy the capture says is alive AFTER this cast a deferred death, for this cast only - the
+     * replay's stand-in for the battle mode's HP lock (贪饕's LockTargetHP). The caller removes the state again
+     * right after the cast.
+     *
+     * @param capture the capture
+     * @param cast    the cast about to be driven
+     * @param enemies the plan's enemies, in plan order
+     * @param plan    the plan
+     * @return the enemies that were locked, so the caller can unlock them
+     */
+    private static List<Enemy> hpLockedForCast(com.google.gson.JsonObject capture, int cast, List<Enemy> enemies,
+                                               Plan plan) {
+        timeline(capture);
+        // The capture's Additional rider is stamped from the ATTACK's frozen AttackTargetList: it still lands on a
+        // target the main hits killed (cast 70: three of the five targets read hp_after 0.0, and the cone 23042 rider
+        // still has all five instances). Protect those too, for this cast only.
+        java.util.Set<Long> riderTargets = new java.util.HashSet<>();
+        for (com.google.gson.JsonElement element : capture.getAsJsonArray("damage_events")) {
+            com.google.gson.JsonObject event = element.getAsJsonObject();
+            if (event.get("cast_index").getAsInt() == cast
+                    && "Additional".equals(event.get("type").getAsString())) {
+                riderTargets.add(event.getAsJsonObject("target").get("uid").getAsLong());
+            }
+        }
+        List<Enemy> locked = new ArrayList<>();
+        for (java.util.Map.Entry<Long, java.util.TreeMap<Integer, Double>> each : TIMELINE.entrySet()) {
+            int index = TARGET_UIDS.indexOf(each.getKey());
+            if (index < 0 || index >= enemies.size() || index >= plan.getEnemies().size()) {
+                continue;
+            }
+            java.util.Map.Entry<Integer, Double> after = each.getValue().floorEntry(cast);
+            boolean riderStillLands = riderTargets.contains(each.getKey());
+            if ((after == null || after.getValue() <= 0) && !riderStillLands) {
+                continue;                               // the capture kills it in this cast (or never touched it)
+            }
+            Enemy enemy = enemies.get(index);
+            if (!CURRENT_BATTLE.enemyUnits().contains(enemy)) {
+                continue;
+            }
+            // The 贪饕 lock leaves a boss at 0 HP STILL ON THE FIELD: cast 175 hits two of them at hp_before 0.0 and
+            // the capture still records all three main hits and all three cone riders. The engine marked them dead
+            // from an earlier cast (it had no lock then); put them back on their feet (at 1 HP) and clamp this cast.
+            if (enemy.isDeath()) {
+                enemy.revive(1);
+                if (!CURRENT_BATTLE.enemyUnits().contains(enemy)) {
+                    CURRENT_BATTLE.addEnemy(enemy);
+                }
+            }
+            enemy.setHpFloor(1);
+            locked.add(enemy);
+        }
+        return locked;
+    }
+
+    /**
+     * Every enemy's bar over the recorded fight: uid to {@code (cast index -> hp_after)} - plus the two facts the
+     * bar sync cannot get from hp_after alone: the hp_before each cast actually met and the target_max_hp it met.
      *
      * <p><b>Why the whole timeline, not just the cast that was driven.</b> A cast only touches the enemies it hits, so a
      * replay that moves only those bars lets units the capture had already killed live on - and every later AoE then faces
@@ -2124,21 +2320,43 @@ public final class BattleReplay {
             return TIMELINE;
         }
         java.util.Map<Long, java.util.TreeMap<Integer, Double>> lines = new java.util.HashMap<>();
+        java.util.Map<Long, java.util.TreeMap<Integer, Double>> before = new java.util.HashMap<>();
+        java.util.Map<Long, java.util.TreeMap<Integer, Double>> ceilings = new java.util.HashMap<>();
         for (com.google.gson.JsonElement element : capture.getAsJsonArray("damage_events")) {
             com.google.gson.JsonObject event = element.getAsJsonObject();
             if (event.get("cast_index") == null || !event.has("hp_after") || event.get("hp_after").isJsonNull()) {
                 continue;
             }
             long uid = event.getAsJsonObject("target").get("uid").getAsLong();
+            int cast = event.get("cast_index").getAsInt();
             lines.computeIfAbsent(uid, key -> new java.util.TreeMap<>())
-                    .put(event.get("cast_index").getAsInt(), event.get("hp_after").getAsDouble());
+                    .put(cast, event.get("hp_after").getAsDouble());
+            // hp_before is the FIRST event of this cast for that target - putIfAbsent, not put: a cast whose
+            // first hit leaves 0 HP must still report the bar it met.
+            if (event.has("hp_before") && !event.get("hp_before").isJsonNull()) {
+                before.computeIfAbsent(uid, key -> new java.util.TreeMap<>())
+                        .putIfAbsent(cast, event.get("hp_before").getAsDouble());
+            }
+            com.google.gson.JsonObject zones = event.getAsJsonObject("zones");
+            if (zones != null && zones.has("target_max_hp") && !zones.get("target_max_hp").isJsonNull()) {
+                ceilings.computeIfAbsent(uid, key -> new java.util.TreeMap<>())
+                        .put(cast, zones.get("target_max_hp").getAsDouble());
+            }
         }
         TIMELINE = lines;
+        TIMELINE_BEFORE = before;
+        TIMELINE_MAX = ceilings;
         return lines;
     }
 
     /** The capture's bar timelines, computed once per run. */
     private static java.util.Map<Long, java.util.TreeMap<Integer, Double>> TIMELINE;
+
+    /** uid -> (cast -> the target's hp_before, the first event of that cast). */
+    private static java.util.Map<Long, java.util.TreeMap<Integer, Double>> TIMELINE_BEFORE;
+
+    /** uid -> (cast -> the target's target_max_hp, i.e. the ceiling the cast met). */
+    private static java.util.Map<Long, java.util.TreeMap<Integer, Double>> TIMELINE_MAX;
 
     /** The battle the loop is driving, so {@link #syncBars} can tell which enemies have joined. */
     private static Battle CURRENT_BATTLE;

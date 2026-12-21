@@ -96,6 +96,27 @@ public abstract class CanHit implements BattleEvent, MoveEvent, DamageEvent, Att
 
     private boolean untargetable;
 
+    /**
+     * An HP floor for the battle mode's HP lock (贪饕's {@code LockTargetHP}): damage still settles in full and may
+     * overkill, but the bar is clamped here and the unit does not die. {@code 0} = the ordinary rule (0 HP = death).
+     * A scenario driver restoring the capture's locked bar sets this; content rules do not read it.
+     */
+    private double hpFloor;
+
+    /**
+     * @return the HP floor, or {@code 0} when HP can reach 0 and the unit dies normally
+     */
+    public double getHpFloor() {
+        return hpFloor;
+    }
+
+    /**
+     * @param hpFloor the lowest current HP damage may leave (negative is treated as none)
+     */
+    public void setHpFloor(double hpFloor) {
+        this.hpFloor = Math.max(0, hpFloor);
+    }
+
     private final HealthState health = new HealthState();
 
     /**

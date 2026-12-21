@@ -130,12 +130,21 @@ public final class DamageService {
             target.takeDamage(settled, false);
             marks.markLethal(target);
             bus.fireForAlly(TriggerPayload.AllySubject.of(TriggerEvent.LETHAL_DAMAGE, target, target, 0));
+            // The mode's HP lock (贪饕's LockTargetHP): a lethal blow may overkill, but the bar is clamped to the floor
+            // and the unit is NOT dead. The capture keeps hitting 万色返空主 at 1 HP (and lets the same cast's later
+            // riders land on it); without this the first lethal instance marked it dead and every later one was forfeited.
+            if (target.getHpFloor() > 0 && target.getCurrentHp() < target.getHpFloor()) {
+                target.setCurrentHpForEffect(target.getHpFloor());
+            }
             died = target.getCurrentHp() <= 0 && !target.getBuffManager().defersDeath();
             if (died) {
                 target.perish();
             }
         } else {
             died = target.takeDamage(settled);
+            if (target.getHpFloor() > 0 && target.getCurrentHp() < target.getHpFloor()) {
+                target.setCurrentHpForEffect(target.getHpFloor());
+            }
         }
         double hpLoss = hpBefore - target.getCurrentHp();
         double shieldAbsorbed = target.getLastShieldAbsorbed();
