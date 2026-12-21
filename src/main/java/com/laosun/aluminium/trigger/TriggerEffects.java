@@ -882,42 +882,75 @@ public final class TriggerEffects {
             double share = magnitude.getPercent() == null ? 1 : magnitude.getPercent();
             wanted = Math.max(1, (int) Math.round(share * ctx.firing().amount()));
         }
+        // 「重复此效果直到未能成功使该目标陷入【奥迹】…基础概率等同于上一次成功时的 50%」 (1307's Technique): the
+        // failed roll ends the chain. The raw ability loops at most 99 times, so a target whose chance is pinned to 1.0
+        // by effect hit still terminates.
+        Double repeatFactor = args.repeatUntilFail();
+        Double repeatChance = repeatFactor == null ? null
+                : TriggerMagnitudes.baseChanceOf(magnitude, ctx.firing());
         for (CanHit target : ctx.targets()) {
-            for (int i = 0; i < wanted; i++) {
-                // 「累计**溢出**的层数」: layers the counter cannot take go to a BANK counter instead of being dropped. No
-                // sentence elsewhere states one, so the field is opt-in and absent = old behaviour.
-                String credited = name;
-                int creditedCap = cap;
-                if (args.overflowTo() != null && !args.overflowTo().isBlank()
-                        && target.getBuffManager().stacksOf(credited) >= creditedCap) {
-                    credited = args.overflowTo().trim();
-                    creditedCap = args.overflowMax() == null ? Integer.MAX_VALUE : args.overflowMax();
+            int attempts = repeatFactor == null ? 1 : 99;
+            double attemptChance = repeatChance == null ? 1.0 : repeatChance;
+            for (int attempt = 0; attempt < attempts; attempt++) {
+                boolean appliedAny = false;
+                for (int i = 0; i < wanted; i++) {
+                    // 「累计**溢出**的层数」: layers the counter cannot take go to a BANK counter instead of being dropped. No
+                    // sentence elsewhere states one, so the field is opt-in and absent = old behaviour.
+                    String credited = name;
+                    int creditedCap = cap;
+                    if (args.overflowTo() != null && !args.overflowTo().isBlank()
+                            && target.getBuffManager().stacksOf(credited) >= creditedCap) {
+                        credited = args.overflowTo().trim();
+                        creditedCap = args.overflowMax() == null ? Integer.MAX_VALUE : args.overflowMax();
+                    }
+                    if (target.getBuffManager().stacksOf(credited) >= creditedCap) {
+                        break;                      // "2 times" is a threshold, not an invitation to keep counting
+                    }
+                    boolean permanent = args.permanent();
+                    AbstractBuff stack = TriggerInterpreter.withSource(
+                            TriggerLifetimes.withTickOwner(
+                                    TriggerLifetimes.withLifetime(
+                                            new com.laosun.aluminium.buff.StackBuff(
+                                                    credited, permanent ? 1 : args.turns(), permanent, creditedCap),
+                                            ctx.effect()),
+                                    ctx.effect(), ctx.firing()),
+                            ctx.firing());
+                    stampCountsAs(args.countsAs(), args.countsAsRequires(), stack);
+                    // Note: A counter may also be ROLLED - 「有 65% 的基础概率使目标陷入 1 层【奥迹】」. Until 2026-11-04 this
+                    // was a plain `addBuff`, so `base_chance` on ADD_STACK was accepted by the loader and then ignored: the
+                    // layer landed every time. A 100% BASE chance is still resistible, the same reading APPLY_DOT and
+                    // APPLY_BUFF already follow.
+                    // ONE base-chance roll covers the whole stated batch ("有 65% 的基础概率陷入 5 层"): the first
+                    // layer takes the roll through the unified debuff path, the remaining layers of that successful
+                    // roll attach directly. Rolling each layer separately would turn 5 x 65% into a binomial.
+                    boolean landed;
+                    if (i > 0 && appliedAny) {
+                        target.getBuffManager().addBuff(stack);
+                        landed = true;
+                    } else if (i > 0) {
+                        landed = false;             // the batch's single roll already failed
+                    } else if (repeatFactor == null) {
+                        landed = TriggerInterpreter.attachRolled(ctx.battle(), target, stack, magnitude, ctx.firing());
+                    } else if (ctx.battle() == null) {
+                        target.getBuffManager().addBuff(stack);
+                        landed = true;
+                    } else {
+                        landed = ctx.battle().tryApplyDebuff(ctx.firing().owner(), target, stack, attemptChance, null);
+                    }
+                    if (!landed) {
+                        continue;                   // the roll failed: no layer, and no STACK_GAINED to announce
+                    }
+                    appliedAny = true;
+                    // 「每获得 1 层【X】」: one firing PER LAYER, so a rule that pays "3 energy each" needs no arithmetic.
+                    // ⚠ A rule that adds a counter itself must not listen to its own event without a guard.
+                    if (ctx.battle() != null) {
+                        ctx.battle().fireStackGained(target, credited);
+                    }
                 }
-                if (target.getBuffManager().stacksOf(credited) >= creditedCap) {
-                    break;                      // "2 times" is a threshold, not an invitation to keep counting
+                if (repeatFactor == null || !appliedAny) {
+                    break;
                 }
-                boolean permanent = args.permanent();
-                AbstractBuff stack = TriggerInterpreter.withSource(
-                        TriggerLifetimes.withTickOwner(
-                                TriggerLifetimes.withLifetime(
-                                        new com.laosun.aluminium.buff.StackBuff(
-                                                credited, permanent ? 1 : args.turns(), permanent, creditedCap),
-                                        ctx.effect()),
-                                ctx.effect(), ctx.firing()),
-                        ctx.firing());
-                stampCountsAs(args.countsAs(), args.countsAsRequires(), stack);
-                // Note: A counter may also be ROLLED - 「有 65% 的基础概率使目标陷入 1 层【奥迹】」. Until 2026-11-04 this
-                // was a plain `addBuff`, so `base_chance` on ADD_STACK was accepted by the loader and then ignored: the
-                // layer landed every time. A 100% BASE chance is still resistible, the same reading APPLY_DOT and
-                // APPLY_BUFF already follow.
-                if (!TriggerInterpreter.attachRolled(ctx.battle(), target, stack, magnitude, ctx.firing())) {
-                    continue;                   // the roll failed: no layer, and no STACK_GAINED to announce
-                }
-                // 「每获得 1 层【X】」: one firing PER LAYER, so a rule that pays "3 energy each" needs no arithmetic.
-                // ⚠ A rule that adds a counter itself must not listen to its own event without a guard.
-                if (ctx.battle() != null) {
-                    ctx.battle().fireStackGained(target, credited);
-                }
+                attemptChance *= repeatFactor;
             }
         }
     }

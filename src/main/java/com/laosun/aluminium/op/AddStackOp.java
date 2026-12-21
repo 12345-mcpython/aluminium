@@ -33,6 +33,7 @@ public final class AddStackOp implements OpHandler<AddStackArgs> {
                 effect.getOverflowMax(),
                 effect.getCountsAs() == null ? null : java.util.List.copyOf(effect.getCountsAs()),
                 effect.getCountsAsRequires(),
+                effect.getRepeatUntilFail(),
                 effect);
     }
 
@@ -46,6 +47,21 @@ public final class AddStackOp implements OpHandler<AddStackArgs> {
         }
         TriggerValidator.requireBuff(effect, op, rule);
         TriggerValidator.requireDuration(effect, op, rule);
+        Double factor = effect.getRepeatUntilFail();
+        if (factor != null) {
+            if (!(factor > 0 && factor < 1)) {
+                throw new IllegalArgumentException(
+                        "Op " + op + " states \"repeat_until_fail\": " + factor
+                                + ", but the chance factor must lie strictly between 0 and 1 (source: "
+                                + rule.getSource() + ")");
+            }
+            if (effect.getBaseChance() == null && effect.getBaseChanceFromSkillParam() == null) {
+                throw new IllegalArgumentException(
+                        "Op " + op + " states \"repeat_until_fail\" without a \"base_chance\" (or "
+                                + "\"base_chance_from_skill_param\"): there is no chance to decay (source: "
+                                + rule.getSource() + ")");
+            }
+        }
     }
 
     @Override

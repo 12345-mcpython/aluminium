@@ -88,6 +88,7 @@ public class EffectSpec implements Magnitude {
         copy.perStackLive = this.perStackLive;
         copy.maxStacks = this.maxStacks;
         copy.unboundedStacks = this.unboundedStacks;
+        copy.repeatUntilFail = this.repeatUntilFail;
         copy.instance = this.instance;
         copy.stacks = this.stacks;
         copy.resource = this.resource;
@@ -989,6 +990,17 @@ public class EffectSpec implements Magnitude {
      */
     @SerializedName("unbounded_stacks")
     private Boolean unboundedStacks;
+
+    /**
+     * For {@code ADD_STACK}: after a successful application, multiply the stated base chance by this factor and try
+     * again; stop at the first failed roll (or after {@code 99} attempts). Reader: 1307 Black Swan's Technique
+     * 「有150%的基础概率使敌方每个单体目标陷入1层【奥迹】…每次使目标陷入【奥迹】的基础概率等同于上一次成功…的50%」.
+     *
+     * <p>Absent = one roll per application, the old behaviour. The factor must lie strictly between 0 and 1; the
+     * base chance itself is the effect's own {@link #baseChance} / {@link #baseChanceFromSkillParam}.
+     */
+    @SerializedName("repeat_until_fail")
+    private Double repeatUntilFail;
 
     /**
      * Apply this modifier to the damage instance being settled instead of attaching a buff.
