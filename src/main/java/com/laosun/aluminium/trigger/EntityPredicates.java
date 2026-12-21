@@ -206,7 +206,10 @@ public final class EntityPredicates {
                 case "is_panel_less_summon" -> value.getAsBoolean()
                         ? subject + " is_panel_less_summon" : "!" + subject + " is_panel_less_summon";
                 case "is_dead" -> value.getAsBoolean() ? subject + " is_dead" : "!" + subject + " is_dead";
-                case "state" -> subject + " has_state " + value.getAsString();
+                // `state` may be a list meaning "any of". A list has no single-spelling form, so let `source()` fall
+                // back to the raw JSON rather than asking Gson for a string it cannot produce. This is reached while
+                // classifying a technique-gated rule even when the predicate is never evaluated (startBattle).
+                case "state" -> value.isJsonPrimitive() ? subject + " has_state " + value.getAsString() : null;
                 case "stacks" -> {
                     var named = value.getAsJsonObject();
                     String name = named.get("name").getAsString();
