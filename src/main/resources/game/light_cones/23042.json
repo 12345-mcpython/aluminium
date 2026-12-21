@@ -99,7 +99,7 @@
           "percent": 0.025,
           "attacker": "summon",
           "element": "Physical",
-          "target": "target"
+          "target": "all_hit_enemies"
         },
         {
           "op": "SPEND_RESOURCE",
@@ -108,7 +108,7 @@
         }
       ],
       "source": "23042 愿虹光永驻天空: 「…并使忆灵的下一次攻击后额外造成 1 次数值为消耗总量 2.5% 的附加伤害，随后清空。」",
-      "_note": "「忆灵的**下一次**攻击**后**额外造成 1 次…**2.5/3.125/3.75/4.375/5%**」—— `SUMMON_ATTACK` 上的一条：`DAMAGE` 取 `self_resource:虹光累计消耗 × 0.025 / 0.03125 / 0.0375 / 0.04375 / 0.05` ✓、打**这次攻击的目标** ✓、随后 `SPEND_RESOURCE spendAll` 清空 ✓（先伤害、后清空 —— 顺序就是规则的顺序 ✓）。⚠ 门里那句 `self_resource:虹光累计消耗 > 0` 是必要的：清空之后再攻击时，没有它就会照旧结算一发**0 基数**的附加伤害（引擎会给 1 点地板）✗ —— 实测红过一次 ✓。"
+      "_note": "「忆灵的**下一次**攻击**后**额外造成 1 次…**2.5/3.125/3.75/4.375/5%**」—— `SUMMON_ATTACK` 上的一条：`DAMAGE` 取 `self_resource:虹光累计消耗 × 0.025 / 0.03125 / 0.0375 / 0.04375 / 0.05` ✓、打**这次攻击的目标** ✓、随后 `SPEND_RESOURCE spendAll` 清空 ✓（先伤害、后清空 —— 顺序就是规则的顺序 ✓）。⚠ 门里那句 `self_resource:虹光累计消耗 > 0` 是必要的：清空之后再攻击时，没有它就会照旧结算一发**0 基数**的附加伤害（引擎会给 1 点地板）✗ —— 实测红过一次 ✓。 ⚠ 2026-12-21：官方 ConfigAbility Ability23042 MEquip_23042_Sub OnAfterAttack 的 TargetType 是 AttackTargetList（本次攻击命中的所有目标）；本捕获 cast 9/19/70/72/82/115/117/132/162 的 Additional 分别命中该次忆灵技命中的 5/5/5/3/5/5/3/5/3 个目标，各目标一个实例。因此 target 由 \"target\" 改为 \"all_hit_enemies\"。"
     }
   ],
   "2": [
@@ -209,7 +209,7 @@
           "percent": 0.03125,
           "attacker": "summon",
           "element": "Physical",
-          "target": "target"
+          "target": "all_hit_enemies"
         },
         {
           "op": "SPEND_RESOURCE",
@@ -218,7 +218,7 @@
         }
       ],
       "source": "23042 愿虹光永驻天空: 「…并使忆灵的下一次攻击后额外造成 1 次数值为消耗总量 2.5% 的附加伤害，随后清空。」",
-      "_note": "「忆灵的**下一次**攻击**后**额外造成 1 次…**2.5/3.125/3.75/4.375/5%**」—— `SUMMON_ATTACK` 上的一条：`DAMAGE` 取 `self_resource:虹光累计消耗 × 0.025 / 0.03125 / 0.0375 / 0.04375 / 0.05` ✓、打**这次攻击的目标** ✓、随后 `SPEND_RESOURCE spendAll` 清空 ✓（先伤害、后清空 —— 顺序就是规则的顺序 ✓）。⚠ 门里那句 `self_resource:虹光累计消耗 > 0` 是必要的：清空之后再攻击时，没有它就会照旧结算一发**0 基数**的附加伤害（引擎会给 1 点地板）✗ —— 实测红过一次 ✓。"
+      "_note": "「忆灵的**下一次**攻击**后**额外造成 1 次…**2.5/3.125/3.75/4.375/5%**」—— `SUMMON_ATTACK` 上的一条：`DAMAGE` 取 `self_resource:虹光累计消耗 × 0.025 / 0.03125 / 0.0375 / 0.04375 / 0.05` ✓、打**这次攻击的目标** ✓、随后 `SPEND_RESOURCE spendAll` 清空 ✓（先伤害、后清空 —— 顺序就是规则的顺序 ✓）。⚠ 门里那句 `self_resource:虹光累计消耗 > 0` 是必要的：清空之后再攻击时，没有它就会照旧结算一发**0 基数**的附加伤害（引擎会给 1 点地板）✗ —— 实测红过一次 ✓。 ⚠ 2026-12-21：官方 ConfigAbility Ability23042 MEquip_23042_Sub OnAfterAttack 的 TargetType 是 AttackTargetList（本次攻击命中的所有目标）；本捕获 cast 9/19/70/72/82/115/117/132/162 的 Additional 分别命中该次忆灵技命中的 5/5/5/3/5/5/3/5/3 个目标，各目标一个实例。因此 target 由 \"target\" 改为 \"all_hit_enemies\"。"
     }
   ],
   "3": [
@@ -319,7 +319,7 @@
           "percent": 0.0375,
           "attacker": "summon",
           "element": "Physical",
-          "target": "target"
+          "target": "all_hit_enemies"
         },
         {
           "op": "SPEND_RESOURCE",
@@ -328,7 +328,7 @@
         }
       ],
       "source": "23042 愿虹光永驻天空: 「…并使忆灵的下一次攻击后额外造成 1 次数值为消耗总量 2.5% 的附加伤害，随后清空。」",
-      "_note": "「忆灵的**下一次**攻击**后**额外造成 1 次…**2.5/3.125/3.75/4.375/5%**」—— `SUMMON_ATTACK` 上的一条：`DAMAGE` 取 `self_resource:虹光累计消耗 × 0.025 / 0.03125 / 0.0375 / 0.04375 / 0.05` ✓、打**这次攻击的目标** ✓、随后 `SPEND_RESOURCE spendAll` 清空 ✓（先伤害、后清空 —— 顺序就是规则的顺序 ✓）。⚠ 门里那句 `self_resource:虹光累计消耗 > 0` 是必要的：清空之后再攻击时，没有它就会照旧结算一发**0 基数**的附加伤害（引擎会给 1 点地板）✗ —— 实测红过一次 ✓。"
+      "_note": "「忆灵的**下一次**攻击**后**额外造成 1 次…**2.5/3.125/3.75/4.375/5%**」—— `SUMMON_ATTACK` 上的一条：`DAMAGE` 取 `self_resource:虹光累计消耗 × 0.025 / 0.03125 / 0.0375 / 0.04375 / 0.05` ✓、打**这次攻击的目标** ✓、随后 `SPEND_RESOURCE spendAll` 清空 ✓（先伤害、后清空 —— 顺序就是规则的顺序 ✓）。⚠ 门里那句 `self_resource:虹光累计消耗 > 0` 是必要的：清空之后再攻击时，没有它就会照旧结算一发**0 基数**的附加伤害（引擎会给 1 点地板）✗ —— 实测红过一次 ✓。 ⚠ 2026-12-21：官方 ConfigAbility Ability23042 MEquip_23042_Sub OnAfterAttack 的 TargetType 是 AttackTargetList（本次攻击命中的所有目标）；本捕获 cast 9/19/70/72/82/115/117/132/162 的 Additional 分别命中该次忆灵技命中的 5/5/5/3/5/5/3/5/3 个目标，各目标一个实例。因此 target 由 \"target\" 改为 \"all_hit_enemies\"。"
     }
   ],
   "4": [
@@ -429,7 +429,7 @@
           "percent": 0.04375,
           "attacker": "summon",
           "element": "Physical",
-          "target": "target"
+          "target": "all_hit_enemies"
         },
         {
           "op": "SPEND_RESOURCE",
@@ -438,7 +438,7 @@
         }
       ],
       "source": "23042 愿虹光永驻天空: 「…并使忆灵的下一次攻击后额外造成 1 次数值为消耗总量 2.5% 的附加伤害，随后清空。」",
-      "_note": "「忆灵的**下一次**攻击**后**额外造成 1 次…**2.5/3.125/3.75/4.375/5%**」—— `SUMMON_ATTACK` 上的一条：`DAMAGE` 取 `self_resource:虹光累计消耗 × 0.025 / 0.03125 / 0.0375 / 0.04375 / 0.05` ✓、打**这次攻击的目标** ✓、随后 `SPEND_RESOURCE spendAll` 清空 ✓（先伤害、后清空 —— 顺序就是规则的顺序 ✓）。⚠ 门里那句 `self_resource:虹光累计消耗 > 0` 是必要的：清空之后再攻击时，没有它就会照旧结算一发**0 基数**的附加伤害（引擎会给 1 点地板）✗ —— 实测红过一次 ✓。"
+      "_note": "「忆灵的**下一次**攻击**后**额外造成 1 次…**2.5/3.125/3.75/4.375/5%**」—— `SUMMON_ATTACK` 上的一条：`DAMAGE` 取 `self_resource:虹光累计消耗 × 0.025 / 0.03125 / 0.0375 / 0.04375 / 0.05` ✓、打**这次攻击的目标** ✓、随后 `SPEND_RESOURCE spendAll` 清空 ✓（先伤害、后清空 —— 顺序就是规则的顺序 ✓）。⚠ 门里那句 `self_resource:虹光累计消耗 > 0` 是必要的：清空之后再攻击时，没有它就会照旧结算一发**0 基数**的附加伤害（引擎会给 1 点地板）✗ —— 实测红过一次 ✓。 ⚠ 2026-12-21：官方 ConfigAbility Ability23042 MEquip_23042_Sub OnAfterAttack 的 TargetType 是 AttackTargetList（本次攻击命中的所有目标）；本捕获 cast 9/19/70/72/82/115/117/132/162 的 Additional 分别命中该次忆灵技命中的 5/5/5/3/5/5/3/5/3 个目标，各目标一个实例。因此 target 由 \"target\" 改为 \"all_hit_enemies\"。"
     }
   ],
   "5": [
@@ -539,7 +539,7 @@
           "percent": 0.05,
           "attacker": "summon",
           "element": "Physical",
-          "target": "target"
+          "target": "all_hit_enemies"
         },
         {
           "op": "SPEND_RESOURCE",
@@ -548,7 +548,7 @@
         }
       ],
       "source": "23042 愿虹光永驻天空: 「…并使忆灵的下一次攻击后额外造成 1 次数值为消耗总量 2.5% 的附加伤害，随后清空。」",
-      "_note": "「忆灵的**下一次**攻击**后**额外造成 1 次…**2.5/3.125/3.75/4.375/5%**」—— `SUMMON_ATTACK` 上的一条：`DAMAGE` 取 `self_resource:虹光累计消耗 × 0.025 / 0.03125 / 0.0375 / 0.04375 / 0.05` ✓、打**这次攻击的目标** ✓、随后 `SPEND_RESOURCE spendAll` 清空 ✓（先伤害、后清空 —— 顺序就是规则的顺序 ✓）。⚠ 门里那句 `self_resource:虹光累计消耗 > 0` 是必要的：清空之后再攻击时，没有它就会照旧结算一发**0 基数**的附加伤害（引擎会给 1 点地板）✗ —— 实测红过一次 ✓。"
+      "_note": "「忆灵的**下一次**攻击**后**额外造成 1 次…**2.5/3.125/3.75/4.375/5%**」—— `SUMMON_ATTACK` 上的一条：`DAMAGE` 取 `self_resource:虹光累计消耗 × 0.025 / 0.03125 / 0.0375 / 0.04375 / 0.05` ✓、打**这次攻击的目标** ✓、随后 `SPEND_RESOURCE spendAll` 清空 ✓（先伤害、后清空 —— 顺序就是规则的顺序 ✓）。⚠ 门里那句 `self_resource:虹光累计消耗 > 0` 是必要的：清空之后再攻击时，没有它就会照旧结算一发**0 基数**的附加伤害（引擎会给 1 点地板）✗ —— 实测红过一次 ✓。 ⚠ 2026-12-21：官方 ConfigAbility Ability23042 MEquip_23042_Sub OnAfterAttack 的 TargetType 是 AttackTargetList（本次攻击命中的所有目标）；本捕获 cast 9/19/70/72/82/115/117/132/162 的 Additional 分别命中该次忆灵技命中的 5/5/5/3/5/5/3/5/3 个目标，各目标一个实例。因此 target 由 \"target\" 改为 \"all_hit_enemies\"。"
     }
   ],
   "resources": [
