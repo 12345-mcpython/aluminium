@@ -214,6 +214,15 @@
   用 `GameData.skillsFor(cid, true)` 问一个没有强化行的角色会装载期报错。不要默认全局切换——文档里仍有角色按旧版写。
   `REPLACE_SKILL` 装上的替换技能用当前槽位的技能表（`Skill.atSlot`），所以 `enhanced_skills` 角色的强化普攻/强化技能
   也读当前行；构造裸 `DefaultSkill` 会退回基座行（1205 强化普攻 130% 生命上限时抓到）。
+  `ENEMY_SKILL_CAST` 事件：敌方主动施放技能时在全部命中结算前发一次（`EnemySkill.execute`，`actor` 是施放技能的敌人，
+  目标是被瞄准者）；无论是否命中、是否攻击规则主人都发，区别于只报命中攻击的 `ENEMY_ATTACK`。读者 1221 星魂 6
+  （判据 `EnemySkillCastEventTest`、`YunliCompletionTest`）。
+  `TAUNT` 支持 `buff` 名：名字写在 `TauntBuff` 上，可由 `REMOVE_STATE` 摘除；目标与规则主人同侧时直接挂标记、
+  不过效果命中/抵抗掷点（把嘲讽标记挂在嘲讽者自己身上，使敌方单体/扩散攻击只能选她）。读者 1221 终结技
+  （判据 `TauntOpTest.aNamedTauntOnTheOwnSideIsPlacedWithoutAResistRoll`、`YunliCompletionTest`）。
+  `MODIFY_ATTR` 的 `instance: true` 在 `DEALING_DAMAGE` 上新增 `DAMAGE_PENETRATION` / `DAMAGE_PENETRATION_<元素>`
+  实例槽（`Damage.addPenetration`，叠加在 `resist` 之前只影响当前这一发）；读者 1221 星魂 6 的物理属性抗性穿透
+  （判据 `InstancePenetrationModifierTest`、`YunliCompletionTest`）。
 
 ### 3.8 最新缺口六族（按机制排，不按角色）
 
