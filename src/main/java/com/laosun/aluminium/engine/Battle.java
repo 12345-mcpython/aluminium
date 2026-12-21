@@ -1784,6 +1784,21 @@ public class Battle implements BattlePort {
         return partyResources.value(id);
     }
 
+    /**
+     * The normal capacity of a party-scoped resource (its declared maximum plus any raised cap).
+     *
+     * <p>Reader: a memosprite panel whose health is a share of a resource's MAXIMUM, not its current
+     * amount - Castorice's Netherwing has 100% of [新蕊]'s cap as Max HP even when the technique opens
+     * the battle with no [新蕊] accumulated yet.
+     *
+     * @param id the resource name
+     * @return its capacity, or {@code 0} when the battle has no such resource
+     */
+    public int partyResourceMaxValue(String id) {
+        com.laosun.aluminium.state.Resource resource = partyResources.resource(id);
+        return resource == null ? 0 : resource.getMax();
+    }
+
     public com.laosun.aluminium.state.Resource partyResource(String id) {
         return partyResources.resource(id);
     }
@@ -1842,6 +1857,7 @@ public class Battle implements BattlePort {
         // reads is the bar the battle opens with.
         applyDeclaredMapAttacks();
         applyTechniqueStates();   // before every BATTLE_START rule, so `self has_state 秘技` already answers
+        applyTechniqueToughness();
         for (Signal signal : queue.snapshot()) {
             signal.getCanHit().onBattleStart(this);
         }
@@ -1896,6 +1912,9 @@ public class Battle implements BattlePort {
             if (character.isDeath()) {
                 continue;
             }
+            boolean enhanced = data.triggerTables().of(character.getCid()).isEnhancedSkills();
+            java.util.Map<Integer, java.util.Map<Integer, com.laosun.aluminium.model.Skill>> rows =
+                    data.skillsFor(character.getCid(), enhanced);
             for (SkillType type : List.of(SkillType.MAZE, SkillType.TECHNIQUE)) {
                 if (character.getSkills().containsKey(type)) {
                     continue;                        // already explicitly installed (test or custom): do not overwrite
@@ -1904,7 +1923,7 @@ public class Battle implements BattlePort {
                 if (slot == null) {
                     continue;
                 }
-                character.setSkill(type, new DefaultSkill(character.getCid(), slot, 1, data.skills()));
+                character.setSkill(type, new DefaultSkill(character.getCid(), slot, 1, rows));
             }
         }
     }
@@ -4471,9 +4490,42 @@ public class Battle implements BattlePort {
         }
     }
 
+    /**
+     * Applies the opening toughness hit of every declared technique from its slot-7 row.
+     *
+     * <p>The overworld hit happened before the battle, so all still-living enemies that are weak to the
+     * technique's element open with that toughness already gone. A character whose content states the
+     * technique's stance itself (a weakness-ignoring or every-wave reading) owns that reduction and is
+     * skipped here, so it is never charged twice.
+     */
+    private void applyTechniqueToughness() {
+        for (CanHit unit : preBattle.techniqueUsers()) {
+            if (!(unit instanceof Character character) || unit.isDeath()) {
+                continue;
+            }
+            TriggerTable table = character.getTriggerTable();
+            if (table != null && table.authorsTechniqueToughness()) {
+                continue;
+            }
+            if (table != null && table.targetsOneTechniqueTargetAtATime()) {
+                continue;
+            }
+            Skill technique = character.getSkills().get(SkillType.TECHNIQUE);
+            if (technique == null || technique.getData() == null || !technique.getData().isLoaded()) {
+                continue;
+            }
+            double stance = technique.getData().stanceFor(true);
+            DamageElement element = technique.getData().getElement();
+            if (stance <= 0 || element == null) {
+                continue;
+            }
+            for (Enemy enemy : enemyUnits()) {
+                if (!enemy.isDeath()) {
+                    reduceToughness(character, enemy, element, stance, SkillCategory.MAZE);
+                }
+            }
+        }
+    }
+
 }
-
-
-
-
 

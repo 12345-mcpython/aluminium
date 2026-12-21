@@ -786,6 +786,62 @@ public class TriggerTable {
     }
 
     /**
+     * Whether this table's own rules already state the toughness reduction of its technique attacks.
+     *
+     * <p>A technique hits on the way into battle and its slot-7 row carries the default toughness
+     * reduction. Content that needs a more specific reading (for example ignoring weakness, or hitting
+     * every wave) spells {@code stance} on a {@code DAMAGE} effect using {@code skill: TECHNIQUE};
+     * the engine must then leave that reduction to the rule instead of also applying the default.
+     *
+     * @return {@code true} when an effect authors a positive technique stance
+     */
+    public boolean authorsTechniqueToughness() {
+        for (List<CompiledRule> rules : byEvent.values()) {
+            for (CompiledRule rule : rules) {
+                for (EffectSpec effect : rule.effects()) {
+                    if ("DAMAGE".equals(effect.getOp())
+                            && "TECHNIQUE".equalsIgnoreCase(effect.getSkill())
+                            && effect.getStance() != null && effect.getStance() > 0) {
+                        return true;
+                    }
+                }
+            }
+        }
+        return false;
+    }
+
+    /**
+     * Whether a technique-gated opening rule names a single/few enemy target rather than the whole enemy side.
+     *
+     * <p>Such a technique does not hit every enemy, so the engine's field-wide default toughness hit
+     * would reduce bars the technique never touched (a random single hit could break a bystander).
+     * The content owns the exact target(s) through its own effect (an authored {@code stance}, or a
+     * separate {@code REDUCE_TOUGHNESS} on the selected target).
+     *
+     * @return {@code true} when an opening technique effect targets fewer than all enemies
+     */
+    public boolean targetsOneTechniqueTargetAtATime() {
+        Set<String> singleTargets = Set.of("random_enemy", "pick", "target", "lowest_hp_enemy",
+                "highest_hp_enemy", "random_enemy_with_state");
+        for (List<CompiledRule> rules : byEvent.values()) {
+            for (CompiledRule rule : rules) {
+                boolean technique = rule.id().toLowerCase(Locale.ROOT).contains("technique")
+                        || rule.conditions().stream().anyMatch(condition ->
+                        condition.source() != null && condition.source().contains("sys:technique"));
+                if (!technique) {
+                    continue;
+                }
+                for (EffectSpec effect : rule.effects()) {
+                    if (effect.getTarget() != null && singleTargets.contains(effect.getTarget())) {
+                        return true;
+                    }
+                }
+            }
+        }
+        return false;
+    }
+
+    /**
      * All rules matching an event and a given context.
      *
      * @param event the fired event
@@ -2818,6 +2874,3 @@ public class TriggerTable {
         }
     }
 }
-
-
-

@@ -117,7 +117,7 @@ public final class SummonService {
         if (existing != null) {
             return existing;
         }
-        Summon memosprite = SummonFactory.memosprite(master, battle::partyResourceValue);
+        Summon memosprite = SummonFactory.memosprite(master, battle::partyResourceMaxValue);
         memosprite.setMaster(master);
         battle.addCombatant(memosprite);
         onSummoned.accept(memosprite);
@@ -185,7 +185,7 @@ public final class SummonService {
             throw new IllegalArgumentException(
                     "A dead character cannot summon a memosprite (" + master.getName() + ")");
         }
-        Summon summoned = SummonFactory.memosprite(master, battle::partyResourceValue);
+        Summon summoned = SummonFactory.memosprite(master, battle::partyResourceMaxValue);
         summoned.setMaster(master);
         battle.addCombatant(summoned);
         onSummoned.accept(summoned);
@@ -209,7 +209,7 @@ public final class SummonService {
                             + "already orphaned, and the very next removeDeadCombatants would take it "
                             + "straight back out");
         }
-        Summon servant = SummonFactory.servant(master, battle::partyResourceValue);
+        Summon servant = SummonFactory.servant(master, battle::partyResourceMaxValue);
         servant.setMaster(master);
         battle.addCombatant(servant);
         onSummoned.accept(servant);
