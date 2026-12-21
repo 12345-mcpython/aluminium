@@ -137,7 +137,7 @@
 以下能力已有判据与首个读者；写内容前先查，不要重复造：
 
 - 条件/选择器：`target_buff_count`、`adjacent_enemies`、`lowest_stacks_enemy:<状态>`、`highest_stacks_enemy:<状态>`、
-  `random_enemy_with_state`、`prefer`、`allies_of_path:`、`allies_with_path:`、`allies_with_cid:<cid>,<cid>`、`other_ally_state_count:<STATE>`（我方除规则主人外的角色状态数，召唤物不计）、`cid_in`（实体谓词：Character 的 id 在列表内）、`lowest_ally_hp_percent`、`lowest_shield_ally`（存活且可选中我方中当前护盾值最低者，平手按名册顺序；排除无血条的 panel-less 召唤物；读者 1414 天赋行迹峥嵘）、`first_other_map_attacker`（除规则主人外、按声明顺序的第一位存活地图攻击开战队友，至多一人；读者 1321【共舞者】报名的 `MaxNumber=1`）、
+  `random_enemy_with_state`、`prefer`、`allies_of_path:`、`allies_with_path:`、`allies_with_cid:<cid>,<cid>`、`other_ally_state_count:<STATE>`（我方除规则主人外的角色状态数，召唤物不计）、`cid_in`（实体谓词：Character 的 id 在列表内）、`lowest_ally_hp_percent`、`lowest_shield_ally`（存活且可选中我方中当前护盾值最低者，平手按名册顺序；排除无血条的 panel-less 召唤物；读者 1414 天赋行迹峥嵘）、`first_other_map_attacker`（除规则主人外、按声明顺序的第一位存活开战队友，至多一人；读者 1321【共舞者】报名的 `MaxNumber=1`；`other_map_attackers` / `first_other_map_attacker` / `map_attacker_count` 统一读 `Battle.battleStarters()`，地图普攻与秘技入场都算）、`entrant`（开战瞬间实际入场的队友：`Battle.declareEntrant(unit, EntryMethod.TECHNIQUE | MAP_ATTACK)`；只声明地图普攻时由 `declareMapAttack` 的首位攻击者给出 `MAP_ATTACK`。`Battle.entryMethod()` 给方式，`Battle.battleStarters()` 给全体开战队友。读者 1414/1412 的秘技标记与自动战技，判据 `TechniqueEntrantTest`）、
   `target_toughness_percent`、`is_debuffed`、`is_controlled`（只认控制类 `ControlBuff`，可否定；读者 1413 梦技施放门槛）、`any_ally has_state`、`actor_cid`（事件发起者的角色 id）、`ally_eidolon:<cid>`（我方该角色的最高星魂）、`self has_same_path_ally`、`!actor is_summon`（布尔可否定）、
   `is_panel_less_summon`（无面板召唤物；布尔可否定）、
   `damage_is_main_target`、`damage_is_joint_attack`（`DAMAGE { joint_attack: true }` / 数据技能识别出的连携攻击实例）、`damage_type_is`、

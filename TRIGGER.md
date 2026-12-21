@@ -296,7 +296,7 @@ _note  _source  _status  _gaps  _divergences  _changelog  _literal_reason  _comm
 | `hp_lost_this_action_percent` | 规则主人**本次行动**内**累计**掉的血 ÷ 生命上限（`DamageMarks` 在同一个「本次行动」边界清空）—— 「单次受到攻击中**累计**损失的生命值超过最大生命值的 25%」：`event_amount` 只带**一笔**，句子问的是**几笔之和**（读者：光锥 21038） |
 | `self_summon_count` / `target_summon_count` | 召唤物数量 |
 | `enemy_count` / `ally_count` | 场上敌我数量 |
-| `map_attacker_count` | 除装备者外、本场「开战」的队友数（地图攻击的发起者）|
+| `map_attacker_count` | 除装备者外、本场「开战」的队友数（`Battle.battleStarters()`：地图普攻或秘技入场）|
 | `last_elation_skill_id` | 自己上一次**施放完成的欢愉技**的槽位（0 = 还没施放过）；与 `from_skill_id` 比较可写「与上一次不同」|
 | `self_cid` / `actor_cid` | 自己的 / 事件发起者的角色 id（光锥里写「某角色装备时」的门；`actor_cid` 让一个角色的规则只响应指定角色发动的事件，读者1505槽29：阿哈 `ULT_CAST` 开启升格）|
 | `skill_point_max` / `skill_point` | 战技点上限 / 当前战技点 |
@@ -491,7 +491,7 @@ WAIVE_SKILL_COST
 
 | 分类 | 选择器 |
 |---|---|
-| 自己人 | `self` `target` `attacker` `actor` `all_allies` `party` `other_allies` `next_ally` `party_first` `lowest_hp_ally` `lowest_shield_ally` `random_ally_below_half_energy` `other_map_attackers` `first_other_map_attacker` `highest_break_effect_ally` `allies_with_summons` |
+| 自己人 | `self` `target` `attacker` `actor` `entrant` `all_allies` `party` `other_allies` `next_ally` `party_first` `lowest_hp_ally` `lowest_shield_ally` `random_ally_below_half_energy` `other_map_attackers` `first_other_map_attacker` `highest_break_effect_ally` `allies_with_summons` |
 | 敌人 | `all_enemies` `random_enemy` `random_hit_enemy` `highest_hp_enemy` `lowest_hp_enemy` `target_else_random_enemy` `random_adjacent_enemy` `adjacent_enemies` `lowest_hp_attack_hit_below_half_else_lowest_hp_enemy` |
 | 召唤物 | `summon`（规则主人自己的忆灵）`all_summons` `target_and_summon`（被指定者**与其**召唤物）`target_summon`（**只有**被指定者的召唤物；没有则空集）`target_master`（**被指定者的主人**；被指定者不是忆灵则空集）|
 | 按标记找人 | `holder_of:<状态>` `lowest_stacks_enemy:<状态>`（敌方中该状态层数**最低**的一个，平手按名册顺序）`enemy_with_state_else_first_enemy`（`require_state` 的持有者优先；没有存活持有者时回落名册第一个存活敌人；读者 1404 的下一次【弑神登神】`cast_target`） |
@@ -500,7 +500,9 @@ WAIVE_SKILL_COST
 | 特殊 | `all_allies_lethally_hit_this_action` `highest_hp_attack_hit` |
 | 规则抽签 | `pick`（引用本规则 `pick` 字段解析出的那一个单位）|
 
-⚠ `other_map_attackers` 是**除装备者外**、本场之前用**地图攻击**开战的队友（`Battle.declareMapAttack` 的记录）；没有就是空集。`first_other_map_attacker` 取其中声明顺序的第一位存活者，至多一人；没有就是空集（读者：1321 的【共舞者】报名上限 `MaxNumber=1`）。`highest_break_effect_ally` 是**除装备者外**击破特攻最高的存活队友（并列取名册顺序）；没有别的队友就是空集（不报错）。`allies_with_summons` 是**拥有至少一个忆灵**的存活队友（读者：23051）。
+⚠ `entrant` 是**开战瞬间实际入场的队友**：用 `Battle.declareEntrant(unit, EntryMethod.TECHNIQUE)` 声明秘技入场，或用 `Battle.declareEntrant(unit, EntryMethod.MAP_ATTACK)` 配合 `Battle.declareMapAttack(unit, enemy)` 声明地图普攻入场；只调 `declareMapAttack` 时首位攻击者即入场者。入场的队友不必等于施放秘技的角色；入场为 `TECHNIQUE` 时该队友必须同时被声明用过秘技，否则 `startBattle()` 装载前拒绝。读者：1414/1412 的秘技标记 `APPLY_BUFF ... target: entrant`；地图普攻入场始终削减对应弱点韧性。
+
+⚠ `other_map_attackers` 是**除装备者外**、本场之前开战的队友（`Battle.battleStarters()`：地图普攻 `Battle.declareMapAttack` 或秘技入场 `Battle.declareEntrant(..., TECHNIQUE)`）；没有就是空集。`first_other_map_attacker` 取其中声明顺序的第一位存活者，至多一人；没有就是空集（读者：1321 的【共舞者】报名上限 `MaxNumber=1`）。`highest_break_effect_ally` 是**除装备者外**击破特攻最高的存活队友（并列取名册顺序）；没有别的队友就是空集（不报错）。`allies_with_summons` 是**拥有至少一个忆灵**的存活队友（读者：23051）。
 
 ⚠ 选择器是闭集；拼错的 `target` 装载期拒绝（曾经会静默当成 `self`，那是没有症状的错误）。
 
