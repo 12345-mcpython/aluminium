@@ -7,17 +7,16 @@
     "TALENT": 10,
     "ULTRA": 10
   },
-  "_status": "partial",
-  "_note": "（原 `level_convention` 规则的 `_note`，2026-12-02 随 `skill_levels` 迁移并入 `_gaps`：其中「本文件说明自己的数字来自哪一行」那部分已由 `skill_levels` 取代，其余是登记。）\n本文件说明自己的数字来自哪一行（M-32）。⚠ **登记**：① **【龙灵】**召唤物（战斗开始时为【同袍】**召唤**龙灵 ✓、`SPEED` **165** ✓ 文档给了 ✓、它行动时**解除我方全体 1 个负面效果** ✓ 可用 `DISPEL` ✓、并给 **10.00% 攻击力 + 200** 的护盾 ✓、「**丹恒•腾荒和龙灵的护盾量可以叠加，最高不超过战技护盾量的 300%**」✗（叠加上限 ✗）、「丹恒•腾荒或【同袍】陷入无法战斗状态时龙灵消失」✗（召唤物随主人/同袍死亡消失 ✗））—— 整块**未写** ✗：`SUMMON` 需要 `resources/memosprites/1414.json` ✓（1402/1413 有先例 ✓），但**龙灵的面板只给了速度** ✗ （攻击/防御/生命上限都没有 ✗），而且\"行动时\"的时机与忆灵自己的技能都还没接线 ✓ ⇒ 待数据齐备再写 ✓；② 行迹 神秀「施放战技时使【同袍】攻击力提高，数值等同于丹恒•腾荒 **15% 攻击力**」✓ 形状可写 ✓（`MODIFY_ATTR` + `scale self_attr:ATTACK` ✓）—— 但\"给**最新同袍**\"需要那个不变量 ✗ ⇒ 一并登记 ✓；③ 行迹 葳蕤「战斗开始时自身**行动提前 40%**」✓ 可写（`ADVANCE` ✓）与「【同袍】施放攻击时，丹恒•腾荒恢复 6 点能量、使【龙灵】行动提前 15%」✗（需要龙灵 ✓）；④ 行迹 峥嵘（龙灵行动时的额外护盾与附加伤害 ✗）；⑤ 秘技（【同袍】+ 入场自动施放 1 次战技且不消耗战技点 ✗）；⑥ 星魂未读 ✗。 ⚠ **普攻钉第 6 行，其余三槽第 10 行**：文档里每个角色的普攻都写「100% 攻击力」，而普攻表的**第 6 行**才是 1.0（第 10 行是 1.4）—— 逐角色比对，文档数值全部等于第 6 行（AGENT §0.2 第 29 条）。",
+  "_status": "implemented",
+  "_note": "1414 丹恒•腾荒已逐句实现（旧登记已由本轮收尾，全部换为落地判据）。本文件是角色数据：战技/终结技/天赋/行迹/星魂/秘技原文与 141403/141404/1414101–1414103 等配置行对齐；【龙灵】是非忆灵召唤物（原文只给速度，没有独立生命/攻击/防御面板），以 `panel_less` 召唤物承载，速度 165 取自 TALENT 行第 4 项，它只有一个且始终服务当前同袍，因此归属按规则主人丹恒建模。数值能随等级变化的都读当前技能行；行迹/星魂/秘技无等级轴的参数用字面或 const provider 并在规则 note 说明。",
   "_gaps": [
-    "✅ **「护盾量可以叠加，最高不超过当前战技提供的护盾量的 300%」已落地（2026-11-09）**：`SkillEffectSpec` 之外的引擎侧新增了 **`add_to_shield`**（加上 `cap_scale`/`cap_percent`/`cap_amount` 三个既有字段）—— 覆盖语义下那条句子根本无从表达，所以这个字段是它要求的。⚠ **落地之前先把「两个作者」拆掉**：这条战技的盾原来由**引擎的 `Defence` 交付**（`skill_effects.json` 的槽 2）和**本文件的规则**各给一次，被瞄准的队友因此被写两次 —— 覆盖语义下看不出来，一试叠加就正好 2×。做法：删掉槽 2 的策展条目（护盾仍由规则交付），并让 `CAST_SKILL` 接受「效果由触发器表交付」（`TriggerEffects` 里查该角色有没有 `SHIELD`/`HEAL` 的施放规则），于是**一个作者**。判据 `ShieldStackingTest`（单成员队伍）：`[549.02, 1120.40, 1695.13, 1725.70, 1725.92, 1725.96]` —— **每发都在加**、并**收敛到 300% 天花板**（1725.96）。⚠ **取舍记在这里**：天花板是在**未加成**的空间里算的、而装上去的盾带「提供护盾量 +X%」加成，所以总量是**逼近**而不是精确落在天花板上（差 0.2%），句子说的是「不超过 300%」，这一条成立。",
-    "⛔ **秘技的两半**：「切换行动角色时【同袍】转移」未写（跨单位的合同状态跟随，与 1314 的【收债人】同族）；「10 秒晕眩」是**大地图**效果，不建模。",
-    "⛔ 忆灵技【地之颂】的「丹恒•腾荒施放终结技后**【龙灵】行动提前 100%**」**未交付**（原规则已撤下）。⚠ **原因不是选择器粒度，而是归属**：文档写「我方角色成为【同袍】时，丹恒•腾荒会**为其**召唤【龙灵】，【龙灵】初始拥有 **165 点速度**…丹恒•腾荒或【同袍】陷入无法战斗状态时【龙灵】消失」⇒ 【龙灵】是**附着在同袍（某个我方角色）身上**的召唤物，**不属于丹恒本人**。 ⇒ `target: 「summon」`（丹恒自己的召唤物）**选不到它**，`all_summons`（全场）又会连别人的一起提前，两者都不对；引擎现有的 `target_and_summon`（本次施放**瞄准的那个人**及其召唤物）只在施放对象正好是同袍时才成立。⚠ 而且文档的「忆灵」只出现在页头的数据说明里，**【龙灵】本身没有被称作忆灵** —— 它有速度、会被行动提前、有次数，但没有「按角色数据构建自己的属性」的描述。⚠ 规则已撤下，**未验证的东西不留在树上**。",
-    "⭐ **星魂1 已落地（2026-12-20）**：`eidolon1_ult_restores_sp_and_bondmate_penetration`（ULT_CAST+actor==self+min_eidolon1 → GAIN_SKILL_POINT1；`MODIFY_ATTR DAMAGE_PENETRATION 0.18 turns3` + target all_allies + target_when `target has_state char:1414/comrade`，仅当前同袍）。判据 `PermansorTerraeTest.hisFirstEidolonRestoresASkillPointAndPiercesForTheBondmate`。其余未完成面仍见前条（未逐节列出，仍是 partial）。",
-    "⭐ **星魂4 已落地（2026-12-20）**：`eidolon4_the_bondmate_takes_twenty_percent_less_damage`（SKILL_CAST + actor==self + min_eidolon4 → 先 `REMOVE_STATE buff:char:1414/comrade_reduction` 清除上一任同袍的减伤，再 `MODIFY_DAMAGE_TAKEN percent:-0.2 permanent buff:char:1414/comrade_reduction coexist target:all_allies target_when:[\"target has_state char:1414/comrade\"]` 只给新同袍挂）。⚠ 最初 BATTLE_START + while_holder_state 同袍 的写法实测不生效（ratio 1.0，状态后来才加上 gate 不刷新），已改成战技时点移除+重挂，行为通过。判据 `PermansorTerraeTest.hisFourthEidolonLowersDamageTakenForTheBondmate`（同袍受伤为基准的0.8，E3对照1.0）。其余未完成面仍见前条，仍 partial。",
-    "⭐ **星魂6 第二句已落地（2026-12-20）**：`eidolon6_bondmate_ignores_twelve_percent_defence`（DEALING_DAMAGE + actor has_state char:1414/comrade + min6 → MODIFY_ATTR DEFENCE_IGNORE 0.12 instance:true turns:1 target:actor）。判据 `PermansorTerraeTest.hisSixthEidolonBondmateIgnoresTwelvePercentDefence`。仍待星魂6其它两句：场上有同袍时敌方受伤+20%、丹恒放终结技时同袍对敌方全体造成330%ATK相应属性附加伤害；星魂2整条未写。",
-    "⭐ **星魂6 第三句已落地（2026-12-20）**：`eidolon6_ult_makes_the_bondmate_strike_all_enemies`（ULT_CAST + actor==self + min6 + any_ally has_state comrade → DAMAGE attacker:holder_of:char:1414/comrade, scale:self_attr:ATTACK, percent:3.3, element:attacker, damage_type:ADDITIONAL, target:all_enemies）。判据 `PermansorTerraeTest.hisSixthEidolonUltimateMakesTheBondmateStrikeAllEnemies`（2敌都被同袍的ADDITIONAL命中；E5无）。仍待星魂6第一句（场上有同袍时敌方全体受伤+20%动态光环）、星魂2整条、旧同袍转移/龙灵等。",
-    "⭐ **星魂6 第一句 已落地（同袍存在易伤光环，2026-12-20）**：`eidolon6_comrade_makes_every_enemy_take_more_damage`（SKILL_CAST actor==self min6 → REMOVE_STATE/MODIFY_DAMAGE_TAKEN +0.2 permanent buff char:1414/comrade_vulnerability all_enemies）与 `eidolon6_technique_comrade_makes_every_enemy_take_more_damage`（BATTLE_START min6+self has_state同袍，秘技开场入口）；`eidolon6_losing_the_bondmate_ends_enemy_vulnerability`（STATE_ENDED target state_ended同袍 min6 → REMOVE_STATE all_enemies）。判据 `PermansorTerraeTest.hisSixthEidolonRaisesAllEnemyDamageTakenWhileABondmateExists`（E6战技后敌受伤1.2x；E5=1.0；fireStateEnded后回1.0）。⚠ 若同袍持有者死亡导致state清理的路径按STATE_ENDED事件为准。"
+    "✅ **护盾叠加与 300% 上限**：`skill_bondmate_and_shield` 与 `ult_party_shield` 都走 `add_to_shield`，上限用 `cap_percent_from` / `cap_amount_from` 读当前 SKILL 行的 3×份额与 3×常数（Lv10 为 0.6 攻击力+1200，E5 随等级移动）。判据 `PermansorTerraeTest` / `ShieldStackingTest` / `DanHengPTCompletionTest`。",
+    "⭐ **地图层的两半不建模**：秘技「使一定区域内的敌人陷入 10 秒的晕眩」属于大地图时长；「切换行动角色时【同袍】转移至当前行动角色」需要探索时的当前行动角色，而引擎没有地图层。战斗内能观察到的部分是：使用秘技后自身获得同袍，开战自动对持有同袍者施放一次免费战技；这两句仍由 `technique_grants_bondmate` 与 `technique_autocasts_skill_on_the_bondmate` 交付。",
+    "✅ **【龙灵】行动链**：`talent_souldragon_answers_a_new_bondmate`（panel-less, 165 速，只有一个）；行动时 `souldragon_cleanses_a_debuff` 解除我方全体 1 个负面；`souldragon_shield_*` 给全体 10% 攻击力+200/按强化倍率与 300% 上限叠加；`souldragon_sublimity_shields_the_weakest_ally` 额外给当前护盾最低者 5% 攻击力+100；`souldragon_leaves_when_the_bondmate_falls` / `dan_heng_falling_ends_the_bondmate_mark` 覆盖任一方倒下消失。判据 `DanHengPTCompletionTest`。",
+    "✅ **终结技强化龙灵**：`ult_enhances_souldragon` 置 2 次；`eidolon2_extends_the_souldragon_enhancement` 改 4 次并使龙灵立即行动提前 100%。每次强化行动由 `souldragon_enhanced_followup_puts_dan_heng_attack` 打丹恒 80% 物理追加，随后同袍打 80% 自身属性附加（E2 为 160%）；`souldragon_sublimity_extra_hit_on_highest_hp` 对生命最高敌单打 40%（E2 为 80%）。判据 `DanHengPTCompletionTest`。⭐ E2 的 200% 与大地之诗的 150% 同落在一次行动时按乘算为 300%，这是两条独立倍率作用于同一『本次提供的护盾量』的口径；原文没有给两者同时触发的单独样例。",
+    "✅ **行迹 神秀 / 葳蕤 / 峥嵘**：神秀给新同袍 15% 丹恒攻击力、换同袍即由 `bondmate_ending_takes_its_personal_buffs` 失效并重挂（`trace_empyreanity_buffs_the_bondmate`）；葳蕤开战推进 40%、同袍攻击时回 6 能并推进龙灵 15%（`trace_sylvanity_*`）；峥嵘两半由 `souldragon_sublimity_*` 交付。判据 `BondmateHolderTest` / `DanHengPTCompletionTest`。",
+    "✅ **星魂**：1 由 `eidolon1_ult_restores_sp_and_bondmate_penetration`；2 由 `eidolon2_extends_the_souldragon_enhancement` 及两条 `eidolon2_*` 伤害规则；3/5 等级；4 由 `eidolon4_the_bondmate_takes_twenty_percent_less_damage`（并随同袍状态门）；6 三句由 `eidolon6_*` 六条覆盖。判据 `PermansorTerraeTest` / `DanHengPTCompletionTest`。",
+    "✅ **1415 献予「大地」之诗 委托给本文件的部分**：`memosprite_ode_of_earth_marks_dan_heng`（永久 Ode、下 3 次攻击计数、下一次行动免费强化、行动提前 100%）、`earth_ode_raises_the_bondmates_damage` / `earth_ode_boost_follows_the_new_bondmate`（当前同袍 +24% 增伤，按 cast_param 而非旧误写的 0.12%，换同袍也跟随）、`earth_ode_attack_extra_shield_damage`（按同袍实时护盾量 × #4 的相应属性附加伤害，共最多 3 次）。判据 `EarthOdeMarksDanHengTest` / `EarthOdeRaisesTheBondmatesDamageTest` / `DanHengPTCompletionTest`。"
   ],
   "rules": [
     {
@@ -35,7 +34,7 @@
         {
           "op": "APPLY_BUFF",
           "buff": "char:1414/comrade",
-          "turns": 3,
+          "permanent": true,
           "target": "target"
         },
         {
@@ -53,14 +52,58 @@
           },
           "add_to_shield": true,
           "cap_scale": "self_attr:ATTACK",
-          "cap_percent": 0.6,
-          "cap_amount": 1200,
           "turns": 3,
-          "target": "all_allies"
+          "target": "all_allies",
+          "cap_percent_from": {
+            "type": "mul",
+            "inputs": [
+              {
+                "type": "skill_param",
+                "skill": "SKILL",
+                "index": 0
+              },
+              {
+                "type": "const",
+                "value": 3
+              }
+            ]
+          },
+          "cap_amount_from": {
+            "type": "mul",
+            "inputs": [
+              {
+                "type": "skill_param",
+                "skill": "SKILL",
+                "index": 1
+              },
+              {
+                "type": "const",
+                "value": 3
+              }
+            ]
+          }
         }
       ],
       "source": "1414 丹恒•腾荒 战技 渊渟岳峙，地载八荒 (141402, BPSkill/Defence): 「使指定我方单体角色成为【同袍】，为我方全体提供能够抵消等同于丹恒•腾荒20.00%攻击力+400伤害的护盾，持续3回合。…【同袍】仅对丹恒•腾荒战技最新施放的目标生效。」",
-      "_note": "「使指定我方单体角色成为【同袍】，为我方全体提供能够抵消等同于丹恒•腾荒 **20.00% 攻击力 + 400** 伤害的护盾，持续 3 回合」—— ① 状态用 `APPLY_BUFF 同袍` ✓（第 120 轮：状态要**造出来**才问得到 ✓）；② 护盾用 `SHIELD` + **`scale: owner_attack`** + `percent` + `amount` ✓ + **`target_when` 里写「目标还没有护盾」**（⭐ 2026-11-09：这条战技的护盾**有两个作者** —— 引擎的 `Defence` 交付（`skill_effects.json` 的槽 2，按**本次瞄准**给盾）与本规则（`all_allies`，文档说的\"我方全体\"）⇒ 被瞄准的那个队友会被写两次；覆盖语义下看不出来，但它是真的两次。过滤器让本规则只补**还没有盾**的队友 ⇒ 每人恰好一次） —— 该刻度是**第 176 轮新加**的 ✓（原本只有 `target_max_hp`/`owner_max_hp`/`owner_def` ✗，而\"按攻击力结算的护盾/治疗\"实测有 **7 份**文件 ✓，其中 1203 已出货 ✓）；③ 目标 `all_allies` ✓（\"我方全体\" ✓）。⚠ **登记**：① 「**重复获得时护盾量可以叠加，最高不超过当前战技护盾量的 300%**」✗ —— 护盾不是 `AbstractBuff` ✓，没有可叠层表示 ✗；② 「【同袍】**仅对最新施放的目标生效**」✗ —— 缺少\"只保留最新一个\"的不变量 ✗。\n\n⭐ 2026-09-30 转正：「【同袍】**仅对最新被施加的目标生效**」—— ⚠ **不需要新能力** ✓：`REMOVE_STATE buff: 同袍 target: all_allies` 先把这个名字从**已解析的每个目标**上摘掉，再 `APPLY_BUFF` 给新目标 ⇒ ⚠ **顺序即语义** ✓。⚠ 出处：`TriggerInterpreter:2515` 的注释原话（*REMOVE_STATE takes the named state off every resolved target -- the only-the-newest-one-holds-it half*），以及 `1215` 的注记（*the state goes off everybody, then onto the new target -- there is no only-one-holder flag, the removal IS that clause*）；⚠ 判据 `NewestHolderOnlyTest` 已把这一招连同**对照组**证明过 ✓（`de7cfa2` ✓）。⚠ 摘不存在的状态**不是错** ✓（`:2518` ✓）。"
+      "_note": "「使指定我方单体角色成为【同袍】，为我方全体提供…护盾，持续 3 回合；重复获得时护盾量叠加，最高为当前战技护盾量的 300%；【同袍】仅对最新目标生效」：先 REMOVE_STATE 全体再 APPLY_BUFF 新目标，因此只保留最新同袍。⭐ 2026-12-20 对照原能力修正寿命：护盾自己的 `turns: 3` 不变；【同袍】的 `MAvatar_DanHengPT_00_LongLing` 没有回合寿命，只在再次施放时全队移除后落到最新目标，现改为 `permanent`。护盾读 SKILL 当前等级的第 0/1 项；上限用 `cap_percent_from` / `cap_amount_from` 读 `3 × 当前 SKILL:0 / SKILL:1`，所以 E5 把战技升到 Lv12 时上限跟着从 Lv10 的 0.6×攻击力+1200 变为 0.636×攻击力+1335。"
+    },
+    {
+      "on": "SKILL_CAST",
+      "id": "talent_souldragon_answers_a_new_bondmate",
+      "when": [
+        "actor == self",
+        "self_summon_count == 0"
+      ],
+      "do": [
+        {
+          "op": "SUMMON",
+          "memosprite_name": "龙灵",
+          "panel_less": true,
+          "summon_speed": 165
+        }
+      ],
+      "source": "1414 丹恒•腾荒 天赋 生生之德，品物流形 (141404): 「我方角色成为【同袍】时，丹恒•腾荒会为其召唤【龙灵】，【龙灵】初始拥有165点速度。…丹恒•腾荒或【同袍】陷入无法战斗状态时【龙灵】消失。」",
+      "_note": "「我方角色成为同袍时…为其召唤龙灵，初始 165 点速度」：文件统一用 `panel_less` 召唤物承载——原文只给速度，没有给生命/攻击/防御/技能行，因此没有可建的忆灵面板；场上的同袍永远只有最新一个，龙灵始终以当前同袍为作用对象。文档按『为他召唤』叙述归属，但机制上只存在至多一个龙灵，且它的推进、离场都挂在这一个实例，不依赖归属者字段。`self_summon_count == 0` 是必需的幂等门：`panel_less` 路径每次都会新增单位。同袍死亡由 `souldragon_leaves_when_the_bondmate_falls` 移除，丹恒死亡由引擎的主人死亡清理移除。"
     },
     {
       "on": "SKILL_CAST",
@@ -70,16 +113,57 @@
       ],
       "do": [
         {
+          "op": "REMOVE_STATE",
+          "buff": "char:1414/empyrean_blessing",
+          "target": "all_allies"
+        },
+        {
           "op": "MODIFY_ATTR",
           "attribute": "ATTACK",
           "scale": "self_attr:ATTACK",
           "percent": 0.15,
-          "turns": 3,
-          "target": "holder_of:char:1414/comrade"
+          "permanent": true,
+          "buff": "char:1414/empyrean_blessing",
+          "coexist": true,
+          "target": "all_allies",
+          "target_when": [
+            "target has_state char:1414/comrade"
+          ]
         }
       ],
       "source": "1414 丹恒•腾荒 行迹 神秀 (1414101, skill_traces.json param [0.15]): 「施放战技时，使成为【同袍】的目标攻击力提高，提高数值等同于丹恒•腾荒15%攻击力。」",
-      "_note": "「施放战技时，使**成为【同袍】的目标**攻击力提高，提高数值**等同于丹恒•腾荒 15% 攻击力**」—— ① 对象是 **`target: holder_of:同袍`** ✓（2026-10-02 新选择器 ✓）：句子说的是「**持有/成为【同袍】的**那个目标」✓，而不是名单里的某个位置 ✗ —— 条件做不到这件事 ✓（条件决定**规则**跑不跑，不决定效果**够到谁** ✓）；② 数值用 `scale: self_attr:ATTACK` + `percent: 0.15` ✓（M-42 的派生幅值：**开火时**算一次，单位是他自己的攻击力 ✓，而不是\"目标基础攻击力的 15%\" ✗）；③ ⚠ **本条必须排在 `skill_bondmate_and_shield` 之后** ✓ —— 战技那条把这个名字先摘掉、再放到**这次施放瞄准的目标**身上 ✓（顺序即语义 ✓），于是本条读到的\"持有者\"正是**刚刚成为同袍的那个** ✓（判据里就是这个断言 ✓）；④ ⚠ **时长**：文档与数据（`skill_traces.json` 的 `param` 只有 `[0.15]` ✓）**都没有给** ✓ ⇒ 这里写的是它所依附的【同袍】的时长（本文件战技那条自己的 `turns: 3` ✓），两者**同寿**、重施一起刷新 ✓ —— ⚠ 若日后读到别的时长，改的就是这一行 ✓（不写 `permanent` ✗：那样每次施放都会**再叠一份 +15%** ✗，一个没有任何症状的错 ✓）。"
+      "_note": "「施放战技时，使成为【同袍】的目标攻击力提高，提高数值等同于丹恒•腾荒 15% 攻击力」：每次战技先从全体摘下旧的 `char:1414/empyrean_blessing`，再只给本次新同袍挂 0.15×丹恒攻击力。原能力 `MAvatar_DanHengPT_00_PointB1_AddAttackRatio` 无回合寿命；它与同袍身份同寿，故不再用固定 `turns: 3`，改为 `permanent`：换同袍时由技能/状态结束规则即时摘掉旧加成，新同袍重新得到一份。"
+    },
+    {
+      "on": "SKILL_CAST",
+      "id": "earth_ode_boost_follows_the_new_bondmate",
+      "when": [
+        "actor == self",
+        "self has_state char:1414/ode_to_earth"
+      ],
+      "do": [
+        {
+          "op": "REMOVE_STATE",
+          "buff": "char:1414/earth_ode_damage_bonus",
+          "target": "all_allies"
+        },
+        {
+          "op": "MODIFY_ATTR",
+          "attribute": "ALL_DAMAGE_TYPE_BOOST",
+          "percent_from": {
+            "type": "resource",
+            "resource": "char:1414/earth_ode_damage_ratio_bp",
+            "basis_points": true
+          },
+          "permanent": true,
+          "buff": "char:1414/earth_ode_damage_bonus",
+          "coexist": true,
+          "max_stacks": 1,
+          "target": "holder_of:char:1414/comrade"
+        }
+      ],
+      "source": "1415 昔涟 忆灵技能 25 「献予「大地」之诗」: 「当丹恒•腾荒持有【献予「大地」之诗】时，【同袍】造成的伤害提高24.00%。」",
+      "_note": "Ode 已在场时丹恒再施放战技：同袍变成新目标，旧的目标侧增伤被卸下，新同袍得到同样的 Ode 增伤值（施放时记录的值，不随后续丹恒战技等级改变）。由于 `skill_bondmate_and_shield` 的改变同袍规则在文件里先执行，本规则读到的是刚被指定的新同袍。"
     },
     {
       "on": "ULT_CAST",
@@ -102,11 +186,112 @@
             "index": 4
           },
           "turns": 3,
-          "target": "all_allies"
+          "target": "all_allies",
+          "add_to_shield": true,
+          "cap_scale": "self_attr:ATTACK",
+          "cap_percent_from": {
+            "type": "mul",
+            "inputs": [
+              {
+                "type": "skill_param",
+                "skill": "SKILL",
+                "index": 0
+              },
+              {
+                "type": "const",
+                "value": 3
+              }
+            ]
+          },
+          "cap_amount_from": {
+            "type": "mul",
+            "inputs": [
+              {
+                "type": "skill_param",
+                "skill": "SKILL",
+                "index": 1
+              },
+              {
+                "type": "const",
+                "value": 3
+              }
+            ]
+          }
         }
       ],
       "source": "1414 丹恒•腾荒 终结技 亢龙无悔，移山辟世 (141403, Ultra/AoEAttack): 「对敌方全体造成等同于丹恒•腾荒300%攻击力的物理属性伤害，为我方全体提供能够抵消等同于丹恒•腾荒20.00%攻击力+400伤害的护盾，持续3回合。…使【龙灵】获得强化…」",
-      "_note": "「为我方全体提供能够抵消等同于丹恒•腾荒 **20.00% 攻击力 + 400** 伤害的护盾，持续 3 回合」—— 与战技同形 ✓（同一组数值 ✓）。⚠ **伤害本身不写规则** ✓：300% 攻击力由**技能数据**结算 ✓（且第 174 轮已让基数按描述判定 ✓）。⚠ **登记**：「使【龙灵】获得强化，【龙灵】行动时发动追加攻击，造成 80% 攻击力 + 等同于【同袍】80.00% 攻击力的相应属性附加伤害，强化持续 2 次行动」✗ —— 需要**召唤物**（`SUMMON` 会要求忆灵文件声明 `SPEED` ✓，这里文档给了 **165** ✓ 可以写 ✓）与\"**强化 N 次行动**\"的状态 ✗、以及\"以**同袍的**属性结算附加伤害\"✗（`DAMAGE` 以规则主人为攻击者 ✗，与停云那条同一限制 ✓）。"
+      "_note": "「为我方全体提供…等同于丹恒•腾荒 20.00% 攻击力 + 400 的护盾，持续 3 回合。重复获得丹恒•腾荒的护盾时，护盾量可以叠加，最高不超过当前战技提供的护盾量的 300%」：与战技同形，`owner_attack` 读当前 ULTRA 第 3/4 项，`add_to_shield` 与动态 3×SKILL 上限也照战技。⭐ 修正：此前只写了战技的叠加，终结技会覆盖旧盾；原文的『重复获得丹恒•腾荒的护盾』同样包括终结技。"
+    },
+    {
+      "on": "ULT_CAST",
+      "id": "ult_enhances_souldragon",
+      "when": [
+        "actor == self"
+      ],
+      "do": [
+        {
+          "op": "REMOVE_STACK",
+          "buff": "internal:1414/souldragon_enhanced_actions",
+          "amount": 99,
+          "target": "summon",
+          "when": [
+            "self_summon_count >= 1"
+          ]
+        },
+        {
+          "op": "ADD_STACK",
+          "buff": "internal:1414/souldragon_enhanced_actions",
+          "amount": 2,
+          "max_stacks": 10,
+          "permanent": true,
+          "target": "summon",
+          "when": [
+            "self_summon_count >= 1"
+          ]
+        }
+      ],
+      "source": "1414 丹恒•腾荒 终结技 亢龙无悔，移山辟世 (141403): 「使【龙灵】获得强化，【龙灵】行动时，发动追加攻击，对敌方全体造成等同于丹恒•腾荒80%攻击力的物理属性伤害和等同于【同袍】80.00%攻击力的相应属性附加伤害。强化持续【龙灵】2次行动。」",
+      "_note": "「使【龙灵】获得强化…强化持续【龙灵】2 次行动」：终结技时先清掉旧计数，再给规则主人的龙灵加 2 层永久计数（`ADD_STACK` + `permanent`，不会在龙灵自己的回合被回合钟额外扣掉；每次行动末尾由 `souldragon_spends_an_enhanced_action` 花 1 层）。没有龙灵时（未放过战技）效果级 when 跳过。"
+    },
+    {
+      "on": "ULT_CAST",
+      "id": "eidolon2_extends_the_souldragon_enhancement",
+      "min_eidolon": 2,
+      "when": [
+        "actor == self"
+      ],
+      "do": [
+        {
+          "op": "REMOVE_STACK",
+          "buff": "internal:1414/souldragon_enhanced_actions",
+          "amount": 99,
+          "target": "summon",
+          "when": [
+            "self_summon_count >= 1"
+          ]
+        },
+        {
+          "op": "ADD_STACK",
+          "buff": "internal:1414/souldragon_enhanced_actions",
+          "amount": 4,
+          "max_stacks": 10,
+          "permanent": true,
+          "target": "summon",
+          "when": [
+            "self_summon_count >= 1"
+          ]
+        },
+        {
+          "op": "ADVANCE",
+          "percent": 1,
+          "target": "summon",
+          "when": [
+            "self_summon_count >= 1"
+          ]
+        }
+      ],
+      "source": "1414 丹恒•腾荒 星魂 2 守望开拓的赤子: 「终结技的强化龙灵行动效果额外增加2次，丹恒•腾荒施放终结技后【龙灵】行动提前100%。强化【龙灵】行动时，【同袍】造成的附加伤害为原伤害的200%，且本次提供的护盾量为原护盾量的200%。」",
+      "_note": "星魂 2 第一句：「终结技的强化龙灵行动效果额外增加 2 次，丹恒•腾荒施放终结技后【龙灵】行动提前 100%」：E2 的终结技在基础规则设 2 之后清掉它并设成 4（同为永久计数），并把龙灵当前等待推进 100%；无龙灵时两条效果都由效果级 when 跳过。"
     },
     {
       "on": "BATTLE_START",
@@ -149,10 +334,714 @@
           "op": "GAIN_ENERGY",
           "amount": 6,
           "target": "self"
+        },
+        {
+          "op": "ADVANCE",
+          "percent": 0.15,
+          "target": "summon",
+          "when": [
+            "self_summon_count >= 1"
+          ]
         }
       ],
       "source": "1414 丹恒•腾荒 行迹 葳蕤 (1414102) 后半: 「【同袍】施放攻击时，丹恒•腾荒恢复6点能量…」",
-      "_note": "「**【同袍】施放攻击时**，丹恒•腾荒恢复 **6 点能量**」—— ① 事件 `ALLY_ATTACK` ✓（我方任一次攻击 ✓，带 `actor` = 攻击者 ✓）；② 条件 `actor has_state 同袍` ✓ —— ⚠ **这里问的是 `actor`（这次攻击的发动者）**，不是 `self` ✗：句子的主语是\"【同袍】\" ✓；③ 受益者是**他自己** ✓（`target: self` ✓）；④ 数值 `#2` = **6** ✓（`skill_traces.json` 的 param ✓）。⚠ 本条与 1309 知更鸟那类\"队友攻击后回能\"同形 ✓，区别只在于门是**具名状态**而不是\"别的队友\" ✓（同袍可以是自己吗？文档的\"施放攻击时\"没有排除他自己 ✓ ⇒ 不加 `actor != self` ✗ 以免多写一个文档没说的限制 ✓）。"
+      "_note": "「【同袍】施放攻击时，丹恒•腾荒恢复 6 点能量，使【龙灵】行动提前 15%」：ALLY_ATTACK + actor 持有同袍；6 点回能给规则主人，15% 只推进规则主人自己的龙灵（`summon`，且没有龙灵时用效果级 when 让它不解析）。数值来自行迹 1414102 的 `[0.4, 6, 0.15]`（行迹无等级轴，故为字面量）。"
+    },
+    {
+      "on": "TURN_START",
+      "id": "souldragon_takes_the_ode_empowerment",
+      "when": [
+        "actor is_my_summon",
+        "self_resource:char:1414/earth_ode_empowered_action >= 1"
+      ],
+      "do": [
+        {
+          "op": "ADD_STACK",
+          "buff": "internal:1414/souldragon_enhanced_actions",
+          "amount": 1,
+          "max_stacks": 10,
+          "permanent": true,
+          "target": "actor"
+        }
+      ],
+      "source": "1415 昔涟 忆灵技能 25 「献予「大地」之诗」: 「使龙灵行动提前100%，并使龙灵下一次行动时获得丹恒•腾荒终结技的强化效果…不消耗丹恒•腾荒终结技的强化次数。」",
+      "_note": "在这次龙灵行动开始时，把大地之诗的费用折成同一种强化行动计数加 1，后续护盾与伤害只需要读一个 ≥1 的计数。行动末尾无论来源都只花 1 层：若原有终结技计数 2，则先加 1 得 3、花 1 得 2，净效果就是没花终结技的次数；没有终结技计数时 0→1→0。"
+    },
+    {
+      "on": "TURN_START",
+      "id": "souldragon_cleanses_a_debuff",
+      "when": [
+        "actor is_my_summon"
+      ],
+      "do": [
+        {
+          "op": "DISPEL",
+          "value": {
+            "type": "skill_param",
+            "skill": "TALENT",
+            "index": 5
+          },
+          "target": "all_allies"
+        }
+      ],
+      "source": "1414 丹恒•腾荒 天赋 生生之德，品物流形 (141404): 「【龙灵】行动时，解除我方全体的1个负面效果，并提供能够抵消等同于丹恒•腾荒10.00%攻击力+200伤害的护盾，持续3回合。…丹恒•腾荒和【龙灵】提供的护盾量可以叠加，最高不超过丹恒•腾荒战技提供的护盾量的300%。」",
+      "_note": "「龙灵行动时，解除我方全体的 1 个负面效果」：用 TALENT 当前行第 5 项（=1）而非写死，目标 all_allies。龙灵没有自己的技能表，故其行动点用与账账/神君/浮元相同的 TURN_START + actor is_my_summon 口径：轮到它的行动序列条目就是『行动时』。"
+    },
+    {
+      "on": "TURN_START",
+      "id": "souldragon_shield_normal",
+      "when": [
+        "actor is_my_summon",
+        "eidolon < 2",
+        "self_resource:char:1414/earth_ode_empowered_action < 1"
+      ],
+      "do": [
+        {
+          "op": "SHIELD",
+          "scale": "owner_attack",
+          "percent_from": {
+            "type": "mul",
+            "inputs": [
+              {
+                "type": "skill_param",
+                "skill": "TALENT",
+                "index": 0
+              },
+              {
+                "type": "const",
+                "value": 1.0
+              }
+            ]
+          },
+          "amount_from": {
+            "type": "mul",
+            "inputs": [
+              {
+                "type": "skill_param",
+                "skill": "TALENT",
+                "index": 1
+              },
+              {
+                "type": "const",
+                "value": 1.0
+              }
+            ]
+          },
+          "add_to_shield": true,
+          "cap_scale": "self_attr:ATTACK",
+          "cap_percent_from": {
+            "type": "mul",
+            "inputs": [
+              {
+                "type": "skill_param",
+                "skill": "SKILL",
+                "index": 0
+              },
+              {
+                "type": "const",
+                "value": 3
+              }
+            ]
+          },
+          "cap_amount_from": {
+            "type": "mul",
+            "inputs": [
+              {
+                "type": "skill_param",
+                "skill": "SKILL",
+                "index": 1
+              },
+              {
+                "type": "const",
+                "value": 3
+              }
+            ]
+          },
+          "turns": 3,
+          "target": "all_allies"
+        }
+      ],
+      "source": "1414 丹恒•腾荒 天赋 生生之德，品物流形 (141404): 「【龙灵】行动时，解除我方全体的1个负面效果，并提供能够抵消等同于丹恒•腾荒10.00%攻击力+200伤害的护盾，持续3回合。…丹恒•腾荒和【龙灵】提供的护盾量可以叠加，最高不超过丹恒•腾荒战技提供的护盾量的300%。」",
+      "_note": "「龙灵行动时…提供…等同于丹恒•腾荒 10.00% 攻击力 + 200 伤害的护盾，持续 3 回合」：读 TALENT 当前行第 0/1 项。E0/E1 且本次不是大地之诗指定行动时，护盾为 1 倍原值；与丹恒的盾同一提供者，`add_to_shield` 叠加，上限读 3×当前 SKILL 行。"
+    },
+    {
+      "on": "TURN_START",
+      "id": "souldragon_shield_ode_boon_below_e2",
+      "when": [
+        "actor is_my_summon",
+        "eidolon < 2",
+        "self_resource:char:1414/earth_ode_empowered_action >= 1"
+      ],
+      "do": [
+        {
+          "op": "SHIELD",
+          "scale": "owner_attack",
+          "percent_from": {
+            "type": "mul",
+            "inputs": [
+              {
+                "type": "skill_param",
+                "skill": "TALENT",
+                "index": 0
+              },
+              {
+                "type": "const",
+                "value": 1.5
+              }
+            ]
+          },
+          "amount_from": {
+            "type": "mul",
+            "inputs": [
+              {
+                "type": "skill_param",
+                "skill": "TALENT",
+                "index": 1
+              },
+              {
+                "type": "const",
+                "value": 1.5
+              }
+            ]
+          },
+          "add_to_shield": true,
+          "cap_scale": "self_attr:ATTACK",
+          "cap_percent_from": {
+            "type": "mul",
+            "inputs": [
+              {
+                "type": "skill_param",
+                "skill": "SKILL",
+                "index": 0
+              },
+              {
+                "type": "const",
+                "value": 3
+              }
+            ]
+          },
+          "cap_amount_from": {
+            "type": "mul",
+            "inputs": [
+              {
+                "type": "skill_param",
+                "skill": "SKILL",
+                "index": 1
+              },
+              {
+                "type": "const",
+                "value": 3
+              }
+            ]
+          },
+          "turns": 3,
+          "target": "all_allies"
+        }
+      ],
+      "source": "1414 丹恒•腾荒 天赋 生生之德，品物流形 (141404): 「【龙灵】行动时，解除我方全体的1个负面效果，并提供能够抵消等同于丹恒•腾荒10.00%攻击力+200伤害的护盾，持续3回合。…丹恒•腾荒和【龙灵】提供的护盾量可以叠加，最高不超过丹恒•腾荒战技提供的护盾量的300%。」",
+      "_note": "同一条天赋护盾，乘以大地之诗的 150%：效果「使龙灵下一次行动…提供的护盾量为原护盾量的 150%」。1.5 来自 1415 忆灵技能 25 的第 5 项（各级均 1.5，无等级差）。"
+    },
+    {
+      "on": "TURN_START",
+      "id": "souldragon_shield_at_e2_without_enhancement",
+      "when": [
+        "eidolon >= 2",
+        "actor_stacks:internal:1414/souldragon_enhanced_actions < 1"
+      ],
+      "do": [
+        {
+          "op": "SHIELD",
+          "scale": "owner_attack",
+          "percent_from": {
+            "type": "mul",
+            "inputs": [
+              {
+                "type": "skill_param",
+                "skill": "TALENT",
+                "index": 0
+              },
+              {
+                "type": "const",
+                "value": 1.0
+              }
+            ]
+          },
+          "amount_from": {
+            "type": "mul",
+            "inputs": [
+              {
+                "type": "skill_param",
+                "skill": "TALENT",
+                "index": 1
+              },
+              {
+                "type": "const",
+                "value": 1.0
+              }
+            ]
+          },
+          "add_to_shield": true,
+          "cap_scale": "self_attr:ATTACK",
+          "cap_percent_from": {
+            "type": "mul",
+            "inputs": [
+              {
+                "type": "skill_param",
+                "skill": "SKILL",
+                "index": 0
+              },
+              {
+                "type": "const",
+                "value": 3
+              }
+            ]
+          },
+          "cap_amount_from": {
+            "type": "mul",
+            "inputs": [
+              {
+                "type": "skill_param",
+                "skill": "SKILL",
+                "index": 1
+              },
+              {
+                "type": "const",
+                "value": 3
+              }
+            ]
+          },
+          "turns": 3,
+          "target": "all_allies"
+        }
+      ],
+      "source": "1414 丹恒•腾荒 天赋 生生之德，品物流形 (141404): 「【龙灵】行动时，解除我方全体的1个负面效果，并提供能够抵消等同于丹恒•腾荒10.00%攻击力+200伤害的护盾，持续3回合。…丹恒•腾荒和【龙灵】提供的护盾量可以叠加，最高不超过丹恒•腾荒战技提供的护盾量的300%。」",
+      "_note": "E2 且本次不是强化龙灵行动：普通行动仍为天赋的 1 倍护盾。"
+    },
+    {
+      "on": "TURN_START",
+      "id": "souldragon_shield_at_e2_while_enhanced",
+      "when": [
+        "eidolon >= 2",
+        "actor_stacks:internal:1414/souldragon_enhanced_actions >= 1",
+        "self_resource:char:1414/earth_ode_empowered_action < 1"
+      ],
+      "do": [
+        {
+          "op": "SHIELD",
+          "scale": "owner_attack",
+          "percent_from": {
+            "type": "mul",
+            "inputs": [
+              {
+                "type": "skill_param",
+                "skill": "TALENT",
+                "index": 0
+              },
+              {
+                "type": "const",
+                "value": 2.0
+              }
+            ]
+          },
+          "amount_from": {
+            "type": "mul",
+            "inputs": [
+              {
+                "type": "skill_param",
+                "skill": "TALENT",
+                "index": 1
+              },
+              {
+                "type": "const",
+                "value": 2.0
+              }
+            ]
+          },
+          "add_to_shield": true,
+          "cap_scale": "self_attr:ATTACK",
+          "cap_percent_from": {
+            "type": "mul",
+            "inputs": [
+              {
+                "type": "skill_param",
+                "skill": "SKILL",
+                "index": 0
+              },
+              {
+                "type": "const",
+                "value": 3
+              }
+            ]
+          },
+          "cap_amount_from": {
+            "type": "mul",
+            "inputs": [
+              {
+                "type": "skill_param",
+                "skill": "SKILL",
+                "index": 1
+              },
+              {
+                "type": "const",
+                "value": 3
+              }
+            ]
+          },
+          "turns": 3,
+          "target": "all_allies"
+        }
+      ],
+      "source": "1414 丹恒•腾荒 星魂 2 守望开拓的赤子: 「终结技的强化龙灵行动效果额外增加2次，丹恒•腾荒施放终结技后【龙灵】行动提前100%。强化【龙灵】行动时，【同袍】造成的附加伤害为原伤害的200%，且本次提供的护盾量为原护盾量的200%。」",
+      "_note": "E2「强化龙灵行动时…本次提供的护盾量为原护盾量的 200%」：终结技提供的强化次数里的行动，护盾两项各 ×2。"
+    },
+    {
+      "on": "TURN_START",
+      "id": "souldragon_shield_at_e2_for_ode_action",
+      "when": [
+        "actor is_my_summon",
+        "eidolon >= 2",
+        "self_resource:char:1414/earth_ode_empowered_action >= 1"
+      ],
+      "do": [
+        {
+          "op": "SHIELD",
+          "scale": "owner_attack",
+          "percent_from": {
+            "type": "mul",
+            "inputs": [
+              {
+                "type": "skill_param",
+                "skill": "TALENT",
+                "index": 0
+              },
+              {
+                "type": "const",
+                "value": 3.0
+              }
+            ]
+          },
+          "amount_from": {
+            "type": "mul",
+            "inputs": [
+              {
+                "type": "skill_param",
+                "skill": "TALENT",
+                "index": 1
+              },
+              {
+                "type": "const",
+                "value": 3.0
+              }
+            ]
+          },
+          "add_to_shield": true,
+          "cap_scale": "self_attr:ATTACK",
+          "cap_percent_from": {
+            "type": "mul",
+            "inputs": [
+              {
+                "type": "skill_param",
+                "skill": "SKILL",
+                "index": 0
+              },
+              {
+                "type": "const",
+                "value": 3
+              }
+            ]
+          },
+          "cap_amount_from": {
+            "type": "mul",
+            "inputs": [
+              {
+                "type": "skill_param",
+                "skill": "SKILL",
+                "index": 1
+              },
+              {
+                "type": "const",
+                "value": 3
+              }
+            ]
+          },
+          "turns": 3,
+          "target": "all_allies"
+        }
+      ],
+      "source": "1414 丹恒•腾荒 星魂 2 守望开拓的赤子: 「终结技的强化龙灵行动效果额外增加2次，丹恒•腾荒施放终结技后【龙灵】行动提前100%。强化【龙灵】行动时，【同袍】造成的附加伤害为原伤害的200%，且本次提供的护盾量为原护盾量的200%。」",
+      "_note": "E2 的 200% 与大地之诗的 150% 同为『本次提供的护盾量』倍率时，按两者相乘为 3 倍（原盾 ×2 ×1.5）；这是同时命中两条规则时的叠乘口径。"
+    },
+    {
+      "on": "TURN_START",
+      "id": "souldragon_sublimity_shields_the_weakest_ally",
+      "when": [
+        "actor is_my_summon"
+      ],
+      "do": [
+        {
+          "op": "SHIELD",
+          "scale": "owner_attack",
+          "percent_from": {
+            "type": "const",
+            "value": 0.05
+          },
+          "amount_from": {
+            "type": "const",
+            "value": 100
+          },
+          "add_to_shield": true,
+          "cap_scale": "self_attr:ATTACK",
+          "cap_percent_from": {
+            "type": "mul",
+            "inputs": [
+              {
+                "type": "skill_param",
+                "skill": "SKILL",
+                "index": 0
+              },
+              {
+                "type": "const",
+                "value": 3
+              }
+            ]
+          },
+          "cap_amount_from": {
+            "type": "mul",
+            "inputs": [
+              {
+                "type": "skill_param",
+                "skill": "SKILL",
+                "index": 1
+              },
+              {
+                "type": "const",
+                "value": 3
+              }
+            ]
+          },
+          "turns": 3,
+          "target": "lowest_shield_ally"
+        }
+      ],
+      "source": "1414 丹恒•腾荒 行迹 峥嵘 (1414103): 「【龙灵】行动时，额外为当前护盾值最低的我方目标提供能够抵消等同于丹恒•腾荒5%攻击力+100伤害的护盾。…强化【龙灵】行动时，额外对当前生命值最高的敌方单体造成1次等同于【同袍】40%攻击力的相应属性附加伤害。」",
+      "_note": "「龙灵行动时，额外为当前护盾值最低的我方目标提供…丹恒•腾荒 5% 攻击力 + 100 伤害的护盾…最高不超过当前战技提供的护盾量的 300%」：新选择器 `lowest_shield_ally` 按当前 `shield` 值而非生命比例选人（并列按名册顺序，排除无血条的 panel-less 召唤物），额外盾仍以丹恒为提供者，故与同源盾叠加并受同一动态 300% 上限。行迹参数 0.05/100/3 无等级轴，用 const provider 表达。"
+    },
+    {
+      "on": "TURN_START",
+      "id": "souldragon_enhanced_followup_puts_dan_heng_attack",
+      "when": [
+        "actor is_my_summon",
+        "actor_stacks:internal:1414/souldragon_enhanced_actions >= 1"
+      ],
+      "do": [
+        {
+          "op": "DAMAGE",
+          "attacker": "actor",
+          "value": {
+            "type": "mul",
+            "inputs": [
+              {
+                "type": "attr",
+                "attribute": "ATTACK",
+                "whose": "owner"
+              },
+              {
+                "type": "skill_param",
+                "skill": "ULTRA",
+                "index": 1
+              }
+            ]
+          },
+          "element": "Physical",
+          "damage_type": "ADDITIONAL",
+          "target": "all_enemies"
+        }
+      ],
+      "source": "1414 丹恒•腾荒 终结技 亢龙无悔，移山辟世 (141403): 「使【龙灵】获得强化，【龙灵】行动时，发动追加攻击，对敌方全体造成等同于丹恒•腾荒80%攻击力的物理属性伤害和等同于【同袍】80.00%攻击力的相应属性附加伤害。强化持续【龙灵】2次行动。」",
+      "_note": "「强化…龙灵行动时，发动追加攻击，对敌方全体造成等同于丹恒•腾荒 80% 攻击力的物理属性伤害」：TURN_START + 强化计数 ≥1（终结技的强化次数或大地之诗给的免费强化行动之和）。`attacker: actor` 把实例记在龙灵头上；`value` 的 attr owner 读规则主人丹恒的当前攻击力，再乘 ULTRA:1（Lv10=0.8）。"
+    },
+    {
+      "on": "TURN_START",
+      "id": "souldragon_enhanced_bondmate_strike",
+      "when": [
+        "actor is_my_summon",
+        "eidolon < 2",
+        "actor_stacks:internal:1414/souldragon_enhanced_actions >= 1"
+      ],
+      "do": [
+        {
+          "op": "DAMAGE",
+          "attacker": "holder_of:char:1414/comrade",
+          "scale": "self_attr:ATTACK",
+          "percent_from_skill_param": "ULTRA:7",
+          "element": "attacker",
+          "damage_type": "ADDITIONAL",
+          "target": "all_enemies"
+        }
+      ],
+      "source": "1414 丹恒•腾荒 终结技 亢龙无悔，移山辟世 (141403): 「使【龙灵】获得强化，【龙灵】行动时，发动追加攻击，对敌方全体造成等同于丹恒•腾荒80%攻击力的物理属性伤害和等同于【同袍】80.00%攻击力的相应属性附加伤害。强化持续【龙灵】2次行动。」",
+      "_note": "同句后半「和等同于【同袍】80.00% 攻击力的相应属性附加伤害」：归因给当前同袍（attacker holder_of），`self_attr:ATTACK` 读该攻击者的攻击力，`element: attacker` 取同袍自身属性，ULTRA:7 随终结技等级。E0/E1 是 80%。"
+    },
+    {
+      "on": "TURN_START",
+      "id": "eidolon2_enhanced_bondmate_strike_is_doubled",
+      "min_eidolon": 2,
+      "when": [
+        "actor is_my_summon",
+        "actor_stacks:internal:1414/souldragon_enhanced_actions >= 1"
+      ],
+      "do": [
+        {
+          "op": "DAMAGE",
+          "attacker": "holder_of:char:1414/comrade",
+          "scale": "self_attr:ATTACK",
+          "percent_from": {
+            "type": "mul",
+            "inputs": [
+              {
+                "type": "skill_param",
+                "skill": "ULTRA",
+                "index": 7
+              },
+              {
+                "type": "const",
+                "value": 2
+              }
+            ]
+          },
+          "element": "attacker",
+          "damage_type": "ADDITIONAL",
+          "target": "all_enemies"
+        }
+      ],
+      "source": "1414 丹恒•腾荒 星魂 2 守望开拓的赤子: 「终结技的强化龙灵行动效果额外增加2次，丹恒•腾荒施放终结技后【龙灵】行动提前100%。强化【龙灵】行动时，【同袍】造成的附加伤害为原伤害的200%，且本次提供的护盾量为原护盾量的200%。」",
+      "_note": "E2「强化【龙灵】行动时，【同袍】造成的附加伤害为原伤害的 200%」：把终结技追加的同袍相应属性附加伤害由 ULTRA:7 的 80% 乘 2 为 160%，归因与元素不变。基础规则带 `eidolon < 2`，两条互斥。"
+    },
+    {
+      "on": "TURN_START",
+      "id": "souldragon_sublimity_extra_hit_on_highest_hp",
+      "when": [
+        "actor is_my_summon",
+        "eidolon < 2",
+        "actor_stacks:internal:1414/souldragon_enhanced_actions >= 1"
+      ],
+      "do": [
+        {
+          "op": "DAMAGE",
+          "attacker": "holder_of:char:1414/comrade",
+          "scale": "self_attr:ATTACK",
+          "percent_from": {
+            "type": "const",
+            "value": 0.4
+          },
+          "element": "attacker",
+          "damage_type": "ADDITIONAL",
+          "target": "highest_hp_enemy"
+        }
+      ],
+      "source": "1414 丹恒•腾荒 行迹 峥嵘 (1414103): 「【龙灵】行动时，额外为当前护盾值最低的我方目标提供能够抵消等同于丹恒•腾荒5%攻击力+100伤害的护盾。…强化【龙灵】行动时，额外对当前生命值最高的敌方单体造成1次等同于【同袍】40%攻击力的相应属性附加伤害。」",
+      "_note": "「强化【龙灵】行动时，额外对当前生命值最高的敌方单体造成 1 次等同于【同袍】40% 攻击力的相应属性附加伤害」：highest_hp_enemy 取存活敌方当前生命最高者；attacker 是同袍所以攻击力与属性都来自同袍，伤害类型 ADDITIONAL；行迹值 0.4 无等级轴，用 const provider。"
+    },
+    {
+      "on": "TURN_START",
+      "id": "eidolon2_sublimity_extra_hit_is_doubled",
+      "min_eidolon": 2,
+      "when": [
+        "actor is_my_summon",
+        "actor_stacks:internal:1414/souldragon_enhanced_actions >= 1"
+      ],
+      "do": [
+        {
+          "op": "DAMAGE",
+          "attacker": "holder_of:char:1414/comrade",
+          "scale": "self_attr:ATTACK",
+          "percent_from": {
+            "type": "const",
+            "value": 0.8
+          },
+          "element": "attacker",
+          "damage_type": "ADDITIONAL",
+          "target": "highest_hp_enemy"
+        }
+      ],
+      "source": "1414 丹恒•腾荒 星魂 2 守望开拓的赤子: 「终结技的强化龙灵行动效果额外增加2次，丹恒•腾荒施放终结技后【龙灵】行动提前100%。强化【龙灵】行动时，【同袍】造成的附加伤害为原伤害的200%，且本次提供的护盾量为原护盾量的200%。」",
+      "_note": "E2 的『强化龙灵行动时，同袍造成的附加伤害为原伤害的 200%』也作用于 峥嵘 的这项同袍附加伤害：0.4×2=0.8。"
+    },
+    {
+      "on": "TURN_START",
+      "id": "earth_ode_attack_extra_shield_damage",
+      "when": [
+        "actor is_my_summon",
+        "self_resource:char:1414/earth_ode_attack_charges >= 1",
+        "actor_stacks:internal:1414/souldragon_enhanced_actions >= 1"
+      ],
+      "do": [
+        {
+          "op": "DAMAGE",
+          "attacker": "holder_of:char:1414/comrade",
+          "value": {
+            "type": "mul",
+            "inputs": [
+              {
+                "type": "shield",
+                "whose": "holder_of:char:1414/comrade"
+              },
+              {
+                "type": "resource",
+                "resource": "char:1414/earth_ode_shield_ratio_bp",
+                "basis_points": true
+              }
+            ]
+          },
+          "element": "attacker",
+          "damage_type": "ADDITIONAL",
+          "target": "all_enemies"
+        },
+        {
+          "op": "REMOVE_RESOURCE",
+          "resource": "char:1414/earth_ode_attack_charges",
+          "amount": 1,
+          "target": "self"
+        }
+      ],
+      "source": "1415 昔涟 忆灵技能 25 「献予「大地」之诗」(1141525): 「并使【龙灵】的下3次攻击造成等同于【同袍】护盾量80%的相应属性附加伤害。」",
+      "_note": "每次龙灵强化追击都算一次『攻击』；有剩余次数（Ode 施放时按 cast_param #2 重置的 3 次）时，按当前【同袍】护盾量 × 施放时记录的 #4（Lv6=80%，Lv10=112%，以万分位资源保存）对被攻击的全体敌方追加一次相应属性 ADDITIONAL；然后花掉 1 次。数值用新增的 shield 数值提供器 + resource(basis_points) 读取，护盾是在本次行动先由天赋/峥嵘加完之后才读。⭐ 归属用当前同袍作为攻击者，因此元素取同袍属性。"
+    },
+    {
+      "on": "TURN_START",
+      "id": "souldragon_spends_an_enhanced_action",
+      "when": [
+        "actor is_my_summon",
+        "actor_stacks:internal:1414/souldragon_enhanced_actions >= 1"
+      ],
+      "do": [
+        {
+          "op": "REMOVE_STACK",
+          "buff": "internal:1414/souldragon_enhanced_actions",
+          "amount": 1,
+          "target": "actor"
+        }
+      ],
+      "source": "1414 丹恒•腾荒 终结技: 「强化持续【龙灵】2次行动。」",
+      "_note": "这次行动的强化在护盾与伤害结算完后才花掉（文件顺序在这批规则之后）；大地之诗的费用也已在行动开始时折成 1 层，所以统一在此扣 1。"
+    },
+    {
+      "on": "TURN_START",
+      "id": "souldragon_clears_the_ode_marker",
+      "when": [
+        "actor is_my_summon",
+        "self_resource:char:1414/earth_ode_empowered_action >= 1"
+      ],
+      "do": [
+        {
+          "op": "REMOVE_RESOURCE",
+          "resource": "char:1414/earth_ode_empowered_action",
+          "amount": 1,
+          "target": "self"
+        }
+      ],
+      "source": "1415 昔涟 忆灵技能 25 「献予「大地」之诗」: 「…使龙灵下一次行动时获得丹恒•腾荒终结技的强化效果…不消耗丹恒•腾荒终结技的强化次数。」",
+      "_note": "行动末尾摘掉大地之诗的 flag；它在本次行动中负责 150% 护盾倍率，而费用早已在 `souldragon_takes_the_ode_empowerment` 里变成强化计数。"
     },
     {
       "on": "BATTLE_START",
@@ -185,10 +1074,105 @@
           "buff": "char:1414/ode_to_earth",
           "permanent": true,
           "target": "self"
+        },
+        {
+          "op": "REMOVE_RESOURCE",
+          "resource": "char:1414/earth_ode_damage_ratio_bp",
+          "value": {
+            "type": "const",
+            "value": 2147483647
+          },
+          "target": "self"
+        },
+        {
+          "op": "GAIN_RESOURCE",
+          "resource": "char:1414/earth_ode_damage_ratio_bp",
+          "value": {
+            "type": "mul",
+            "inputs": [
+              {
+                "type": "cast_param",
+                "index": 0
+              },
+              {
+                "type": "const",
+                "value": 10000
+              }
+            ]
+          },
+          "target": "self"
+        },
+        {
+          "op": "REMOVE_RESOURCE",
+          "resource": "char:1414/earth_ode_attack_charges",
+          "value": {
+            "type": "const",
+            "value": 2147483647
+          },
+          "target": "self"
+        },
+        {
+          "op": "GAIN_RESOURCE",
+          "resource": "char:1414/earth_ode_attack_charges",
+          "value": {
+            "type": "cast_param",
+            "index": 2
+          },
+          "target": "self"
+        },
+        {
+          "op": "REMOVE_RESOURCE",
+          "resource": "char:1414/earth_ode_empowered_action",
+          "value": {
+            "type": "const",
+            "value": 2147483647
+          },
+          "target": "self"
+        },
+        {
+          "op": "GAIN_RESOURCE",
+          "resource": "char:1414/earth_ode_empowered_action",
+          "amount": 1,
+          "target": "self"
+        },
+        {
+          "op": "REMOVE_RESOURCE",
+          "resource": "char:1414/earth_ode_shield_ratio_bp",
+          "value": {
+            "type": "const",
+            "value": 2147483647
+          },
+          "target": "self"
+        },
+        {
+          "op": "GAIN_RESOURCE",
+          "resource": "char:1414/earth_ode_shield_ratio_bp",
+          "value": {
+            "type": "mul",
+            "inputs": [
+              {
+                "type": "cast_param",
+                "index": 3
+              },
+              {
+                "type": "const",
+                "value": 10000
+              }
+            ]
+          },
+          "target": "self"
+        },
+        {
+          "op": "ADVANCE",
+          "percent": 1,
+          "target": "summon",
+          "when": [
+            "self_summon_count >= 1"
+          ]
         }
       ],
-      "source": "1415 昔涟 忆灵技能 25 「献予「大地」之诗」（SkillID 1141525，`SkillCY13`，参数 `[0.12, 2, 3, 0.4, 1.5]`）：「**德谬歌施放忆灵技时，使丹恒•腾荒获得【献予「大地」之诗】**…」",
-      "_note": "⭐ 形状同已出货的天空之诗：**规则写在被指名角色自己的文件**里（`1414.json`），`when` 用 `target == self`。⭐ 而本条只落**“获得状态”这一句**：后面的【龙灵】与【同袍】各自缺词汇（已登记）。"
+      "source": "1415 昔涟 忆灵技能 25 「献予「大地」之诗」(1141525): 「德谬歌施放忆灵技时，使丹恒•腾荒获得【献予「大地」之诗】，并使【龙灵】的下3次攻击造成等同于【同袍】护盾量80.00%的相应属性附加伤害。…对丹恒•腾荒施放时，使龙灵行动提前100%，并使龙灵下一次行动时获得丹恒•腾荒终结技的强化效果、提供的护盾量为原护盾量的150%，不消耗丹恒•腾荒终结技的强化次数。」",
+      "_note": "德谬歌忆灵技命中丹恒时：给他永久 Ode 状态；把龙灵下一次攻击的额外伤害次数重置为 `cast_param` 第 2 项（当前 3 次），把下一次行动标为大地之诗强化（`earth_ode_empowered_action=1`，不占终结技强化次数），把第 0 项增伤、第 3 项护盾倍率、第 4 项护盾伤害比例以万分位写入 OWN 资源，并让现有龙灵行动提前 100%。这些参数都从 1415 技能行 1141525 的当前施放等级读取，不写死 Lv6 文档数字。"
     },
     {
       "id": "earth_ode_raises_the_bondmates_damage",
@@ -200,17 +1184,27 @@
       ],
       "do": [
         {
+          "op": "REMOVE_STATE",
+          "buff": "char:1414/earth_ode_damage_bonus",
+          "target": "all_allies"
+        },
+        {
           "op": "MODIFY_ATTR",
           "attribute": "ALL_DAMAGE_TYPE_BOOST",
-          "percent": 0.0012,
+          "percent_from": {
+            "type": "resource",
+            "resource": "char:1414/earth_ode_damage_ratio_bp",
+            "basis_points": true
+          },
           "permanent": true,
-          "target": "holder_of:char:1414/comrade",
+          "buff": "char:1414/earth_ode_damage_bonus",
           "coexist": true,
-          "max_stacks": 1
+          "max_stacks": 1,
+          "target": "holder_of:char:1414/comrade"
         }
       ],
-      "source": "1415 昔涟 忆灵技能 25 「献予「大地」之诗」（SkillID 1141525，`SkillCY13`，参数 `[0.12, 2, 3, 0.4, 1.5]`）：「**当丹恒•腾荒持有【献予「大地」之诗】时，【同袍】造成的伤害提高 #1(0.12)%**」。",
-      "_note": "⭐ **2026-10-02**：目标用 **`holder_of:同袍`**（`1414.json` 自己已用过这个选择器）——【同袍】是**他自己的技能**给的 3 回合状态（`skill_bondmate_and_shield`），所以“【同袍】造成的伤害”指的是**持有者的伤害**。⭐ `#1` = **0.12%** ⇒ `percent: 0.0012`。⚠ 仍登记：原话的“**当…持有…时**”是**期间性**的，而本条写成了**持久**（无时长）；要严格期间化，需要一个“状态在则加成在”的语汇。  ⭐ **实测的坑**：同属性的 `MODIFY_ATTR` **默认替换** ——第一版没写 `coexist` 时，队友的 `ALL_DAMAGE_TYPE_BOOST` 从天赋给的 **0.2 直接变成 0.0012**（实测读数 `0.2 -> 0.0012`）⇒ 必须 **`coexist: true` 加 `max_stacks`** 才是叠加。"
+      "source": "1415 昔涟 忆灵技能 25 「献予「大地」之诗」(1141525): 「当丹恒•腾荒持有【献予「大地」之诗】时，【同袍】造成的伤害提高24.00%。」",
+      "_note": "「当丹恒•腾荒持有 Ode 时，同袍造成的伤害提高 #1」：Ode 施放时把 `cast_param` 第 0 项以万分位存进资源，再把增伤只挂到当前同袍身上；换同袍由 `bondmate_ending_takes_its_personal_buffs` 先摘旧副本，再由 `earth_ode_boost_follows_the_new_bondmate` 把同一资源值挂给新同袍。⭐ 修正旧实现把它误读成 0.12%（0.0012）且只给施放时的旧持有者；旧测试同步改为真实技能行读数。"
     },
     {
       "on": "BATTLE_START",
@@ -302,7 +1296,7 @@
         }
       ],
       "source": "1414 丹恒•腾荒 星魂 4 金石立誓，此身为舟: 「【同袍】受到的伤害降低20%。」",
-      "_note": "「【同袍】受到的伤害降低 **20%**」= `SKILL_CAST` + actor==self + min_eidolon4 → 每次战技指定同袍后：先 `REMOVE_STATE buff:char:1414/comrade_reduction target:all_allies` 清掉上一任同袍的减伤，再 `MODIFY_DAMAGE_TAKEN percent:-0.2 permanent buff:char:1414/comrade_reduction coexist target:all_allies target_when:[\"target has_state char:1414/comrade\"]` 只给新同袍挂。⚠ 一开始写 BATTLE_START + while_holder_state:同袍 实测不生效（ratio 1.0，状态在战后新增不刷新 gate），改成战技时点的显式移除+按 target_when 重挂。判据 `PermansorTerraeTest.hisFourthEidolonLowersDamageTakenForTheBondmate`。",
+      "_note": "「【同袍】受到的伤害降低 20%」：每次战技先清旧 `comrade_reduction` 再只给当前同袍挂 `percent:-0.2`；换同袍或同袍状态结束时由 `bondmate_ending_takes_its_personal_buffs` 立刻摘掉旧副本，不依赖回合边界门。",
       "when": [
         "actor == self"
       ]
@@ -415,6 +1409,131 @@
       ],
       "source": "1414 丹恒•腾荒 星魂 6 草木微尘皆入梦中: 「场上存在【同袍】时，使敌方全体受到的伤害提高20%，…」",
       "_note": "「场上存在【同袍】时」的结束侧：STATE_ENDED + target state_ended char:1414/comrade + min6 → REMOVE_STATE `char:1414/comrade_vulnerability` target all_enemies，同袍消失后敌方不再+20%受伤。判据 `PermansorTerraeTest.hisSixthEidolonRaisesAllEnemyDamageTakenWhileABondmateExists`（终态再打回基准）。"
+    },
+    {
+      "on": "STATE_ENDED",
+      "id": "bondmate_ending_takes_its_personal_buffs",
+      "when": [
+        "target state_ended char:1414/comrade"
+      ],
+      "do": [
+        {
+          "op": "REMOVE_STATE",
+          "buff": "char:1414/empyrean_blessing",
+          "target": "all_allies"
+        },
+        {
+          "op": "REMOVE_STATE",
+          "buff": "char:1414/earth_ode_damage_bonus",
+          "target": "all_allies"
+        },
+        {
+          "op": "REMOVE_STATE",
+          "buff": "char:1414/comrade_reduction",
+          "target": "all_allies"
+        }
+      ],
+      "source": "1414 丹恒•腾荒 战技/行迹/星魂 4 与 1415 献予「大地」之诗: 同袍专属的攻击力、增伤、减伤只对最新同袍生效。",
+      "_note": "同袍状态结束时立刻撤掉挂在同袍身上的个人效果（神秀攻击、Ode 增伤、星魂 4 减伤）。它保证换同袍/丹恒倒下后旧目标不会因 `while_holder_state` 只在回合边界清理而多保留一回合；新同袍随后由各自规则重新挂上。"
+    },
+    {
+      "on": "DEATH",
+      "id": "souldragon_leaves_when_the_bondmate_falls",
+      "when": [
+        "target has_state char:1414/comrade",
+        "self_summon_count >= 1"
+      ],
+      "do": [
+        {
+          "op": "DISMISS_SUMMON",
+          "target": "summon"
+        }
+      ],
+      "source": "1414 丹恒•腾荒 天赋: 「丹恒•腾荒或【同袍】陷入无法战斗状态时【龙灵】消失。」",
+      "_note": "DEATH 事件的 target 是倒下的单位；它倒下时若仍带同袍，且丹恒的龙灵尚在，就 DISMISS_SUMMON 自己的那一个。丹恒自己倒下由引擎的 orphaned-summon 规则清掉他的龙灵。"
+    },
+    {
+      "on": "DEATH",
+      "id": "dan_heng_falling_ends_the_bondmate_mark",
+      "when": [
+        "actor == self"
+      ],
+      "do": [
+        {
+          "op": "REMOVE_STATE",
+          "buff": "char:1414/comrade",
+          "target": "all_allies"
+        },
+        {
+          "op": "REMOVE_STATE",
+          "buff": "char:1414/empyrean_blessing",
+          "target": "all_allies"
+        },
+        {
+          "op": "REMOVE_STATE",
+          "buff": "char:1414/earth_ode_damage_bonus",
+          "target": "all_allies"
+        },
+        {
+          "op": "REMOVE_STATE",
+          "buff": "char:1414/comrade_reduction",
+          "target": "all_allies"
+        },
+        {
+          "op": "REMOVE_STATE",
+          "buff": "char:1414/comrade_vulnerability",
+          "target": "all_enemies"
+        }
+      ],
+      "source": "1414 丹恒•腾荒 天赋: 「丹恒•腾荒或【同袍】陷入无法战斗状态时【龙灵】消失。」",
+      "_note": "原能力把同袍标记 `MAvatar_DanHengPT_00_LongLing` 带 `RemoveWhenCasterDead` 行为；丹恒倒下时从全体队友摘下同袍，并立刻撤掉同袍专属的神秀攻击、Ode 增伤、星魂 4 减伤与星魂 6 敌方易伤；龙灵由引擎的主人死亡清理移除。"
+    },
+    {
+      "on": "DEATH",
+      "id": "eidolon6_a_fallen_bondmate_ends_enemy_vulnerability",
+      "min_eidolon": 6,
+      "when": [
+        "target has_state char:1414/comrade"
+      ],
+      "do": [
+        {
+          "op": "REMOVE_STATE",
+          "buff": "char:1414/comrade_vulnerability",
+          "target": "all_enemies"
+        }
+      ],
+      "source": "1414 丹恒•腾荒 星魂 6 草木微尘皆入梦中: 「场上存在【同袍】时，使敌方全体受到的伤害提高20%…」",
+      "_note": "星魂 6 的『场上存在同袍时』在持有者倒下时也必须结束；这里显式在 DEATH 上撤掉敌方易伤，与 STATE_ENDED 的路径双保险且幂等。"
+    }
+  ],
+  "resources": [
+    {
+      "id": "char:1414/earth_ode_attack_charges",
+      "max": 2147483647,
+      "initial": 0,
+      "source": "1415 昔涟 忆灵技能 25 献予「大地」之诗: 「使【龙灵】的下3次攻击造成…相应属性附加伤害」——每次龙灵强化追击花 1 次。",
+      "note": "施放时按 `cast_param` 第 2 项重置（当前 3）；不是常驻层数，而是下一次大地之诗施放覆盖的设置。"
+    },
+    {
+      "id": "char:1414/earth_ode_empowered_action",
+      "max": 1,
+      "initial": 0,
+      "source": "1415 昔涟 忆灵技能 25 献予「大地」之诗: 「使龙灵下一次行动时获得丹恒•腾荒终结技的强化效果…不消耗丹恒•腾荒终结技的强化次数。」",
+      "note": "1=龙灵的下一次行动由大地之诗免费强化；行动后清零。与终结技自身的强化次数分开保存，才能不消耗后者。"
+    },
+    {
+      "id": "char:1414/earth_ode_shield_ratio_bp",
+      "max": 2147483647,
+      "initial": 0,
+      "source": "1415 昔涟 忆灵技能 25 献予「大地」之诗: 「…等同【同袍】护盾量 #4 的相应属性附加伤害」——施放时用 cast_param 第 3 项（Lv6=0.8，Lv10=1.12）以万分位保存，供后续龙灵攻击读取。",
+      "note": "万分位小数（0.8 → 8000），配合 NumberProvider resource 的 basis_points 读回。"
+    },
+    {
+      "id": "char:1414/earth_ode_damage_ratio_bp",
+      "max": 2147483647,
+      "initial": 0,
+      "source": "1415 昔涟 忆灵技能 25 献予「大地」之诗: 「当丹恒•腾荒持有【献予「大地」之诗】时，【同袍】造成的伤害提高 #1」——施放时用 cast_param 第 0 项以万分位保存。",
+      "note": "万分位小数（Lv6 的 0.24 → 2400），配合 NumberProvider resource 的 basis_points 读回；换同袍时用它重挂同一数值。"
     }
   ]
 }

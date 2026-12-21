@@ -4526,6 +4526,76 @@
       ],
       "zh": "书中折花·本次终结技强化",
       "key": "char:1505/pages_to_petals_active"
+    },
+    {
+      "name": "char:1414/earth_ode_attack_charges",
+      "owner": "1414",
+      "kind": "char",
+      "used_by": [
+        "1414"
+      ],
+      "zh": "大地之诗余下攻击次数",
+      "key": "char:1414/earth_ode_attack_charges"
+    },
+    {
+      "name": "char:1414/earth_ode_empowered_action",
+      "owner": "1414",
+      "kind": "char",
+      "used_by": [
+        "1414"
+      ],
+      "zh": "大地之诗下一次行动强化",
+      "key": "char:1414/earth_ode_empowered_action"
+    },
+    {
+      "name": "char:1414/earth_ode_shield_ratio_bp",
+      "owner": "1414",
+      "kind": "char",
+      "used_by": [
+        "1414"
+      ],
+      "zh": "大地之诗护盾倍率(万分位)",
+      "key": "char:1414/earth_ode_shield_ratio_bp"
+    },
+    {
+      "name": "char:1414/empyrean_blessing",
+      "owner": "1414",
+      "kind": "char",
+      "used_by": [
+        "1414"
+      ],
+      "zh": "神秀同袍攻击力提高",
+      "key": "char:1414/empyrean_blessing"
+    },
+    {
+      "name": "char:1414/earth_ode_damage_bonus",
+      "owner": "1414",
+      "kind": "char",
+      "used_by": [
+        "1414"
+      ],
+      "zh": "大地之诗同袍增伤",
+      "key": "char:1414/earth_ode_damage_bonus"
+    },
+    {
+      "name": "internal:1414/souldragon_enhanced_actions",
+      "owner": "1414",
+      "kind": "internal",
+      "used_by": [
+        "1414"
+      ],
+      "zh": "龙灵强化剩余行动",
+      "key": "internal:1414/souldragon_enhanced_actions"
+    },
+    {
+      "name": "char:1414/earth_ode_damage_ratio_bp",
+      "owner": "1414",
+      "kind": "char",
+      "used_by": [
+        "1414"
+      ],
+      "zh": "大地之诗同袍增伤(万分位)",
+      "key": "char:1414/earth_ode_damage_ratio_bp"
     }
   ]
 }

@@ -20,9 +20,10 @@ import java.util.List;
  * {@code Defence} delivery and a content rule - so the aimed ally was written twice while the caster once. That duplicate is gone
  * (the curated entry was dropped, and {@code CAST_SKILL} now accepts a rule-delivered cast), so the party loop cannot be a variable.
  *
- * <p><b>Why not "cast 2 = 2 x cast 1".</b> His ATK does not stay put: the first cast applies 【同袍】 and his own traces move the
- * number, so the second grant is worth slightly more (measured 571.38 instead of 549.02). The criterion therefore asserts what the
- * sentence actually says: <b>each cast ADDS</b> (strictly increasing) and the total <b>stops</b> at the ceiling.
+ * <p><b>Each cast reaches the same amount.</b> The source removes the old Bondmate mark (and with it Shenxiu's ATK buff) from
+ * everyone before the new shield is computed, so the Skill reads the same ATK every time. The criterion therefore asserts what
+ * the sentence actually says: <b>each cast ADDS one Skill shield</b> and the third reaches exactly <b>300%</b>; later casts do
+ * not grow past it.
  */
 public class ShieldStackingTest {
     private static final int DHPT = 1414;
@@ -37,30 +38,24 @@ public class ShieldStackingTest {
         Battle battle = BattleFixture.started(List.of(dhpt), List.of(enemy), BattleFixture.alwaysRoll(0.0));
         Assertions.assertEquals(0.0, dhpt.getShield(), 1e-9, "precondition: he starts with no shield");
 
+        double attackAtCast = dhpt.getAttribute(AttributeType.ATTACK).get();
+        double oneCast = attackAtCast * 0.2 + 400;
+        double ceiling = oneCast * 3;
         List<Double> shields = new ArrayList<>();
         for (int i = 0; i < 6; i++) {
             battle.castImmediate(dhpt.getSkills().get(SkillType.SKILL), dhpt, List.of(dhpt));
             battle.processRequests();
             shields.add(dhpt.getShield());
         }
-        double attack = dhpt.getAttribute(AttributeType.ATTACK).get();
-        double oneCast = attack * 0.2 + 400;
-        double ceiling = oneCast * 3;
-        System.out.println("[1414-stack] atk=" + attack + " oneCast=" + oneCast + " ceiling=" + ceiling + " shields=" + shields);
+        System.out.println("[1414-stack] atk=" + attackAtCast + " oneCast=" + oneCast + " ceiling=" + ceiling + " shields=" + shields);
 
-        for (int i = 1; i < 3; i++) {
-            Assertions.assertTrue(shields.get(i) > shields.get(i - 1),
-                    "「护盾量可以叠加」 - cast " + (i + 1) + " ADDED: " + shields);
+        for (int i = 0; i < 3; i++) {
+            Assertions.assertEquals((i + 1) * oneCast, shields.get(i), oneCast * 1e-9,
+                    "「护盾量可以叠加」 - cast " + (i + 1) + " adds exactly one Skill shield: " + shields);
         }
-        // ⚠ The ceiling is applied to the UNBOOSTED arithmetic while the installed shield is boosted (`BattleDamage.boostedShield`,
-        // the relic/trace "provided shield +X%"), so the total APPROACHES the ceiling instead of landing on it: 1695.13 → 1725.70 →
-        // 1725.92 → 1725.96 against 1725.96. The clause is "does not exceed 300%", which holds; the last few tenths are the boost
-        // living in the other space and are registered on the character.
-        Assertions.assertTrue(shields.get(3) > shields.get(2), "still growing towards the cap: " + shields);
-        Assertions.assertTrue(shields.get(5) - shields.get(4) < ceiling * 0.01,
-                "by the sixth cast the growth has stopped: " + shields);
-        Assertions.assertTrue(shields.get(5) <= ceiling * 1.0001,
-                "「最高不超过当前战技提供的护盾量的 300%」: " + shields.get(5) + " vs ceiling " + ceiling);
-        Assertions.assertTrue(shields.get(5) > oneCast * 2.5, "and it really did stack up: " + shields);
+        for (int i = 3; i < 6; i++) {
+            Assertions.assertEquals(ceiling, shields.get(i), oneCast * 1e-9,
+                    "「最高不超过当前战技提供的护盾量的 300%」: cast " + (i + 1) + " stops at the ceiling");
+        }
     }
 }

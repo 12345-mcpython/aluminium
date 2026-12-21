@@ -13,11 +13,14 @@ import org.junit.jupiter.api.Test;
 import java.util.List;
 
 /**
- * "当他持有[献予'大地'之诗]时，[同袍]造成的伤害提高 0.12%".
+ * "当丹恒•腾荒持有[献予'大地'之诗]时，[同袍]造成的伤害提高 #1".
+ *
+ * <p>The ode is cast by slot 25 at its configured level (six), whose skill row is 0.24, not the
+ * 0.0012 (0.12%) the old test had read as a percent instead of a fraction.
  */
 public class EarthOdeRaisesTheBondmatesDamageTest {
     @Test
-    public void theBondmateGainsTheSmallBoost() {
+    public void theBondmateGainsThePoemsDamageBoost() {
         Character cyrene = CharacterFactory.create(1415, 80);
         Character him = CharacterFactory.create(1414, 80);
         Character ally = CharacterFactory.create(1405, 80);
@@ -42,6 +45,7 @@ public class EarthOdeRaisesTheBondmatesDamageTest {
         battle.processRequests();
         double after = battle.characters().get(2).getAttribute(AttributeType.ALL_DAMAGE_TYPE_BOOST).get();
         System.out.println("[earth_boost] the bondmate's damage boost reads " + before + " -> " + after);
-        Assertions.assertEquals(0.0012, after - before, 1e-9, "0.12% lands on the 【char:1414/comrade】 (Bondmate) holder");
+        Assertions.assertEquals(0.24, after - before, 1e-9,
+                "cast_param #1 = 0.24 lands on the current 【char:1414/comrade】 (Bondmate) holder");
     }
 }
