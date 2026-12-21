@@ -3,6 +3,7 @@ package com.laosun.aluminium.test.trigger;
 
 import com.laosun.aluminium.engine.Battle;
 import com.laosun.aluminium.model.EffectSpec;
+import com.laosun.aluminium.op.TriggerOperator;
 import com.laosun.aluminium.model.TriggerSpec;
 import com.laosun.aluminium.data.TriggerTables;
 import com.laosun.aluminium.enums.AttributeType;
@@ -253,6 +254,18 @@ public class TriggerTableTest {
                 .orElse(null);
     }
 
+    /**
+     * The first op declared in the roadmap but not performed yet, or {@code null} when there is none.
+     *
+     * <p>Taken from the enum rather than hard-coded for the same reason as {@link #unwiredEvent()}: wiring the
+     * last planned op must not leave this case asserting that a now-wired op is refused. The op vocabulary
+     * pin ({@code TriggerOperatorVocabularyTest}) is what keeps the list honest, so the day a new planned
+     * op appears this case covers the rejection path again without being touched.
+     */
+    private static String plannedOp() {
+        return TriggerOperator.plannedNames().stream().sorted().findFirst().orElse(null);
+    }
+
     // ==================================================================
     // 4. Fail fast: a bad table is rejected at load, not silently ignored
     // ==================================================================
@@ -319,9 +332,13 @@ public class TriggerTableTest {
                             "an unknown op is rejected and named: " + e.getMessage());
                 },
                 () -> {
+                    String planned = plannedOp();
+                    if (planned == null) {
+                        return;                  // guarded by the op vocabulary pin
+                    }
                     IllegalArgumentException e = Assertions.assertThrows(IllegalArgumentException.class,
                             () -> new TriggerTable(1,
-                                    List.of(trigger("ALLY_ATTACK", List.of(), op("REDUCE_TOUGHNESS", 1.0)))));
+                                    List.of(trigger("ALLY_ATTACK", List.of(), op(planned, 1.0)))));
                     Assertions.assertTrue(e.getMessage().contains("roadmap"),
                             "a planned-but-unwired op says what to wait for: " + e.getMessage());
                 },

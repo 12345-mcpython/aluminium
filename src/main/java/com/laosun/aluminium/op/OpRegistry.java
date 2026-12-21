@@ -79,6 +79,7 @@ public final class OpRegistry {
             new ResetRuleChanceOp(),
             new ApplyRegenOp(),
             new SuperBreakOp(),
+            new ReduceToughnessOp(),
             new BoostToughnessOp(),
             new RaiseResourceCapOp(),
             new RaiseResourceMaxOp(),

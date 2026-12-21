@@ -217,13 +217,20 @@ public class TriggerTable {
         for (int index = 0; index < specs.size(); index++) {
             TriggerSpec spec = specs.get(index);
             TriggerEvent event = resolveEvent(spec);
-            for (CompiledRule rule : compile(spec, event, index)) {
+            List<CompiledRule> compiled = compile(spec, event, index);
+            for (CompiledRule rule : compiled) {
                 collectReferencedResources(rule);
                 byEvent.computeIfAbsent(event, _ -> new ArrayList<>()).add(rule);
             }
             // "when casting the Skill and the Ultimate": the SAME compiled rules under extra events (one rule listening to several events).
             // Note: Compiled once, not per event: a second compilation would mint a second rule with the same id, which validateAmendments rightly
             // refuses as ambiguous. The primary `on` is still the one every validator reads, so this only ADDS firings.
+            //
+            // <p>Note: <b>Only THIS rule's own compiled rules are copied</b>, never the whole primary bucket. Copying the
+            // bucket made every earlier rule of the same primary event fire again on the extra event, once per rule in
+            // the file that declared `on_any` - so two rules on `TURN_START` + `on_any: [DEATH]` each fired twice on one
+            // DEATH (measured on 1321's Eidolon 6: +150% Break Effect landed twice), and a five-rule light cone fired
+            // its extra events up to fifteen times. A rule listening to two events must fire once per event.
             if (spec.getOnAny() != null) {
                 for (String extra : spec.getOnAny()) {
                     TriggerEvent other = TriggerEvent.fromString(extra);
@@ -236,8 +243,7 @@ public class TriggerTable {
                                 "on_any repeats the primary event '" + extra + "' (source: " + spec.getSource()
                                         + "); it would double-fire in one trigger");
                     }
-                    byEvent.computeIfAbsent(other, _ -> new ArrayList<>())
-                            .addAll(byEvent.getOrDefault(event, new ArrayList<>()));
+                    byEvent.computeIfAbsent(other, _ -> new ArrayList<>()).addAll(compiled);
                 }
             }
         }

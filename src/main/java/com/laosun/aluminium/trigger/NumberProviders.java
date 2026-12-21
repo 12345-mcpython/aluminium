@@ -41,6 +41,8 @@ public final class NumberProviders {
             "units",
             "original_damage", "settled_damage_this_event", "event_amount", "target_hp_lost", "damage_stance", "elation_base", "cast_applied", "shield",
             "party_resource", "energy", "skill_point", "steps",
+            // A toughness BAR read as a number: 「等同于其韧性上限 25%」 (1321 The Dahlia's Eidolon 1).
+            "toughness",
             "add", "sub", "mul", "div", "min", "max", "negate", "abs", "avg", "floor",
             "uniform", "weighted_list");
 
@@ -134,6 +136,7 @@ public final class NumberProviders {
             case "cast_applied" -> castAppliedOf(provider, ctx);
             case "party_resource" -> partyResourceOf(provider, ctx);
             case "energy" -> energyOf(provider, ctx);
+            case "toughness" -> toughnessOf(provider, ctx);
             case "skill_point" -> {
                 if (ctx.battle() == null) {
                     throw new IllegalStateException("a \"skill_point\" provider needs the battle whose points it reads");
@@ -297,6 +300,18 @@ public final class NumberProviders {
                         && !provider.getRelation().equals("max")) {
                     throw new IllegalArgumentException("\"" + field + "\" of type \"energy\" names relation \""
                             + provider.getRelation() + "\"; it is current or max" + where);
+                }
+            }
+            case "toughness" -> {
+                if (provider.getWhose() != null && !provider.getWhose().equals("owner")
+                        && !provider.getWhose().equals("target") && !provider.getWhose().equals("actor")) {
+                    throw new IllegalArgumentException("\"" + field + "\" of type \"toughness\" names whose \""
+                            + provider.getWhose() + "\"; it is owner, target or actor" + where);
+                }
+                if (provider.getRelation() != null && !provider.getRelation().equals("max")
+                        && !provider.getRelation().equals("current")) {
+                    throw new IllegalArgumentException("\"" + field + "\" of type \"toughness\" names relation \""
+                            + provider.getRelation() + "\"; it is max or current" + where);
                 }
             }
             case "skill_point" -> {
@@ -708,6 +723,35 @@ public final class NumberProviders {
             case "max" -> unit.getMaxEnergy();
             default -> throw new IllegalStateException("an \"energy\" provider names relation \"" + relation
                     + "\"; it is current or max");
+        };
+    }
+
+    /**
+     * A unit's toughness bar: {@code {"type": "toughness", "whose": "target", "relation": "max"}}.
+     *
+     * <p>{@code max} is the default, because that is the number a sentence scales by (「等同于其韧性上限 25%」);
+     * {@code current} reads the points still on the bar. Only an enemy has a bar, so asking a character for one is
+     * loud rather than a fabricated zero.
+     */
+    private static double toughnessOf(NumberProvider provider, TriggerContext ctx) {
+        String whose = provider.getWhose() == null ? "owner" : provider.getWhose().trim();
+        CanHit unit = switch (whose) {
+            case "owner" -> ctx.owner();
+            case "target" -> ctx.target();
+            case "actor" -> ctx.actor();
+            default -> throw new IllegalStateException("a \"toughness\" provider names whose \"" + whose
+                    + "\"; it is owner, target or actor");
+        };
+        if (!(unit instanceof com.laosun.aluminium.entity.Enemy enemy)) {
+            throw new IllegalStateException("a \"toughness\" provider reads "
+                    + (unit == null ? "nobody" : unit.getName()) + ", which has no toughness bar; only an enemy has one");
+        }
+        String relation = provider.getRelation() == null ? "max" : provider.getRelation().trim();
+        return switch (relation) {
+            case "max" -> enemy.maxToughness();
+            case "current" -> enemy.currentToughness();
+            default -> throw new IllegalStateException("a \"toughness\" provider names relation \"" + relation
+                    + "\"; it is max or current");
         };
     }
 

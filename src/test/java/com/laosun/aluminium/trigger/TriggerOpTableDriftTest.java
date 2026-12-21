@@ -24,8 +24,8 @@ import java.util.regex.Pattern;
  * refused at load time, i.e. the doc advertises something the engine cannot do. The code-only half is invisible to
  * the author reading the closed set, which is exactly how the nine were lost.
  *
- * <p>⚠ {@code REDUCE_TOUGHNESS} is declared but not wired, so it belongs to {@code plannedNames()}; it must not appear
- * in the block. The bidirectional check enforces that without naming it here, so this guard holds no second list.
+ * <p>⚠ A declared-but-unwired op belongs to {@code plannedNames()} and must not appear in the block. The
+ * bidirectional check enforces that without naming any op here, so this guard holds no second list.
  */
 public class TriggerOpTableDriftTest {
 

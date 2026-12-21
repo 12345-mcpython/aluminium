@@ -347,6 +347,28 @@ public class Enemy extends CanHit {
     }
 
     /**
+     * The toughness bar's ceiling ({@code maxStance}), for a sentence that scales by it.
+     *
+     * <p>Reader: 1321 The Dahlia's Eidolon 1, whose fixed toughness reduction is 「等同于其韧性上限 25%」. It is a
+     * READER of the bar and not a second way to change it: {@link #reduceStance(double)} stays the only way points
+     * leave the bar.
+     *
+     * @return the maximum toughness (0 when the monster has no bar at all)
+     */
+    public double maxToughness() {
+        return maxStance;
+    }
+
+    /**
+     * The points still on the toughness bar ({@code stance}) - the same quantity {@link #reduceStance(double)} drains.
+     *
+     * @return the current toughness (0 once broken, or when the monster has no bar)
+     */
+    public double currentToughness() {
+        return stance;
+    }
+
+    /**
      * Toughness reduction (called once per damage segment).
      *
      * <p><b>Reaching zero does not break automatically</b> - the break judgement has to

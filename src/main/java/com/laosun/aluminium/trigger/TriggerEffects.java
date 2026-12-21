@@ -24,6 +24,7 @@ import com.laosun.aluminium.op.CommandSummonArgs;
 import com.laosun.aluminium.op.DispelArgs;
 import com.laosun.aluminium.op.ExtendBuffArgs;
 import com.laosun.aluminium.op.MagnitudeArgs;
+import com.laosun.aluminium.op.ReduceToughnessArgs;
 import com.laosun.aluminium.op.ModifyAttrArgs;
 import com.laosun.aluminium.op.OpContext;
 import com.laosun.aluminium.op.RemoveStackArgs;
@@ -1287,6 +1288,38 @@ public final class TriggerEffects {
             }
             ctx.battle().applyAdditionalDamage(attacker, target, source.getElement(), base,
                     null, null, DamageType.SUPER_BREAK, source.getCastCategory());
+        }
+    }
+
+    /**
+     * {@code REDUCE_TOUGHNESS}: a FIXED number of points off a target's toughness bar, with no damage behind it
+     * ("额外造成 20 点火属性固定削韧" / "额外造成等同于其韧性上限 25% 的固定削韧").
+     *
+     * <p>It goes through {@code Battle.reduceToughness}, so the engine's one weakness rule, the break judgement and
+     * the break damage behave exactly as they do for a skill's own reduction; only the damage instance is absent.
+     * The attacker is the event's actor when there is one (the clause hangs off somebody else's attack) and the rule
+     * owner otherwise, so a break caused here is credited to the unit that was attacking.
+     */
+    public static void reduceToughness(OpContext ctx, ReduceToughnessArgs args) {
+        BattlePort battle = ctx.battle();
+        if (battle == null) {
+            return;
+        }
+        CanHit attacker = ctx.firing().actor() != null ? ctx.firing().actor() : ctx.firing().owner();
+        if (attacker == null) {
+            return;
+        }
+        double points = args.magnitude().getValue() != null
+                ? TriggerMagnitudes.valueOf(args.magnitude(), ctx.firing())
+                : TriggerInterpreter.scaledAmount(args.magnitude(), ctx.firing());
+        if (points <= 0) {
+            return;
+        }
+        DamageElement element = TriggerMagnitudes.elementOf(args.magnitude(), null, attacker);
+        for (CanHit target : ctx.targets()) {
+            if (target instanceof com.laosun.aluminium.entity.Enemy enemy && battle.enemies().contains(enemy)) {
+                battle.reduceToughness(attacker, enemy, element, points, null, args.ignoreWeakness());
+            }
         }
     }
 

@@ -24,6 +24,34 @@ public final class TriggerVocabulary {
      * <p>`random_absent` -- "add 1 random attribute weakness, preferentially adding a weakness the target does not yet have" (character 1405).
      */
     public static final Set<String> SPECIAL_ELEMENTS = Set.of("party_first", "random_absent");
+
+    /**
+     * The element source that names a STATE instead of an element: {@code holders_of:<STATE>} - every element held by
+     * the living units on the rule owner's side carrying that state ("添加所有【共舞者】属性的弱点", 1321 The Dahlia's
+     * Ultimate 【败谢】).
+     *
+     * <p>It is a family by prefix rather than a third member of {@link #SPECIAL_ELEMENTS}, because the state is data:
+     * a closed set could not hold one entry per state name.
+     */
+    public static final String HOLDERS_OF_ELEMENT_PREFIX = "holders_of:";
+
+    /**
+     * Whether a name is one of the element SOURCES (rather than a real element), so the loader can refuse a typo
+     * at load time instead of at the first firing.
+     *
+     * @param named the element field as written
+     * @return {@code true} for a named source or a non-blank {@code holders_of:<STATE>}
+     */
+    public static boolean isElementSource(String named) {
+        if (named == null || named.isBlank()) {
+            return false;
+        }
+        if (SPECIAL_ELEMENTS.contains(named)) {
+            return true;
+        }
+        return named.startsWith(HOLDERS_OF_ELEMENT_PREFIX)
+                && !named.substring(HOLDERS_OF_ELEMENT_PREFIX.length()).isBlank();
+    }
     /**
      * Ops the engine can perform, derived from {@link TriggerOperator}.
      *

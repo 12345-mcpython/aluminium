@@ -142,7 +142,7 @@ _note  _source  _status  _gaps  _divergences  _changelog  _literal_reason  _comm
 | 字段 | 类型 | 作用 |
 |---|---|---|
 | **`on`** | string | 触发事件（§4）。必填 |
-| **`on_any`** | string[] | 多个事件共用一个 `do`；与 `on` 二选一 |
+| **`on_any`** | string[] | 附加事件：`on` 必填；本条规则在 `on` 与 `on_any` 列出的**每个事件上各触发一次**（同文件里别的规则不会被带进来）。`on_any` 不得重复 `on`，装载期拒绝 |
 | **`when`** | array | 条件（§3）。每一项是 DSL 字符串**或**谓词对象；全部满足才触发；省略 = 无条件 |
 | **`id`** | string | 规则名。`MODIFY_RULE` / `RESET_RULE_CHANCE` / `RESET_TRIGGER_LIMIT` 靠它点名 |
 | **`do`** | object[] | 效果（§5）。必填 |
@@ -424,7 +424,7 @@ _note  _source  _status  _gaps  _divergences  _changelog  _literal_reason  _comm
 
 ## 5. 效果
 
-### 5.1 引擎能执行的 op（wired 闭集，共 77 个）
+### 5.1 引擎能执行的 op（wired 闭集，共 78 个）
 
 ```
 ABSORB_DAMAGE            ADD_DAMAGE               ADD_ELEMENTAL_WEAKNESS   ADD_STACK
@@ -449,6 +449,7 @@ RESET_RULE_CHANCE        RESET_TRIGGER_LIMIT      RESIST_DEBUFF            RESTO
 RETURN
 SET_HP                   SET_STACKS               SHARE_DAMAGE             SHIELD
 SPEND_RESOURCE           SPEND_STEPS              START_COUNTDOWN          SUMMON
+REDUCE_TOUGHNESS
 SUMMON_SERVANT           SUPER_BREAK              TAUNT                    TICK_DOT
 WAIVE_SKILL_COST
 ```
@@ -462,7 +463,8 @@ WAIVE_SKILL_COST
 - **`SET_HP`**：把一个单位的**当前生命直接设为**给定数值（`scale` + `percent` 或 `value`，不低于 1 点）。**降低**会发
   `HP_CONSUMED`（1205 的天赋充能、累计损失生命和星魂 4 都据此读到“把当前生命设为 50%”），**升高静默**——它不是 `HEAL`，
   不吃受疗加成、不触发「接受治疗后」的转化。读者：1205 终结技。
-- `REDUCE_TOUGHNESS` 是**声明了但还没实现**的 op；写它会装载期报错并说明原因。
+- **`REDUCE_TOUGHNESS`**：**固定点数**削韧，**背后没有伤害实例**（「额外造成 20 点火属性固定削韧」）。数值照常写 `amount` / `scale`+`percent` 或 `value` 提供器（「等同于其韧性上限 25%」= `toughness` 读者）。它走 `Battle.reduceToughness`，所以弱点判定、击破与击破伤害和技能自带的削韧**同一条口径**；`element` 缺省取攻击者自己的属性，`ignoreWeakness: true` 则不看弱点照削。攻击者是事件的 `actor`（条款挂在别人攻击上时），没有则规则主人。读者：1321 行迹「弃旧，恋新」与星魂 1。
+- **`ADD_ELEMENTAL_WEAKNESS` 的元素来源**：除元素名外还有 `party_first`、`random_absent` 与 **`holders_of:<状态>`** —— 规则主人一侧**存活的**该状态持有者各自的属性（去重、按站位顺序）；没有人持有时**什么都不加**（不报错）。读者：1321 终结技【败谢】「添加所有【共舞者】属性的弱点」。
 - **`SHARE_DAMAGE`**（只在 `DEALING_DAMAGE` 上）：`{"percent": 0.65, "target": "self"}` 表示「这一发的 65% **由目标承担**」—— 本发只保留 35%，并按**同元素/同攻击者/同 65% 基数**给 `target` 另开一发（走它自己的防御/抗性区，结算在当次之后）。读者：1208 符玄【穷观阵】。
 - `REPLACE_SKILL` 有两个方向：**装上**（`skill` + `skill_id` + 一个寿命）与 **`"remove": true`**（把该槽位的替换取下、恢复原来的行；不带 `skill_id`、不带寿命）。重复装上**同一**替换是 no-op（否则第二个会把强化行记成「原始」，卸下时反而装回去）。替换技能沿用**当前槽位的技能表**（`Skill.atSlot`）——`enhanced_skills` 角色的强化普攻读当前行；构造裸 `DefaultSkill` 会退回基座行。读者：1111 卢卡「≥2 层时强化 / <2 层时恢复」、1205 强化普攻。
 - **`RAISE_SKILL_MULTIPLIER`**：把**某个槽位的技能行份额**乘上去（`{ "skill": "ULTRA", "percent": 2.4 }` ⇒ 那一行的倍率 ×3.4）—— 句子的形状是「终结技的**伤害倍率**提高 240%」，它既不是增伤区（`BOOST_DAMAGE` 会与元素/全属性增伤**相加**，实测落在错的区里）也不是规则（`MODIFY_RULE` 只改规则，而这一发伤害来自**技能行**）⇒ 只有**结算处**能乘。可选 `min_enemies` / `max_enemies` 是**敌方数量窗口**，在**读行份额的那一刻**求值 ⇒ 「3+/2/1 名时分别提高 140%/250%/400%」用三条**互斥窗口**写。读者：1412 星魂 4、1401 星魂 6 后半。
@@ -639,6 +641,7 @@ WAIVE_SKILL_COST
 | `cast_applied` | `state` | 本次施放实际施加了该状态的次数 |
 | `party_resource` | `resource` | 战利品级的队伍计数器 |
 | `energy` | `whose`（+ `relation`） | 能量条：`current`（默认）/ `max` |
+| `toughness` | `whose`（`owner` / `target` / `actor`）+ `relation` | 敌方**韧性条**：`max`（默认，韧性上限）/ `current`（当前剩余）；读到非敌方单位报错 |
 | `shield` | `whose`（`owner` / `target` / `actor` / `holder_of:<状态>`） | 该单位的实时护盾值；`holder_of:` 查存活持有者，找不到则报错 |
 | `skill_point` | — | 战技点 |
 | `steps` | `counter` + `step` | 阶梯计数 `floor(值 / 步长)` |
@@ -731,7 +734,6 @@ WAIVE_SKILL_COST
 | 装载期 | 不认识的事件 / op / 条件变量 / `target` / `scale` / 属性 ⇒ 抛异常并列出合法值 |
 | 装载期 | `schema` 不是 1 / `character` 与 cid 不符 / 未知注解键 / `when` 项既不是字符串也不是对象 ⇒ 报错 |
 | 装载期 | `value` 与旧字段同时写、`value` 用在只读 share 的 op、provider 形状不对 ⇒ 报错 |
-| 装载期 | `REDUCE_TOUGHNESS` ⇒ 报错并说明“前置能力未落地” |
 | 装载期 | 条件变量拼错 ⇒ 报错（不再是“当假”） |
 
 ⚠ 设计目标是“没有症状的错误一个都不留”：**拒绝一条规则**远好于**接受它并静默算出错误的数**。

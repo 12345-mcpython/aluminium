@@ -149,9 +149,15 @@ public enum TriggerOperator {
      */
     REGISTER_HEAL_BONUS(true),
     /**
-     * Declared in the roadmap; its prerequisite phase has not landed, so nothing performs it.
+     * Take a FIXED number of points off a target's toughness bar, dealing no damage: 「额外造成 20 点火属性固定削韧」
+     * (1321 The Dahlia's trace) and 「额外造成等同于其韧性上限 25% 的固定削韧」 (her Eidolon 1).
+     *
+     * <p><b>Why it is not {@code DAMAGE} with a {@code stance}.</b> That pairing settles a damage instance AND
+     * reduces toughness; these sentences reduce toughness and deal nothing, so writing them as damage would add a
+     * number the text never states. It goes through {@code Battle.reduceToughness}, so the weakness gate, the break
+     * judgement and the break damage are the engine's own.
      */
-    REDUCE_TOUGHNESS(false),
+    REDUCE_TOUGHNESS(true),
     REMOVE_BUFF(true),
     REMOVE_RESOURCE(true),
     REMOVE_STACK(true),

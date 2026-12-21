@@ -51,12 +51,13 @@ public class TriggerOperatorVocabularyTest {
             "GAIN_RANDOM_RESOURCE",
             "APPLY_RANDOM_DOT",
             "SPEND_LEAST_RESOURCE",
-            "TICK_DOT", "WAIVE_SKILL_COST", "RESTORE_SKILL_POINTS_FROM_RESOURCE");
+            "TICK_DOT", "WAIVE_SKILL_COST", "RESTORE_SKILL_POINTS_FROM_RESOURCE",
+            "REDUCE_TOUGHNESS");
 
     /**
      * Declared in the roadmap, not yet performed. A rule naming one is refused with the reason.
      */
-    private static final List<String> PLANNED = List.of("REDUCE_TOUGHNESS");
+    private static final List<String> PLANNED = List.of();
 
     @Test
     public void theVocabularyIsExactlyThePinnedSet() {

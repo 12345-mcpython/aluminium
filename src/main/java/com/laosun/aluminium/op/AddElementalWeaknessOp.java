@@ -47,10 +47,11 @@ public final class AddElementalWeaknessOp implements OpHandler<AddElementalWeakn
         }
         // Refused HERE, not at run time: an unknown element that only blows up when the rule finally fires is exactly
         // the silent mistake this library keeps closing.
-        if (!TriggerVocabulary.SPECIAL_ELEMENTS.contains(args.element())
+        if (!TriggerVocabulary.isElementSource(args.element())
                 && DamageElement.fromString(args.element()) == null) {
             throw new IllegalArgumentException("Op " + op().name() + " names element \"" + args.element()
-                    + "\", which is neither a DamageElement nor one of " + TriggerVocabulary.SPECIAL_ELEMENTS
+                    + "\", which is neither a DamageElement, one of " + TriggerVocabulary.SPECIAL_ELEMENTS
+                    + ", nor a \"" + TriggerVocabulary.HOLDERS_OF_ELEMENT_PREFIX + "<STATE>\" source"
                     + " (source: " + rule.getSource() + ")");
         }
         if (args.resistanceDown() != null) {
@@ -76,6 +77,11 @@ public final class AddElementalWeaknessOp implements OpHandler<AddElementalWeakn
     @Override
     public void apply(OpContext ctx, AddElementalWeaknessArgs args) {
         String named = args.element();
+        if (named.startsWith(TriggerVocabulary.HOLDERS_OF_ELEMENT_PREFIX)) {
+            insertEach(ctx, args, elementsOfHolders(ctx,
+                    named.substring(TriggerVocabulary.HOLDERS_OF_ELEMENT_PREFIX.length()).trim()));
+            return;
+        }
         DamageElement weakness;
         if ("party_first".equals(named)) {
             weakness = ctx.battle() == null || ctx.battle().characters().isEmpty()
@@ -102,8 +108,46 @@ public final class AddElementalWeaknessOp implements OpHandler<AddElementalWeakn
             }
             throw new IllegalStateException("Op ADD_ELEMENTAL_WEAKNESS names an element that is not a DamageElement");
         }
+        insertEach(ctx, args, List.of(weakness));
+    }
+
+    /**
+     * The elements held by the living units on the rule owner's side that carry {@code state}, in side order and
+     * without repeats.
+     *
+     * <p>Nobody holding the state is a legal state of the world (「添加所有【共舞者】属性的弱点」 with no partner yet), so
+     * the answer is an empty list and the insertion does nothing.
+     */
+    private static List<DamageElement> elementsOfHolders(OpContext ctx, String state) {
+        List<DamageElement> elements = new ArrayList<>();
+        if (ctx.battle() == null || ctx.firing().owner() == null) {
+            return elements;
+        }
+        for (CanHit holder : ctx.battle().getSideOf(ctx.firing().owner())) {
+            if (holder == null || holder.isDeath() || !holder.getBuffManager().hasState(state)) {
+                continue;
+            }
+            if (holder instanceof com.laosun.aluminium.entity.Character character
+                    && character.getElement() != null && !elements.contains(character.getElement())) {
+                elements.add(character.getElement());
+            }
+        }
+        return elements;
+    }
+
+    /**
+     * Insert every element the victim does not already have; a repeat is not an insertion, so it neither re-fires
+     * {@code WEAKNESS_ADDED} nor re-applies the reduction that rides the insertion.
+     */
+    private static void insertEach(OpContext ctx, AddElementalWeaknessArgs args, List<DamageElement> weaknesses) {
         for (CanHit victim : ctx.targets()) {
-            if (victim instanceof Enemy enemy && !enemy.isWeakTo(weakness)) {
+            if (!(victim instanceof Enemy enemy)) {
+                continue;
+            }
+            for (DamageElement weakness : weaknesses) {
+                if (enemy.isWeakTo(weakness)) {
+                    continue;
+                }
                 if (args.turns() != null && args.turns() > 0) {
                     enemy.addWeakness(weakness, args.turns());
                 } else {
