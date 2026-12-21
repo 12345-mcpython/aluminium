@@ -227,6 +227,7 @@
   实例槽（`Damage.addPenetration`，叠加在 `resist` 之前只影响当前这一发）；读者 1221 星魂 6 的物理属性抗性穿透
   （判据 `InstancePenetrationModifierTest`、`YunliCompletionTest`）。
   `on_any` 只把**该规则自己**编译出的条件/效果复制到额外事件，不再把同一主事件桶里的其他规则一起搬过去；一条监听两个事件的规则每个事件各触发一次（读者 1321 星魂 6，判据 `OnAnyFiresOncePerEventTest`）。
+  `ADD_STACK` 的 `base_chance` 对一批 `amount` 层只掷一次骰（成功整批落下，失败一层不落）；可选 `repeat_until_fail`（0..1）在一次成功后把基础概率乘以该系数继续施加、首次失败即停（至多 99 次），读者 1307 秘技的 150%→75%→…链，判据 `RepeatUntilFailStackTest`。
 
 ### 3.8 最新缺口六族（按机制排，不按角色）
 

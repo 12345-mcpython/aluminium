@@ -693,9 +693,11 @@ WAIVE_SKILL_COST
 | **`base_chance`** | 基础概率，会被效果抵抗削减；100% 不是保证 |
 | `when` | 效果级局部条件（与规则条件同一 DSL，判定的是规则作用域）；不成立只跳过本效果，邻居效果仍执行 |
 | `target_when` | 筛选受术者的条件 |
-| **`counts_as`** / `counts_as_requires` | 这个效果**创建出来的那层 buff** 还回答哪些**别的状态名** / 仅在持有者也有某状态时才回答（读者 1307：【奥迹】⇒ 风化；【揭露】⇒ 裂伤/灼烧/触电，前提是同一敌人也有【奥迹】）|
+| **`counts_as`** / `counts_as_requires` | 这个效果**创建出来的那层 buff** 还回答哪些**别的状态名** / 仅在持有者也有某状态时才回答（读者 1307 强化后：【奥迹】的每一层 ⇒ 风化/裂伤/灼烧/触电四态；`counts_as_requires` 的读者是带前置状态的别名）|
+| **`repeat_until_fail`** | `ADD_STACK` 专用：一次成功施加后把基础概率乘以这个系数（严格 0..1）再试，首次失败即停（最多 99 次）；须与 `base_chance` / `base_chance_from_skill_param` 同写。读者 1307 秘技「重复此效果直到未能成功…每次的基础概率等同于上一次成功时的 50%」，判据 `RepeatUntilFailStackTest` |
 
 ⚠ 不写 `base_chance` = 直接附着、不判定；写了就一定会被抵抗削减。引擎无法表达“100% 基础概率且仍可抵抗”。
+⚠ `ADD_STACK` 的 `base_chance` 对一批 `amount` 层**只掷一次骰**（成功则整批落下，失败则一层都不落）；`repeat_until_fail` 的每一次重试也只掷一次。
 ⚠ `per_stack` 在 `MODIFY_ATTR` 上是每层增量，`self_stacks:` / `target_stacks:` 读的是层数。
 
 ⚠ **`counts_as` 是「问题的答案」，不是第二个 buff**：「处于【奥迹】状态时，**也会被视为**陷入了风化状态」不能写成 `APPLY_DOT` —— 那会真的每回合多结算一次风伤。别名**挂在创建出来的那一层上**（只有 `APPLY_BUFF` 与 `ADD_STACK` 能写，其它 op 装载期拒绝），所以**层数清零它就答「否」**；`has_state` / `any_enemy has_state` / `all_enemies_with_state:` 这些问状态的判词都会读到它，而 `stacksOf` **不**读（层数仍是层数）。`counts_as_requires` 是给「**同时**处于某状态才算」准备的：没有它，别名的授权范围会从「有【奥迹】的【揭露】目标」放大成「所有【揭露】目标」，而那种错**没有症状**。⚠ 别名链有深度上限（4 层），成环的数据答「否」而不是死循环。
