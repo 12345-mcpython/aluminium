@@ -961,6 +961,16 @@
       "key": "char:1307/epiphany"
     },
     {
+      "name": "char:1307/e1_res_down",
+      "owner": "1307",
+      "kind": "char",
+      "used_by": [
+        "1307"
+      ],
+      "zh": "星魂1按属性减抗修饰",
+      "key": "char:1307/e1_res_down"
+    },
+    {
       "name": "char:1308/residual_dream",
       "owner": "1308",
       "kind": "char",
@@ -3839,26 +3849,6 @@
       ],
       "zh": "充能计数",
       "key": "internal:1223/charge_count"
-    },
-    {
-      "name": "internal:1307/arcana_keep_allowance",
-      "owner": "1307",
-      "kind": "internal",
-      "used_by": [
-        "1307"
-      ],
-      "zh": "奥迹不重置额度",
-      "key": "internal:1307/arcana_keep_allowance"
-    },
-    {
-      "name": "internal:1307/epiphany_energy_allowance",
-      "owner": "1307",
-      "kind": "internal",
-      "used_by": [
-        "1307"
-      ],
-      "zh": "揭露能量额度",
-      "key": "internal:1307/epiphany_energy_allowance"
     },
     {
       "name": "internal:1315/e2_triggered_this_turn",
