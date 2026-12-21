@@ -4756,6 +4756,56 @@
       ],
       "zh": "秘技本次攻击伤害提高窗口",
       "key": "internal:1221/technique_boost"
+    },
+    {
+      "name": "char:1501/livestream",
+      "owner": "1501",
+      "kind": "char",
+      "used_by": [
+        "1501"
+      ],
+      "zh": "直播连线",
+      "key": "char:1501/livestream"
+    },
+    {
+      "name": "char:1501/trap_count",
+      "owner": "1501",
+      "kind": "char",
+      "used_by": [
+        "1501"
+      ],
+      "zh": "互动陷阱次数",
+      "key": "char:1501/trap_count"
+    },
+    {
+      "name": "char:1501/thrill",
+      "owner": "1501",
+      "kind": "char",
+      "used_by": [
+        "1501"
+      ],
+      "zh": "爆点",
+      "key": "char:1501/thrill"
+    },
+    {
+      "name": "char:1501/gift_red",
+      "owner": "1501",
+      "kind": "char",
+      "used_by": [
+        "1501"
+      ],
+      "zh": "红红火火",
+      "key": "char:1501/gift_red"
+    },
+    {
+      "name": "char:1501/gift_gray",
+      "owner": "1501",
+      "kind": "char",
+      "used_by": [
+        "1501"
+      ],
+      "zh": "恍恍惚惚",
+      "key": "char:1501/gift_gray"
     }
   ]
 }

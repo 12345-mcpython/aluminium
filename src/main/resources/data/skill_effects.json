@@ -1078,6 +1078,35 @@
     }
   },
   "1501": {
+    "2": {
+      "not_a_skill": true,
+      "source": "1501 火花 战技 尖叫！火花花连线中 (150102): 「…施放本技能不视为使用战技。」",
+      "_note": "「不视为使用战技」：本行仍是 BPSKILL、仍扣 1 个战技点（随后由规则退回，与原始 Ability 的 ModifySPNew AddRatio 1 一致），但 SkillExecutor 不再播报 SKILL_CAST、载荷类别为 UNSPECIFIED。"
+    },
+    "3": {
+      "base_terms": [
+        {
+          "main": 1,
+          "attribute": "ATTACK"
+        },
+        {
+          "main": 2,
+          "attribute": "ELATION_DAMAGE_BOOST",
+          "multiply_by": "ATTACK"
+        }
+      ],
+      "source": "1501 火花 终结技 万我狂欢，镜头不要停 (150103): 「获得 2 个笑点。对敌方全体造成等同于火花（0.60*欢愉度+50.00%）攻击力的火属性伤害。」行 Lv10 = [2, 0.5, 0.6]：#2 = 0.5 是攻击力的份额、#3 = 0.6 是欢愉度的份额；#1 = 2 是笑点数（由规则发放）。",
+      "_note": "两基项相加：0.5×攻击力 + 0.6×欢愉度（ELATION_DAMAGE_BOOST，HSR.md §6.4 的 (1+欢愉度) 里的那个加成量，0 起步）。默认读法会把 #1 = 2 当倍率（200% 攻击力）且忽略欢愉度项。"
+    },
+    "9": {
+      "not_a_skill": true,
+      "castable_when": [
+        "self has_state char:1501/livestream",
+        "self_resource:char:1501/trap_count < 20"
+      ],
+      "source": "1501 火花 强化战技 互动陷阱 (150109): 「…施放本技能不视为使用战技。」；战技 尖叫！火花花连线中 (150102): 「本次技能内可以重复发动【互动陷阱】，最多发动 20 次。」",
+      "_note": "「不视为使用战技」同槽 2。可施放门：直播连线状态在场且本场直播的【互动陷阱】次数 < 20（原始 Ability 的 _SkillUseCount >= Skill02[0] = 20 时装 Skill21_Disable）。"
+    },
     "20": {
       "damage_parts": [
         {

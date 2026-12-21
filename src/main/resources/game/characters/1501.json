@@ -2,12 +2,48 @@
   "schema": 1,
   "character": 1501,
   "performance_order": 144,
-  "skill_levels": {"COMMON": 6, "ELATION_SKILL": 10, "SKILL": 10, "TALENT": 10, "ULTRA": 10},
-  "_status": "partial",
-  "_note": "（原 `level_convention` 规则的 `_note`，2026-12-02 随 `skill_levels` 迁移并入 `_gaps`：其中「本文件说明自己的数字来自哪一行」那部分已由 `skill_levels` 取代，其余是登记。）\n本文件说明自己的数字来自哪一行（M-32）。⚠⚠ **登记（本角色的绝大多数从句都卡在同一族词汇上）**：⚠⚠ **订正（2026-11-09）**：① 与 ② **作废** —— 「欢愉度」**就是** `AttributeType.ELATION_DAMAGE_BOOST`、「欢愉伤害」**就是** `DamageType.ELATION`（本文件 `_gaps` 的 ✅ 那条早已证明 ✓，见 8009/8001/1506 的同类用法 ✓）⇒ 真正还没写的只是**这两条句子本身的规则**，不是词汇；①′ 终结技「等同于火花（**0.60×欢愉度 + 50.00%**）攻击力」是一**个混合份额**（属性 × 系数 + 常数）⇒ 与 `base_terms` 同族但**基数不是行里的列值** ✗；②′ —— 天赋整段（「强化普攻…造成 **40%** 的火属性**欢愉伤害**，相邻 **20.00%**…」✗，以及「每发动 1 次【互动陷阱】…额外对**随机 1 个**受到攻击的敌方目标造成 1 次 **20.00%** 欢愉伤害」✗）；③ **「笑点」与【好活当赏】两个资源** ✗ —— 文档只说「获得 **2 个**笑点」「获得 **1 个**笑点」✓，**没有一处写上限** ✗ ⇒ ⚠ **订正（2026-11-09）**：`max` 必填不等于「必须编一个数」—— **1506 银狼LV.999 已经用 `max: 2147483647`（`Integer.MAX_VALUE`）声明过同一对资源** ✓，那正是「文档从未说会满」的既有写法 ✓ ⇒ 本条**不再是缺口** ✓，等需要它们的规则落地时照 1506 声明即可 ✓；④ **战技**「开启直播连线，使**普攻变为**…并发动 1 次【互动陷阱】，本次技能内**可以重复发动，最多发动 20 次**。施放本技能**不视为使用战技**」✗（**按状态替换技能** ✗ + 次数上限 ✗ + **改变技能的分类** ✗）；⑤ **强化战技**「使【百花齐放…】对指定敌方单体的伤害倍率**提高 20.00%**、相邻 **10.00%**，并**随机获得一种礼物**：「红红火火」2 个笑点 + 2 个战技点；「恍恍惚惚」1 个笑点」✗（**改写另一个技能的倍率** ✗ + **随机分支** ✗ + 资源 ✗）；⑥ **天赋**的进入条件「火花**持有【好活当赏】时**」✗（跨状态条件 ✗，且该状态由上面那条写不了的战技产生 ✓）；⑦ **行迹**段落**为空** ✓（文档未列 ✓）⇒ 无可写 ✓；⑧ **星魂**未读 ✗。 ⚠ **普攻钉第 6 行，其余三槽第 10 行**：文档里每个角色的普攻都写「100% 攻击力」，而普攻表的**第 6 行**才是 1.0（第 10 行是 1.4）—— 逐角色比对，文档数值全部等于第 6 行（AGENT §0.2 第 29 条）。",
+  "skill_levels": {
+    "COMMON": 6,
+    "ELATION_SKILL": 10,
+    "SKILL": 10,
+    "TALENT": 10,
+    "ULTRA": 10
+  },
+  "_status": "implemented",
+  "_note": "本文件说明自己的数字来自哪一行（M-32）：普攻/强化普攻钉第 6 行（普攻表 100% 攻击力 = COMMON Lv6），其余三槽（战技/终结技/天赋）取满级第 10 行（ELATION_SKILL Lv10）。所有份额都从 skills.json 1501 各行按当前有效等级读（percent_from_skill_param / skill_param provider / amount_from_skill_param），不抄文档的显示行数字。1501 火花 逐句核完，见每条规则的 source 与 _note 及下方 _gaps。",
   "_gaps": [
-    "✅ 「**欢愉度**」与「**欢愉伤害**」**引擎都已实现**（原登记「引擎未实现」**作废**）：`DamageType.ELATION`（伤害类型）与 `AttributeType.ELATION_DAMAGE_BOOST`（欢愉度，另有 `ELATION_DAMAGE_ADDED` 增笑）都在，1506 的整套欢愉机制就建立在它们之上。⛔ 未写的只是**1501 自己的从句**（普攻/战技/终结技/天赋与星魂 1–6）。",
-    "✅ **「笑点」与【好活当赏】没有上限 ⇒ 现在可以声明了（2026-11-09 订正）**：`max` 必填**不等于**必须编一个数 —— 1506 银狼LV.999 对**同一对资源**用的就是 `max: 2147483647`（`Integer.MAX_VALUE`），意思是「文档从未说它会满」。⇒ 本条**不再是缺口**：等这些规则（战技的【互动陷阱】、天赋的欢愉伤害、星魂）落地时，照 1506 的写法在自己的 `resources` 里声明 `笑点`（`scope: PARTY`）与【好活当赏】即可。⚠ **本轮没有顺手声明**：现在没有任何规则读它们，声明一个没人读的资源会变成「声明了但从不使用」的噪音，等第一条规则进来时一起写。"
+    "✅ **引擎新增（本轮）**：① 资源声明 `paysSkillPoints: true` —— StandardSkillPointPolicy 在 BPSKILL 扣点时优先花该角色自己的该计数器（视为消耗战技点：照常播报 SKILL_POINT_SPENT、记入 skill_point_spent_this_cast）；② `skill_effects.json` 的 `not_a_skill: true` —— 该行不播报 SKILL_CAST、载荷类别 UNSPECIFIED（仍照常收费/回能）；③ `times_from: counted_laughs` —— 按当前计入笑点数重复（规则 `times` 是上限）。",
+    "⭐ **【互动陷阱】礼物的权重**：正文只说「随机获得一种礼物」；两种礼物（红红火火 / 恍恍惚惚）按 one_of 等权抽取，原始 Ability 的保底/权重机制不在正文，不建模。",
+    "⭐ **【好活当赏】的授予**：由阿哈时刻发给参演角色（全库惯例：本引擎不模拟阿哈时刻），规则只以 `self_resource:elation:certified_banger >= 1` 为门；调用方/夹具需要自行给它点数（同 1505/1506）。",
+    "⭐ **地图层**：秘技的 10 秒【拉黑】区域与「敌人无法发现我方目标」是大地图效果 —— 项目只建模战斗内结算（进入战斗的 50% 火伤与 2 个战技点已落地）。"
+  ],
+  "resources": [
+    {
+      "id": "elation:punchline",
+      "max": 2147483647,
+      "initial": 0,
+      "scope": "PARTY",
+      "source": "1501 火花 终结技/行迹/星魂: 「获得…个笑点」「笑点为全队共享」⇒ 队伍级计数；文档未写上上限 ⇒ Integer.MAX_VALUE。"
+    },
+    {
+      "id": "elation:certified_banger",
+      "max": 2147483647,
+      "initial": 0,
+      "source": "1501 火花 天赋: 「火花持有【好活当赏】时…」；与 1505/1506 同一个计数 id；上限文档未写 ⇒ Integer.MAX_VALUE。授予走阿哈时刻（平台外），规则只读它的值。"
+    },
+    {
+      "id": "char:1501/thrill",
+      "max": 2147483647,
+      "initial": 0,
+      "paysSkillPoints": true,
+      "source": "1501 火花 欢愉技 (150120): 「使火花获得2个【爆点】，可用来抵扣火花的战技点消耗。消耗【爆点】视为消耗战技点。」；上限文档未写 ⇒ Integer.MAX_VALUE；paysSkillPoints=true ⇒ 抵扣她的战技点支付。"
+    },
+    {
+      "id": "char:1501/trap_count",
+      "max": 20,
+      "initial": 0,
+      "source": "1501 火花 战技 (150102): 「本次技能内可以重复发动【互动陷阱】，最多发动20次。」—— 上限 20 取自行内 #1；trap_count 是本次直播里互动陷阱已发动的次数（含战技附带的那一次）。"
+    }
   ],
   "rules": [
     {
@@ -20,32 +56,663 @@
         {
           "op": "DAMAGE",
           "scale": "self_attr:ATTACK",
-          "percent": 0.5,
+          "percent_from_skill_param": "TECHNIQUE:1",
           "element": "Fire",
           "target": "all_enemies"
+        },
+        {
+          "op": "GAIN_SKILL_POINT",
+          "amount_from_skill_param": "TECHNIQUE:0"
+        }
+      ],
+      "source": "1501 火花 秘技 流量变现 (150107): 「若主动攻击陷入【拉黑】状态的敌人，进入战斗后，对敌方全体造成等同于火花50%攻击力的火属性伤害，并为我方恢复2个战技点。」",
+      "_note": "伤害读秘技行（TECHNIQUE:1 = 0.5）、战技点读 TECHNIQUE:0 = 2（Lv1 = [2, 0.5, 10]）。「主动攻击【拉黑】状态敌人」是地图层条件，项目用 self has_state sys:technique 表示「用了秘技」；「一定区域内敌人陷入 10 秒【拉黑】且无法发现我方」是地图层（不建模）。"
+    },
+    {
+      "on": "CAST_SETUP",
+      "id": "skill_opens_the_livestream",
+      "when": [
+        "actor == self",
+        "from_skill_id == 2.0"
+      ],
+      "do": [
+        {
+          "op": "APPLY_BUFF",
+          "buff": "char:1501/livestream",
+          "turns": 1,
+          "target": "self"
+        },
+        {
+          "op": "REPLACE_SKILL",
+          "skill": "COMMON",
+          "skill_id": 8,
+          "turns": 1,
+          "target": "self"
+        },
+        {
+          "op": "REPLACE_SKILL",
+          "skill": "SKILL",
+          "skill_id": 9,
+          "turns": 1,
+          "target": "self"
+        },
+        {
+          "op": "GAIN_RESOURCE",
+          "resource": "char:1501/trap_count",
+          "amount": 1
+        },
+        {
+          "op": "GAIN_SKILL_POINT",
+          "amount": 1
+        }
+      ],
+      "source": "1501 火花 战技 尖叫！火花花连线中 (150102): 「开启直播连线，使普攻变为【百花齐放，胜者独享！】并发动1次【互动陷阱】，本次技能内可以重复发动【互动陷阱】，最多发动20次。施放本技能不视为使用战技。」",
+      "_note": "① 直播连线 = APPLY_BUFF char:1501/livestream（turns 1，直到本回合结束）。② 使普攻变为【百花齐放】= REPLACE_SKILL COMMON → 数据槽 8；技能按钮变【互动陷阱】= REPLACE_SKILL SKILL → 数据槽 9（原始 Ability 的 SetControlSkillMapping Skill02→Skill21 / Skill01→Skill11）。③ 发动 1 次互动陷阱 = 计数 char:1501/trap_count +1（初始即 1）。④ 原始 Skill02_Phase02 的 ModifySPNew AddRatio 1：施放扣 1 点战技点后再回 1 点，净 0 —— 用 GAIN_SKILL_POINT 1 在 CAST_SETUP 退回（此时 CastService 已收过费；真实支付的记录留在 PendingCast 上）。「不视为使用战技」由 skill_effects.json 1501/2 的 not_a_skill 承担。"
+    },
+    {
+      "on": "CAST_SETUP",
+      "id": "trap_gift_roll_on_skill",
+      "one_of": true,
+      "when": [
+        "actor == self",
+        "from_skill_id == 2.0"
+      ],
+      "do": [
+        {
+          "op": "ADD_STACK",
+          "buff": "char:1501/gift_red",
+          "amount": 1,
+          "max_stacks": 20,
+          "turns": 1,
+          "target": "self"
+        },
+        {
+          "op": "ADD_STACK",
+          "buff": "char:1501/gift_gray",
+          "amount": 1,
+          "max_stacks": 20,
+          "turns": 1,
+          "target": "self"
+        }
+      ],
+      "source": "1501 火花 强化战技 互动陷阱 (150109): 「…并随机获得一种礼物：【红红火火】：2个笑点和2个战技点。【恍恍惚惚】：1个笑点。」",
+      "_note": "初始那次【互动陷阱】的礼物：one_of 在 char:1501/gift_red / gift_gray 两个一次性层标记里等权抽一个（原文「随机获得一种礼物」，未写权重；原始 Ability 的保底权重不在正文，不建模）。层标记用 ADD_STACK 落，STACK_GAINED 的两条规则分别兑付。"
+    },
+    {
+      "on": "CAST_SETUP",
+      "id": "trap_use_counts_and_refunds",
+      "when": [
+        "actor == self",
+        "from_skill_id == 9.0"
+      ],
+      "do": [
+        {
+          "op": "GAIN_RESOURCE",
+          "resource": "char:1501/trap_count",
+          "amount": 1
+        },
+        {
+          "op": "GAIN_SKILL_POINT",
+          "amount": 1
+        }
+      ],
+      "source": "1501 火花 强化战技 互动陷阱 (150109): 「使【百花齐放，胜者独享！】…并随机获得一种礼物…施放本技能不视为使用战技。」；战技: 「…最多发动20次。」",
+      "_note": "199 的重复施放：每次 GAIN_RESOURCE trap_count 1（上限 20 在声明里；可施放门在 skill_effects.json 1501/9 的 castable_when：直播连线在场且 trap_count < 20）。战技点同槽 2 扣 1 退 1。不视为使用战技由 not_a_skill 承担。"
+    },
+    {
+      "on": "CAST_SETUP",
+      "id": "trap_gift_roll_on_trap",
+      "one_of": true,
+      "when": [
+        "actor == self",
+        "from_skill_id == 9.0"
+      ],
+      "do": [
+        {
+          "op": "ADD_STACK",
+          "buff": "char:1501/gift_red",
+          "amount": 1,
+          "max_stacks": 20,
+          "turns": 1,
+          "target": "self"
+        },
+        {
+          "op": "ADD_STACK",
+          "buff": "char:1501/gift_gray",
+          "amount": 1,
+          "max_stacks": 20,
+          "turns": 1,
+          "target": "self"
+        }
+      ],
+      "source": "1501 火花 强化战技 互动陷阱 (150109): 「…并随机获得一种礼物…」",
+      "_note": "与 trap_gift_roll_on_skill 同形；分开是因为 one_of 只能整条规则生效，而槽 2 还有开场效果。"
+    },
+    {
+      "on": "STACK_GAINED",
+      "id": "gift_red_pays_two_laughs_and_two_points",
+      "when": [
+        "self stack_added char:1501/gift_red"
+      ],
+      "do": [
+        {
+          "op": "GAIN_RESOURCE",
+          "resource": "elation:punchline",
+          "amount": 2
         },
         {
           "op": "GAIN_SKILL_POINT",
           "amount": 2
         }
       ],
-      "source": "1501 火花 秘技 流量变现 (150107, Maze/Enhance): 「…若主动攻击陷入【拉黑】状态的敌人，进入战斗后，对敌方全体造成等同于火花50%攻击力的火属性伤害，并为我方恢复2个战技点。」",
-      "_note": "「进入战斗后，对敌方全体造成等同于火花 **50% 攻击力**的火属性伤害，并**为我方恢复 2 个战技点**」—— ① 门槛 `self has_state 秘技` ✓（第 178 轮 ✓；\"主动攻击【拉黑】状态敌人\"是**场外**条件 ✓，与秘技同源 ✓）；② 伤害用**字面倍率** ✓（第 186 轮 ✓）+ `Fire` ✓；③ 战技点用 **`GAIN_SKILL_POINT 2`** ✓（既有 op ✓，8006 的行迹用过 ✓）。⚠ **登记**：「【拉黑】状态下敌人**无法发现**我方目标」✗（大地图 ✗）。"
+      "source": "1501 火花 互动陷阱 (150109): 「【红红火火】：2个笑点和2个战技点。」",
+      "_note": "数值取自行内固定参数（Lv15 = [2, 1, 2, ...] 的 #3=2 笑点、#1=2 战技点；全等级不变）。"
+    },
+    {
+      "on": "STACK_GAINED",
+      "id": "gift_gray_pays_one_laugh",
+      "when": [
+        "self stack_added char:1501/gift_gray"
+      ],
+      "do": [
+        {
+          "op": "GAIN_RESOURCE",
+          "resource": "elation:punchline",
+          "amount": 1
+        }
+      ],
+      "source": "1501 火花 互动陷阱 (150109): 「【恍恍惚惚】：1个笑点。」",
+      "_note": "数值取自行内固定参数 #2=1（全等级不变）。"
+    },
+    {
+      "on": "BASIC_ATTACK",
+      "id": "enhanced_basic_finalizes_the_livestream",
+      "when": [
+        "actor == self",
+        "from_skill_id == 8.0"
+      ],
+      "do": [
+        {
+          "op": "REMOVE_STATE",
+          "buff": "char:1501/livestream",
+          "target": "self"
+        },
+        {
+          "op": "REPLACE_SKILL",
+          "skill": "COMMON",
+          "remove": true,
+          "target": "self"
+        },
+        {
+          "op": "REPLACE_SKILL",
+          "skill": "SKILL",
+          "remove": true,
+          "target": "self"
+        },
+        {
+          "op": "SPEND_RESOURCE",
+          "resource": "char:1501/trap_count",
+          "spendAll": true,
+          "target": "self"
+        }
+      ],
+      "source": "1501 火花 强化普攻 百花齐放，胜者独享！ (150108): 「结算直播连线结果，对指定敌方单体…」",
+      "_note": "强化普攻结算连线结果：撤直播连线状态、把普攻/战技两个槽换回基础行、清空本次 trap_count。挂在 BASIC_ATTACK（施放完成之后），所以强化普攻上的加伤/额外段已经读过 trap_count。"
+    },
+    {
+      "on": "STATE_ENDED",
+      "id": "livestream_end_clears_trap_count",
+      "when": [
+        "actor == self",
+        "self state_ended char:1501/livestream"
+      ],
+      "do": [
+        {
+          "op": "SPEND_RESOURCE",
+          "resource": "char:1501/trap_count",
+          "spendAll": true,
+          "target": "self"
+        }
+      ],
+      "source": "1501 火花 战技: 「本次技能内可以重复发动【互动陷阱】，最多发动20次。」",
+      "_note": "直播连线到期（回合末）时把本次的 trap_count 归零，避免下一次直播承接旧计数。"
+    },
+    {
+      "on": "DEALING_DAMAGE",
+      "id": "enhanced_basic_banger_main_rider",
+      "when": [
+        "actor == self",
+        "from_skill_id == 8.0",
+        "self_resource:elation:certified_banger >= 1",
+        "damage_is_main_target"
+      ],
+      "do": [
+        {
+          "op": "ADD_DAMAGE",
+          "scale": "elation_base",
+          "percent_from_skill_param": "TALENT:2",
+          "element": "Fire",
+          "damage_type": "ELATION"
+        }
+      ],
+      "source": "1501 火花 天赋 幕后花手 (150104): 「火花持有【好活当赏】时：施放强化普攻可对指定敌方单体造成40%的火属性欢愉伤害…」",
+      "_note": "TALENT:2 = #3 = 0.4（Lv10满级行 = 0.4；升级后更高）。伤害是欢愉伤害（DamageType.ELATION），基数是欢愉基础值（elation_base）而不是攻击力 —— 与欢愉伤害公式（HSR.md §6.6）一致。门是 self_resource:elation:certified_banger >= 1（同 1506/1505 的计数口径）。"
+    },
+    {
+      "on": "DEALING_DAMAGE",
+      "id": "enhanced_basic_banger_adjacent_rider",
+      "when": [
+        "actor == self",
+        "from_skill_id == 8.0",
+        "self_resource:elation:certified_banger >= 1",
+        "damage_is_adjacent_target"
+      ],
+      "do": [
+        {
+          "op": "ADD_DAMAGE",
+          "scale": "elation_base",
+          "percent_from_skill_param": "TALENT:3",
+          "element": "Fire",
+          "damage_type": "ELATION"
+        }
+      ],
+      "source": "1501 火花 天赋 幕后花手 (150104): 「…并对其相邻目标造成20.00%的火属性欢愉伤害。」",
+      "_note": "TALENT:3 = #4 = 0.2。adjacent 实例由 BLST 的相邻目标各自触发一次。"
+    },
+    {
+      "on": "DEALING_DAMAGE",
+      "id": "enhanced_basic_multiplier_raised_by_each_trap",
+      "when": [
+        "actor == self",
+        "from_skill_id == 8.0",
+        "self_resource:char:1501/trap_count >= 1"
+      ],
+      "do": [
+        {
+          "op": "MULTIPLY_DAMAGE",
+          "value": {
+            "type": "mul",
+            "inputs": [
+              {
+                "type": "const",
+                "value": 0.2
+              },
+              {
+                "type": "resource",
+                "resource": "char:1501/trap_count"
+              }
+            ]
+          }
+        }
+      ],
+      "source": "1501 火花 互动陷阱 (150109): 「使【百花齐放，胜者独享！】对指定敌方单体的伤害倍率提高20.00%，对其相邻目标的伤害倍率提高10.00%。」",
+      "_note": "每发动 1 次【互动陷阱】主目标倍率 +20%、相邻倍率 +10%（行内 #4/#5）。相邻基础倍率恰为主目标的一半，所以两者都是 ×(1+0.2×trap_count)（100%→120%…，50%→60%…）；MULTIPLY_DAMAGE 把这一发所在的 BaseDamageMultiRatio 区加 0.2×trap_count。"
+    },
+    {
+      "on": "ATTACK_FINISHED",
+      "id": "enhanced_basic_extra_elation_per_trap_used",
+      "when": [
+        "actor == self",
+        "from_skill_id == 8.0",
+        "self_resource:elation:certified_banger >= 1",
+        "self_resource:char:1501/trap_count >= 1"
+      ],
+      "do": [
+        {
+          "op": "DAMAGE",
+          "scale": "elation_base",
+          "percent_from_skill_param": "TALENT:0",
+          "times_from": "resource:char:1501/trap_count",
+          "element": "Fire",
+          "damage_type": "ELATION",
+          "target": "random_hit_enemy"
+        }
+      ],
+      "source": "1501 火花 天赋 幕后花手 (150104): 「且每发动1次【互动陷阱】会使强化普攻攻击时，额外对随机1个受到攻击的敌方目标造成1次20.00%的火属性欢愉伤害。」",
+      "_note": "TALENT:0 = #1 = 0.2。每发动过 1 次互动陷阱就多 1 次（trap_count 次），每次对随机 1 个本次攻击命中的敌人（random_hit_enemy）结算。事件取 ATTACK_FINISHED：携带本次命中集合且早于 BASIC_ATTACK 的计数清零。"
+    },
+    {
+      "on": "CAST_SETUP",
+      "id": "ultimate_gains_two_laughs",
+      "when": [
+        "actor == self",
+        "from_skill_id == 3.0"
+      ],
+      "do": [
+        {
+          "op": "GAIN_RESOURCE",
+          "resource": "elation:punchline",
+          "amount_from_skill_param": "ULTRA:0"
+        }
+      ],
+      "source": "1501 火花 终结技 万我狂欢，镜头不要停 (150103): 「获得2个笑点。」",
+      "_note": "ULTRA:0 = #1 = 2（全等级为 2）。"
+    },
+    {
+      "on": "CAST_SETUP",
+      "id": "ultimate_banger_elation_rider",
+      "when": [
+        "actor == self",
+        "from_skill_id == 3.0",
+        "self_resource:elation:certified_banger >= 1"
+      ],
+      "do": [
+        {
+          "op": "DAMAGE",
+          "scale": "elation_base",
+          "percent_from_skill_param": "TALENT:1",
+          "element": "Fire",
+          "damage_type": "ELATION",
+          "target": "all_enemies"
+        }
+      ],
+      "source": "1501 火花 天赋 幕后花手 (150104): 「施放终结技可对敌方全体造成48%的火属性欢愉伤害。」",
+      "_note": "TALENT:1 = #2 = 0.48（Lv10）。每个敌人 1 个额外欢愉伤害实例（elation_base × 0.48）。"
+    },
+    {
+      "on": "CAST_SETUP",
+      "id": "elation_skill_grants_two_thrill",
+      "when": [
+        "actor == self",
+        "from_skill_id == 20.0"
+      ],
+      "do": [
+        {
+          "op": "GAIN_RESOURCE",
+          "resource": "char:1501/thrill",
+          "amount_from_skill_param": "ELATION_SKILL:3"
+        }
+      ],
+      "source": "1501 火花 欢愉技 信号溢出：好戏返场！(150120): 「…使火花获得2个【爆点】，可用来抵扣火花的战技点消耗。消耗【爆点】视为消耗战技点。」",
+      "_note": "ELATION_SKILL:3 = #4 = 2（全等级）。【爆点】= char:1501/thrill（max Integer.MAX_VALUE，文档未给上限；paysSkillPoints: true：StandardSkillPointPolicy 在花火的战技点支付时先用它，支付按一次真实的 SKILL_POINT_SPENT 播报）。"
+    },
+    {
+      "on": "BATTLE_START",
+      "id": "trace_sweet_signing_raises_elation_by_attack",
+      "do": [
+        {
+          "op": "MODIFY_ATTR",
+          "attribute": "ELATION_DAMAGE_BOOST",
+          "percent": 0.0005,
+          "scale": "self_attr_above:ATTACK:2000",
+          "cap_amount": 0.8,
+          "permanent": true,
+          "coexist": true,
+          "target": "self"
+        }
+      ],
+      "source": "1501 火花 行迹 甜蜜！笑点签售会 (1501101): 「若火花攻击力高于2000点，每超过100点攻击力可使自身欢愉度提高5.00%，最多提高80.00%。」",
+      "_note": "(攻击力 − 2000) × (0.05 / 100) = ×0.0005，封顶 0.80（每超过 100 点 +5%，按比例连续读，与 1503 真珠「洞察万物」同一读法）。coexist: true 避免与其它 ELATION_DAMAGE_BOOST 修饰互相替换（1503 的同一条教训）。"
+    },
+    {
+      "on": "ULT_CAST",
+      "id": "trace_gorgeous_second_tier1",
+      "when": [
+        "actor == self",
+        "allies_with_path:欢愉 >= 1",
+        "allies_with_path:欢愉 < 2"
+      ],
+      "do": [
+        {
+          "op": "GAIN_RESOURCE",
+          "resource": "elation:punchline",
+          "amount": 2
+        },
+        {
+          "op": "GAIN_RESOURCE",
+          "resource": "char:1501/thrill",
+          "amount": 1
+        }
+      ],
+      "source": "1501 火花 行迹 炫目！人设万花筒 (1501102): 「队伍中「欢愉」命途角色数量等于1/2/3或以上时，火花施放终结技额外获得2/4/8个笑点及1/1/4个【爆点】。」",
+      "_note": "tier1: 我方「欢愉」命途角色数（含自己，allies_with_path:欢愉）落在区间内时，终结技额外 +2 笑点、+1 爆点。三档互斥，和 E4/本体的笑点获得相加。"
+    },
+    {
+      "on": "ULT_CAST",
+      "id": "trace_gorgeous_second_tier2",
+      "when": [
+        "actor == self",
+        "allies_with_path:欢愉 >= 2",
+        "allies_with_path:欢愉 < 3"
+      ],
+      "do": [
+        {
+          "op": "GAIN_RESOURCE",
+          "resource": "elation:punchline",
+          "amount": 4
+        },
+        {
+          "op": "GAIN_RESOURCE",
+          "resource": "char:1501/thrill",
+          "amount": 1
+        }
+      ],
+      "source": "1501 火花 行迹 炫目！人设万花筒 (1501102): 「队伍中「欢愉」命途角色数量等于1/2/3或以上时，火花施放终结技额外获得2/4/8个笑点及1/1/4个【爆点】。」",
+      "_note": "tier2: 我方「欢愉」命途角色数（含自己，allies_with_path:欢愉）落在区间内时，终结技额外 +4 笑点、+1 爆点。三档互斥，和 E4/本体的笑点获得相加。"
+    },
+    {
+      "on": "ULT_CAST",
+      "id": "trace_gorgeous_second_tier3",
+      "when": [
+        "actor == self",
+        "allies_with_path:欢愉 >= 3"
+      ],
+      "do": [
+        {
+          "op": "GAIN_RESOURCE",
+          "resource": "elation:punchline",
+          "amount": 8
+        },
+        {
+          "op": "GAIN_RESOURCE",
+          "resource": "char:1501/thrill",
+          "amount": 4
+        }
+      ],
+      "source": "1501 火花 行迹 炫目！人设万花筒 (1501102): 「队伍中「欢愉」命途角色数量等于1/2/3或以上时，火花施放终结技额外获得2/4/8个笑点及1/1/4个【爆点】。」",
+      "_note": "tier3: 我方「欢愉」命途角色数（含自己，allies_with_path:欢愉）落在区间内时，终结技额外 +8 笑点、+4 爆点。三档互斥，和 E4/本体的笑点获得相加。"
+    },
+    {
+      "on": "BATTLE_START",
+      "id": "trace_boiling_palette_raises_party_crit",
+      "do": [
+        {
+          "op": "MODIFY_ATTR",
+          "attribute": "CRIT_ATTACK",
+          "value": {
+            "type": "min",
+            "inputs": [
+              {
+                "type": "mul",
+                "inputs": [
+                  {
+                    "type": "party_resource",
+                    "resource": "elation:punchline"
+                  },
+                  {
+                    "type": "const",
+                    "value": 0.08
+                  }
+                ]
+              },
+              {
+                "type": "const",
+                "value": 0.8
+              }
+            ]
+          },
+          "value_live": true,
+          "permanent": true,
+          "coexist": true,
+          "target": "all_allies"
+        }
+      ],
+      "source": "1501 火花 行迹 沸腾！真伪调色盘 (1501103): 「当前每拥有1个笑点，使我方全体暴击伤害提高8%，最多提高80%。」",
+      "_note": "value_live 实时读 party_resource:elation:punchline × 0.08，封顶 0.80；目标 all_allies（规则主人自己的属性读取在测试里量）。"
+    },
+    {
+      "on": "STATE_ENDED",
+      "id": "eidolon1_aha_end_grants_five_laughs",
+      "min_eidolon": 1,
+      "when": [
+        "actor == self",
+        "self state_ended elation:aha_instant"
+      ],
+      "do": [
+        {
+          "op": "GAIN_RESOURCE",
+          "resource": "elation:punchline",
+          "amount": 5
+        }
+      ],
+      "source": "1501 火花 星魂 1 #全网热搜：她是谁？: 「阿哈时刻结束时获得5个笑点。」",
+      "_note": "STATE_ENDED + self state_ended elation:aha_instant（阿哈时刻结束的既有事件形状，同 1511）→ +5 笑点（队伍共享池）。"
+    },
+    {
+      "on": "BATTLE_START",
+      "id": "eidolon1_laughs_raise_all_type_res_penetration",
+      "min_eidolon": 1,
+      "do": [
+        {
+          "op": "MODIFY_ATTR",
+          "attribute": "DAMAGE_PENETRATION",
+          "value": {
+            "type": "min",
+            "inputs": [
+              {
+                "type": "mul",
+                "inputs": [
+                  {
+                    "type": "party_resource",
+                    "resource": "elation:punchline"
+                  },
+                  {
+                    "type": "const",
+                    "value": 0.015
+                  }
+                ]
+              },
+              {
+                "type": "const",
+                "value": 0.15
+              }
+            ]
+          },
+          "value_live": true,
+          "permanent": true,
+          "coexist": true,
+          "target": "all_allies"
+        }
+      ],
+      "source": "1501 火花 星魂 1: 「当前每拥有1个笑点，使我方全体全属性抗性穿透提高1.50%，最多提高15%。」",
+      "_note": "全属性抗性穿透 = DAMAGE_PENETRATION（全类型穿透属性）；value_live 实时读 party_resource:elation:punchline × 0.015，封顶 0.15；all_allies。"
     },
     {
       "on": "STATE_ENDED",
       "id": "aha_end_extra_turn",
+      "min_eidolon": 2,
       "when": [
+        "actor == self",
         "self state_ended elation:aha_instant"
       ],
       "do": [
         {
           "op": "EXTRA_TURN",
           "target": "self"
+        },
+        {
+          "op": "GAIN_RESOURCE",
+          "resource": "char:1501/thrill",
+          "amount": 2
         }
       ],
-      "source": "1501 火花 行迹（文档 `:145`）：「**阿哈时刻结束时使火花获得 1 个【额外回合】**和 2 个【爆点】」",
-      "_note": "⭐ 2026-10-02：触发 **已通** ✓（显式移除会公告 `STATE_ENDED` ✓ —— 本段第 20 件）；量用 **`EXTRA_TURN`** ✓（已接线 ✓：`TriggerInterpreter:1165` 直接调 `battle.grantExtraTurn(...)` ✓）。⚠ **已登记**：同句的【爆点】（资源上限在编译表达式里 ✗）。"
+      "source": "1501 火花 星魂 2 #观众的眼睛是雪亮的: 「阿哈时刻结束时使火花获得1个额外回合和2个【爆点】。」",
+      "_note": "阿哈时刻结束 → EXTRA_TURN self（不消耗回合数的额外回合）+ 2 个【爆点】。旧规则只写了额外回合且没写 min_eidolon：这是星魂 2 的两半，现在都挂在 min_eidolon 2。"
+    },
+    {
+      "on": "RESOURCE_CHANGED",
+      "id": "eidolon2_spent_thrill_raises_crit_damage",
+      "min_eidolon": 2,
+      "when": [
+        "resource_changed:char:1501/thrill",
+        "event_amount < 0"
+      ],
+      "do": [
+        {
+          "op": "MODIFY_ATTR",
+          "attribute": "CRIT_ATTACK",
+          "percent": 0.1,
+          "max_stacks": 4,
+          "buff": "char:1501/thrill_crit_damage",
+          "turns": 2,
+          "target": "self"
+        }
+      ],
+      "source": "1501 火花 星魂 2: 「每消耗1个【爆点】使自身暴击伤害提高10%，持续2回合，最多叠加4层。」",
+      "_note": "【爆点】被抵扣战技点消耗时（StandardSkillPointPolicy 的支付资源路径）会发 RESOURCE_CHANGED（delta −1）→ CRIT_ATTACK +0.10 × 最多 4 层（buff char:1501/thrill_crit_damage，turns 2）。用 event_amount < 0 区分「消耗」与「获得」。"
+    },
+    {
+      "on": "ULT_CAST",
+      "id": "eidolon4_ult_grants_laughs_and_raises_elation",
+      "min_eidolon": 4,
+      "when": [
+        "actor == self"
+      ],
+      "do": [
+        {
+          "op": "GAIN_RESOURCE",
+          "resource": "elation:punchline",
+          "amount": 5
+        },
+        {
+          "op": "MODIFY_ATTR",
+          "attribute": "ELATION_DAMAGE_BOOST",
+          "percent": 0.36,
+          "turns": 3,
+          "target": "self"
+        }
+      ],
+      "source": "1501 火花 星魂 4 #硬控！顶级表情管理: 「施放终结技时额外获得5个笑点，使自身欢愉度提高36%，持续3回合。」",
+      "_note": "ULT_CAST + actor==self + min_eidolon 4：额外 +5 笑点；自身 ELATION_DAMAGE_BOOST +0.36，3 回合（回合制 turns 3 的原生修饰）。"
+    },
+    {
+      "on": "BATTLE_START",
+      "id": "eidolon6_all_type_res_penetration",
+      "min_eidolon": 6,
+      "do": [
+        {
+          "op": "MODIFY_ATTR",
+          "attribute": "DAMAGE_PENETRATION",
+          "percent": 0.2,
+          "permanent": true,
+          "target": "self"
+        }
+      ],
+      "source": "1501 火花 星魂 6 #锵锵，即将绝版的我: 「全属性抗性穿透提高20%。」",
+      "_note": "DAMAGE_PENETRATION +0.20 永久，自身。"
+    },
+    {
+      "on": "CAST_SETUP",
+      "id": "eidolon6_more_extra_hits_per_counted_laugh",
+      "min_eidolon": 6,
+      "when": [
+        "actor == self",
+        "from_skill_id == 20.0"
+      ],
+      "do": [
+        {
+          "op": "DAMAGE",
+          "scale": "elation_base",
+          "percent_from_skill_param": "ELATION_SKILL:0",
+          "times_from": "counted_laughs",
+          "times": 20,
+          "element": "Fire",
+          "damage_type": "ELATION",
+          "target": "random_enemy"
+        }
+      ],
+      "source": "1501 火花 星魂 6: 「欢愉技每计入1个笑点使其造成的额外伤害次数增加1次，最多增加至40次。」",
+      "_note": "欢愉技行本身已经策展为「全体 1 段 + 20 次随机单体 25%（ELATION_SKILL:0）」。E6 在这 20 次之外，每计入 1 个笑点再加 1 次，最多把额外次数加到 40 ⇒ 追加的段数 = min(counted_laughs, 20)（times_from: counted_laughs，times 是上限 20）。每段仍读同一行的 ELATION_SKILL:0 份额、目标 random_enemy。"
     },
     {
       "on": "BATTLE_START",
@@ -66,11 +733,20 @@
           "op": "RAISE_SKILL_LEVEL",
           "skill": "ELATION_SKILL",
           "amount": 1
+        },
+        {
+          "op": "RAISE_SKILL_LEVEL",
+          "skill_id": 8,
+          "amount": 1
+        },
+        {
+          "op": "RAISE_SKILL_LEVEL",
+          "skill_id": 9,
+          "amount": 2
         }
       ],
-      "source": "1501 星魂 3: 等级加成（数据 skill_add_level: 150101=COMMON+1, 150102=SKILL+2, 150120=ELATION_SKILL+1）",
-      "_note": "「普攻+1；战技+2；**欢愉技+1**」—— ⭐ **2026-12-04 补**：`150120` 是欢愉技槽（20），旧版本漏了 ⇒ 欢愉技等级从来没升过。已加 `ELATION_SKILL +1`。数据里的 `150108`（强化普攻）不单写（继承槽位）。判据 `LevelRaisesMatchTheDataTest`。",
-      "_status": "implemented"
+      "source": "1501 火花 星魂 3: 等级加成（skill_add_level: 150101=COMMON+1, 150102=SKILL+2, 150120=ELATION_SKILL+1, 150108=槽8+1, 150109=槽9+2）",
+      "_note": "按 eidolons.json 1501 的 E3 skill_add_level：普攻+1、战技+2、欢愉技+1、强化普攻槽 8 +1、强化战技槽 9 +2。槽 8/9 用 RAISE_SKILL_LEVEL.skill_id（数据槽级提升，CanHit.skillLevel 命中同一行时优先数据槽、不与 SkillType 相加）。"
     },
     {
       "on": "BATTLE_START",
@@ -93,9 +769,8 @@
           "amount": 1
         }
       ],
-      "source": "1501 星魂 5: 等级加成（数据 skill_add_level: 150103=ULTRA+2, 150104=TALENT+2, 150120=ELATION_SKILL+1）",
-      "_note": "「终结技+2；天赋+2；**欢愉技+1**」—— ⭐ **2026-12-04 补**：`150120` 的 +1 原来漏了。已加 `ELATION_SKILL +1`。判据 `LevelRaisesMatchTheDataTest`。",
-      "_status": "implemented"
+      "source": "1501 火花 星魂 5: 等级加成（skill_add_level: 150103=ULTRA+2, 150104=TALENT+2, 150120=ELATION_SKILL+1）",
+      "_note": "按 eidolons.json 1501 的 E5 skill_add_level：终结技+2、天赋+2、欢愉技+1。"
     }
   ]
 }
