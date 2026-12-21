@@ -15,7 +15,8 @@
     "⭐ **星魂 1「倍率额外提高 40%」按加法读**（60% → 100%）。静态配置里这个值来自动态哈希，无法从解包数据直接核对是加 40 个百分点还是 ×1.4；判据钉住当前读法，若与实机不符只改这一处。",
     "⭐ **星魂 1「每个敌方目标只能触发 1 次，敌方目标受到致命攻击后重置该目标的可触发次数」**：每目标一次用 per_subject: target + once_per_battle 落地；「受到致命攻击后重置」未建模（RESET_TRIGGER_LIMIT 清的是规则自己的键，不带按目标的后缀），而致命攻击后目标通常已离场。",
     "⭐ **行迹「弃旧，恋新」后半的时序**：「攻击后对每个添加弱点的目标…」在 WEAKNESS_ADDED（添加的那一刻）结算，而不是等这次攻击打完；「最多通过此效果恢复至能量上限的 50%」按单次攻击上限实现（per_attack: 5 × 10%）。",
-    "⭐ **秘技**：20 秒特殊领域与「领域内敌人不主动攻击」是大地图层，不建模；战斗内的两句（立即开启结界、开战削韧值转 1 次 60% 超击破）已落地。「开战削韧值」按她对弱点击破目标的第一发**技能攻击**的削韧值建模（damage_type_is NORMAL）—— 击破自身那发伤害在引擎里算作一次攻击，会把这唯一一次转化吃掉，所以必须挡在外面。"
+    "⭐ **秘技**：20 秒特殊领域与「领域内敌人不主动攻击」是大地图层，不建模；战斗内的两句（立即开启结界并携带全队弱点击破效率、开战削韧值转 1 次 60% 超击破）已落地。「开战削韧值」按她对弱点击破目标的第一发**技能攻击**的削韧值建模（damage_type_is NORMAL）—— 击破自身那发伤害在引擎里算作一次攻击，会把这唯一一次转化吃掉，所以必须挡在外面；原始配置把这次转化挂在谁触发战斗的标志上，若换成队友开战，当前仍由大丽花自己的第一发技能攻击承载。",
+    "⭐ **【败谢】的弱点刷新**：终结技、星魂 2 的开场与后续入场都把当时的【共舞者】属性弱点植入；若【败谢】尚未结束而搭档中途换成另一属性，原始配置的 OnListenModifierAdd 会立刻补齐新属性，当前引擎缺少“状态挂到新搭档”的可触发事件，这一种中途换属性的刷新未建模。"
   ],
   "resources": [
     {
@@ -63,31 +64,11 @@
       ],
       "per_turn": 1,
       "source": "1321 大丽花 行迹 又一场葬礼 第二句: 「当大丽花受到队友提供的治疗效果或护盾时，再次触发该效果，持续#4[i]回合，单个回合内不可重复触发。」 param = [0.24, 1, 0.5, 3] → #4 = 3 回合",
-      "_note": "「再次触发该效果」= 上一句那同一个效果，只是 turns: 3。⚠ actor is_ally + actor != self 是「队友提供的」；target == self 是「大丽花受到」；per_turn: 1 是「单个回合内不可重复触发」。",
-      "id": "healed_effect"
-    },
-    {
-      "on": "SHIELD_GRANTED",
-      "when": [
-        "target == self",
-        "actor is_ally",
-        "actor != self"
-      ],
-      "do": [
-        {
-          "op": "MODIFY_ATTR",
-          "attribute": "BREAKING_EFFECT",
-          "scale": "self_attr:BREAKING_EFFECT",
-          "percent": 0.24,
-          "amount": 0.5,
-          "turns": 3,
-          "target": "other_allies"
-        }
-      ],
-      "per_turn": 1,
-      "source": "1321 大丽花 行迹 又一场葬礼 第二句: 「当大丽花受到队友提供的治疗效果或护盾时，再次触发该效果，持续#4[i]回合，单个回合内不可重复触发。」 param = [0.24, 1, 0.5, 3] → #4 = 3 回合",
-      "_note": "同一句的护盾那半（SHIELD_GRANTED 的 actor 是给盾的人）。",
-      "id": "shield_granted_effect"
+      "_note": "「再次触发该效果」= 上一句那同一个效果，只是 turns: 3。⚠ actor is_ally + actor != self 是「队友提供的」；target == self 是「大丽花受到」。⚠ 治疗与护盾是「或」的同一个效果，而且原文是「单个回合内不可重复触发」：per_turn 是规则级限额，所以必须写成一条规则的两个事件（on: HEALED + on_any: [SHIELD_GRANTED]），两半共用同一个计数；拆成两条各写 per_turn: 1 会让同回合的一次治疗加一次护盾各触发一次。原始配置里 OnAfterBeingHeal 与 OnListenInitShield 挂的是同一个 _M_Constance_00_Tree01_CD 标记。",
+      "id": "healed_or_shielded_effect",
+      "on_any": [
+        "SHIELD_GRANTED"
+      ]
     },
     {
       "on": "BATTLE_START",
@@ -112,16 +93,17 @@
           "op": "APPLY_BUFF",
           "buff": "char:1321/dance_partner",
           "permanent": true,
-          "target": "other_map_attackers"
+          "target": "first_other_map_attacker"
         }
       ],
       "source": "1321 大丽花 天赋 谁在害怕康士坦丝？: 「进入战斗时，大丽花恢复#4[i]点能量，并使自身和另一位开战的队友共同成为【共舞者】。」 param = [0.3, 5, 2, 35, 0.6] → #4 = 35",
-      "_note": "① 能量按天赋当前等级读（#4 = 35）；② 「自身和另一位开战的队友」= self + other_map_attackers（除装备者外、本场用地图攻击开战的队友）；⚠ 没有任何队友开战时这个选择器是空集，此时由下一条规则（击破特攻最高的队友）补上。③ 【共舞者】写成 permanent 状态：它不是回合状态，寿命由「场上是否还有另一位【共舞者】」决定。",
+      "_note": "① 能量按天赋当前等级读（#4 = 35）；② 「自身和另一位开战的队友」= self + first_other_map_attacker：除装备者外、本场用地图攻击开战的第一位队友（原始配置的 MaxNumber=1）。⚠ 没有任何这样的队友时，同一开战时刻的失败分支取击破特攻最高的队友（下一条）；这不是等到下一回合才补上的。③ 【共舞者】写成 permanent 状态：它不是回合状态，寿命由「场上是否还有另一位【共舞者】」决定。",
       "_status": "implemented"
     },
     {
       "on": "TURN_START",
       "on_any": [
+        "BATTLE_START",
         "DEATH"
       ],
       "id": "eidolon6_a_new_partner_inherits_the_break_effect",
@@ -136,16 +118,18 @@
           "ratio": 1.5,
           "permanent": true,
           "coexist": true,
-          "target": "highest_break_effect_ally"
+          "target": "highest_break_effect_ally",
+          "buff": "char:1321/e6_break_effect"
         }
       ],
       "source": "1321 大丽花 星魂 6 然而它总是，致命美丽: 「【共舞者】的击破特攻提高#1[i]%」 参数 = [1.5, 0.2] → #1 = 1.5",
-      "_note": "中途换上来的【共舞者】那一份。⚠ 排在 talent_repairs_the_pair_when_no_partner_stands **之前**：同事件按文件顺序执行，本条先看到「场上没有另一位【共舞者】」，把修饰交给**即将**成为【共舞者】的那个最高击破特攻队友，下一条才给他挂状态。⚠ 因此这里**不能**写 target_when（此刻他还没有状态）；coexist: true 让它与行迹「又一场葬礼」的击破特攻加成并存，而不是把它顶掉。",
+      "_note": "开战时由失败分支换上来的【共舞者】、以及中途换上来的那一份。⚠ 排在 talent_repairs_the_pair_when_no_partner_stands **之前**：同事件按文件顺序执行，本条先看到「场上没有另一位【共舞者】」，把修饰交给**即将**成为【共舞者】的那个最高击破特攻队友，下一条才给他挂状态。⚠ 因此这里**不能**写 target_when（此刻他还没有状态）；coexist: true 让它与行迹「又一场葬礼」的击破特攻加成并存，而不是把它顶掉。⚠ buff 名 char:1321/e6_break_effect 让大丽花倒下时按原始配置的 RemoveWhenCasterDead 一并撤掉。",
       "_status": "implemented"
     },
     {
       "on": "TURN_START",
       "on_any": [
+        "BATTLE_START",
         "DEATH"
       ],
       "id": "talent_repairs_the_pair_when_no_partner_stands",
@@ -167,7 +151,7 @@
         }
       ],
       "source": "1321 大丽花 天赋 谁在害怕康士坦丝？: 「每当场上不存在另一位【共舞者】时，使自身和击破特攻最高的队友共同成为【共舞者】。」",
-      "_note": "「每当场上不存在另一位【共舞者】时」—— 条件是 other_ally_state_count:char:1321/dance_partner == 0（我方除规则主人外、持有该状态的角色数，召唤物不计），事件取回合开始与死亡两个时刻。⚠ highest_break_effect_ally 是除装备者外击破特攻最高的存活队友，并列按名册顺序；没有别的队友就是空集。",
+      "_note": "「每当场上不存在另一位【共舞者】时」—— 条件是 other_ally_state_count:char:1321/dance_partner == 0（我方除规则主人外、持有该状态的角色数，召唤物不计），事件取开战、回合开始与死亡三个时刻。⚠ 原始配置的 DancerManager 在 OnCreate 给自身挂【共舞者】后立刻尝试找开战队友，FailedTaskList 当场取击破特攻最高者 —— 所以 BATTLE_START 必须也在监听里，不能把开场的失败分支拖到下一回合。⚠ highest_break_effect_ally 是除装备者外击破特攻最高的存活队友，并列按名册顺序；没有别的队友就是空集。",
       "_status": "implemented"
     },
     {
@@ -188,7 +172,8 @@
           "percent_from_skill_param": "SKILL:2",
           "turns": 3,
           "ticks_on": "self",
-          "target": "all_allies"
+          "target": "all_allies",
+          "buff": "char:1321/zone_efficiency"
         }
       ],
       "source": "1321 大丽花 战技 舔舐…背叛伸出火舌: 「开启结界，持续#2[i]回合，大丽花回合开始时持续回合数减1。…结界持续期间，我方全体的弱点击破效率提高#3[i]%…」 param = [1.6, 3, 0.5] → #2 = 3 回合, #3 = 0.5",
@@ -244,11 +229,49 @@
           "attribute": "RESISTANCE_REDUCTION",
           "percent": 0.2,
           "permanent": true,
-          "target": "all_enemies"
+          "target": "all_enemies",
+          "buff": "char:1321/e2_res_down"
         }
       ],
       "source": "1321 大丽花 星魂 2 新生，鲜灵，爱怜: 「大丽花在场时，敌方全体全属性抗性降低20%。敌方目标入场时，立即陷入【败谢】状态，持续3回合。」 参数 = [0.2, 3]",
-      "_note": "「大丽花在场时」= BATTLE_START + permanent；这是星魂 2 的效果（E0 没有）。",
+      "_note": "「大丽花在场时」= E2 开战时给开场敌人、入场时给新敌人，并用具名修饰 char:1321/e2_res_down 让大丽花倒下时统一撤掉（原始配置 MAvatar_Constance_00_Rank02_PropertyValue 带 RemoveWhenCasterDead）。⚠ 不能只在 BATTLE_START 给一次：光环对后续入场的敌人也生效，所以 eidolon2_the_newcomer_is_besotted 里也挂同一份。",
+      "_status": "implemented"
+    },
+    {
+      "on": "BATTLE_START",
+      "id": "eidolon2_the_opening_enemies_are_besotted",
+      "min_eidolon": 2,
+      "do": [
+        {
+          "op": "APPLY_BUFF",
+          "buff": "char:1321/withering",
+          "turns": 3,
+          "target": "all_enemies"
+        },
+        {
+          "op": "ADD_ELEMENTAL_WEAKNESS",
+          "element": "holders_of:char:1321/dance_partner",
+          "turns": 3,
+          "target": "all_enemies"
+        },
+        {
+          "op": "MODIFY_ATTR",
+          "attribute": "DEFENCE",
+          "percent_from": {
+            "type": "negate",
+            "input": {
+              "type": "skill_param",
+              "skill": "ULTRA",
+              "index": 2
+            }
+          },
+          "while_holder_state": "char:1321/withering",
+          "permanent": true,
+          "target": "all_enemies"
+        }
+      ],
+      "source": "1321 大丽花 星魂 2 新生，鲜灵，爱怜: 「敌方目标入场时，立即陷入【败谢】状态，持续3回合。」；原始配置 Avatar_Constance_00_Rank02 的 OnEnterBattle Prio -80 对 AllEnemyWithUnSelectable 立即挂 MAvatar_Constance_00_Ultra_Weakness。 参数 = [0.2, 3]",
+      "_note": "⚠ 原始配置的 Rank02 在 OnEnterBattle 就给开场所有敌人挂【败谢】（3 回合），并由 Buff_OnCharacterCreate 的监听器照顾后续入场；引擎的 ENEMY_ENTERED 按约定只报开战后加入的敌人，所以开场的这一半必须另用 BATTLE_START + all_enemies。同一条【败谢】的防御降低、共舞者属性弱点都由入场那条的同一组效果交付；E2 的减抗已由前一条 aura_all_type_res_down 对开场敌人挂上。",
       "_status": "implemented"
     },
     {
@@ -259,6 +282,12 @@
         {
           "op": "APPLY_BUFF",
           "buff": "char:1321/withering",
+          "turns": 3,
+          "target": "target"
+        },
+        {
+          "op": "ADD_ELEMENTAL_WEAKNESS",
+          "element": "holders_of:char:1321/dance_partner",
           "turns": 3,
           "target": "target"
         },
@@ -276,10 +305,18 @@
           "while_holder_state": "char:1321/withering",
           "permanent": true,
           "target": "target"
+        },
+        {
+          "op": "MODIFY_ATTR",
+          "attribute": "RESISTANCE_REDUCTION",
+          "percent": 0.2,
+          "permanent": true,
+          "buff": "char:1321/e2_res_down",
+          "target": "target"
         }
       ],
       "source": "1321 大丽花 星魂 2 新生，鲜灵，爱怜: 「敌方目标入场时，立即陷入【败谢】状态，持续3回合。」 参数 = [0.2, 3]",
-      "_note": "⚠ 【败谢】本身的定义在终结技那句里（「【败谢】状态下，敌方目标防御力降低 #3」），所以这条入场即得的 3 回合【败谢】也带同一个防御降低效果（while_holder_state 让它跟着这条 3 回合的状态走）。",
+      "_note": "⚠ 【败谢】本身的定义在终结技那句里（「【败谢】状态下，敌方目标防御力降低 #3%，并且会被添加所有【共舞者】属性的弱点」），所以入场即得的 3 回合【败谢】也必须同时带防御降低、所有【共舞者】属性弱点与 E2 的在场全属性减抗——不能只挂一个同名状态。弱点只插入目标还没有的属性；已有弱点不重复插入、不重发 WEAKNESS_ADDED。",
       "_status": "implemented"
     },
     {
@@ -501,6 +538,18 @@
       "per_turn": 1,
       "do": [
         {
+          "op": "MODIFY_DAMAGE_TAKEN",
+          "percent": 0.12,
+          "turns": 2,
+          "target": "all_enemies"
+        },
+        {
+          "op": "MODIFY_DAMAGE_TAKEN",
+          "percent": 0.12,
+          "turns": 2,
+          "target": "all_enemies"
+        },
+        {
           "op": "DAMAGE",
           "scale": "self_attr:ATTACK",
           "percent_from_skill_param": "TALENT:0",
@@ -508,16 +557,10 @@
           "damage_type": "ADDITIONAL",
           "times": 10,
           "target": "random_enemy"
-        },
-        {
-          "op": "MODIFY_DAMAGE_TAKEN",
-          "percent": 0.12,
-          "turns": 2,
-          "target": "all_enemies"
         }
       ],
       "source": "1321 大丽花 星魂 4 可惜花蕊为虫剥蚀: 「天赋的追加攻击的伤害次数增加#3[i]次，施放时使敌方全体目标受到的伤害提高#1[i]%，持续#2[i]回合。」 参数 = [0.12, 2, 5] → #1 = 0.12, #2 = 2 回合, #3 = 5",
-      "_note": "「伤害次数增加 5 次」= 5 + 5 = 10（times: 10）；「施放时使敌方全体受到的伤害提高 12%，持续 2 回合」= MODIFY_DAMAGE_TAKEN。⚠ 与 E0 那条是同一个触发的两个星魂档（max_eidolon: 3 / min_eidolon: 4），不会同时生效。",
+      "_note": "「伤害次数增加 5 次」= 5 + 5 = 10（times: 10）；「施放时使敌方全体受到的伤害提高 12%，持续 2 回合」= MODIFY_DAMAGE_TAKEN。⚠ 减益必须先结算再造成十次伤害：原始配置 Avatar_Constance_00_Insert_Phase02 的 OnStart[0] 先 AddModifier 给 AllEnemy，循环伤害在其后；像先前那样先打后挂，这一轮自己的十发追加攻击会漏掉 12% 易伤。⚠ 与 E0 那条是同一个触发的两个星魂档（max_eidolon: 3 / min_eidolon: 4），不会同时生效。",
       "_status": "implemented"
     },
     {
@@ -682,6 +725,14 @@
           "target": "self"
         },
         {
+          "op": "BOOST_TOUGHNESS",
+          "percent_from_skill_param": "SKILL:2",
+          "turns": 3,
+          "ticks_on": "self",
+          "target": "all_allies",
+          "buff": "char:1321/zone_efficiency"
+        },
+        {
           "op": "APPLY_BUFF",
           "buff": "internal:1321/technique_super_break",
           "permanent": true,
@@ -689,7 +740,7 @@
         }
       ],
       "source": "1321 大丽花 秘技 心，是最好的坟茔: 「与处于特殊领域内的敌人进入战斗后，大丽花立即开启战技的结界，并且对处于弱点击破状态的敌方目标，会将开战削韧值转化为1次#2[i]%的超击破伤害。」 param = [20, 0.6] → #2 = 0.6",
-      "_note": "① 「立即开启战技的结界」= 开场直接挂 char:1321/zone（3 回合）；② 开战削韧值那一次转化由下一条规则在第一发命中弱点击破目标时结算（挂一个一次性的记账状态）。⭐ 20 秒领域与「领域内敌人不主动攻击」是大地图层，不建模。",
+      "_note": "① 「立即开启战技的结界」= 开场直接挂 char:1321/zone（3 回合）并像战技一样给全队弱点击破效率 +SKILL:2 —— 原始配置的秘技入场加的正是同一份 MAvatar_Constance_00_Aura，不能只挂状态而漏掉它携带的全队修饰（与战技同名 char:1321/zone_efficiency，重复开启只刷新不叠加）；② 开战削韧值那一次转化由下一条规则在第一发命中弱击破目标时结算（挂一个一次性的记账状态）。⭐ 20 秒领域与「领域内敌人不主动攻击」是大地图层，不建模。",
       "_status": "implemented"
     },
     {
@@ -729,7 +780,8 @@
           "ratio": 1.5,
           "permanent": true,
           "coexist": true,
-          "target": "self"
+          "target": "self",
+          "buff": "char:1321/e6_break_effect"
         },
         {
           "op": "MODIFY_ATTR",
@@ -737,11 +789,12 @@
           "ratio": 1.5,
           "permanent": true,
           "coexist": true,
-          "target": "other_map_attackers"
+          "target": "first_other_map_attacker",
+          "buff": "char:1321/e6_break_effect"
         }
       ],
       "source": "1321 大丽花 星魂 6 然而它总是，致命美丽: 「【共舞者】的击破特攻提高#1[i]%。」 参数 = [1.5, 0.2] → #1 = 1.5",
-      "_note": "「【共舞者】的击破特攻提高 150%」= ratio: 1.5（+150 个百分点）。⚠ 目标写 self + other_map_attackers，而不是 all_allies + target_when：BATTLE_START 不带 target，引擎在装载期就拒绝问 target 的条件；这两者正好是 talent_enters_with_energy_and_a_dance_partner 在同一时刻挂【共舞者】的那一组。⚠ coexist: true：行迹「又一场葬礼」也提高队友的击破特攻，两条同属性同类型的修饰默认会**互相替换**（引擎的 StatModifierBuff 身份是 属性+类型+来源角色），不加这个标记星魂 6 会把行迹那一份顶掉。⚠ 只在开场挂一次：重复挂会叠成两份（coexist 的 buff 不再被自己顶掉），中途换上来的那位由 eidolon6_a_new_partner_inherits_the_break_effect 负责。",
+      "_note": "「【共舞者】的击破特攻提高 150%」= ratio: 1.5（+150 个百分点）。⚠ 目标写 self + first_other_map_attacker，而不是 all_allies + target_when：BATTLE_START 不带 target，引擎在装载期就拒绝问 target 的条件；这两者正好是 talent_enters_with_energy_and_a_dance_partner 在同一时刻挂【共舞者】的那一组。⚠ 只取第一位其他开战者，与天赋报名时的 MaxNumber=1 同口径；没有开战者时由 eidolon6_a_new_partner_inherits_the_break_effect 在 BATTLE_START 给最高击破特攻队友。⚠ coexist: true：行迹「又一场葬礼」也提高队友的击破特攻，两条同属性同类型的修饰默认会**互相替换**，不加这个标记星魂 6 会把行迹那一份顶掉。⚠ buff 名 char:1321/e6_break_effect 供 DEATH 清理。",
       "_status": "implemented"
     },
     {
@@ -805,6 +858,38 @@
       ],
       "source": "1321 星魂 5: 等级加成（数据 skill_add_level: 132102=SKILL+2, 132104=TALENT+2）",
       "_note": "「等级 +N」取自 eidolons.json 的 skill_add_level。",
+      "_status": "implemented"
+    },
+    {
+      "on": "DEATH",
+      "id": "talent_and_eidolon_six_end_when_dahlia_falls",
+      "when": [
+        "actor == self"
+      ],
+      "do": [
+        {
+          "op": "REMOVE_STATE",
+          "buff": "char:1321/dance_partner",
+          "target": "all_allies"
+        },
+        {
+          "op": "REMOVE_STATE",
+          "buff": "char:1321/e6_break_effect",
+          "target": "all_allies"
+        },
+        {
+          "op": "REMOVE_STATE",
+          "buff": "char:1321/e2_res_down",
+          "target": "all_enemies"
+        },
+        {
+          "op": "REMOVE_STATE",
+          "buff": "char:1321/zone_efficiency",
+          "target": "all_allies"
+        }
+      ],
+      "source": "1321 大丽花 天赋 谁在害怕康士坦丝？ / 星魂 6 然而它总是，致命美丽 / 星魂 2 新生，鲜灵，爱怜；原始配置 MAvatar_Constance_00_Dancer 与 MAvatar_Constance_00_Rank06_Property 带 RemoveWhenCasterDead，Rank02_PropertyValue 也带 RemoveWhenCasterDead。",
+      "_note": "【共舞者】、星魂 6 的 +150% 击破特攻与星魂 2 的在场全属性减抗都只属于大丽花在场时的效果；原始配置里对应的修饰都带 RemoveWhenCasterDead。她倒下时把具名状态与具名属性修饰从所有队友 / 敌人身上摘掉，否则倒下的主人留下的【共舞者】会让 E1 的“我方全体”超击破判据继续把旧配对算作在场，星魂 2 的减抗也会变成永久残留；结界带来的具名全队弱点击破效率也随她的光环消失。",
       "_status": "implemented"
     }
   ]

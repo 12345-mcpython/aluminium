@@ -1225,6 +1225,26 @@
       "key": "char:1321/dance_partner"
     },
     {
+      "name": "char:1321/e2_res_down",
+      "owner": "1321",
+      "kind": "char",
+      "used_by": [
+        "1321"
+      ],
+      "zh": "星魂2在场全属性减抗",
+      "key": "char:1321/e2_res_down"
+    },
+    {
+      "name": "char:1321/e6_break_effect",
+      "owner": "1321",
+      "kind": "char",
+      "used_by": [
+        "1321"
+      ],
+      "zh": "星魂6共舞者击破特攻",
+      "key": "char:1321/e6_break_effect"
+    },
+    {
       "name": "char:1321/mourning_count",
       "owner": "1321",
       "kind": "char",
@@ -1263,6 +1283,16 @@
       ],
       "zh": "结界",
       "key": "char:1321/zone"
+    },
+    {
+      "name": "char:1321/zone_efficiency",
+      "owner": "1321",
+      "kind": "char",
+      "used_by": [
+        "1321"
+      ],
+      "zh": "结界全队弱点击破效率",
+      "key": "char:1321/zone_efficiency"
     },
     {
       "name": "char:1401/inspiration",
