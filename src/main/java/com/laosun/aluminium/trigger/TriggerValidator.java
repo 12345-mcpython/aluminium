@@ -1,18 +1,13 @@
 package com.laosun.aluminium.trigger;
-import com.laosun.aluminium.enums.AttributeType;
-import com.laosun.aluminium.enums.DamageElement;
-import com.laosun.aluminium.enums.DebuffClass;
-import com.laosun.aluminium.enums.SkillType;
-import com.laosun.aluminium.enums.TriggerEvent;
-import com.laosun.aluminium.op.OpRegistry;
-import com.laosun.aluminium.op.TriggerOperator;
 
+import com.laosun.aluminium.buff.BuffManager;
 import com.laosun.aluminium.content.Constant;
+import com.laosun.aluminium.enums.*;
 import com.laosun.aluminium.model.EffectSpec;
 import com.laosun.aluminium.model.NumberProvider;
 import com.laosun.aluminium.model.TriggerSpec;
-import com.laosun.aluminium.buff.BuffManager;
-import com.laosun.aluminium.enums.*;
+import com.laosun.aluminium.op.OpRegistry;
+import com.laosun.aluminium.op.TriggerOperator;
 
 import java.util.Locale;
 import java.util.Set;
@@ -351,7 +346,7 @@ public final class TriggerValidator {
         // ("at most N layers"), which this generic stack-family refusal rejects - measured by 1108 Sampo failing to
         // load when the default stopped distinguishing the two.
         if (OpRegistry.find(operator) == null) {
-          requireNoStackArguments(effect, op, spec);
+            requireNoStackArguments(effect, op, spec);
         }
     }
 
@@ -449,7 +444,7 @@ public final class TriggerValidator {
      * what?), and a {@code scale} together with {@code per_target} (a share of a Max HP is already per unit).
      */
     public static void requireAmountOrScale(EffectSpec effect, String op, TriggerSpec spec,
-                                     Set<String> scales, String what) {
+                                            Set<String> scales, String what) {
         if (effect.getValue() != null) {
             return;
         }
@@ -503,7 +498,7 @@ public final class TriggerValidator {
         if (scale.startsWith(SelectorPrefix.CAST_APPLIED_PREFIX)) {
             requireCastAppliedScale(effect, op, spec, scale);
         }
-      requirePercent(effect, op, spec);
+        requirePercent(effect, op, spec);
         if (effect.getPerTarget() != null) {
             throw new IllegalArgumentException(
                     "Op " + op + " cannot combine \"scale\" with \"per_target\": the scale is already a share "
@@ -594,7 +589,7 @@ public final class TriggerValidator {
      * (「原伤害的 50%」). Only the damage path passes {@code true}; see {@link #requirePercent(EffectSpec, String, TriggerSpec, boolean)}.
      */
     public static void requireDerivedScale(EffectSpec effect, String op, TriggerSpec spec, boolean allowFlat,
-                                    boolean percentMayScaleRow) {
+                                           boolean percentMayScaleRow) {
         if (effect.getValue() != null || effect.getRatio() != null) {
             return;
         }
@@ -800,7 +795,7 @@ public final class TriggerValidator {
                 && effect.getAmountFromSkillParam() == null
                 && effect.getAmountFromCastParam() == null
                 && effect.getAmountFromSummonParam() == null
-        && !Boolean.TRUE.equals(effect.getAmountFromMomentSpent())) {
+                && !Boolean.TRUE.equals(effect.getAmountFromMomentSpent())) {
             throw new IllegalArgumentException(
                     "Op " + op + " requires \"amount\" -- a literal, or one of \"amount_from_attr\" / "
                             + "\"amount_from_resource\" / \"amount_from_skill_param\" / \"amount_from_cast_param\" / "
@@ -947,6 +942,7 @@ public final class TriggerValidator {
      * caller that asked only about {@code percent} would call a {@code percent_from_skill_param} rule "neither"
      * (measured once: that shape NPEs on a null {@code amount} -- see {@code PercentFromSkillParamTest}).
      */
+
     /**
      * Whether the effect states a <b>share</b>, in any of its five spellings.
      *
@@ -1465,6 +1461,7 @@ public final class TriggerValidator {
                             + "no counter to compare it against (source: " + spec.getSource() + ")");
         }
     }
+
     /**
      * {@code prefer} is read by the {@code random_enemy} selector alone.
      *
@@ -1590,7 +1587,7 @@ public final class TriggerValidator {
                 }
             }
         }
-      requireResource(effect, op, spec);
+        requireResource(effect, op, spec);
         // "最多获得 50 点": an allowance that is not positive would forbid every gain, which is a rule that does
         // nothing rather than a strict one - so it is refused beside the other "silently no-op" shapes.
         if (effect.getMaxPerRound() != null && effect.getMaxPerRound() <= 0) {

@@ -1,5 +1,4 @@
 package com.laosun.aluminium.model;
-import com.laosun.aluminium.data.SkillData;
 
 import com.google.gson.annotations.SerializedName;
 

@@ -1,9 +1,9 @@
 package com.laosun.aluminium.op;
-import com.laosun.aluminium.trigger.TriggerInterpreter;
-import com.laosun.aluminium.trigger.TriggerValidator;
 
 import com.laosun.aluminium.model.EffectSpec;
 import com.laosun.aluminium.model.TriggerSpec;
+import com.laosun.aluminium.trigger.TriggerInterpreter;
+import com.laosun.aluminium.trigger.TriggerValidator;
 
 /**
  * {@code BOOST_DOT}: raise the per-settlement damage of damage-over-time states already on the target.

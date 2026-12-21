@@ -1,7 +1,6 @@
 package com.laosun.aluminium.engine;
 
 import com.laosun.aluminium.content.Constant;
-
 import com.laosun.aluminium.entity.CanHit;
 import com.laosun.aluminium.enums.AttributeType;
 import lombok.Getter;
@@ -130,6 +129,7 @@ public final class Signal implements Comparable<Signal>, Cloneable {
      * Called when speed-changing buffs or debuffs are applied.
      * IT'S IMPORTANT TO CALL WHEN CHANGING SPEED!!!
      */
+
     /**
      * The signal's owner (; readers: cone 23033's advance judge, and every "行动提前 / 延后" sentence that
      * has to say WHOSE action value moved). {@code Queue.getTimeRemaining(Signal)} and {@code Queue.getActionLength(Signal)} already

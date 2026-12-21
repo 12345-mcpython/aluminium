@@ -1,18 +1,13 @@
 package com.laosun.aluminium.trigger;
-import com.laosun.aluminium.enums.AttributeType;
-import com.laosun.aluminium.enums.DamageElement;
-import com.laosun.aluminium.enums.SkillCategory;
-import com.laosun.aluminium.enums.SkillType;
-import com.laosun.aluminium.enums.TriggerEvent;
 
-import com.laosun.aluminium.model.DoubleValue;
-import com.laosun.aluminium.model.TriggerSpec;
 import com.laosun.aluminium.engine.port.BattlePort;
 import com.laosun.aluminium.entity.CanHit;
 import com.laosun.aluminium.entity.Character;
 import com.laosun.aluminium.entity.Countdown;
 import com.laosun.aluminium.entity.Summon;
 import com.laosun.aluminium.enums.*;
+import com.laosun.aluminium.model.DoubleValue;
+import com.laosun.aluminium.model.TriggerSpec;
 import com.laosun.aluminium.trigger.TriggerTable.Condition;
 import com.laosun.aluminium.trigger.TriggerTable.PartyCondition;
 import com.laosun.aluminium.trigger.TriggerTable.TriggerContext;
@@ -814,9 +809,9 @@ final class TriggerConditionParser {
         }
         if (!NUMERIC_VARIABLES.contains(variable) && !variable.startsWith(SELF_ATTR_PREFIX)
                 && !variable.startsWith(SUMMON_ATTR_PREFIX) && !variable.startsWith(ACTOR_ATTR_PREFIX)
-                    && !variable.startsWith(SELF_RESOURCE_PREFIX) && !variable.startsWith(SELF_RESOURCE_PERCENT_PREFIX)
-                    && !variable.startsWith(SELF_RESOURCE_BEFORE_PREFIX) && !variable.startsWith(SELF_STACKS_PREFIX)
-                    && !variable.startsWith(PARTY_RESOURCE_PREFIX) && !variable.startsWith(PARTY_RESOURCE_BEFORE_PREFIX)
+                && !variable.startsWith(SELF_RESOURCE_PREFIX) && !variable.startsWith(SELF_RESOURCE_PERCENT_PREFIX)
+                && !variable.startsWith(SELF_RESOURCE_BEFORE_PREFIX) && !variable.startsWith(SELF_STACKS_PREFIX)
+                && !variable.startsWith(PARTY_RESOURCE_PREFIX) && !variable.startsWith(PARTY_RESOURCE_BEFORE_PREFIX)
                 && !variable.startsWith(TARGET_STACKS_PREFIX) && !variable.startsWith(ACTOR_STACKS_PREFIX)
                 && !variable.startsWith(SUMMON_RESOURCE_PREFIX)
                 && !variable.startsWith(ALLIES_WITH_PATH_PREFIX)
@@ -910,7 +905,9 @@ final class TriggerConditionParser {
         }
     }
 
-    /** {@code ally_eidolon:<cid>} must name one numeric character id. */
+    /**
+     * {@code ally_eidolon:<cid>} must name one numeric character id.
+     */
     private static void requireAllyEidolonCid(String variable, String raw, TriggerSpec spec) {
         if (!variable.startsWith(ALLY_EIDOLON_PREFIX)) {
             return;
@@ -1220,9 +1217,9 @@ final class TriggerConditionParser {
             // `self_energy` did not exist), resolve to NaN and make the whole comparison silently always false.
             if (!NUMERIC_VARIABLES.contains(variable) && !variable.startsWith(SELF_ATTR_PREFIX)
                     && !variable.startsWith(SUMMON_ATTR_PREFIX) && !variable.startsWith(ACTOR_ATTR_PREFIX)
-                && !variable.startsWith(SELF_RESOURCE_PREFIX) && !variable.startsWith(SELF_RESOURCE_PERCENT_PREFIX)
-                && !variable.startsWith(SELF_RESOURCE_BEFORE_PREFIX) && !variable.startsWith(SELF_STACKS_PREFIX)
-                && !variable.startsWith(PARTY_RESOURCE_PREFIX) && !variable.startsWith(PARTY_RESOURCE_BEFORE_PREFIX)
+                    && !variable.startsWith(SELF_RESOURCE_PREFIX) && !variable.startsWith(SELF_RESOURCE_PERCENT_PREFIX)
+                    && !variable.startsWith(SELF_RESOURCE_BEFORE_PREFIX) && !variable.startsWith(SELF_STACKS_PREFIX)
+                    && !variable.startsWith(PARTY_RESOURCE_PREFIX) && !variable.startsWith(PARTY_RESOURCE_BEFORE_PREFIX)
                     && !variable.startsWith(TARGET_STACKS_PREFIX) && !variable.startsWith(ACTOR_STACKS_PREFIX)
                     && !variable.startsWith(SUMMON_RESOURCE_PREFIX) && !variable.startsWith(ALLIES_WITH_PATH_PREFIX)
                     && !variable.startsWith(ALLIES_WITH_CID_PREFIX)
@@ -1292,7 +1289,9 @@ final class TriggerConditionParser {
                 "Malformed condition '" + text + "' (source: " + spec.getSource() + ")");
     }
 
-    /** The same comparison read the other way round, for an arithmetic comparison written with the literal first. */
+    /**
+     * The same comparison read the other way round, for an arithmetic comparison written with the literal first.
+     */
     private static String reverseOperator(String operator) {
         return switch (operator) {
             case ">" -> "<";
@@ -1887,6 +1886,7 @@ final class TriggerConditionParser {
      * <p>Additional damage is an instance too, and it is deliberately marked {@code notCountsAsAttack()}, so this is the one
      * question that tells the two apart where it matters: a rule that would otherwise react to its own extra instance.
      */
+
     /**
      * "拥有任意相同命途的角色": whether the candidate has a Path twin on our side. A unit whose Path is
      * the placeholder ({@code Path.OTHER}) has no twin by definition -- the same refusal {@code has_same_path_ally} makes.
@@ -1917,6 +1917,7 @@ final class TriggerConditionParser {
     }
 
     /* "变化的是[NAME]": the guard that stops a forwarding rule from eating its own output. */
+
     /**
      * "施加的是[X]类负面状态": the family of the debuff that just landed (control / dot).
      */
@@ -2104,7 +2105,9 @@ final class TriggerConditionParser {
             return false;
         }
 
-        /** The OWNER, so the negated form may be used: `!any_ally has_state X` = "nobody in the party holds it". */
+        /**
+         * The OWNER, so the negated form may be used: `!any_ally has_state X` = "nobody in the party holds it".
+         */
         @Override
         public CanHit partyOf(TriggerContext ctx) {
             return ctx.owner();
@@ -2151,7 +2154,9 @@ final class TriggerConditionParser {
             return false;
         }
 
-        /** The OWNER, so the negated form may be used: `!any_ally has_cid 1511` = nobody on the party is Aha. */
+        /**
+         * The OWNER, so the negated form may be used: `!any_ally has_cid 1511` = nobody on the party is Aha.
+         */
         @Override
         public CanHit partyOf(TriggerContext ctx) {
             return ctx.owner();
@@ -2216,6 +2221,7 @@ final class TriggerConditionParser {
     }
 
     /* The element half of {@link #DAMAGE_IS_ATTACK}: the instance's element against the rule owner's own. */
+
     /**
      * The complement of {@link #DAMAGE_IS_ATTACK}: the instance is additional damage, not an ordinary attack.
      */
@@ -2240,7 +2246,9 @@ final class TriggerConditionParser {
         }
     }
 
-    /** {@code damage_is_dot}: the settled instance is a DoT tick - see {@link #DAMAGE_IS_DOT}. */
+    /**
+     * {@code damage_is_dot}: the settled instance is a DoT tick - see {@link #DAMAGE_IS_DOT}.
+     */
     static final class DamageIsDot implements Condition {
         private final String raw;
 
@@ -2260,7 +2268,9 @@ final class TriggerConditionParser {
         }
     }
 
-    /** {@code damage_is_not_true}: the carried damage instance is anything except TRUE damage. */
+    /**
+     * {@code damage_is_not_true}: the carried damage instance is anything except TRUE damage.
+     */
     static final class DamageIsNotTrue implements Condition {
         private final String raw;
 
@@ -2282,7 +2292,9 @@ final class TriggerConditionParser {
         }
     }
 
-    /** {@code damage_is_true}: the carried damage instance has {@code DamageType.TRUE}. */
+    /**
+     * {@code damage_is_true}: the carried damage instance has {@code DamageType.TRUE}.
+     */
     static final class DamageIsTrue implements Condition {
         private final String raw;
 
@@ -2302,7 +2314,9 @@ final class TriggerConditionParser {
         }
     }
 
-    /** {@code damage_is_main_target}: the settled instance lands on the cast's designated target - see {@link #DAMAGE_IS_MAIN_TARGET}. */
+    /**
+     * {@code damage_is_main_target}: the settled instance lands on the cast's designated target - see {@link #DAMAGE_IS_MAIN_TARGET}.
+     */
     static final class DamageIsMainTarget implements Condition {
         private final String raw;
 
@@ -2323,7 +2337,9 @@ final class TriggerConditionParser {
         }
     }
 
-    /** {@code damage_is_adjacent_target}: the settled instance is one of a Blast's neighbour hits. */
+    /**
+     * {@code damage_is_adjacent_target}: the settled instance is one of a Blast's neighbour hits.
+     */
     static final class DamageIsAdjacentTarget implements Condition {
         private final String raw;
 
@@ -2342,7 +2358,9 @@ final class TriggerConditionParser {
         }
     }
 
-    /** {@code damage_type_is <TYPE>}: the instance's own damage type - see {@link #DAMAGE_TYPE_IS}. */
+    /**
+     * {@code damage_type_is <TYPE>}: the instance's own damage type - see {@link #DAMAGE_TYPE_IS}.
+     */
     static final class DamageTypeIs implements Condition {
         private final com.laosun.aluminium.enums.DamageType type;
         private final String raw;
@@ -2441,6 +2459,7 @@ final class TriggerConditionParser {
             return raw;
         }
     }
+
     static final class DamageIsAttack implements Condition {
         private final String raw;
 
@@ -2686,6 +2705,7 @@ final class TriggerConditionParser {
      * <b>fails</b> the condition, exactly like {@link Equality} and {@link Numeric}: "the rule matched" must
      * never be the accidental outcome of a missing party.
      */
+
     /**
      * "That party carries a negative modifier on this attribute".
      *
@@ -3105,9 +3125,13 @@ final class TriggerConditionParser {
 
     static final Set<String> STATE_SUBJECTS = Set.of("self", "actor", "target");
 
-    /** The party camp as a CONDITION subject: `any_ally has_state <name>` (mirror of the enemy one). */
+    /**
+     * The party camp as a CONDITION subject: `any_ally has_state <name>` (mirror of the enemy one).
+     */
     static final String ANY_ALLY_SUBJECT = "any_ally";
-    /** The enemy camp as a CONDITION subject: `any_enemy has_state <name>`. */
+    /**
+     * The enemy camp as a CONDITION subject: `any_enemy has_state <name>`.
+     */
     static final String ANY_ENEMY_SUBJECT = "any_enemy";
 
     /**
@@ -3432,10 +3456,14 @@ final class TriggerConditionParser {
      */
     static final String DAMAGE_IS_DOT = "damage_is_dot";
 
-    /** The bare keyword {@code damage_is_true}: the carried instance is TRUE damage (not boosted, not recorded). */
+    /**
+     * The bare keyword {@code damage_is_true}: the carried instance is TRUE damage (not boosted, not recorded).
+     */
     static final String DAMAGE_IS_TRUE = "damage_is_true";
 
-    /** The positive complement: an instance that is NOT TRUE damage (the wording 「非真实伤害」). */
+    /**
+     * The positive complement: an instance that is NOT TRUE damage (the wording 「非真实伤害」).
+     */
     static final String DAMAGE_IS_NOT_TRUE = "damage_is_not_true";
 
     /**

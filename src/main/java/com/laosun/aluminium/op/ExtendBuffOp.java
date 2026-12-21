@@ -1,12 +1,12 @@
 package com.laosun.aluminium.op;
+
+import com.laosun.aluminium.buff.BuffManager;
+import com.laosun.aluminium.enums.AttributeType;
+import com.laosun.aluminium.model.EffectSpec;
+import com.laosun.aluminium.model.TriggerSpec;
 import com.laosun.aluminium.trigger.TriggerEffects;
 import com.laosun.aluminium.trigger.TriggerLifetimes;
 import com.laosun.aluminium.trigger.TriggerValidator;
-
-import com.laosun.aluminium.model.EffectSpec;
-import com.laosun.aluminium.model.TriggerSpec;
-import com.laosun.aluminium.enums.AttributeType;
-import com.laosun.aluminium.buff.BuffManager;
 
 /**
  * {@code EXTEND_BUFF}: lengthen a state that is already on the unit.

@@ -1,14 +1,10 @@
 package com.laosun.aluminium.op;
-import com.laosun.aluminium.trigger.NumberProviders;
-import com.laosun.aluminium.trigger.TriggerEffects;
-import com.laosun.aluminium.trigger.TriggerLifetimes;
-import com.laosun.aluminium.trigger.TriggerMagnitudes;
-import com.laosun.aluminium.trigger.TriggerValidator;
 
+import com.laosun.aluminium.content.Constant;
+import com.laosun.aluminium.enums.AttributeType;
 import com.laosun.aluminium.model.EffectSpec;
 import com.laosun.aluminium.model.TriggerSpec;
-import com.laosun.aluminium.enums.AttributeType;
-import com.laosun.aluminium.content.Constant;
+import com.laosun.aluminium.trigger.*;
 
 /**
  * {@code MODIFY_ATTR}: a stat modifier for a stated lifetime.

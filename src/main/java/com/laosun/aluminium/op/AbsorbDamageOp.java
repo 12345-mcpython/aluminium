@@ -1,14 +1,10 @@
 package com.laosun.aluminium.op;
-import com.laosun.aluminium.trigger.TriggerEffects;
-import com.laosun.aluminium.trigger.TriggerInterpreter;
-import com.laosun.aluminium.trigger.TriggerLifetimes;
-import com.laosun.aluminium.trigger.TriggerMagnitudes;
-import com.laosun.aluminium.trigger.TriggerValidator;
 
-import com.laosun.aluminium.model.EffectSpec;
-import com.laosun.aluminium.model.TriggerSpec;
 import com.laosun.aluminium.buff.AbsorbBuff;
 import com.laosun.aluminium.entity.CanHit;
+import com.laosun.aluminium.model.EffectSpec;
+import com.laosun.aluminium.model.TriggerSpec;
+import com.laosun.aluminium.trigger.*;
 
 /**
  * {@code ABSORB_DAMAGE}: install a counter-backed absorber on the protected unit.

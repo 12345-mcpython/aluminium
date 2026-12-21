@@ -1,4 +1,5 @@
 package com.laosun.aluminium.op;
+
 import com.laosun.aluminium.trigger.Magnitude;
 
 /**

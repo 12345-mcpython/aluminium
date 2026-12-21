@@ -1,14 +1,10 @@
 package com.laosun.aluminium.op;
-import com.laosun.aluminium.trigger.TriggerInterpreter;
 
 import com.laosun.aluminium.model.EffectSpec;
 import com.laosun.aluminium.model.TriggerSpec;
+import com.laosun.aluminium.trigger.TriggerInterpreter;
 
-import java.util.List;
-import java.util.Map;
-import java.util.Set;
-import java.util.TreeMap;
-import java.util.TreeSet;
+import java.util.*;
 
 /**
  * The one place an op is registered: its handler, by its {@link TriggerOperator}.
@@ -71,7 +67,7 @@ public final class OpRegistry {
             new RemoveCountdownOp(),
             new SpendStepsOp(),
             new ExtraTurnOp(),
-        new CreditLaughPointsOp(),
+            new CreditLaughPointsOp(),
             new RaiseElationGiftTurnsOp(),
             new InsertActionOp(),
             new IgnoreWeaknessOp(),
@@ -117,7 +113,9 @@ public final class OpRegistry {
             new WaiveSkillCostOp(),
             new SummonOp());
 
-    /** {@link #HANDLERS} indexed by op, built once. */
+    /**
+     * {@link #HANDLERS} indexed by op, built once.
+     */
     private static final Map<TriggerOperator, OpHandler<?>> BY_OP = index();
 
     private OpRegistry() {

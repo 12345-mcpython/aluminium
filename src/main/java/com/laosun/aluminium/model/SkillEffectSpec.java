@@ -104,15 +104,21 @@ public class SkillEffectSpec {
      */
     @lombok.Getter
     public static class BaseTerm {
-        /** Column pricing the centre; {@code null} = 0. */
+        /**
+         * Column pricing the centre; {@code null} = 0.
+         */
         @SerializedName("main")
         private Integer main;
 
-        /** Column pricing the neighbours; {@code null} = the centre's column (both sides share one number). */
+        /**
+         * Column pricing the neighbours; {@code null} = the centre's column (both sides share one number).
+         */
         @SerializedName("adjacent")
         private Integer adjacent;
 
-        /** The attribute the column is a percentage OF («攻击力» ⇒ ATTACK, «生命上限» ⇒ HEALTH). */
+        /**
+         * The attribute the column is a percentage OF («攻击力» ⇒ ATTACK, «生命上限» ⇒ HEALTH).
+         */
         @SerializedName("attribute")
         private String attribute;
         /**
@@ -123,7 +129,9 @@ public class SkillEffectSpec {
          */
         @SerializedName("resource")
         private String resource;
-        /** Column capping the attribute's own value («最多计算 #7% 击破特攻» ⇒ the column of that 360%); {@code null} = no cap. */
+        /**
+         * Column capping the attribute's own value («最多计算 #7% 击破特攻» ⇒ the column of that 360%); {@code null} = no cap.
+         */
         @SerializedName("cap")
         private Integer cap;
         /**
@@ -167,7 +175,6 @@ public class SkillEffectSpec {
     private Integer adjacentParam;
 
 
-
     /**
      * The damage <b>parts</b> one parameter row states, in the order the sentence settles them, each reaching its own
      * target shape - or {@code null} for the ordinary reading (the whole row is one shape, taken from
@@ -196,7 +203,9 @@ public class SkillEffectSpec {
     @SerializedName("param_slot")
     private Integer paramSlot;
 
-    /** Skill-row damage keeps its same multiplier row but settles as Elation damage (1506 enhanced Basic). */
+    /**
+     * Skill-row damage keeps its same multiplier row but settles as Elation damage (1506 enhanced Basic).
+     */
     @SerializedName("damage_as_elation")
     private Boolean damageAsElation;
 
@@ -256,7 +265,7 @@ public class SkillEffectSpec {
      * happen in the same battle.
      * <b>history</b> - the first cast spends it, and no later one may happen in the same battle.
      *
-         * <p>Checked by {@code SkillCastability} and recorded by the battle when the cast is committed, so a refused cast
+     * <p>Checked by {@code SkillCastability} and recorded by the battle when the cast is committed, so a refused cast
      * does not consume the single use.
      */
     @SerializedName("once_per_battle")

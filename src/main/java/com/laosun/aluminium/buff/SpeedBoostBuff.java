@@ -1,8 +1,8 @@
 package com.laosun.aluminium.buff;
 
-import com.laosun.aluminium.model.DoubleValue;
 import com.laosun.aluminium.entity.CanHit;
 import com.laosun.aluminium.enums.AttributeType;
+import com.laosun.aluminium.model.DoubleValue;
 
 /**
  * Speed boost (an early test double / also a minimal sample for the production speed buff):

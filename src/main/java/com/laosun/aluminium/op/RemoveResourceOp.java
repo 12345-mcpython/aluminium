@@ -1,10 +1,10 @@
 package com.laosun.aluminium.op;
-import com.laosun.aluminium.trigger.TriggerInterpreter;
-import com.laosun.aluminium.trigger.TriggerValidator;
 
+import com.laosun.aluminium.entity.CanHit;
 import com.laosun.aluminium.model.EffectSpec;
 import com.laosun.aluminium.model.TriggerSpec;
-import com.laosun.aluminium.entity.CanHit;
+import com.laosun.aluminium.trigger.TriggerInterpreter;
+import com.laosun.aluminium.trigger.TriggerValidator;
 
 /**
  * {@code REMOVE_RESOURCE}: take a counter back, clamped rather than refused.

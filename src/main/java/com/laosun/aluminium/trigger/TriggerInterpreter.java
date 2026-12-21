@@ -1,40 +1,19 @@
 package com.laosun.aluminium.trigger;
+
 import com.laosun.aluminium.buff.AbstractBuff;
 import com.laosun.aluminium.buff.ReductionBuff;
 import com.laosun.aluminium.buff.StatModifierBuff;
 import com.laosun.aluminium.buff.VulnerabilityBuff;
-import com.laosun.aluminium.enums.AttributeType;
-import com.laosun.aluminium.enums.DamageType;
-import com.laosun.aluminium.enums.SkillType;
-import com.laosun.aluminium.enums.TriggerEvent;
-import com.laosun.aluminium.op.BoostDotArgs;
-import com.laosun.aluminium.op.DamageArgs;
-import com.laosun.aluminium.op.DelegateDamageArgs;
-import com.laosun.aluminium.op.MagnitudeArgs;
-import com.laosun.aluminium.op.ModifyAttrArgs;
-import com.laosun.aluminium.op.ModifyAttrOp;
-import com.laosun.aluminium.op.ModifyDamageTakenArgs;
-import com.laosun.aluminium.op.ModifyDamageTakenOp;
-import com.laosun.aluminium.op.OpArgs;
-import com.laosun.aluminium.op.OpContext;
-import com.laosun.aluminium.op.OpHandler;
-import com.laosun.aluminium.op.OpRegistry;
-import com.laosun.aluminium.op.RaiseSkillLevelArgs;
-import com.laosun.aluminium.op.ResourceMoveArgs;
-import com.laosun.aluminium.op.SpendStepsArgs;
-import com.laosun.aluminium.op.TriggerOperator;
-
-import com.laosun.aluminium.engine.port.BattlePort;
-
 import com.laosun.aluminium.content.Constant;
-import com.laosun.aluminium.model.EffectSpec;
-import com.laosun.aluminium.model.NumberProvider;
-import com.laosun.aluminium.model.TriggerSpec;
-import com.laosun.aluminium.buff.*;
 import com.laosun.aluminium.damage.Damage;
+import com.laosun.aluminium.engine.port.BattlePort;
 import com.laosun.aluminium.entity.CanHit;
 import com.laosun.aluminium.entity.Character;
 import com.laosun.aluminium.enums.*;
+import com.laosun.aluminium.model.EffectSpec;
+import com.laosun.aluminium.model.NumberProvider;
+import com.laosun.aluminium.model.TriggerSpec;
+import com.laosun.aluminium.op.*;
 import com.laosun.aluminium.skill.Skill;
 import com.laosun.aluminium.trigger.TriggerTable.CompiledRule;
 import com.laosun.aluminium.trigger.TriggerTable.TriggerContext;
@@ -43,7 +22,8 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Set;
 
-import static com.laosun.aluminium.trigger.SelectorPrefix.*;
+import static com.laosun.aluminium.trigger.SelectorPrefix.SELF_RESOURCE_PREFIX;
+import static com.laosun.aluminium.trigger.SelectorPrefix.SUMMON_STACKS_PREFIX;
 
 /**
  * Runs the effects of a {@link TriggerTable}. The only place in the trigger system that
@@ -389,30 +369,30 @@ public final class TriggerInterpreter {
             // EFFECT, not just a settlement. DAMAGE keeps its own inner loop (it re-draws a random target on every
             // repetition), so it is excluded here -- counting it twice would square the number of instances.
             int effectTimes = "DAMAGE".equals(movingOp) ? 1 : timesCount(battle, effect, effectCtx);
-        // An additive PERCENTAGE modifier applied N times is one modifier of N x the value - and repeating it would be WRONG,
-        // because the engine replaces a same-kind modifier instead of stacking it (measured on 23001's speed stair: three
-        // layers read as one). Only the plain `percent` form is folded here; a stated `amount` or a derived `scale` keeps the
-        // repeat loop, where each repetition is a fresh write.
-        if (perStepsStairs > 1 && effect.getPercent() != null && effect.getAmount() == null
-                && effect.getScale() == null) {
-            EffectSpec folded = effect.withPercent(effect.getPercent() * (perStepsStairs - 1));
-            String folding = normalizeOp(effect, null);
-            if ("MODIFY_ATTR".equals(folding)) {
-                var foldedAttr = (ModifyAttrOp) OpRegistry.find(TriggerOperator.MODIFY_ATTR);
-                TriggerEffects.modifyAttr((ModifyAttrArgs) foldedAttr.parse(folded), folded, battle, effectCtx, folded);
-                return;
+            // An additive PERCENTAGE modifier applied N times is one modifier of N x the value - and repeating it would be WRONG,
+            // because the engine replaces a same-kind modifier instead of stacking it (measured on 23001's speed stair: three
+            // layers read as one). Only the plain `percent` form is folded here; a stated `amount` or a derived `scale` keeps the
+            // repeat loop, where each repetition is a fresh write.
+            if (perStepsStairs > 1 && effect.getPercent() != null && effect.getAmount() == null
+                    && effect.getScale() == null) {
+                EffectSpec folded = effect.withPercent(effect.getPercent() * (perStepsStairs - 1));
+                String folding = normalizeOp(effect, null);
+                if ("MODIFY_ATTR".equals(folding)) {
+                    var foldedAttr = (ModifyAttrOp) OpRegistry.find(TriggerOperator.MODIFY_ATTR);
+                    TriggerEffects.modifyAttr((ModifyAttrArgs) foldedAttr.parse(folded), folded, battle, effectCtx, folded);
+                    return;
+                }
+                if ("MODIFY_DAMAGE_TAKEN".equals(folding)) {
+                    // A zone is ONE buff: repeating it would replace itself (same kind), so N layers are folded into one zone
+                    // of N x the share - exactly as the attribute route above does. The copy is re-parsed through its own
+                    // handler, so the folded number travels in the arguments instead of a second read of the bean.
+                    var zone = (ModifyDamageTakenOp) OpRegistry.find(TriggerOperator.MODIFY_DAMAGE_TAKEN);
+                    modifyDamageTaken(new OpContext(battle, effectCtx, folded, 0.0),
+                            (ModifyDamageTakenArgs) zone.parse(folded));
+                    return;
+                }
             }
-            if ("MODIFY_DAMAGE_TAKEN".equals(folding)) {
-                // A zone is ONE buff: repeating it would replace itself (same kind), so N layers are folded into one zone
-                // of N x the share - exactly as the attribute route above does. The copy is re-parsed through its own
-                // handler, so the folded number travels in the arguments instead of a second read of the bean.
-                var zone = (ModifyDamageTakenOp) OpRegistry.find(TriggerOperator.MODIFY_DAMAGE_TAKEN);
-                modifyDamageTaken(new OpContext(battle, effectCtx, folded, 0.0),
-                        (ModifyDamageTakenArgs) zone.parse(folded));
-                return;
-            }
-        }
-        for (int repeat = perStepsStairs * Math.max(0, effectTimes); repeat > 0; repeat--) {
+            for (int repeat = perStepsStairs * Math.max(0, effectTimes); repeat > 0; repeat--) {
                 if ("GAIN_RESOURCE".equals(movingOp) || "SPEND_RESOURCE".equals(movingOp)
                         || "GAIN_RESOURCE".equals(rawOp) || "SPEND_RESOURCE".equals(rawOp)) {
                     //: the amount this effect ACTUALLY credits (after the cap) is what the next effect may
@@ -851,7 +831,6 @@ public final class TriggerInterpreter {
     }
 
 
-
     /**
      * The resource a unit carries under that name, or the battle-level counter when it is declared at PARTY scope.
      *
@@ -876,8 +855,6 @@ public final class TriggerInterpreter {
         }
         return resource;
     }
-
-
 
 
     /**
@@ -1033,7 +1010,7 @@ public final class TriggerInterpreter {
      * @return the unit's own counter, or {@code null} when it is a PARTY one (see the second return value's role)
      */
     private static com.laosun.aluminium.state.Resource partyCounterOrNull(TriggerContext ctx, CanHit holder,
-                                                                           String id) {
+                                                                          String id) {
         if (id == null || holder == null || holder.getResources().has(id)) {
             return null;
         }
@@ -1159,6 +1136,7 @@ public final class TriggerInterpreter {
      * @param ctx    the context supplying the hit count
      * @return the amount to apply
      */
+
     /**
      * {@code scale: "self_resource:<id>"} + {@code percent} on {@code REMOVE_RESOURCE}: a share of one of the rule
      * owner's own counters - 「清空累计治疗数值的 50%」 (1409 Hyacine (风堇)'s 忆灵技1, which Rank 6 turns into 12%).
@@ -1241,6 +1219,7 @@ public final class TriggerInterpreter {
         CanHit summon = ctx.battle().summonOf(owner);
         return summon == null || summon.getBuffManager() == null ? 0 : summon.getBuffManager().stacksOf(name.trim());
     }
+
     static double perStackFactor(Magnitude effect, CanHit target, TriggerContext ctx) {
         return capPerStack(effect, perStackCount(effect, target, ctx));
     }
@@ -1294,8 +1273,6 @@ public final class TriggerInterpreter {
     }
 
 
-
-
     /**
      * Settles a {@code MODIFY_DAMAGE_TAKEN} effect: "damage taken is raised by X%" (vulnerability)/"damage taken is lowered by X%" (reduction).
      *
@@ -1311,9 +1288,9 @@ public final class TriggerInterpreter {
      * readings of one number - a content author writing {@code -0.08} means damage reduction, and both buffs enforce
      * their own sign so a mistake cannot end up as the other zone.
      *
-     * @param args the effect ({@code percent}, exactly one of {@code turns} / {@code permanent}, optional
-     *               {@code target})
-     * @param opCtx  the context
+     * @param args  the effect ({@code percent}, exactly one of {@code turns} / {@code permanent}, optional
+     *              {@code target})
+     * @param opCtx the context
      */
     public static void modifyDamageTaken(OpContext opCtx, ModifyDamageTakenArgs args) {
         Magnitude magnitude = args.magnitude();
@@ -1327,8 +1304,8 @@ public final class TriggerInterpreter {
         double percent = magnitude.getValue() != null
                 ? TriggerMagnitudes.shareOf(magnitude, opCtx.firing())
                 : derived ? TriggerMagnitudes.derivedMagnitude(magnitude, opCtx.firing())
-                        : TriggerMagnitudes.statesShare(magnitude) ? TriggerMagnitudes.shareOf(magnitude, opCtx.firing())
-                                : magnitude.getPercent();
+                : TriggerMagnitudes.statesShare(magnitude) ? TriggerMagnitudes.shareOf(magnitude, opCtx.firing())
+                : magnitude.getPercent();
         if (args.instance()) {
             // One-shot vulnerability/reduction on the instance being settled. Reader: 1315 Boothill's Eidolon 4.
             Damage settling = opCtx.firing().damage();
@@ -1352,13 +1329,13 @@ public final class TriggerInterpreter {
         com.laosun.aluminium.enums.DamageElement elementScope = parseScopeElement(args.scopeElement(), "MODIFY_DAMAGE_TAKEN");
         for (CanHit target : opCtx.targets()) {
             AbstractBuff zone = withSource(TriggerLifetimes.withTickOwner(TriggerLifetimes.withLifetime(percent > 0
-                    // ⚠ The element scope goes to the VULNERABILITY branch only: measured, `ReductionBuff` has no scope
-                    // field and no guard at all -- only the vulnerability half ever scoped. 「该效果最多叠加 3 层」: the cap
-                    // is stated by the clause. Before this it was declared and silently dropped.
-                    ? new VulnerabilityBuff(args.turns(), percent, args.permanent(), scope, elementScope,
+                            // ⚠ The element scope goes to the VULNERABILITY branch only: measured, `ReductionBuff` has no scope
+                            // field and no guard at all -- only the vulnerability half ever scoped. 「该效果最多叠加 3 层」: the cap
+                            // is stated by the clause. Before this it was declared and silently dropped.
+                            ? new VulnerabilityBuff(args.turns(), percent, args.permanent(), scope, elementScope,
                             args.fromSelf() ? opCtx.firing().owner() : null,
                             args.maxStacks() == null ? 1 : args.maxStacks())
-                    : new ReductionBuff(args.turns(), -percent, args.permanent(), scope), opCtx.effect()),
+                            : new ReductionBuff(args.turns(), -percent, args.permanent(), scope), opCtx.effect()),
                     opCtx.effect(), opCtx.firing()), opCtx.firing());
             // 「每有 1 个负面效果 … 最多 100%」: the zone's share is a MULTIPLE of the carrier's negative-effect count, so the
             // buff has to read the count at settlement rather than store a number.
@@ -1445,8 +1422,8 @@ public final class TriggerInterpreter {
         double magnitude = effect.getValue() != null
                 ? TriggerMagnitudes.valueOf(effect, opCtx.firing())
                 : effect.getScale() == null || effect.getScale().isBlank()
-                        ? TriggerMagnitudes.shareOf(effect, opCtx.firing())
-                        : TriggerMagnitudes.derivedMagnitude(effect, opCtx.firing());
+                ? TriggerMagnitudes.shareOf(effect, opCtx.firing())
+                : TriggerMagnitudes.derivedMagnitude(effect, opCtx.firing());
         // `per_stack` on a BOOST_DAMAGE is a LIVE count on the event's target (cone 21001: "for each debuff the enemy
         // has, the wearer's damage +12%"). This method used to drop it, so the per-stack branch silently behaved as one
         // stack while the at-cap rule produced the only increasing number.
@@ -1654,6 +1631,7 @@ public final class TriggerInterpreter {
      * <p>Note: A misspelling that silently meant "all damage types" would be a wrong number with no symptom - the same hole the
      * closed-set checks elsewhere in this interpreter exist to close, so the error names every legal value.
      */
+
     /**
      * Reads an optional {@code scope_element} for a damage-taken zone and turns it into the engine's own spelling.
      *
@@ -1746,7 +1724,7 @@ public final class TriggerInterpreter {
      * @param holder the unit the moved store belongs to (its own counter, or its copy of a PARTY one)
      */
     public static void fireResourceChanged(BattlePort battle, TriggerContext ctx, CanHit holder, String resource,
-                                            int delta) {
+                                           int delta) {
         if (battle == null || holder == null) {
             return;
         }
@@ -1757,7 +1735,6 @@ public final class TriggerInterpreter {
         // is false and they silently do not fire. The outer event's rules are about the outer resource.
         battle.fire(TriggerPayload.ResourceChanged.of(TriggerEvent.RESOURCE_CHANGED, holder, resource, delta));
     }
-
 
 
     /**
@@ -1804,8 +1781,6 @@ public final class TriggerInterpreter {
         }
         owner.raiseSkillLevel(SkillType.valueOf(args.skill().trim().toUpperCase(Locale.ROOT)), (int) Math.round(args.delta()));
     }
-
-
 
 
     /**
@@ -1961,13 +1936,13 @@ public final class TriggerInterpreter {
      */
     static int stepsOfCounter(String written, TriggerContext ctx) {
         return parseCounterSteps(written, "steps provider").wholeSteps(ctx);
-    /**
-     * One parsed {@code "<counter>:<step>"} specification: which counter is read, and how wide one step is.
-     *
-     * <p>Three spellings share this shape and therefore this parser - the {@code steps:} scale ("every N points of a
-     * counter", as a magnitude), {@code per_steps} (the same count, as a repeat count) and {@code SPEND_STEPS}'s
-     * {@code steps} (the same count, consumed). One string, one meaning.
-     */
+        /**
+         * One parsed {@code "<counter>:<step>"} specification: which counter is read, and how wide one step is.
+         *
+         * <p>Three spellings share this shape and therefore this parser - the {@code steps:} scale ("every N points of a
+         * counter", as a magnitude), {@code per_steps} (the same count, as a repeat count) and {@code SPEND_STEPS}'s
+         * {@code steps} (the same count, consumed). One string, one meaning.
+         */
     }
 
     private record CounterSteps(String counter, double step, double threshold) {
@@ -2259,6 +2234,7 @@ public final class TriggerInterpreter {
         }
         return summon;
     }
+
     /**
      * The same, with the whole magnitude scaled by {@code blastShare} - how the neighbours of a BLAST centre are settled.
      *
@@ -2310,10 +2286,10 @@ public final class TriggerInterpreter {
         double base = skill == null
                 ? TriggerMagnitudes.literalBase(attacker, victim, magnitude, ctx)   // ? a literal ratio: off the SETTLED attribute, a Max HP share, or the triggering instance's settled value
                 : attacker.getAttribute(AttributeType.ATTACK).get() * TriggerMagnitudes.multiplierOf(skill, magnitude, attacker)
-                        // A multiplicative `MODIFY_RULE` amendment scales the ROW multiplier here: this share comes from
-                        // `damage_param`, so `amendedEffect` (which only scales a literal `percent`) has nothing to multiply.
-                        // Reader: 1314 Jade Eidolon 1 on her talent follow-up.
-                        * TriggerMagnitudes.amendmentScale(magnitude, ctx);
+                // A multiplicative `MODIFY_RULE` amendment scales the ROW multiplier here: this share comes from
+                // `damage_param`, so `amendedEffect` (which only scales a literal `percent`) has nothing to multiply.
+                // Reader: 1314 Jade Eidolon 1 on her talent follow-up.
+                * TriggerMagnitudes.amendmentScale(magnitude, ctx);
         // 「该次欢愉伤害使用【美学底本】的属性值计算」: the formula's UN-UNDERLINED terms are borrowed from the holder of the
         // named state - the base (this table's row, at the HOLDER's level), 欢愉度 and 增笑 - while the underlined ones
         // (the laugh factor, the six zones and the multiplier) stay the instance's own. Note what is NOT borrowed:

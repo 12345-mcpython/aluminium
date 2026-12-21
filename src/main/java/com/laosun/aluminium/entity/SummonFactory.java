@@ -1,18 +1,10 @@
 package com.laosun.aluminium.entity;
-import com.laosun.aluminium.enums.AttributeType;
-import com.laosun.aluminium.enums.Camp;
-import com.laosun.aluminium.enums.DamageElement;
-import com.laosun.aluminium.enums.DamageType;
-import com.laosun.aluminium.enums.SkillEffectType;
-import com.laosun.aluminium.enums.SkillType;
 
-import com.laosun.aluminium.model.DoubleValue;
 import com.laosun.aluminium.content.GameData;
-import com.laosun.aluminium.model.MemospriteSpec;
 import com.laosun.aluminium.data.Memosprites;
-import com.laosun.aluminium.entity.Character;
-import com.laosun.aluminium.entity.Summon;
 import com.laosun.aluminium.enums.*;
+import com.laosun.aluminium.model.DoubleValue;
+import com.laosun.aluminium.model.MemospriteSpec;
 import com.laosun.aluminium.utils.AttributeBuilder;
 
 /**
@@ -328,6 +320,7 @@ public final class SummonFactory {
      * @param spec   the validated spec
      * @return the memosprite, with its attack installed when the spec states one
      */
+
     /**
      * The same, for a panel that derives from a battle-level RESOURCE (see {@link #panelOf}).
      */
@@ -483,6 +476,7 @@ public final class SummonFactory {
      * every hit (see {@code EnemySkill.strike}), so a buff that lands on the memosprite mid-battle is
      * reflected - the panel decides what it starts with, not what it is worth.
      */
+
     /**
      * A memosprite's attack is memory damage; the two-argument form is what a servant uses.
      */

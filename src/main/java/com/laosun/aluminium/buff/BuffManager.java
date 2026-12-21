@@ -1,17 +1,8 @@
 package com.laosun.aluminium.buff;
-import com.laosun.aluminium.event.AttackEvent;
-import com.laosun.aluminium.event.BreakEvent;
-import com.laosun.aluminium.event.DamageEvent;
-import com.laosun.aluminium.event.EnergyEvent;
-import com.laosun.aluminium.event.HealEvent;
-import com.laosun.aluminium.event.HpLossEvent;
-import com.laosun.aluminium.event.KillEvent;
-import com.laosun.aluminium.event.SkillCastEvent;
-import com.laosun.aluminium.event.SkillPointEvent;
 
-import com.laosun.aluminium.engine.Battle;
 import com.laosun.aluminium.content.Constant;
 import com.laosun.aluminium.damage.Damage;
+import com.laosun.aluminium.engine.Battle;
 import com.laosun.aluminium.entity.CanHit;
 import com.laosun.aluminium.enums.AttributeType;
 import com.laosun.aluminium.enums.DamageElement;
@@ -207,6 +198,7 @@ public class BuffManager {
      * @param count how many to remove at most (non-positive removes nothing)
      * @return how many were actually removed
      */
+
     /**
      * Removes the newest debuffs OF ONE CLASS, as in 1415's memosprite skill 8, "when cast on Mydei, dispel all control-class
      * negative states Mydei is in" -- `removeDebuffs(int)` cannot say "control-class", and a class is a property of the state itself
@@ -859,6 +851,7 @@ public class BuffManager {
      * @param state the state name as the data spells it (trimmed; blank or {@code null} = never present)
      * @return {@code true} = a {@link StateBuff} with that name is on us
      */
+
     /**
      * Whether any state on us <b>defers a lethal blow</b> (140's Sanctuary of Mooncocoon (月茧之庇)).
      *
@@ -1017,6 +1010,7 @@ public class BuffManager {
      *
      * <p>Asked by {@code Battle.beforeMove}, which is the only place a turn can be let pass without the unit.
      */
+
     /**
      * Takes up to {@code max} layers off the buffs carrying one <b>name</b> - the named twin of
      * {@link #removeStacks(AttributeType, int)}.
@@ -1201,6 +1195,7 @@ public class BuffManager {
      * has the lifetime "持续至阿格莱雅退出[至高之姿]状态", where removing by NAME alone also takes a pre-existing
      * `ALL_DAMAGE_TYPE_BOOST` of hers with it (measured: both units go to 0.0 although both held 0.2 before the ode).
      */
+
     /**
      * Takes off every modifier sitting on <b>this attribute</b>, whoever applied it. `isNamed` answers by attribute;
      * only the LENGTHENING path could reach that form, so removal has no entrance for it.
@@ -1375,6 +1370,7 @@ public class BuffManager {
      * @param <T>  the buff type
      * @return a new list of the attached instances, oldest first; empty for {@code null}
      */
+
     /**
      * <b>A snapshot</b> of every buff on this unit, in attachment order (oldest first).
      *

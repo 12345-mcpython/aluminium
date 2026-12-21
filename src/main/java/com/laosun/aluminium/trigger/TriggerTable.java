@@ -1,25 +1,18 @@
 package com.laosun.aluminium.trigger;
-import com.laosun.aluminium.op.OpArgs;
-import com.laosun.aluminium.op.TriggerOperator;
-
-import com.laosun.aluminium.engine.port.BattlePort;
 
 import com.laosun.aluminium.content.Constant;
-import com.laosun.aluminium.model.DoubleValue;
-import com.laosun.aluminium.model.EffectSpec;
-import com.laosun.aluminium.model.NumberProvider;
-import com.laosun.aluminium.model.ResourceSpec;
-import com.laosun.aluminium.model.TriggerSpec;
 import com.laosun.aluminium.damage.Damage;
+import com.laosun.aluminium.engine.port.BattlePort;
 import com.laosun.aluminium.entity.CanHit;
 import com.laosun.aluminium.enums.AttributeType;
 import com.laosun.aluminium.enums.SkillCategory;
 import com.laosun.aluminium.enums.TriggerEvent;
+import com.laosun.aluminium.model.*;
+import com.laosun.aluminium.op.OpArgs;
+import com.laosun.aluminium.op.TriggerOperator;
 import lombok.Getter;
 
 import java.util.*;
-
-import static com.laosun.aluminium.trigger.SelectorPrefix.*;
 
 /**
  * A character's compiled trigger table: the data form of its mechanics.
@@ -154,7 +147,7 @@ public class TriggerTable {
      * @param skillLevels the slot → base level map, may be {@code null} (= none declared)
      */
     public TriggerTable(int cid, List<TriggerSpec> specs, List<ResourceSpec> resources,
-            Map<com.laosun.aluminium.enums.SkillType, Integer> skillLevels) {
+                        Map<com.laosun.aluminium.enums.SkillType, Integer> skillLevels) {
         this(cid, specs, resources, skillLevels, List.of());
     }
 
@@ -168,7 +161,7 @@ public class TriggerTable {
      * @param ultraModes  data slots of the Ultimate's selectable modes, may be {@code null} (= none)
      */
     public TriggerTable(int cid, List<TriggerSpec> specs, List<ResourceSpec> resources,
-            Map<com.laosun.aluminium.enums.SkillType, Integer> skillLevels, List<Integer> ultraModes) {
+                        Map<com.laosun.aluminium.enums.SkillType, Integer> skillLevels, List<Integer> ultraModes) {
         this(cid, specs, resources, skillLevels, ultraModes, false);
     }
 
@@ -176,25 +169,25 @@ public class TriggerTable {
      * The same, with the current-version skill-row flag.
      */
     public TriggerTable(int cid, List<TriggerSpec> specs, List<ResourceSpec> resources,
-            Map<com.laosun.aluminium.enums.SkillType, Integer> skillLevels, List<Integer> ultraModes,
-            boolean enhancedSkills) {
+                        Map<com.laosun.aluminium.enums.SkillType, Integer> skillLevels, List<Integer> ultraModes,
+                        boolean enhancedSkills) {
         this(cid, specs, resources, skillLevels, ultraModes, enhancedSkills, 0);
     }
 
     /**
      * The same, with the 参演编号 the file header declares ({@code 0} = none).
      *
-     * @param cid             the owning character id
-     * @param specs           the raw rules, may be {@code null}
-     * @param resources       the declared resources, may be {@code null}
-     * @param skillLevels     the slot → base level map, may be {@code null}
-     * @param ultraModes      data slots of the Ultimate's selectable modes, may be {@code null}
-     * @param enhancedSkills  whether the content is written against the current skill rows
+     * @param cid              the owning character id
+     * @param specs            the raw rules, may be {@code null}
+     * @param resources        the declared resources, may be {@code null}
+     * @param skillLevels      the slot → base level map, may be {@code null}
+     * @param ultraModes       data slots of the Ultimate's selectable modes, may be {@code null}
+     * @param enhancedSkills   whether the content is written against the current skill rows
      * @param performanceOrder the declared 参演编号, or {@code 0}
      */
     public TriggerTable(int cid, List<TriggerSpec> specs, List<ResourceSpec> resources,
-            Map<com.laosun.aluminium.enums.SkillType, Integer> skillLevels, List<Integer> ultraModes,
-            boolean enhancedSkills, int performanceOrder) {
+                        Map<com.laosun.aluminium.enums.SkillType, Integer> skillLevels, List<Integer> ultraModes,
+                        boolean enhancedSkills, int performanceOrder) {
         this.enhancedSkills = enhancedSkills;
         this.performanceOrder = performanceOrder;
         this.skillLevels = skillLevels == null ? Map.of() : Map.copyOf(skillLevels);
@@ -1398,27 +1391,27 @@ public class TriggerTable {
                                List<List<Condition>> effectTargetFilters, List<List<Condition>> effectPreferences,
                                String perSubject,
                                boolean oneOf, double chanceDecay, String oneOfNoRepeat, boolean deferUntilWave,
-                               /*
-                                * How many independent rolls of {@link #chance} one firing makes - 1 unless the
-                                * rule states "额外增加 N 次…判定". See {@code TriggerSpec.chanceRolls} for why
-                                * the count lives on the rule and not on a second, identical rule.
-                                */
+            /*
+             * How many independent rolls of {@link #chance} one firing makes - 1 unless the
+             * rule states "额外增加 N 次…判定". See {@code TriggerSpec.chanceRolls} for why
+             * the count lives on the rule and not on a second, identical rule.
+             */
                                int chanceRolls,
-                               /*
-                                * The rule-level `pick`: a selector resolved once per firing, so several effects can name
-                                * the same randomly chosen unit. Empty when the rule states none.
-                                */
+            /*
+             * The rule-level `pick`: a selector resolved once per firing, so several effects can name
+             * the same randomly chosen unit. Empty when the rule states none.
+             */
                                String pick,
-                               /*
-                                * A chance computed at FIRING time ("每有 1 个负面效果…概率提高 20%", 1305). Resolved and clamped in
-                                * the interpreter; null means {@link #chance} really is a constant.
-                                */
+            /*
+             * A chance computed at FIRING time ("每有 1 个负面效果…概率提高 20%", 1305). Resolved and clamped in
+             * the interpreter; null means {@link #chance} really is a constant.
+             */
                                NumberProvider chanceFrom,
-                               /*
-                                * The parsed shape of each effect, by index. Parsed ONCE while this rule was compiled,
-                                * so an op's run-time half reads a record instead of re-interpreting the bean. An op
-                                * the legacy switch still owns answers {@code OpArgs.NONE}, which that switch ignores.
-                                */
+            /*
+             * The parsed shape of each effect, by index. Parsed ONCE while this rule was compiled,
+             * so an op's run-time half reads a record instead of re-interpreting the bean. An op
+             * the legacy switch still owns answers {@code OpArgs.NONE}, which that switch ignores.
+             */
                                List<OpArgs> compiledArgs,
                                List<List<Condition>> effectGuards) {
 
@@ -1526,9 +1519,9 @@ public class TriggerTable {
      *
      * @param subject    the "who": owner, actor and event subject
      * @param eventFacts the event-scoped facts: hit count, amount, damage instance and cast category
-     * @param battle   the battle in progress, for questions about the field (may be {@code null} in a
-     *                 hand-built context, which makes those conditions fail rather than guess)
-     * @param ruleScope the rule id and the effect's per-target filter
+     * @param battle     the battle in progress, for questions about the field (may be {@code null} in a
+     *                   hand-built context, which makes those conditions fail rather than guess)
+     * @param ruleScope  the rule id and the effect's per-target filter
      */
     public record TriggerContext(TriggerSubject subject, EventFacts eventFacts, BattlePort battle,
                                  RuleScope ruleScope, CastFacts castFacts) {
@@ -1727,7 +1720,9 @@ public class TriggerTable {
             return new TriggerContext(subject, eventFacts, battle, ruleScope.withPreferences(preferences), castFacts);
         }
 
-        /** @return the effect's preference conditions (empty = "no preference") */
+        /**
+         * @return the effect's preference conditions (empty = "no preference")
+         */
         public List<Condition> preferences() {
             return ruleScope.prefer();
         }
@@ -1880,6 +1875,7 @@ public class TriggerTable {
             return raw;
         }
     }
+
     /**
      * {@code <who> is_debuffed}: "that unit carries ANY negative effect" - broader than {@code target_debuff:<ATTR>}, which names
      * one attribute. Reads {@code BuffManager.debuffCount()}, so controls and DoTs both count. Reader: 1308 Acheron (黄泉)
@@ -1956,7 +1952,6 @@ public class TriggerTable {
             return raw;
         }
     }
-
 
 
     /**
@@ -2105,12 +2100,16 @@ public class TriggerTable {
             this.rightTerms = null;
         }
 
-        /** An ARITHMETIC comparison: each side is a sum of terms. */
+        /**
+         * An ARITHMETIC comparison: each side is a sum of terms.
+         */
         Numeric(java.util.List<Term> leftTerms, String operator, java.util.List<Term> rightTerms) {
             this(leftTerms, rightTerms, operator, 0);
         }
 
-        /** An ARITHMETIC comparison whose other side is a numeric literal (the left-hand sum is compared to it). */
+        /**
+         * An ARITHMETIC comparison whose other side is a numeric literal (the left-hand sum is compared to it).
+         */
         Numeric(java.util.List<Term> leftTerms, String operator, double literal) {
             this(leftTerms, null, operator, literal);
         }
@@ -2162,7 +2161,9 @@ public class TriggerTable {
             return compare(left, right);
         }
 
-        /** "不能读就当不成立": NaN compares false against everything, which is the corpus's rule for a failed read. */
+        /**
+         * "不能读就当不成立": NaN compares false against everything, which is the corpus's rule for a failed read.
+         */
         private boolean compare(double left, double right) {
             return switch (operator) {
                 case ">" -> left > right;
@@ -2175,7 +2176,9 @@ public class TriggerTable {
             };
         }
 
-        /** The sum of an arithmetic side, each addend resolved by the same reader the single form uses. */
+        /**
+         * The sum of an arithmetic side, each addend resolved by the same reader the single form uses.
+         */
         private double sum(java.util.List<Term> terms, TriggerContext ctx) {
             double total = 0;
             for (Term term : terms) {
@@ -2565,6 +2568,7 @@ public class TriggerTable {
             int order = character.getPerformanceOrder();
             return order > 0 ? order : Double.NaN;
         }
+
         /**
          * How many living summons one unit has on the field.
          *

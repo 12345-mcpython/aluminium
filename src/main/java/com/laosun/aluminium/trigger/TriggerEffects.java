@@ -1,50 +1,16 @@
 package com.laosun.aluminium.trigger;
-import com.laosun.aluminium.buff.AbstractBuff;
-import com.laosun.aluminium.buff.BuffManager;
-import com.laosun.aluminium.buff.ControlBuff;
-import com.laosun.aluminium.buff.DeferredDeathBuff;
-import com.laosun.aluminium.buff.DotBuff;
-import com.laosun.aluminium.buff.StackableStateBuff;
-import com.laosun.aluminium.buff.StateBuff;
-import com.laosun.aluminium.buff.TauntBuff;
-import com.laosun.aluminium.enums.AttributeType;
-import com.laosun.aluminium.enums.DamageElement;
-import com.laosun.aluminium.enums.DamageType;
-import com.laosun.aluminium.enums.SkillType;
-import com.laosun.aluminium.enums.TriggerEvent;
-import com.laosun.aluminium.op.AddDamageArgs;
-import com.laosun.aluminium.op.AddStackArgs;
-import com.laosun.aluminium.op.ApplyBuffArgs;
-import com.laosun.aluminium.op.ApplyControlArgs;
-import com.laosun.aluminium.op.ApplyDotArgs;
-import com.laosun.aluminium.op.ApplyRegenArgs;
-import com.laosun.aluminium.op.BoostToughnessArgs;
-import com.laosun.aluminium.op.CastSkillArgs;
-import com.laosun.aluminium.op.CommandSummonArgs;
-import com.laosun.aluminium.op.DispelArgs;
-import com.laosun.aluminium.op.ExtendBuffArgs;
-import com.laosun.aluminium.op.MagnitudeArgs;
-import com.laosun.aluminium.op.ReduceToughnessArgs;
-import com.laosun.aluminium.op.ModifyAttrArgs;
-import com.laosun.aluminium.op.OpContext;
-import com.laosun.aluminium.op.RemoveStackArgs;
-import com.laosun.aluminium.op.RemoveStateArgs;
-import com.laosun.aluminium.op.ReplaceSkillArgs;
-import com.laosun.aluminium.op.SetStacksArgs;
-import com.laosun.aluminium.op.TauntArgs;
-import com.laosun.aluminium.op.TickDotArgs;
 
-import com.laosun.aluminium.engine.port.BattlePort;
-
-import com.laosun.aluminium.content.Constant;
-import com.laosun.aluminium.model.EffectSpec;
 import com.laosun.aluminium.buff.*;
+import com.laosun.aluminium.content.Constant;
 import com.laosun.aluminium.damage.Damage;
-import com.laosun.aluminium.entity.EnemySkill;
+import com.laosun.aluminium.engine.port.BattlePort;
 import com.laosun.aluminium.entity.CanHit;
 import com.laosun.aluminium.entity.Character;
+import com.laosun.aluminium.entity.EnemySkill;
 import com.laosun.aluminium.entity.Summon;
 import com.laosun.aluminium.enums.*;
+import com.laosun.aluminium.model.EffectSpec;
+import com.laosun.aluminium.op.*;
 import com.laosun.aluminium.skill.Skill;
 import com.laosun.aluminium.skill.SkillExecutor;
 import com.laosun.aluminium.trigger.TriggerTable.TriggerContext;
@@ -113,7 +79,7 @@ public final class TriggerEffects {
      * </ul>
      *
      * @param battle the running battle
-     * @param spec the effect ({@code attribute} / {@code percent} / {@code turns} or
+     * @param spec   the effect ({@code attribute} / {@code percent} / {@code turns} or
      *               {@code permanent}, optional {@code max_stacks}, {@code target})
      * @param ctx    the context
      */
@@ -667,8 +633,8 @@ public final class TriggerEffects {
      * classes.
      *
      * @param args the effect ({@code buff}, exactly one of {@code turns} / {@code permanent}, optional
-     *               {@code target})
-     * @param ctx    the context
+     *             {@code target})
+     * @param ctx  the context
      */
     public static void applyState(OpContext ctx, ApplyBuffArgs args) {
         boolean permanent = args.permanent();
@@ -873,8 +839,8 @@ public final class TriggerEffects {
                 // 「立即获得 #4 层」 read out of a skill row: `amount_from_skill_param` is a magnitude like any other, and
                 // it used to be SILENTLY IGNORED here (one mark instead of the row count).
                 : magnitude.getAmountFromSkillParam() != null
-                        ? Math.max(1, (int) Math.round(TriggerMagnitudes.constantTerm(magnitude, ctx.firing())))
-                        : magnitude.getAmount() == null ? 1 : Math.max(1, magnitude.getAmount().intValue());
+                ? Math.max(1, (int) Math.round(TriggerMagnitudes.constantTerm(magnitude, ctx.firing())))
+                : magnitude.getAmount() == null ? 1 : Math.max(1, magnitude.getAmount().intValue());
         // "for each 1 skill point restored, gain 1 stack of [彩焰]": the marks follow the EVENT's own amount, not the
         // number of times the event fired -- `Battle.gainSkillPoint(2)` raises one event carrying 2, and "each 1" means
         // two marks.
@@ -973,7 +939,7 @@ public final class TriggerEffects {
      * The corpus states both, and they are different numbers unless the zones happen to multiply to 1.
      *
      * @param args the effect ({@code percent})
-     * @param ctx    the context, which must carry the instance (guaranteed by the load-time event check)
+     * @param ctx  the context, which must carry the instance (guaranteed by the load-time event check)
      */
     public static void addDamageFlat(OpContext ctx, AddDamageArgs args) {
         Damage damage = ctx.firing().damage();
@@ -990,7 +956,7 @@ public final class TriggerEffects {
                 // 「造成40%的火属性欢愉伤害」 with the 40% read out of the talent row. Reading only the literal
                 // `percent` charged the full elation base whenever the share came from the row (measured on 1501).
                 ? TriggerMagnitudes.elationBase(ctx.firing()) * (TriggerMagnitudes.statesShare(magnitude)
-                        ? TriggerMagnitudes.shareOf(magnitude, ctx.firing()) : 1.0)
+                ? TriggerMagnitudes.shareOf(magnitude, ctx.firing()) : 1.0)
                 : TriggerMagnitudes.derivedMagnitude(magnitude, ctx.firing());
         com.laosun.aluminium.enums.DamageType only = args.damageType() == null
                 ? null
@@ -1085,7 +1051,7 @@ public final class TriggerEffects {
      * "when attacked, remove 1 negative effect from oneself" fires on every hit, including the ones where nothing is on you.
      *
      * @param args the effect ({@code amount}, optional {@code target})
-     * @param ctx    the context
+     * @param ctx  the context
      */
     public static void dispel(OpContext ctx, DispelArgs args) {
         // A CLASS may be named: "remove ... all control-class negative states". With a class and no amount it means ALL
@@ -1120,7 +1086,7 @@ public final class TriggerEffects {
      * the counter is already at zero. Making that an exception would break the common case.
      *
      * @param args the effect ({@code attribute}, {@code amount}, optional {@code target})
-     * @param ctx    the context
+     * @param ctx  the context
      */
     public static void removeStacks(OpContext ctx, RemoveStackArgs args) {
         int amount = args.magnitude().getValue() != null
@@ -1235,7 +1201,7 @@ public final class TriggerEffects {
         for (CanHit target : ctx.targets()) {
             if (target instanceof com.laosun.aluminium.entity.Character character) {
                 character.getBuffManager().addBuff(TriggerInterpreter.withSource(TriggerLifetimes.withLifetime(
-                        new com.laosun.aluminium.buff.SkillSwapBuff(slot, replacement), ctx.effect()),
+                                new com.laosun.aluminium.buff.SkillSwapBuff(slot, replacement), ctx.effect()),
                         ctx.firing()));
             }
         }

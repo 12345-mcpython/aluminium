@@ -1,9 +1,9 @@
 package com.laosun.aluminium.op;
-import com.laosun.aluminium.trigger.TriggerValidator;
 
+import com.laosun.aluminium.entity.CanHit;
 import com.laosun.aluminium.model.EffectSpec;
 import com.laosun.aluminium.model.TriggerSpec;
-import com.laosun.aluminium.entity.CanHit;
+import com.laosun.aluminium.trigger.TriggerValidator;
 
 /**
  * {@code IGNORE_WEAKNESS}: the next N casts do not need a weakness to reduce toughness.

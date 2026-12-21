@@ -1,10 +1,10 @@
 package com.laosun.aluminium.battle;
 
-import com.laosun.aluminium.engine.Battle;
 import com.laosun.aluminium.ai.TargetSelector;
 import com.laosun.aluminium.buff.TauntBuff;
-import com.laosun.aluminium.entity.Enemy;
+import com.laosun.aluminium.engine.Battle;
 import com.laosun.aluminium.entity.CanHit;
+import com.laosun.aluminium.entity.Enemy;
 import com.laosun.aluminium.entity.Summon;
 import com.laosun.aluminium.enums.SkillEffectType;
 import com.laosun.aluminium.enums.SkillType;
@@ -118,7 +118,7 @@ public final class AutoPolicy implements SkillPolicy {
 
     /**
      * @param skillPointReserve points to keep before casting a skill; 0 spends freely
-     * @param targeting        how to pick a main target
+     * @param targeting         how to pick a main target
      */
     public AutoPolicy(int skillPointReserve, Targeting targeting) {
         this.skillPointReserve = Math.max(0, skillPointReserve);
@@ -312,10 +312,10 @@ public final class AutoPolicy implements SkillPolicy {
      * <p>Taunt is honoured in both modes: it is a rule, not a preference, so a taunting unit takes the
      * hit whether or not the policy would have chosen it. Only the weighted mode then rolls.
      *
-     * @param battle    the battle
-     * @param actor     the acting unit
-     * @param foes      the legal candidates
-     * @param intent    the targeting shape
+     * @param battle the battle
+     * @param actor  the acting unit
+     * @param foes   the legal candidates
+     * @param intent the targeting shape
      * @return the chosen target, or {@code null} if none
      */
     private CanHit mainTarget(Battle battle, CanHit actor, List<CanHit> foes, TargetSelector.Intent intent) {

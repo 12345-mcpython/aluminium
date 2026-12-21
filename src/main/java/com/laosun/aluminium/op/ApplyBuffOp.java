@@ -1,10 +1,10 @@
 package com.laosun.aluminium.op;
-import com.laosun.aluminium.trigger.TriggerEffects;
-import com.laosun.aluminium.trigger.TriggerLifetimes;
-import com.laosun.aluminium.trigger.TriggerValidator;
 
 import com.laosun.aluminium.model.EffectSpec;
 import com.laosun.aluminium.model.TriggerSpec;
+import com.laosun.aluminium.trigger.TriggerEffects;
+import com.laosun.aluminium.trigger.TriggerLifetimes;
+import com.laosun.aluminium.trigger.TriggerValidator;
 
 /**
  * {@code APPLY_BUFF}: put a unit into a <b>named state</b>.

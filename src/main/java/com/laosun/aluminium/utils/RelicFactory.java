@@ -1,14 +1,14 @@
 package com.laosun.aluminium.utils;
 
 import com.laosun.aluminium.content.Constant;
-import com.laosun.aluminium.model.RelicMainAttribute;
-import com.laosun.aluminium.model.RelicSet;
 import com.laosun.aluminium.data.RelicSets;
 import com.laosun.aluminium.enums.AttributeType;
 import com.laosun.aluminium.enums.RelicType;
 import com.laosun.aluminium.equipment.Relic;
 import com.laosun.aluminium.equipment.RelicSuit;
 import com.laosun.aluminium.exceptions.RelicException;
+import com.laosun.aluminium.model.RelicMainAttribute;
+import com.laosun.aluminium.model.RelicSet;
 
 import java.util.List;
 import java.util.Map;

@@ -69,14 +69,14 @@ public sealed interface TriggerPayload permits TriggerPayload.Cast, TriggerPaylo
      * as {@code from_skill_id}), and {@code fromCast} is the parsed category the rules gate on with
      * {@code from_skill}.
      *
-     * @param event           one of the cast events
-     * @param actor           the caster
-     * @param target          the unit the cast was aimed at
-     * @param hitCount        how many targets this cast connected with, or {@code 0} before settlement
-     * @param amount          the event's magnitude (for {@code ULT_CAST}, the energy the ultimate spent)
-     * @param fromCast        the parsed cast category, or {@code null}
-     * @param skillId         the skill slot, or {@code 0} when unknown
-     * @param weakHitCount    how many hit targets are weak to the cast's element
+     * @param event            one of the cast events
+     * @param actor            the caster
+     * @param target           the unit the cast was aimed at
+     * @param hitCount         how many targets this cast connected with, or {@code 0} before settlement
+     * @param amount           the event's magnitude (for {@code ULT_CAST}, the energy the ultimate spent)
+     * @param fromCast         the parsed cast category, or {@code null}
+     * @param skillId          the skill slot, or {@code 0} when unknown
+     * @param weakHitCount     how many hit targets are weak to the cast's element
      * @param attackHitTargets every target the whole attack hit, in hit order
      */
     record Cast(TriggerEvent event, CanHit actor, CanHit target, int hitCount, double amount,
@@ -94,14 +94,14 @@ public sealed interface TriggerPayload permits TriggerPayload.Cast, TriggerPaylo
         /**
          * A convenience factory with the same argument order every cast event used before.
          *
-         * @param event           one of the cast events
-         * @param actor           the caster
-         * @param target          the unit the cast was aimed at
-         * @param hitCount        how many targets this cast connected with, or {@code 0} before settlement
-         * @param amount          the event's magnitude
-         * @param fromCast        the parsed cast category, or {@code null}
-         * @param skillId         the skill slot, or {@code 0} when unknown
-         * @param weakHitCount    how many hit targets are weak to the cast's element
+         * @param event            one of the cast events
+         * @param actor            the caster
+         * @param target           the unit the cast was aimed at
+         * @param hitCount         how many targets this cast connected with, or {@code 0} before settlement
+         * @param amount           the event's magnitude
+         * @param fromCast         the parsed cast category, or {@code null}
+         * @param skillId          the skill slot, or {@code 0} when unknown
+         * @param weakHitCount     how many hit targets are weak to the cast's element
          * @param attackHitTargets every target the whole attack hit, in hit order
          * @return the payload
          */
@@ -327,10 +327,10 @@ public sealed interface TriggerPayload permits TriggerPayload.Cast, TriggerPaylo
      * 额外恢复 3 点能量」 (1111 Luka's trace 循环制动) is about the <b>gaining</b>, not about holding: read off
      * {@code self_stacks:斗志 >= 1} it would pay again on every unrelated event while the layers sit there.
      *
-     * @param event      {@code STACK_GAINED}
-     * @param carrier    the unit that gained the layer
-     * @param stackName  the counter's name as the data spells it
-     * @param magnitude  how many layers this firing is about (1 per application today)
+     * @param event     {@code STACK_GAINED}
+     * @param carrier   the unit that gained the layer
+     * @param stackName the counter's name as the data spells it
+     * @param magnitude how many layers this firing is about (1 per application today)
      */
     record StackGained(TriggerEvent event, CanHit carrier, String stackName, int magnitude)
             implements TriggerPayload {

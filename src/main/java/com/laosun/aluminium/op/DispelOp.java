@@ -1,9 +1,9 @@
 package com.laosun.aluminium.op;
-import com.laosun.aluminium.trigger.TriggerEffects;
-import com.laosun.aluminium.trigger.TriggerValidator;
 
 import com.laosun.aluminium.model.EffectSpec;
 import com.laosun.aluminium.model.TriggerSpec;
+import com.laosun.aluminium.trigger.TriggerEffects;
+import com.laosun.aluminium.trigger.TriggerValidator;
 
 /**
  * {@code DISPEL}: remove up to {@code amount} negative effects, newest first.

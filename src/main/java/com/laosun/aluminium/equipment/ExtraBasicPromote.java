@@ -1,8 +1,8 @@
 package com.laosun.aluminium.equipment;
 
 
-import com.laosun.aluminium.model.DoubleValue;
 import com.laosun.aluminium.enums.AttributeType;
+import com.laosun.aluminium.model.DoubleValue;
 import com.laosun.aluminium.utils.AttributeBuilder;
 
 /**

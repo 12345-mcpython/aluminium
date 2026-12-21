@@ -86,6 +86,7 @@ public final class Countdowns {
         }
         return removed;
     }
+
     /**
      * @param owner the summoner
      * @return the countdowns it placed, in placement order

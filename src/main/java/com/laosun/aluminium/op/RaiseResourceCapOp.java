@@ -1,12 +1,12 @@
 package com.laosun.aluminium.op;
+
+import com.laosun.aluminium.entity.CanHit;
+import com.laosun.aluminium.model.EffectSpec;
+import com.laosun.aluminium.model.TriggerSpec;
+import com.laosun.aluminium.state.Resource;
 import com.laosun.aluminium.trigger.TriggerInterpreter;
 import com.laosun.aluminium.trigger.TriggerMagnitudes;
 import com.laosun.aluminium.trigger.TriggerValidator;
-
-import com.laosun.aluminium.model.EffectSpec;
-import com.laosun.aluminium.model.TriggerSpec;
-import com.laosun.aluminium.entity.CanHit;
-import com.laosun.aluminium.state.Resource;
 
 /**
  * {@code RAISE_RESOURCE_CAP}: widen a declared resource's <b>overflow</b> allowance.

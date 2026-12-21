@@ -1,10 +1,10 @@
 package com.laosun.aluminium.op;
-import com.laosun.aluminium.trigger.TriggerMagnitudes;
-import com.laosun.aluminium.trigger.TriggerValidator;
 
+import com.laosun.aluminium.entity.CanHit;
 import com.laosun.aluminium.model.EffectSpec;
 import com.laosun.aluminium.model.TriggerSpec;
-import com.laosun.aluminium.entity.CanHit;
+import com.laosun.aluminium.trigger.TriggerMagnitudes;
+import com.laosun.aluminium.trigger.TriggerValidator;
 
 /**
  * {@code RAISE_ENERGY_BANK}: set how much energy may overflow into the bank.

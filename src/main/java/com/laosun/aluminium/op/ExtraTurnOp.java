@@ -1,8 +1,8 @@
 package com.laosun.aluminium.op;
-import com.laosun.aluminium.trigger.TriggerValidator;
 
 import com.laosun.aluminium.model.EffectSpec;
 import com.laosun.aluminium.model.TriggerSpec;
+import com.laosun.aluminium.trigger.TriggerValidator;
 
 /**
  * {@code EXTRA_TURN}: give a unit that is already in the action order one more turn.

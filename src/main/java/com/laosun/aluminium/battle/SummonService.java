@@ -1,11 +1,11 @@
 package com.laosun.aluminium.battle;
 
-import com.laosun.aluminium.engine.Battle;
 import com.laosun.aluminium.content.GameData;
-import com.laosun.aluminium.entity.SummonFactory;
+import com.laosun.aluminium.engine.Battle;
 import com.laosun.aluminium.entity.CanHit;
 import com.laosun.aluminium.entity.Character;
 import com.laosun.aluminium.entity.Summon;
+import com.laosun.aluminium.entity.SummonFactory;
 import com.laosun.aluminium.enums.Camp;
 
 import java.util.ArrayList;
@@ -120,7 +120,7 @@ public final class SummonService {
         Summon memosprite = SummonFactory.memosprite(master, battle::partyResourceValue);
         memosprite.setMaster(master);
         battle.addCombatant(memosprite);
-onSummoned.accept(memosprite);
+        onSummoned.accept(memosprite);
         return memosprite;
     }
 

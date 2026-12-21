@@ -1,8 +1,8 @@
 package com.laosun.aluminium.op;
-import com.laosun.aluminium.trigger.TriggerValidator;
 
 import com.laosun.aluminium.model.EffectSpec;
 import com.laosun.aluminium.model.TriggerSpec;
+import com.laosun.aluminium.trigger.TriggerValidator;
 
 /**
  * {@code INSERT_ACTION}: a unit outside the action order acts <b>now</b>.

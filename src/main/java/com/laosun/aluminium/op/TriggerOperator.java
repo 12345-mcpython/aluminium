@@ -39,7 +39,9 @@ public enum TriggerOperator {
     APPLY_BUFF(true),
     APPLY_CONTROL(true),
     APPLY_DOT(true),
-    /** Applies one uniformly random DoT option per target, preferring states the target does not already hold. */
+    /**
+     * Applies one uniformly random DoT option per target, preferring states the target does not already hold.
+     */
     APPLY_RANDOM_DOT(true),
     APPLY_REGEN(true),
     BOOST_DAMAGE(true),
@@ -68,12 +70,16 @@ public enum TriggerOperator {
      * refusing it. Read by SkillExecutor where a nominal reduction becomes a settled one.
      */
     IGNORE_WEAKNESS(true),
-    /** Silver Wolf LV.999 E6: implant all-element weakness and rewrite the victim's base resistance. */
+    /**
+     * Silver Wolf LV.999 E6: implant all-element weakness and rewrite the victim's base resistance.
+     */
     IMPLANT_RESTRICTED_WEAKNESS(true),
     DISMISS_SUMMON(true),
     DISPEL(true),
     EXTEND_BUFF(true),
-    /** Extends the current weakness-break state of an enemy by the stated turns (1303's 【残梅绽】). */
+    /**
+     * Extends the current weakness-break state of an enemy by the stated turns (1303's 【残梅绽】).
+     */
     EXTEND_BREAK(true),
     EXTRA_TURN(true),
     /**
@@ -102,9 +108,13 @@ public enum TriggerOperator {
     RAISE_ELATION_GIFT_TURNS(true),
     GAIN_ENERGY(true),
     GAIN_RESOURCE(true),
-    /** Grants resource points to a uniformly random one of ``resource_options`` (Qingque's three jade suits). */
+    /**
+     * Grants resource points to a uniformly random one of ``resource_options`` (Qingque's three jade suits).
+     */
     GAIN_RANDOM_RESOURCE(true),
-    /** Spends from the least-positive one of ``resource_options`` (Qingque's basic takes the fewest-suited tile). */
+    /**
+     * Spends from the least-positive one of ``resource_options`` (Qingque's basic takes the fewest-suited tile).
+     */
     SPEND_LEAST_RESOURCE(true),
     GAIN_SKILL_POINT(true),
     /**

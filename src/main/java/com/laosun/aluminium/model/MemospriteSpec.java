@@ -42,19 +42,19 @@ import java.util.List;
  * summon, so active target selection (auto-policy opponent/side lists, explicit skill target selection and enemy AOE
  * expansion) skips it. Rules that explicitly name the memosprite are not active selection and still apply.
  *
- * @param name   the memosprite's name as the text writes it (e.g. the Garmentmaker (衣匠))
- * @param source where the panel numbers come from - the document and rule, with the placeholders and the
- *               parameter list, so a number can be traced back
- * @param note   free-form note for the next reader (may be absent)
- * @param panel  one entry per attribute this memosprite takes from its summoner
- * @param attack the memosprite's own attack, or {@code null} when no document states one
- * @param aggro  the servant's aggro (仇恨) weight, or {@code null} to leave the engine's regular tier (100). Every
- *               document that describes a servant states one ("ServantID 11413 - 仇恨: 125"), so {@code null}
- *               means "no document says", not "it is an ordinary unit"
- * @param healthLink whether the memosprite's current-HP percentage follows its summoner's, or {@code null}/false for
- *                   an independent HP bar
- * @param outOfBounds whether this memosprite is Out-of-Bounds (界外): our side and the enemy cannot actively select
- *                    it as a target while it is on the field
+ * @param name             the memosprite's name as the text writes it (e.g. the Garmentmaker (衣匠))
+ * @param source           where the panel numbers come from - the document and rule, with the placeholders and the
+ *                         parameter list, so a number can be traced back
+ * @param note             free-form note for the next reader (may be absent)
+ * @param panel            one entry per attribute this memosprite takes from its summoner
+ * @param attack           the memosprite's own attack, or {@code null} when no document states one
+ * @param aggro            the servant's aggro (仇恨) weight, or {@code null} to leave the engine's regular tier (100). Every
+ *                         document that describes a servant states one ("ServantID 11413 - 仇恨: 125"), so {@code null}
+ *                         means "no document says", not "it is an ordinary unit"
+ * @param healthLink       whether the memosprite's current-HP percentage follows its summoner's, or {@code null}/false for
+ *                         an independent HP bar
+ * @param outOfBounds      whether this memosprite is Out-of-Bounds (界外): our side and the enemy cannot actively select
+ *                         it as a target while it is on the field
  * @param targetPreference states an automatically acting memosprite prefers as targets (1402's 「优先攻击处于
  *                         【间隙织线】状态的敌人」), or {@code null}/empty for the ordinary aggro draw
  */
@@ -66,11 +66,11 @@ public record MemospriteSpec(@SerializedName("name") String name,
                              @SerializedName("aggro") Double aggro,
                              @SerializedName("servant_id") Integer servantId,
                              @SerializedName("skills") List<SkillRow> skills,
-                             /*
-                              * Resources this summon DECLARES (1141526's [故事], which the sentence puts on the memosprite).
-                              *
-                              * <p>Without a declaration site, a `GAIN_RESOURCE` aimed at a summon is accepted by the loader and then silently grants nothing -- measured.
-                             */
+        /*
+         * Resources this summon DECLARES (1141526's [故事], which the sentence puts on the memosprite).
+         *
+         * <p>Without a declaration site, a `GAIN_RESOURCE` aimed at a summon is accepted by the loader and then silently grants nothing -- measured.
+         */
                              @SerializedName("resources") List<com.laosun.aluminium.model.ResourceSpec> resources,
                              @SerializedName("health_link") Boolean healthLink,
                              @SerializedName("out_of_bounds") Boolean outOfBounds,
@@ -153,12 +153,12 @@ public record MemospriteSpec(@SerializedName("name") String name,
      * speed" ({@code percent} only), "160 speed" ({@code flat} only) and "66% of the summoner's Max HP plus
      * 20" ({@code percent} and {@code flat}).
      *
-     * @param attribute the {@link com.laosun.aluminium.enums.AttributeType} name, spelled the way the rule
-     *                  files spell it (e.g. {@code HEALTH}, {@code SPEED})
-     * @param percent   the share of the summoner's own value ({@code 0.35} = 35%), or {@code null} for none
-     * @param flat      a flat addition after the share, or {@code null} for none
-     * @param source    {@code "resource:<name>"} to derive from a battle-level RESOURCE instead of an attribute, or
-     *                  {@code null} for the attribute behaviour every shipped panel uses
+     * @param attribute   the {@link com.laosun.aluminium.enums.AttributeType} name, spelled the way the rule
+     *                    files spell it (e.g. {@code HEALTH}, {@code SPEED})
+     * @param percent     the share of the summoner's own value ({@code 0.35} = 35%), or {@code null} for none
+     * @param flat        a flat addition after the share, or {@code null} for none
+     * @param source      {@code "resource:<name>"} to derive from a battle-level RESOURCE instead of an attribute, or
+     *                    {@code null} for the attribute behaviour every shipped panel uses
      * @param percentFrom optional summoner-skill parameter supplying the share instead of the literal {@code percent}
      * @param flatFrom    optional summoner-skill parameter supplying the flat term instead of the literal {@code flat}
      */
@@ -206,22 +206,22 @@ public record MemospriteSpec(@SerializedName("name") String name,
      * attack then scales off the memosprite's own ATTACK: the same number, stated the same way every other
      * inherited attribute is, and consistent with the panel's snapshot semantics.
      *
-     * @param element the {@link com.laosun.aluminium.enums.DamageElement} spelling, as the data files write
-     *                it ({@code "Ice"})
-     * @param base    the {@link com.laosun.aluminium.enums.AttributeType} name the share applies to, which
-     *                must be an attribute the panel actually gives this memosprite ({@code "HEALTH"})
-     * @param percent the share of that attribute per hit ({@code 2.0} = 200%)
-     * @param hits    how many segments land on each target, or {@code null} for one
-     * @param shape   the {@link com.laosun.aluminium.enums.SkillEffectType} spelling ({@code "AoEAttack"}),
-     *                or {@code null} for a single target
+     * @param element          the {@link com.laosun.aluminium.enums.DamageElement} spelling, as the data files write
+     *                         it ({@code "Ice"})
+     * @param base             the {@link com.laosun.aluminium.enums.AttributeType} name the share applies to, which
+     *                         must be an attribute the panel actually gives this memosprite ({@code "HEALTH"})
+     * @param percent          the share of that attribute per hit ({@code 2.0} = 200%)
+     * @param hits             how many segments land on each target, or {@code null} for one
+     * @param shape            the {@link com.laosun.aluminium.enums.SkillEffectType} spelling ({@code "AoEAttack"}),
+     *                         or {@code null} for a single target
      * @param neighbourPercent the share a <b>Blast's neighbours</b> take, or {@code null} for "the same as the main
-     *                target". Reader: 1402's 忆灵技能 1 「对敌方单体造成等同于「长夜」…110%…，对其相邻目标造成 66%」
-     *                - one figure for the aimed enemy, a smaller one for the neighbours, so a single {@code percent}
-     *                would over-hit every neighbour.
+     *                         target". Reader: 1402's 忆灵技能 1 「对敌方单体造成等同于「长夜」…110%…，对其相邻目标造成 66%」
+     *                         - one figure for the aimed enemy, a smaller one for the neighbours, so a single {@code percent}
+     *                         would over-hit every neighbour.
      * @param neighbourStance  the toughness the neighbours lose, or {@code null} for the same as the main target.
-     *                Reader: the same sentence's 破韧值 单体 30 / 扩散 15.
-     * @param skillSlot the memosprite data slot whose current-level row supplies the two shares, or {@code null} to
-     *                  keep the literal {@code percent} / {@code neighbour_percent} fixed
+     *                         Reader: the same sentence's 破韧值 单体 30 / 扩散 15.
+     * @param skillSlot        the memosprite data slot whose current-level row supplies the two shares, or {@code null} to
+     *                         keep the literal {@code percent} / {@code neighbour_percent} fixed
      */
     public record Attack(@SerializedName("element") String element,
                          @SerializedName("base") String base,

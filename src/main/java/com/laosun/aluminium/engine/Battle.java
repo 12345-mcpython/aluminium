@@ -1,49 +1,15 @@
 package com.laosun.aluminium.engine;
-import com.laosun.aluminium.battle.BattleObservers;
-import com.laosun.aluminium.battle.Battlefield;
-import com.laosun.aluminium.battle.BreakService;
-import com.laosun.aluminium.battle.ChanceService;
-import com.laosun.aluminium.battle.Countdowns;
-import com.laosun.aluminium.battle.DamageMarks;
-import com.laosun.aluminium.battle.DamageService;
-import com.laosun.aluminium.battle.DeathService;
-import com.laosun.aluminium.battle.DebuffService;
-import com.laosun.aluminium.battle.EnergyService;
-import com.laosun.aluminium.battle.PendingCombatants;
-import com.laosun.aluminium.battle.PreBattle;
-import com.laosun.aluminium.battle.SummonedBuffer;
-import com.laosun.aluminium.battle.SustainService;
-import com.laosun.aluminium.battle.TickService;
-import com.laosun.aluminium.battle.TriggerBus;
-import com.laosun.aluminium.battle.TriggerFacts;
-import com.laosun.aluminium.battle.UltimateService;
-import com.laosun.aluminium.battle.WaveManager;
-import com.laosun.aluminium.battle.WaveState;
-import com.laosun.aluminium.enums.AttributeType;
-import com.laosun.aluminium.enums.Camp;
-import com.laosun.aluminium.enums.DamageElement;
-import com.laosun.aluminium.enums.DamageType;
-import com.laosun.aluminium.enums.SkillCategory;
-import com.laosun.aluminium.enums.SkillType;
-import com.laosun.aluminium.enums.TriggerEvent;
-
-import com.laosun.aluminium.engine.Queue;
-import com.laosun.aluminium.engine.Signal;
-import com.laosun.aluminium.engine.BattleEvents;
-import com.laosun.aluminium.content.Constant;
-import com.laosun.aluminium.content.GameData;
 
 import com.laosun.aluminium.battle.*;
 import com.laosun.aluminium.buff.AbstractBuff;
+import com.laosun.aluminium.content.Constant;
+import com.laosun.aluminium.content.GameData;
 import com.laosun.aluminium.damage.BattleDamage;
 import com.laosun.aluminium.damage.Damage;
-import com.laosun.aluminium.entity.Enemy;
 import com.laosun.aluminium.energy.EnergyGain;
 import com.laosun.aluminium.engine.port.BattlePort;
-import com.laosun.aluminium.entity.CanHit;
+import com.laosun.aluminium.entity.*;
 import com.laosun.aluminium.entity.Character;
-import com.laosun.aluminium.entity.Countdown;
-import com.laosun.aluminium.entity.Summon;
 import com.laosun.aluminium.enums.*;
 import com.laosun.aluminium.skill.DefaultSkill;
 import com.laosun.aluminium.skill.Skill;
@@ -876,7 +842,9 @@ public class Battle implements BattlePort {
         return pendingCast;
     }
 
-    /** The number of hits settled so far in the current cast (see {@link #nextHitIndex()}). */
+    /**
+     * The number of hits settled so far in the current cast (see {@link #nextHitIndex()}).
+     */
     private int hitOrdinalThisCast;
 
     /**
@@ -1683,10 +1651,14 @@ public class Battle implements BattlePort {
         return partyResources.countedLaughPoints();
     }
 
-    /** 「好活当赏」: the state the moment pays its participants, whose INSTANCES are the laugh points it carries. */
+    /**
+     * 「好活当赏」: the state the moment pays its participants, whose INSTANCES are the laugh points it carries.
+     */
     private static final String ELATION_GIFT = "elation:certified_banger";
 
-    /** Two of the holder's turns, the duration the document states for the gift. */
+    /**
+     * Two of the holder's turns, the duration the document states for the gift.
+     */
     private static final int ELATION_GIFT_TURNS = 2;
 
     /**
@@ -2109,19 +2081,29 @@ public class Battle implements BattlePort {
         caster.getBuffManager().addBuff(new com.laosun.aluminium.buff.StateBuff(AHA_MOMENT_STATE, 1, false));
     }
 
-    /** The shared 笑点 counter, as the engine spells it (declared `scope: PARTY` by the content that uses it). */
+    /**
+     * The shared 笑点 counter, as the engine spells it (declared `scope: PARTY` by the content that uses it).
+     */
     private static final String PUNCHLINE = "elation:punchline";
 
-    /** Who casts during the open 「阿哈时刻」. Cleared when the moment closes. */
+    /**
+     * Who casts during the open 「阿哈时刻」. Cleared when the moment closes.
+     */
     private final java.util.List<CanHit> ahaMomentParticipants = new java.util.ArrayList<>();
 
-    /** How much 笑点 the last CLOSED moment consumed: 「消耗爽点的 #1%」 needs the number, and only the close knows it. */
+    /**
+     * How much 笑点 the last CLOSED moment consumed: 「消耗爽点的 #1%」 needs the number, and only the close knows it.
+     */
     private int lastAhaMomentSpent;
 
-    /** Set while the close is running, so the per-holder announcements do not re-enter it. */
+    /**
+     * Set while the close is running, so the per-holder announcements do not re-enter it.
+     */
     private boolean closingAhaMoment;
 
-    /** @return the 笑点 the last closed moment consumed, or 0 when none has closed */
+    /**
+     * @return the 笑点 the last closed moment consumed, or 0 when none has closed
+     */
     public int lastAhaMomentSpent() {
         return lastAhaMomentSpent;
     }
@@ -2981,10 +2963,10 @@ public class Battle implements BattlePort {
      * Perform one heal and announce its {@code HEALED} event with the cast category that produced it. A heal outside
      * any cast, or one whose source is not a skill, passes {@code null}.
      *
-     * @param healer    who healed
-     * @param target    who was healed
+     * @param healer     who healed
+     * @param target     who was healed
      * @param baseAmount the base healing amount
-     * @param fromCast  the cast category, or {@code null}
+     * @param fromCast   the cast category, or {@code null}
      * @return the HP actually restored
      */
     public double heal(CanHit healer, CanHit target, double baseAmount, SkillCategory fromCast) {
@@ -3099,6 +3081,7 @@ public class Battle implements BattlePort {
     public List<Countdown> countdownsOf(CanHit owner) {
         return countdowns.ownedBy(owner);
     }
+
     /**
      * Takes the countdowns a unit placed under that name off the action bar ("解除结界" before the clock's turn).
      *

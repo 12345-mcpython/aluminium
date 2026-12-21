@@ -1,11 +1,11 @@
 package com.laosun.aluminium.op;
+
+import com.laosun.aluminium.content.Constant;
+import com.laosun.aluminium.model.EffectSpec;
+import com.laosun.aluminium.model.TriggerSpec;
 import com.laosun.aluminium.trigger.TriggerEffects;
 import com.laosun.aluminium.trigger.TriggerLifetimes;
 import com.laosun.aluminium.trigger.TriggerValidator;
-
-import com.laosun.aluminium.model.EffectSpec;
-import com.laosun.aluminium.model.TriggerSpec;
-import com.laosun.aluminium.content.Constant;
 
 /**
  * {@code APPLY_CONTROL}: a control state, resisted through the effect's own chance pipeline.

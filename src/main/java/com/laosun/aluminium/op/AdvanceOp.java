@@ -1,10 +1,10 @@
 package com.laosun.aluminium.op;
-import com.laosun.aluminium.trigger.TriggerMagnitudes;
-import com.laosun.aluminium.trigger.TriggerValidator;
 
+import com.laosun.aluminium.entity.CanHit;
 import com.laosun.aluminium.model.EffectSpec;
 import com.laosun.aluminium.model.TriggerSpec;
-import com.laosun.aluminium.entity.CanHit;
+import com.laosun.aluminium.trigger.TriggerMagnitudes;
+import com.laosun.aluminium.trigger.TriggerValidator;
 
 /**
  * {@code ADVANCE}: pull targets forward on the action bar by a share of the time they have left.

@@ -1,10 +1,8 @@
 package com.laosun.aluminium.trigger;
+
 import com.laosun.aluminium.op.TriggerOperator;
 
-
 import java.util.Set;
-
-import static com.laosun.aluminium.trigger.SelectorPrefix.*;
 
 /**
  * The closed vocabularies of the trigger language.
@@ -52,6 +50,7 @@ public final class TriggerVocabulary {
         return named.startsWith(HOLDERS_OF_ELEMENT_PREFIX)
                 && !named.substring(HOLDERS_OF_ELEMENT_PREFIX.length()).isBlank();
     }
+
     /**
      * Ops the engine can perform, derived from {@link TriggerOperator}.
      *
@@ -252,7 +251,9 @@ public final class TriggerVocabulary {
      * honest answer -- "random 1" is not a group.
      */
     static final String TARGET_RANDOM_ENEMY = "random_enemy";
-    /** "randomly one of our living, targetable allies", including the rule owner. */
+    /**
+     * "randomly one of our living, targetable allies", including the rule owner.
+     */
     static final String TARGET_RANDOM_ALLY = "random_ally";
     /**
      * "a random 1 of the enemy targets that were attacked": a random ONE of the enemies this attack hit.

@@ -1,4 +1,5 @@
 package com.laosun.aluminium.op;
+
 import com.laosun.aluminium.trigger.Magnitude;
 
 /**
@@ -14,31 +15,31 @@ import com.laosun.aluminium.trigger.Magnitude;
  * counter's value, or "all of it". Each is a different question about the same sentence, and the run-time half picks one
  * by which field is set - so the record carries the flags, not a resolved number.
  *
- * @param resource      the counter this effect moves
- * @param magnitude     the literal/share magnitude ({@code amount}, {@code percent}, {@code scale}, {@code value})
- * @param spendAll      "consume all of it" - a spend with no stated size
- * @param overflowOnly  "consume only the overflow" - the tier above the counter's cap
- * @param toMax         "raise it to its ceiling", so the size is whatever is missing
- * @param maxPerRound   a per-round allowance the gain may not exceed
- * @param amountFromPrevious whether the size is what the previous effect of the rule moved
- * @param amountFromEvent    whether the size is what the triggering event reported
- * @param amountFromResource a counter whose value IS the size
- * @param amountFromAttr     an attribute whose share is the size
- * @param amountPercent      the share used beside {@code amountFromAttr} / {@code amountFromPrevious} / {@code amountFromEvent}
+ * @param resource                  the counter this effect moves
+ * @param magnitude                 the literal/share magnitude ({@code amount}, {@code percent}, {@code scale}, {@code value})
+ * @param spendAll                  "consume all of it" - a spend with no stated size
+ * @param overflowOnly              "consume only the overflow" - the tier above the counter's cap
+ * @param toMax                     "raise it to its ceiling", so the size is whatever is missing
+ * @param maxPerRound               a per-round allowance the gain may not exceed
+ * @param amountFromPrevious        whether the size is what the previous effect of the rule moved
+ * @param amountFromEvent           whether the size is what the triggering event reported
+ * @param amountFromResource        a counter whose value IS the size
+ * @param amountFromAttr            an attribute whose share is the size
+ * @param amountPercent             the share used beside {@code amountFromAttr} / {@code amountFromPrevious} / {@code amountFromEvent}
  * @param amountPercentFromResource the same share, carried in a counter (basis points)
- * @param amountCap          a ceiling on a single gain
+ * @param amountCap                 a ceiling on a single gain
  */
 public record ResourceMoveArgs(String resource,
-                        Magnitude magnitude,
-                        boolean spendAll,
-                        boolean overflowOnly,
-                        boolean toMax,
-                        Double maxPerRound,
-                        Boolean amountFromPrevious,
-                        Boolean amountFromEvent,
-                        String amountFromResource,
-                        String amountFromAttr,
-                        Double amountPercent,
-                        String amountPercentFromResource,
-                        Double amountCap) implements OpArgs {
+                               Magnitude magnitude,
+                               boolean spendAll,
+                               boolean overflowOnly,
+                               boolean toMax,
+                               Double maxPerRound,
+                               Boolean amountFromPrevious,
+                               Boolean amountFromEvent,
+                               String amountFromResource,
+                               String amountFromAttr,
+                               Double amountPercent,
+                               String amountPercentFromResource,
+                               Double amountCap) implements OpArgs {
 }

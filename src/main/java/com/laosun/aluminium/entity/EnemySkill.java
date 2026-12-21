@@ -1,14 +1,8 @@
 package com.laosun.aluminium.entity;
-import com.laosun.aluminium.enums.AttributeType;
-import com.laosun.aluminium.enums.DamageElement;
-import com.laosun.aluminium.enums.DamageType;
-import com.laosun.aluminium.enums.SkillEffectType;
-import com.laosun.aluminium.enums.TriggerEvent;
 
-import com.laosun.aluminium.engine.Battle;
 import com.laosun.aluminium.damage.Damage;
 import com.laosun.aluminium.data.SkillData;
-import com.laosun.aluminium.entity.CanHit;
+import com.laosun.aluminium.engine.Battle;
 import com.laosun.aluminium.enums.*;
 import com.laosun.aluminium.skill.Skill;
 import com.laosun.aluminium.trigger.TriggerPayload;
@@ -121,7 +115,7 @@ public class EnemySkill extends Skill {
     }
 
     /**
-     * @param neighbourMultiplier a Blast's neighbour share, or {@code null} for the same as the main target
+     * @param neighbourMultiplier   a Blast's neighbour share, or {@code null} for the same as the main target
      * @param neighbourStanceDamage a Blast's neighbour toughness, or {@code null} for the same
      */
     public EnemySkill(DamageElement element, double multiplier, int hits, DamageType type,

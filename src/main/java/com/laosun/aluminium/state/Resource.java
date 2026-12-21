@@ -318,6 +318,7 @@ public class Resource {
      *
      * <p>The clamping range is {@code [0, max + maxOverflow]}.
      */
+
     /**
      * The current amount. `ResourceManager.value(id)` was the only reader; the party-level store holds
      * {@link Resource} objects directly, so the accessor belongs here next to {@code setValue}.

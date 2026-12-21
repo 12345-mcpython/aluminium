@@ -2,8 +2,6 @@ package com.laosun.aluminium.utils;
 
 import com.laosun.aluminium.content.Constant;
 import com.laosun.aluminium.content.GameData;
-import com.laosun.aluminium.model.CharacterData;
-import com.laosun.aluminium.model.ResourceSpec;
 import com.laosun.aluminium.data.Memosprites;
 import com.laosun.aluminium.energy.EnergyProvider;
 import com.laosun.aluminium.energy.NoConventionalEnergyProvider;
@@ -11,6 +9,8 @@ import com.laosun.aluminium.entity.Character;
 import com.laosun.aluminium.equipment.RelicSuit;
 import com.laosun.aluminium.equipment.Weapon;
 import com.laosun.aluminium.exceptions.CharacterException;
+import com.laosun.aluminium.model.CharacterData;
+import com.laosun.aluminium.model.ResourceSpec;
 import com.laosun.aluminium.trigger.TriggerTable;
 import it.unimi.dsi.fastutil.ints.Int2IntMap;
 

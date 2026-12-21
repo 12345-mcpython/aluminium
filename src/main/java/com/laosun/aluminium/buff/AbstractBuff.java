@@ -314,7 +314,9 @@ public abstract class AbstractBuff implements Buff, AttackEvent, SkillCastEvent 
      */
     private String gateState;
 
-    /** The unit whose state the gate asks about (the rule owner), or {@code null} for no gate. */
+    /**
+     * The unit whose state the gate asks about (the rule owner), or {@code null} for no gate.
+     */
     private CanHit gateOwner;
 
     /**
@@ -405,7 +407,9 @@ public abstract class AbstractBuff implements Buff, AttackEvent, SkillCastEvent 
      */
     private String gateHolderState;
 
-    /** @param state the state this modifier's holder must still be in */
+    /**
+     * @param state the state this modifier's holder must still be in
+     */
     public void gateHolder(String state) {
         this.gateHolderState = state;
     }
@@ -462,12 +466,16 @@ public abstract class AbstractBuff implements Buff, AttackEvent, SkillCastEvent 
      */
     private String countsAsRequires;
 
-    /** @return the names this buff also answers to (never {@code null}; empty means "none") */
+    /**
+     * @return the names this buff also answers to (never {@code null}; empty means "none")
+     */
     public java.util.Set<String> countsAs() {
         return countsAs;
     }
 
-    /** @return the state the holder must also carry, or {@code null} */
+    /**
+     * @return the state the holder must also carry, or {@code null}
+     */
     public String countsAsRequires() {
         return countsAsRequires;
     }
@@ -505,6 +513,7 @@ public abstract class AbstractBuff implements Buff, AttackEvent, SkillCastEvent 
         }
         return gateBroken();
     }
+
     public boolean gateBroken() {
         // The summon gate is asked FIRST and needs no owner: the closure already names whose summons they are. A missing
         // closure counts as zero, i.e. "the gate cannot be shown to hold" - the safe direction for a modifier.
@@ -692,9 +701,10 @@ public abstract class AbstractBuff implements Buff, AttackEvent, SkillCastEvent 
      *
      * @param turns how many turns to add (positive; the op that calls this validates that)
      */
+
     /**
      * The turns this buff has left (
-emainingDuration is protected). Needed to measure a clause that <b>shortens</b>
+     * emainingDuration is protected). Needed to measure a clause that <b>shortens</b>
      * a live effect: 「使自身所有持续效果持续回合数减 1」 - 'the state is still there' cannot tell 3 turns from 2.
      *
      * @return remaining turns (0 for a permanent buff, which has no countdown)

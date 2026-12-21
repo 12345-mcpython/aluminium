@@ -1,10 +1,10 @@
 package com.laosun.aluminium.op;
-import com.laosun.aluminium.trigger.TriggerMagnitudes;
-import com.laosun.aluminium.trigger.TriggerValidator;
 
+import com.laosun.aluminium.entity.Character;
 import com.laosun.aluminium.model.EffectSpec;
 import com.laosun.aluminium.model.TriggerSpec;
-import com.laosun.aluminium.entity.Character;
+import com.laosun.aluminium.trigger.TriggerMagnitudes;
+import com.laosun.aluminium.trigger.TriggerValidator;
 
 /**
  * {@code SUMMON}: bring the rule owner's memosprite (or a panel-less entity) onto the field.

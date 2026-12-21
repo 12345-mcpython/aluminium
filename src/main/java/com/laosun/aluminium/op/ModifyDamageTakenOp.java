@@ -1,12 +1,12 @@
 package com.laosun.aluminium.op;
+
+import com.laosun.aluminium.enums.DamageElement;
+import com.laosun.aluminium.model.EffectSpec;
+import com.laosun.aluminium.model.TriggerSpec;
 import com.laosun.aluminium.trigger.TriggerEffects;
 import com.laosun.aluminium.trigger.TriggerInterpreter;
 import com.laosun.aluminium.trigger.TriggerLifetimes;
 import com.laosun.aluminium.trigger.TriggerValidator;
-
-import com.laosun.aluminium.model.EffectSpec;
-import com.laosun.aluminium.model.TriggerSpec;
-import com.laosun.aluminium.enums.DamageElement;
 
 /**
  * {@code MODIFY_DAMAGE_TAKEN}: the damage-taken zone - vulnerability when positive, reduction when negative.

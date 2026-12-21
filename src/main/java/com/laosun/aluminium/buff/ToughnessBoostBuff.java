@@ -35,7 +35,9 @@ public class ToughnessBoostBuff extends AbstractBuff {
      */
     private final String perStack;
 
-    /** The cap on that stack count («最多叠加 3 层»), or {@code 0} for no cap. */
+    /**
+     * The cap on that stack count («最多叠加 3 层»), or {@code 0} for no cap.
+     */
     private final int perStackCap;
 
     /**

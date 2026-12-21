@@ -2,10 +2,10 @@ package com.laosun.aluminium.data;
 
 import com.google.gson.Gson;
 import com.google.gson.JsonElement;
-import com.laosun.aluminium.enums.SkillType;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import com.google.gson.reflect.TypeToken;
+import com.laosun.aluminium.enums.SkillType;
 import com.laosun.aluminium.model.ResourceSpec;
 import com.laosun.aluminium.model.TriggerSpec;
 import com.laosun.aluminium.trigger.TriggerTable;
@@ -265,10 +265,10 @@ public final class TriggerTables {
             return Map.of();
         }
 
-    /**
-     * Drops the cache. For tests that need to re-read a file they just changed, and for callers that
-     * want a clean slate; not used by the engine itself.
-     */
+        /**
+         * Drops the cache. For tests that need to re-read a file they just changed, and for callers that
+         * want a clean slate; not used by the engine itself.
+         */
         if (!declared.isJsonObject()) {
             throw new IllegalArgumentException(
                     "\"skill_levels\" must be an object of slot → level, e.g. {\"COMMON\": 6, \"SKILL\": 10} (cid "
@@ -364,7 +364,7 @@ public final class TriggerTables {
     public static void clearCache() {
         synchronized (CACHE) {
             CACHE.clear();
-    
+
             loadCount = 0;
         }
     }
@@ -520,7 +520,7 @@ public final class TriggerTables {
             }
             // The slot levels come from the SAME parse, so a file can never have a table and a different level map.
             synchronized (CACHE) {
-        
+
             }
             // Construction validates every rule (unknown event, unwired event, malformed condition,
             // unknown op); a bad file therefore fails here rather than at battle time.

@@ -1,9 +1,9 @@
 package com.laosun.aluminium.op;
-import com.laosun.aluminium.trigger.TriggerEffects;
-import com.laosun.aluminium.trigger.TriggerValidator;
 
 import com.laosun.aluminium.model.EffectSpec;
 import com.laosun.aluminium.model.TriggerSpec;
+import com.laosun.aluminium.trigger.TriggerEffects;
+import com.laosun.aluminium.trigger.TriggerValidator;
 
 /**
  * {@code REMOVE_STATE}: drop one named state, without the class question {@code DISPEL} asks.

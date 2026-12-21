@@ -1,12 +1,12 @@
 package com.laosun.aluminium.op;
+
+import com.laosun.aluminium.entity.CanHit;
+import com.laosun.aluminium.enums.TriggerEvent;
+import com.laosun.aluminium.model.EffectSpec;
+import com.laosun.aluminium.model.TriggerSpec;
 import com.laosun.aluminium.trigger.TriggerInterpreter;
 import com.laosun.aluminium.trigger.TriggerPayload;
 import com.laosun.aluminium.trigger.TriggerValidator;
-
-import com.laosun.aluminium.model.EffectSpec;
-import com.laosun.aluminium.model.TriggerSpec;
-import com.laosun.aluminium.entity.CanHit;
-import com.laosun.aluminium.enums.TriggerEvent;
 
 /**
  * {@code CONSUME_HP}: pay HP as a cost, and announce it as its own event.

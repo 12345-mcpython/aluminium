@@ -1,22 +1,12 @@
 package com.laosun.aluminium.content;
-import com.laosun.aluminium.model.EnemySkillData;
-import com.laosun.aluminium.model.HardLevelGroup;
-import com.laosun.aluminium.model.MonsterConfig;
-import com.laosun.aluminium.model.MonsterTemplate;
-import com.laosun.aluminium.model.RelicMainAttribute;
-import com.laosun.aluminium.model.RelicSet;
-import com.laosun.aluminium.model.RelicSubAttribute;
-import com.laosun.aluminium.model.SkillTraceData;
-import com.laosun.aluminium.model.WeaponData;
-
 
 import com.google.gson.reflect.TypeToken;
-import com.laosun.aluminium.model.*;
-import com.laosun.aluminium.model.CharacterData;
 import com.laosun.aluminium.data.RelicSets;
 import com.laosun.aluminium.data.RelicTriggerTables;
 import com.laosun.aluminium.data.TriggerTables;
 import com.laosun.aluminium.data.WeaponTriggerTables;
+import com.laosun.aluminium.model.*;
+import com.laosun.aluminium.model.CharacterData;
 import com.laosun.aluminium.trigger.RelicTriggerTableProvider;
 import com.laosun.aluminium.trigger.TriggerTable;
 import com.laosun.aluminium.trigger.TriggerTableProvider;

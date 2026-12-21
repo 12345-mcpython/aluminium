@@ -1,10 +1,10 @@
 package com.laosun.aluminium.data;
 
 import com.laosun.aluminium.content.GameData;
-import com.laosun.aluminium.model.Skill;
 import com.laosun.aluminium.enums.DamageElement;
 import com.laosun.aluminium.enums.SkillCategory;
 import com.laosun.aluminium.enums.SkillEffectType;
+import com.laosun.aluminium.model.Skill;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 
@@ -176,8 +176,8 @@ public class SkillData {
     /**
      * The same resolution against a chosen skill table.
      *
-     * @param skills the skill table
-     * @param cid    character id
+     * @param skills  the skill table
+     * @param cid     character id
      * @param skillID skill slot id
      * @return the skill data
      */
@@ -205,7 +205,7 @@ public class SkillData {
 
     /**
      * The debuff's base chance, read out of the description, or {@code null} when the skill states none.
-     *
+     * <p>
      * Note: <b>Not a fixed slot.</b> The chance is <b>not</b> the 3rd {@code param_list}
      * entry: against the real data that is wrong for <b>every</b> skill examined, and wrong
      * in the worst way - for Himeko's technique (1003/) index 3 holds {@code 15}, so the "chance"

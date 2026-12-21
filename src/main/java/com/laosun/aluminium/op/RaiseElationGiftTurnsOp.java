@@ -1,9 +1,9 @@
 package com.laosun.aluminium.op;
-import com.laosun.aluminium.trigger.TriggerValidator;
 
+import com.laosun.aluminium.entity.CanHit;
 import com.laosun.aluminium.model.EffectSpec;
 import com.laosun.aluminium.model.TriggerSpec;
-import com.laosun.aluminium.entity.CanHit;
+import com.laosun.aluminium.trigger.TriggerValidator;
 
 /**
  * {@code RAISE_ELATION_GIFT_TURNS}: 「绯英的【好活当赏】的持续时间增加 1 回合」 - lengthen the gift ONE unit receives.

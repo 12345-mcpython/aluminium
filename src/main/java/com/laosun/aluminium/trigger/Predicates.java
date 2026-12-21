@@ -6,11 +6,7 @@ import com.laosun.aluminium.trigger.TriggerTable.Condition;
 import com.laosun.aluminium.trigger.TriggerTable.PartyCondition;
 import com.laosun.aluminium.trigger.TriggerTable.TriggerContext;
 
-import java.util.ArrayList;
-import java.util.LinkedHashSet;
-import java.util.List;
-import java.util.Map;
-import java.util.Set;
+import java.util.*;
 
 /**
  * Compiles a {@link PredicateSpec} into a {@link Condition}, so a rule can state ORs, nesting and reusable named

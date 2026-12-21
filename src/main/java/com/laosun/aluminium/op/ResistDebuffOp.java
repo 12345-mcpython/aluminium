@@ -1,17 +1,13 @@
 package com.laosun.aluminium.op;
-import com.laosun.aluminium.trigger.TriggerEffects;
-import com.laosun.aluminium.trigger.TriggerInterpreter;
-import com.laosun.aluminium.trigger.TriggerLifetimes;
-import com.laosun.aluminium.trigger.TriggerMagnitudes;
-import com.laosun.aluminium.trigger.TriggerValidator;
 
-import com.laosun.aluminium.model.EffectSpec;
-import com.laosun.aluminium.model.TriggerSpec;
 import com.laosun.aluminium.buff.AbstractBuff;
 import com.laosun.aluminium.buff.ClassResistBuff;
 import com.laosun.aluminium.buff.DebuffShieldBuff;
 import com.laosun.aluminium.entity.CanHit;
 import com.laosun.aluminium.enums.DebuffClass;
+import com.laosun.aluminium.model.EffectSpec;
+import com.laosun.aluminium.model.TriggerSpec;
+import com.laosun.aluminium.trigger.*;
 
 /**
  * {@code RESIST_DEBUFF}: raise one unit's resistance to a class of negative effect, or install a charge shield.

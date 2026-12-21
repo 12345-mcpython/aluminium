@@ -810,7 +810,9 @@ public class EffectSpec implements Magnitude {
     @SerializedName("while_resource")
     private String whileResource;
 
-    /** The least resource value that keeps the modifier alive ({@code null} = 1). */
+    /**
+     * The least resource value that keeps the modifier alive ({@code null} = 1).
+     */
     @SerializedName("while_resource_min")
     private Integer whileResourceMin;
 
@@ -889,7 +891,9 @@ public class EffectSpec implements Magnitude {
     @SerializedName("min_enemies")
     private Integer minEnemies;
 
-    /** The upper enemy-count bound; see {@link #minEnemies}. */
+    /**
+     * The upper enemy-count bound; see {@link #minEnemies}.
+     */
     @SerializedName("max_enemies")
     private Integer maxEnemies;
 
@@ -903,7 +907,9 @@ public class EffectSpec implements Magnitude {
     @SerializedName("overflow_to")
     private String overflowTo;
 
-    /** The ceiling of the bank named by {@link #overflowTo}; absent = no ceiling. */
+    /**
+     * The ceiling of the bank named by {@link #overflowTo}; absent = no ceiling.
+     */
     @SerializedName("overflow_max")
     private Integer overflowMax;
 
@@ -1053,19 +1059,27 @@ public class EffectSpec implements Magnitude {
     @SerializedName("resource")
     private String resource;
 
-    /** Candidate resource ids for {@code GAIN_RANDOM_RESOURCE}: every draw picks one option uniformly. */
+    /**
+     * Candidate resource ids for {@code GAIN_RANDOM_RESOURCE}: every draw picks one option uniformly.
+     */
     @SerializedName("resource_options")
     private List<String> resourceOptions;
 
-    /** When true, {@code GAIN_RANDOM_RESOURCE} picks ONE option and gives all {@code amount} to it (same-suit draw). */
+    /**
+     * When true, {@code GAIN_RANDOM_RESOURCE} picks ONE option and gives all {@code amount} to it (same-suit draw).
+     */
     @SerializedName("same_option")
     private Boolean sameOption;
 
-    /** Choices for {@code APPLY_RANDOM_DOT}: one is picked uniformly, preferring the holder's absent DoTs. */
+    /**
+     * Choices for {@code APPLY_RANDOM_DOT}: one is picked uniformly, preferring the holder's absent DoTs.
+     */
     @SerializedName("dot_options")
     private List<DotOption> dotOptions;
 
-    /** For {@code APPLY_RANDOM_DOT}: with at least this Eidolon rank, apply a second copy of the chosen DoT. */
+    /**
+     * For {@code APPLY_RANDOM_DOT}: with at least this Eidolon rank, apply a second copy of the chosen DoT.
+     */
     @SerializedName("extra_copy_from_eidolon")
     private Integer extraCopyFromEidolon;
 
@@ -1530,17 +1544,23 @@ public class EffectSpec implements Magnitude {
         @SerializedName("percent_from_skill_param")
         private String percentFromSkillParam;
 
-        /** @return the scale spelling ({@code self_attr:ATTACK}, {@code owner_max_hp}, …) */
+        /**
+         * @return the scale spelling ({@code self_attr:ATTACK}, {@code owner_max_hp}, …)
+         */
         public String getScale() {
             return scale;
         }
 
-        /** @return the literal share, or {@code null} when it is read from a row */
+        /**
+         * @return the literal share, or {@code null} when it is read from a row
+         */
         public Double getPercent() {
             return percent;
         }
 
-        /** @return the slot whose row states this term's share ({@code ULTRA:1}), or {@code null} */
+        /**
+         * @return the slot whose row states this term's share ({@code ULTRA:1}), or {@code null}
+         */
         public String getPercentFromSkillParam() {
             return percentFromSkillParam;
         }
@@ -1601,7 +1621,9 @@ public class EffectSpec implements Magnitude {
     @SerializedName("percent_per_ally_state")
     private Double percentPerAllyState;
 
-    /** The state counted by {@link #percentPerAllyState}: one ally character counts once, however many stacks it has. */
+    /**
+     * The state counted by {@link #percentPerAllyState}: one ally character counts once, however many stacks it has.
+     */
     @SerializedName("ally_state")
     private String allyState;
 
@@ -1613,7 +1635,9 @@ public class EffectSpec implements Magnitude {
     @SerializedName("ally_states")
     private java.util.List<String> allyStates;
 
-    /** The cap on the count above (the Eidolon states four allies = +24%). */
+    /**
+     * The cap on the count above (the Eidolon states four allies = +24%).
+     */
     @SerializedName("ally_state_cap")
     private Integer allyStateCap;
 
@@ -2080,6 +2104,7 @@ public class EffectSpec implements Magnitude {
     public Integer stackCap() {
         return maxStacks != null ? maxStacks : stacks;
     }
+
     /**
      * A per-option copy for {@code APPLY_RANDOM_DOT}: sets the element/name and that option's magnitude.
      * The cap percent is resolved by the caller (it may come from a skill row).
@@ -2102,7 +2127,9 @@ public class EffectSpec implements Magnitude {
         return c;
     }
 
-    /** A tiny copy whose percent spelling is a skill row, used to resolve an option's dynamic ceiling. */
+    /**
+     * A tiny copy whose percent spelling is a skill row, used to resolve an option's dynamic ceiling.
+     */
     public EffectSpec withShareFromSkillParam(String scale, String skillParam) {
         EffectSpec c = copy();
         c.scale = scale;

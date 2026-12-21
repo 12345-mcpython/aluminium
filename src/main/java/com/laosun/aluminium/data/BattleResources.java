@@ -1,8 +1,8 @@
 package com.laosun.aluminium.data;
 
+import com.google.gson.Gson;
 import com.google.gson.reflect.TypeToken;
 import com.laosun.aluminium.model.ResourceSpec;
-import com.google.gson.Gson;
 
 import java.io.InputStream;
 import java.io.InputStreamReader;

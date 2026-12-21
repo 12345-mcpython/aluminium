@@ -1,9 +1,9 @@
 package com.laosun.aluminium.op;
-import com.laosun.aluminium.trigger.TriggerMagnitudes;
-import com.laosun.aluminium.trigger.TriggerValidator;
 
 import com.laosun.aluminium.model.EffectSpec;
 import com.laosun.aluminium.model.TriggerSpec;
+import com.laosun.aluminium.trigger.TriggerMagnitudes;
+import com.laosun.aluminium.trigger.TriggerValidator;
 
 /**
  * {@code SUMMON_SERVANT}: bring a servant onto the field.

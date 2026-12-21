@@ -2,11 +2,7 @@ package com.laosun.aluminium.state;
 
 import com.laosun.aluminium.enums.SkillType;
 
-import java.util.HashMap;
-import java.util.HashSet;
-import java.util.List;
-import java.util.Map;
-import java.util.Set;
+import java.util.*;
 
 /**
  * Per-battle skill raises: level by slot, level by memosprite data slot, and extra hit segments.
@@ -189,6 +185,7 @@ public final class SkillBonuses {
         hitBonus.clear();
         multipliers.clear();
     }
+
     /**
      * One 「伤害倍率提高 N%」 clause on a slot's row share, with an optional enemy-count window.
      *

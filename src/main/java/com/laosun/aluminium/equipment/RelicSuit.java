@@ -1,11 +1,11 @@
 package com.laosun.aluminium.equipment;
 
 import com.laosun.aluminium.content.Constant;
-import com.laosun.aluminium.model.DoubleValue;
-import com.laosun.aluminium.model.RelicSet;
 import com.laosun.aluminium.data.RelicSets;
 import com.laosun.aluminium.enums.AttributeType;
 import com.laosun.aluminium.enums.RelicType;
+import com.laosun.aluminium.model.DoubleValue;
+import com.laosun.aluminium.model.RelicSet;
 import com.laosun.aluminium.utils.AttributeBuilder;
 import it.unimi.dsi.fastutil.ints.Int2IntMap;
 import it.unimi.dsi.fastutil.ints.Int2IntOpenHashMap;

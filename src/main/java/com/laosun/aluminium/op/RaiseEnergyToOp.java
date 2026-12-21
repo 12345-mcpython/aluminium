@@ -1,10 +1,10 @@
 package com.laosun.aluminium.op;
-import com.laosun.aluminium.trigger.Magnitude;
-import com.laosun.aluminium.trigger.TriggerMagnitudes;
-import com.laosun.aluminium.trigger.TriggerValidator;
 
 import com.laosun.aluminium.model.EffectSpec;
 import com.laosun.aluminium.model.TriggerSpec;
+import com.laosun.aluminium.trigger.Magnitude;
+import com.laosun.aluminium.trigger.TriggerMagnitudes;
+import com.laosun.aluminium.trigger.TriggerValidator;
 
 /**
  * {@code RAISE_ENERGY_TO}: a <b>floor</b> on the energy bar, not a gain.

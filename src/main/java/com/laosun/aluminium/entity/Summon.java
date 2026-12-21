@@ -1,8 +1,8 @@
 package com.laosun.aluminium.entity;
 
-import com.laosun.aluminium.model.DoubleValue;
 import com.laosun.aluminium.enums.AttributeType;
 import com.laosun.aluminium.enums.Camp;
+import com.laosun.aluminium.model.DoubleValue;
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.Setter;

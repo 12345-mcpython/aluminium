@@ -1,23 +1,17 @@
 package com.laosun.aluminium.skill;
-import com.laosun.aluminium.enums.AttributeType;
-import com.laosun.aluminium.enums.DamageElement;
-import com.laosun.aluminium.enums.DamageType;
-import com.laosun.aluminium.enums.SkillCategory;
-import com.laosun.aluminium.enums.SkillEffectType;
-import com.laosun.aluminium.enums.TriggerEvent;
 
-import com.laosun.aluminium.engine.Battle;
-import com.laosun.aluminium.model.SkillEffectSpec;
 import com.laosun.aluminium.buff.SuperBreakBuff;
 import com.laosun.aluminium.damage.BreakDamageCalculator;
 import com.laosun.aluminium.damage.Damage;
 import com.laosun.aluminium.data.SkillData;
 import com.laosun.aluminium.data.SkillEffects;
-import com.laosun.aluminium.entity.Enemy;
+import com.laosun.aluminium.engine.Battle;
 import com.laosun.aluminium.entity.CanHit;
+import com.laosun.aluminium.entity.Enemy;
 import com.laosun.aluminium.enums.*;
-import com.laosun.aluminium.trigger.TriggerPayload;
+import com.laosun.aluminium.model.SkillEffectSpec;
 import com.laosun.aluminium.trigger.TriggerMagnitudes;
+import com.laosun.aluminium.trigger.TriggerPayload;
 
 import java.util.ArrayList;
 import java.util.LinkedHashSet;
@@ -252,15 +246,12 @@ public final class SkillExecutor {
         // Guessing from the slot instead would make the answer depend on how the skill was built.
         SkillCategory category = effectiveCategory(skill);
         switch (category) {
-            case ULTRA ->
-                    battle.fire(TriggerPayload.Cast.of(TriggerEvent.ULT_CAST, user, aimed, hits.size(),
-                            battle.getLastUltEnergySpent(), category, skill.getSkillSlot(), weakHitCount, hits));
-            case BPSKILL ->
-                    battle.fire(TriggerPayload.Cast.of(TriggerEvent.SKILL_CAST, user, aimed, hits.size(),
-                            0, category, skill.getSkillSlot(), weakHitCount, hits));
-            case NORMAL ->
-                    battle.fire(TriggerPayload.Cast.of(TriggerEvent.BASIC_ATTACK, user, aimed, hits.size(),
-                            0, category, skill.getSkillSlot(), weakHitCount, hits));
+            case ULTRA -> battle.fire(TriggerPayload.Cast.of(TriggerEvent.ULT_CAST, user, aimed, hits.size(),
+                    battle.getLastUltEnergySpent(), category, skill.getSkillSlot(), weakHitCount, hits));
+            case BPSKILL -> battle.fire(TriggerPayload.Cast.of(TriggerEvent.SKILL_CAST, user, aimed, hits.size(),
+                    0, category, skill.getSkillSlot(), weakHitCount, hits));
+            case NORMAL -> battle.fire(TriggerPayload.Cast.of(TriggerEvent.BASIC_ATTACK, user, aimed, hits.size(),
+                    0, category, skill.getSkillSlot(), weakHitCount, hits));
             default -> {
                 // not an in-battle cast: see above
             }
@@ -598,25 +589,25 @@ public final class SkillExecutor {
         if (rowSpec != null && rowSpec.getBaseTerms() != null && !rowSpec.getBaseTerms().isEmpty()) {
             double centreSum = 0;
             double neighbourSum = 0;
-              for (var term : rowSpec.getBaseTerms()) {
-                  int centreColumn = term.getMain() == null ? 0 : term.getMain();
-                  int neighbourColumn = term.getAdjacent() == null ? centreColumn : term.getAdjacent();
-                  // A term is priced either by a PANEL attribute («#1% 攻击力») or by a RESOURCE the rules keep
-                  // («#5% 本场战斗中累计已损失生命值», 1205's ultimate): the second has no attribute to read.
-                  double termValue = term.getResource() != null && !term.getResource().isBlank()
-                          ? attacker.getResources().value(term.getResource().trim())
-                          : attacker.damageBase(AttributeType.fromString(term.getAttribute()));
-                  if (term.getCap() != null) {
-                      // 「最多计算 #7% 击破特攻」: the attribute itself is clamped before it is multiplied.
-                      termValue = Math.min(termValue, params.get(term.getCap()));
-                  }
-                  if (term.getMultiplyBy() != null && !term.getMultiplyBy().isBlank()) {
-                      // 「0.60*欢愉度+50.00%攻击力」: the degree term is read as a RATIO but priced as a share of ATK.
-                      termValue *= attacker.damageBase(AttributeType.fromString(term.getMultiplyBy().trim()));
-                  }
-                  centreSum += params.get(centreColumn) * termValue;
-                  neighbourSum += params.get(neighbourColumn) * termValue;
-              }
+            for (var term : rowSpec.getBaseTerms()) {
+                int centreColumn = term.getMain() == null ? 0 : term.getMain();
+                int neighbourColumn = term.getAdjacent() == null ? centreColumn : term.getAdjacent();
+                // A term is priced either by a PANEL attribute («#1% 攻击力») or by a RESOURCE the rules keep
+                // («#5% 本场战斗中累计已损失生命值», 1205's ultimate): the second has no attribute to read.
+                double termValue = term.getResource() != null && !term.getResource().isBlank()
+                        ? attacker.getResources().value(term.getResource().trim())
+                        : attacker.damageBase(AttributeType.fromString(term.getAttribute()));
+                if (term.getCap() != null) {
+                    // 「最多计算 #7% 击破特攻」: the attribute itself is clamped before it is multiplied.
+                    termValue = Math.min(termValue, params.get(term.getCap()));
+                }
+                if (term.getMultiplyBy() != null && !term.getMultiplyBy().isBlank()) {
+                    // 「0.60*欢愉度+50.00%攻击力」: the degree term is read as a RATIO but priced as a share of ATK.
+                    termValue *= attacker.damageBase(AttributeType.fromString(term.getMultiplyBy().trim()));
+                }
+                centreSum += params.get(centreColumn) * termValue;
+                neighbourSum += params.get(neighbourColumn) * termValue;
+            }
             base = centreSum * rowMultiplier(battle, skill, user);
             neighbourBase = neighbourSum * rowMultiplier(battle, skill, user);
         }
@@ -872,7 +863,9 @@ public final class SkillExecutor {
         return parts == null ? List.of() : parts;
     }
 
-    /** Whether this curated row keeps its multiplier row but settles the instances as Elation damage. */
+    /**
+     * Whether this curated row keeps its multiplier row but settles the instances as Elation damage.
+     */
     private static boolean damageAsElationOf(Skill skill) {
         SkillEffectSpec spec = SkillEffects.forSkill(skill);
         return spec != null && Boolean.TRUE.equals(spec.getDamageAsElation());
@@ -1055,6 +1048,7 @@ public final class SkillExecutor {
      *                   instance carries it so a per-instance clause can name the centre alone
      * @return the settled damage of this hit (0 if the target was dead / invulnerable)
      */
+
     /**
      * Which {@link DamageType} a cast produces, read from the parsed skill data.
      *

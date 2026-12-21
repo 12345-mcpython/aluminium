@@ -7,7 +7,6 @@ import com.laosun.aluminium.enums.DamageElement;
 import com.laosun.aluminium.model.DotOption;
 import com.laosun.aluminium.model.EffectSpec;
 import com.laosun.aluminium.model.TriggerSpec;
-import com.laosun.aluminium.trigger.TriggerEffects;
 import com.laosun.aluminium.trigger.TriggerMagnitudes;
 import com.laosun.aluminium.trigger.TriggerValidator;
 

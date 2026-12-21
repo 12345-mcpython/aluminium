@@ -235,6 +235,7 @@ public class DotBuff extends AbstractBuff {
      * @param other the buff being attached
      * @return {@code false}, so {@code BuffManager.addBuff} appends instead of replacing
      */
+
     /**
      * The authored layer ceiling ({@code 0} = uncapped); read by {@code Battle.tickDots}.
      */

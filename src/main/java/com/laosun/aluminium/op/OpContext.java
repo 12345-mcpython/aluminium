@@ -1,12 +1,12 @@
 package com.laosun.aluminium.op;
+
+import com.laosun.aluminium.engine.port.BattlePort;
+import com.laosun.aluminium.entity.CanHit;
+import com.laosun.aluminium.model.EffectSpec;
 import com.laosun.aluminium.trigger.TriggerInterpreter;
 import com.laosun.aluminium.trigger.TriggerMagnitudes;
 import com.laosun.aluminium.trigger.TriggerTable;
 import com.laosun.aluminium.trigger.TriggerTargets;
-
-import com.laosun.aluminium.engine.port.BattlePort;
-import com.laosun.aluminium.model.EffectSpec;
-import com.laosun.aluminium.entity.CanHit;
 
 import java.util.List;
 import java.util.Random;
@@ -28,7 +28,8 @@ import java.util.Random;
  * @param effect           the effect being executed
  * @param previousCredited how much the previous effect of the same rule actually moved
  */
-public record OpContext(BattlePort battle, TriggerTable.TriggerContext firing, EffectSpec effect, double previousCredited) {
+public record OpContext(BattlePort battle, TriggerTable.TriggerContext firing, EffectSpec effect,
+                        double previousCredited) {
 
     /**
      * The units this effect reaches, in the order the selector produced them, with the effect's own

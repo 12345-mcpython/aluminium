@@ -1,16 +1,13 @@
 package com.laosun.aluminium.engine.port;
 
-import com.laosun.aluminium.engine.Battle;
-import com.laosun.aluminium.engine.Queue;
-import com.laosun.aluminium.engine.Signal;
 import com.laosun.aluminium.buff.AbstractBuff;
 import com.laosun.aluminium.damage.Damage;
 import com.laosun.aluminium.energy.EnergyGain;
-import com.laosun.aluminium.entity.CanHit;
+import com.laosun.aluminium.engine.Battle;
+import com.laosun.aluminium.engine.Queue;
+import com.laosun.aluminium.engine.Signal;
+import com.laosun.aluminium.entity.*;
 import com.laosun.aluminium.entity.Character;
-import com.laosun.aluminium.entity.Countdown;
-import com.laosun.aluminium.entity.Summon;
-import com.laosun.aluminium.entity.Enemy;
 import com.laosun.aluminium.enums.DamageElement;
 import com.laosun.aluminium.enums.DamageType;
 import com.laosun.aluminium.enums.DebuffClass;
@@ -58,33 +55,61 @@ public interface BattlePort {
     Battle engine();
 
     public Battle.PendingCast currentCast();
+
     public Battle.StanceResult reduceToughness(CanHit attacker, Enemy enemy, DamageElement element, double stanceDamage, SkillCategory fromCast, boolean ignoreWeakness);
+
     public Battle.StanceResult reduceToughness(CanHit attacker, Enemy enemy, DamageElement element, double stanceDamage, SkillCategory fromCast);
+
     public Battle.StanceResult reduceToughness(CanHit attacker, Enemy enemy, DamageElement element, double stanceDamage);
+
     public boolean delayMovePercent(CanHit target, double percent);
+
     public boolean firstThisTurn(String key);
+
     public boolean grantExtraTurn(CanHit actor);
+
     public boolean insertAction(CanHit actor);
+
     public boolean rollChance(double chance);
+
     public boolean singleUseLeft(Skill skill);
+
     public boolean tryApplyDebuff(CanHit caster, CanHit target, AbstractBuff buff, double baseChance, String specificResistKey);
+
     public CanHit currentRulePick();
+
     public CanHit randomAdjacentEnemy(CanHit center);
+
     public CanHit randomOpponent(CanHit owner);
+
     public DebuffClass lastAppliedDebuffClass();
+
     public Resource partyResource(String id);
+
     public Countdown startCountdown(CanHit owner, String name, double speed);
+
     public Countdown startCountdown(String name, double speed);
+
     public double applyAdditionalDamage(CanHit attacker, CanHit target, DamageElement element, double base, Double fixedCritRate, Double fixedCritDamage, DamageType type, SkillCategory castCategory, boolean unboosted);
+
     public double applyAdditionalDamage(CanHit attacker, CanHit target, DamageElement element, double base, Double fixedCritRate, Double fixedCritDamage, DamageType type, SkillCategory castCategory, boolean unboosted, boolean jointAttack);
+
     public double applyAdditionalDamage(CanHit attacker, CanHit target, DamageElement element, double base, Double fixedCritRate, Double fixedCritDamage, DamageType type, SkillCategory castCategory);
+
     public double applyAdditionalDamage(CanHit attacker, CanHit target, DamageElement element, double base, Double fixedCritRate, Double fixedCritDamage, DamageType type);
+
     public double applyAdditionalDamage(CanHit attacker, CanHit target, DamageElement element, double base, Double fixedCritRate, Double fixedCritDamage);
+
     public double applyAdditionalDamage(CanHit attacker, CanHit target, DamageElement element, double base);
+
     public double applyDamage(CanHit target, Damage damage);
+
     public double applyEnergyGain(CanHit target, EnergyGain gain);
+
     public double applyTrueDamage(CanHit attacker, CanHit target, DamageElement element, double base);
+
     public double elationLaughMultiplier();
+
     public double elationLaughMultiplier(CanHit dealer);
 
     /**
@@ -116,23 +141,41 @@ public interface BattlePort {
     static double laughCurve(double laughs) {
         return 1 + laughs * 5.0 / (laughs + 240);
     }
+
     public double grantEnergy(CanHit target, double amount);
+
     public double grantShield(CanHit provider, CanHit target, double amount, String ruleId);
+
     public double grantShield(CanHit provider, CanHit target, double amount);
+
     public double grantShield(CanHit target, double amount);
+
     public double heal(CanHit healer, CanHit target, double baseAmount);
+
     public double heal(CanHit healer, CanHit target, double baseAmount, SkillCategory fromCast);
+
     public double setHp(CanHit target, double value);
+
     public double hpLostThisAction(CanHit unit);
+
     public double hpLostInLastInstance(CanHit unit);
+
     public double settledDamageThisEvent();
+
     public double tickDotStateNow(CanHit target, DamageElement element, double percent);
+
     public int attackSequence();
+
     public int castAppliedCount(String stateName);
+
     public int countedLaughPoints();
+
     public int fire(TriggerPayload.Cast payload);
+
     public int fire(TriggerPayload.ResourceChanged payload);
+
     public int fire(TriggerPayload.Simple payload);
+
     public int fireForAlly(TriggerPayload.AllySubject payload);
 
     /**
@@ -148,23 +191,41 @@ public interface BattlePort {
      * @param target the unit its attack was aimed at
      */
     public void fireSummonAttack(CanHit summon, CanHit target, java.util.List<CanHit> hitTargets);
+
     public int getSkillPointMax();
+
     public int getSkillPoints();
+
     public int partyResourceValue(String id);
+
     public int summonCountOf(CanHit master);
+
     public int waveSequence();
+
     public List<? extends CanHit> getOpponents(CanHit self);
+
     public List<? extends CanHit> getSideOf(CanHit self);
+
     public List<CanHit> adjacentEnemies(CanHit center);
+
     public List<CanHit> allies();
+
     public List<CanHit> enemies();
+
     public List<CanHit> lethallyHitThisAction();
+
     public List<CanHit> lostHpThisAction();
+
     public List<CanHit> mapAttackers();
+
     public List<CanHit> waveMonsters();
+
     public List<Character> characters();
+
     public List<Countdown> countdowns();
+
     public List<Countdown> countdownsOf(CanHit owner);
+
     /**
      * Takes a named countdown off the action bar - the other half of {@code startCountdown}.
      *
@@ -173,31 +234,57 @@ public interface BattlePort {
      * @return how many were removed
      */
     public int removeCountdown(CanHit owner, String name);
+
     public List<Enemy> enemyUnits();
+
     public List<Signal> getQueueSnapshot();
+
     public List<Summon> summonsOf(CanHit master);
+
     public Queue queue();
+
     public SkillPointPolicy getSkillPointPolicy();
+
     public String getLastStackGainedName();
+
     public String getLastStateEndedName();
+
     public String lastChangedResource();
+
     public Summon memospriteOf(CanHit master);
+
     public Summon placePanelLessSummon(Character master, String name, Double speed);
+
     public Summon placePanelLessSummon(Character master, String name);
+
     public Summon summonAnotherMemosprite(Character master);
+
     public Summon summonMemosprite(Character master, String name);
+
     public Summon summonMemosprite(Character master);
+
     public Summon summonOf(CanHit master);
+
     public Summon summonServant(Character master);
+
     public void announceControl(CanHit applier, CanHit target, String name);
+
     public void announceRuleFired(CanHit owner, String op);
+
     public void beginRulePick(CanHit pick);
+
     public void deferSharedDamage(CanHit attacker, CanHit receiver, double base, com.laosun.aluminium.enums.DamageElement element);
+
     public void deferUntilWave(TriggerTable.CompiledRule rule, TriggerTable.TriggerContext context);
+
     public void endRulePick();
+
     public void fireStackGained(CanHit carrier, String stackName);
+
     public void gainSkillPoint(int n);
+
     public void markNextCastCountedLaughs(int laughs);
+
     public void noteElationGift(CanHit holder, int turns);
 
     /**
@@ -246,6 +333,8 @@ public interface BattlePort {
      * @return the amount consumed, or 0 when no moment has closed
      */
     public int lastAhaMomentSpent();
+
     public void recordCastApplied(String stateName);
+
     Random getRng();
 }

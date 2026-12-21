@@ -415,6 +415,7 @@ public enum AttributeType {
                 || this == DAMAGE_PENETRATION_THUNDER || this == DAMAGE_PENETRATION_WIND
                 || this == DAMAGE_PENETRATION_QUANTUM || this == DAMAGE_PENETRATION_IMAGINARY;
     }
+
     private static final Map<String, AttributeType> BY_STRING = new HashMap<>();
 
     static {

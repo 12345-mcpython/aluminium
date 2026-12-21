@@ -31,23 +31,33 @@ import java.util.List;
 @ToString
 public final class PredicateSpec {
 
-    /** {@code all_of} / {@code any_of} / {@code not} / {@code entity} / {@code ref}. */
+    /**
+     * {@code all_of} / {@code any_of} / {@code not} / {@code entity} / {@code ref}.
+     */
     @SerializedName("type")
     private String type;
 
-    /** {@code all_of} / {@code any_of}: the predicates to combine, in the order they are stated. */
+    /**
+     * {@code all_of} / {@code any_of}: the predicates to combine, in the order they are stated.
+     */
     @SerializedName("terms")
     private List<PredicateSpec> terms;
 
-    /** {@code not}: the predicate to invert. */
+    /**
+     * {@code not}: the predicate to invert.
+     */
     @SerializedName("term")
     private PredicateSpec term;
 
-    /** {@code ref}: a named predicate from {@code data/predicates.json}. */
+    /**
+     * {@code ref}: a named predicate from {@code data/predicates.json}.
+     */
     @SerializedName("ref")
     private String ref;
 
-    /** {@code entity}: which unit - {@code self} / {@code actor} / {@code target}. */
+    /**
+     * {@code entity}: which unit - {@code self} / {@code actor} / {@code target}.
+     */
     @SerializedName("entity")
     private String entity;
 

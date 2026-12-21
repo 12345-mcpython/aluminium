@@ -67,15 +67,15 @@ public interface SkillPolicy {
      *
      * <p>Called after the turn has started ({@code stepForward}, {@code beforeMove}) and before it
      * ends ({@code afterMove}), so damage over time has already settled and the actor may have died in
-   * the meantime -- the driver checks that before asking, but an implementation must not assume the
-   * actor is still alive if it caches anything across turns.
-   *
-   * <p><b>Ultimate modes.</b> When a character's Ultimate offers selectable attack modes
-   * ({@link CanHit#ultraModes()}), returning one of those rows is how the player chooses that mode; the
-   * engine still charges the Ultimate's energy and runs its gate. Returning the primary
-   * {@code SkillType.ULTRA} row chooses the first declared mode when the primary is a mode selector.
-   *
-   * @param battle the battle being driven, for reading state (skill points, energy, camps)
+     * the meantime -- the driver checks that before asking, but an implementation must not assume the
+     * actor is still alive if it caches anything across turns.
+     *
+     * <p><b>Ultimate modes.</b> When a character's Ultimate offers selectable attack modes
+     * ({@link CanHit#ultraModes()}), returning one of those rows is how the player chooses that mode; the
+     * engine still charges the Ultimate's energy and runs its gate. Returning the primary
+     * {@code SkillType.ULTRA} row chooses the first declared mode when the primary is a mode selector.
+     *
+     * @param battle the battle being driven, for reading state (skill points, energy, camps)
      * @param actor  the unit whose turn it is
      * @return the action to take, or {@code null} to pass this turn
      */

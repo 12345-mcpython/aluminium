@@ -21,9 +21,9 @@ public final class RuleLimits {
     private final Set<String> spentOnce = new HashSet<>();
 
     /**
-     * @param key           the rule key
+     * @param key            the rule key
      * @param attackSequence the current attack sequence
-     * @param cap           how many times the rule may fire in that attack
+     * @param cap            how many times the rule may fire in that attack
      * @return whether it may fire now
      */
     public boolean isAttackReady(String key, int attackSequence, int cap) {

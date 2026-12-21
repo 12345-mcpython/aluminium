@@ -28,103 +28,169 @@ import java.util.List;
  */
 public interface Magnitude {
 
-    /** @return the flat amount, in points */
+    /**
+     * @return the flat amount, in points
+     */
     Double getAmount();
 
-    /** @return where the flat amount comes from, when it is not a literal */
+    /**
+     * @return where the flat amount comes from, when it is not a literal
+     */
     NumberProvider getAmountFrom();
 
-    /** @return the flat amount as a cast skill's parameter index */
+    /**
+     * @return the flat amount as a cast skill's parameter index
+     */
     Integer getAmountFromCastParam();
 
-    /** @return whether the base is the amount the event announced */
+    /**
+     * @return whether the base is the amount the event announced
+     */
     Boolean getAmountFromEvent();
 
-    /** @return the flat amount as a skill-row cell ("SKILL:0") */
+    /**
+     * @return the flat amount as a skill-row cell ("SKILL:0")
+     */
     String getAmountFromSkillParam();
 
-    /** @return the flat amount as a summon's skill-row cell */
+    /**
+     * @return the flat amount as a summon's skill-row cell
+     */
     String getAmountFromSummonParam();
 
-    /** @return the share, as a fraction */
+    /**
+     * @return the share, as a fraction
+     */
     Double getPercent();
 
-    /** @return where the share comes from, when it is an expression */
+    /**
+     * @return where the share comes from, when it is an expression
+     */
     NumberProvider getPercentFrom();
 
-    /** @return the share as a cast skill's parameter index */
+    /**
+     * @return the share as a cast skill's parameter index
+     */
     Integer getPercentFromCastParam();
 
-    /** @return the share as a resource, in basis points */
+    /**
+     * @return the share as a resource, in basis points
+     */
     String getPercentFromResource();
 
-    /** @return the share as a skill-row cell */
+    /**
+     * @return the share as a skill-row cell
+     */
     String getPercentFromSkillParam();
 
-    /** @return the share as a summon's skill-row cell */
+    /**
+     * @return the share as a summon's skill-row cell
+     */
     String getPercentFromSummonParam();
 
-    /** @return how much each of the owner's ally-states adds to the share */
+    /**
+     * @return how much each of the owner's ally-states adds to the share
+     */
     Double getPercentPerAllyState();
 
-    /** @return what a share is a share <b>of</b> ({@code self_attr:ATTACK}, {@code owner_max_hp}, ...) */
+    /**
+     * @return what a share is a share <b>of</b> ({@code self_attr:ATTACK}, {@code owner_max_hp}, ...)
+     */
     String getScale();
 
-    /** @return the whole magnitude as one expression */
+    /**
+     * @return the whole magnitude as one expression
+     */
     NumberProvider getValue();
 
-    /** @return a derived ceiling's scale */
+    /**
+     * @return a derived ceiling's scale
+     */
     String getCapScale();
 
-    /** @return a derived ceiling's share */
+    /**
+     * @return a derived ceiling's share
+     */
     Double getCapPercent();
 
-    /** @return a constant ceiling */
+    /**
+     * @return a constant ceiling
+     */
     Double getCapAmount();
 
-    /** @return a base chance, as a fraction of 1 */
+    /**
+     * @return a base chance, as a fraction of 1
+     */
     Double getBaseChance();
 
-    /** @return a base chance read out of a skill row */
+    /**
+     * @return a base chance read out of a skill row
+     */
     String getBaseChanceFromSkillParam();
 
-    /** @return the ally-state whose layers scale the share */
+    /**
+     * @return the ally-state whose layers scale the share
+     */
     String getAllyState();
 
-    /** @return the cap on those layers */
+    /**
+     * @return the cap on those layers
+     */
     Integer getAllyStateCap();
 
-    /** @return the ally-states a share counts */
+    /**
+     * @return the ally-states a share counts
+     */
     List<String> getAllyStates();
 
-    /** @return the resource's declared maximum */
+    /**
+     * @return the resource's declared maximum
+     */
     Double getMaxPoints();
 
-    /** @return the cid a skill-row cell is read from, when it is not the owner's */
+    /**
+     * @return the cid a skill-row cell is read from, when it is not the owner's
+     */
     Integer getSkillParamCid();
 
-    /** @return the data slot a row belongs to */
+    /**
+     * @return the data slot a row belongs to
+     */
     Integer getDamageParam();
 
-    /** @return which level of a row to read */
+    /**
+     * @return which level of a row to read
+     */
     Integer getDamageLevel();
 
-    /** @return the element the magnitude is stated in */
+    /**
+     * @return the element the magnitude is stated in
+     */
     String getElement();
 
-    /** @return the damage type the magnitude is stated in */
+    /**
+     * @return the damage type the magnitude is stated in
+     */
     String getDamageType();
 
-    /** @return the op, for the error messages this layer raises */
+    /**
+     * @return the op, for the error messages this layer raises
+     */
     String getOp();
 
-    /** @return the multi-part base ("100% ATK + 150% DEF") */
+    /**
+     * @return the multi-part base ("100% ATK + 150% DEF")
+     */
     List<EffectSpec.Part> getParts();
 
-    /** @return whether the number is a FIXED report that the energy-regeneration rate does not touch */
+    /**
+     * @return whether the number is a FIXED report that the energy-regeneration rate does not touch
+     */
     Boolean getFixed();
 
-    /** @return the ceiling on a single application of this number, or {@code null} */
+    /**
+     * @return the ceiling on a single application of this number, or {@code null}
+     */
     Double getAmountCap();
 
     /**
@@ -135,16 +201,24 @@ public interface Magnitude {
      */
     Integer stackCap();
 
-    /** @return whether the per-layer multiplier is re-read at every settlement instead of frozen */
+    /**
+     * @return whether the per-layer multiplier is re-read at every settlement instead of frozen
+     */
     Boolean getPerStackLive();
 
-    /** @return the counter whose layers MULTIPLY this number, or {@code null} */
+    /**
+     * @return the counter whose layers MULTIPLY this number, or {@code null}
+     */
     String getPerStack();
 
-    /** @return the ceiling on those layers, or {@code null} */
+    /**
+     * @return the ceiling on those layers, or {@code null}
+     */
     Integer getPerStackCap();
 
-    /** @return a share of the event's own amount, used beside {@code amount_from_event} */
+    /**
+     * @return a share of the event's own amount, used beside {@code amount_from_event}
+     */
     Double getAmountPercent();
 
     /**

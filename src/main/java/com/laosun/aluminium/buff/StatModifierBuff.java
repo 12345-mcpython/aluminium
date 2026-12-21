@@ -1,8 +1,8 @@
 package com.laosun.aluminium.buff;
 
-import com.laosun.aluminium.model.DoubleValue;
 import com.laosun.aluminium.entity.CanHit;
 import com.laosun.aluminium.enums.AttributeType;
+import com.laosun.aluminium.model.DoubleValue;
 
 import java.util.Locale;
 

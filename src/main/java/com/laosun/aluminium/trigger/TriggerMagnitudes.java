@@ -1,8 +1,5 @@
 package com.laosun.aluminium.trigger;
 
-import com.laosun.aluminium.model.DoubleValue;
-import com.laosun.aluminium.model.EffectSpec;
-import com.laosun.aluminium.model.TriggerSpec;
 import com.laosun.aluminium.entity.CanHit;
 import com.laosun.aluminium.entity.Character;
 import com.laosun.aluminium.entity.Summon;
@@ -10,12 +7,16 @@ import com.laosun.aluminium.enums.AttributeType;
 import com.laosun.aluminium.enums.DamageElement;
 import com.laosun.aluminium.enums.DamageType;
 import com.laosun.aluminium.enums.SkillType;
+import com.laosun.aluminium.model.DoubleValue;
+import com.laosun.aluminium.model.EffectSpec;
+import com.laosun.aluminium.model.TriggerSpec;
 import com.laosun.aluminium.skill.Skill;
 import com.laosun.aluminium.trigger.TriggerTable.TriggerContext;
 
 import java.util.Locale;
 
-import static com.laosun.aluminium.trigger.SelectorPrefix.*;
+import static com.laosun.aluminium.trigger.SelectorPrefix.MAX_ENEMY_STACKS_PREFIX;
+import static com.laosun.aluminium.trigger.SelectorPrefix.MAX_PARTY_RESOURCE_PREFIX;
 
 /**
  * Works out the numbers a trigger effect uses: how much damage, how much healing, how much of

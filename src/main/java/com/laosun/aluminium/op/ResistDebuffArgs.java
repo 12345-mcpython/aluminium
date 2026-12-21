@@ -1,4 +1,5 @@
 package com.laosun.aluminium.op;
+
 import com.laosun.aluminium.trigger.Magnitude;
 
 /**
@@ -17,5 +18,5 @@ import com.laosun.aluminium.trigger.Magnitude;
  * @param buffName  the optional name the resistance carries, so it can be removed with the state it belongs to
  */
 public record ResistDebuffArgs(String kind, Integer charges, Integer cooldown, Integer turns, boolean permanent,
-                        Magnitude magnitude, String buffName) implements OpArgs {
+                               Magnitude magnitude, String buffName) implements OpArgs {
 }

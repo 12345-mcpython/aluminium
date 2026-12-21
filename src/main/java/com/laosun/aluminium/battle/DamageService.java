@@ -1,11 +1,11 @@
 package com.laosun.aluminium.battle;
 
-import com.laosun.aluminium.engine.Battle;
 import com.laosun.aluminium.content.Constant;
 import com.laosun.aluminium.damage.BattleDamage;
 import com.laosun.aluminium.damage.Damage;
-import com.laosun.aluminium.entity.Enemy;
+import com.laosun.aluminium.engine.Battle;
 import com.laosun.aluminium.entity.CanHit;
+import com.laosun.aluminium.entity.Enemy;
 import com.laosun.aluminium.enums.AttributeType;
 import com.laosun.aluminium.enums.DamageType;
 import com.laosun.aluminium.enums.SkillCategory;
@@ -28,11 +28,17 @@ public final class DamageService {
      * Which energy gains one instance may settle.
      */
     public enum EnergyGrant {
-        /** The main instance of an attack: hit energy and kill energy. */
+        /**
+         * The main instance of an attack: hit energy and kill energy.
+         */
         ALL,
-        /** A derived instance (break / DOT / additional): kill energy only. */
+        /**
+         * A derived instance (break / DOT / additional): kill energy only.
+         */
         KILL_ONLY,
-        /** No energy at all. */
+        /**
+         * No energy at all.
+         */
         NONE
     }
 
@@ -72,13 +78,13 @@ public final class DamageService {
     private final KillSink killSink;
 
     /**
-     * @param battle      the battle owning the units
-     * @param bus         the trigger bus
-     * @param marks       the per-action damage marks
-     * @param energy      the energy crediting service
-     * @param observers   the observer registry
-     * @param hpLossSink  announces HP loss
-     * @param killSink    announces a kill
+     * @param battle     the battle owning the units
+     * @param bus        the trigger bus
+     * @param marks      the per-action damage marks
+     * @param energy     the energy crediting service
+     * @param observers  the observer registry
+     * @param hpLossSink announces HP loss
+     * @param killSink   announces a kill
      */
     public DamageService(Battle battle, TriggerBus bus, DamageMarks marks, EnergyService energy,
                          BattleObservers observers, HpLossSink hpLossSink, KillSink killSink) {

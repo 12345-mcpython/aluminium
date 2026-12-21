@@ -2,13 +2,13 @@ package com.laosun.aluminium.damage;
 
 import com.laosun.aluminium.content.Constant;
 import com.laosun.aluminium.engine.Battle;
-import com.laosun.aluminium.model.DoubleValue;
-import com.laosun.aluminium.model.DoubleValue.Modifier;
-import com.laosun.aluminium.model.DoubleValue.Modifier.ModifierSource;
 import com.laosun.aluminium.entity.CanHit;
 import com.laosun.aluminium.enums.DamageElement;
 import com.laosun.aluminium.enums.DamageType;
 import com.laosun.aluminium.enums.SkillCategory;
+import com.laosun.aluminium.model.DoubleValue;
+import com.laosun.aluminium.model.DoubleValue.Modifier;
+import com.laosun.aluminium.model.DoubleValue.Modifier.ModifierSource;
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.NonNull;
@@ -124,6 +124,7 @@ public class Damage {
         this.countsAsFollowUp = true;
         return this;
     }
+
     /**
      * Whether this segment's crit was fixed by the effect that created it (e.g. Robin's
      * additional damage fixes 100% crit rate / 150% crit DMG): {@code Battle.assemble}
@@ -190,7 +191,9 @@ public class Damage {
     @lombok.Getter
     private double plannedStance;
 
-    /** Records the actual toughness reduction this hit is expected to take off the target. */
+    /**
+     * Records the actual toughness reduction this hit is expected to take off the target.
+     */
     public Damage setPlannedStance(double value) {
         this.plannedStance = value;
         return this;
@@ -222,9 +225,10 @@ public class Damage {
     public int getSkillKey() {
         return skillKey;
     }
+
     /**
      * @return which segment of its cast this instance is ({@code 0} = the first hit), or {@code -1} when it was not
-     *         settled by a cast
+     * settled by a cast
      */
     public int getHitIndex() {
         return hitIndex;
@@ -473,8 +477,8 @@ public class Damage {
      * {@code MinimumFatigueRatio} (the game's 0x540 / 0x508). Created only when a fatigue is stated, so an ordinary hit's
      * breakdown does not grow a row that is always 1.
      *
-     * @param fatigue  the attacker's fatigue ratio (0.3 = the hit loses 30%)
-     * @param minimum  the defender's floor for the multiplier, 0 for none
+     * @param fatigue the attacker's fatigue ratio (0.3 = the hit loses 30%)
+     * @param minimum the defender's floor for the multiplier, 0 for none
      * @return this damage
      */
     public Damage addFatigue(double fatigue, double minimum) {

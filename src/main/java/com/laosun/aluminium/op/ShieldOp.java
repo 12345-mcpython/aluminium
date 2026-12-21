@@ -1,15 +1,11 @@
 package com.laosun.aluminium.op;
-import com.laosun.aluminium.trigger.TriggerInterpreter;
-import com.laosun.aluminium.trigger.TriggerMagnitudes;
-import com.laosun.aluminium.trigger.TriggerPayload;
-import com.laosun.aluminium.trigger.TriggerValidator;
-import com.laosun.aluminium.trigger.NumberProviders;
 
-import com.laosun.aluminium.model.EffectSpec;
-import com.laosun.aluminium.model.TriggerSpec;
 import com.laosun.aluminium.buff.ShieldBuff;
 import com.laosun.aluminium.entity.CanHit;
 import com.laosun.aluminium.enums.TriggerEvent;
+import com.laosun.aluminium.model.EffectSpec;
+import com.laosun.aluminium.model.TriggerSpec;
+import com.laosun.aluminium.trigger.*;
 
 /**
  * {@code SHIELD}: install a shield, replacing or stacking as the effect states.
@@ -92,13 +88,13 @@ public final class ShieldOp implements OpHandler<ShieldArgs> {
                         || args.capAmount() != null || args.capAmountFrom() != null) {
                     double capShare = args.capPercent() != null ? args.capPercent()
                             : args.capPercentFrom() != null ? NumberProviders.resolve(
-                                    args.capPercentFrom(), args.magnitude(), ctx.firing())
+                            args.capPercentFrom(), args.magnitude(), ctx.firing())
                             : 0.0;
                     double ceiling = args.capScale() == null ? 0.0
                             : TriggerMagnitudes.resolveScale(args.capScale(), capShare, ctx.firing());
                     ceiling += args.capAmount() != null ? args.capAmount()
                             : args.capAmountFrom() != null ? NumberProviders.resolve(
-                                    args.capAmountFrom(), args.magnitude(), ctx.firing())
+                            args.capAmountFrom(), args.magnitude(), ctx.firing())
                             : 0.0;
                     if (ceiling > 0) {
                         wanted = Math.min(wanted, ceiling);

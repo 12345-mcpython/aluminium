@@ -1,14 +1,14 @@
 package com.laosun.aluminium.entity;
 
 import com.laosun.aluminium.content.GameData;
-import com.laosun.aluminium.model.EnemySkillData;
-import com.laosun.aluminium.model.HardLevelGroup;
-import com.laosun.aluminium.model.MonsterConfig;
-import com.laosun.aluminium.model.MonsterTemplate;
 import com.laosun.aluminium.enums.DamageElement;
 import com.laosun.aluminium.enums.DamageType;
 import com.laosun.aluminium.enums.SkillEffectType;
 import com.laosun.aluminium.enums.SkillType;
+import com.laosun.aluminium.model.EnemySkillData;
+import com.laosun.aluminium.model.HardLevelGroup;
+import com.laosun.aluminium.model.MonsterConfig;
+import com.laosun.aluminium.model.MonsterTemplate;
 import com.laosun.aluminium.skill.Skill;
 import com.laosun.aluminium.utils.AttributeBuilder;
 import com.laosun.aluminium.utils.MapUtils;
@@ -181,9 +181,9 @@ public final class EnemyFactory {
     /**
      * The same skill lookup against a chosen data pack.
      *
-     * @param data       the data pack
-     * @param monsterId  the monster id
-     * @param template   the monster template
+     * @param data      the data pack
+     * @param monsterId the monster id
+     * @param template  the monster template
      * @return the skill
      */
     static Skill enemySkillFor(GameData data, int monsterId, MonsterTemplate template) {

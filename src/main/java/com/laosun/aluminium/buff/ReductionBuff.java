@@ -1,10 +1,10 @@
 package com.laosun.aluminium.buff;
 
-import com.laosun.aluminium.engine.Battle;
-import com.laosun.aluminium.model.DoubleValue.Modifier.ModifierSource;
 import com.laosun.aluminium.damage.Damage;
+import com.laosun.aluminium.engine.Battle;
 import com.laosun.aluminium.entity.CanHit;
 import com.laosun.aluminium.event.DamageEvent;
+import com.laosun.aluminium.model.DoubleValue.Modifier.ModifierSource;
 
 /**
  * Reduction: the damage the target takes is lowered by {@code ratio} (0.3 = -30%, entering the

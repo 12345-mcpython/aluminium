@@ -1,12 +1,11 @@
 package com.laosun.aluminium.trigger;
 
 import com.laosun.aluminium.engine.port.BattlePort;
-
-import com.laosun.aluminium.model.SkillEffectSpec;
-import com.laosun.aluminium.model.TriggerSpec;
 import com.laosun.aluminium.entity.CanHit;
 import com.laosun.aluminium.entity.Summon;
 import com.laosun.aluminium.enums.SkillCategory;
+import com.laosun.aluminium.model.SkillEffectSpec;
+import com.laosun.aluminium.model.TriggerSpec;
 import com.laosun.aluminium.skill.Skill;
 
 import java.util.ArrayList;

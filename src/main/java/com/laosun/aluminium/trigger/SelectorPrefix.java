@@ -25,6 +25,7 @@ final class SelectorPrefix {
 
     private SelectorPrefix() {
     }
+
     /**
      * The prefix of one parameterised numeric variable: {@code self_attr:SPEED}.
      *
@@ -160,7 +161,9 @@ final class SelectorPrefix {
 
     public static final String TARGET_STACKS_PREFIX = "target_stacks:";
 
-    /** The prefix that reads a counter on the rule owner's memosprite (see {@code perStackCount}). */
+    /**
+     * The prefix that reads a counter on the rule owner's memosprite (see {@code perStackCount}).
+     */
     static final String SUMMON_STACKS_PREFIX = "summon_stacks:";
 
     /**

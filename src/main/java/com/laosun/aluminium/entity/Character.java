@@ -1,10 +1,6 @@
 package com.laosun.aluminium.entity;
 
 import com.laosun.aluminium.content.Constant;
-import com.laosun.aluminium.model.DoubleValue;
-import com.laosun.aluminium.model.CharacterData;
-import com.laosun.aluminium.model.SkillTraceData;
-import com.laosun.aluminium.model.Translate;
 import com.laosun.aluminium.enums.Camp;
 import com.laosun.aluminium.enums.DamageElement;
 import com.laosun.aluminium.enums.Path;
@@ -13,6 +9,10 @@ import com.laosun.aluminium.equipment.ExtraBasicPromote;
 import com.laosun.aluminium.equipment.RelicSuit;
 import com.laosun.aluminium.equipment.Weapon;
 import com.laosun.aluminium.exceptions.CharacterException;
+import com.laosun.aluminium.model.CharacterData;
+import com.laosun.aluminium.model.DoubleValue;
+import com.laosun.aluminium.model.SkillTraceData;
+import com.laosun.aluminium.model.Translate;
 import com.laosun.aluminium.skill.DefaultSkill;
 import com.laosun.aluminium.skill.Skill;
 import com.laosun.aluminium.skill.SkillTrace;
@@ -31,8 +31,8 @@ import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
 
-import static com.laosun.aluminium.model.DoubleValue.Modifier.ModifierSource.BASE;
 import static com.laosun.aluminium.enums.AttributeType.*;
+import static com.laosun.aluminium.model.DoubleValue.Modifier.ModifierSource.BASE;
 
 /**
  * A player-controlled character with full combat stats.

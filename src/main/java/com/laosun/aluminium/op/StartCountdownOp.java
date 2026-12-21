@@ -1,8 +1,8 @@
 package com.laosun.aluminium.op;
-import com.laosun.aluminium.trigger.TriggerValidator;
 
 import com.laosun.aluminium.model.EffectSpec;
 import com.laosun.aluminium.model.TriggerSpec;
+import com.laosun.aluminium.trigger.TriggerValidator;
 
 /**
  * {@code START_COUNTDOWN}: put a countdown unit on the action bar.

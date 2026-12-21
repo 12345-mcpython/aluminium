@@ -1,40 +1,17 @@
 package com.laosun.aluminium.entity;
-import com.laosun.aluminium.event.AttackEvent;
-import com.laosun.aluminium.event.BattleEvent;
-import com.laosun.aluminium.event.BreakEvent;
-import com.laosun.aluminium.event.DamageEvent;
-import com.laosun.aluminium.event.EnergyEvent;
-import com.laosun.aluminium.event.HealEvent;
-import com.laosun.aluminium.event.HpLossEvent;
-import com.laosun.aluminium.event.KillEvent;
-import com.laosun.aluminium.event.MoveEvent;
-import com.laosun.aluminium.event.SkillCastEvent;
-import com.laosun.aluminium.event.SkillPointEvent;
-import com.laosun.aluminium.state.AttributeSheet;
-import com.laosun.aluminium.state.ConditionalHealBonuses;
-import com.laosun.aluminium.state.EnergyState;
-import com.laosun.aluminium.state.HealthState;
-import com.laosun.aluminium.state.ResourceManager;
-import com.laosun.aluminium.state.RuleAmendments;
-import com.laosun.aluminium.state.RuleChanceState;
-import com.laosun.aluminium.state.RuleLimits;
-import com.laosun.aluminium.state.ShieldState;
-import com.laosun.aluminium.state.SkillBonuses;
-import com.laosun.aluminium.state.SkillSet;
-import com.laosun.aluminium.state.TriggerCooldowns;
 
-import com.laosun.aluminium.engine.Battle;
-import com.laosun.aluminium.model.DoubleValue;
 import com.laosun.aluminium.buff.AbstractBuff;
 import com.laosun.aluminium.buff.BuffManager;
 import com.laosun.aluminium.damage.Damage;
 import com.laosun.aluminium.energy.EnergyGain;
 import com.laosun.aluminium.energy.EnergyProvider;
+import com.laosun.aluminium.engine.Battle;
 import com.laosun.aluminium.enums.AttributeType;
 import com.laosun.aluminium.enums.Camp;
 import com.laosun.aluminium.enums.DamageElement;
 import com.laosun.aluminium.enums.SkillType;
 import com.laosun.aluminium.event.*;
+import com.laosun.aluminium.model.DoubleValue;
 import com.laosun.aluminium.skill.Skill;
 import com.laosun.aluminium.state.*;
 import com.laosun.aluminium.trigger.TriggerTable;
@@ -326,7 +303,6 @@ public abstract class CanHit implements BattleEvent, MoveEvent, DamageEvent, Att
     public void recordWaveUse(String key, int waveSequence) {
         ruleLimits.recordWave(key, waveSequence);
     }
-
 
 
     /**
@@ -880,6 +856,7 @@ public abstract class CanHit implements BattleEvent, MoveEvent, DamageEvent, Att
      * @return {@code false} while the rule is on cooldown, has spent a once-per-battle limit, or has already
      *         fired {@code perTurn} times this turn
      */
+
     /**
      * Whether a rule limited to one firing per ATTACK may run now.
      *
@@ -927,6 +904,7 @@ public abstract class CanHit implements BattleEvent, MoveEvent, DamageEvent, Att
      * cleared in the same breath, and for the same reason: "每回合可触发 N 次" counts <b>my</b> turns, so a rule
      * reacting to other people's actions gets its N back when my own turn comes round.
      */
+
     /**
      * Clears the firing limits of ONE rule ("施放终结技后重置该效果触发次数";
      * readers 1305, 120, 1403). Note: Deliberately not {@link #resetTriggerLimits()}: that clears EVERY rule of
@@ -1042,6 +1020,7 @@ public abstract class CanHit implements BattleEvent, MoveEvent, DamageEvent, Att
      * @param slot  which skill (the same spelling the other ops use for {@code "skill"})
      * @param delta how many levels (a positive whole number)
      */
+
     /**
      * The same, with no enemy-count window: the clause holds on any battlefield.
      */
@@ -1098,7 +1077,7 @@ public abstract class CanHit implements BattleEvent, MoveEvent, DamageEvent, Att
     }
 
     /**
-    /**
+     * /**
      * Files 「<b>that slot's</b> damage multiplier is raised by {@code percent}」 (2.4 = ×3.4), with an optional
      * enemy-count window. The bookkeeping lives in {@link com.laosun.aluminium.state.SkillBonuses}.
      *
@@ -1133,17 +1112,23 @@ public abstract class CanHit implements BattleEvent, MoveEvent, DamageEvent, Att
         return 1;
     }
 
-    /** @param casts how many of the next casts ignore the weakness gate */
+    /**
+     * @param casts how many of the next casts ignore the weakness gate
+     */
     public void markIgnoreWeaknessCasts(int casts) {
         ignoreWeaknessCasts = Math.max(0, ignoreWeaknessCasts + casts);
     }
 
-    /** @return whether the next cast may ignore the weakness gate */
+    /**
+     * @return whether the next cast may ignore the weakness gate
+     */
     public boolean ignoresWeaknessThisCast() {
         return ignoreWeaknessCasts > 0;
     }
 
-    /** Spends one such cast, called once the executor has used it. */
+    /**
+     * Spends one such cast, called once the executor has used it.
+     */
     public void consumeIgnoreWeaknessCast() {
         if (ignoreWeaknessCasts > 0) {
             ignoreWeaknessCasts--;
@@ -1361,6 +1346,7 @@ public abstract class CanHit implements BattleEvent, MoveEvent, DamageEvent, Att
      * @param ruleId the rule's {@code id}
      * @return the amendment, or {@code 0}
      */
+
     /**
      * Adds {@code delta} to every {@code percent} read of the named rule's effects.
      */

@@ -2,7 +2,6 @@ package com.laosun.aluminium.model;
 
 import com.google.gson.annotations.JsonAdapter;
 import com.google.gson.annotations.SerializedName;
-import com.laosun.aluminium.model.NumberProvider;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.ToString;

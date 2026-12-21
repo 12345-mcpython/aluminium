@@ -1,10 +1,10 @@
 package com.laosun.aluminium.trigger;
 
 import com.laosun.aluminium.entity.CanHit;
+import com.laosun.aluminium.entity.Character;
 import com.laosun.aluminium.model.NumberProvider;
 import com.laosun.aluminium.model.TriggerSpec;
 import com.laosun.aluminium.trigger.TriggerTable.TriggerContext;
-import com.laosun.aluminium.entity.Character;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -65,9 +65,9 @@ public final class NumberProviders {
             case "const" -> requireValue(provider);
             case "skill_param" -> provider.getSlot() != null
                     ? TriggerMagnitudes.ownerDataSlotParamValue(effect, ctx, requireSlot(provider), requireIndex(provider),
-                            provider.getBaseLevel())
+                    provider.getBaseLevel())
                     : TriggerMagnitudes.ownerSkillParamValue(effect, ctx,
-                            requireSkill(provider) + ":" + requireIndex(provider));
+                    requireSkill(provider) + ":" + requireIndex(provider));
             case "cast_param" -> TriggerMagnitudes.castParamValue(effect, ctx, String.valueOf(requireIndex(provider)));
             case "summon_param" -> TriggerMagnitudes.summonSkillParamValue(effect, ctx,
                     requireSlot(provider) + ":" + requireIndex(provider));
@@ -284,7 +284,8 @@ public final class NumberProviders {
                     throw new IllegalArgumentException("\"" + field + "\" of type \"cast_applied\" needs \"state\""
                             + where);
                 }
-            }            case "party_resource" -> {
+            }
+            case "party_resource" -> {
                 if (provider.getResource() == null || provider.getResource().isBlank()) {
                     throw new IllegalArgumentException("\"" + field + "\" of type \"party_resource\" needs \"resource\""
                             + where);
@@ -331,7 +332,8 @@ public final class NumberProviders {
                     throw new IllegalArgumentException("\"" + field + "\" of type \"steps\" needs a positive \"step\""
                             + where);
                 }
-            }            case "uniform" -> {
+            }
+            case "uniform" -> {
                 if (provider.getMin() == null || provider.getMax() == null) {
                     throw new IllegalArgumentException("\"" + field + "\" of type \"uniform\" needs both \"min\" and "
                             + "\"max\"" + where);

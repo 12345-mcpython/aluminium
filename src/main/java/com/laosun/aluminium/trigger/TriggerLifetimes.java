@@ -1,14 +1,15 @@
 package com.laosun.aluminium.trigger;
 
-import com.laosun.aluminium.model.EffectSpec;
 import com.laosun.aluminium.buff.AbstractBuff;
+import com.laosun.aluminium.model.EffectSpec;
 import com.laosun.aluminium.trigger.TriggerTable.TriggerContext;
+
 import java.util.EnumSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Set;
 
-import static com.laosun.aluminium.trigger.SelectorPrefix.*;
+import static com.laosun.aluminium.trigger.SelectorPrefix.NEXT_SKILL_SLOT_PREFIX;
 
 /**
  * The lifetime vocabulary of a buff an effect creates: the event that ENDS it, and the unit whose

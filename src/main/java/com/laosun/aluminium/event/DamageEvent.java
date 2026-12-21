@@ -1,7 +1,7 @@
 package com.laosun.aluminium.event;
 
-import com.laosun.aluminium.engine.Battle;
 import com.laosun.aluminium.damage.Damage;
+import com.laosun.aluminium.engine.Battle;
 
 /**
  * Damage-settlement event, fired by {@code Battle.assemble} for both sides of a hit

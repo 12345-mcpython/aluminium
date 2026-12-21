@@ -2,8 +2,8 @@ package com.laosun.aluminium.model;
 
 import com.google.gson.annotations.SerializedName;
 import lombok.Getter;
-import lombok.Setter;
 import lombok.NoArgsConstructor;
+import lombok.Setter;
 import lombok.ToString;
 
 import java.util.List;
@@ -41,15 +41,21 @@ public final class NumberProvider {
     @SerializedName("type")
     private String type;
 
-    /** {@code const}: the number itself. */
+    /**
+     * {@code const}: the number itself.
+     */
     @SerializedName("value")
     private Double value;
 
-    /** {@code skill_param}: the owner's skill slot, a {@code SkillType} name ({@code SKILL} / {@code ULTRA} / ...). */
+    /**
+     * {@code skill_param}: the owner's skill slot, a {@code SkillType} name ({@code SKILL} / {@code ULTRA} / ...).
+     */
     @SerializedName("skill")
     private String skill;
 
-    /** {@code *_param}: the column of the row, 0-based; the document's {@code #N} is index N-1. */
+    /**
+     * {@code *_param}: the column of the row, 0-based; the document's {@code #N} is index N-1.
+     */
     @SerializedName("index")
     private Integer index;
 
@@ -68,71 +74,105 @@ public final class NumberProvider {
     @SerializedName("base_level")
     private Integer baseLevel;
 
-    /** {@code resource}: the resource's name, as the character's own {@code resources} block declares it. */
+    /**
+     * {@code resource}: the resource's name, as the character's own {@code resources} block declares it.
+     */
     @SerializedName("resource")
     private String resource;
 
-    /** {@code resource}: {@code true} = read it in basis points (the capture's own unit), then divide by 10000. */
+    /**
+     * {@code resource}: {@code true} = read it in basis points (the capture's own unit), then divide by 10000.
+     */
     @SerializedName("basis_points")
     private Boolean basisPoints;
 
-    /** {@code add} / {@code mul} / {@code min} / {@code max} / {@code avg}: the inputs, in the order they are stated. */
+    /**
+     * {@code add} / {@code mul} / {@code min} / {@code max} / {@code avg}: the inputs, in the order they are stated.
+     */
     @SerializedName("inputs")
     private List<NumberProvider> inputs;
 
-    /** {@code sub} / {@code div}: the left operand. */
+    /**
+     * {@code sub} / {@code div}: the left operand.
+     */
     @SerializedName("left")
     private NumberProvider left;
 
-    /** {@code sub} / {@code div}: the right operand. */
+    /**
+     * {@code sub} / {@code div}: the right operand.
+     */
     @SerializedName("right")
     private NumberProvider right;
 
-    /** {@code negate} / {@code abs}: the operand. */
+    /**
+     * {@code negate} / {@code abs}: the operand.
+     */
     @SerializedName("input")
     private NumberProvider input;
 
-    /** {@code attr}: the attribute's name as {@code AttributeType} spells it ({@code ATTACK}, {@code DEFENCE}, ...). */
+    /**
+     * {@code attr}: the attribute's name as {@code AttributeType} spells it ({@code ATTACK}, {@code DEFENCE}, ...).
+     */
     @SerializedName("attribute")
     private String attribute;
 
-    /** {@code attr} / {@code stacks}: whose number ({@code owner} = the rule owner, {@code target}). Default owner. */
+    /**
+     * {@code attr} / {@code stacks}: whose number ({@code owner} = the rule owner, {@code target}). Default owner.
+     */
     @SerializedName("whose")
     private String whose;
 
-    /** {@code attr}: keep only the part above this threshold ({@code max(0, value - above)}), like {@code self_attr_above:}. */
+    /**
+     * {@code attr}: keep only the part above this threshold ({@code max(0, value - above)}), like {@code self_attr_above:}.
+     */
     @SerializedName("above")
     private Double above;
 
-    /** {@code stacks}: the counter's name, as {@code APPLY_BUFF} spells it. */
+    /**
+     * {@code stacks}: the counter's name, as {@code APPLY_BUFF} spells it.
+     */
     @SerializedName("buff")
     private String buff;
 
-    /** {@code cast_applied}: the state's name, as the documents spell it ({@code 冻结}). */
+    /**
+     * {@code cast_applied}: the state's name, as the documents spell it ({@code 冻结}).
+     */
     @SerializedName("state")
     private String state;
 
-    /** {@code steps}: the counter that is counted, as {@code per_steps} spells it (an attribute, a resource, or the SP). */
+    /**
+     * {@code steps}: the counter that is counted, as {@code per_steps} spells it (an attribute, a resource, or the SP).
+     */
     @SerializedName("counter")
     private String counter;
 
-    /** {@code steps}: the size of one step; the count is {@code floor(value / step)}. */
+    /**
+     * {@code steps}: the size of one step; the count is {@code floor(value / step)}.
+     */
     @SerializedName("step")
     private Double step;
 
-    /** {@code energy}: {@code current} (default) or {@code max}. */
+    /**
+     * {@code energy}: {@code current} (default) or {@code max}.
+     */
     @SerializedName("relation")
     private String relation;
 
-    /** {@code uniform}: the interval's low end (inclusive). */
+    /**
+     * {@code uniform}: the interval's low end (inclusive).
+     */
     @SerializedName("min")
     private NumberProvider min;
 
-    /** {@code uniform}: the interval's high end (exclusive). */
+    /**
+     * {@code uniform}: the interval's high end (exclusive).
+     */
     @SerializedName("max")
     private NumberProvider max;
 
-    /** {@code weighted_list}: the weighted choices. */
+    /**
+     * {@code weighted_list}: the weighted choices.
+     */
     @SerializedName("distribution")
     private List<Weighted> distribution;
 
@@ -145,11 +185,15 @@ public final class NumberProvider {
     @NoArgsConstructor
     public static final class Weighted {
 
-        /** The relative weight; must be positive. */
+        /**
+         * The relative weight; must be positive.
+         */
         @SerializedName("weight")
         private Double weight;
 
-        /** The provider this entry contributes when picked. */
+        /**
+         * The provider this entry contributes when picked.
+         */
         @SerializedName("value")
         private NumberProvider value;
     }

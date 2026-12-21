@@ -1,11 +1,11 @@
 package com.laosun.aluminium.op;
+
+import com.laosun.aluminium.entity.CanHit;
+import com.laosun.aluminium.model.EffectSpec;
+import com.laosun.aluminium.model.TriggerSpec;
 import com.laosun.aluminium.trigger.TriggerMagnitudes;
 import com.laosun.aluminium.trigger.TriggerTable;
 import com.laosun.aluminium.trigger.TriggerValidator;
-
-import com.laosun.aluminium.model.EffectSpec;
-import com.laosun.aluminium.model.TriggerSpec;
-import com.laosun.aluminium.entity.CanHit;
 
 import java.util.List;
 

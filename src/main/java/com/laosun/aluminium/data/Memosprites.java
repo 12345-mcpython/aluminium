@@ -1,10 +1,10 @@
 package com.laosun.aluminium.data;
 
 import com.google.gson.Gson;
-import com.laosun.aluminium.model.MemospriteSpec;
 import com.laosun.aluminium.enums.AttributeType;
 import com.laosun.aluminium.enums.DamageElement;
 import com.laosun.aluminium.enums.SkillEffectType;
+import com.laosun.aluminium.model.MemospriteSpec;
 
 import java.io.InputStream;
 import java.io.InputStreamReader;
@@ -233,6 +233,7 @@ public final class Memosprites {
      *       {@code EnemySkill} would happily run it as a single-target hit.</li>
      * </ul>
      */
+
     /**
      * Checks the optional {@code aggro}. Only one rejection, but it is the one that would be
      * invisible: a weight of zero or less would give the memosprite a zero share of the aggro table, i.e. the
@@ -421,7 +422,7 @@ public final class Memosprites {
         // written down instead of being silently accepted (`positive` alone would hide it).
         if ((attribute == AttributeType.HEALTH || attribute == AttributeType.SPEED)
                 && !(positive(entry.percent()) || positive(entry.flat())
-                        || entry.percentFrom() != null || entry.flatFrom() != null)
+                || entry.percentFrom() != null || entry.flatFrom() != null)
                 && !Boolean.TRUE.equals(entry.byAbility())) {
             throw new IllegalArgumentException(
                     "Memosprite '" + spec.name() + "' would give " + attribute.name() + " a value of zero "

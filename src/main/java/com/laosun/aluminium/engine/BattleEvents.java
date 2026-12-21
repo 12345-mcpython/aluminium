@@ -1,7 +1,5 @@
 package com.laosun.aluminium.engine;
 
-import com.laosun.aluminium.engine.Battle;
-
 import com.laosun.aluminium.entity.CanHit;
 import com.laosun.aluminium.enums.DamageElement;
 

@@ -17,7 +17,9 @@ package com.laosun.aluminium.op;
  */
 public interface OpArgs {
 
-    /** The answer for an op that states nothing beyond its target. */
+    /**
+     * The answer for an op that states nothing beyond its target.
+     */
     OpArgs NONE = new NoArgs();
 
     /**

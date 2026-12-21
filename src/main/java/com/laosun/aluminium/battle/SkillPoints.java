@@ -27,9 +27,9 @@ public final class SkillPoints {
     private SkillPointPolicy policy = new StandardSkillPointPolicy();
 
     /**
-     * @param battle   the battle whose trigger tables hear direct grants
-     * @param onGained announces a policy-reported gain
-     * @param onSpent  announces a policy-reported spend
+     * @param battle         the battle whose trigger tables hear direct grants
+     * @param onGained       announces a policy-reported gain
+     * @param onSpent        announces a policy-reported spend
      * @param onResourcePaid announces a spend out of one of the spender's own payment resources
      */
     public SkillPoints(Battle battle, IntConsumer onGained, ObjIntConsumer<CanHit> onSpent,
@@ -37,7 +37,8 @@ public final class SkillPoints {
         this.battle = battle;
         this.onGained = onGained;
         this.onSpent = onSpent;
-        this.onResourcePaid = onResourcePaid == null ? (user, resource, amount) -> { } : onResourcePaid;
+        this.onResourcePaid = onResourcePaid == null ? (user, resource, amount) -> {
+        } : onResourcePaid;
         listen();
     }
 

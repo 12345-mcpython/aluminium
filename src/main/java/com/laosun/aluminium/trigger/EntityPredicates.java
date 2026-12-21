@@ -2,8 +2,6 @@ package com.laosun.aluminium.trigger;
 
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
-import com.laosun.aluminium.model.PredicateSpec;
-import com.laosun.aluminium.model.TriggerSpec;
 import com.laosun.aluminium.entity.CanHit;
 import com.laosun.aluminium.entity.Character;
 import com.laosun.aluminium.entity.Summon;
@@ -11,14 +9,12 @@ import com.laosun.aluminium.enums.AttributeType;
 import com.laosun.aluminium.enums.Camp;
 import com.laosun.aluminium.enums.Path;
 import com.laosun.aluminium.enums.SkillType;
+import com.laosun.aluminium.model.PredicateSpec;
+import com.laosun.aluminium.model.TriggerSpec;
 import com.laosun.aluminium.trigger.TriggerTable.Condition;
 import com.laosun.aluminium.trigger.TriggerTable.TriggerContext;
 
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Map;
-import java.util.Set;
-import java.util.TreeSet;
+import java.util.*;
 
 /**
  * The <b>entity predicate</b>: {@code {"type": "entity", "entity": "target", "json": {...}}} - one unit, and a map of
@@ -48,10 +44,14 @@ import java.util.TreeSet;
  */
 public final class EntityPredicates {
 
-    /** The subjects a predicate may be asked about. */
+    /**
+     * The subjects a predicate may be asked about.
+     */
     static final Set<String> SUBJECTS = Set.of("self", "actor", "target", "summon");
 
-    /** Every accepted sub-predicate, in one place so the loader's error can list it. */
+    /**
+     * Every accepted sub-predicate, in one place so the loader's error can list it.
+     */
     static final Set<String> KEYS = Set.of(
             "is_ally", "is_enemy", "is_dead", "is_summon", "is_my_summon", "is_panel_less_summon",
             "same_as", "summon_count", "enemy_count", "resource", "energy_pct", "debuff_count", "master_state",
@@ -90,9 +90,9 @@ public final class EntityPredicates {
             }
             switch (key) {
                 case "is_ally", "is_enemy", "is_dead", "is_summon", "is_my_summon", "is_panel_less_summon",
-                        "has_shield" -> requireBoolean(key, entry.getValue(), where);
+                     "has_shield" -> requireBoolean(key, entry.getValue(), where);
                 case "hp", "hp_pct", "max_hp", "energy", "shield", "shield_pct", "level", "cid", "speed", "eidolon",
-                        "summon_count", "enemy_count", "energy_pct", "debuff_count" ->
+                     "summon_count", "enemy_count", "energy_pct", "debuff_count" ->
                         requireRange(key, entry.getValue(), where);
                 case "cid_in" -> requireCidList(key, entry.getValue(), where);
                 case "resource" -> requireNamedRange(key, entry.getValue(), where);
@@ -201,7 +201,8 @@ public final class EntityPredicates {
                 case "same_as" -> subject + " == " + value.getAsString();
                 case "is_ally" -> value.getAsBoolean() ? subject + " is_ally" : "!" + subject + " is_ally";
                 case "is_summon" -> value.getAsBoolean() ? subject + " is_summon" : "!" + subject + " is_summon";
-                case "is_my_summon" -> value.getAsBoolean() ? subject + " is_my_summon" : "!" + subject + " is_my_summon";
+                case "is_my_summon" ->
+                        value.getAsBoolean() ? subject + " is_my_summon" : "!" + subject + " is_my_summon";
                 case "is_panel_less_summon" -> value.getAsBoolean()
                         ? subject + " is_panel_less_summon" : "!" + subject + " is_panel_less_summon";
                 case "is_dead" -> value.getAsBoolean() ? subject + " is_dead" : "!" + subject + " is_dead";
@@ -445,7 +446,9 @@ public final class EntityPredicates {
         return true;
     }
 
-    /** Whether a character id is a member of the {@code cid_in} array. */
+    /**
+     * Whether a character id is a member of the {@code cid_in} array.
+     */
     private static boolean cidListContains(JsonElement value, int cid) {
         for (JsonElement element : value.getAsJsonArray()) {
             if (element.getAsInt() == cid) {
@@ -455,7 +458,9 @@ public final class EntityPredicates {
         return false;
     }
 
-    /** The loader half of {@code cid_in}: a non-empty list of integral character ids. */
+    /**
+     * The loader half of {@code cid_in}: a non-empty list of integral character ids.
+     */
     private static void requireCidList(String key, JsonElement value, String where) {
         if (value.isJsonArray() && !value.getAsJsonArray().isEmpty()) {
             for (JsonElement element : value.getAsJsonArray()) {

@@ -1,4 +1,5 @@
 package com.laosun.aluminium.op;
+
 import com.laosun.aluminium.trigger.Magnitude;
 
 /**
@@ -16,5 +17,5 @@ import com.laosun.aluminium.trigger.Magnitude;
  * @param permanent  whether it lasts the battle
  */
 public record AbsorbDamageArgs(String resource, double unitAmount, Magnitude magnitude,
-                        String payer, Integer turns, boolean permanent) implements OpArgs {
+                               String payer, Integer turns, boolean permanent) implements OpArgs {
 }

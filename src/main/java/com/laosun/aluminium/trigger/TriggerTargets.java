@@ -1,12 +1,11 @@
 package com.laosun.aluminium.trigger;
 
 import com.laosun.aluminium.engine.port.BattlePort;
-
-import com.laosun.aluminium.model.EffectSpec;
 import com.laosun.aluminium.entity.CanHit;
 import com.laosun.aluminium.entity.Character;
 import com.laosun.aluminium.enums.AttributeType;
 import com.laosun.aluminium.enums.Path;
+import com.laosun.aluminium.model.EffectSpec;
 import com.laosun.aluminium.trigger.TriggerTable.TriggerContext;
 
 import java.util.ArrayList;
@@ -135,9 +134,8 @@ public final class TriggerTargets {
             // Seele (1102) current Skill: among the attack's hit enemies that are alive and at or below
             // half HP, the one with the lowest CURRENT HP; if every qualifying hit enemy died (or no hit
             // enemy is alive below half), fall back to the living enemy with the lowest current HP.
-            case "lowest_hp_attack_hit_below_half_else_lowest_hp_enemy" ->
-                    require(lowestHalfHitTargetElseLowestHp(ctx),
-                            "lowest_hp_attack_hit_below_half_else_lowest_hp_enemy", ctx);
+            case "lowest_hp_attack_hit_below_half_else_lowest_hp_enemy" -> require(lowestHalfHitTargetElseLowestHp(ctx),
+                    "lowest_hp_attack_hit_below_half_else_lowest_hp_enemy", ctx);
             // The fallback: "if the target is defeated ..., launch it at a random single enemy". The preferred target
             // is the trigger's own, and CanHit has a real "defeated" flag orthogonal to invulnerability (CanHit:88-90),
             // so a dead preferred target -- and only that -- falls through to the battle's seeded random opponent.
@@ -200,10 +198,10 @@ public final class TriggerTargets {
                 // 「叠加给场上存活的【烬煨】层数最低的敌人」 (1218 Jiaoqiu's Eidolon 6): ONE enemy, picked by a counter rather than
                 // by health — the counterpart of `lowest_hp_ally`, which is our side and reads HP. Ties keep roster order.
                 if (selector.startsWith(SelectorPrefix.LOWEST_STACKS_ENEMY_PREFIX)) {
-                if (selector.startsWith(SelectorPrefix.HIGHEST_STACKS_ENEMY_PREFIX)) {
-                    String state = selector.substring(SelectorPrefix.HIGHEST_STACKS_ENEMY_PREFIX.length()).trim();
-                    yield require(highestStackedEnemy(ctx, state), selector, ctx);
-                }
+                    if (selector.startsWith(SelectorPrefix.HIGHEST_STACKS_ENEMY_PREFIX)) {
+                        String state = selector.substring(SelectorPrefix.HIGHEST_STACKS_ENEMY_PREFIX.length()).trim();
+                        yield require(highestStackedEnemy(ctx, state), selector, ctx);
+                    }
                     String state = selector.substring(SelectorPrefix.LOWEST_STACKS_ENEMY_PREFIX.length()).trim();
                     yield require(lowestStackedEnemy(ctx, state), selector, ctx);
                 }
@@ -318,7 +316,8 @@ public final class TriggerTargets {
                     }
                 }
                 return best == null ? java.util.List.of() : java.util.List.of(best);
-            }            case "all_summons" -> {
+            }
+            case "all_summons" -> {
                 if (battle == null) {
                     throw new IllegalStateException(
                             "Effect targets \"all_summons\" but no battle was supplied to take the summons from");
@@ -1032,6 +1031,7 @@ public final class TriggerTargets {
         }
         return highest;
     }
+
     static CanHit randomHitEnemy(TriggerContext ctx) {
         if (ctx.battle() == null) {
             return null;
@@ -1105,7 +1105,9 @@ public final class TriggerTargets {
         return holders.isEmpty() ? null : holders.get(ctx.battle().getRng().nextInt(holders.size()));
     }
 
-    /** The first living opponent in roster order, or {@code null} when the other side is empty. */
+    /**
+     * The first living opponent in roster order, or {@code null} when the other side is empty.
+     */
     private static CanHit firstLivingOpponent(TriggerContext ctx) {
         if (ctx.battle() == null) {
             return null;
