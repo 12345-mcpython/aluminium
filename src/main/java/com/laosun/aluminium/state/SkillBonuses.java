@@ -21,6 +21,7 @@ public final class SkillBonuses {
     private final Map<Integer, Integer> memospriteLevels = new HashMap<>();
     private final Map<Integer, Integer> characterDataSlotLevels = new HashMap<>();
     private final Set<Integer> freeSkillSlots = new HashSet<>();
+    private final Set<Integer> nextFreeSkillSlots = new HashSet<>();
 
     /**
      * One 「弹射次数增加 N」 clause on a data slot, with an optional enemy-count window.
@@ -123,10 +124,34 @@ public final class SkillBonuses {
     }
 
     /**
+     * Waives the skill-point cost of one cast of a data slot.
+     *
+     * @param dataSlot the skill's data slot
+     */
+    public void waiveNextCost(int dataSlot) {
+        if (dataSlot > 0) {
+            nextFreeSkillSlots.add(dataSlot);
+        }
+    }
+
+    /**
      * @param dataSlot the skill's data slot
      * @return whether that slot costs no skill points this battle
      */
     public boolean waivesCost(int dataSlot) {
+        return freeSkillSlots.contains(dataSlot) || nextFreeSkillSlots.contains(dataSlot);
+    }
+
+    /**
+     * Consumes a one-use waiver when that data slot is settled. Permanent waivers are left untouched.
+     *
+     * @param dataSlot the skill's data slot
+     * @return whether this cast costs no skill point
+     */
+    public boolean consumeWaivedCost(int dataSlot) {
+        if (nextFreeSkillSlots.remove(dataSlot)) {
+            return true;
+        }
         return freeSkillSlots.contains(dataSlot);
     }
 
@@ -160,6 +185,7 @@ public final class SkillBonuses {
         memospriteLevels.clear();
         characterDataSlotLevels.clear();
         freeSkillSlots.clear();
+        nextFreeSkillSlots.clear();
         hitBonus.clear();
         multipliers.clear();
     }

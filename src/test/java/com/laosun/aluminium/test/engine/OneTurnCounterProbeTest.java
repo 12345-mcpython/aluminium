@@ -66,13 +66,12 @@ public class OneTurnCounterProbeTest {
         System.out.println("[probe] inside=" + insideTurn + " beforeMove=" + afterBeforeMove
                 + " afterMove=" + afterAfterMove + " tickForeign=" + afterTickForeign);
 
-        // CHARACTERISATION, not approval: today a counter is NOT scoped to one turn. This assertion is written as an
-        // equality so that the day somebody gives counters a per-turn reset, this test FAILS and the gap for cones 23053
-        // ([推流]) and 23061 ([闪耀王冠]) gets revisited instead of silently becoming shippable.
         Assertions.assertEquals(1, insideTurn, "the layer is there inside the turn (the default cap is one)");
-        // UPDATED (this test was WRITTEN to fail when the gap closed -- and it did): `until: turn_end` is the
-        // spelling for "同一回合内", and `BuffManager.afterMove` sweeps it. A plain `turns: 1` counter still does NOT reset.
-        Assertions.assertEquals(1, afterTickForeign, "a plain turns: 1 counter still survives the tick entries");
+        // A non-permanent StackBuff now spends the lifetime it declared: its late tick removes the mark on afterMove.
+        // The early pass and a foreign tick leave it alone; the owning turn's late pass is the boundary it counts.
+        Assertions.assertEquals(1, afterBeforeMove, "an early pass does not consume a late-clock counter");
+        Assertions.assertEquals(0, afterAfterMove, "turns: 1 really resets at the owner's turn boundary");
+        Assertions.assertEquals(0, afterTickForeign, "and it stays gone");
 
         // The other half of the same gap: a SKILL_POINT_SPENT rule cannot tell WHO spent, because the event is fired with
         // no actor. Cone 23061 says "我方任意角色在自身同一回合内" and needs exactly that.

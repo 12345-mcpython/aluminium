@@ -107,6 +107,11 @@ public enum TriggerOperator {
     /** Spends from the least-positive one of ``resource_options`` (Qingque's basic takes the fewest-suited tile). */
     SPEND_LEAST_RESOURCE(true),
     GAIN_SKILL_POINT(true),
+    /**
+     * Refill the party's skill points from one of the owner's resources: consume the smaller of what is missing and
+     * what the resource holds. Reader: 1306 Sparkle's overflow recovery after an ally's turn.
+     */
+    RESTORE_SKILL_POINTS_FROM_RESOURCE(true),
     HEAL(true),
     INSERT_ACTION(true),
     MODIFY_ATTR(true),

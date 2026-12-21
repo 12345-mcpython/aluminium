@@ -1165,6 +1165,25 @@ public abstract class CanHit implements BattleEvent, MoveEvent, DamageEvent, Att
     }
 
     /**
+     * Waives the skill-point cost of the next cast of one data slot.
+     *
+     * @param dataSlot the skill's data slot
+     */
+    public void waiveNextSkillPointCost(int dataSlot) {
+        skillBonuses.waiveNextCost(dataSlot);
+    }
+
+    /**
+     * Settles a consumable waiver for the cast about to be paid for.
+     *
+     * @param skill the skill about to be settled
+     * @return whether this cast costs no skill point
+     */
+    public boolean consumeWaivedSkillPointCost(Skill skill) {
+        return skill != null && skillBonuses.consumeWaivedCost(skill.getSkillSlot());
+    }
+
+    /**
      * @param skill the skill about to be settled
      * @return whether this unit's current battle waives that skill's skill-point cost
      */

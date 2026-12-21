@@ -88,11 +88,13 @@ public class StackBuff extends AbstractBuff {
     }
 
     /**
-     * Note: Nothing happens on its owner's turn: a counter is only ever read (and removed) by the content that made it.
+     * Spends one turn of this stack's stated lifetime. Each stack is its own buff, so a mark applied later keeps its
+     * own clock; permanent marks never reach this method's removal path in {@link BuffManager}. Reader: 1306 Sparkle's
+     * Figment, whose layers last two turns and are capped at three.
      */
     @Override
     public void tickEffect(com.laosun.aluminium.entity.CanHit owner) {
-        // deliberately nothing
+        decreaseDuration();
     }
 
     /**

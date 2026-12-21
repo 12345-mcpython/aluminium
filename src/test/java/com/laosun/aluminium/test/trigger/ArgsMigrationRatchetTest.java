@@ -43,7 +43,8 @@ public class ArgsMigrationRatchetTest {
             "RETURN", "the sentence is \"come back\" - the inverse of DEPART, equally bare",
             "DRAW_ENERGY_BANK", "the whole store is drawn; no amount is stated because none could be",
             "RESET_RESOURCE_CAP", "the cap goes back to its declared value - the declaration is the argument",
-            "DISMISS_SUMMON", "the sentence is \"the memosprite leaves\" - the target IS the summon");
+            "DISMISS_SUMMON", "the sentence is \"the memosprite leaves\" - the target IS the summon",
+            "RESTORE_SKILL_POINTS_FROM_RESOURCE", "the named resource and the pool's missing count decide the amount");
 
     @Test
     public void everyOpParsesItsArgumentsUnlessItsSentenceStatesNone() throws IOException {

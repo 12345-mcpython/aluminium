@@ -51,7 +51,7 @@ public class TriggerOperatorVocabularyTest {
             "GAIN_RANDOM_RESOURCE",
             "APPLY_RANDOM_DOT",
             "SPEND_LEAST_RESOURCE",
-            "TICK_DOT", "WAIVE_SKILL_COST");
+            "TICK_DOT", "WAIVE_SKILL_COST", "RESTORE_SKILL_POINTS_FROM_RESOURCE");
 
     /**
      * Declared in the roadmap, not yet performed. A rule naming one is refused with the reason.
@@ -111,4 +111,3 @@ public class TriggerOperatorVocabularyTest {
         Assertions.assertNull(TriggerOperator.parse("GAIN ENERGY"));
     }
 }
-

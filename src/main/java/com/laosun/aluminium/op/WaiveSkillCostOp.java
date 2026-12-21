@@ -17,7 +17,7 @@ public final class WaiveSkillCostOp implements OpHandler<WaiveSkillCostArgs> {
 
     @Override
     public WaiveSkillCostArgs parse(EffectSpec effect) {
-        return new WaiveSkillCostArgs(effect.getSkillId());
+        return new WaiveSkillCostArgs(effect.getSkillId(), Boolean.TRUE.equals(effect.getNextUse()));
     }
 
     @Override
@@ -37,6 +37,10 @@ public final class WaiveSkillCostOp implements OpHandler<WaiveSkillCostArgs> {
         if (owner == null) {
             throw new IllegalStateException("Op " + op().name() + " needs a rule owner whose skill cost it can waive");
         }
-        owner.waiveSkillPointCost(args.skillId());
+        if (args.nextUse()) {
+            owner.waiveNextSkillPointCost(args.skillId());
+        } else {
+            owner.waiveSkillPointCost(args.skillId());
+        }
     }
 }

@@ -201,6 +201,7 @@ public class EffectSpec implements Magnitude {
         copy.addToShield = this.addToShield;
         copy.scopeCategory = this.scopeCategory;
         copy.skillId = this.skillId;
+        copy.nextUse = this.nextUse;
         copy.stance = this.stance;
         copy.ignoreWeakness = this.ignoreWeakness;
         // The insertion's own rider must survive a copy, or an amending rule drops it silently.
@@ -739,6 +740,14 @@ public class EffectSpec implements Magnitude {
      */
     @SerializedName("skill_id")
     private Integer skillId;
+
+    /**
+     * {@code WAIVE_SKILL_COST} with this flag waives only the next cast of that data slot. The waiver is consumed
+     * when the skill-point policy settles the cast, so it is spent even when the pool is full. Reader: 1306 Sparkle's
+     * enhanced trace Artificial Flower (the next Skill costs no Skill Point).
+     */
+    @SerializedName("next_use")
+    private Boolean nextUse;
 
     /**
      * {@code REPLACE_SKILL} with {@code "remove": true} takes the swap off the named slot instead of installing one,

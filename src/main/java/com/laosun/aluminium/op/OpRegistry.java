@@ -39,6 +39,7 @@ public final class OpRegistry {
      */
     private static final List<OpHandler<?>> HANDLERS = List.of(
             new GainSkillPointOp(),
+            new RestoreSkillPointsFromResourceOp(),
             new RaiseSkillPointCapOp(),
             new AdvanceOp(),
             new DelayOp(),
