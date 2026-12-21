@@ -3,6 +3,7 @@ package com.laosun.aluminium.test.content.lightcones;
 import com.laosun.aluminium.engine.Battle;
 import com.laosun.aluminium.damage.Damage;
 import com.laosun.aluminium.entity.Character;
+import com.laosun.aluminium.entity.Enemy;
 import com.laosun.aluminium.entity.Summon;
 import com.laosun.aluminium.enums.DamageType;
 import com.laosun.aluminium.enums.SkillType;
@@ -69,37 +70,48 @@ public class LongMayRainbowsAdornTheSkyHpCostTest {
     }
 
     /**
-     * The memosprite's next attack pays 2.5% of the counter out as ONE additional instance, and clears it.
+     * The memosprite's next attack pays 2.5% of the counter out to EVERY enemy the attack hit (the game's
+     * {@code AttackTargetList}), one additional instance each, then clears the pool.
      */
     @Test
     public void theNextMemospriteAttackPaysItOutOnce() {
-        Scene scene = scene();
-        scene.battle.summonMemosprite(scene.wearer);
-        Summon servant = scene.battle.summonOf(scene.wearer);
+        Character wearer = CharacterFactory.create(WEARER, 80, true, Weapon.build(CONE, 80, false, 1));
+        Character ally = CharacterFactory.create(ALLY, 80);
+        Enemy first = BattleFixture.dummy();
+        Enemy second = BattleFixture.dummy();
+        Battle battle = BattleFixture.started(List.of(wearer, ally), List.of(first, second), BattleFixture.seeded());
+        battle.processRequests();
+        List<Damage> settled = new ArrayList<>();
+        battle.addDamageObserver((damage, applied, hpLoss, shieldAbsorbed, died) -> settled.add(damage));
+        battle.summonMemosprite(wearer);
+        Summon servant = battle.summonOf(wearer);
         Assertions.assertNotNull(servant, "her memosprite is out");
 
-        SkillExecutor.execute(scene.battle, scene.wearer.getSkills().get(SkillType.SKILL), scene.wearer,
-                List.of(scene.battle.enemies().getFirst()));
-        scene.battle.processRequests();
-        double pooled = scene.wearer.getResources().get("internal:23042/iridescence_spent").exactValue();
+        SkillExecutor.execute(battle, wearer.getSkills().get(SkillType.SKILL), wearer,
+                List.of(battle.enemies().getFirst()));
+        battle.processRequests();
+        double pooled = wearer.getResources().get("internal:23042/iridescence_spent").exactValue();
         Assertions.assertTrue(pooled > 0, "precondition: the cast pooled something");
 
-        scene.battle.fire(TriggerPayload.Simple.of(TriggerEvent.SUMMON_ATTACK, servant,
-                scene.battle.enemies().getFirst(), 1, 0));
-        scene.battle.processRequests();
+        // The attack hit two enemies: the rider lands on EACH of them (AttackTargetList), not only on the aim point.
+        battle.fire(TriggerPayload.Cast.of(TriggerEvent.SUMMON_ATTACK, servant, first, 2, 0, null, 0, 0,
+                List.of(first, second)));
+        battle.processRequests();
 
-        List<Damage> riders = scene.settled.stream().filter(d -> d.getType() == DamageType.ADDITIONAL).toList();
-        Assertions.assertEquals(1, riders.size(), "exactly ONE additional instance per attack");
-        Assertions.assertEquals(0.025 * pooled, riders.getFirst().breakdown().get("base"), 0.5,
-                "2.5% of the pooled total");
-        Assertions.assertEquals(0, scene.wearer.getResources().get("internal:23042/iridescence_spent").exactValue(), EPS,
+        List<Damage> riders = settled.stream().filter(d -> d.getType() == DamageType.ADDITIONAL).toList();
+        Assertions.assertEquals(2, riders.size(), "one additional instance per enemy the attack hit");
+        for (Damage rider : riders) {
+            Assertions.assertEquals(0.025 * pooled, rider.breakdown().get("base"), 0.5,
+                    "2.5% of the pooled total");
+        }
+        Assertions.assertEquals(0, wearer.getResources().get("internal:23042/iridescence_spent").exactValue(), EPS,
                 "「随后清空」: the pool is spent");
 
-        int before = scene.settled.size();
-        scene.battle.fire(TriggerPayload.Simple.of(TriggerEvent.SUMMON_ATTACK, servant,
-                scene.battle.enemies().getFirst(), 1, 0));
-        scene.battle.processRequests();
-        Assertions.assertEquals(before, scene.settled.size(),
+        int before = settled.size();
+        battle.fire(TriggerPayload.Cast.of(TriggerEvent.SUMMON_ATTACK, servant, first, 1, 0, null, 0, 0,
+                List.of(first)));
+        battle.processRequests();
+        Assertions.assertEquals(before, settled.size(),
                 "a second attack has an empty pool, so it pays out nothing");
     }
 }
