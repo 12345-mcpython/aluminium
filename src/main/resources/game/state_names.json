@@ -1215,6 +1215,36 @@
       "key": "char:1317/hand_seal"
     },
     {
+      "name": "char:1321/dance_partner",
+      "owner": "1321",
+      "kind": "char",
+      "used_by": [
+        "1321"
+      ],
+      "zh": "共舞者",
+      "key": "char:1321/dance_partner"
+    },
+    {
+      "name": "char:1321/mourning_count",
+      "owner": "1321",
+      "kind": "char",
+      "used_by": [
+        "1321"
+      ],
+      "zh": "致哀计数",
+      "key": "char:1321/mourning_count"
+    },
+    {
+      "name": "internal:1321/technique_super_break",
+      "owner": "1321",
+      "kind": "internal",
+      "used_by": [
+        "1321"
+      ],
+      "zh": "大丽花秘技开战削韧待转化记账",
+      "key": "internal:1321/technique_super_break"
+    },
+    {
       "name": "char:1321/withering",
       "owner": "1321",
       "kind": "char",
@@ -1223,6 +1253,16 @@
       ],
       "zh": "败谢",
       "key": "char:1321/withering"
+    },
+    {
+      "name": "char:1321/zone",
+      "owner": "1321",
+      "kind": "char",
+      "used_by": [
+        "1321"
+      ],
+      "zh": "结界",
+      "key": "char:1321/zone"
     },
     {
       "name": "char:1401/inspiration",

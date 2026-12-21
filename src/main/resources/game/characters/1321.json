@@ -1,13 +1,29 @@
 {
   "schema": 1,
   "character": 1321,
-  "skill_levels": {"COMMON": 6, "SKILL": 10, "TALENT": 10, "ULTRA": 10},
-  "_status": "partial",
+  "skill_levels": {
+    "COMMON": 6,
+    "SKILL": 10,
+    "TALENT": 10,
+    "ULTRA": 10
+  },
+  "_status": "implemented",
   "_gaps": [
-    "⛔ 普攻 / 终结技 / 天赋 / 秘技：未逐句读、未写",
-    "⛔ 战技结界的其余效果（持续伤害 / 火 DoT / 击破相关）未写",
-    "⛔ **行迹三条：一条半已落，其余未写**：「又一场葬礼」（`battle_start` 里的击破特攻加成 ✓）+ 光环（`aura_all_type_res_down` ✓，§178 订正为星魂 2）+ **「弃旧，恋新」的前半**（`trace_discard_the_old_speeds_the_adder`：`WEAKNESS_ADDED` + `actor is_ally` → 速度 +30% 2 回合 ✓ 本轮）—— ⛔ 未写：「致哀，故人」（天赋追加攻击每 2 次回 1 战技点，需要天赋那条追加攻击先存在）、「弃旧，恋新」**后半**（火属性角色攻击期间添加过弱点后的固定削韧 + 能量恢复，需要时序与集合选择器）。",
-    "⛔ **星魂 1–6 里只落了 1 与 2**：星魂 1 = `eidolon1_raises_her_weakness_break_efficiency`（前半，见 `_gaps` 的另一条）+ 后半的减防（**缺时长**，未写）；星魂 2 = 20% 全属性抗性（`aura_all_type_res_down`，§178 已加 `min_eidolon: 2`）+ 敌方入场即【败谢】3 回合（`eidolon2_the_newcomer_is_besotted` ✓ 本轮）；星魂 3/5 = 等级 ✓；**星魂 4「天赋追加攻击的伤害次数 +5 / 施放时敌方全体受伤 +12% 2 回合」与星魂 6 未读**。⚠ 另：【败谢】目前只是具名状态，没有第二条规则读它 —— 那是这一族登记里的另一半。"
+    "✅ **普攻 / 战技 / 终结技的伤害由数据行交付**（单体 100%、扩散 160%、全体均分 300%），本文件只写它们旁边的从句。",
+    "⭐ **战技结界的寿命**：「持续 3 回合，大丽花回合开始时持续回合数减 1」—— 结界状态（char:1321/zone）与它带的弱点击破效率修饰都写 turns: 3 并挂在大丽花自己的回合钟上（ticks_on: self），是同一个钟的两个读数；引擎按回合末递减而不是回合开始，差一拍。",
+    "⭐ **结界「未处于弱点击破状态时承受的削韧值也能够转化为超击破伤害」没有写百分比**：原始配置里这一条只打开 STAT_ForceSuperBreakDamage（让未击破目标的削韧也进入超击破折算），倍率由施放者身上的超击破修饰给（【共舞者】= 天赋 #5 的 60%，星魂 1 起我方全体 60%、【共舞者】再 +40%）。没有超击破倍率的角色在结界里不产生超击破。",
+    "⭐ **星魂 1「倍率额外提高 40%」按加法读**（60% → 100%）。静态配置里这个值来自动态哈希，无法从解包数据直接核对是加 40 个百分点还是 ×1.4；判据钉住当前读法，若与实机不符只改这一处。",
+    "⭐ **星魂 1「每个敌方目标只能触发 1 次，敌方目标受到致命攻击后重置该目标的可触发次数」**：每目标一次用 per_subject: target + once_per_battle 落地；「受到致命攻击后重置」未建模（RESET_TRIGGER_LIMIT 清的是规则自己的键，不带按目标的后缀），而致命攻击后目标通常已离场。",
+    "⭐ **行迹「弃旧，恋新」后半的时序**：「攻击后对每个添加弱点的目标…」在 WEAKNESS_ADDED（添加的那一刻）结算，而不是等这次攻击打完；「最多通过此效果恢复至能量上限的 50%」按单次攻击上限实现（per_attack: 5 × 10%）。",
+    "⭐ **秘技**：20 秒特殊领域与「领域内敌人不主动攻击」是大地图层，不建模；战斗内的两句（立即开启结界、开战削韧值转 1 次 60% 超击破）已落地。「开战削韧值」按她对弱点击破目标的第一发**技能攻击**的削韧值建模（damage_type_is NORMAL）—— 击破自身那发伤害在引擎里算作一次攻击，会把这唯一一次转化吃掉，所以必须挡在外面。"
+  ],
+  "resources": [
+    {
+      "id": "char:1321/mourning_count",
+      "max": 2,
+      "source": "1321 大丽花 行迹 致哀，故人 (1321102): 「施放天赋的追加攻击时，为我方恢复1个战技点，该效果每施放2次天赋的追加攻击可触发1次。」",
+      "note": "天赋追加攻击的施放次数计数；到 2 付 1 个战技点并清零。⚠ 记的是施放次数（每回合最多 1 次的那一下），不是命中段数 —— 所以计数规则挂在追加攻击的触发事件上，而不是 FOLLOW_UP。"
+    }
   ],
   "rules": [
     {
@@ -24,7 +40,7 @@
         }
       ],
       "source": "1321 大丽花 行迹 又一场葬礼: 「进入战斗时，使其他角色的击破特攻提高，提高数值等同于#1[i]%大丽花的击破特攻+#3[i]%，持续#2[i]回合。」 param = [0.24, 1, 0.5, 3] → #1 = 0.24, #2 = 1 回合, #3 = 0.5",
-      "_note": "The party's Break Effect = **24% of her own** Break Effect **+ 50%** (0.5 in ratio units, 1.0 = 100%), for 1 turn. ⚠ The derived value is the reason `MODIFY_ATTR` grew a `scale` (P11-2, M-42): `percent` alone can only be a literal, and writing a number here would be wrong the moment her own Break Effect is not 0. ⚠ `scale: \"self_attr:BREAKING_EFFECT\"` is read off the **rule owner** (the same spelling the condition DSL uses), and it is read **when the rule fires**, then frozen — so a later change to her Break Effect does not retro-rewrite the buff. ⚠ **No `when` at all**, and that is not laziness: `BATTLE_START` is fired to every character's own table with **no actor and no target**, so `actor == self` there would be a rule that can never fire (the loader now refuses that spelling outright). The table *is* hers, so 「她的战斗开始时」 needs no condition. ⚠ `target: \"other_allies\"` is 「**其他**角色」: her own Break Effect is not touched (and note the derived value already counts hers, so granting it to herself would be a different sentence). ⚠ The trace's SECOND sentence is the two rules below (they were registered as M-43 until 2026-09-28).",
+      "_note": "The party's Break Effect = 24% of her own Break Effect + 50% (0.5 in ratio units), for 1 turn. ⚠ The derived value is why MODIFY_ATTR grew a scale: percent alone can only be a literal. ⚠ scale \"self_attr:BREAKING_EFFECT\" is read off the rule owner when the rule fires, then frozen. ⚠ No when at all: BATTLE_START is fired to every character's own table with no actor and no target. ⚠ target \"other_allies\" is 「其他角色」.",
       "id": "battle_start"
     },
     {
@@ -47,7 +63,7 @@
       ],
       "per_turn": 1,
       "source": "1321 大丽花 行迹 又一场葬礼 第二句: 「当大丽花受到队友提供的治疗效果或护盾时，再次触发该效果，持续#4[i]回合，单个回合内不可重复触发。」 param = [0.24, 1, 0.5, 3] → #4 = 3 回合",
-      "_note": "「当大丽花受到**队友提供的治疗**效果…时，**再次触发该效果**，持续**3**回合，单个回合内不可重复触发」 -- one of the two halves the trace needs (the shield half is the rule below; shipping only one would make the trace fire on heals OR shields instead of both). ⚠ **「该效果」 was read before building anything**: the effect being re-triggered is the sentence above's -- 「使其他角色的击破特攻提高，提高数值等同于 24% 大丽花的击破特攻 + 0.5」 -- so this is that SAME effect granted again, only with `turns: 3` instead of 1. That is why the engine needs **no “re-run another rule” op** here (a `RETRIGGER_RULE` was planned and is now explicitly unnecessary for this reader): re-granting the buff with a longer duration is what 「再次触发…持续3回合」 describes, and since the engine refreshes same-kind modifiers rather than stacking, the result is one buff on each other ally, not two. ⚠ `actor is_ally` + `actor != self` is 「**队友**提供的」: `is_ally` alone would also accept a heal she gave HERSELF (`is_ally` answers “on our side”, and she is), which is a different sentence -- `!=` is the DSL's spelling for it (`!` cannot negate an identity comparison; the loader says so). ⚠ `target == self` is 「大丽花受到」: `HEALED` is delivered to every one of our tables, so without it the rule would fire when a teammate is healed. ⚠ `per_turn: 1` is 「单个回合内不可重复触发」 (the engine counts the OWNER's turns). ⚠ The healer attribution this depends on was fixed in the same round: a `HEAL` effect used to call `Battle.heal(null, …)`, so no rule-driven heal had a provider at all; it now passes the rule owner (measured: nothing shipped read `HEALED`'s actor before, and no shipped content grants `OUTGOING_HEALING_BOOST`, so no number moved).",
+      "_note": "「再次触发该效果」= 上一句那同一个效果，只是 turns: 3。⚠ actor is_ally + actor != self 是「队友提供的」；target == self 是「大丽花受到」；per_turn: 1 是「单个回合内不可重复触发」。",
       "id": "healed_effect"
     },
     {
@@ -70,8 +86,89 @@
       ],
       "per_turn": 1,
       "source": "1321 大丽花 行迹 又一场葬礼 第二句: 「当大丽花受到队友提供的治疗效果或护盾时，再次触发该效果，持续#4[i]回合，单个回合内不可重复触发。」 param = [0.24, 1, 0.5, 3] → #4 = 3 回合",
-      "_note": "The **shield** half of the same sentence: 「…或**护盾**时」. `SHIELD_GRANTED` is the event this round added (M-43) -- the engine had `HEALED` but shields were only an op, so this half could not be written at all. ⚠ The event's `actor` is the **provider** (same convention as `HEALED`), which is why 「队友提供的」 is `actor is_ally` + `actor != self` again: a shield she grants HERSELF must not count as a teammate's. ⚠ A **raw** grant (no `turns`, i.e. `Battle.grantShield` with no provider) states `actor = null`, so this rule correctly stays silent -- a shield nobody is credited with must not answer “who provided it”. ⚠ Fired for the TIMED path too (the interpreter announces it after the `ShieldBuff` is on), which is the path 三月七's Skill and 星魂 2 shields take. ⚠ The effect is the same one, granted for 3 turns: see the rule above for why 「再次触发该效果」 needs no new op. 「当大丽花受到队友提供的治疗效果或护盾时，再次触发该效果，持续#4[i]回合，单个回合内不可重复触发」 — the healing half is expressible (HEALED + `actor != self`), the **shield** half is not (the engine has no \"a shield was granted\" event), and a half-authored retrigger would fire on heals alone; registered as M-43.",
+      "_note": "同一句的护盾那半（SHIELD_GRANTED 的 actor 是给盾的人）。",
       "id": "shield_granted_effect"
+    },
+    {
+      "on": "BATTLE_START",
+      "id": "talent_enters_with_energy_and_a_dance_partner",
+      "do": [
+        {
+          "op": "GAIN_ENERGY",
+          "value": {
+            "type": "skill_param",
+            "skill": "TALENT",
+            "index": 3
+          },
+          "target": "self"
+        },
+        {
+          "op": "APPLY_BUFF",
+          "buff": "char:1321/dance_partner",
+          "permanent": true,
+          "target": "self"
+        },
+        {
+          "op": "APPLY_BUFF",
+          "buff": "char:1321/dance_partner",
+          "permanent": true,
+          "target": "other_map_attackers"
+        }
+      ],
+      "source": "1321 大丽花 天赋 谁在害怕康士坦丝？: 「进入战斗时，大丽花恢复#4[i]点能量，并使自身和另一位开战的队友共同成为【共舞者】。」 param = [0.3, 5, 2, 35, 0.6] → #4 = 35",
+      "_note": "① 能量按天赋当前等级读（#4 = 35）；② 「自身和另一位开战的队友」= self + other_map_attackers（除装备者外、本场用地图攻击开战的队友）；⚠ 没有任何队友开战时这个选择器是空集，此时由下一条规则（击破特攻最高的队友）补上。③ 【共舞者】写成 permanent 状态：它不是回合状态，寿命由「场上是否还有另一位【共舞者】」决定。",
+      "_status": "implemented"
+    },
+    {
+      "on": "TURN_START",
+      "on_any": [
+        "DEATH"
+      ],
+      "id": "eidolon6_a_new_partner_inherits_the_break_effect",
+      "min_eidolon": 6,
+      "when": [
+        "other_ally_state_count:char:1321/dance_partner == 0"
+      ],
+      "do": [
+        {
+          "op": "MODIFY_ATTR",
+          "attribute": "BREAKING_EFFECT",
+          "ratio": 1.5,
+          "permanent": true,
+          "coexist": true,
+          "target": "highest_break_effect_ally"
+        }
+      ],
+      "source": "1321 大丽花 星魂 6 然而它总是，致命美丽: 「【共舞者】的击破特攻提高#1[i]%」 参数 = [1.5, 0.2] → #1 = 1.5",
+      "_note": "中途换上来的【共舞者】那一份。⚠ 排在 talent_repairs_the_pair_when_no_partner_stands **之前**：同事件按文件顺序执行，本条先看到「场上没有另一位【共舞者】」，把修饰交给**即将**成为【共舞者】的那个最高击破特攻队友，下一条才给他挂状态。⚠ 因此这里**不能**写 target_when（此刻他还没有状态）；coexist: true 让它与行迹「又一场葬礼」的击破特攻加成并存，而不是把它顶掉。",
+      "_status": "implemented"
+    },
+    {
+      "on": "TURN_START",
+      "on_any": [
+        "DEATH"
+      ],
+      "id": "talent_repairs_the_pair_when_no_partner_stands",
+      "when": [
+        "other_ally_state_count:char:1321/dance_partner == 0"
+      ],
+      "do": [
+        {
+          "op": "APPLY_BUFF",
+          "buff": "char:1321/dance_partner",
+          "permanent": true,
+          "target": "self"
+        },
+        {
+          "op": "APPLY_BUFF",
+          "buff": "char:1321/dance_partner",
+          "permanent": true,
+          "target": "highest_break_effect_ally"
+        }
+      ],
+      "source": "1321 大丽花 天赋 谁在害怕康士坦丝？: 「每当场上不存在另一位【共舞者】时，使自身和击破特攻最高的队友共同成为【共舞者】。」",
+      "_note": "「每当场上不存在另一位【共舞者】时」—— 条件是 other_ally_state_count:char:1321/dance_partner == 0（我方除规则主人外、持有该状态的角色数，召唤物不计），事件取回合开始与死亡两个时刻。⚠ highest_break_effect_ally 是除装备者外击破特攻最高的存活队友，并列按名册顺序；没有别的队友就是空集。",
+      "_status": "implemented"
     },
     {
       "on": "SKILL_CAST",
@@ -81,15 +178,61 @@
       ],
       "do": [
         {
+          "op": "APPLY_BUFF",
+          "buff": "char:1321/zone",
+          "turns": 3,
+          "target": "self"
+        },
+        {
           "op": "BOOST_TOUGHNESS",
-          "percent": 0.5,
+          "percent_from_skill_param": "SKILL:2",
           "turns": 3,
           "ticks_on": "self",
           "target": "all_allies"
         }
       ],
-      "source": "1321 大丽花 战技 舔舐…背叛伸出火舌: 「开启结界，持续3回合，大丽花回合开始时持续回合数减1。…结界持续期间，我方全体的弱点击破效率提高50%…」",
-      "_note": "「结界持续期间，我方全体的**弱点击破效率**提高 50%」. ⚠ 「弱点击破效率」 and the engine's `BOOST_TOUGHNESS` are the same quantity — the multiplier on the toughness reduction an instance causes — so this is its first shipped reader besides 1207's talent. ⚠ `ticks_on: \"self\"` is 「**大丽花**回合开始时持续回合数减1」 (the caster's clock, as 8006's 【伴舞】 and 星期日's 【蒙福者】 use). ⚠ **Registered, not written**: the 结界 itself (「开启结界」 — a *field* with its own lifetime and membership, which the engine does not have: every effect here reaches units through a selector, and a domain is a place, not a list), and the second half of the same sentence 「敌方目标**未处于弱点击破状态**时承受的削韧值也能够转化为超击破伤害」 — the condition half is now expressible (`!target has_state 弱点击破`), but the sentence states **no percentage** for that conversion, and her talent's 倍率 (which the 星魂 1 text refers to) is not in this file yet. A conversion with a guessed multiplier would be a wrong number with no symptom."
+      "source": "1321 大丽花 战技 舔舐…背叛伸出火舌: 「开启结界，持续#2[i]回合，大丽花回合开始时持续回合数减1。…结界持续期间，我方全体的弱点击破效率提高#3[i]%…」 param = [1.6, 3, 0.5] → #2 = 3 回合, #3 = 0.5",
+      "_note": "「开启结界」落成一个具名状态 char:1321/zone（3 回合、挂在她自己身上），结界的其余两句靠 self has_state char:1321/zone 读它；「我方全体的弱点击破效率提高 50%」= BOOST_TOUGHNESS 按战技行读（#3 = 0.5），ticks_on: self 是「大丽花回合开始时持续回合数减 1」。⚠ 扩散伤害本身由技能行交付。⭐ 结界状态与这条修饰是同一个钟的两个读数，引擎按回合末递减而不是回合开始。",
+      "_status": "implemented"
+    },
+    {
+      "on": "ULT_CAST",
+      "id": "ult_applies_withering",
+      "when": [
+        "actor == self"
+      ],
+      "do": [
+        {
+          "op": "APPLY_BUFF",
+          "buff": "char:1321/withering",
+          "turns": 4,
+          "target": "all_enemies"
+        },
+        {
+          "op": "ADD_ELEMENTAL_WEAKNESS",
+          "element": "holders_of:char:1321/dance_partner",
+          "turns": 4,
+          "target": "all_enemies"
+        },
+        {
+          "op": "MODIFY_ATTR",
+          "attribute": "DEFENCE",
+          "percent_from": {
+            "type": "negate",
+            "input": {
+              "type": "skill_param",
+              "skill": "ULTRA",
+              "index": 2
+            }
+          },
+          "while_holder_state": "char:1321/withering",
+          "permanent": true,
+          "target": "all_enemies"
+        }
+      ],
+      "source": "1321 大丽花 终结技 沉溺…飞灰邀入墓床: 「使敌方全体陷入【败谢】状态，持续#2[i]回合。随后造成等同于大丽花#1[i]%攻击力的火属性伤害，由敌方全体均分。【败谢】状态下，敌方目标防御力降低#3[i]%，并且会被添加所有【共舞者】属性的弱点。」 param = [3, 4, 0.18] → #2 = 4 回合, #3 = 0.18",
+      "_note": "① 【败谢】turns: 4（#2）；② 「所有【共舞者】属性的弱点」= ADD_ELEMENTAL_WEAKNESS 的新来源 holders_of:char:1321/dance_partner（我方持有该状态的存活角色的属性，逐个真插进去，已有的弱点不重复插、不重发事件）；③ 「防御力降低 #3」用 negate 包住技能行份额，并挂 while_holder_state —— 修饰的寿命跟着持有者自己的【败谢】走。⚠ 伤害（300% 全体均分）由技能行交付。",
+      "_status": "implemented"
     },
     {
       "on": "BATTLE_START",
@@ -105,7 +248,8 @@
         }
       ],
       "source": "1321 大丽花 星魂 2 新生，鲜灵，爱怜: 「大丽花在场时，敌方全体全属性抗性降低20%。敌方目标入场时，立即陷入【败谢】状态，持续3回合。」 参数 = [0.2, 3]",
-      "_note": "「**大丽花在场时**，敌方全体**全属性抗性降低 20%**」—— ⭐ 新属性 `RESISTANCE_REDUCTION` 的**第一位读者** ✓（语料里同类从句 **19 份** ✓：1004、1006、1203、1218、1304、1308、1321、1405、1407、1410、1504、1507，另加 1222/1505（无文件）与光锥/词条 ✓；此前**没有任何已出货文件**用过抗性降低拼写 ✓）。① 幅度 20% ⇒ `percent: 0.2` ✓；② \"**在场时**\" ⇒ `BATTLE_START` + `permanent` ✓；③ 目标 `all_enemies` ✓。⚠ **不写 `DAMAGE_PENETRATION`** ✗：穿透属于**攻击方**且不能无视本来没有的抗性 ✓，而抗性降低属于**受击方**、可以把它压成**负数** ✓（`ResistArea` 的区间是 0.1–2.0 ✓）⇒ 合并会让\"抗性降低\"停在 0 ✗。⚠ 实测（2026-09-29）：对物理抗性 20% 的目标降低 20% ⇒ 同一发攻击 **×1.25** ✓（= 1/0.8 ✓）。⚠⚠ **2026-11-09 订正：这是星魂 2 的效果，不是行迹** —— 上一版把它写成**无条件光环**（`min_eidolon` 缺席）⇒ **E0 的大丽花也会让敌方全属性抗性 -20%**，一条实实在在的错数。全文只出现过一次「全属性抗性降低」，就在**星魂 2** 里（行迹段落里**没有**这一句）⇒ 现已加 `min_eidolon: 2` ✓。同句后半「敌方目标入场时，立即陷入【败谢】状态，持续 3 回合」仍未写（见 `_gaps`）。⚠ **原记录的其余部分**：⚠ **本轮顺带发现一处脆 fixture** ✓：`SuperBreakTest` 原本按\"对英雄元素弱\"挑敌人 ✓，而它**会被自己的击破伤害打死**（击破基数 31037 vs 血量 16498 ✓）⇒ 一旦伤害 ×1.2 就越线 ✓ ⇒ 该 fixture 已改成\"取血量最大的元素弱候选\" ✓（见其注释 ✓）。"
+      "_note": "「大丽花在场时」= BATTLE_START + permanent；这是星魂 2 的效果（E0 没有）。",
+      "_status": "implemented"
     },
     {
       "on": "ENEMY_ENTERED",
@@ -117,10 +261,306 @@
           "buff": "char:1321/withering",
           "turns": 3,
           "target": "target"
+        },
+        {
+          "op": "MODIFY_ATTR",
+          "attribute": "DEFENCE",
+          "percent_from": {
+            "type": "negate",
+            "input": {
+              "type": "skill_param",
+              "skill": "ULTRA",
+              "index": 2
+            }
+          },
+          "while_holder_state": "char:1321/withering",
+          "permanent": true,
+          "target": "target"
         }
       ],
       "source": "1321 大丽花 星魂 2 新生，鲜灵，爱怜: 「敌方目标入场时，立即陷入【败谢】状态，持续3回合。」 参数 = [0.2, 3]",
-      "_note": "「**敌方目标入场时**，立即陷入【败谢】状态，持续 **3 回合**」—— ① 事件 `ENEMY_ENTERED`（`target` = 新入场的那个 ✓，1218 的同类从句已验证这个事件 ✓）；② `APPLY_BUFF 败谢 turns 3` ✓（与同句前半的 20% 抗性降低同属星魂 2 ⇒ 同一个 `min_eidolon: 2`）。⚠ 本条的**实际效果**取决于【败谢】这个状态还有没有别的读者 —— 目前它是**具名状态**，没有第二条规则读它（那是这一族登记里的另一半）。",
+      "_note": "⚠ 【败谢】本身的定义在终结技那句里（「【败谢】状态下，敌方目标防御力降低 #3」），所以这条入场即得的 3 回合【败谢】也带同一个防御降低效果（while_holder_state 让它跟着这条 3 回合的状态走）。",
+      "_status": "implemented"
+    },
+    {
+      "on": "DEALING_DAMAGE",
+      "id": "talent_partner_super_break_on_a_broken_target",
+      "when": [
+        "eidolon < 1",
+        "actor has_state char:1321/dance_partner",
+        "target has_state break:weakness"
+      ],
+      "do": [
+        {
+          "op": "SUPER_BREAK",
+          "value": {
+            "type": "skill_param",
+            "skill": "TALENT",
+            "index": 4
+          },
+          "target": "target"
+        }
+      ],
+      "source": "1321 大丽花 天赋 谁在害怕康士坦丝？: 「【共舞者】攻击处于弱点击破状态的敌方目标后，会将本次攻击的削韧值转化为1次#5[i]%的超击破伤害。」 param = [0.3, 5, 2, 35, 0.6] → #5 = 0.6",
+      "_note": "SUPER_BREAK 读的是这一发实例的削韧值（不是伤害），所以只能挂在 DEALING_DAMAGE。⚠ 条件只看「谁在打」与「目标是否处于弱点击破」，不需要 actor == self —— 大丽花自己也是【共舞者】。E1 起这条被 eidolon1_dancer_super_break_* 取代，所以本条带条件 eidolon < 1（max_eidolon 只接受 1–6，表达不了「没有星魂」）。",
+      "_status": "implemented"
+    },
+    {
+      "on": "DEALING_DAMAGE",
+      "id": "talent_partner_super_break_in_the_zone",
+      "when": [
+        "eidolon < 1",
+        "actor has_state char:1321/dance_partner",
+        "self has_state char:1321/zone",
+        "!target has_state break:weakness"
+      ],
+      "do": [
+        {
+          "op": "SUPER_BREAK",
+          "value": {
+            "type": "skill_param",
+            "skill": "TALENT",
+            "index": 4
+          },
+          "target": "target"
+        }
+      ],
+      "source": "1321 大丽花 战技 舔舐…背叛伸出火舌: 「结界持续期间…敌方目标未处于弱点击破状态时承受的削韧值也能够转化为超击破伤害。」",
+      "_note": "结界的未击破那半：同样的转化，条件换成「结界在 + 目标未处于弱点击破」。⭐ 原文没写百分比 —— 原始配置里结界只打开「未击破目标的削韧也进入超击破折算」的开关，倍率仍由施放者身上的超击破修饰给，所以这里用【共舞者】的天赋 #5。",
+      "_status": "implemented"
+    },
+    {
+      "on": "DEALING_DAMAGE",
+      "id": "eidolon1_dancer_super_break_on_a_broken_target",
+      "min_eidolon": 1,
+      "when": [
+        "actor has_state char:1321/dance_partner",
+        "target has_state break:weakness"
+      ],
+      "do": [
+        {
+          "op": "SUPER_BREAK",
+          "value": {
+            "type": "add",
+            "inputs": [
+              {
+                "type": "skill_param",
+                "skill": "TALENT",
+                "index": 4
+              },
+              {
+                "type": "const",
+                "value": 0.4
+              }
+            ]
+          },
+          "target": "target"
+        }
+      ],
+      "source": "1321 大丽花 星魂 1 当一朵花含苞待放: 「天赋为【共舞者】提供的超击破伤害倍率对我方全体角色生效，其中【共舞者】的倍率额外提高#4[i]%。」 参数 = [0.25, 10, 300, 0.4] → #4 = 0.4",
+      "_note": "「【共舞者】的倍率额外提高 40%」⭐ 按加法读：天赋 #5 的 60% + 40% = 100%。静态配置里这个值来自动态哈希，无法直接核对是加 40 个百分点还是 ×1.4；若与实机不符，只改这一处（另一条 eidolon1_dancer_super_break_in_the_zone 同形）。",
+      "_status": "implemented"
+    },
+    {
+      "on": "DEALING_DAMAGE",
+      "id": "eidolon1_dancer_super_break_in_the_zone",
+      "min_eidolon": 1,
+      "when": [
+        "actor has_state char:1321/dance_partner",
+        "self has_state char:1321/zone",
+        "!target has_state break:weakness"
+      ],
+      "do": [
+        {
+          "op": "SUPER_BREAK",
+          "value": {
+            "type": "add",
+            "inputs": [
+              {
+                "type": "skill_param",
+                "skill": "TALENT",
+                "index": 4
+              },
+              {
+                "type": "const",
+                "value": 0.4
+              }
+            ]
+          },
+          "target": "target"
+        }
+      ],
+      "source": "1321 大丽花 星魂 1 当一朵花含苞待放 + 战技结界: 「…其中【共舞者】的倍率额外提高#4[i]%」与「敌方目标未处于弱点击破状态时承受的削韧值也能够转化为超击破伤害」",
+      "_note": "星魂 1 的【共舞者】倍率在结界未击破那半的同形写法。",
+      "_status": "implemented"
+    },
+    {
+      "on": "DEALING_DAMAGE",
+      "id": "eidolon1_other_allies_super_break_on_a_broken_target",
+      "min_eidolon": 1,
+      "when": [
+        "actor is_ally",
+        "!actor has_state char:1321/dance_partner",
+        "target has_state break:weakness"
+      ],
+      "do": [
+        {
+          "op": "SUPER_BREAK",
+          "value": {
+            "type": "skill_param",
+            "skill": "TALENT",
+            "index": 4
+          },
+          "target": "target"
+        }
+      ],
+      "source": "1321 大丽花 星魂 1 当一朵花含苞待放: 「天赋为【共舞者】提供的超击破伤害倍率对我方全体角色生效…」 参数 = [0.25, 10, 300, 0.4]",
+      "_note": "「对我方全体角色生效」= 不是【共舞者】的我方角色也拿天赋 #5 的 60%（没有那 +40%）。⚠ !actor has_state 把【共舞者】那两条排除掉，避免同一发吃两次。",
+      "_status": "implemented"
+    },
+    {
+      "on": "DEALING_DAMAGE",
+      "id": "eidolon1_other_allies_super_break_in_the_zone",
+      "min_eidolon": 1,
+      "when": [
+        "actor is_ally",
+        "!actor has_state char:1321/dance_partner",
+        "self has_state char:1321/zone",
+        "!target has_state break:weakness"
+      ],
+      "do": [
+        {
+          "op": "SUPER_BREAK",
+          "value": {
+            "type": "skill_param",
+            "skill": "TALENT",
+            "index": 4
+          },
+          "target": "target"
+        }
+      ],
+      "source": "1321 大丽花 星魂 1 当一朵花含苞待放 + 战技结界: 「…对我方全体角色生效」与「敌方目标未处于弱点击破状态时承受的削韧值也能够转化为超击破伤害」",
+      "_note": "星魂 1 的我方全体倍率在结界未击破那半的同形写法。",
+      "_status": "implemented"
+    },
+    {
+      "on": "DEALING_DAMAGE",
+      "id": "talent_followup_super_break_on_a_broken_target",
+      "when": [
+        "actor == self",
+        "damage_type_is ADDITIONAL",
+        "target has_state break:weakness"
+      ],
+      "do": [
+        {
+          "op": "SUPER_BREAK",
+          "value": {
+            "type": "skill_param",
+            "skill": "TALENT",
+            "index": 2
+          },
+          "target": "target"
+        }
+      ],
+      "source": "1321 大丽花 天赋 谁在害怕康士坦丝？: 「每次对处于弱点击破状态的敌方目标造成伤害后，会将本次伤害的削韧值转化为1次#3[i]%的超击破伤害。」 param = [0.3, 5, 2, 35, 0.6] → #3 = 2",
+      "_note": "追加攻击每一发命中弱点击破目标都转一次 200%。⚠ 条件用 damage_type_is ADDITIONAL + actor == self 认出「天赋追加攻击的那几发」；她作为【共舞者】，这些实例同时还会吃上一条【共舞者】的 60% —— 两句是两个独立的转化，原文各写各的。",
+      "_status": "implemented"
+    },
+    {
+      "on": "ALLY_ATTACK",
+      "id": "talent_followup_after_the_other_partner_attacks",
+      "max_eidolon": 3,
+      "when": [
+        "actor has_state char:1321/dance_partner",
+        "actor != self"
+      ],
+      "per_turn": 1,
+      "do": [
+        {
+          "op": "DAMAGE",
+          "scale": "self_attr:ATTACK",
+          "percent_from_skill_param": "TALENT:0",
+          "element": "Fire",
+          "damage_type": "ADDITIONAL",
+          "times": 5,
+          "target": "random_enemy"
+        }
+      ],
+      "source": "1321 大丽花 天赋 谁在害怕康士坦丝？: 「敌方目标受到另一位【共舞者】攻击后，大丽花发动追加攻击，造成#2[i]次伤害，每次对敌方随机单体造成等同于大丽花#1[i]%攻击力的火属性伤害。…该效果每回合最多触发1次，若追加攻击施放前目标被消灭则对敌方随机单体发动。」 param = [0.3, 5, 2, 35, 0.6] → #1 = 0.3, #2 = 5",
+      "_note": "① 触发 = 另一位【共舞者】打完一次攻击（ALLY_ATTACK，actor != self）；② 「每回合最多触发 1 次」= per_turn: 1；③ 「每次对敌方随机单体」= times: 5 + target: random_enemy（每发独立重抽）；④ 「若追加攻击施放前目标被消灭则对敌方随机单体发动」—— 每发本来就是随机单体，这一句自动成立。⚠ 伤害类型 ADDITIONAL 让它算追加攻击（发 FOLLOW_UP、吃追加攻击加成）。",
+      "_status": "implemented"
+    },
+    {
+      "on": "ALLY_ATTACK",
+      "id": "eidolon4_followup_after_the_other_partner_attacks",
+      "min_eidolon": 4,
+      "when": [
+        "actor has_state char:1321/dance_partner",
+        "actor != self"
+      ],
+      "per_turn": 1,
+      "do": [
+        {
+          "op": "DAMAGE",
+          "scale": "self_attr:ATTACK",
+          "percent_from_skill_param": "TALENT:0",
+          "element": "Fire",
+          "damage_type": "ADDITIONAL",
+          "times": 10,
+          "target": "random_enemy"
+        },
+        {
+          "op": "MODIFY_DAMAGE_TAKEN",
+          "percent": 0.12,
+          "turns": 2,
+          "target": "all_enemies"
+        }
+      ],
+      "source": "1321 大丽花 星魂 4 可惜花蕊为虫剥蚀: 「天赋的追加攻击的伤害次数增加#3[i]次，施放时使敌方全体目标受到的伤害提高#1[i]%，持续#2[i]回合。」 参数 = [0.12, 2, 5] → #1 = 0.12, #2 = 2 回合, #3 = 5",
+      "_note": "「伤害次数增加 5 次」= 5 + 5 = 10（times: 10）；「施放时使敌方全体受到的伤害提高 12%，持续 2 回合」= MODIFY_DAMAGE_TAKEN。⚠ 与 E0 那条是同一个触发的两个星魂档（max_eidolon: 3 / min_eidolon: 4），不会同时生效。",
+      "_status": "implemented"
+    },
+    {
+      "on": "ALLY_ATTACK",
+      "id": "trace_mourning_counts_each_followup",
+      "when": [
+        "actor has_state char:1321/dance_partner",
+        "actor != self"
+      ],
+      "per_turn": 1,
+      "do": [
+        {
+          "op": "GAIN_RESOURCE",
+          "resource": "char:1321/mourning_count",
+          "amount": 1,
+          "target": "self"
+        }
+      ],
+      "source": "1321 大丽花 行迹 致哀，故人 (1321102): 「施放天赋的追加攻击时，为我方恢复1个战技点，该效果每施放2次天赋的追加攻击可触发1次。」",
+      "_note": "计数的是施放次数（与追加攻击同一个触发、同样 per_turn: 1），不是命中段数；到 2 由下一条规则付战技点。⚠ 单独成一条而不是塞进两条星魂档的追加攻击规则里：那样同一个效果会出现在两条规则中。",
+      "_status": "implemented"
+    },
+    {
+      "on": "RESOURCE_CHANGED",
+      "id": "trace_mourning_pays_the_skill_point",
+      "when": [
+        "resource_changed:char:1321/mourning_count",
+        "self_resource:char:1321/mourning_count >= 2"
+      ],
+      "do": [
+        {
+          "op": "GAIN_SKILL_POINT",
+          "amount": 1
+        },
+        {
+          "op": "REMOVE_RESOURCE",
+          "resource": "char:1321/mourning_count",
+          "amount": 2,
+          "target": "self"
+        }
+      ],
+      "source": "1321 大丽花 行迹 致哀，故人 (1321102): 「…为我方恢复1个战技点，该效果每施放2次天赋的追加攻击可触发1次。」",
+      "_note": "「每施放 2 次可触发 1 次」：计数到 2 时付 1 个战技点并清零（REMOVE_RESOURCE 2），所以第 3、4 次再各付一次。",
       "_status": "implemented"
     },
     {
@@ -139,7 +579,192 @@
         }
       ],
       "source": "1321 大丽花 行迹 弃旧，恋新 (1321103): 「我方目标为敌方目标添加弱点时，速度提高30%，持续2回合。」",
-      "_note": "「**我方目标为敌方目标添加弱点时**，速度提高 **30%**，持续 **2 回合**」—— ① 事件 `WEAKNESS_ADDED`（`ADD_ELEMENTAL_WEAKNESS` 的**成功分支**才发 ✓，所以「没有真的加上」不会触发 ✓）；② 修饰加在**添加弱点的那一位**身上 ⇒ `target: actor`（`actor` = 施加者 ✓）；③ 「我方目标」⇒ `actor is_ally`（敌方给自己加弱点不算 ✗）。⛔ **同句后半仍未写**：「若我方**火属性**角色施放攻击期间添加过弱点，则攻击后对每个添加弱点的目标额外造成 **20** 点火属性固定削韧，并恢复 **10%** 能量上限的能量，最多通过此效果恢复至能量上限的 **50%**」—— 缺「本次攻击期间添加过弱点」这个**时序**事实（`WEAKNESS_ADDED` 与 `ATTACK_FINISHED` 之间的关联）与「每个添加弱点的目标」的集合选择器。",
+      "_note": "「我方目标为敌方目标添加弱点时」—— WEAKNESS_ADDED 只在真的插进去时发；修饰加在添加者身上（target: actor）。",
+      "_status": "implemented"
+    },
+    {
+      "on": "WEAKNESS_ADDED",
+      "id": "trace_fire_weakness_adds_toughness_and_energy",
+      "when": [
+        "actor is_ally",
+        {
+          "type": "entity",
+          "entity": "actor",
+          "json": {
+            "element": "Fire"
+          }
+        }
+      ],
+      "per_attack": 5,
+      "do": [
+        {
+          "op": "REDUCE_TOUGHNESS",
+          "amount": 20,
+          "element": "Fire",
+          "target": "target"
+        },
+        {
+          "op": "GAIN_ENERGY",
+          "scale": "target_max_energy",
+          "percent": 0.1,
+          "target": "actor"
+        }
+      ],
+      "source": "1321 大丽花 行迹 弃旧，恋新 (1321103): 「若我方火属性角色施放攻击期间添加过弱点，则攻击后对每个添加弱点的目标额外造成20点火属性固定削韧，并恢复10%能量上限的能量，最多通过此效果恢复至能量上限的50%。」",
+      "_note": "① 「我方火属性角色」= actor is_ally + 实体谓词 element: Fire；② 「对每个添加弱点的目标额外造成 20 点火属性固定削韧」= 新 op REDUCE_TOUGHNESS（只削韧、不造成伤害；带元素 ⇒ 仍走弱点门）；③ 「恢复 10% 能量上限的能量」= GAIN_ENERGY 的 target_max_energy 基数（受术者的能量上限）加给 actor。⭐ 时序：在添加弱点的那一刻结算，而不是等这次攻击打完；「最多恢复至能量上限的 50%」按单次攻击上限实现（per_attack: 5 × 10%）。",
+      "_status": "implemented"
+    },
+    {
+      "on": "DEALING_DAMAGE",
+      "id": "eidolon1_partner_attack_fixed_toughness",
+      "min_eidolon": 1,
+      "when": [
+        "actor has_state char:1321/dance_partner",
+        "damage_is_attack"
+      ],
+      "per_subject": "target",
+      "once_per_battle": true,
+      "do": [
+        {
+          "op": "REDUCE_TOUGHNESS",
+          "element": "attacker",
+          "ignoreWeakness": true,
+          "value": {
+            "type": "max",
+            "inputs": [
+              {
+                "type": "const",
+                "value": 10
+              },
+              {
+                "type": "min",
+                "inputs": [
+                  {
+                    "type": "const",
+                    "value": 300
+                  },
+                  {
+                    "type": "mul",
+                    "inputs": [
+                      {
+                        "type": "toughness",
+                        "whose": "target",
+                        "relation": "max"
+                      },
+                      {
+                        "type": "const",
+                        "value": 0.25
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          "target": "target"
+        }
+      ],
+      "source": "1321 大丽花 星魂 1 当一朵花含苞待放: 「【共舞者】施放攻击后，对受到攻击的敌方目标额外造成等同于其韧性上限#1[i]%的固定削韧（至少#2[i]点，至多#3[i]点）。该效果每个敌方目标只能触发1次，敌方目标受到致命攻击后重置该目标的可触发次数。」 参数 = [0.25, 10, 300, 0.4] → #1 = 0.25, #2 = 10, #3 = 300",
+      "_note": "① 数值 = max(10, min(300, 目标韧性上限 × 25%))，用新数值提供器 toughness（relation: max）读目标的韧性上限；② 「每个敌方目标只能触发 1 次」= per_subject: target + once_per_battle；③ 原文没写元素 ⇒ 按「固定削韧、不看弱点」实现（ignoreWeakness: true，元素取攻击者自己的）。⭐ 「受到致命攻击后重置该目标的可触发次数」未建模（RESET_TRIGGER_LIMIT 清的是规则自己的键，不带按目标的后缀）。",
+      "_status": "implemented"
+    },
+    {
+      "on": "BATTLE_START",
+      "id": "technique_opens_the_zone",
+      "when": [
+        "self has_state sys:technique"
+      ],
+      "do": [
+        {
+          "op": "APPLY_BUFF",
+          "buff": "char:1321/zone",
+          "turns": 3,
+          "target": "self"
+        },
+        {
+          "op": "APPLY_BUFF",
+          "buff": "internal:1321/technique_super_break",
+          "permanent": true,
+          "target": "self"
+        }
+      ],
+      "source": "1321 大丽花 秘技 心，是最好的坟茔: 「与处于特殊领域内的敌人进入战斗后，大丽花立即开启战技的结界，并且对处于弱点击破状态的敌方目标，会将开战削韧值转化为1次#2[i]%的超击破伤害。」 param = [20, 0.6] → #2 = 0.6",
+      "_note": "① 「立即开启战技的结界」= 开场直接挂 char:1321/zone（3 回合）；② 开战削韧值那一次转化由下一条规则在第一发命中弱点击破目标时结算（挂一个一次性的记账状态）。⭐ 20 秒领域与「领域内敌人不主动攻击」是大地图层，不建模。",
+      "_status": "implemented"
+    },
+    {
+      "on": "DEALING_DAMAGE",
+      "id": "technique_opening_stance_super_break",
+      "when": [
+        "actor == self",
+        "self has_state internal:1321/technique_super_break",
+        "target has_state break:weakness",
+        "damage_type_is NORMAL"
+      ],
+      "once_per_battle": true,
+      "do": [
+        {
+          "op": "SUPER_BREAK",
+          "percent_from_skill_param": "TECHNIQUE:1",
+          "target": "target"
+        },
+        {
+          "op": "REMOVE_STATE",
+          "buff": "internal:1321/technique_super_break",
+          "target": "self"
+        }
+      ],
+      "source": "1321 大丽花 秘技 心，是最好的坟茔: 「…对处于弱点击破状态的敌方目标，会将开战削韧值转化为1次#2[i]%的超击破伤害。」 param = [20, 0.6] → #2 = 0.6",
+      "_note": "「1 次」= once_per_battle + 结算后摘掉记账状态。⚠ 倍率读秘技行（TECHNIQUE:1 = 0.6），不写死 —— 秘技挂在 SkillType.TECHNIQUE 上，MAZE 那行是地图攻击、参数表是空的。⚠ damage_type_is NORMAL：击破伤害实例在引擎里**算作一次攻击**（countsAsAttack 默认 true，只有附加伤害被显式置否），所以单靠 damage_is_attack 挡不住它 —— 实测那一次转化被击破自身那发（削韧值为 0）吃掉：记账状态被摘掉，超击破一次都没多出来。NORMAL 也顺带排除了她自己转化出来的超击破实例与追加攻击实例。⭐ 「开战削韧值」按「她对弱点击破目标的第一发技能攻击的削韧值」建模。",
+      "_status": "implemented"
+    },
+    {
+      "on": "BATTLE_START",
+      "id": "eidolon6_dance_partners_break_effect",
+      "min_eidolon": 6,
+      "do": [
+        {
+          "op": "MODIFY_ATTR",
+          "attribute": "BREAKING_EFFECT",
+          "ratio": 1.5,
+          "permanent": true,
+          "coexist": true,
+          "target": "self"
+        },
+        {
+          "op": "MODIFY_ATTR",
+          "attribute": "BREAKING_EFFECT",
+          "ratio": 1.5,
+          "permanent": true,
+          "coexist": true,
+          "target": "other_map_attackers"
+        }
+      ],
+      "source": "1321 大丽花 星魂 6 然而它总是，致命美丽: 「【共舞者】的击破特攻提高#1[i]%。」 参数 = [1.5, 0.2] → #1 = 1.5",
+      "_note": "「【共舞者】的击破特攻提高 150%」= ratio: 1.5（+150 个百分点）。⚠ 目标写 self + other_map_attackers，而不是 all_allies + target_when：BATTLE_START 不带 target，引擎在装载期就拒绝问 target 的条件；这两者正好是 talent_enters_with_energy_and_a_dance_partner 在同一时刻挂【共舞者】的那一组。⚠ coexist: true：行迹「又一场葬礼」也提高队友的击破特攻，两条同属性同类型的修饰默认会**互相替换**（引擎的 StatModifierBuff 身份是 属性+类型+来源角色），不加这个标记星魂 6 会把行迹那一份顶掉。⚠ 只在开场挂一次：重复挂会叠成两份（coexist 的 buff 不再被自己顶掉），中途换上来的那位由 eidolon6_a_new_partner_inherits_the_break_effect 负责。",
+      "_status": "implemented"
+    },
+    {
+      "on": "ALLY_ATTACK",
+      "id": "eidolon6_followup_advances_the_partners",
+      "min_eidolon": 6,
+      "when": [
+        "actor has_state char:1321/dance_partner",
+        "actor != self"
+      ],
+      "per_turn": 1,
+      "do": [
+        {
+          "op": "ADVANCE",
+          "percent": 0.2,
+          "target": "all_allies",
+          "target_when": [
+            "target has_state char:1321/dance_partner"
+          ]
+        }
+      ],
+      "source": "1321 大丽花 星魂 6 然而它总是，致命美丽: 「施放天赋的追加攻击时，使所有【共舞者】下一次行动提前#2[i]%。」 参数 = [1.5, 0.2] → #2 = 0.2",
+      "_note": "与追加攻击同一个触发（per_turn: 1）；「所有【共舞者】」= all_allies + target_when（含大丽花自己）。",
       "_status": "implemented"
     },
     {
@@ -159,7 +784,7 @@
         }
       ],
       "source": "1321 星魂 3: 等级加成（数据 skill_add_level: 132101=COMMON+1, 132103=ULTRA+2）",
-      "_note": "「等级 +N」取自 eidolons.json 的 `skill_add_level` ✓；⚠ 只映射 1/2/3/4 号槽，8/9/10/12 是强化行、没有 `SkillType` ⇒ 未写（见缺口）。",
+      "_note": "「等级 +N」取自 eidolons.json 的 skill_add_level。",
       "_status": "implemented"
     },
     {
@@ -179,7 +804,7 @@
         }
       ],
       "source": "1321 星魂 5: 等级加成（数据 skill_add_level: 132102=SKILL+2, 132104=TALENT+2）",
-      "_note": "「等级 +N」取自 eidolons.json 的 `skill_add_level` ✓；⚠ 只映射 1/2/3/4 号槽，8/9/10/12 是强化行、没有 `SkillType` ⇒ 未写（见缺口）。",
+      "_note": "「等级 +N」取自 eidolons.json 的 skill_add_level。",
       "_status": "implemented"
     }
   ]
