@@ -9,7 +9,7 @@
   },
   "_status": "partial",
   "_gaps": [
-    "⭐ 多段伤害的分裂比未写入 `skill_effects.json` 的 `segments`：战技 10 段（四段 0.1 + 末段 0.6 交替）与强化普攻 2 段（0.3/0.7）目前按同总额的单段实例结算，总倍率不变，但逐段暴击的分布未建模。"
+    "⛔ 咬合力封顶后一次获得多点时的「每额外获得1点 → 行动提前10%（每回合至多2次）」目前只按一次 RESOURCE_CHANGED 触发一次：满6点时星魂1回合开始+4、秘技+3、星魂6+6 应分别按点数计算，但事件只带实际入账的变化量（封顶时为0），无法区分请求量/被截断量，于是每次封顶变化只 +10%。单点获取（普攻/战技/终结技/鲨牙布）不受影响。另：4.8 实录是无星魂试用，星魂1–6的星级数值/触发仍缺同版本实测交叉核对。"
   ],
   "resources": [
     {
@@ -536,7 +536,23 @@
       "id": "zero_link_dive_starts",
       "when": [
         "actor == self",
-        "from_skill_id == 18"
+        {
+          "type": "any_of",
+          "terms": [
+            {
+              "type": "event",
+              "json": {
+                "from_skill_id": 10
+              }
+            },
+            {
+              "type": "event",
+              "json": {
+                "from_skill_id": 18
+              }
+            }
+          ]
+        }
       ],
       "do": [
         {
@@ -565,8 +581,8 @@
           "target": "target"
         }
       ],
-      "source": "1514 艾莲 天赋·强化 零号连线 (151405): 「由【零号连线】触发的【冰海潜游式】均不消耗【咬合力】，并额外对随机敌方单体造成等同于艾莲#1[i]%攻击力的冰属性伤害…」 数据槽 151418（Skill14）",
-      "_note": "零号连线版冰海潜游式 = 数据槽 18：不记也不花咬合力，也不触发「达到上限额外获得」；仍使主目标陷入咬痕并给本次攻击临时 diving 状态。槽 18 的等级由 COMMON 基础等级 + 数据槽升级得到。"
+      "source": "1514 艾莲 天赋·强化 零号连线 (151405): 「由【零号连线】触发的【冰海潜游式】均不消耗【咬合力】，并额外对随机敌方单体造成等同于艾莲#1[i]%攻击力的冰属性伤害…」 4.8 捕获：艾莲终结技后走 151410（数据槽 10），耀嘉音终结技后走 151418（数据槽 18）。",
+      "_note": "零号连线版冰海潜游式有两个数据槽：艾莲自己的终结技触发时是槽 10（151410），耀嘉音终结技触发时是槽 18（151418），4.8 捕获 cast15/28/40 与 cast12/34 分别证实。两槽都不记也不花咬合力、不触发超额获得，仍挂咬痕并给本次攻击临时 diving；它们的伤害参数都别名 151408（skill_effects 的 param_slot:8），不能读自己的行（151418 的 Lv6 只有 300%，会与捕获的 400% 冲突）。"
     },
     {
       "on": "ATTACK_FINISHED",
@@ -601,7 +617,23 @@
       "id": "zero_link_dive_three_bounces",
       "when": [
         "actor == self",
-        "from_skill_id == 18"
+        {
+          "type": "any_of",
+          "terms": [
+            {
+              "type": "event",
+              "json": {
+                "from_skill_id": 10
+              }
+            },
+            {
+              "type": "event",
+              "json": {
+                "from_skill_id": 18
+              }
+            }
+          ]
+        }
       ],
       "do": [
         {
@@ -609,8 +641,9 @@
           "scale": "self_attr:ATTACK",
           "percent_from": {
             "type": "skill_param",
-            "slot": 5,
-            "index": 0
+            "slot": 8,
+            "index": 2,
+            "base_level": 6
           },
           "times": 3,
           "element": "Ice",
@@ -620,7 +653,7 @@
         }
       ],
       "source": "1514 艾莲 天赋·强化 零号连线 (151405): 「由【零号连线】触发的【冰海潜游式】均不消耗【咬合力】，并额外对随机敌方单体造成等同于艾莲#1[i]%攻击力的冰属性伤害，优先选择本次【冰海潜游式】的主目标及其相邻目标，共弹射#2[i]次。」 参数 Lv10 = [2, 3]",
-      "_note": "① 200%（槽 5 参数索引 0）与 3 次（索引 1，全等级 3）；② 3 发分别重抽 random_hit_enemy_else_random_enemy（本次攻击命中的主目标+相邻优先）；③ 不消耗咬合力由 zero_link_dive_starts 不花钱保证；④ 仍是这次冰海潜游式的普攻伤害（NORMAL/NORMAL）。"
+      "_note": "① 200% 是强化普攻行的第 3 项（槽 8 索引 2；4.8 捕获中 151410/151410/151418 的弹射全部为 2.0），3 次来自共鸣动态（4.8 捕获每次均恰好 3 发）；旧写法取槽 5（零号连线被动）的 Lv10 2.0 只是 E0 巧合，星魂会不同步。② 3 发分别重抽 random_hit_enemy_else_random_enemy（本次攻击命中的主目标+相邻优先）；③ 不消耗咬合力由 zero_link_dive_starts 不花钱保证；④ 仍是这次冰海潜游式的普攻伤害（NORMAL/NORMAL）。"
     },
     {
       "on": "ATTACK_FINISHED",
@@ -634,6 +667,12 @@
               "type": "event",
               "json": {
                 "from_skill_id": 8
+              }
+            },
+            {
+              "type": "event",
+              "json": {
+                "from_skill_id": 10
               }
             },
             {
@@ -692,6 +731,12 @@
             {
               "type": "event",
               "json": {
+                "from_skill_id": 10
+              }
+            },
+            {
+              "type": "event",
+              "json": {
                 "from_skill_id": 18
               }
             }
@@ -722,6 +767,12 @@
               "type": "event",
               "json": {
                 "from_skill_id": 8
+              }
+            },
+            {
+              "type": "event",
+              "json": {
+                "from_skill_id": 10
               }
             },
             {
@@ -893,6 +944,12 @@
             {
               "type": "event",
               "json": {
+                "from_skill_id": 10
+              }
+            },
+            {
+              "type": "event",
+              "json": {
                 "from_skill_id": 18
               }
             }
@@ -1026,7 +1083,7 @@
         {
           "op": "CAST_SKILL",
           "skill": "COMMON",
-          "skill_id": 18,
+          "skill_id": 10,
           "target": "self"
         },
         {
@@ -1041,7 +1098,7 @@
         }
       ],
       "source": "1514 艾莲 天赋·强化 零号连线 (151405): 「队伍中包含耀嘉音时：艾莲施放终结技后，解除耀嘉音的控制类负面状态，随后触发【零号连线】，自动施放1次【冰海潜游式】，再立即触发耀嘉音的【共舞，跃动轻音】，随后使耀嘉音获得1个可插入施放终结技的额外回合。」",
-      "_note": "① 门槛：actor == self 且 any_ally has_cid 1515（队伍里有耀嘉音）；② DISPEL kind control 只解控制类负面；③ CAST_SKILL skill COMMON + skill_id 18 让艾莲自动施放零号连线版【冰海潜游式】（COMMON 只决定从普攻槽的基础等级取行，数据槽 18 不耗咬合力、也不触发额外获取）；④ CAST_SKILL skill COMMON + skill_id 12 在耀嘉音身上自动施放【共舞，跃动轻音】（数据槽 151512，Blast 180%/90%）；⑤ EXTRA_TURN 给耀嘉音一个额外回合（引擎里她可以在自己的额外回合里照常插终结技）。顺序 = 文本顺序。"
+      "_note": "① 门槛：actor == self 且 any_ally has_cid 1515（队伍里有耀嘉音）；② DISPEL kind control 只解控制类负面；③ CAST_SKILL skill COMMON + skill_id 10 让艾莲自动施放零号连线版【冰海潜游式】（4.8 捕获 cast14→15 显示这一半是 151410/数据槽 10，不是 151418；COMMON 只决定从普攻槽的基础等级取行，该槽不耗咬合力、也不触发额外获取）；④ CAST_SKILL skill COMMON + skill_id 12 在耀嘉音身上自动施放【共舞，跃动轻音】（数据槽 151512，Blast 180%/90%；捕获 cast16）；⑤ EXTRA_TURN 给耀嘉音一个额外回合（引擎里她可以在自己的额外回合里照常插终结技）。顺序 = 文本顺序。"
     },
     {
       "on": "ULT_CAST",

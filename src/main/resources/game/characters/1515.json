@@ -9,7 +9,7 @@
   },
   "_status": "partial",
   "_gaps": [
-    "⭐ 多段伤害的分裂比未写入 `skill_effects.json` 的 `segments`：高歌倾落华彩 3 段（0.3/0.3/0.4）与终结技 3 段（0.3/0.3/0.4）目前按同总额的单段实例结算，总倍率不变，但逐段暴击的分布未建模。"
+    "⛔ 星魂6的终结技回能目前按第4/8/12…次终结技触发（计数初值4），【切分音】每层按独立的3回合计时；这两条尚未用带星魂的4.8实录核对（本次4.8捕获是无星魂试用，只能验证 E0+签名光锥）。"
   ],
   "resources": [
     {
@@ -553,7 +553,23 @@
       "id": "trace_filigree_aria_energy_ten",
       "when": [
         "actor == self",
-        "from_skill_id == 8",
+        {
+          "type": "any_of",
+          "terms": [
+            {
+              "type": "event",
+              "json": {
+                "from_skill_id": 8
+              }
+            },
+            {
+              "type": "event",
+              "json": {
+                "from_skill_id": 10
+              }
+            }
+          ]
+        },
         "eidolon < 1"
       ],
       "do": [
@@ -564,7 +580,7 @@
         }
       ],
       "source": "1515 耀嘉音 行迹 鎏金乐章 (1515102): 「施放【高歌，倾落华彩】时额外恢复#1[i]点能量。」",
-      "_note": "高歌，倾落华彩 = 数据槽 8（151508）；CAST_SETUP + from_skill_id == 8 命中每次施放（含零号连线自动施放）。星魂1 未解锁时 +10。"
+      "_note": "高歌，倾落华彩 = 普通数据槽 8（151508）与零号连线自动施放的槽 10（151510）；4.8 捕获 cast8/17/21 是 151508、cast10/32 是 151510，两者同名同倍率。CAST_SETUP + any_ids(8,10) 命中每次施放。星魂1 未解锁时 +10。"
     },
     {
       "on": "CAST_SETUP",
@@ -572,7 +588,23 @@
       "min_eidolon": 1,
       "when": [
         "actor == self",
-        "from_skill_id == 8"
+        {
+          "type": "any_of",
+          "terms": [
+            {
+              "type": "event",
+              "json": {
+                "from_skill_id": 8
+              }
+            },
+            {
+              "type": "event",
+              "json": {
+                "from_skill_id": 10
+              }
+            }
+          ]
+        }
       ],
       "do": [
         {
@@ -590,7 +622,23 @@
       "min_eidolon": 4,
       "when": [
         "actor == self",
-        "from_skill_id == 8"
+        {
+          "type": "any_of",
+          "terms": [
+            {
+              "type": "event",
+              "json": {
+                "from_skill_id": 8
+              }
+            },
+            {
+              "type": "event",
+              "json": {
+                "from_skill_id": 10
+              }
+            }
+          ]
+        }
       ],
       "do": [
         {
@@ -684,7 +732,7 @@
         {
           "op": "CAST_SKILL",
           "skill": "COMMON",
-          "skill_id": 8,
+          "skill_id": 10,
           "target": "self"
         },
         {
@@ -701,7 +749,7 @@
         }
       ],
       "source": "1515 耀嘉音 天赋·强化 零号连线 (151505): 「队伍中包含艾莲时：耀嘉音施放终结技后，解除艾莲的控制类负面状态，随后触发【零号连线】，自动施放1次【高歌，倾落华彩】，再立即触发艾莲的【利齿修剪法】，使艾莲额外获得1点【咬合力】。该次【利齿修剪法】的攻击结束后，再触发1次艾莲的【冰海潜游式】。」",
-      "_note": "① 门槛: actor==self + any_ally has_cid 1514；② 解除控制类负面（DISPEL kind control）；③ 自动施放耀嘉音自己的【高歌，倾落华彩】= 数据槽 8（151508），不付战技点；④ 命令艾莲施放【利齿修剪法】= 数据槽 12（151412，技能表里参数为空、以 param_slot:1 别名同一动态哈希的普攻行）；⑤ 命令艾莲施放【冰海潜游式】= 数据槽 18（151418）——三条 CAST_SKILL 按文本顺序滚动，逐步同步开奖的「该次攻击结束后」；⑥ 额外 1 点咬合力由 1514 的 zero_link_saw_teeth_extra_bite 规则交付。"
+      "_note": "① 门槛: actor==self + any_ally has_cid 1514；② 解除控制类负面（DISPEL kind control）；③ 自动施放耀嘉音自己的【高歌，倾落华彩】= 零号连线数据槽 10（151510；4.8 捕获 cast9→10 显示自动施放的是 151510，而不是普通强化普攻 151508/槽 8；skill_effects 以 param_slot:8 取同倍率），不付战技点；④ 命令艾莲施放【利齿修剪法】= 数据槽 12（151412，技能表里参数为空、以 param_slot:1 别名同一动态哈希的普攻行；捕获 cast11）；⑤ 命令艾莲施放【冰海潜游式】= 数据槽 18（151418；捕获 cast12）——三条 CAST_SKILL 按文本顺序滚动，逐步同步开奖的「该次攻击结束后」；⑥ 额外 1 点咬合力由 1514 的 zero_link_saw_teeth_extra_bite 规则交付。"
     },
     {
       "on": "ULT_CAST",
