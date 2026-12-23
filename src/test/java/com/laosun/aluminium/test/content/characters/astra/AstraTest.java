@@ -1,9 +1,11 @@
 package com.laosun.aluminium.test.content.characters.astra;
 
 import com.laosun.aluminium.engine.Battle;
+import com.laosun.aluminium.damage.Damage;
 import com.laosun.aluminium.entity.Character;
 import com.laosun.aluminium.entity.Enemy;
 import com.laosun.aluminium.enums.AttributeType;
+import com.laosun.aluminium.enums.DamageType;
 import com.laosun.aluminium.enums.SkillType;
 import com.laosun.aluminium.test.support.BattleFixture;
 import com.laosun.aluminium.test.support.TestTurns;
@@ -12,6 +14,7 @@ import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
+import java.util.ArrayList;
 import java.util.Random;
 
 /**
@@ -119,6 +122,68 @@ public class AstraTest {
         double before = target.getCurrentHp();
         battle.castImmediate(attacker.getSkills().get(SkillType.COMMON), attacker, List.of(target));
         return before - target.getCurrentHp();
+    }
+
+    /**
+     * 4.8 capture: 151508 is three instances on every enemy (0.48 + 0.48 + 0.64 of a 160% row at Lv6 =
+     * 0.3/0.3/0.4), and its 60-point AoE toughness is split 18/18/24. 151510 (slot 10, the zero-link auto cast)
+     * has the same three hits although its own parameter row is empty.
+     */
+    @Test
+    public void highSongSettlesThreeSegmentsPerEnemyAndTheZeroLinkVariantIsSlotTen() {
+        Character astra = astra(0);
+        Enemy left = BattleFixture.dummy();
+        Enemy right = BattleFixture.dummy();
+        Battle battle = BattleFixture.started(List.of(astra), List.of(left, right), noCrit());
+        List<Damage> hits = new ArrayList<>();
+        battle.addDamageObserver((damage, applied, loss, shield, died) -> {
+            if (damage.getAttacker() == astra && damage.getType() == DamageType.NORMAL) {
+                hits.add(damage);
+            }
+        });
+        // Install Cadenza first; the Skill itself is Support and deals no damage.
+        battle.castImmediate(astra.getSkills().get(SkillType.SKILL), astra, List.of(left));
+        var song = astra.getSkills().get(SkillType.COMMON);
+        Assertions.assertEquals(8, song.getSkillSlot(), "precondition: Cadenza installed data slot 8");
+        List<Double> row = song.getData().getSkills().get(song.getLevel() - 1);
+        double attack = astra.getAttribute(AttributeType.ATTACK).get();
+        hits.clear();
+        battle.castImmediate(song, astra, List.of(left));
+        List<Damage> songHits = hits.stream().filter(d -> d.getSkillKey() == 8).toList();
+        Assertions.assertEquals(6, songHits.size(), "two enemies x three segments");
+        double[] ratios = {0.3, 0.3, 0.4};
+        for (int i = 0; i < 3; i++) {
+            Damage hit = songHits.stream().filter(d -> d.getDefender() == left).toList().get(i);
+            Assertions.assertEquals(attack * row.getFirst() * ratios[i], hit.getSkillBaseValue(), 1e-6,
+                    "151508 segment " + (i + 1));
+            Assertions.assertEquals(60 * ratios[i], hit.getStance(), 1e-9,
+                    "AoE toughness 60 split by the same shares");
+        }
+
+        // The paired Ultimate's zero-link branch casts 151510 (slot 10) for the singer herself.
+        Character paired = astra(0);
+        Character ellen = CharacterFactory.create(ELLEN, LEVEL);
+        Enemy target = BattleFixture.dummy();
+        Battle linked = BattleFixture.started(List.of(paired, ellen), List.of(target), noCrit());
+        List<Damage> linkedHits = new ArrayList<>();
+        linked.addDamageObserver((damage, applied, loss, shield, died) -> {
+            if (damage.getAttacker() == paired && damage.getType() == DamageType.NORMAL) {
+                linkedHits.add(damage);
+            }
+        });
+        paired.setCurrentEnergy(paired.getMaxEnergy());
+        Assertions.assertTrue(linked.castUltra(paired, List.of(target)));
+        List<Damage> linkedSong = linkedHits.stream().filter(d -> d.getSkillKey() == 10).toList();
+        Assertions.assertEquals(3, linkedSong.size(),
+                "the zero-link 高歌 is 151510/data slot 10 (not 151508/slot 8), with three hits");
+        double linkedAtk = paired.getAttribute(AttributeType.ATTACK).get();
+        List<Double> linkedRow = com.laosun.aluminium.data.SkillData.init(ASTRA, 8)
+                .getSkills().get(paired.getSkills().get(SkillType.COMMON).getLevel() - 1);
+        for (int i = 0; i < 3; i++) {
+            Assertions.assertEquals(linkedAtk * linkedRow.getFirst() * ratios[i],
+                    linkedSong.get(i).getSkillBaseValue(), 1e-6,
+                    "slot 10 reads 151408's high-song row via param_slot:8");
+        }
     }
 
     @Test

@@ -8,6 +8,7 @@ import com.laosun.aluminium.entity.Enemy;
 import com.laosun.aluminium.enums.AttributeType;
 import com.laosun.aluminium.enums.DamageElement;
 import com.laosun.aluminium.enums.DamageType;
+import com.laosun.aluminium.enums.SkillCategory;
 import com.laosun.aluminium.enums.SkillType;
 import com.laosun.aluminium.enums.TriggerEvent;
 import com.laosun.aluminium.test.support.BattleFixture;
@@ -100,6 +101,112 @@ public class EllenTest {
         double before = enemy.getCurrentHp();
         battle.castImmediate(ellen.getSkills().get(SkillType.COMMON), ellen, List.of(enemy));
         return before - enemy.getCurrentHp();
+    }
+
+    /**
+     * 4.8 capture (2026-12-23, trial Ellen with her signature cone): 151402's five hits on the main target are
+     * 0.4 x4 + 2.4 at Lv10 (0.1 x4 + 0.6 of 400%) and the adjacent target's are 0.24 x4 + 1.44; 151408 has two
+     * hits, 0.3 / 0.7 of each target's multiplier. Toughness follows the same shares (60 -> 6,6,6,6,36;
+     * 30 -> 3,3,3,3,18 for the Skill, and 0.3/0.7 for the dive).
+     */
+    @Test
+    public void skilAndDiveSettleTheCapturedSegmentsAndSplitToughnessInTheSameShares() {
+        Character ellen = ellen(0);
+        Enemy left = BattleFixture.dummy();
+        Enemy middle = BattleFixture.dummy();
+        Enemy right = BattleFixture.dummy();
+        Battle battle = BattleFixture.started(List.of(ellen), List.of(left, middle, right), noCrit());
+        List<Damage> hits = new ArrayList<>();
+        battle.addDamageObserver((damage, applied, loss, shield, died) -> {
+            if (damage.getAttacker() == ellen && damage.getType() == DamageType.NORMAL) {
+                hits.add(damage);
+            }
+        });
+
+        double attack = ellen.getAttribute(AttributeType.ATTACK).get();
+        var skill = ellen.getSkills().get(SkillType.SKILL);
+        List<Double> skillRow = skill.getData().getSkills().get(skill.getLevel() - 1);
+        battle.castImmediate(skill, ellen, List.of(middle));
+        List<Damage> skillHits = hits.stream().filter(d -> d.getSkillKey() == 2).toList();
+        Assertions.assertEquals(5, skillHits.stream().filter(d -> d.getDefender() == middle).count(),
+                "战技: main gets 0.1 x4 + 0.6 = five instances");
+        Assertions.assertEquals(5, skillHits.stream().filter(d -> d.getDefender() == left).count());
+        Assertions.assertEquals(5, skillHits.stream().filter(d -> d.getDefender() == right).count());
+        List<Double> mainBases = skillHits.stream().filter(d -> d.getDefender() == middle)
+                .map(Damage::getSkillBaseValue).toList();
+        List<Double> mainStances = skillHits.stream().filter(d -> d.getDefender() == middle)
+                .map(Damage::getStance).toList();
+        double[] skillRatios = {0.1, 0.1, 0.1, 0.1, 0.6};
+        for (int i = 0; i < skillRatios.length; i++) {
+            Assertions.assertEquals(attack * skillRow.getFirst() * skillRatios[i], mainBases.get(i), 1e-6,
+                    "151402 main segment " + (i + 1));
+            Assertions.assertEquals(60 * skillRatios[i], mainStances.get(i), 1e-9,
+                    "151402 main toughness follows the split ratio");
+        }
+        double adjacentTotal = skillHits.stream().filter(d -> d.getDefender() == left)
+                .mapToDouble(Damage::getSkillBaseValue).sum();
+        Assertions.assertEquals(attack * skillRow.get(1), adjacentTotal, 1e-4,
+                "the four 0.24 hits + 1.44 hit still sum to the row's 240%");
+        Assertions.assertEquals(30.0, skillHits.stream().filter(d -> d.getDefender() == left)
+                .mapToDouble(Damage::getStance).sum(), 1e-9,
+                "adjacent toughness 30 is split 3,3,3,3,18");
+
+        // The normal enhanced Basic (slot 8) at 3 Bite: no extra bounce, just the 0.3/0.7 main segments.
+        hits.clear();
+        ellen.getResources().get(BITE).setValue(3);
+        var dive = ellen.getSkills().get(SkillType.COMMON);
+        List<Double> diveRow = dive.getData().getSkills().get(dive.getLevel() - 1);
+        battle.castImmediate(dive, ellen, List.of(middle));
+        List<Damage> diveHits = hits.stream().filter(d -> d.getSkillKey() == 8
+                && d.getDefender() == middle).toList();
+        Assertions.assertEquals(2, diveHits.size(), "151408: two main-target instances (0.3 + 0.7): "
+                + diveHits.stream().map(d -> d.getSkillKey() + ":" + d.getSkillBaseValue() / attack
+                + ":" + d.getStance() + ":" + d.getType()).toList());
+        Assertions.assertEquals(attack * diveRow.getFirst() * 0.3, diveHits.get(0).getSkillBaseValue(), 1e-6);
+        Assertions.assertEquals(attack * diveRow.getFirst() * 0.7, diveHits.get(1).getSkillBaseValue(), 1e-6);
+        Assertions.assertEquals(18.0, diveHits.get(0).getStance(), 1e-9, "60 x 0.3");
+        Assertions.assertEquals(42.0, diveHits.get(1).getStance(), 1e-9, "60 x 0.7");
+    }
+
+    /**
+     * 4.8 capture: Ellen's own Ultimate triggers data slot 10 (151410), not 151418. Both zero-link dive slots
+     * settle with 151408's values: at the captured Lv6 the main hits are 1.2 + 2.8 (400% x 0.3/0.7), and the
+     * three bounces are 2.0 each. The repo's fresh characters sit at a higher skill level, so the expected
+     * numbers come from the row the engine installed on her COMMON slot (151408).
+     */
+    @Test
+    public void ellenUltimateZeroLinkUsesDataSlotTenWithTheEnhancedBasicValuesAndSegments() {
+        Character ellen = ellen(0);
+        Character astra = CharacterFactory.create(ASTRA, LEVEL);
+        Enemy enemy = BattleFixture.dummy();
+        Battle battle = BattleFixture.started(List.of(ellen, astra), List.of(enemy), noCrit());
+        List<Damage> hits = new ArrayList<>();
+        battle.addDamageObserver((damage, applied, loss, shield, died) -> {
+            if (damage.getAttacker() == ellen && damage.getType() == DamageType.NORMAL) {
+                hits.add(damage);
+            }
+        });
+        double attack = ellen.getAttribute(AttributeType.ATTACK).get();
+        int commonLevel = ellen.getSkills().get(SkillType.COMMON).getLevel();
+        List<Double> basicRow = com.laosun.aluminium.data.SkillData.init(ELLEN, 8)
+                .getSkills().get(commonLevel - 1);
+
+        ellen.setCurrentEnergy(ellen.getMaxEnergy());
+        Assertions.assertTrue(battle.castUltra(ellen, List.of(enemy)));
+
+        List<Damage> dive = hits.stream()
+                .filter(d -> d.getCastCategory() == SkillCategory.NORMAL).toList();
+        Assertions.assertEquals(5, dive.size(),
+                "Ellen's own Ultimate auto-cast is 151410 (slot 10): 2 segments + 3 bounces, not slot 18");
+        Assertions.assertEquals(attack * basicRow.getFirst() * 0.3, dive.get(0).getSkillBaseValue(), 1e-6,
+                "151410 main 0.3 uses 151408's row (not 151410's empty/151418's lower row)");
+        Assertions.assertEquals(attack * basicRow.getFirst() * 0.7, dive.get(1).getSkillBaseValue(), 1e-6,
+                "151410 main 0.7");
+        for (int i = 2; i < 5; i++) {
+            Assertions.assertEquals(attack * basicRow.get(2), dive.get(i).getSkillBaseValue(), 1e-6,
+                    "bounce " + (i - 1) + " is 200%-equivalent from the enhanced Basic row (151408 #3)");
+        }
+        Assertions.assertTrue(enemy.getBuffManager().hasState(MARK), "the zero-link dive still applies Bite Mark");
     }
 
     @Test

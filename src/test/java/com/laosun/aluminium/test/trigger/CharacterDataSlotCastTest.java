@@ -17,8 +17,9 @@ import java.util.List;
  * {@code CAST_SKILL { skill: "COMMON", skill_id: 18 }} casts a character's numbered data row instead of the
  * skill currently sitting in COMMON, at COMMON's BASE level (1514's Ice Sea Diving row is data slot 18).
  *
- * <p>Measured behaviourally: the same one-rule table casts COMMON alone (100% single) and gets 1/3 of the
- * damage the data-slot cast gets (300% Blast), and the enhanced-Basic row's own HP cost/spend does not run.
+ * <p>Measured behaviourally: the same one-rule table casts COMMON alone (100% single) and gets one quarter of
+ * the damage the data-slot cast gets (151418 aliases 151408 at level 6 = 400% Blast main), and the enhanced
+ * Basic row's own HP cost/spend does not run.
  */
 public class CharacterDataSlotCastTest {
 
@@ -49,8 +50,9 @@ public class CharacterDataSlotCastTest {
         System.out.println("[cast-skill] COMMON=" + plainBasic + " COMMON+skill_id18=" + dataSlot18
                 + " ratio=" + (dataSlot18 / plainBasic));
         Assertions.assertTrue(plainBasic > 0, "precondition: a BATTLE_START CAST_SKILL COMON lands");
-        Assertions.assertEquals(3.0, dataSlot18 / plainBasic, 0.02,
-                "151418 at COMMON's base level 6 is 300% (Blast main), while 151401 is 100% single");
+        Assertions.assertEquals(4.0, dataSlot18 / plainBasic, 0.02,
+                "151418 (skill_effects param_slot 8) at COMMON's base level 6 is 400% Blast main, "
+                        + "while 151401 is 100% single: the COMMON row is replaced by the data slot");
     }
 
     @Test
