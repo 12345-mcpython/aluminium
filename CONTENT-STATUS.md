@@ -295,6 +295,8 @@
 | 23063 | 你将起身歌唱         | 完全实现   | **2026-10-19 逐句核**                                         |
 | 23064 | 向浪花掷下盛夏       | 完全实现   | 判据 LastElationSkillTest                                     |
 | 23065 | 当第一声「阿哈」响起 | 完全实现   | 判据 Cone23065FirstEchoTest                                   |
+| 23066 | 雨天请勿排班         | 完全实现   | 判据 Cone23066NoShiftsOnRainyDaysTest                        |
+| 23067 | 闪亮如她             | 完全实现   | 判据 Cone23067ShineBrightLikeHerTest                         |
 | 24000 | 记一位星神的陨落     | 完全实现   | **2026-10-19 逐句核**                                         |
 | 24001 | 星海巡航             | 完全实现   | **2026-10-19 逐句核**                                         |
 | 24002 | 记忆的质料           | 完全实现   | 判据 TextureOfMemoriesTest                                    |
