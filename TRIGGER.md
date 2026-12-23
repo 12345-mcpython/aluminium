@@ -292,6 +292,7 @@ _note  _source  _status  _gaps  _divergences  _changelog  _literal_reason  _comm
 | `target_buff_count` | 目标身上**可被解除的增益**数（不含永久加成与负面状态，与 `REMOVE_BUFF` 同一个谓词）；写「解除增益效果时…」用它 |
 | `target_dots_from_self` | 目标身上由规则拥有者施加的持续伤害数 |
 | `event_amount` | 触发事件自带的数值（如 `HP_CONSUMED` 的实际消耗） |
+| `resource_overflow_amount` | 本次 `GAIN_RESOURCE` 请求中，被资源上限拒绝的部分（`event_amount` 仍是实际入账的 delta，封顶时为 0）。读者 1514 行迹 潜水状态：「达到上限后每额外获得 1 点咬合力，行动提前 10%，每回合至多两次」 |
 | `event_amount_percent` | 同一个数值**占规则主人生命上限的比例**（0..1）—— 「单次消耗自身生命值超过**最大生命值的 25%**」：门槛是比例、上限随等级变，而比较只认字面量 ⇒ 必须有这个按比例读的名字（读者：光锥 21038） |
 | `hp_lost_this_action_percent` | 规则主人**本次行动**内**累计**掉的血 ÷ 生命上限（`DamageMarks` 在同一个「本次行动」边界清空）—— 「单次受到攻击中**累计**损失的生命值超过最大生命值的 25%」：`event_amount` 只带**一笔**，句子问的是**几笔之和**（读者：光锥 21038） |
 | `self_summon_count` / `target_summon_count` | 召唤物数量 |
@@ -650,6 +651,7 @@ WAIVE_SKILL_COST
 | `original_damage` | — | 触发这一发本身的伤害 |
 | `settled_damage_this_event` | — | 本次触发已结算的总伤害 |
 | `event_amount` | — | 事件本身携带的量（如这次 `HP_LOST` 实际掉的血）；`GAIN_RESOURCE` 的 `value` 因此能写「每损失 1% 生命积攒 1 点」 |
+| `resource_overflow_amount` | — | 本次资源获取被上限拒绝的点数（封顶时 `event_amount` 是 0）；只在该次 `RESOURCE_CHANGED` 的触发里有意义 |
 | `damage_stance` | — | 本次伤害实例**实际将削减**的韧性（已在伤害前按弱点/无视弱点、削韧效率、当前韧性条剩余量 cap；读者 1214 终结技增伤） |
 | `elation_base` | — | 欢愉体系的基础值 |
 | `cast_applied` | `state` | 本次施放实际施加了该状态的次数 |
