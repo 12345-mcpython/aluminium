@@ -67,6 +67,10 @@ public class SkillEffectSpec {
      * to 1), and that is the point: what changes is how many damage <b>instances</b> the cast settles - each with its own
      * crit roll and its own events, which is what 「战技造成的伤害<b>触发暴击时</b>」 counts in the game.
      *
+     * <p>On a BLAST or AOE_ATTACK row the same fractions apply to <b>every target</b>, and the row's toughness is
+     * divided by the same shares (readers: 1514's 151402 Blast, 1515's 151508/151510 AoE; the 4.8 capture shows
+     * the main target's 400% as 0.4 x4 + 2.4 and the AoE's 60 toughness as 18 + 18 + 24).
+     *
      * <p>Note: Absent means "one instance", which is every other skill's behaviour and the state before this field
      * existed. The data is generated from the ability config's segment table; only the rows that were derived are
      * listed, and a skill without an entry is not an approximation - it is the single-instance shape the whole engine

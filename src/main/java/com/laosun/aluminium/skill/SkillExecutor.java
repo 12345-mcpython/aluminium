@@ -702,6 +702,7 @@ public final class SkillExecutor {
 
             case AOE_ATTACK -> {
                 double stance = data.stanceFor(true);
+                List<Double> aoeSegments = segmentsOf(skill);
                 for (CanHit target : battle.targetableEnemies()) {
                     // 「当前每持有 1 点【忆质】对主目标造成 #1%、对其他敌方目标造成 #2%」: the share is a COUNT times a
                     // per-point parameter, and the main target is priced differently from the rest. Both live in the
@@ -709,8 +710,18 @@ public final class SkillExecutor {
                     double instanceBase = perResource == null
                             ? base
                             : perResourceBase(user, baseAttribute, params, perResource, target == mainTarget);
-                    totalDamage += hit(battle, data, attacker, element, instanceBase, target, hitTargets, stance,
-                            skill.getSkillSlot(), target == mainTarget);
+                    if (aoeSegments.size() <= 1) {
+                        totalDamage += hit(battle, data, attacker, element, instanceBase, target, hitTargets, stance,
+                                skill.getSkillSlot(), target == mainTarget);
+                    } else {
+                        // 「对敌方全体造成三次伤害，每次为原倍率的 30%/30%/40%」: the segments apply to EVERY
+                        // target, and the cast's toughness is split between them by the same shares (the capture
+                        // of 151508's 60-point weak hit reads 18 + 18 + 24).
+                        for (Double ratio : aoeSegments) {
+                            totalDamage += hit(battle, data, attacker, element, instanceBase * ratio, target,
+                                    hitTargets, stance * ratio, skill.getSkillSlot(), target == mainTarget);
+                        }
+                    }
                 }
             }
 
@@ -719,19 +730,22 @@ public final class SkillExecutor {
                 int center = alive.indexOf(mainTarget);      // position order = battle.enemies() order
                 double centreStance = data.stanceFor(true);
                 double neighbourStance = data.stanceFor(false);
+                List<Double> blastSegments = segmentsOf(skill);
                 if (center < 0) {
-                    totalDamage += hit(battle, data, attacker, element, base, mainTarget, hitTargets, centreStance, skill.getSkillSlot(), true);
+                    totalDamage += blastHits(battle, data, attacker, element, base, mainTarget, hitTargets,
+                            centreStance, skill, true, blastSegments);
                 } else {
                     // 「对指定敌方单体…同时对其相邻目标…」: the centre IS the designated target, the neighbours are not -
                     // the one fact that lets a per-instance clause name the centre alone (1205's Eidolon 1).
-                    totalDamage += hit(battle, data, attacker, element, base, alive.get(center), hitTargets, centreStance, skill.getSkillSlot(), true);
+                    totalDamage += blastHits(battle, data, attacker, element, base, alive.get(center), hitTargets,
+                            centreStance, skill, true, blastSegments);
                     if (center > 0) {
-                        totalDamage += hit(battle, data, attacker, element, neighbourBase, alive.get(center - 1),
-                                hitTargets, neighbourStance, skill.getSkillSlot(), false);
+                        totalDamage += blastHits(battle, data, attacker, element, neighbourBase, alive.get(center - 1),
+                                hitTargets, neighbourStance, skill, false, blastSegments);
                     }
                     if (center < alive.size() - 1) {
-                        totalDamage += hit(battle, data, attacker, element, neighbourBase, alive.get(center + 1),
-                                hitTargets, neighbourStance, skill.getSkillSlot(), false);
+                        totalDamage += blastHits(battle, data, attacker, element, neighbourBase, alive.get(center + 1),
+                                hitTargets, neighbourStance, skill, false, blastSegments);
                     }
                 }
             }
@@ -773,6 +787,28 @@ public final class SkillExecutor {
         // Note: The SLOT rides along, so a rule can gate on 「施放【支柱•死星天裁】的攻击后」 (1408's Eidolon 6). It is the
         // same number every other cast event reports as `from_skill_id`.
         battle.fireAfterAttack(user, mainTarget, hitTargets, totalDamage, skill.getSkillSlot());
+    }
+
+    /**
+     * One BLAST target's share of a cast: every ratio is one instance of that target's own base and stance.
+     *
+     * <p>A capture of 1514's 151402 reads 0.1 x4 + 0.6 on the centre (base 4.0 -> 0.4x4 + 2.4) and on the
+     * neighbours (base 2.4 -> 0.24x4 + 1.44), with the 60/30 toughness split in the same proportions. With no
+     * segments the list is {@code [1.0]} and this is the one call the old path made.
+     */
+    private static double blastHits(Battle battle, SkillData data, CanHit attacker, DamageElement element,
+                                    double base, CanHit target, Set<CanHit> hitTargets, double stance,
+                                    Skill skill, boolean mainTarget, List<Double> segments) {
+        double total = 0;
+        if (segments.size() <= 1) {
+            return hit(battle, data, attacker, element, base, target, hitTargets, stance, skill.getSkillSlot(),
+                    mainTarget);
+        }
+        for (Double ratio : segments) {
+            total += hit(battle, data, attacker, element, base * ratio, target, hitTargets, stance * ratio,
+                    skill.getSkillSlot(), mainTarget);
+        }
+        return total;
     }
 
     /**
