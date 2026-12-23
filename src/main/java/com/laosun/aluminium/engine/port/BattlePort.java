@@ -261,6 +261,8 @@ public interface BattlePort {
 
     public String lastChangedResource();
 
+    public double lastResourceOverflow();
+
     public Summon memospriteOf(CanHit master);
 
     public Summon placePanelLessSummon(Character master, String name, Double speed);

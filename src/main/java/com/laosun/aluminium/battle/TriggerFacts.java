@@ -15,6 +15,7 @@ public final class TriggerFacts {
     private String stateEndedName;
     private String stackGainedName;
     private String changedResource;
+    private double changedResourceOverflow;
     private DebuffClass appliedDebuffClass;
 
     /**
@@ -60,6 +61,20 @@ public final class TriggerFacts {
     }
 
     /**
+     * @return how many points of the current resource gain were refused by the counter's ceiling (0 for spends)
+     */
+    public double changedResourceOverflow() {
+        return changedResourceOverflow;
+    }
+
+    /**
+     * @param overflow how many points of the current resource gain were refused by the counter's ceiling
+     */
+    public void changedResourceOverflow(double overflow) {
+        changedResourceOverflow = overflow;
+    }
+
+    /**
      * @return the class of the debuff that just landed, or {@code null}
      */
     public DebuffClass appliedDebuffClass() {
@@ -73,4 +88,3 @@ public final class TriggerFacts {
         appliedDebuffClass = debuffClass;
     }
 }
-

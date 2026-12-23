@@ -47,8 +47,10 @@ public final class GainResourceOp implements OpHandler<ResourceMoveArgs> {
         CanHit mover = ctx.target();
         String movedId = args.resource();
         int before = TriggerInterpreter.resourceAmount(ctx.battle(), mover, movedId);
-        TriggerInterpreter.gainResource(args, args.magnitude(), ctx.firing(), ctx.previousCredited(), mover);
-        TriggerInterpreter.fireResourceChanged(ctx.battle(), ctx.firing(), mover, movedId,
-                TriggerInterpreter.resourceAmount(ctx.battle(), mover, movedId) - before);
+        int requested = TriggerInterpreter.gainResource(args, args.magnitude(), ctx.firing(),
+                ctx.previousCredited(), mover);
+        int delta = TriggerInterpreter.resourceAmount(ctx.battle(), mover, movedId) - before;
+        TriggerInterpreter.fireResourceChanged(ctx.battle(), ctx.firing(), mover, movedId, delta,
+                Math.max(0, requested - Math.max(0, delta)));
     }
 }

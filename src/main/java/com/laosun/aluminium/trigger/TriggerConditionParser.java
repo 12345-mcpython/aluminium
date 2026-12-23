@@ -2993,8 +2993,11 @@ final class TriggerConditionParser {
                     // counts only the ones whose source is the rule's owner - a DoT keeps its source, so the applier is a fact.
                     "target_dots_from_self",
                     // 「若该效果消耗的生命值高于 500 点」 (light cone 23039): the AMOUNT the triggering event carries - for
-                    // `HP_CONSUMED` that is the HP actually paid, which is the number the sentence branches on.
-                    "event_amount",
+   // `HP_CONSUMED` that is the HP actually paid, which is the number the sentence branches on.
+   "event_amount",
+   // 1514 艾莲 行迹 潜水状态: the part of a resource gain the counter's ceiling refused. On a capped gain
+   // `event_amount` is 0 (the credited delta); this is the requested-but-refused amount ("每额外获得1点").
+   "resource_overflow_amount",
                     // 「单次消耗自身生命值超过最大生命值的 25%」 (light cone 21038 Flames Afar): the same event amount as a
                     // SHARE of the owner's Max HP. The comparison language is "variable vs literal", so a threshold that
                     // is a fraction of a level-varying number needs its own name - `event_amount > 0.25 * maxHp` cannot
@@ -3630,6 +3633,5 @@ final class TriggerConditionParser {
             8001, 8002, 8003, 8004, 8005, 8006, 8007, 8008, 8009, 8010,
             1001, 1002, 1003, 1004, 1213, 1224, 1313, 1413, 1414, 1510);
 }
-
 
 

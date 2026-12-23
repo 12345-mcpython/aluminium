@@ -42,7 +42,7 @@ public final class NumberProviders {
             "debuffs",
             // "场上每有 1 个敌方目标" (1312 Eidolon 1): a head COUNT.
             "units",
-            "original_damage", "settled_damage_this_event", "event_amount", "target_hp_lost", "damage_stance", "elation_base", "cast_applied", "shield",
+            "original_damage", "settled_damage_this_event", "event_amount", "resource_overflow_amount", "target_hp_lost", "damage_stance", "elation_base", "cast_applied", "shield",
             "party_resource", "energy", "skill_point", "steps",
             // A toughness BAR read as a number: 「等同于其韧性上限 25%」 (1321 The Dahlia's Eidolon 1).
             "toughness",
@@ -122,6 +122,10 @@ public final class NumberProviders {
             // 「每损失 1% 生命值积攒 1 点充能」 (1404's talent): the event's own magnitude - the HP actually lost on this
             // HP_LOST - as a number an expression can divide by Max HP.
             case "event_amount" -> ctx.amount();
+            // 「达到上限后每额外获得 1 点」: the part of a resource gain the counter ceiling refused. Unlike
+            // event_amount (the credited delta, 0 when capped) this is the requested-but-refused amount.
+            case "resource_overflow_amount" ->
+                    ctx.battle() == null ? 0 : ctx.battle().lastResourceOverflow();
             // The HP the event's target actually lost in the settled instance (DAMAGE_SETTLED / FOLLOW_UP): the
             // honest base for 「不记录溢出伤害」, where event_amount is the pre-clamp settled damage.
             case "target_hp_lost" -> {
@@ -325,6 +329,9 @@ public final class NumberProviders {
             }
             case "event_amount" -> {
                 // No fields: the firing's own announced magnitude.
+            }
+            case "resource_overflow_amount" -> {
+                // No fields: how much of the current resource gain the counter ceiling refused.
             }
             case "damage_stance" -> {
                 // No fields: the planned actual toughness reduction riding the damage instance.

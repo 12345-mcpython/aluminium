@@ -2478,7 +2478,11 @@ public class TriggerTable {
                     yield segment == null ? -1 : segment.getHitIndex();
                 }
                 // 「若该效果消耗的生命值高于 500 点」 (light cone 23039): the amount the event itself carries.
-                case "event_amount" -> ctx.amount();
+   case "event_amount" -> ctx.amount();
+   // 「当【咬合力】达到上限后，每额外获得1点」: the amount a GAIN_RESOURCE requested beyond the counter's
+   // ceiling. It is NOT event_amount, which stays the credited delta (0 when capped).
+   case "resource_overflow_amount" ->
+   ctx.battle() == null ? 0 : ctx.battle().lastResourceOverflow();
                 // 「单次消耗自身生命值超过最大生命值的 25%」 (light cone 21038): the SAME event amount as a share of the rule
                 // owner's Max HP. A separate name because the threshold is a fraction of a level-varying number, and a
                 // comparison here is "variable vs literal" - `event_amount > 0.25 * maxHp` has no spelling.

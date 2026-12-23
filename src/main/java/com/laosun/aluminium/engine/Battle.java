@@ -1830,6 +1830,14 @@ public class Battle implements BattlePort {
         return triggerFacts.changedResource();
     }
 
+    /**
+     * The part of the current firing's resource gain that the counter's ceiling refused (0 for a spend or for an
+     * ordinary non-overflowing event). Scoped to this firing exactly like {@link #lastChangedResource()}.
+     */
+    public double lastResourceOverflow() {
+        return triggerFacts.changedResourceOverflow();
+    }
+
     public void startBattle() {
         if (getStatus() != Status.NOT_STARTED) {
             throw new IllegalStateException(
@@ -4528,4 +4536,3 @@ public class Battle implements BattlePort {
     }
 
 }
-

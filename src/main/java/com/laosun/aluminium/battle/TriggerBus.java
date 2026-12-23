@@ -225,12 +225,15 @@ public final class TriggerBus {
      */
     public int fire(TriggerPayload.ResourceChanged payload) {
         String previous = facts.changedResource();
+        double previousOverflow = facts.changedResourceOverflow();
         facts.changedResource(payload.resource());
+        facts.changedResourceOverflow(payload.overflow());
         try {
             return fire(payload.event(), payload.actor(), payload.target(), 0, payload.amount(),
                     null, null, 0, 0, List.of());
         } finally {
             facts.changedResource(previous);
+            facts.changedResourceOverflow(previousOverflow);
         }
     }
 

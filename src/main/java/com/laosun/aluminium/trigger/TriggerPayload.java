@@ -386,9 +386,10 @@ public sealed interface TriggerPayload permits TriggerPayload.Cast, TriggerPaylo
      * @param event    {@code RESOURCE_CHANGED}
      * @param holder   the unit whose store moved
      * @param resource the counter's name
-     * @param amount   the delta
+     * @param amount   the delta actually credited (what event_amount keeps meaning)
+     * @param overflow how many points a GAIN_RESOURCE asked for beyond the counter's ceiling; 0 for spends
      */
-    record ResourceChanged(TriggerEvent event, CanHit holder, String resource, double amount)
+    record ResourceChanged(TriggerEvent event, CanHit holder, String resource, double amount, double overflow)
             implements TriggerPayload {
 
         /**
@@ -397,6 +398,11 @@ public sealed interface TriggerPayload permits TriggerPayload.Cast, TriggerPaylo
         public ResourceChanged {
             Objects.requireNonNull(event, "a resource-changed payload needs its event");
             Objects.requireNonNull(resource, "a resource-changed payload needs the resource name");
+        }
+
+        /** The four-argument form, with no refused overflow. */
+        public ResourceChanged(TriggerEvent event, CanHit holder, String resource, double amount) {
+            this(event, holder, resource, amount, 0);
         }
 
         @Override
@@ -422,7 +428,22 @@ public sealed interface TriggerPayload permits TriggerPayload.Cast, TriggerPaylo
          * @return the payload
          */
         public static ResourceChanged of(TriggerEvent event, CanHit holder, String resource, double amount) {
-            return new ResourceChanged(event, holder, resource, amount);
+            return new ResourceChanged(event, holder, resource, amount, 0);
+        }
+
+        /**
+         * The same with the amount a gain asked for beyond the counter's ceiling.
+         *
+         * @param event    the event
+         * @param holder   the unit whose store moved
+         * @param resource the counter's name
+         * @param amount   the delta actually credited
+         * @param overflow the part of a GAIN_RESOURCE request the ceiling refused
+         * @return the payload
+         */
+        public static ResourceChanged of(TriggerEvent event, CanHit holder, String resource, double amount,
+                                         double overflow) {
+            return new ResourceChanged(event, holder, resource, amount, overflow);
         }
     }
 
@@ -472,4 +493,3 @@ public sealed interface TriggerPayload permits TriggerPayload.Cast, TriggerPaylo
         }
     }
 }
-

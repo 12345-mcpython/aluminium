@@ -862,7 +862,7 @@ public final class TriggerInterpreter {
     /**
      * The same, told which unit receives: the caller has already resolved it, and it announces on the same one.
      */
-    public static void gainResource(ResourceMoveArgs args, Magnitude magnitude, TriggerContext ctx, double previousCredited, CanHit holder) {
+    public static int gainResource(ResourceMoveArgs args, Magnitude magnitude, TriggerContext ctx, double previousCredited, CanHit holder) {
         // A gain whose amount is a SHARE of an attribute (reader: 1505's talent "gain an Elation degree equal to
         // 50% of CRIT DMG"). `scaledAmount` stays literal-only on purpose: this share is read off the HOLDER, which only
         // this method has resolved. Unknown attribute names are refused loudly rather than silently adding zero.
@@ -927,7 +927,7 @@ public final class TriggerInterpreter {
             }
             amount = Math.min(amount, counter.missingToMax());
             if (amount <= 0) {
-                return;
+                return 0;
             }
         }
         // "5 points per ally turn, at most 50 in a round, reset when Pearl's own turn begins": a per-ROUND allowance
@@ -941,7 +941,7 @@ public final class TriggerInterpreter {
             int allowance = (int) Math.round(args.maxPerRound());
             amount = Math.clamp(allowance - already, 0, amount);
             if (amount <= 0) {
-                return;
+                return 0;
             }
         }
         // The battle's SKILL POINTS: a counter the battle owns outright (`Battle.getSkillPointPolicy()`), not a
@@ -950,7 +950,7 @@ public final class TriggerInterpreter {
         // gained or spent 战技点 before this, so the name had no readout at all.
         if (SKILL_POINT.equals(args.resource()) && ctx.battle() != null) {
             ctx.battle().getSkillPointPolicy().gain(amount);
-            return;
+            return amount;
         }
         // A PARTY-scoped counter has no home on the unit: the battle owns it, so any ally may add to it.
         if (party != null) {
@@ -962,7 +962,7 @@ public final class TriggerInterpreter {
             // 【好活当赏】" - so the count is taken here too. Measured: a holder that does not declare the counter itself
             // took no snapshot at all, which read as "the second holder's count is 0".
             noteElationGiftIfThisIsOne(ctx, args.resource(), holder, credited);
-            return;
+            return amount;
         }
         int credited = holder.getResources().gain(args.resource(), amount);
         if (args.maxPerRound() != null && allowanceOwner != null) {
@@ -971,6 +971,7 @@ public final class TriggerInterpreter {
             allowanceOwner.getResources().countGainThisRound(args.resource(), credited);
         }
         noteElationGiftIfThisIsOne(ctx, args.resource(), holder, credited);
+        return amount;
     }
 
     /**
@@ -1727,6 +1728,16 @@ public final class TriggerInterpreter {
      */
     public static void fireResourceChanged(BattlePort battle, TriggerContext ctx, CanHit holder, String resource,
                                            int delta) {
+        fireResourceChanged(battle, ctx, holder, resource, delta, 0);
+    }
+
+    /**
+     * The same, with how many points a gain asked for beyond the counter's ceiling. They are NOT part of
+     * {@code delta}: rules saying "for each point actually gained" keep reading what was credited, while
+     * "after reaching the cap, each extra point" reads this overflow through the firing-scoped fact.
+     */
+    public static void fireResourceChanged(BattlePort battle, TriggerContext ctx, CanHit holder, String resource,
+                                           int delta, double overflow) {
         if (battle == null || holder == null) {
             return;
         }
@@ -1735,7 +1746,8 @@ public final class TriggerInterpreter {
         // forwarding clause grants 隐藏分 for a 笑点 move) overwrites the name, and the rules that come
         // AFTER it in the same firing read the wrong one: their `resource_changed:<this one>` condition
         // is false and they silently do not fire. The outer event's rules are about the outer resource.
-        battle.fire(TriggerPayload.ResourceChanged.of(TriggerEvent.RESOURCE_CHANGED, holder, resource, delta));
+        battle.fire(TriggerPayload.ResourceChanged.of(TriggerEvent.RESOURCE_CHANGED, holder, resource, delta,
+                overflow));
     }
 
 
@@ -2460,7 +2472,5 @@ public final class TriggerInterpreter {
         return category;
     }
 }
-
-
 
 
