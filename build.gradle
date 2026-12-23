@@ -197,8 +197,9 @@ def gateDemos = demoModes.collect { mode ->
                 return
             }
             if (!baseline.isFile()) {
-                throw new GradleException("scenarios/baseline/${mode}.txt is missing. Capture it from a tree "
-                        + "believed correct with `gradlew captureDemoBaseline`, and commit it.")
+                throw new GradleException("scenarios/baseline/${mode}.txt is missing. It is local corpus, not "
+                        + "tracked - see scenarios/README.md. On a tree believed correct, capture it with "
+                        + "`gradlew captureDemoBaseline`.")
             }
             def expected = baseline.getText('UTF-8').replace('\r\n', '\n')
             if (actual == expected) {
@@ -233,7 +234,8 @@ tasks.register('captureDemoBaseline') {
     dependsOn gateDemos
     doLast {
         println('=' * 78)
-        println("DEMO BASELINE: captured ${gateDemos.size()} modes under scenarios/baseline/ - review and commit them")
+        println("DEMO BASELINE: captured ${gateDemos.size()} local modes under scenarios/baseline/ "
+                + "(ignored, not committed - see scenarios/README.md)")
         println('=' * 78)
     }
 }
