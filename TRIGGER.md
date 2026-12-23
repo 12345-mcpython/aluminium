@@ -323,6 +323,7 @@ _note  _source  _status  _gaps  _divergences  _changelog  _literal_reason  _comm
 | `ally_eidolon:` | `ally_eidolon:1511 >= 2`（我方存活角色中该 cid 的最高星魂；无人时0；读者1505槽29：阿哈2魂解锁Lv2） |
 | `enemy_state_count:` | `enemy_state_count:冻结 >= 1` |
 | `other_ally_state_count:` | `other_ally_state_count:sys:technique >= 1`（我方**除规则主人外**、处于该状态的角色数；召唤物不计；读者 1224 秘技的队友秘技计数） |
+| `other_ally_buff_source_count` | 当前挂在规则主人身上的**可解除增益**里，有多少个**不同的**其他我方单位（角色或召唤物）是来源；自己的装备/规则不算，负面状态不算。读者 1514 行迹 漫游模式（每有 1 名队友提供增益 → +64% 暴伤，最多 2 名） |
 
 ⚠ `target_hp_percent_before` 只在会掉血的事件上有效；在别的事件上是 `NaN`。
 ⚠ `has_shield` 的 `from_provider` 问的是盾是谁给的，`from_rule` 问的是哪条规则造的。
@@ -464,6 +465,7 @@ WAIVE_SKILL_COST
 - **`times_from: "counted_laughs"`**：重复次数 = 当前**计入**的【笑点】数（`countedLaughPoints()`），规则自己的 `times` 是**上限**（与 `target_debuffs` 同形）。读者：1501 星魂 6「欢愉技每计入 1 个笑点使其造成的额外伤害次数增加 1 次，最多增加至 40 次」。
 - **`base_terms` 的可选 `multiply_by`**：这一项的比例属性再乘上施放者的某个面板属性。读者：1501 终结技「等同于火花（0.60*欢愉度+50.00%）攻击力」= `{main:1, attribute:"ATTACK"}` + `{main:2, attribute:"ELATION_DAMAGE_BOOST", multiply_by:"ATTACK"}`（欢愉度是比率读法，但其份额是攻击力的百分比）。
 - **`CAST_SKILL` 的 `as_follow_up: true`**：命令施放仍走技能自己的行、类别与全部事件，但这次命令施放结算的 NORMAL 伤害改报 `ADDITIONAL` 并逐发播 `FOLLOW_UP`（ELATION 保持自己的类型与折算式）；只在该次 `skill.execute` 调用内有作用。读者：1507 天赋「额外施放1次战技，本次战技视为追加攻击」，判据 `MortenaxCompletionTest`。
+- **`CAST_SKILL` 在角色身上也能点数据槽**：`{ "skill": "COMMON", "skill_id": 18, "target": ... }` 以 `skill` 命名槽的**基础等级**为 `skill_id` 那一行的起点（`Skill.atSlot`），再由 `skillLevel` 应用该数据槽自己的 `RAISE_SKILL_LEVEL.skill_id` 升级；`skill_id` 是 `skills.json` 内层槽号，不是完整技能 id。读者：1514 零号连线的数据槽 18/12、1515 的高歌与共舞；有 `skill_id` 时**优先**走数据槽（同名 `skill` 只提供等级来源，即使它此刻被 `REPLACE_SKILL` 换过也不影响）。
 - **`skill_effects.json` 的 `param_slot`**：某个强化数据行的提取 `param_list` 不完整时，声明在同一有效等级从同角色另一数据槽读参数表与 `damageBaseAttribute` 描述（原槽仍决定技能id/元素/削韧）。读者：1507 强化战技槽9 → 槽2（官方 Skill21/Skill02 的伤害/代价动态哈希完全相同），判据 `MortenaxCompletionTest`。
 - **`SET_HP`**：把一个单位的**当前生命直接设为**给定数值（`scale` + `percent` 或 `value`，不低于 1 点）。**降低**会发
   `HP_CONSUMED`（1205 的天赋充能、累计损失生命和星魂 4 都据此读到“把当前生命设为 50%”），**升高静默**——它不是 `HEAL`，
@@ -496,7 +498,7 @@ WAIVE_SKILL_COST
 | 分类 | 选择器 |
 |---|---|
 | 自己人 | `self` `target` `attacker` `actor` `entrant` `all_allies` `party` `other_allies` `next_ally` `party_first` `lowest_hp_ally` `lowest_shield_ally` `random_ally_below_half_energy` `other_map_attackers` `first_other_map_attacker` `highest_break_effect_ally` `allies_with_summons` |
-| 敌人 | `all_enemies` `random_enemy` `random_hit_enemy` `highest_hp_enemy` `lowest_hp_enemy` `target_else_random_enemy` `random_adjacent_enemy` `adjacent_enemies` `lowest_hp_attack_hit_below_half_else_lowest_hp_enemy` |
+| 敌人 | `all_enemies` `random_enemy` `random_hit_enemy` `random_hit_enemy_else_random_enemy` `highest_hp_enemy` `lowest_hp_enemy` `target_else_random_enemy` `random_adjacent_enemy` `adjacent_enemies` `lowest_hp_attack_hit_below_half_else_lowest_hp_enemy` |
 | 召唤物 | `summon`（规则主人自己的忆灵）`all_summons` `target_and_summon`（被指定者**与其**召唤物）`target_summon`（**只有**被指定者的召唤物；没有则空集）`target_master`（**被指定者的主人**；被指定者不是忆灵则空集）|
 | 按标记找人 | `holder_of:<状态>` `lowest_stacks_enemy:<状态>`（敌方中该状态层数**最低**的一个，平手按名册顺序）`enemy_with_state_else_first_enemy`（`require_state` 的持有者优先；没有存活持有者时回落名册第一个存活敌人；读者 1404 的下一次【弑神登神】`cast_target`） |
 | 按命途 / id | `allies_of_path:<命途>` `allies_of_path_except:<命途>:<名单>` `ally_cid:<id>` |
