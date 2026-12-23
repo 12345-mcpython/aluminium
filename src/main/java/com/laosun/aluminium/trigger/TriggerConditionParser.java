@@ -3017,6 +3017,10 @@ final class TriggerConditionParser {
                     "skill_point",
                     // 「若不存在开战的队友」 (light cone 23050): our OTHER units that declared a map attack before the battle.
                     "map_attacker_count",
+                    // 「每有 1 名除艾莲以外的我方目标为艾莲提供至少 1 个仍在生效的增益效果」 (1514 Ellen (艾莲) 行迹):
+                    // how many DISTINCT other allied units (characters or summons) are the source of a removable buff
+                    // the rule owner currently carries. A source count, not a buff count: two buffs from one ally count once.
+                    "other_ally_buff_source_count",
                     // 「若队伍中有存在当前生命值百分比小于等于 60% 的角色」 (1222 Lingsha (灵砂) 行迹 遗爇): the LOWEST HP share
                     // among the party's living characters. `hp_percent` reads the owner and `target_hp_percent` the event's
                     // target; a sentence about "anybody on the team" needs a third subject - the party as a whole.
@@ -3626,7 +3630,6 @@ final class TriggerConditionParser {
             8001, 8002, 8003, 8004, 8005, 8006, 8007, 8008, 8009, 8010,
             1001, 1002, 1003, 1004, 1213, 1224, 1313, 1413, 1414, 1510);
 }
-
 
 
 

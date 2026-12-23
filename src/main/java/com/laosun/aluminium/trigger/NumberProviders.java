@@ -640,6 +640,24 @@ public final class NumberProviders {
             case "enemies" -> ctx.battle().enemies().size();
             case "allies" -> ctx.battle().allies().size();
             case "other_allies" -> Math.max(0, ctx.battle().allies().size() - 1);
+            // "for each other allied unit that gives the rule owner an active buff" (1514 Ellen (艾莲)'s 漫游模式):
+            // DISTINCT source units, not buffs. Same census as the numeric variable other_ally_buff_source_count.
+            case "other_ally_buff_sources" -> {
+                CanHit owner = ctx.owner();
+                if (owner == null) {
+                    yield 0;
+                }
+                java.util.Set<CanHit> sources = new java.util.HashSet<>();
+                for (com.laosun.aluminium.buff.AbstractBuff buff
+                        : owner.getBuffManager().activeBuffs()) {
+                    CanHit source = buff.getSource();
+                    if (source != null && source != owner && !source.isDeath() && !buff.isDebuff()
+                            && ctx.battle().allies().contains(source)) {
+                        sources.add(source);
+                    }
+                }
+                yield sources.size();
+            }
             // "每有 1 个队友持有护盾" (1304 Eidolon 6): allies that actually carry a shield right now.
             case "shielded_allies" -> (int) ctx.battle().allies().stream()
                     .filter(unit -> unit.getBuffManager().allBuffsOf(com.laosun.aluminium.buff.ShieldBuff.class)

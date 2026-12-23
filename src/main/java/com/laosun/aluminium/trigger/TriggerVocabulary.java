@@ -123,7 +123,7 @@ public final class TriggerVocabulary {
                     // 1503's extra-turn reward - "该额外回合开始时，【美学底本】获得 30 点【好活当赏】" - where the unit to be
                     // paid is the event's actor (the archetype whose extra turn just began), not the rule's owner.
                     "actor",
-                    "random_enemy", "random_hit_enemy",
+                    "random_enemy", "random_hit_enemy", "random_hit_enemy_else_random_enemy",
                     // "randomly heals 2 allies, each time reducing the next heal by 15%" (1211 Bailu's Skill): a living
                     // ally (or memosprite) on our side, picked with the battle's seeded RNG; the owner herself is eligible.
                     "random_ally",
@@ -267,6 +267,15 @@ public final class TriggerVocabulary {
      * than falling back to "a random enemy" -- a silent wrong target is worse than an error.
      */
     static final String TARGET_RANDOM_HIT_ENEMY = "random_hit_enemy";
+    /**
+     * A random LIVING enemy this attack hit; when every hit enemy is dead, any living enemy.
+     *
+     * <p>Reader: 1514 Ellen (艾莲) - the extra hits of 「冰海潜游式」 say "优先选择本次【冰海潜游式】的主目标及其相邻目标"
+     * and the zero-link bounce says the same. The attack's hit set is exactly that main target and its neighbours, so
+     * the pool is the hit set; "优先" also needs somewhere to land when those are gone, hence the fallback.
+     */
+    static final String TARGET_RANDOM_HIT_ENEMY_ELSE_RANDOM_ENEMY =
+            "random_hit_enemy_else_random_enemy";
     /**
      * "The ally with the lowest HP <b>percentage</b>" - "our target with the lowest <b>current HP percentage</b>".
      *

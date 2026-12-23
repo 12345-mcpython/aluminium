@@ -413,12 +413,29 @@ public final class TriggerEffects {
         SkillType slot = args.skill() == null || args.skill().isBlank()
                 ? null
                 : SkillType.valueOf(args.skill().trim().toUpperCase(Locale.ROOT));
-        Skill skill = slot == null ? null : actor.getSkills().get(slot);
         // A MEMOSPRITE keeps its skills by DATA SLOT, not by SkillType: its table is `Summon.skillsByDataSlot`, and
         // "automatically cast [花与箭的舞曲]" is its slot 1. Commanding that cast fails with "has no SKILL skill" because only
         // the character table was consulted. The slot is named with `skill_id`, the same field `REPLACE_SKILL` uses for a data row.
-        if (skill == null && args.skillId() != null && actor instanceof Summon from) {
+        Skill skill = null;
+        if (args.skillId() != null && actor instanceof Summon from) {
             skill = from.skillAt(args.skillId());
+        }
+        // A CHARACTER may also own numbered rows outside the named slots (1514's zero-link dive is data slot 18,
+        // the triggered "Saw Teeth Trimming" is slot 12). They are not in `skills`, so the row is resolved from the
+        // skill table at the BASE level of the slot the rule names beside the data slot - the same level
+        // REPLACE_SKILL starts from, after which `CanHit.skillLevel` applies that data slot's own raises.
+        if (args.skillId() != null && actor instanceof Character character) {
+            Skill base = slot == null ? null : character.getSkills().get(slot);
+            if (base == null) {
+                throw new IllegalStateException(
+                        "CAST_SKILL names character " + character.getName() + "'s data slot " + args.skillId()
+                                + " without a base skill slot; state \"skill\" (for example COMMON) beside "
+                                + "\"skill_id\" so the row's level comes from that slot");
+            }
+            skill = base.atSlot(args.skillId(), base.getLevel());
+        }
+        if (skill == null && slot != null) {
+            skill = actor.getSkills().get(slot);
         }
         if (skill == null || skill.getData() == null || !skill.getData().isLoaded()) {
             throw new IllegalStateException(

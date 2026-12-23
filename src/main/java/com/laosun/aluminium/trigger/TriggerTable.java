@@ -2341,6 +2341,9 @@ public class TriggerTable {
                 return otherAllyStateCount(ctx,
                         variable.substring(SelectorPrefix.OTHER_ALLY_STATE_COUNT_PREFIX.length()).trim());
             }
+            if ("other_ally_buff_source_count".equals(variable)) {
+                return otherAllyBuffSourceCount(ctx);
+            }
             if (attribute != null) {
                 if (variable.startsWith(SelectorPrefix.SUMMON_ATTR_PREFIX)) {
                     CanHit summon = ctx.battle() == null || ctx.owner() == null
@@ -2707,6 +2710,33 @@ public class TriggerTable {
                             && !character.isDeath()
                             && character.getBuffManager().hasState(stateName))
                     .count();
+        }
+
+        /**
+         * How many DISTINCT other allied units are the source of at least one removable buff the rule owner currently
+         * carries - the count of the 1514 trace 漫游模式 sentence 「每有1名除艾莲以外的我方目标为艾莲提供至少1个仍在生效的增益效果」.
+         *
+         * <p>A buff's source is the rule owner whose effect attached it ({@code TriggerInterpreter.withSource}), which is
+         * the ally meant by "provides". Debuffs do not count, and neither does anything the owner's own gear/skills put
+         * on her (source == owner). The census looks at the buffs the OWNER carries, not the allies' own states.
+         */
+        private static double otherAllyBuffSourceCount(TriggerContext ctx) {
+            if (ctx.battle() == null || ctx.battle().allies() == null) {
+                return Double.NaN;
+            }
+            CanHit owner = ctx.owner();
+            if (owner == null) {
+                return Double.NaN;
+            }
+            java.util.Set<CanHit> sources = new java.util.HashSet<>();
+            for (com.laosun.aluminium.buff.AbstractBuff buff : owner.getBuffManager().activeBuffs()) {
+                CanHit source = buff.getSource();
+                if (source != null && source != owner && !source.isDeath() && !buff.isDebuff()
+                        && ctx.battle().allies().contains(source)) {
+                    sources.add(source);
+                }
+            }
+            return sources.size();
         }
 
         /**

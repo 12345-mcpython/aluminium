@@ -132,6 +132,11 @@ public final class TriggerTargets {
                     "wave_monster", ctx);
             case TriggerVocabulary.TARGET_RANDOM_HIT_ENEMY ->
                     require(randomHitEnemy(ctx), TriggerVocabulary.TARGET_RANDOM_HIT_ENEMY, ctx);
+            // Among the LIVING units this attack hit first ("优先选择本次【冰海潜游式】的主目标及其相邻目标"), falling back
+            // to any living opponent when the whole hit set is already down.
+            case TriggerVocabulary.TARGET_RANDOM_HIT_ENEMY_ELSE_RANDOM_ENEMY ->
+                    require(randomHitEnemyElseRandomEnemy(ctx),
+                            TriggerVocabulary.TARGET_RANDOM_HIT_ENEMY_ELSE_RANDOM_ENEMY, ctx);
             // Among the units this attack hit, the one with the highest CURRENT HP.
             case "highest_hp_attack_hit" -> require(highestHitTarget(ctx), "highest_hp_attack_hit", ctx);
             // Seele (1102) current Skill: among the attack's hit enemies that are alive and at or below
@@ -1069,6 +1074,32 @@ public final class TriggerTargets {
                 .filter(ctx::passesTargetFilter)
                 .toList();
         return hitEnemies.isEmpty() ? null : hitEnemies.get(ctx.battle().getRng().nextInt(hitEnemies.size()));
+    }
+
+    /**
+     * The attack's hit set narrowed to the units that are still alive; when none is left, a random living opponent
+     * (the text's 「优先」 still has to land somewhere). Same frozen attack-level set that {@link #randomHitEnemy} reads.
+     *
+     * <p>Reader: 1514 Ellen (艾莲) - 「对敌方随机单体造成…，优先选择本次【冰海潜游式】的主目标及其相邻目标」.
+     */
+    static CanHit randomHitEnemyElseRandomEnemy(TriggerContext ctx) {
+        if (ctx.battle() == null) {
+            return null;
+        }
+        java.util.Set<CanHit> pool = !ctx.attackHitTargets().isEmpty()
+                ? new java.util.LinkedHashSet<>(ctx.attackHitTargets())
+                : (ctx.damage() == null ? java.util.Set.of() : ctx.damage().hitTargets());
+        List<CanHit> living = new java.util.ArrayList<>();
+        for (CanHit hit : pool) {
+            if (hit != null && !hit.isDeath() && ctx.battle().getOpponents(ctx.owner()).contains(hit)
+                    && ctx.passesTargetFilter(hit)) {
+                living.add(hit);
+            }
+        }
+        if (!living.isEmpty()) {
+            return living.get(ctx.battle().getRng().nextInt(living.size()));
+        }
+        return ctx.battle().randomOpponent(ctx.owner());
     }
 
     /**

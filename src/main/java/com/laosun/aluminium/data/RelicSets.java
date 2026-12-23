@@ -149,9 +149,25 @@ public final class RelicSets {
                         + set.setId() + " — the two must agree (a mismatch usually means set_id "
                         + "failed to bind)");
             }
-            byId.put(id, normalize(set));
+            RelicSet normalized = normalize(set);
+            // A placeholder row from a data dump with no bonus at all (4.8 ships set 135 「赤心护梦的女皇卫队」
+            // with an empty SkillDesc / no properties / no ability) has nothing to apply. Skipping it keeps the
+            // engine table to real bonuses instead of handing out an empty set that would silently do nothing.
+            if (!normalized.effects().isEmpty()
+                    && normalized.effects().stream().allMatch(RelicSets::isBlankEffect)) {
+                return;
+            }
+            byId.put(id, normalized);
         });
         return Map.copyOf(byId);
+    }
+
+    /** An effect row with no description, no stats and no named ability - a placeholder, not a bonus. */
+    private static boolean isBlankEffect(RelicSet.Effect effect) {
+        boolean descBlank = effect.desc() == null
+                || ((effect.desc().chinese() == null || effect.desc().chinese().isBlank())
+                && (effect.desc().english() == null || effect.desc().english().isBlank()));
+        return descBlank && effect.properties().isEmpty() && !effect.hasAbility();
     }
 
     private static int parseKey(String key) {
