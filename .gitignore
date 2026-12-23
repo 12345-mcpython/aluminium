@@ -24,3 +24,7 @@ logs/
 # Backups are scratch: a .bak goes stale, and `git checkout HEAD -- <path>` restores the INDEX rather than
 # HEAD - both of which have cost this project rounds. One was committed by accident once, so keep them out.
 *.bak
+
+# Scenarios and captured battles are local working data, not repository content.
+scenarios/*.json
+scenarios/**/*.json
