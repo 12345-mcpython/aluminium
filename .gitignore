@@ -15,8 +15,6 @@ build
 src/main/resources/data/*
 # EX ranks come from AvatarExRankConfig through the generator, like the other generated data tables.
 src/main/resources/data/ex_ranks.json
-# The attack ratio table is generated from MonsterConfig.AttackModifyRatio.
-src/main/resources/data/monster_attack_modify_ratio.json
 !src/main/resources/data/skill_effects.json
 !src/main/resources/data/skill_effects_rules.json
 !src/main/resources/data/enemy_skills.json

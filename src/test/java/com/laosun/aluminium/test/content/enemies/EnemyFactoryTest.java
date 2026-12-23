@@ -73,8 +73,8 @@ public class EnemyFactoryTest {
     }
 
     @Test
-    public void patchedAttackRatioReachesThePanel() {
-        // 100201506's attack adjustment is 0.33333302 in tbgd; this project's data lacks that column to merged from a patch file
+    public void attackRatioFromMonsterConfigReachesThePanel() {
+        // 100201506's attack adjustment is 0.33333302 in tbgd and now comes directly from monster_config.json
         EnemyConfigAndTemplate pair = configOf(100201506);
         Enemy enemy = EnemyFactory.create(100201506, 90, 1);
 

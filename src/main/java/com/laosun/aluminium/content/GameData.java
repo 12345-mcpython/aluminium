@@ -92,10 +92,7 @@ public final class GameData {
                 }.getType()));
         monsterConfigs = normalizeMonsterConfigs(
                 JSONReader.fromJSON("monster_config.json", new TypeToken<Map<Integer, MonsterConfig>>() {
-                }.getType()),
-                JSONReader.fromJSON("monster_attack_modify_ratio.json",
-                        new TypeToken<Map<Integer, Double>>() {
-                        }.getType()));
+                }.getType()));
         breakingRate = frozen(JSONReader.fromJSON("breaking_rate.json",
                 new TypeToken<Map<Integer, Double>>() {
                 }.getType()));
@@ -409,22 +406,17 @@ public final class GameData {
      * Fill in the ratios missing from the instance data so that downstream code (EnemyScaler) always gets a
      * definite value:
      * <ul>
-     *   <li><b>Attack modifier</b>: this data set does not export tbgd's {@code AttackModifyRatio}
-     *   (444 of the 2649 monsters are not 1), so it is merged from the generated companion table
-     *   {@code monster_attack_modify_ratio.json} (written from MonsterConfig.AttackModifyRatio by the generator);
-     *   anything not in the table is 1.0.</li>
+     *   <li><b>Attack modifier</b>: tbgd's {@code AttackModifyRatio} is written into each generated
+     *   {@code monster_config.json} row as {@code attack_modify_ratio}; a missing value defaults to 1.0.</li>
      *   <li>Other missing ratios are 1.0 (game semantics = no modification).</li>
      *   <li>{@code stance_weak} missing (102 monster entries do not have this item) to empty list;
      *   {@code damage_resistance} to empty map.</li>
      * </ul>
      *
-     * @param raw          the instance rows
-     * @param attackRatios the patch table
+     * @param raw the instance rows
      * @return the normalized rows, in file order
      */
-    private static Map<Integer, MonsterConfig> normalizeMonsterConfigs(Map<Integer, MonsterConfig> raw,
-                                                                       Map<Integer, Double> attackRatios) {
-        Map<Integer, Double> patches = attackRatios == null ? Map.of() : attackRatios;
+    private static Map<Integer, MonsterConfig> normalizeMonsterConfigs(Map<Integer, MonsterConfig> raw) {
         Map<Integer, MonsterConfig> normalized = new LinkedHashMap<>();
         raw.forEach((id, config) -> normalized.put(id, new MonsterConfig(
                 config.name(),
@@ -433,7 +425,7 @@ public final class GameData {
                 config.hardLevelGroup(),
                 config.stanceWeak() == null ? List.of() : List.copyOf(config.stanceWeak()),
                 orOne(config.hpRatio()),
-                patches.getOrDefault(id, orOne(config.attackRatio())),
+                orOne(config.attackRatio()),
                 orOne(config.defenceRatio()),
                 orOne(config.speedRatio()),
                 orOne(config.stanceRatio()),

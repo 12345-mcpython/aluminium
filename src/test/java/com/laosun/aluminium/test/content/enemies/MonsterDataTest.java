@@ -77,8 +77,8 @@ public class MonsterDataTest {
     }
 
     @Test
-    public void attackRatioIsPatchedFromTbgd() {
-        // this data set did not export tbgd's AttackModifyRatio to it is filled in by the patch file (100201506 = 0.33333302)
+    public void attackRatioIsInMonsterConfig() {
+        // tbgd's AttackModifyRatio is a field of the generated monster_config.json row (100201506 = 0.33333302)
         Assertions.assertEquals(0.33333302, Constant.MONSTER_CONFIGS.get(100201506).attackRatio(), 1e-8);
         // monsters that were not patched take 1.0
         Assertions.assertEquals(1.0, Constant.MONSTER_CONFIGS.get(1002011).attackRatio(), EPS);

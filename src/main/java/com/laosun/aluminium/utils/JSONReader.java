@@ -18,7 +18,7 @@ import java.nio.charset.StandardCharsets;
  * exceptions are {@code enemy_skills.json} (an enemy skill table the game data does not contain, so the generator
  * never writes it), {@code skill_effects_rules.json} (the hand-written whitelist), and {@code skill_effects.json}
  * (hand-maintained rows the generator must not overwrite). Generated tables such as
- * {@code monster_attack_modify_ratio.json} and {@code ex_ranks.json} are not checked in. Everything else, the skill rows included, must be generated before the
+ * {@code ex_ranks.json} are not checked in. Everything else, the skill rows included, must be generated before the
  * engine can start; when a file is missing this class throws {@link IllegalStateException} carrying the file name and
  * the generation hint - see {@link #fromJSON(String, Type)}.
  *
