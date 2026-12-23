@@ -3,6 +3,8 @@ package com.laosun.aluminium.test.content.characters.ellen;
 import com.laosun.aluminium.buff.StateBuff;
 import com.laosun.aluminium.damage.Damage;
 import com.laosun.aluminium.engine.Battle;
+import com.laosun.aluminium.engine.Signal;
+import com.laosun.aluminium.entity.CanHit;
 import com.laosun.aluminium.entity.Character;
 import com.laosun.aluminium.entity.Enemy;
 import com.laosun.aluminium.enums.AttributeType;
@@ -302,6 +304,51 @@ public class EllenTest {
         TestTurns.take(second, plain);
         Assertions.assertEquals(3, plain.getResources().value(BITE),
                 "without 星魂1 her turn start pays no extra Bite");
+    }
+
+    /**
+     * The overflow rider counts the POINTS refused by the cap, not the number of RESOURCE_CHANGED events.
+     * With 4 Bite a +4 turn-start gain credits two points and refuses two, so the 4.8 wording gives two 10%
+     * advances (0.9 x 0.9 of the remaining action value); a second gain in the same turn is refused because the
+     * per-turn allowance of two is already spent. TURN_END restores the allowance.
+     */
+    @Test
+    public void cappedBiteGainAdvancesPerRefusedPointAndStopsAfterTwoPerTurn() {
+        Character ellen = ellen(1);
+        Battle battle = BattleFixture.started(List.of(ellen), List.of(BattleFixture.dummy()), noCrit());
+        Assertions.assertEquals(3, ellen.getResources().value(BITE));
+        ellen.getResources().get(BITE).setValue(4);
+
+        double before = timeRemaining(battle, ellen);
+        battle.fire(TriggerPayload.Simple.of(TriggerEvent.TURN_START, ellen, ellen, 0, 0));
+        double afterFirstGain = timeRemaining(battle, ellen);
+        System.out.println("[1514] overflow: 4 Bite +4 -> 6, time " + before + " -> " + afterFirstGain
+                + " ratio=" + afterFirstGain / before);
+        Assertions.assertEquals(6, ellen.getResources().value(BITE), "4 + 4 caps at 6");
+        Assertions.assertEquals(0.9 * 0.9, afterFirstGain / before, 1e-6,
+                "the two extra points (4+4 -> 6 credits 2, refuses 2) give two advances, not one");
+
+        // A second full gain in the same turn refuses two more points, but the per-turn allowance is spent.
+        double beforeSecondGain = afterFirstGain;
+        battle.fire(TriggerPayload.Simple.of(TriggerEvent.TURN_START, ellen, ellen, 0, 0));
+        Assertions.assertEquals(beforeSecondGain, timeRemaining(battle, ellen), 1e-9,
+                "only two triggers per turn: the second overflowing gain does not advance at all");
+
+        // "艾莲自身回合结束时重置该次数": TURN_END restores the allowance for the next turn.
+        battle.fire(TriggerPayload.Simple.of(TriggerEvent.TURN_END, ellen, ellen, 0, 0));
+        double beforeNextTurn = timeRemaining(battle, ellen);
+        battle.fire(TriggerPayload.Simple.of(TriggerEvent.TURN_START, ellen, ellen, 0, 0));
+        Assertions.assertEquals(0.9 * 0.9, timeRemaining(battle, ellen) / beforeNextTurn, 1e-6,
+                "after TURN_END another completely refused +4 gain again gives two advances");
+    }
+
+    private static double timeRemaining(Battle battle, CanHit target) {
+        for (Signal signal : battle.queue().snapshot()) {
+            if (signal.getCanHit() == target) {
+                return battle.queue().getTimeRemaining(signal);
+            }
+        }
+        return Double.NaN;
     }
 
     @Test

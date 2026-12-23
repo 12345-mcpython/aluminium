@@ -85,6 +85,7 @@ public class UnitDisciplineTest {
             // 生命值高于 500 点」). A COUNT, never a fraction - and on `RESOURCE_CHANGED` it is the counter's signed
             // DELTA, which is what 1505's reverse sync reads to tell a gain from a spend.
             "event_amount",
+            "resource_overflow_amount",
             // Whether THIS cast actually paid skill points: a 1/0 flag, not a fraction. Added with 1502 talent
             // 「本次攻击若消耗战技点…」 - category BPSKILL cannot answer it because a waived Skill spends nothing.
             // The event actor's character id; a character id is a whole number, not a 0..1 share. Reader: 1505

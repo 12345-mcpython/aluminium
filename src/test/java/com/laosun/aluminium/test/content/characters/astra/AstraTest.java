@@ -29,6 +29,7 @@ public class AstraTest {
     private static final String SYNC = "char:1515/syncopation";
     private static final String ZONE = "char:1515/zone";
     private static final String UCOUNT = "char:1515/ult_count";
+    private static final String SYNC_TIMER = "char:1515/syncopation_timer";
 
     private static Random noCrit() {
         return BattleFixture.alwaysRoll(1.0);
@@ -206,6 +207,69 @@ public class AstraTest {
                 "第二次普攻又给 2 个");
     }
 
+    /**
+     * The 4.8 capture shows ONE MusicNote modifier holding a Layer count and a single turns_left (3) that is
+     * reset whenever a stack is gained, including while already at layer 10. The implementation therefore keeps
+     * the count in permanent layers and puts the shared three-turn clock in a separate state; expiry clears all
+     * layers together rather than letting earlier layers age out independently.
+     */
+    @Test
+    public void syncopationUsesOneSharedClockThatEveryGainRefreshesEvenAtTheCap() {
+        Character astra = astra(0);
+        Character ally = CharacterFactory.create(ALLY, LEVEL);
+        Enemy enemy = BattleFixture.dummy();
+        Battle battle = BattleFixture.started(List.of(astra, ally), List.of(enemy), noCrit());
+
+        battle.castImmediate(ally.getSkills().get(SkillType.COMMON), ally, List.of(enemy));
+        Assertions.assertEquals(2, astra.getBuffManager().stacksOf(SYNC),
+                "talent + trace both gained before this attack's damage");
+        Assertions.assertTrue(astra.getBuffManager().hasState(SYNC_TIMER), "the shared three-turn clock is running");
+
+        TestTurns.take(battle, astra);
+        TestTurns.take(battle, astra);
+        Assertions.assertEquals(2, astra.getBuffManager().stacksOf(SYNC), "two of three shared turns spent");
+        TestTurns.take(battle, astra);
+        Assertions.assertEquals(0, astra.getBuffManager().stacksOf(SYNC),
+                "all layers expire together when the one shared timer ends");
+        Assertions.assertFalse(astra.getBuffManager().hasState(SYNC_TIMER));
+
+        // A gain before expiry refreshes the WHOLE timer to three turns again.
+        Character refreshing = astra(0);
+        Character ally2 = CharacterFactory.create(ALLY, LEVEL);
+        Enemy enemy2 = BattleFixture.dummy();
+        Battle second = BattleFixture.started(List.of(refreshing, ally2), List.of(enemy2), noCrit());
+        second.castImmediate(ally2.getSkills().get(SkillType.COMMON), ally2, List.of(enemy2));
+        TestTurns.take(second, refreshing);
+        TestTurns.take(second, refreshing);
+        second.castImmediate(ally2.getSkills().get(SkillType.COMMON), ally2, List.of(enemy2));
+        Assertions.assertEquals(4, refreshing.getBuffManager().stacksOf(SYNC), "2 -> 4 stacks before expiry");
+        TestTurns.take(second, refreshing);
+        TestTurns.take(second, refreshing);
+        Assertions.assertEquals(4, refreshing.getBuffManager().stacksOf(SYNC),
+                "the refresh restarted three turns: two more turns later the layers are still all there");
+        TestTurns.take(second, refreshing);
+        Assertions.assertEquals(0, refreshing.getBuffManager().stacksOf(SYNC));
+
+        // At the ten-layer cap an ally attack adds no layer but still refreshes the shared clock (capture:
+        // turns_left stayed 3 on the single Layer=10 modifier throughout the trial).
+        Character e6 = astra(6);
+        Character ally3 = CharacterFactory.create(ALLY, LEVEL);
+        Enemy enemy3 = BattleFixture.dummy();
+        Battle third = BattleFixture.started(List.of(e6, ally3), List.of(enemy3), noCrit());
+        Assertions.assertEquals(10, e6.getBuffManager().stacksOf(SYNC));
+        Assertions.assertTrue(e6.getBuffManager().hasState(SYNC_TIMER), "E6's opening ten also start the shared timer");
+        TestTurns.take(third, e6);
+        TestTurns.take(third, e6);
+        third.castImmediate(ally3.getSkills().get(SkillType.COMMON), ally3, List.of(enemy3));
+        Assertions.assertEquals(10, e6.getBuffManager().stacksOf(SYNC), "still capped at ten");
+        TestTurns.take(third, e6);
+        TestTurns.take(third, e6);
+        Assertions.assertEquals(10, e6.getBuffManager().stacksOf(SYNC),
+                "an attack at the cap still refreshed all ten layers to a new three-turn clock");
+        TestTurns.take(third, e6);
+        Assertions.assertEquals(0, e6.getBuffManager().stacksOf(SYNC));
+    }
+
     @Test
     public void eidolonOneAddsTrueDamageAndDoublesTheTraceEnergy() {
         Character e1 = astra(1);
@@ -251,12 +315,28 @@ public class AstraTest {
         Character e6 = astra(6);
         Battle battle = BattleFixture.started(List.of(e6), List.of(BattleFixture.dummy()), noCrit());
         Assertions.assertEquals(10, e6.getBuffManager().stacksOf(SYNC), "星魂6: 战斗开始时 10 个切分音");
-        e6.getResources().get(UCOUNT).setValue(3);
+        Assertions.assertEquals(3, e6.getResources().value(UCOUNT),
+                "the ability's DV_UltraCountdown starts below the trigger: the first Ultimate pays the 240");
         e6.setCurrentEnergy(e6.getMaxEnergy());
         Assertions.assertTrue(battle.castUltra(e6, List.of(battle.enemyUnits().getFirst())));
         Assertions.assertEquals(240.0, e6.getCurrentEnergy(), 1e-6,
-                "星魂6 每 4 次终结技固定恢复 240 点能量");
+                "星魂6 第一次施放终结技就固定恢复 240 点能量");
         Assertions.assertEquals(0, e6.getResources().value(UCOUNT), "计数清零，等待下一个 4 次周期");
+
+        // "可再次触发": after the immediate first trigger the next one comes after four more Ultimates.
+        e6.setCurrentEnergy(0);
+        for (int i = 1; i <= 3; i++) {
+            battle.fire(com.laosun.aluminium.trigger.TriggerPayload.Simple.of(
+                    com.laosun.aluminium.enums.TriggerEvent.ULT_CAST, e6, e6, 0, 0));
+            Assertions.assertEquals(40.0 * i, e6.getCurrentEnergy(), 1e-6,
+                    "Ultimate " + i + " after the trigger pays only the solo zero-link 40 (not the E6 240)");
+        }
+        Assertions.assertEquals(3, e6.getResources().value(UCOUNT));
+        battle.fire(com.laosun.aluminium.trigger.TriggerPayload.Simple.of(
+                com.laosun.aluminium.enums.TriggerEvent.ULT_CAST, e6, e6, 0, 0));
+        Assertions.assertEquals(240.0, e6.getCurrentEnergy(), 1e-6,
+                "the fifth Ultimate overall (four after the first trigger) pays the E6 240 again (energy reaches the cap)");
+        Assertions.assertEquals(0, e6.getResources().value(UCOUNT));
     }
 
     @Test
