@@ -4826,6 +4826,128 @@
       ],
       "zh": "奇缘星魂战技点计数",
       "key": "char:1213/ex_sp_spent"
+    },
+    {
+      "name": "char:1514/bite",
+      "owner": "1514",
+      "kind": "char",
+      "used_by": [
+        "1514",
+        "1515"
+      ],
+      "zh": "咬合力",
+      "key": "char:1514/bite"
+    },
+    {
+      "name": "char:1514/bite_mark",
+      "owner": "1514",
+      "kind": "char",
+      "used_by": [
+        "1514"
+      ],
+      "zh": "咬痕",
+      "key": "char:1514/bite_mark"
+    },
+    {
+      "name": "internal:1514/dive_bite",
+      "owner": "1514",
+      "kind": "internal",
+      "used_by": [
+        "1514"
+      ],
+      "zh": "本次冰海潜游式消耗前的咬合力",
+      "key": "internal:1514/dive_bite"
+    },
+    {
+      "name": "char:1514/diving",
+      "owner": "1514",
+      "kind": "char",
+      "used_by": [
+        "1514"
+      ],
+      "zh": "冰海潜游式施放中",
+      "key": "char:1514/diving"
+    },
+    {
+      "name": "char:1514/feast",
+      "owner": "1514",
+      "kind": "char",
+      "used_by": [
+        "1514",
+        "1515"
+      ],
+      "zh": "狂宴时刻",
+      "key": "char:1514/feast"
+    },
+    {
+      "name": "char:1514/r02_crit_bonus",
+      "owner": "1514",
+      "kind": "char",
+      "used_by": [
+        "1514"
+      ],
+      "zh": "下一次冰海潜游式暴伤提高",
+      "key": "char:1514/r02_crit_bonus"
+    },
+    {
+      "name": "char:1515/syncopation",
+      "owner": "1515",
+      "kind": "char",
+      "used_by": [
+        "1515"
+      ],
+      "zh": "切分音",
+      "key": "char:1515/syncopation"
+    },
+    {
+      "name": "char:1515/zone",
+      "owner": "1515",
+      "kind": "char",
+      "used_by": [
+        "1515"
+      ],
+      "zh": "星夜的安可曲结界",
+      "key": "char:1515/zone"
+    },
+    {
+      "name": "char:1515/ult_count",
+      "owner": "1515",
+      "kind": "char",
+      "used_by": [
+        "1515"
+      ],
+      "zh": "星魂6终结技计数",
+      "key": "char:1515/ult_count"
+    },
+    {
+      "name": "internal:1514/dive_extra",
+      "owner": "1514",
+      "kind": "internal",
+      "used_by": [
+        "1514"
+      ],
+      "zh": "冰海潜游式额外消耗层数",
+      "key": "internal:1514/dive_extra"
+    },
+    {
+      "name": "char:1515/cadenza",
+      "owner": "1515",
+      "kind": "char",
+      "used_by": [
+        "1515"
+      ],
+      "zh": "高歌，倾落华彩（普攻强化）",
+      "key": "char:1515/cadenza"
+    },
+    {
+      "name": "char:1514/e6_res_pen_layer",
+      "owner": "1514",
+      "kind": "char",
+      "used_by": [
+        "1514"
+      ],
+      "zh": "星魂6额外冰抗穿透层",
+      "key": "char:1514/e6_res_pen_layer"
     }
   ]
 }

@@ -1,0 +1,754 @@
+{
+  "schema": 1,
+  "character": 1515,
+  "skill_levels": {
+    "COMMON": 6,
+    "SKILL": 10,
+    "ULTRA": 10,
+    "TALENT": 10
+  },
+  "_status": "partial",
+  "_gaps": [
+    "⭐ 多段伤害的分裂比未写入 `skill_effects.json` 的 `segments`：高歌倾落华彩 3 段（0.3/0.3/0.4）与终结技 3 段（0.3/0.3/0.4）目前按同总额的单段实例结算，总倍率不变，但逐段暴击的分布未建模。"
+  ],
+  "resources": [
+    {
+      "id": "char:1515/ult_count",
+      "max": 4,
+      "initial": 0,
+      "source": "1515 耀嘉音 星魂 6: 「每施放#3[i]次终结技后可再次触发该效果」",
+      "note": "计数到 4 触发星魂6的固定回能并清零。"
+    },
+    {
+      "id": "char:1514/bite",
+      "max": 6,
+      "initial": 0,
+      "source": "1514 艾莲 天赋 邦布帮帮 (151404): 「艾莲拥有6点【咬合力】上限」",
+      "note": "跨文件借用（同 1415 借用 1412 的资源声明 的先例）：本文件只在 feats 规则里给艾莲回 6 点咬合力，为了让装载器认识这个资源，照抄同一份上限 6 的声明；实际值住在艾莲身上。"
+    }
+  ],
+  "rules": [
+    {
+      "on": "BATTLE_START",
+      "id": "eidolon3_level_raises",
+      "min_eidolon": 3,
+      "do": [
+        {
+          "op": "RAISE_SKILL_LEVEL",
+          "skill": "SKILL",
+          "amount": 2
+        },
+        {
+          "op": "RAISE_SKILL_LEVEL",
+          "skill": "TALENT",
+          "amount": 2
+        },
+        {
+          "op": "RAISE_SKILL_LEVEL",
+          "skill_id": 5,
+          "amount": 2
+        }
+      ],
+      "source": "1515 耀嘉音 星魂 3：战技等级+2，天赋等级+2（数据 skill_add_level: 151502/151504/151505 各 +2）",
+      "_note": "151505（槽 5 零号连线）由 skill_id 单独 +2；它是无 SkillType 的数据槽，读参用 skill_param slot 5。"
+    },
+    {
+      "on": "BATTLE_START",
+      "id": "eidolon5_level_raises",
+      "min_eidolon": 5,
+      "do": [
+        {
+          "op": "RAISE_SKILL_LEVEL",
+          "skill": "ULTRA",
+          "amount": 2
+        },
+        {
+          "op": "RAISE_SKILL_LEVEL",
+          "skill": "COMMON",
+          "amount": 1
+        },
+        {
+          "op": "RAISE_SKILL_LEVEL",
+          "skill_id": 8,
+          "amount": 1
+        },
+        {
+          "op": "RAISE_SKILL_LEVEL",
+          "skill_id": 10,
+          "amount": 1
+        },
+        {
+          "op": "RAISE_SKILL_LEVEL",
+          "skill_id": 12,
+          "amount": 1
+        }
+      ],
+      "source": "1515 耀嘉音 星魂 5：终结技等级+2，普攻等级+1（数据 skill_add_level: 151503 +2、151501/151508/151510/151512 各 +1）",
+      "_note": "普攻组的 COMMON 与三个数据槽（8/10/12）分别抬一级；CAST_SKILL 从 COMMON 的基础等级取行，再由数据槽升级应用 +1，不重复。"
+    },
+    {
+      "on": "BATTLE_START",
+      "id": "trace_fantasia_scale_crit_rate",
+      "do": [
+        {
+          "op": "MODIFY_ATTR",
+          "attribute": "CRIT_CHANCE",
+          "percent": 0.5,
+          "permanent": true,
+          "target": "self"
+        }
+      ],
+      "source": "1515 耀嘉音 行迹 幻想音阶 (1515101): 「暴击率提高#1[i]%。」",
+      "_note": "暴击率 +50%（分数 0.5）。"
+    },
+    {
+      "on": "BATTLE_START",
+      "id": "trace_fantasia_scale_crit_damage",
+      "do": [
+        {
+          "op": "MODIFY_ATTR",
+          "attribute": "CRIT_ATTACK",
+          "permanent": true,
+          "target": "self",
+          "value_live": true,
+          "value": {
+            "type": "mul",
+            "inputs": [
+              {
+                "type": "min",
+                "inputs": [
+                  {
+                    "type": "steps",
+                    "counter": "ATTACK-2000",
+                    "step": 200
+                  },
+                  {
+                    "type": "const",
+                    "value": 10
+                  }
+                ]
+              },
+              {
+                "type": "const",
+                "value": 0.2
+              }
+            ]
+          }
+        }
+      ],
+      "source": "1515 耀嘉音 行迹 幻想音阶 (1515101): 「耀嘉音的攻击力大于#2[i]时，每超过#3[i]点攻击力可使自身暴击伤害提高#4[i]%，最多提高#5[i]%。」",
+      "_note": "① 阈值 2000，每超 200 点 +20% 暴伤，最多 10 档 = 200%；② steps provider 的 counter 写成 ATTACK-2000（CounterSteps 的阈值语法），atk≤2000 时 0 档；③ value_live: true 让在每次读取属性时按当前攻击力重算，吃得到战斗中攻击力变化。"
+    },
+    {
+      "on": "BATTLE_START",
+      "id": "talent_basic_damage_boost_per_syncopation",
+      "do": [
+        {
+          "op": "MODIFY_ATTR",
+          "attribute": "BASIC_ATTACK_DAMAGE_BOOST",
+          "permanent": true,
+          "target": "all_allies",
+          "percent_from_skill_param": "TALENT:0",
+          "per_stack": "self_stacks:char:1515/syncopation",
+          "per_stack_cap": 10,
+          "per_stack_live": true
+        }
+      ],
+      "source": "1515 耀嘉音 天赋 弹奏银河的讯息 (151504): 「每个【切分音】使我方全体目标普攻造成的伤害提高#1[f1]%…最多可获得#3[i]个【切分音】。」",
+      "_note": "「每个切分音…普攻伤害提高 5%」= 常驻的 BASIC_ATTACK_DAMAGE_BOOST 修饰，按 self_stacks:【切分音】实时缩放、最多计 10 层（per_stack_cap 10）；份额读天赋行参数 0（随技能等级）。all_allies 包含她自己。"
+    },
+    {
+      "on": "BATTLE_START",
+      "id": "eidolon2_crit_damage_per_syncopation",
+      "min_eidolon": 2,
+      "do": [
+        {
+          "op": "MODIFY_ATTR",
+          "attribute": "CRIT_ATTACK",
+          "permanent": true,
+          "target": "all_allies",
+          "percent": 0.04,
+          "per_stack": "self_stacks:char:1515/syncopation",
+          "per_stack_cap": 10,
+          "per_stack_live": true
+        }
+      ],
+      "source": "1515 耀嘉音 星魂 2 夕阳落入她眼眸: 「每个【切分音】额外使我方全体目标暴击伤害提高#2[i]%，最多提高#3[i]%。」 参数 = [0.12, 0.04, 0.4]",
+      "_note": "每个【切分音】使全体目标暴伤 +4%，封顶 10 层 = 40%；per_stack_live 跟着层数走。"
+    },
+    {
+      "on": "BATTLE_START",
+      "id": "eidolon6_starts_with_ten_syncopation",
+      "min_eidolon": 6,
+      "do": [
+        {
+          "op": "ADD_STACK",
+          "buff": "char:1515/syncopation",
+          "amount": 10,
+          "max_stacks": 10,
+          "turns": 3,
+          "target": "self"
+        }
+      ],
+      "source": "1515 耀嘉音 星魂 6 直到舞台亮灯: 「战斗开始时，耀嘉音获得#4[i]个【切分音】。」 参数 = [0.2, 240, 4, 10]",
+      "_note": "开场直接拿 10 个【切分音】（上限 10）；每个层仍是天赋的 3 回合寿命。"
+    },
+    {
+      "on": "ALLY_ATTACK",
+      "id": "talent_syncopation_on_ally_attack",
+      "when": [
+        "actor is_ally"
+      ],
+      "do": [
+        {
+          "op": "ADD_STACK",
+          "buff": "char:1515/syncopation",
+          "amount": 1,
+          "max_stacks": 10,
+          "turns": 3,
+          "target": "self"
+        }
+      ],
+      "source": "1515 耀嘉音 天赋 弹奏银河的讯息 (151504): 「我方目标攻击敌方时，耀嘉音获得1个【切分音】，…该效果持续#2[i]回合…最多可获得#3[i]个【切分音】。」",
+      "_note": "ALLY_ATTACK 每个我方单位的攻击各发一次（含她自己，含强化普攻与追击规则伤害所触发的攻击）。每次 +1 层，最多 10，每层持续 3 回合（逐层独立的 StackBuff 计时，对应原技能每个【切分音】各有生命周期）。"
+    },
+    {
+      "on": "ALLY_ATTACK",
+      "id": "trace_nevernight_extra_syncopation_on_basic",
+      "when": [
+        "actor is_ally",
+        "from_skill COMMON"
+      ],
+      "do": [
+        {
+          "op": "ADD_STACK",
+          "buff": "char:1515/syncopation",
+          "amount": 1,
+          "max_stacks": 10,
+          "turns": 3,
+          "target": "self"
+        }
+      ],
+      "source": "1515 耀嘉音 行迹 不夜巡演 (1515103): 「我方目标施放普攻时，耀嘉音额外获得#2[i]个【切分音】…」",
+      "_note": "「施放普攻时」= from_skill COMMON（强化普攻的 AttackType 也是 Normal，同样计入）。与天赋那条各给 1 个，所以普攻一共 +2。"
+    },
+    {
+      "on": "DEALING_DAMAGE",
+      "id": "trace_nevernight_all_damage_boost_with_syncopation",
+      "when": [
+        "actor is_ally",
+        "self_stacks:char:1515/syncopation >= 1"
+      ],
+      "do": [
+        {
+          "op": "BOOST_DAMAGE",
+          "percent": 0.4,
+          "target": "self"
+        }
+      ],
+      "source": "1515 耀嘉音 行迹 不夜巡演 (1515103): 「拥有【切分音】时，我方全体目标造成的伤害提高#1[i]%。」",
+      "_note": "「拥有切分音时」= self_stacks >= 1（规则主人耀嘉音的层数）；逐发在 DEALING_DAMAGE 上给这一发 +40% 增伤（我方单位 actor is_ally），不落成可能被同属性修饰替换的常驻 buff。"
+    },
+    {
+      "on": "CAST_SETUP",
+      "id": "skill_attack_buff",
+      "max_eidolon": 1,
+      "when": [
+        "actor == self",
+        "from_skill SKILL"
+      ],
+      "do": [
+        {
+          "op": "MODIFY_ATTR",
+          "attribute": "ATTACK",
+          "value": {
+            "type": "add",
+            "inputs": [
+              {
+                "type": "mul",
+                "inputs": [
+                  {
+                    "type": "attr",
+                    "attribute": "ATTACK",
+                    "whose": "owner"
+                  },
+                  {
+                    "type": "skill_param",
+                    "skill": "SKILL",
+                    "index": 0
+                  }
+                ]
+              },
+              {
+                "type": "skill_param",
+                "skill": "SKILL",
+                "index": 2
+              }
+            ]
+          },
+          "turns": 3,
+          "ticks_on": "self",
+          "target": "all_allies"
+        }
+      ],
+      "source": "1515 耀嘉音 战技 虹光为你闪耀 (151502): 「使我方全体目标攻击力提高，提高数值相当于耀嘉音攻击力的#1[i]%+#3[i]点…持续#2[i]回合，自身每回合开始时持续回合数减1。」",
+      "_note": "① 「攻击力提高 X% + Y」是固定点数，不是按目标的百分比：value = 耀嘉音攻击力 × SKILL:0 + SKILL:2（都是绝对值）；② all_allies；③ 持续 3 回合、按耀嘉音自己的回合递减 = ticks_on self；④ 星魂2 的额外 12% 让这条由下面 eidolon2 版本替换（互斥：这条 max_eidolon 1）。"
+    },
+    {
+      "on": "CAST_SETUP",
+      "id": "eidolon2_skill_attack_buff",
+      "min_eidolon": 2,
+      "when": [
+        "actor == self",
+        "from_skill SKILL"
+      ],
+      "do": [
+        {
+          "op": "MODIFY_ATTR",
+          "attribute": "ATTACK",
+          "value": {
+            "type": "add",
+            "inputs": [
+              {
+                "type": "mul",
+                "inputs": [
+                  {
+                    "type": "attr",
+                    "attribute": "ATTACK",
+                    "whose": "owner"
+                  },
+                  {
+                    "type": "add",
+                    "inputs": [
+                      {
+                        "type": "skill_param",
+                        "skill": "SKILL",
+                        "index": 0
+                      },
+                      {
+                        "type": "const",
+                        "value": 0.12
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "skill_param",
+                "skill": "SKILL",
+                "index": 2
+              }
+            ]
+          },
+          "turns": 3,
+          "ticks_on": "self",
+          "target": "all_allies"
+        }
+      ],
+      "source": "1515 耀嘉音 星魂 2 夕阳落入她眼眸: 「战技使我方全体目标的攻击力额外提高，提高数值等同于耀嘉音攻击力的#1[i]%。」",
+      "_note": "星魂2 后战技那一条攻击力加成变成 0.24×ATK+300 + 0.12×ATK，写成同一个 value，避免两条同属性的修饰互相替换。"
+    },
+    {
+      "on": "CAST_SETUP",
+      "id": "skill_enhances_basic_to_cadenza",
+      "when": [
+        "actor == self",
+        "from_skill SKILL"
+      ],
+      "do": [
+        {
+          "op": "REPLACE_SKILL",
+          "skill": "COMMON",
+          "remove": true,
+          "target": "self"
+        },
+        {
+          "op": "REPLACE_SKILL",
+          "skill": "COMMON",
+          "skill_id": 8,
+          "permanent": true,
+          "target": "self"
+        },
+        {
+          "op": "APPLY_BUFF",
+          "buff": "char:1515/cadenza",
+          "turns": 3,
+          "target": "self"
+        }
+      ],
+      "source": "1515 耀嘉音 战技 虹光为你闪耀 (151502): 「…同时使耀嘉音普攻强化为【高歌，倾落华彩】，持续#2[i]回合，自身每回合开始时持续回合数减1。」",
+      "_note": "① 安装：COMMON 槽替换为数据槽 8（151508 高歌，倾落华彩，全体 160% 量子 / 破韧 60）；② 先 remove 再 install，让重复施放能刷新；③ 3 回合寿命记在 cadenza 状态上（REPLACE_SKILL 的 turns 在这个引擎里不落计时，见下方 cadenza_ends_restores_basic），状态结束还原普攻；④ 强度行参数随普攻槽的当前等级（星魂5 +1）。"
+    },
+    {
+      "on": "STATE_ENDED",
+      "id": "cadenza_ends_restores_basic",
+      "when": [
+        "actor == self",
+        "self state_ended char:1515/cadenza"
+      ],
+      "do": [
+        {
+          "op": "REPLACE_SKILL",
+          "skill": "COMMON",
+          "remove": true,
+          "target": "self"
+        }
+      ],
+      "source": "1515 耀嘉音 战技 虹光为你闪耀 (151502): 「…使耀嘉音普攻强化为【高歌，倾落华彩】，持续#2[i]回合，自身每回合开始时持续回合数减1。」",
+      "_note": "【切分音】式 3 回合计时由伴生状态 char:1515/cadenza 承担；它一结束就把 COMMON 的强化替换取下，恢复【旋足，跃动轻音】。"
+    },
+    {
+      "on": "BATTLE_START",
+      "id": "technique_autocasts_skill",
+      "when": [
+        "self has_state sys:technique"
+      ],
+      "do": [
+        {
+          "op": "CAST_SKILL",
+          "skill": "SKILL",
+          "target": "self"
+        }
+      ],
+      "source": "1515 耀嘉音 秘技 游梦序曲 (151507): 「使用秘技后，使下一次战斗开始时自动触发1次战技，此次触发不消耗战技点。」",
+      "_note": "门槛 self has_state 秘技；CAST_SKILL 本身不付战技点（承诺的不消耗战技点）。skill_effects.json 的 1515/2 = Rules 让这条命令施放可由规则表交付。"
+    },
+    {
+      "on": "CAST_SETUP",
+      "id": "ult_opens_zone_and_vulnerability",
+      "when": [
+        "actor == self",
+        "from_skill ULTRA"
+      ],
+      "do": [
+        {
+          "op": "APPLY_BUFF",
+          "buff": "char:1515/zone",
+          "turns": 4,
+          "target": "self"
+        },
+        {
+          "op": "MODIFY_DAMAGE_TAKEN",
+          "percent_from_skill_param": "ULTRA:2",
+          "turns": 4,
+          "ticks_on": "self",
+          "target": "all_enemies"
+        }
+      ],
+      "source": "1515 耀嘉音 终结技 星夜的安可曲 (151503): 「展开结界，并对敌方全体造成…伤害。结界持续#2[i]回合，自身每回合开始时结界持续回合数减1。结界持续期间，使敌方全体受到的伤害提高#3[i]%…」",
+      "_note": "① APPLY_BUFF zone 4 回合挂在耀嘉音自己身上（「结界持续期间」的门，各类承接规则读 self has_state zone）；② all_enemies 的易伤 +32%（ULTRA:2）4 回合、ticks_on self，与结界同寿；③ 挂 CAST_SETUP 是为了让这次终结技自己的伤害也吃得到易伤（文本先「展开结界」再造成伤害）。"
+    },
+    {
+      "on": "CAST_SETUP",
+      "id": "eidolon6_zone_res_pen",
+      "min_eidolon": 6,
+      "when": [
+        "actor == self",
+        "from_skill ULTRA"
+      ],
+      "do": [
+        {
+          "op": "MODIFY_ATTR",
+          "attribute": "RESISTANCE_REDUCTION",
+          "percent": 0.2,
+          "turns": 4,
+          "ticks_on": "self",
+          "target": "all_allies"
+        }
+      ],
+      "source": "1515 耀嘉音 星魂 6 直到舞台亮灯: 「结界持续期间，我方全体目标全属性抗性穿透提高#1[i]%。」 参数 = [0.2, 240, 4, 10]",
+      "_note": "与结界同时挂上、同样 4 回合 + ticks_on self ⇒ 同寿；all_allies 全属性抗性穿透 +20%（RESISTANCE_REDUCTION 是全属性那个槽）。"
+    },
+    {
+      "on": "ALLY_ATTACK",
+      "id": "zone_after_basic_deals_additional_damage",
+      "when": [
+        "self has_state char:1515/zone",
+        "actor is_ally",
+        "!actor is_summon",
+        "from_skill COMMON"
+      ],
+      "do": [
+        {
+          "op": "DAMAGE",
+          "scale": "self_attr:ATTACK",
+          "percent_from_skill_param": "ULTRA:3",
+          "element": "Quantum",
+          "damage_type": "ADDITIONAL",
+          "target": "all_hit_enemies"
+        }
+      ],
+      "source": "1515 耀嘉音 终结技 星夜的安可曲 (151503): 「…我方角色施放普攻攻击敌方后，耀嘉音对本次普攻击中的目标造成1次等同于耀嘉音#4[i]%攻击力的量子属性附加伤害。」",
+      "_note": "① 结界在场（self has_state zone）；② 「我方角色施放普攻」= ally_attack 上 actor is_ally 且不是召唤物、from_skill COMMON（强化/commanded 普攻的 AttackType 也是 Normal）；③ 目标是「本次普攻击中的目标」= all_hit_enemies；④ 伤害是耀嘉音的 40% 攻击力（ULTRA:3）×量子，标 ADDITIONAL（附加伤害，不算一次攻击）；⑤ 挂 ALLY_ATTACK 而不是 ATTACK_FINISHED：后者的 fromCast 是 null，from_skill COMMON 永远判假（这一句只需要命中集合，两个事件都有）。"
+    },
+    {
+      "on": "ATTACK_FINISHED",
+      "id": "eidolon1_true_damage_on_zone_basic",
+      "min_eidolon": 1,
+      "when": [
+        "self has_state char:1515/zone",
+        "actor is_ally",
+        "!actor is_summon",
+        {
+          "type": "any_of",
+          "terms": [
+            {
+              "type": "event",
+              "json": {
+                "from_skill_id": 1
+              }
+            },
+            {
+              "type": "event",
+              "json": {
+                "from_skill_id": 8
+              }
+            },
+            {
+              "type": "event",
+              "json": {
+                "from_skill_id": 10
+              }
+            },
+            {
+              "type": "event",
+              "json": {
+                "from_skill_id": 12
+              }
+            },
+            {
+              "type": "event",
+              "json": {
+                "from_skill_id": 18
+              }
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "op": "DAMAGE",
+          "value": {
+            "type": "mul",
+            "inputs": [
+              {
+                "type": "event_amount"
+              },
+              {
+                "type": "const",
+                "value": 0.24
+              }
+            ]
+          },
+          "element": "Quantum",
+          "damage_type": "TRUE",
+          "target": "highest_hp_attack_hit"
+        }
+      ],
+      "source": "1515 耀嘉音 星魂 1 用鼓点，让群星律动: 「结界持续期间，我方角色施放造成普攻伤害的攻击后，对命中目标中当前生命值最高的目标额外造成1次等同于本次攻击总伤害值#1[i]%的真实伤害。」 参数 = [0.24, 20]",
+      "_note": "① 与上一条同一触发前提（结界、我方普攻）；ATTACK_FINISHED 的 fromCast 为 null，所以「普攻」用数据的全部 Normal 攻击槽 {1,8,10,12,18} 的 from_skill_id 析取表达；② value = event_amount × 0.24，即本次攻击已结算的总伤害的 24%；damage_type TRUE（真实伤害跳过各区）；③ 「命中目标中当前生命值最高」= highest_hp_attack_hit。"
+    },
+    {
+      "on": "CAST_SETUP",
+      "id": "trace_filigree_aria_energy_ten",
+      "when": [
+        "actor == self",
+        "from_skill_id == 8",
+        "eidolon < 1"
+      ],
+      "do": [
+        {
+          "op": "GAIN_ENERGY",
+          "amount": 10,
+          "target": "self"
+        }
+      ],
+      "source": "1515 耀嘉音 行迹 鎏金乐章 (1515102): 「施放【高歌，倾落华彩】时额外恢复#1[i]点能量。」",
+      "_note": "高歌，倾落华彩 = 数据槽 8（151508）；CAST_SETUP + from_skill_id == 8 命中每次施放（含零号连线自动施放）。星魂1 未解锁时 +10。"
+    },
+    {
+      "on": "CAST_SETUP",
+      "id": "eidolon1_filigree_aria_energy_twenty",
+      "min_eidolon": 1,
+      "when": [
+        "actor == self",
+        "from_skill_id == 8"
+      ],
+      "do": [
+        {
+          "op": "GAIN_ENERGY",
+          "amount": 20,
+          "target": "self"
+        }
+      ],
+      "source": "1515 耀嘉音 星魂 1: 「行迹【鎏金乐章】的能量恢复效果提高至#2[i]点。」 参数 = [0.24, 20]",
+      "_note": "星魂1 把鎏金乐章的额外回能由 10 提到 20（两条互斥，本条 min_eidolon 1 覆盖上一条）。"
+    },
+    {
+      "on": "DEALING_DAMAGE",
+      "id": "eidolon4_cadenza_multiplier",
+      "min_eidolon": 4,
+      "when": [
+        "actor == self",
+        "from_skill_id == 8"
+      ],
+      "do": [
+        {
+          "op": "MULTIPLY_DAMAGE",
+          "value": {
+            "type": "const",
+            "value": 0.6
+          }
+        }
+      ],
+      "source": "1515 耀嘉音 星魂 4 一人的日子两面微糊: 「【高歌，倾落华彩】的伤害倍率提高原倍率的#2[i]%，终结技的伤害倍率提高原倍率的#1[i]%。」 参数 = [1, 0.6]",
+      "_note": "对数据槽 8 的每一发在基本倍率层 ×1.6（MULTIPLY_DAMAGE）——不是增伤桶。"
+    },
+    {
+      "on": "DEALING_DAMAGE",
+      "id": "eidolon4_ult_multiplier",
+      "min_eidolon": 4,
+      "when": [
+        "actor == self",
+        "from_category ULTRA"
+      ],
+      "do": [
+        {
+          "op": "MULTIPLY_DAMAGE",
+          "value": {
+            "type": "const",
+            "value": 1.0
+          }
+        }
+      ],
+      "source": "1515 耀嘉音 星魂 4 一人的日子两面微糊: 「终结技的伤害倍率提高原倍率的#1[i]%。」",
+      "_note": "她自己的终结技每一发在基本倍率层 ×(1+1.0)=×2。"
+    },
+    {
+      "on": "ULT_CAST",
+      "id": "eidolon6_ult_counts_one",
+      "min_eidolon": 6,
+      "when": [
+        "actor == self"
+      ],
+      "do": [
+        {
+          "op": "GAIN_RESOURCE",
+          "resource": "char:1515/ult_count",
+          "amount": 1,
+          "target": "self"
+        }
+      ],
+      "source": "1515 耀嘉音 星魂 6: 「耀嘉音施放终结技后固定恢复#2[i]点能量，每施放#3[i]次终结技后可再次触发该效果。」 参数 = [0.2, 240, 4, 10]",
+      "_note": "每施放一次终结技把 ult_count +1（上限 4 在资源声明）。"
+    },
+    {
+      "on": "RESOURCE_CHANGED",
+      "id": "eidolon6_ult_energy_every_four",
+      "min_eidolon": 6,
+      "when": [
+        "resource_changed:char:1515/ult_count",
+        "self_resource:char:1515/ult_count >= 4",
+        "self_resource_before:char:1515/ult_count < 4"
+      ],
+      "do": [
+        {
+          "op": "GAIN_ENERGY",
+          "amount": 240,
+          "fixed": true,
+          "target": "self"
+        },
+        {
+          "op": "SPEND_RESOURCE",
+          "resource": "char:1515/ult_count",
+          "amount": 4,
+          "target": "self"
+        }
+      ],
+      "source": "1515 耀嘉音 星魂 6: 「耀嘉音施放终结技后固定恢复#2[i]点能量，每施放#3[i]次终结技后可再次触发该效果。」 参数 = [0.2, 240, 4, 10]",
+      "_note": "「每施放 4 次终结技后」按数据实现为计数到 4 时触发：固定恢复 240 点能量（fixed: true，不吃回能效率）并把计数清零。"
+    },
+    {
+      "on": "ULT_CAST",
+      "id": "zero_link_when_astra_ults",
+      "when": [
+        "actor == self",
+        "any_ally has_cid 1514"
+      ],
+      "do": [
+        {
+          "op": "DISPEL",
+          "kind": "control",
+          "target": "ally_cid:1514"
+        },
+        {
+          "op": "CAST_SKILL",
+          "skill": "COMMON",
+          "skill_id": 8,
+          "target": "self"
+        },
+        {
+          "op": "CAST_SKILL",
+          "skill": "COMMON",
+          "skill_id": 12,
+          "target": "ally_cid:1514"
+        },
+        {
+          "op": "CAST_SKILL",
+          "skill": "COMMON",
+          "skill_id": 18,
+          "target": "ally_cid:1514"
+        }
+      ],
+      "source": "1515 耀嘉音 天赋·强化 零号连线 (151505): 「队伍中包含艾莲时：耀嘉音施放终结技后，解除艾莲的控制类负面状态，随后触发【零号连线】，自动施放1次【高歌，倾落华彩】，再立即触发艾莲的【利齿修剪法】，使艾莲额外获得1点【咬合力】。该次【利齿修剪法】的攻击结束后，再触发1次艾莲的【冰海潜游式】。」",
+      "_note": "① 门槛: actor==self + any_ally has_cid 1514；② 解除控制类负面（DISPEL kind control）；③ 自动施放耀嘉音自己的【高歌，倾落华彩】= 数据槽 8（151508），不付战技点；④ 命令艾莲施放【利齿修剪法】= 数据槽 12（151412，技能表里参数为空、以 param_slot:1 别名同一动态哈希的普攻行）；⑤ 命令艾莲施放【冰海潜游式】= 数据槽 18（151418）——三条 CAST_SKILL 按文本顺序滚动，逐步同步开奖的「该次攻击结束后」；⑥ 额外 1 点咬合力由 1514 的 zero_link_saw_teeth_extra_bite 规则交付。"
+    },
+    {
+      "on": "ULT_CAST",
+      "id": "zero_link_astra_ult_extra_energy_without_ellen",
+      "when": [
+        "actor == self",
+        "allies_with_cid:1514 == 0"
+      ],
+      "do": [
+        {
+          "op": "GAIN_ENERGY",
+          "amount": 40,
+          "target": "self"
+        }
+      ],
+      "source": "1515 耀嘉音 天赋·强化 零号连线 (151505): 「队伍中不包含艾莲时：耀嘉音施放终结技后额外恢复#1[i]点能量。」",
+      "_note": "队伍里没有艾莲时，终结技后额外回 40 能量（allis_with_cid:1514 == 0 的反例半边）。"
+    },
+    {
+      "on": "ULT_CAST",
+      "id": "feast_after_astra_zero_link",
+      "when": [
+        "actor == self",
+        "any_ally has_cid 1514",
+        "ally_eidolon:1514 >= 6",
+        "any_ally has_state char:1514/feast"
+      ],
+      "do": [
+        {
+          "op": "REMOVE_STACK",
+          "buff": "char:1514/feast",
+          "amount": 1,
+          "target": "ally_cid:1514"
+        },
+        {
+          "op": "EXTRA_TURN",
+          "target": "ally_cid:1514"
+        },
+        {
+          "op": "GAIN_RESOURCE",
+          "resource": "char:1514/bite",
+          "amount": 6,
+          "target": "ally_cid:1514"
+        }
+      ],
+      "source": "1514 艾莲 星魂 6 吃饱睡饱免打扰: 「持有【狂宴时刻】时，艾莲回合结束或【零号连线】结束后，立即消耗#1[i]层【狂宴时刻】，使艾莲获得1个可插入施放终结技的额外回合，并获得#3[i]点【咬合力】。」",
+      "_note": "耀嘉音开大这一半的「零号连线结束后」：排在 zero_link_when_astra_ults 之后，等连线三连施放结束，再替艾莲消耗 1 层狂宴时刻、给艾莲额外回合并回 6 点咬合力（条件读 ally_eidolon:1514 与任何友方持有 feast）。"
+    }
+  ]
+}

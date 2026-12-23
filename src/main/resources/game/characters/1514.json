@@ -1,0 +1,1106 @@
+{
+  "schema": 1,
+  "character": 1514,
+  "skill_levels": {
+    "COMMON": 6,
+    "SKILL": 10,
+    "ULTRA": 10,
+    "TALENT": 10
+  },
+  "_status": "partial",
+  "_gaps": [
+    "⭐ 多段伤害的分裂比未写入 `skill_effects.json` 的 `segments`：战技 10 段（四段 0.1 + 末段 0.6 交替）与强化普攻 2 段（0.3/0.7）目前按同总额的单段实例结算，总倍率不变，但逐段暴击的分布未建模。"
+  ],
+  "resources": [
+    {
+      "id": "char:1514/bite",
+      "max": 6,
+      "initial": 0,
+      "source": "1514 艾莲 天赋 邦布帮帮 (151404): 「艾莲拥有6点【咬合力】上限」",
+      "note": "上限 6 是正文原话；初值 0（开局 3 点由行迹 潜水状态 BATTLE_START 给）。"
+    },
+    {
+      "id": "char:1514/e6_res_pen_layer",
+      "max": 1,
+      "initial": 0,
+      "source": "1514 艾莲 星魂 6: 「本次【冰海潜游式】造成的所有伤害冰属性抗性穿透提高#4[i]%。」 参数 = [1, 2, 6, 0.2]",
+      "note": "星魂 6 的额外 20% 冰抗穿透层（BATTLE_START 置 1，供 eidolon_ice_res_pen_on_dive 的 value 读）。"
+    }
+  ],
+  "rules": [
+    {
+      "on": "BATTLE_START",
+      "id": "eidolon3_level_raises",
+      "min_eidolon": 3,
+      "do": [
+        {
+          "op": "RAISE_SKILL_LEVEL",
+          "skill": "SKILL",
+          "amount": 2
+        },
+        {
+          "op": "RAISE_SKILL_LEVEL",
+          "skill": "TALENT",
+          "amount": 2
+        },
+        {
+          "op": "RAISE_SKILL_LEVEL",
+          "skill_id": 5,
+          "amount": 2
+        }
+      ],
+      "source": "1514 艾莲 星魂 3：战技等级+2，天赋等级+2（数据 skill_add_level: 151402/151404/151405 各 +2）",
+      "_note": "151405（槽 5，零号连线）由 skill_id 单独抬；其参数第 1 项 = 零号连线弹射倍率，所以必须跟着天赋 +2。"
+    },
+    {
+      "on": "BATTLE_START",
+      "id": "eidolon5_level_raises",
+      "min_eidolon": 5,
+      "do": [
+        {
+          "op": "RAISE_SKILL_LEVEL",
+          "skill": "ULTRA",
+          "amount": 2
+        },
+        {
+          "op": "RAISE_SKILL_LEVEL",
+          "skill": "COMMON",
+          "amount": 1
+        },
+        {
+          "op": "RAISE_SKILL_LEVEL",
+          "skill_id": 8,
+          "amount": 1
+        },
+        {
+          "op": "RAISE_SKILL_LEVEL",
+          "skill_id": 10,
+          "amount": 1
+        },
+        {
+          "op": "RAISE_SKILL_LEVEL",
+          "skill_id": 12,
+          "amount": 1
+        },
+        {
+          "op": "RAISE_SKILL_LEVEL",
+          "skill_id": 18,
+          "amount": 1
+        }
+      ],
+      "source": "1514 艾莲 星魂 5：终结技等级+2，普攻等级+1（数据 skill_add_level: 151403 +2、151401/151408/151410/151412/151418 各 +1）",
+      "_note": "普攻组五条数据行（槽 1/8/10/12/18）的实际等级来自同一棵技能树 Point01；COMMON 与四个数据槽分别抬一级，CAST_SKILL 以 COMMON 的基础等级取行，再由 skillLevel 的应用数据槽升级，不重复加。"
+    },
+    {
+      "on": "BATTLE_START",
+      "id": "summon_sharkboo_at_start",
+      "do": [
+        {
+          "op": "SUMMON",
+          "memosprite_name": "鲨牙布",
+          "panel_less": true,
+          "summon_speed": 200
+        }
+      ],
+      "source": "1514 艾莲 天赋 邦布帮帮 (151404): 「战斗开始时召唤【鲨牙布】，【鲨牙布】初始拥有#1[i]点速度。」 param Lv10 = [200, 6, 1]",
+      "_note": "【鲨牙布】是非面板召唤物（无独立生命/攻击面板，伤害按艾莲攻击力）；200 点是槽 4 参数第一项，全等级 200。它是独立行动条上的召唤物，自己回合行动（TURN_START + actor is_my_summon）。"
+    },
+    {
+      "on": "BATTLE_START",
+      "id": "trace_diving_start_three_bite",
+      "do": [
+        {
+          "op": "GAIN_RESOURCE",
+          "resource": "char:1514/bite",
+          "amount": 3,
+          "target": "self"
+        }
+      ],
+      "source": "1514 艾莲 行迹 潜水状态 (1514102): 「战斗开始时，艾莲获得#1[i]点【咬合力】。」 参数 = [3, 0.1, 2]",
+      "_note": "开局 3 点咬合力（上限 6 在 resources 声明）。"
+    },
+    {
+      "on": "BATTLE_START",
+      "id": "basic_becomes_ice_sea_diving_at_three",
+      "when": [
+        "self_resource:char:1514/bite >= 3"
+      ],
+      "do": [
+        {
+          "op": "REPLACE_SKILL",
+          "skill": "COMMON",
+          "skill_id": 8,
+          "permanent": true,
+          "target": "self"
+        }
+      ],
+      "source": "1514 艾莲 强化普攻 冰海潜游式 (151408): 「激活条件：当【咬合力】大于等于3时激活【冰海潜游式】」",
+      "_note": "开局涨到 3 点后普通普攻（槽 1）被强化普攻（数据槽 8）替换；此规则排在开局加层的规则之后。"
+    },
+    {
+      "on": "BATTLE_START",
+      "id": "technique_roaming_hunt",
+      "when": [
+        "self has_state sys:technique"
+      ],
+      "do": [
+        {
+          "op": "GAIN_RESOURCE",
+          "resource": "char:1514/bite",
+          "amount": 3,
+          "target": "self"
+        },
+        {
+          "op": "GAIN_ENERGY",
+          "amount": 10,
+          "target": "self"
+        },
+        {
+          "op": "DAMAGE",
+          "skill": "TECHNIQUE",
+          "damage_param": 3,
+          "element": "Ice",
+          "target": "all_enemies"
+        }
+      ],
+      "source": "1514 艾莲 秘技 狩猎巡游 (151407): 「主动攻击敌人进入战斗后，使自身获得#2[i]点【咬合力】并恢复#3[i]点能量，并对敌方全体造成等同于艾莲#4[i]%攻击力的冰属性伤害。」 行参数 = [20, 3, 10, 0.5]",
+      "_note": "① 门槛 self has_state 秘技；② 咬合力 +3、能量 +10；③ 全体 50% 冰伤 = 槽 7 参数索引 3（damage_param，按技能行读）；④ 「配合破韧值：单体60」的秘技开场削韧由引擎默认路径（槽 7 stance_list.single）完成，这条 DAMAGE 不写 stance，免得扣两次。⚠ 20 秒【巡游】的移动/格挡属地图层，不建模。"
+    },
+    {
+      "on": "RESOURCE_CHANGED",
+      "id": "resource_change_swaps_basic",
+      "when": [
+        "resource_changed:char:1514/bite",
+        "self_resource:char:1514/bite >= 3"
+      ],
+      "do": [
+        {
+          "op": "REPLACE_SKILL",
+          "skill": "COMMON",
+          "skill_id": 8,
+          "permanent": true,
+          "target": "self"
+        }
+      ],
+      "source": "1514 艾莲 强化普攻 冰海潜游式 (151408): 「激活条件：当【咬合力】大于等于3时激活【冰海潜游式】」",
+      "_note": "咬合力跨到 3 起，把 COMMON 换成槽 8；重复安装同一替换是 no-op。"
+    },
+    {
+      "on": "RESOURCE_CHANGED",
+      "id": "resource_change_restores_basic",
+      "when": [
+        "resource_changed:char:1514/bite",
+        "self_resource:char:1514/bite < 3"
+      ],
+      "do": [
+        {
+          "op": "REPLACE_SKILL",
+          "skill": "COMMON",
+          "remove": true,
+          "target": "self"
+        }
+      ],
+      "source": "1514 艾莲 强化普攻 冰海潜游式 (151408): 「激活条件：当【咬合力】大于等于3时激活【冰海潜游式】」（反面：不足3点是普通普攻）",
+      "_note": "咬合力降到 2 以下（强化普攻消耗完后）取下替换，恢复普通普攻【利齿修剪法】。"
+    },
+    {
+      "on": "RESOURCE_CHANGED",
+      "id": "dive_cap_overflow_advances",
+      "per_turn": 2,
+      "when": [
+        "resource_changed:char:1514/bite",
+        "self_resource_before:char:1514/bite >= 6",
+        "self_resource:char:1514/bite >= 6"
+      ],
+      "do": [
+        {
+          "op": "ADVANCE",
+          "percent": 0.1,
+          "target": "self"
+        }
+      ],
+      "source": "1514 艾莲 行迹 潜水状态 (1514102): 「当【咬合力】达到上限后，艾莲每额外获得#1[i]点【咬合力】，使艾莲行动提前#2[i]%，该效果艾莲每回合可触发#3[i]次，艾莲自身回合结束时重置该次数。」 参数 = [3, 0.1, 2]",
+      "_note": "「达到上限后每额外获得 1 点」= GAIN_RESOURCE 在 6 层封顶后仍发出 RESOURCE_CHANGED，此刻变化前后都是 6（实际入账 0）⇒ 用 self_resource_before >= 6 与当前 >= 6 同时成立识别这一次“溢出获取”。每回合最多 2 次（per_turn: 2）；「自身回合结束时重置」由下一条 TURN_END 规则用 RESET_TRIGGER_LIMIT 显式清零。"
+    },
+    {
+      "on": "TURN_END",
+      "id": "trace_diving_resets_advance_uses_at_turn_end",
+      "when": [
+        "actor == self"
+      ],
+      "do": [
+        {
+          "op": "RESET_TRIGGER_LIMIT",
+          "rule": "dive_cap_overflow_advances"
+        }
+      ],
+      "source": "1514 艾莲 行迹 潜水状态 (1514102): 「该效果艾莲每回合可触发#3[i]次，艾莲自身回合结束时重置该次数。」",
+      "_note": "引擎的 per_turn 在持有者回合开始时清零；原句说的是「回合结束时重置」，所以在她的 TURN_END 上再显式重置一次同名规则的限次。"
+    },
+    {
+      "on": "ALLY_ATTACK",
+      "id": "bite_from_other_ally_attack",
+      "when": [
+        "actor is_other_ally",
+        "!actor is_summon",
+        {
+          "type": "any_of",
+          "terms": [
+            {
+              "type": "event",
+              "json": {
+                "from_skill": "COMMON"
+              }
+            },
+            {
+              "type": "event",
+              "json": {
+                "from_skill": "SKILL"
+              }
+            },
+            {
+              "type": "event",
+              "json": {
+                "from_skill": "ULTRA"
+              }
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "op": "GAIN_RESOURCE",
+          "resource": "char:1514/bite",
+          "amount": 1,
+          "target": "self"
+        }
+      ],
+      "source": "1514 艾莲 天赋 邦布帮帮 (151404): 「我方角色施放普攻、战技、终结技进行攻击时，使艾莲获得#3[i]点【咬合力】。」「【冰海潜游式】无法触发【邦布帮帮】的效果获得【咬合力】。」 参数 Lv10 = [200, 6, 1]",
+      "_note": "① ALLY_ATTACK 对每个我方角色的攻击各发一次（这里管队友，艾莲自己的攻击是下一条）；② from_category 只认普攻/战技/终结技（用 from_skill 的 COMMON/SKILL/ULTRA）；③ 「我方角色」排除召唤物（!actor is_summon）。⚠ 不能对全体加 from_skill_id != 8：别的角色的普攻/高歌也用数据槽 8，误伤；只有艾莲自己的冰海潜游式要排除。"
+    },
+    {
+      "on": "ALLY_ATTACK",
+      "id": "bite_from_own_attack",
+      "when": [
+        "actor == self",
+        {
+          "type": "any_of",
+          "terms": [
+            {
+              "type": "event",
+              "json": {
+                "from_skill": "COMMON"
+              }
+            },
+            {
+              "type": "event",
+              "json": {
+                "from_skill": "SKILL"
+              }
+            },
+            {
+              "type": "event",
+              "json": {
+                "from_skill": "ULTRA"
+              }
+            }
+          ]
+        },
+        "from_skill_id != 8",
+        "from_skill_id != 10",
+        "from_skill_id != 18"
+      ],
+      "do": [
+        {
+          "op": "GAIN_RESOURCE",
+          "resource": "char:1514/bite",
+          "amount": 1,
+          "target": "self"
+        }
+      ],
+      "source": "1514 艾莲 天赋 邦布帮帮 (151404): 「我方角色施放普攻、战技、终结技进行攻击时，使艾莲获得#3[i]点【咬合力】。」「【冰海潜游式】无法触发【邦布帮帮】的效果获得【咬合力】。」",
+      "_note": "艾莲自己的普攻/战技/终结技攻击也给 1 点；唯独她自己的冰海潜游式（数据槽 8/10/18）不给（AttackType 同为 Normal，只能按 from_skill_id 区分；因为只有 actor==self 时要排，所以与队友那条分开写，避免误伤队友同槽位的普攻）。"
+    },
+    {
+      "on": "DEALING_DAMAGE",
+      "id": "trace_roaming_mode_source_crit",
+      "when": [
+        "actor == self",
+        "other_ally_buff_source_count >= 1"
+      ],
+      "do": [
+        {
+          "op": "MODIFY_ATTR",
+          "attribute": "CRIT_ATTACK",
+          "instance": true,
+          "turns": 1,
+          "target": "self",
+          "value": {
+            "type": "mul",
+            "inputs": [
+              {
+                "type": "min",
+                "inputs": [
+                  {
+                    "type": "units",
+                    "whose": "other_ally_buff_sources"
+                  },
+                  {
+                    "type": "const",
+                    "value": 2
+                  }
+                ]
+              },
+              {
+                "type": "const",
+                "value": 0.64
+              }
+            ]
+          }
+        }
+      ],
+      "source": "1514 艾莲 行迹 漫游模式 (1514101): 「每有1名除艾莲以外的我方目标为艾莲提供至少1个仍在生效的增益效果，艾莲的暴击伤害提高#1[i]%，最多计入2名我方目标。」 参数 = [0.64, 0.48]",
+      "_note": "「除艾莲以外的我方目标为艾莲提供至少1个仍在生效的增益效果」= 数值变量 other_ally_buff_source_count / units provider other_ally_buff_sources（当前挂在艾莲身上的可解除增益的不同来源单位数，不含她自己、不含负面）。实例暴伤 = min(来源数,2) × 0.64（一名 64%、两名 128%），作用在 DEALING_DAMAGE 的实例暴伤。"
+    },
+    {
+      "on": "DEALING_DAMAGE",
+      "id": "trace_roaming_mode_two_sources_damage",
+      "when": [
+        "actor == self",
+        "other_ally_buff_source_count >= 2"
+      ],
+      "do": [
+        {
+          "op": "MODIFY_ATTR",
+          "attribute": "ALL_DAMAGE_TYPE_BOOST",
+          "percent": 0.48,
+          "instance": true,
+          "turns": 1,
+          "target": "self"
+        }
+      ],
+      "source": "1514 艾莲 行迹 漫游模式 (1514101): 「计入2名我方目标时，艾莲造成的伤害额外提高#2[i]%。」 参数 = [0.64, 0.48]",
+      "_note": "「计入 2 名时…造成的伤害额外提高 48%」= 实例级 ALL_DAMAGE_TYPE_BOOST（进增伤桶，只对本次由艾莲造成的这一发）；只有 1 名来源时不生效。"
+    },
+    {
+      "on": "CAST_SETUP",
+      "id": "skill_gains_bite_and_marks_target",
+      "when": [
+        "actor == self",
+        "from_skill SKILL"
+      ],
+      "do": [
+        {
+          "op": "GAIN_RESOURCE",
+          "resource": "char:1514/bite",
+          "amount": 1,
+          "target": "self"
+        },
+        {
+          "op": "REMOVE_STATE",
+          "buff": "char:1514/bite_mark",
+          "target": "all_enemies"
+        },
+        {
+          "op": "APPLY_BUFF",
+          "buff": "char:1514/bite_mark",
+          "permanent": true,
+          "target": "target"
+        },
+        {
+          "op": "MODIFY_DAMAGE_TAKEN",
+          "scope_category": "NORMAL",
+          "while_holder_state": "char:1514/bite_mark",
+          "percent_from_skill_param": "SKILL:4",
+          "permanent": true,
+          "target": "target"
+        }
+      ],
+      "source": "1514 艾莲 战技 暴风雪特调 (151402): 「获得#3[i]点【咬合力】。使指定敌方单体陷入【咬痕】状态，受到的普攻伤害提高#5[i]%，随后对该目标造成…」 参数 Lv10 = [4, 2.4, 1, 3, 0.2]",
+      "_note": "① 获得 1 点咬合力（槽 2 参数 #3，各等级均 1）；② 【咬痕】在命中前挂上（CAST_SETUP 早于伤害），所以这一发吃不到它（只加成普攻伤害）；③ 咬痕同一时刻只留一个目标：先 REMOVE_STATE all_enemies 再 APPLY_BUFF target；④ 「受到的普攻伤害提高」由同挂的 MODIFY_DAMAGE_TAKEN(scope_category NORMAL) 承担，份额读槽2参数 #5，生命周期与咬痕状态门同时走 while_holder_state。"
+    },
+    {
+      "on": "TURN_START",
+      "on_any": [
+        "ALLY_ATTACK"
+      ],
+      "id": "mark_reapplied_when_missing",
+      "when": [
+        "actor is_ally",
+        "enemy_state_count:char:1514/bite_mark == 0",
+        "enemy_count >= 1"
+      ],
+      "pick": "highest_hp_enemy",
+      "do": [
+        {
+          "op": "REMOVE_STATE",
+          "buff": "char:1514/bite_mark",
+          "target": "all_enemies"
+        },
+        {
+          "op": "APPLY_BUFF",
+          "buff": "char:1514/bite_mark",
+          "permanent": true,
+          "target": "pick"
+        },
+        {
+          "op": "MODIFY_DAMAGE_TAKEN",
+          "scope_category": "NORMAL",
+          "while_holder_state": "char:1514/bite_mark",
+          "percent_from_skill_param": "SKILL:4",
+          "permanent": true,
+          "target": "pick"
+        }
+      ],
+      "source": "1514 艾莲 战技 暴风雪特调 (151402): 「我方目标回合开始或行动时，若场上不存在陷入【咬痕】状态的敌方目标，艾莲使当前生命值最高的敌方目标陷入【咬痕】状态。」",
+      "_note": "① 两个事件：TURN_START 与 ALLY_ATTACK（行动）；② 「我方目标」= actor is_ally（含忆灵/召唤物）；③ 「不存在陷入咬痕的敌方目标」= enemy_state_count 为 0（只数存活者）；④ 「当前生命值最高的敌方目标」= pick highest_hp_enemy，同一抽签供 APPLY/修饰共用。"
+    },
+    {
+      "on": "CAST_SETUP",
+      "id": "dive_starts_marks_and_spends",
+      "when": [
+        "actor == self",
+        "from_skill_id == 8"
+      ],
+      "do": [
+        {
+          "op": "APPLY_BUFF",
+          "buff": "char:1514/diving",
+          "turns": 1,
+          "target": "self"
+        },
+        {
+          "op": "SET_STACKS",
+          "buff": "internal:1514/dive_bite",
+          "scale": "self_resource:char:1514/bite",
+          "target": "self"
+        },
+        {
+          "op": "SET_STACKS",
+          "buff": "internal:1514/dive_extra",
+          "scale": "const:0",
+          "target": "self"
+        },
+        {
+          "op": "ADD_STACK",
+          "buff": "internal:1514/dive_extra",
+          "max_stacks": 3,
+          "permanent": true,
+          "target": "self",
+          "when": [
+            "self_resource:char:1514/bite >= 4"
+          ],
+          "value": {
+            "type": "sub",
+            "left": {
+              "type": "resource",
+              "resource": "char:1514/bite"
+            },
+            "right": {
+              "type": "const",
+              "value": 3
+            }
+          }
+        },
+        {
+          "op": "REMOVE_STATE",
+          "buff": "char:1514/bite_mark",
+          "target": "all_enemies"
+        },
+        {
+          "op": "APPLY_BUFF",
+          "buff": "char:1514/bite_mark",
+          "permanent": true,
+          "target": "target"
+        },
+        {
+          "op": "MODIFY_DAMAGE_TAKEN",
+          "scope_category": "NORMAL",
+          "while_holder_state": "char:1514/bite_mark",
+          "percent_from_skill_param": "SKILL:4",
+          "permanent": true,
+          "target": "target"
+        },
+        {
+          "op": "SPEND_RESOURCE",
+          "resource": "char:1514/bite",
+          "spendAll": true,
+          "target": "self"
+        }
+      ],
+      "source": "1514 艾莲 强化普攻 冰海潜游式 (151408): 「消耗所有【咬合力】，使主目标陷入【咬痕】状态并对其造成等同于艾莲#1[i]%攻击力的冰属性伤害…激活条件：当【咬合力】大于等于3时激活…」",
+      "_note": "① 记下消耗前的咬合力到 internal:1514/dive_bite（之后额外次数与星魂1判定用）；② 【咬痕】在伤害前挂上，所以这一发普攻自己吃 +20%；③ SPEND_RESOURCE spendAll 消耗所有咬合力；④ diving 是本次攻击的临时状态（伤害打完后在 dive_ends 取下），实例级的星魂 1/4/6 加成读它；⑤ 数据行 151408 自己结算主目标/相邻的伤害与削韧。"
+    },
+    {
+      "on": "CAST_SETUP",
+      "id": "zero_link_dive_starts",
+      "when": [
+        "actor == self",
+        "from_skill_id == 18"
+      ],
+      "do": [
+        {
+          "op": "APPLY_BUFF",
+          "buff": "char:1514/diving",
+          "turns": 1,
+          "target": "self"
+        },
+        {
+          "op": "REMOVE_STATE",
+          "buff": "char:1514/bite_mark",
+          "target": "all_enemies"
+        },
+        {
+          "op": "APPLY_BUFF",
+          "buff": "char:1514/bite_mark",
+          "permanent": true,
+          "target": "target"
+        },
+        {
+          "op": "MODIFY_DAMAGE_TAKEN",
+          "scope_category": "NORMAL",
+          "while_holder_state": "char:1514/bite_mark",
+          "percent_from_skill_param": "SKILL:4",
+          "permanent": true,
+          "target": "target"
+        }
+      ],
+      "source": "1514 艾莲 天赋·强化 零号连线 (151405): 「由【零号连线】触发的【冰海潜游式】均不消耗【咬合力】，并额外对随机敌方单体造成等同于艾莲#1[i]%攻击力的冰属性伤害…」 数据槽 151418（Skill14）",
+      "_note": "零号连线版冰海潜游式 = 数据槽 18：不记也不花咬合力，也不触发「达到上限额外获得」；仍使主目标陷入咬痕并给本次攻击临时 diving 状态。槽 18 的等级由 COMMON 基础等级 + 数据槽升级得到。"
+    },
+    {
+      "on": "ATTACK_FINISHED",
+      "id": "dive_extra_hits_per_bite_over_three",
+      "when": [
+        "actor == self",
+        "from_skill_id == 8",
+        "self_stacks:internal:1514/dive_extra >= 1"
+      ],
+      "do": [
+        {
+          "op": "DAMAGE",
+          "scale": "self_attr:ATTACK",
+          "percent_from": {
+            "type": "skill_param",
+            "slot": 8,
+            "index": 2,
+            "base_level": 6
+          },
+          "times_from": "steps:self_stacks:internal:1514/dive_extra/1",
+          "element": "Ice",
+          "damage_type": "NORMAL",
+          "cast_category": "NORMAL",
+          "target": "random_hit_enemy_else_random_enemy"
+        }
+      ],
+      "source": "1514 艾莲 强化普攻 冰海潜游式 (151408): 「消耗的【咬合力】大于3时，每额外消耗1点【咬合力】，则对敌方随机单体造成1次等同于艾莲#3[i]%攻击力的冰属性伤害，优先选择本次【冰海潜游式】的主目标及其相邻目标。」 参数 Lv6 = [4, 2.4, 2]",
+      "_note": "① 次数 = 本次消耗的咬合力 − 3 = steps:self_stacks:internal:1514/dive_bite-3:1（每额外 1 点一发）；② 每发份额 = 槽 8 参数索引 2，base_level 6 是普攻槽的基础等级（数据槽 8 后由 RAISE_SKILL_LEVEL.skill_id 承接星魂 5 的 +1）；③ 目标池用新选择器 random_hit_enemy_else_random_enemy：本次攻击的命中集合（主目标+相邻）里随机，全死了才随机全场存活敌人，正对「优先选择…主目标及其相邻目标」；④ damage_type/cast_category NORMAL：仍是这一次普攻的伤害，吃普攻增伤；⑤ 时间在攻击结束后，正是「每额外消耗 1 点…造成1次」的补段。"
+    },
+    {
+      "on": "ATTACK_FINISHED",
+      "id": "zero_link_dive_three_bounces",
+      "when": [
+        "actor == self",
+        "from_skill_id == 18"
+      ],
+      "do": [
+        {
+          "op": "DAMAGE",
+          "scale": "self_attr:ATTACK",
+          "percent_from": {
+            "type": "skill_param",
+            "slot": 5,
+            "index": 0
+          },
+          "times": 3,
+          "element": "Ice",
+          "damage_type": "NORMAL",
+          "cast_category": "NORMAL",
+          "target": "random_hit_enemy_else_random_enemy"
+        }
+      ],
+      "source": "1514 艾莲 天赋·强化 零号连线 (151405): 「由【零号连线】触发的【冰海潜游式】均不消耗【咬合力】，并额外对随机敌方单体造成等同于艾莲#1[i]%攻击力的冰属性伤害，优先选择本次【冰海潜游式】的主目标及其相邻目标，共弹射#2[i]次。」 参数 Lv10 = [2, 3]",
+      "_note": "① 200%（槽 5 参数索引 0）与 3 次（索引 1，全等级 3）；② 3 发分别重抽 random_hit_enemy_else_random_enemy（本次攻击命中的主目标+相邻优先）；③ 不消耗咬合力由 zero_link_dive_starts 不花钱保证；④ 仍是这次冰海潜游式的普攻伤害（NORMAL/NORMAL）。"
+    },
+    {
+      "on": "ATTACK_FINISHED",
+      "id": "dive_ends",
+      "when": [
+        "actor == self",
+        {
+          "type": "any_of",
+          "terms": [
+            {
+              "type": "event",
+              "json": {
+                "from_skill_id": 8
+              }
+            },
+            {
+              "type": "event",
+              "json": {
+                "from_skill_id": 18
+              }
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "op": "REMOVE_STATE",
+          "buff": "char:1514/diving",
+          "target": "self"
+        }
+      ],
+      "source": "1514 艾莲 强化普攻 冰海潜游式 (151408) 的「本次冰海潜游式」时限（引擎内部状态）",
+      "_note": "本次攻击的所有伤害（含上面的规则追加段）都已结算后取下 diving；排在两条追加伤害规则之后。"
+    },
+    {
+      "on": "ATTACK_FINISHED",
+      "id": "eidolon1_advance_after_six_bite_dive",
+      "min_eidolon": 1,
+      "when": [
+        "actor == self",
+        "from_skill_id == 8",
+        "self_stacks:internal:1514/dive_bite >= 6"
+      ],
+      "do": [
+        {
+          "op": "ADVANCE",
+          "percent": 0.25,
+          "target": "self"
+        }
+      ],
+      "source": "1514 艾莲 星魂 1 情绪整装待发: 「…若本次【冰海潜游式】消耗了6点【咬合力】，本次攻击结束后艾莲行动提前#1[i]%。」 参数 = [0.25, 4, 0.2]",
+      "_note": "消耗了 6 点 = 施放前记录在 dive_bite 的值达到 6（咬合力上限本来就是 6）；「本次攻击结束后」= ATTACK_FINISHED；ADVANCE 25%。"
+    },
+    {
+      "on": "ATTACK_FINISHED",
+      "id": "eidolon2_crit_bonus_is_consumed",
+      "min_eidolon": 2,
+      "when": [
+        "actor == self",
+        {
+          "type": "any_of",
+          "terms": [
+            {
+              "type": "event",
+              "json": {
+                "from_skill_id": 8
+              }
+            },
+            {
+              "type": "event",
+              "json": {
+                "from_skill_id": 18
+              }
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "op": "REMOVE_STATE",
+          "buff": "char:1514/r02_crit_bonus",
+          "target": "self"
+        }
+      ],
+      "source": "1514 艾莲 星魂 2 对镜子捏出笑脸: 「…并使艾莲下一次【冰海潜游式】造成的所有伤害的暴击伤害提高#2[i]%，该效果不可叠加。」 参数 = [1, 0.4]",
+      "_note": "「下一次冰海潜游式」用后即弃：在这次攻击的全部伤害（含追加段）结算完后取下标记。本条排在两条追加伤害之后、鲨牙布追加之前——之后的鲨牙布攻击会再挂上新的下一发标记。"
+    },
+    {
+      "on": "DEALING_DAMAGE",
+      "id": "eidolon2_next_dive_crit_damage",
+      "min_eidolon": 2,
+      "when": [
+        "actor == self",
+        "self_stacks:char:1514/r02_crit_bonus >= 1",
+        {
+          "type": "any_of",
+          "terms": [
+            {
+              "type": "event",
+              "json": {
+                "from_skill_id": 8
+              }
+            },
+            {
+              "type": "event",
+              "json": {
+                "from_skill_id": 18
+              }
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "op": "MODIFY_ATTR",
+          "attribute": "CRIT_ATTACK",
+          "percent": 0.4,
+          "instance": true,
+          "turns": 1,
+          "target": "self"
+        }
+      ],
+      "source": "1514 艾莲 星魂 2 对镜子捏出笑脸: 「…并使艾莲下一次【冰海潜游式】造成的所有伤害的暴击伤害提高#2[i]%，该效果不可叠加。」 参数 = [1, 0.4]",
+      "_note": "标记存在时，本次冰海潜游式（槽 8/18）的每一发实例 +40% 暴伤；标记在攻击结束后统一摘掉 → 只作用于「下一次」。"
+    },
+    {
+      "on": "DEALING_DAMAGE",
+      "id": "eidolon_ice_res_pen_on_dive",
+      "when": [
+        "actor == self",
+        "self has_state char:1514/diving",
+        "eidolon >= 1"
+      ],
+      "do": [
+        {
+          "op": "MODIFY_ATTR",
+          "attribute": "DAMAGE_PENETRATION_ICE",
+          "instance": true,
+          "turns": 1,
+          "target": "self",
+          "value": {
+            "type": "add",
+            "inputs": [
+              {
+                "type": "const",
+                "value": 0.2
+              },
+              {
+                "type": "mul",
+                "inputs": [
+                  {
+                    "type": "resource",
+                    "resource": "char:1514/e6_res_pen_layer"
+                  },
+                  {
+                    "type": "const",
+                    "value": 0.2
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ],
+      "source": "1514 艾莲 星魂 1: 「艾莲施放【冰海潜游式】时，本次【冰海潜游式】造成的所有伤害的冰属性抗性穿透提高#3[i]%。」 参数 = [0.25, 4, 0.2]；星魂 6 饱睡免打扰: 「…冰属性抗性穿透提高#4[i]%。」 参数 = [1, 2, 6, 0.2]",
+      "_note": "diving 是本次冰海潜游式期间（含规则追加段）的临时状态 ⇒ 这一招的全部实例 +20% 冰属性抗性穿透（攻击侧实例槽 DAMAGE_PENETRATION_ICE，不是挂在敌人身上的减抗）；星魂6 在 BATTLE_START 给一个内部标记资源 E6PEN=1，同一公式再加 0.2（E6 共 40%）。两条星魂的效果写成一条规则，避免同形双规则守卫。"
+    },
+    {
+      "on": "DEALING_DAMAGE",
+      "id": "eidolon4_defence_ignore_on_dive",
+      "min_eidolon": 4,
+      "when": [
+        "actor == self",
+        "self has_state char:1514/diving"
+      ],
+      "do": [
+        {
+          "op": "MODIFY_ATTR",
+          "attribute": "DEFENCE_IGNORE",
+          "percent": 0.24,
+          "instance": true,
+          "turns": 1,
+          "target": "self"
+        }
+      ],
+      "source": "1514 艾莲 星魂 4 总之，将爱心奉上: 「艾莲施放【冰海潜游式】时，本次【冰海潜游式】造成的所有伤害无视目标#1[i]%的防御力。」 参数 = [0.24]",
+      "_note": "diving 期间每一发实例 DEFENCE_IGNORE +24%。"
+    },
+    {
+      "on": "TURN_START",
+      "id": "sharkboo_attacks_on_its_turn",
+      "when": [
+        "actor is_my_summon"
+      ],
+      "do": [
+        {
+          "op": "DAMAGE",
+          "scale": "self_attr:ATTACK",
+          "percent_from_skill_param": "TALENT:1",
+          "element": "Ice",
+          "attacker": "actor",
+          "stance": 30,
+          "target": "random_enemy",
+          "prefer": [
+            "target has_state char:1514/bite_mark"
+          ]
+        }
+      ],
+      "source": "1514 艾莲 天赋 邦布帮帮 (151404): 「【鲨牙布】行动时发动追加攻击，对敌方单体造成等同于艾莲#2[i]%攻击力的冰属性伤害，【鲨牙布】会优先攻击陷入【咬痕】状态的目标。」 参数 Lv10 = [200, 6, 1]",
+      "_note": "① 鲨牙布自己的回合（TURN_START + actor is_my_summon）；② 600% 攻击力（槽 4 参数索引 1，跟随天赋等级）；③ attacker: actor = 鲨牙布，规则 DAMAGE 默认为 ADDITIONAL/追加攻击并发出 FOLLOW_UP 与 SUMMON_ATTACK；④ prefer 咬痕目标（random_enemy 的优先收窄，没有命中者时回落全场随机）；⑤ 削韧 30 来自槽 4 的 stance_list.single。"
+    },
+    {
+      "on": "SUMMON_ATTACK",
+      "id": "trace_dining_etiquette_bite",
+      "when": [
+        "actor is_my_summon"
+      ],
+      "do": [
+        {
+          "op": "GAIN_RESOURCE",
+          "resource": "char:1514/bite",
+          "amount": 1,
+          "target": "self"
+        }
+      ],
+      "source": "1514 艾莲 行迹 用餐礼仪 (1514103): 「【鲨牙布】攻击目标后，艾莲获得#1[i]点【咬合力】，该效果每次【鲨牙布】行动最多触发1次。」",
+      "_note": "SUMMON_ATTACK 一次攻击只发一次（引擎口径）⇒ 正好对应每次鲨牙布行动最多 1 次。"
+    },
+    {
+      "on": "SUMMON_ATTACK",
+      "id": "eidolon2_sharkboo_attack_bite_and_crit",
+      "min_eidolon": 2,
+      "when": [
+        "actor is_my_summon"
+      ],
+      "do": [
+        {
+          "op": "GAIN_RESOURCE",
+          "resource": "char:1514/bite",
+          "amount": 1,
+          "target": "self"
+        },
+        {
+          "op": "ADD_STACK",
+          "buff": "char:1514/r02_crit_bonus",
+          "amount": 1,
+          "max_stacks": 1,
+          "permanent": true,
+          "target": "self"
+        }
+      ],
+      "source": "1514 艾莲 星魂 2 对镜子捏出笑脸: 「【鲨牙布】每次施放攻击时使艾莲额外获得#1[i]点【咬合力】，并使艾莲下一次【冰海潜游式】造成的所有伤害的暴击伤害提高#2[i]%，该效果不可叠加。」 参数 = [1, 0.4]",
+      "_note": "鲨牙布每次攻击（回合内的与星魂2的立即追加）都额外 +1 咬合力并挂/刷新「下一发暴伤 +40%」的不可叠加标记（max_stacks 1）。"
+    },
+    {
+      "on": "ATTACK_FINISHED",
+      "id": "eidolon2_sharkboo_follows_up_dive",
+      "min_eidolon": 2,
+      "when": [
+        "actor == self",
+        {
+          "type": "any_of",
+          "terms": [
+            {
+              "type": "event",
+              "json": {
+                "from_skill_id": 8
+              }
+            },
+            {
+              "type": "event",
+              "json": {
+                "from_skill_id": 18
+              }
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "op": "DAMAGE",
+          "scale": "self_attr:ATTACK",
+          "percent_from_skill_param": "TALENT:1",
+          "element": "Ice",
+          "attacker": "summon",
+          "stance": 30,
+          "target": "random_enemy",
+          "prefer": [
+            "target has_state char:1514/bite_mark"
+          ]
+        }
+      ],
+      "source": "1514 艾莲 星魂 2 对镜子捏出笑脸: 「艾莲施放【冰海潜游式】后，【鲨牙布】立即施放一次追加攻击。」",
+      "_note": "冰海潜游式（槽 8 与零号连线槽 18）的攻击结束后立刻让鲨牙布再打一发（attacker: summon，同一套 600% + 咬痕优先 + 削韧 30）。这次攻击同样走 SUMMON_ATTACK，续上星魂2/用餐礼仪的咬合力与标记。"
+    },
+    {
+      "on": "CAST_SETUP",
+      "id": "zero_link_saw_teeth_extra_bite",
+      "when": [
+        "actor == self",
+        "from_skill_id == 12"
+      ],
+      "do": [
+        {
+          "op": "GAIN_RESOURCE",
+          "resource": "char:1514/bite",
+          "amount": 1,
+          "target": "self"
+        }
+      ],
+      "source": "1514 艾莲 天赋·强化 零号连线 (151405): 「…再立即触发艾莲的【利齿修剪法】，本次【利齿修剪法】使艾莲额外获得1点【咬合力】。」；1515 耀嘉音 零号连线 (151505) 同句",
+      "_note": "数据槽 12 是被零号连线触发的【利齿修剪法】（151412）；「额外获得 1 点」= 在普通 ALLY_ATTACK 的 1 点之外再 +1（那条 ALLY_ATTACK 规则不排除槽 12，所以普通+额外合计 +2）。"
+    },
+    {
+      "on": "TURN_START",
+      "id": "eidolon1_turn_start_gains_four_bite",
+      "min_eidolon": 1,
+      "when": [
+        "actor == self"
+      ],
+      "do": [
+        {
+          "op": "GAIN_RESOURCE",
+          "resource": "char:1514/bite",
+          "amount": 4,
+          "target": "self"
+        }
+      ],
+      "source": "1514 艾莲 星魂 1 情绪整装待发: 「艾莲回合开始时获得#2[i]点【咬合力】…」 参数 = [0.25, 4, 0.2]",
+      "_note": "她自己每个回合开始 +4 咬合力（上限 6；满时的额外部分由上面的溢出规则处理）。"
+    },
+    {
+      "on": "ULT_CAST",
+      "id": "ult_extra_damage_to_marked",
+      "when": [
+        "actor == self"
+      ],
+      "do": [
+        {
+          "op": "DAMAGE",
+          "scale": "self_attr:ATTACK",
+          "percent_from_skill_param": "ULTRA:1",
+          "element": "Ice",
+          "damage_type": "NORMAL",
+          "cast_category": "ULTRA",
+          "target": "all_enemies",
+          "target_when": [
+            "target has_state char:1514/bite_mark"
+          ]
+        }
+      ],
+      "source": "1514 艾莲 终结技 欢迎来到冰河纪 (151403): 「对敌方全体造成等同于艾莲#1[i]%攻击力的冰属性伤害，并对处于【咬痕】状态的敌方目标额外造成等同于艾莲#2[i]%攻击力的冰属性伤害。」 参数 Lv10 = [4, 2.4]",
+      "_note": "数据行 151403 自己结算全体 #1 段；本条补「对咬痕目标额外 #2 段」：ULT_CAST 时对方全体中带咬痕者各吃一发 240% 冰伤，仍按终结技的倍率/增伤（cast_category ULTRA）。"
+    },
+    {
+      "on": "ULT_CAST",
+      "id": "eidolon6_ult_grants_feast",
+      "min_eidolon": 6,
+      "when": [
+        "actor == self"
+      ],
+      "do": [
+        {
+          "op": "ADD_STACK",
+          "buff": "char:1514/feast",
+          "amount": 1,
+          "max_stacks": 2,
+          "permanent": true,
+          "target": "self"
+        }
+      ],
+      "source": "1514 艾莲 星魂 6 吃饱睡饱免打扰: 「艾莲施放终结技后，获得#1[i]层【狂宴时刻】，【狂宴时刻】的持有上限为#2[i]层。」 参数 = [1, 2, 6, 0.2]",
+      "_note": "终结技后 +1 层【狂宴时刻】，cap 2。"
+    },
+    {
+      "on": "BATTLE_START",
+      "id": "eidolon6_marks_extra_ice_pen",
+      "min_eidolon": 6,
+      "do": [
+        {
+          "op": "GAIN_RESOURCE",
+          "resource": "char:1514/e6_res_pen_layer",
+          "amount": 1,
+          "target": "self"
+        }
+      ],
+      "source": "1514 艾莲 星魂 6 吃饱睡饱免打扰: 「艾莲施放【冰海潜游式】时，本次冰海潜游式造成的所有伤害冰属性抗性穿透提高#4[i]%。」 参数 = [1, 2, 6, 0.2]",
+      "_note": "内部标记资源（上限 1）：让 eidolon_ice_res_pen_on_dive 的 value 多算一层 +0.2，而星魂1~5 保持只有 20%。"
+    },
+    {
+      "on": "ULT_CAST",
+      "id": "zero_link_when_ellen_ults",
+      "when": [
+        "actor == self",
+        "any_ally has_cid 1515"
+      ],
+      "do": [
+        {
+          "op": "DISPEL",
+          "kind": "control",
+          "target": "ally_cid:1515"
+        },
+        {
+          "op": "CAST_SKILL",
+          "skill": "COMMON",
+          "skill_id": 18,
+          "target": "self"
+        },
+        {
+          "op": "CAST_SKILL",
+          "skill": "COMMON",
+          "skill_id": 12,
+          "target": "ally_cid:1515"
+        },
+        {
+          "op": "EXTRA_TURN",
+          "target": "ally_cid:1515"
+        }
+      ],
+      "source": "1514 艾莲 天赋·强化 零号连线 (151405): 「队伍中包含耀嘉音时：艾莲施放终结技后，解除耀嘉音的控制类负面状态，随后触发【零号连线】，自动施放1次【冰海潜游式】，再立即触发耀嘉音的【共舞，跃动轻音】，随后使耀嘉音获得1个可插入施放终结技的额外回合。」",
+      "_note": "① 门槛：actor == self 且 any_ally has_cid 1515（队伍里有耀嘉音）；② DISPEL kind control 只解控制类负面；③ CAST_SKILL skill COMMON + skill_id 18 让艾莲自动施放零号连线版【冰海潜游式】（COMMON 只决定从普攻槽的基础等级取行，数据槽 18 不耗咬合力、也不触发额外获取）；④ CAST_SKILL skill COMMON + skill_id 12 在耀嘉音身上自动施放【共舞，跃动轻音】（数据槽 151512，Blast 180%/90%）；⑤ EXTRA_TURN 给耀嘉音一个额外回合（引擎里她可以在自己的额外回合里照常插终结技）。顺序 = 文本顺序。"
+    },
+    {
+      "on": "ULT_CAST",
+      "id": "eidolon6_feast_after_ellen_zero_link",
+      "min_eidolon": 6,
+      "when": [
+        "actor == self",
+        "any_ally has_cid 1515",
+        "self_stacks:char:1514/feast >= 1"
+      ],
+      "do": [
+        {
+          "op": "REMOVE_STACK",
+          "buff": "char:1514/feast",
+          "amount": 1,
+          "target": "self"
+        },
+        {
+          "op": "EXTRA_TURN",
+          "target": "self"
+        },
+        {
+          "op": "GAIN_RESOURCE",
+          "resource": "char:1514/bite",
+          "amount": 6,
+          "target": "self"
+        }
+      ],
+      "source": "1514 艾莲 星魂 6 吃饱睡饱免打扰: 「持有【狂宴时刻】时，艾莲回合结束或【零号连线】结束后，立即消耗#1[i]层【狂宴时刻】，使艾莲获得1个可插入施放终结技的额外回合，并获得#3[i]点【咬合力】。」 参数 = [1, 2, 6, 0.2]",
+      "_note": "「零号连线结束后」：本条排在 zero_link_when_ellen_ults 之后，同一次 ULT_CAST 内等连线整套打完（自施放 → 耀嘉音共舞 → 额外回合）再消耗 1 层狂宴时刻，给艾莲额外回合并回 6 点咬合力。耀嘉音开大触发的零号连线由 1515 文件的对应规则收尾。"
+    },
+    {
+      "on": "TURN_END",
+      "id": "eidolon6_feast_at_turn_end",
+      "min_eidolon": 6,
+      "when": [
+        "actor == self",
+        "self_stacks:char:1514/feast >= 1"
+      ],
+      "do": [
+        {
+          "op": "REMOVE_STACK",
+          "buff": "char:1514/feast",
+          "amount": 1,
+          "target": "self"
+        },
+        {
+          "op": "EXTRA_TURN",
+          "target": "self"
+        },
+        {
+          "op": "GAIN_RESOURCE",
+          "resource": "char:1514/bite",
+          "amount": 6,
+          "target": "self"
+        }
+      ],
+      "source": "1514 艾莲 星魂 6 吃饱睡饱免打扰: 「持有【狂宴时刻】时，艾莲回合结束或【零号连线】结束后，立即消耗#1[i]层【狂宴时刻】，使艾莲获得1个可插入施放终结技的额外回合，并获得#3[i]点【咬合力】。」",
+      "_note": "自己回合结束：持有【狂宴时刻】就消耗 1 层换 1 个额外回合并回 6 点咬合力。"
+    }
+  ]
+}
