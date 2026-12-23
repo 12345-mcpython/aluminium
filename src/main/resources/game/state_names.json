@@ -4948,6 +4948,36 @@
       ],
       "zh": "星魂6额外冰抗穿透层",
       "key": "char:1514/e6_res_pen_layer"
+    },
+    {
+      "name": "char:23066/snack",
+      "owner": "23066",
+      "kind": "char",
+      "used_by": [
+        "23066"
+      ],
+      "zh": "零食",
+      "key": "char:23066/snack"
+    },
+    {
+      "name": "char:23066/iced_drink",
+      "owner": "23066",
+      "kind": "char",
+      "used_by": [
+        "23066"
+      ],
+      "zh": "冰饮",
+      "key": "char:23066/iced_drink"
+    },
+    {
+      "name": "char:23067/our_melody",
+      "owner": "23067",
+      "kind": "char",
+      "used_by": [
+        "23067"
+      ],
+      "zh": "你我的旋律",
+      "key": "char:23067/our_melody"
     }
   ]
 }

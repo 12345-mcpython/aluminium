@@ -1,0 +1,539 @@
+{
+  "schema": 1,
+  "light_cone": 23066,
+  "1": [
+    {
+      "on": "CAST_SETUP",
+      "id": "cone23066_snack_on_basic",
+      "when": [
+        "actor == self",
+        "from_skill COMMON"
+      ],
+      "do": [
+        {
+          "op": "APPLY_BUFF",
+          "buff": "char:23066/snack",
+          "turns": 2,
+          "target": "self"
+        },
+        {
+          "op": "MODIFY_ATTR",
+          "attribute": "ATTACK",
+          "percent": 0.2,
+          "turns": 2,
+          "target": "self"
+        }
+      ],
+      "source": "光锥 23066 (雨天请勿排班), 叠影 1: 「使装备者的暴击伤害提高<color=#f29e38ff><unbreak>#1[i]%</unbreak></color>，能量恢复效率提高<color=#f29e38ff><unbreak>#5[i]%</unbreak></color>。装备者施放普攻时，获得【零食】，持续 2 回合。持有【零食】时，装备者的攻击力提高<color=#f29e38ff><unbreak>#2[i]%</unbreak></color>。装备者战斗开始时或施放终结技时，获得【冰饮】，持续 3 回合。持有【冰饮】时，装备者造成的普攻和终结技伤害无视目标<color=#f29e38ff><unbreak>#3[i]%</unbreak></color>的防御力。同时持有【零食】和【冰饮】时，额外获得【好心情】，造成的普攻和终结技伤害额外无视目标<color=#f29e38ff><unbreak>#4[i]%</unbreak></color>的防御力。」 param Lv1 = [0.24, 0.2, 0.12, 0.12, 0.12]",
+      "_note": "「装备者施放普攻时，获得【零食】，持续 2 回合。持有【零食】时，装备者的攻击力提高#2[i]%」。基础攻击伤害与追加普攻都算普攻（from_skill COMMON = 数据 attack_type Normal，含强化普攻）。状态与攻击力%同时挂 2 回合（同一钟，重施放刷新）；#2 按叠影取 [0.20,0.23,0.26,0.29,0.32]。"
+    },
+    {
+      "on": "BATTLE_START",
+      "id": "cone23066_iced_drink_at_battle_start",
+      "do": [
+        {
+          "op": "APPLY_BUFF",
+          "buff": "char:23066/iced_drink",
+          "turns": 3,
+          "target": "self"
+        }
+      ],
+      "source": "光锥 23066 (雨天请勿排班), 叠影 1: 「使装备者的暴击伤害提高<color=#f29e38ff><unbreak>#1[i]%</unbreak></color>，能量恢复效率提高<color=#f29e38ff><unbreak>#5[i]%</unbreak></color>。装备者施放普攻时，获得【零食】，持续 2 回合。持有【零食】时，装备者的攻击力提高<color=#f29e38ff><unbreak>#2[i]%</unbreak></color>。装备者战斗开始时或施放终结技时，获得【冰饮】，持续 3 回合。持有【冰饮】时，装备者造成的普攻和终结技伤害无视目标<color=#f29e38ff><unbreak>#3[i]%</unbreak></color>的防御力。同时持有【零食】和【冰饮】时，额外获得【好心情】，造成的普攻和终结技伤害额外无视目标<color=#f29e38ff><unbreak>#4[i]%</unbreak></color>的防御力。」 param Lv1 = [0.24, 0.2, 0.12, 0.12, 0.12]",
+      "_note": "「装备者战斗开始时或施放终结技时，获得【冰饮】，持续 3 回合」。BATTLE_START 这一半；战斗开始即持有，所以开场第一发普攻/终结技已吃得到下面的无视防御。"
+    },
+    {
+      "on": "CAST_SETUP",
+      "id": "cone23066_iced_drink_on_ult",
+      "when": [
+        "actor == self",
+        "from_skill ULTRA"
+      ],
+      "do": [
+        {
+          "op": "APPLY_BUFF",
+          "buff": "char:23066/iced_drink",
+          "turns": 3,
+          "target": "self"
+        }
+      ],
+      "source": "光锥 23066 (雨天请勿排班), 叠影 1: 「使装备者的暴击伤害提高<color=#f29e38ff><unbreak>#1[i]%</unbreak></color>，能量恢复效率提高<color=#f29e38ff><unbreak>#5[i]%</unbreak></color>。装备者施放普攻时，获得【零食】，持续 2 回合。持有【零食】时，装备者的攻击力提高<color=#f29e38ff><unbreak>#2[i]%</unbreak></color>。装备者战斗开始时或施放终结技时，获得【冰饮】，持续 3 回合。持有【冰饮】时，装备者造成的普攻和终结技伤害无视目标<color=#f29e38ff><unbreak>#3[i]%</unbreak></color>的防御力。同时持有【零食】和【冰饮】时，额外获得【好心情】，造成的普攻和终结技伤害额外无视目标<color=#f29e38ff><unbreak>#4[i]%</unbreak></color>的防御力。」 param Lv1 = [0.24, 0.2, 0.12, 0.12, 0.12]",
+      "_note": "同一句的「或施放终结技时」：CAST_SETUP + from_skill ULTRA 在本次终结技伤害前刷新【冰饮】3 回合。"
+    },
+    {
+      "on": "DEALING_DAMAGE",
+      "id": "cone23066_basic_and_ult_defence_ignore",
+      "when": [
+        "actor == self",
+        "self has_state char:23066/iced_drink",
+        {
+          "type": "any_of",
+          "terms": [
+            {
+              "type": "event",
+              "json": {
+                "from_skill": "COMMON"
+              }
+            },
+            {
+              "type": "event",
+              "json": {
+                "from_skill": "ULTRA"
+              }
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "op": "MODIFY_ATTR",
+          "attribute": "DEFENCE_IGNORE",
+          "percent": 0.12,
+          "instance": true,
+          "turns": 1,
+          "target": "self"
+        },
+        {
+          "op": "MODIFY_ATTR",
+          "attribute": "DEFENCE_IGNORE",
+          "percent": 0.12,
+          "instance": true,
+          "turns": 1,
+          "target": "self",
+          "when": [
+            "self has_state char:23066/snack"
+          ]
+        }
+      ],
+      "source": "光锥 23066 (雨天请勿排班), 叠影 1: 「使装备者的暴击伤害提高<color=#f29e38ff><unbreak>#1[i]%</unbreak></color>，能量恢复效率提高<color=#f29e38ff><unbreak>#5[i]%</unbreak></color>。装备者施放普攻时，获得【零食】，持续 2 回合。持有【零食】时，装备者的攻击力提高<color=#f29e38ff><unbreak>#2[i]%</unbreak></color>。装备者战斗开始时或施放终结技时，获得【冰饮】，持续 3 回合。持有【冰饮】时，装备者造成的普攻和终结技伤害无视目标<color=#f29e38ff><unbreak>#3[i]%</unbreak></color>的防御力。同时持有【零食】和【冰饮】时，额外获得【好心情】，造成的普攻和终结技伤害额外无视目标<color=#f29e38ff><unbreak>#4[i]%</unbreak></color>的防御力。」 param Lv1 = [0.24, 0.2, 0.12, 0.12, 0.12]",
+      "_note": "「持有【冰饮】时，装备者造成的普攻和终结技伤害无视目标#3[i]%的防御力。同时持有【零食】和【冰饮】时，额外获得【好心情】，造成的普攻和终结技伤害额外无视目标#4[i]%的防御力」。① DEALING_DAMAGE + actor==self + from_skill COMMON/ULTRA（两种施放类别）；② 每发实例 MODIFY_ATTR DEFENCE_IGNORE instance:true，不落成常驻属性；③ 第二条效果带效果级 when「self has_state snack」= 【好心情】层，两份相加（#3=0.12 + #4=0.12 = 0.24）；【好心情】无独立回合数，故不另造状态。静态的 #1 暴伤与 #5 回能由 weapons.json 的 ability_property 提供，这里不重写。"
+    }
+  ],
+  "2": [
+    {
+      "on": "CAST_SETUP",
+      "id": "cone23066_snack_on_basic",
+      "when": [
+        "actor == self",
+        "from_skill COMMON"
+      ],
+      "do": [
+        {
+          "op": "APPLY_BUFF",
+          "buff": "char:23066/snack",
+          "turns": 2,
+          "target": "self"
+        },
+        {
+          "op": "MODIFY_ATTR",
+          "attribute": "ATTACK",
+          "percent": 0.23,
+          "turns": 2,
+          "target": "self"
+        }
+      ],
+      "source": "光锥 23066 (雨天请勿排班), 叠影 2: 「使装备者的暴击伤害提高<color=#f29e38ff><unbreak>#1[i]%</unbreak></color>，能量恢复效率提高<color=#f29e38ff><unbreak>#5[i]%</unbreak></color>。装备者施放普攻时，获得【零食】，持续 2 回合。持有【零食】时，装备者的攻击力提高<color=#f29e38ff><unbreak>#2[i]%</unbreak></color>。装备者战斗开始时或施放终结技时，获得【冰饮】，持续 3 回合。持有【冰饮】时，装备者造成的普攻和终结技伤害无视目标<color=#f29e38ff><unbreak>#3[i]%</unbreak></color>的防御力。同时持有【零食】和【冰饮】时，额外获得【好心情】，造成的普攻和终结技伤害额外无视目标<color=#f29e38ff><unbreak>#4[i]%</unbreak></color>的防御力。」 param Lv2 = [0.28, 0.23, 0.14, 0.14, 0.14]",
+      "_note": "「装备者施放普攻时，获得【零食】，持续 2 回合。持有【零食】时，装备者的攻击力提高#2[i]%」。基础攻击伤害与追加普攻都算普攻（from_skill COMMON = 数据 attack_type Normal，含强化普攻）。状态与攻击力%同时挂 2 回合（同一钟，重施放刷新）；#2 按叠影取 [0.20,0.23,0.26,0.29,0.32]。"
+    },
+    {
+      "on": "BATTLE_START",
+      "id": "cone23066_iced_drink_at_battle_start",
+      "do": [
+        {
+          "op": "APPLY_BUFF",
+          "buff": "char:23066/iced_drink",
+          "turns": 3,
+          "target": "self"
+        }
+      ],
+      "source": "光锥 23066 (雨天请勿排班), 叠影 2: 「使装备者的暴击伤害提高<color=#f29e38ff><unbreak>#1[i]%</unbreak></color>，能量恢复效率提高<color=#f29e38ff><unbreak>#5[i]%</unbreak></color>。装备者施放普攻时，获得【零食】，持续 2 回合。持有【零食】时，装备者的攻击力提高<color=#f29e38ff><unbreak>#2[i]%</unbreak></color>。装备者战斗开始时或施放终结技时，获得【冰饮】，持续 3 回合。持有【冰饮】时，装备者造成的普攻和终结技伤害无视目标<color=#f29e38ff><unbreak>#3[i]%</unbreak></color>的防御力。同时持有【零食】和【冰饮】时，额外获得【好心情】，造成的普攻和终结技伤害额外无视目标<color=#f29e38ff><unbreak>#4[i]%</unbreak></color>的防御力。」 param Lv2 = [0.28, 0.23, 0.14, 0.14, 0.14]",
+      "_note": "「装备者战斗开始时或施放终结技时，获得【冰饮】，持续 3 回合」。BATTLE_START 这一半；战斗开始即持有，所以开场第一发普攻/终结技已吃得到下面的无视防御。"
+    },
+    {
+      "on": "CAST_SETUP",
+      "id": "cone23066_iced_drink_on_ult",
+      "when": [
+        "actor == self",
+        "from_skill ULTRA"
+      ],
+      "do": [
+        {
+          "op": "APPLY_BUFF",
+          "buff": "char:23066/iced_drink",
+          "turns": 3,
+          "target": "self"
+        }
+      ],
+      "source": "光锥 23066 (雨天请勿排班), 叠影 2: 「使装备者的暴击伤害提高<color=#f29e38ff><unbreak>#1[i]%</unbreak></color>，能量恢复效率提高<color=#f29e38ff><unbreak>#5[i]%</unbreak></color>。装备者施放普攻时，获得【零食】，持续 2 回合。持有【零食】时，装备者的攻击力提高<color=#f29e38ff><unbreak>#2[i]%</unbreak></color>。装备者战斗开始时或施放终结技时，获得【冰饮】，持续 3 回合。持有【冰饮】时，装备者造成的普攻和终结技伤害无视目标<color=#f29e38ff><unbreak>#3[i]%</unbreak></color>的防御力。同时持有【零食】和【冰饮】时，额外获得【好心情】，造成的普攻和终结技伤害额外无视目标<color=#f29e38ff><unbreak>#4[i]%</unbreak></color>的防御力。」 param Lv2 = [0.28, 0.23, 0.14, 0.14, 0.14]",
+      "_note": "同一句的「或施放终结技时」：CAST_SETUP + from_skill ULTRA 在本次终结技伤害前刷新【冰饮】3 回合。"
+    },
+    {
+      "on": "DEALING_DAMAGE",
+      "id": "cone23066_basic_and_ult_defence_ignore",
+      "when": [
+        "actor == self",
+        "self has_state char:23066/iced_drink",
+        {
+          "type": "any_of",
+          "terms": [
+            {
+              "type": "event",
+              "json": {
+                "from_skill": "COMMON"
+              }
+            },
+            {
+              "type": "event",
+              "json": {
+                "from_skill": "ULTRA"
+              }
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "op": "MODIFY_ATTR",
+          "attribute": "DEFENCE_IGNORE",
+          "percent": 0.14,
+          "instance": true,
+          "turns": 1,
+          "target": "self"
+        },
+        {
+          "op": "MODIFY_ATTR",
+          "attribute": "DEFENCE_IGNORE",
+          "percent": 0.14,
+          "instance": true,
+          "turns": 1,
+          "target": "self",
+          "when": [
+            "self has_state char:23066/snack"
+          ]
+        }
+      ],
+      "source": "光锥 23066 (雨天请勿排班), 叠影 2: 「使装备者的暴击伤害提高<color=#f29e38ff><unbreak>#1[i]%</unbreak></color>，能量恢复效率提高<color=#f29e38ff><unbreak>#5[i]%</unbreak></color>。装备者施放普攻时，获得【零食】，持续 2 回合。持有【零食】时，装备者的攻击力提高<color=#f29e38ff><unbreak>#2[i]%</unbreak></color>。装备者战斗开始时或施放终结技时，获得【冰饮】，持续 3 回合。持有【冰饮】时，装备者造成的普攻和终结技伤害无视目标<color=#f29e38ff><unbreak>#3[i]%</unbreak></color>的防御力。同时持有【零食】和【冰饮】时，额外获得【好心情】，造成的普攻和终结技伤害额外无视目标<color=#f29e38ff><unbreak>#4[i]%</unbreak></color>的防御力。」 param Lv2 = [0.28, 0.23, 0.14, 0.14, 0.14]",
+      "_note": "「持有【冰饮】时，装备者造成的普攻和终结技伤害无视目标#3[i]%的防御力。同时持有【零食】和【冰饮】时，额外获得【好心情】，造成的普攻和终结技伤害额外无视目标#4[i]%的防御力」。① DEALING_DAMAGE + actor==self + from_skill COMMON/ULTRA（两种施放类别）；② 每发实例 MODIFY_ATTR DEFENCE_IGNORE instance:true，不落成常驻属性；③ 第二条效果带效果级 when「self has_state snack」= 【好心情】层，两份相加（#3=0.12 + #4=0.12 = 0.24）；【好心情】无独立回合数，故不另造状态。静态的 #1 暴伤与 #5 回能由 weapons.json 的 ability_property 提供，这里不重写。"
+    }
+  ],
+  "3": [
+    {
+      "on": "CAST_SETUP",
+      "id": "cone23066_snack_on_basic",
+      "when": [
+        "actor == self",
+        "from_skill COMMON"
+      ],
+      "do": [
+        {
+          "op": "APPLY_BUFF",
+          "buff": "char:23066/snack",
+          "turns": 2,
+          "target": "self"
+        },
+        {
+          "op": "MODIFY_ATTR",
+          "attribute": "ATTACK",
+          "percent": 0.26,
+          "turns": 2,
+          "target": "self"
+        }
+      ],
+      "source": "光锥 23066 (雨天请勿排班), 叠影 3: 「使装备者的暴击伤害提高<color=#f29e38ff><unbreak>#1[i]%</unbreak></color>，能量恢复效率提高<color=#f29e38ff><unbreak>#5[i]%</unbreak></color>。装备者施放普攻时，获得【零食】，持续 2 回合。持有【零食】时，装备者的攻击力提高<color=#f29e38ff><unbreak>#2[i]%</unbreak></color>。装备者战斗开始时或施放终结技时，获得【冰饮】，持续 3 回合。持有【冰饮】时，装备者造成的普攻和终结技伤害无视目标<color=#f29e38ff><unbreak>#3[i]%</unbreak></color>的防御力。同时持有【零食】和【冰饮】时，额外获得【好心情】，造成的普攻和终结技伤害额外无视目标<color=#f29e38ff><unbreak>#4[i]%</unbreak></color>的防御力。」 param Lv3 = [0.32, 0.26, 0.16, 0.16, 0.16]",
+      "_note": "「装备者施放普攻时，获得【零食】，持续 2 回合。持有【零食】时，装备者的攻击力提高#2[i]%」。基础攻击伤害与追加普攻都算普攻（from_skill COMMON = 数据 attack_type Normal，含强化普攻）。状态与攻击力%同时挂 2 回合（同一钟，重施放刷新）；#2 按叠影取 [0.20,0.23,0.26,0.29,0.32]。"
+    },
+    {
+      "on": "BATTLE_START",
+      "id": "cone23066_iced_drink_at_battle_start",
+      "do": [
+        {
+          "op": "APPLY_BUFF",
+          "buff": "char:23066/iced_drink",
+          "turns": 3,
+          "target": "self"
+        }
+      ],
+      "source": "光锥 23066 (雨天请勿排班), 叠影 3: 「使装备者的暴击伤害提高<color=#f29e38ff><unbreak>#1[i]%</unbreak></color>，能量恢复效率提高<color=#f29e38ff><unbreak>#5[i]%</unbreak></color>。装备者施放普攻时，获得【零食】，持续 2 回合。持有【零食】时，装备者的攻击力提高<color=#f29e38ff><unbreak>#2[i]%</unbreak></color>。装备者战斗开始时或施放终结技时，获得【冰饮】，持续 3 回合。持有【冰饮】时，装备者造成的普攻和终结技伤害无视目标<color=#f29e38ff><unbreak>#3[i]%</unbreak></color>的防御力。同时持有【零食】和【冰饮】时，额外获得【好心情】，造成的普攻和终结技伤害额外无视目标<color=#f29e38ff><unbreak>#4[i]%</unbreak></color>的防御力。」 param Lv3 = [0.32, 0.26, 0.16, 0.16, 0.16]",
+      "_note": "「装备者战斗开始时或施放终结技时，获得【冰饮】，持续 3 回合」。BATTLE_START 这一半；战斗开始即持有，所以开场第一发普攻/终结技已吃得到下面的无视防御。"
+    },
+    {
+      "on": "CAST_SETUP",
+      "id": "cone23066_iced_drink_on_ult",
+      "when": [
+        "actor == self",
+        "from_skill ULTRA"
+      ],
+      "do": [
+        {
+          "op": "APPLY_BUFF",
+          "buff": "char:23066/iced_drink",
+          "turns": 3,
+          "target": "self"
+        }
+      ],
+      "source": "光锥 23066 (雨天请勿排班), 叠影 3: 「使装备者的暴击伤害提高<color=#f29e38ff><unbreak>#1[i]%</unbreak></color>，能量恢复效率提高<color=#f29e38ff><unbreak>#5[i]%</unbreak></color>。装备者施放普攻时，获得【零食】，持续 2 回合。持有【零食】时，装备者的攻击力提高<color=#f29e38ff><unbreak>#2[i]%</unbreak></color>。装备者战斗开始时或施放终结技时，获得【冰饮】，持续 3 回合。持有【冰饮】时，装备者造成的普攻和终结技伤害无视目标<color=#f29e38ff><unbreak>#3[i]%</unbreak></color>的防御力。同时持有【零食】和【冰饮】时，额外获得【好心情】，造成的普攻和终结技伤害额外无视目标<color=#f29e38ff><unbreak>#4[i]%</unbreak></color>的防御力。」 param Lv3 = [0.32, 0.26, 0.16, 0.16, 0.16]",
+      "_note": "同一句的「或施放终结技时」：CAST_SETUP + from_skill ULTRA 在本次终结技伤害前刷新【冰饮】3 回合。"
+    },
+    {
+      "on": "DEALING_DAMAGE",
+      "id": "cone23066_basic_and_ult_defence_ignore",
+      "when": [
+        "actor == self",
+        "self has_state char:23066/iced_drink",
+        {
+          "type": "any_of",
+          "terms": [
+            {
+              "type": "event",
+              "json": {
+                "from_skill": "COMMON"
+              }
+            },
+            {
+              "type": "event",
+              "json": {
+                "from_skill": "ULTRA"
+              }
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "op": "MODIFY_ATTR",
+          "attribute": "DEFENCE_IGNORE",
+          "percent": 0.16,
+          "instance": true,
+          "turns": 1,
+          "target": "self"
+        },
+        {
+          "op": "MODIFY_ATTR",
+          "attribute": "DEFENCE_IGNORE",
+          "percent": 0.16,
+          "instance": true,
+          "turns": 1,
+          "target": "self",
+          "when": [
+            "self has_state char:23066/snack"
+          ]
+        }
+      ],
+      "source": "光锥 23066 (雨天请勿排班), 叠影 3: 「使装备者的暴击伤害提高<color=#f29e38ff><unbreak>#1[i]%</unbreak></color>，能量恢复效率提高<color=#f29e38ff><unbreak>#5[i]%</unbreak></color>。装备者施放普攻时，获得【零食】，持续 2 回合。持有【零食】时，装备者的攻击力提高<color=#f29e38ff><unbreak>#2[i]%</unbreak></color>。装备者战斗开始时或施放终结技时，获得【冰饮】，持续 3 回合。持有【冰饮】时，装备者造成的普攻和终结技伤害无视目标<color=#f29e38ff><unbreak>#3[i]%</unbreak></color>的防御力。同时持有【零食】和【冰饮】时，额外获得【好心情】，造成的普攻和终结技伤害额外无视目标<color=#f29e38ff><unbreak>#4[i]%</unbreak></color>的防御力。」 param Lv3 = [0.32, 0.26, 0.16, 0.16, 0.16]",
+      "_note": "「持有【冰饮】时，装备者造成的普攻和终结技伤害无视目标#3[i]%的防御力。同时持有【零食】和【冰饮】时，额外获得【好心情】，造成的普攻和终结技伤害额外无视目标#4[i]%的防御力」。① DEALING_DAMAGE + actor==self + from_skill COMMON/ULTRA（两种施放类别）；② 每发实例 MODIFY_ATTR DEFENCE_IGNORE instance:true，不落成常驻属性；③ 第二条效果带效果级 when「self has_state snack」= 【好心情】层，两份相加（#3=0.12 + #4=0.12 = 0.24）；【好心情】无独立回合数，故不另造状态。静态的 #1 暴伤与 #5 回能由 weapons.json 的 ability_property 提供，这里不重写。"
+    }
+  ],
+  "4": [
+    {
+      "on": "CAST_SETUP",
+      "id": "cone23066_snack_on_basic",
+      "when": [
+        "actor == self",
+        "from_skill COMMON"
+      ],
+      "do": [
+        {
+          "op": "APPLY_BUFF",
+          "buff": "char:23066/snack",
+          "turns": 2,
+          "target": "self"
+        },
+        {
+          "op": "MODIFY_ATTR",
+          "attribute": "ATTACK",
+          "percent": 0.29,
+          "turns": 2,
+          "target": "self"
+        }
+      ],
+      "source": "光锥 23066 (雨天请勿排班), 叠影 4: 「使装备者的暴击伤害提高<color=#f29e38ff><unbreak>#1[i]%</unbreak></color>，能量恢复效率提高<color=#f29e38ff><unbreak>#5[i]%</unbreak></color>。装备者施放普攻时，获得【零食】，持续 2 回合。持有【零食】时，装备者的攻击力提高<color=#f29e38ff><unbreak>#2[i]%</unbreak></color>。装备者战斗开始时或施放终结技时，获得【冰饮】，持续 3 回合。持有【冰饮】时，装备者造成的普攻和终结技伤害无视目标<color=#f29e38ff><unbreak>#3[i]%</unbreak></color>的防御力。同时持有【零食】和【冰饮】时，额外获得【好心情】，造成的普攻和终结技伤害额外无视目标<color=#f29e38ff><unbreak>#4[i]%</unbreak></color>的防御力。」 param Lv4 = [0.36, 0.29, 0.18, 0.18, 0.18]",
+      "_note": "「装备者施放普攻时，获得【零食】，持续 2 回合。持有【零食】时，装备者的攻击力提高#2[i]%」。基础攻击伤害与追加普攻都算普攻（from_skill COMMON = 数据 attack_type Normal，含强化普攻）。状态与攻击力%同时挂 2 回合（同一钟，重施放刷新）；#2 按叠影取 [0.20,0.23,0.26,0.29,0.32]。"
+    },
+    {
+      "on": "BATTLE_START",
+      "id": "cone23066_iced_drink_at_battle_start",
+      "do": [
+        {
+          "op": "APPLY_BUFF",
+          "buff": "char:23066/iced_drink",
+          "turns": 3,
+          "target": "self"
+        }
+      ],
+      "source": "光锥 23066 (雨天请勿排班), 叠影 4: 「使装备者的暴击伤害提高<color=#f29e38ff><unbreak>#1[i]%</unbreak></color>，能量恢复效率提高<color=#f29e38ff><unbreak>#5[i]%</unbreak></color>。装备者施放普攻时，获得【零食】，持续 2 回合。持有【零食】时，装备者的攻击力提高<color=#f29e38ff><unbreak>#2[i]%</unbreak></color>。装备者战斗开始时或施放终结技时，获得【冰饮】，持续 3 回合。持有【冰饮】时，装备者造成的普攻和终结技伤害无视目标<color=#f29e38ff><unbreak>#3[i]%</unbreak></color>的防御力。同时持有【零食】和【冰饮】时，额外获得【好心情】，造成的普攻和终结技伤害额外无视目标<color=#f29e38ff><unbreak>#4[i]%</unbreak></color>的防御力。」 param Lv4 = [0.36, 0.29, 0.18, 0.18, 0.18]",
+      "_note": "「装备者战斗开始时或施放终结技时，获得【冰饮】，持续 3 回合」。BATTLE_START 这一半；战斗开始即持有，所以开场第一发普攻/终结技已吃得到下面的无视防御。"
+    },
+    {
+      "on": "CAST_SETUP",
+      "id": "cone23066_iced_drink_on_ult",
+      "when": [
+        "actor == self",
+        "from_skill ULTRA"
+      ],
+      "do": [
+        {
+          "op": "APPLY_BUFF",
+          "buff": "char:23066/iced_drink",
+          "turns": 3,
+          "target": "self"
+        }
+      ],
+      "source": "光锥 23066 (雨天请勿排班), 叠影 4: 「使装备者的暴击伤害提高<color=#f29e38ff><unbreak>#1[i]%</unbreak></color>，能量恢复效率提高<color=#f29e38ff><unbreak>#5[i]%</unbreak></color>。装备者施放普攻时，获得【零食】，持续 2 回合。持有【零食】时，装备者的攻击力提高<color=#f29e38ff><unbreak>#2[i]%</unbreak></color>。装备者战斗开始时或施放终结技时，获得【冰饮】，持续 3 回合。持有【冰饮】时，装备者造成的普攻和终结技伤害无视目标<color=#f29e38ff><unbreak>#3[i]%</unbreak></color>的防御力。同时持有【零食】和【冰饮】时，额外获得【好心情】，造成的普攻和终结技伤害额外无视目标<color=#f29e38ff><unbreak>#4[i]%</unbreak></color>的防御力。」 param Lv4 = [0.36, 0.29, 0.18, 0.18, 0.18]",
+      "_note": "同一句的「或施放终结技时」：CAST_SETUP + from_skill ULTRA 在本次终结技伤害前刷新【冰饮】3 回合。"
+    },
+    {
+      "on": "DEALING_DAMAGE",
+      "id": "cone23066_basic_and_ult_defence_ignore",
+      "when": [
+        "actor == self",
+        "self has_state char:23066/iced_drink",
+        {
+          "type": "any_of",
+          "terms": [
+            {
+              "type": "event",
+              "json": {
+                "from_skill": "COMMON"
+              }
+            },
+            {
+              "type": "event",
+              "json": {
+                "from_skill": "ULTRA"
+              }
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "op": "MODIFY_ATTR",
+          "attribute": "DEFENCE_IGNORE",
+          "percent": 0.18,
+          "instance": true,
+          "turns": 1,
+          "target": "self"
+        },
+        {
+          "op": "MODIFY_ATTR",
+          "attribute": "DEFENCE_IGNORE",
+          "percent": 0.18,
+          "instance": true,
+          "turns": 1,
+          "target": "self",
+          "when": [
+            "self has_state char:23066/snack"
+          ]
+        }
+      ],
+      "source": "光锥 23066 (雨天请勿排班), 叠影 4: 「使装备者的暴击伤害提高<color=#f29e38ff><unbreak>#1[i]%</unbreak></color>，能量恢复效率提高<color=#f29e38ff><unbreak>#5[i]%</unbreak></color>。装备者施放普攻时，获得【零食】，持续 2 回合。持有【零食】时，装备者的攻击力提高<color=#f29e38ff><unbreak>#2[i]%</unbreak></color>。装备者战斗开始时或施放终结技时，获得【冰饮】，持续 3 回合。持有【冰饮】时，装备者造成的普攻和终结技伤害无视目标<color=#f29e38ff><unbreak>#3[i]%</unbreak></color>的防御力。同时持有【零食】和【冰饮】时，额外获得【好心情】，造成的普攻和终结技伤害额外无视目标<color=#f29e38ff><unbreak>#4[i]%</unbreak></color>的防御力。」 param Lv4 = [0.36, 0.29, 0.18, 0.18, 0.18]",
+      "_note": "「持有【冰饮】时，装备者造成的普攻和终结技伤害无视目标#3[i]%的防御力。同时持有【零食】和【冰饮】时，额外获得【好心情】，造成的普攻和终结技伤害额外无视目标#4[i]%的防御力」。① DEALING_DAMAGE + actor==self + from_skill COMMON/ULTRA（两种施放类别）；② 每发实例 MODIFY_ATTR DEFENCE_IGNORE instance:true，不落成常驻属性；③ 第二条效果带效果级 when「self has_state snack」= 【好心情】层，两份相加（#3=0.12 + #4=0.12 = 0.24）；【好心情】无独立回合数，故不另造状态。静态的 #1 暴伤与 #5 回能由 weapons.json 的 ability_property 提供，这里不重写。"
+    }
+  ],
+  "5": [
+    {
+      "on": "CAST_SETUP",
+      "id": "cone23066_snack_on_basic",
+      "when": [
+        "actor == self",
+        "from_skill COMMON"
+      ],
+      "do": [
+        {
+          "op": "APPLY_BUFF",
+          "buff": "char:23066/snack",
+          "turns": 2,
+          "target": "self"
+        },
+        {
+          "op": "MODIFY_ATTR",
+          "attribute": "ATTACK",
+          "percent": 0.32,
+          "turns": 2,
+          "target": "self"
+        }
+      ],
+      "source": "光锥 23066 (雨天请勿排班), 叠影 5: 「使装备者的暴击伤害提高<color=#f29e38ff><unbreak>#1[i]%</unbreak></color>，能量恢复效率提高<color=#f29e38ff><unbreak>#5[i]%</unbreak></color>。装备者施放普攻时，获得【零食】，持续 2 回合。持有【零食】时，装备者的攻击力提高<color=#f29e38ff><unbreak>#2[i]%</unbreak></color>。装备者战斗开始时或施放终结技时，获得【冰饮】，持续 3 回合。持有【冰饮】时，装备者造成的普攻和终结技伤害无视目标<color=#f29e38ff><unbreak>#3[i]%</unbreak></color>的防御力。同时持有【零食】和【冰饮】时，额外获得【好心情】，造成的普攻和终结技伤害额外无视目标<color=#f29e38ff><unbreak>#4[i]%</unbreak></color>的防御力。」 param Lv5 = [0.4, 0.32, 0.2, 0.2, 0.2]",
+      "_note": "「装备者施放普攻时，获得【零食】，持续 2 回合。持有【零食】时，装备者的攻击力提高#2[i]%」。基础攻击伤害与追加普攻都算普攻（from_skill COMMON = 数据 attack_type Normal，含强化普攻）。状态与攻击力%同时挂 2 回合（同一钟，重施放刷新）；#2 按叠影取 [0.20,0.23,0.26,0.29,0.32]。"
+    },
+    {
+      "on": "BATTLE_START",
+      "id": "cone23066_iced_drink_at_battle_start",
+      "do": [
+        {
+          "op": "APPLY_BUFF",
+          "buff": "char:23066/iced_drink",
+          "turns": 3,
+          "target": "self"
+        }
+      ],
+      "source": "光锥 23066 (雨天请勿排班), 叠影 5: 「使装备者的暴击伤害提高<color=#f29e38ff><unbreak>#1[i]%</unbreak></color>，能量恢复效率提高<color=#f29e38ff><unbreak>#5[i]%</unbreak></color>。装备者施放普攻时，获得【零食】，持续 2 回合。持有【零食】时，装备者的攻击力提高<color=#f29e38ff><unbreak>#2[i]%</unbreak></color>。装备者战斗开始时或施放终结技时，获得【冰饮】，持续 3 回合。持有【冰饮】时，装备者造成的普攻和终结技伤害无视目标<color=#f29e38ff><unbreak>#3[i]%</unbreak></color>的防御力。同时持有【零食】和【冰饮】时，额外获得【好心情】，造成的普攻和终结技伤害额外无视目标<color=#f29e38ff><unbreak>#4[i]%</unbreak></color>的防御力。」 param Lv5 = [0.4, 0.32, 0.2, 0.2, 0.2]",
+      "_note": "「装备者战斗开始时或施放终结技时，获得【冰饮】，持续 3 回合」。BATTLE_START 这一半；战斗开始即持有，所以开场第一发普攻/终结技已吃得到下面的无视防御。"
+    },
+    {
+      "on": "CAST_SETUP",
+      "id": "cone23066_iced_drink_on_ult",
+      "when": [
+        "actor == self",
+        "from_skill ULTRA"
+      ],
+      "do": [
+        {
+          "op": "APPLY_BUFF",
+          "buff": "char:23066/iced_drink",
+          "turns": 3,
+          "target": "self"
+        }
+      ],
+      "source": "光锥 23066 (雨天请勿排班), 叠影 5: 「使装备者的暴击伤害提高<color=#f29e38ff><unbreak>#1[i]%</unbreak></color>，能量恢复效率提高<color=#f29e38ff><unbreak>#5[i]%</unbreak></color>。装备者施放普攻时，获得【零食】，持续 2 回合。持有【零食】时，装备者的攻击力提高<color=#f29e38ff><unbreak>#2[i]%</unbreak></color>。装备者战斗开始时或施放终结技时，获得【冰饮】，持续 3 回合。持有【冰饮】时，装备者造成的普攻和终结技伤害无视目标<color=#f29e38ff><unbreak>#3[i]%</unbreak></color>的防御力。同时持有【零食】和【冰饮】时，额外获得【好心情】，造成的普攻和终结技伤害额外无视目标<color=#f29e38ff><unbreak>#4[i]%</unbreak></color>的防御力。」 param Lv5 = [0.4, 0.32, 0.2, 0.2, 0.2]",
+      "_note": "同一句的「或施放终结技时」：CAST_SETUP + from_skill ULTRA 在本次终结技伤害前刷新【冰饮】3 回合。"
+    },
+    {
+      "on": "DEALING_DAMAGE",
+      "id": "cone23066_basic_and_ult_defence_ignore",
+      "when": [
+        "actor == self",
+        "self has_state char:23066/iced_drink",
+        {
+          "type": "any_of",
+          "terms": [
+            {
+              "type": "event",
+              "json": {
+                "from_skill": "COMMON"
+              }
+            },
+            {
+              "type": "event",
+              "json": {
+                "from_skill": "ULTRA"
+              }
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "op": "MODIFY_ATTR",
+          "attribute": "DEFENCE_IGNORE",
+          "percent": 0.2,
+          "instance": true,
+          "turns": 1,
+          "target": "self"
+        },
+        {
+          "op": "MODIFY_ATTR",
+          "attribute": "DEFENCE_IGNORE",
+          "percent": 0.2,
+          "instance": true,
+          "turns": 1,
+          "target": "self",
+          "when": [
+            "self has_state char:23066/snack"
+          ]
+        }
+      ],
+      "source": "光锥 23066 (雨天请勿排班), 叠影 5: 「使装备者的暴击伤害提高<color=#f29e38ff><unbreak>#1[i]%</unbreak></color>，能量恢复效率提高<color=#f29e38ff><unbreak>#5[i]%</unbreak></color>。装备者施放普攻时，获得【零食】，持续 2 回合。持有【零食】时，装备者的攻击力提高<color=#f29e38ff><unbreak>#2[i]%</unbreak></color>。装备者战斗开始时或施放终结技时，获得【冰饮】，持续 3 回合。持有【冰饮】时，装备者造成的普攻和终结技伤害无视目标<color=#f29e38ff><unbreak>#3[i]%</unbreak></color>的防御力。同时持有【零食】和【冰饮】时，额外获得【好心情】，造成的普攻和终结技伤害额外无视目标<color=#f29e38ff><unbreak>#4[i]%</unbreak></color>的防御力。」 param Lv5 = [0.4, 0.32, 0.2, 0.2, 0.2]",
+      "_note": "「持有【冰饮】时，装备者造成的普攻和终结技伤害无视目标#3[i]%的防御力。同时持有【零食】和【冰饮】时，额外获得【好心情】，造成的普攻和终结技伤害额外无视目标#4[i]%的防御力」。① DEALING_DAMAGE + actor==self + from_skill COMMON/ULTRA（两种施放类别）；② 每发实例 MODIFY_ATTR DEFENCE_IGNORE instance:true，不落成常驻属性；③ 第二条效果带效果级 when「self has_state snack」= 【好心情】层，两份相加（#3=0.12 + #4=0.12 = 0.24）；【好心情】无独立回合数，故不另造状态。静态的 #1 暴伤与 #5 回能由 weapons.json 的 ability_property 提供，这里不重写。"
+    }
+  ]
+}
