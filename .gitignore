@@ -14,6 +14,8 @@ build
 #   enemy_skills.json                 self-built: the game data has no enemy skill table at all
 # Everything else - skills.json included - is generated and stays out; README.md names the script and where it writes.
 src/main/resources/data/*
+# EX ranks come from AvatarExRankConfig through the generator, like the other generated data tables.
+src/main/resources/data/ex_ranks.json
 !src/main/resources/data/monster_attack_modify_ratio.json
 !src/main/resources/data/skill_effects.json
 !src/main/resources/data/skill_effects_rules.json
