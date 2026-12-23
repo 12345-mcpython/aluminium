@@ -14,11 +14,11 @@ import java.nio.charset.StandardCharsets;
  * <p>Uses Gson for deserialization. All resources are read with UTF-8 encoding.
  *
  * <p><b>Most data files are not in the repository.</b> {@code src/main/resources/data/*} is ignored by
- * {@code .gitignore}, because those tables are produced by the generator named in {@code README.md}. Three of them
- * <b>are</b> checked in: {@code monster_attack_modify_ratio.json} and {@code enemy_skills.json} because the generator
- * never writes them at all (a hand-written patch table, and an enemy skill table the game data does not contain), and
- * {@code skill_effects.json} because the generator only <b>merges</b> it - hand-added keys and hand-written rows
- * survive solely when the file already exists. Everything else, the skill rows included, must be generated before the
+ * {@code .gitignore}, because those tables are produced by the generator named in {@code README.md}. The source
+ * exceptions are {@code enemy_skills.json} (an enemy skill table the game data does not contain, so the generator
+ * never writes it), {@code skill_effects_rules.json} (the hand-written whitelist), and {@code skill_effects.json}
+ * (hand-maintained rows the generator must not overwrite). Generated tables such as
+ * {@code monster_attack_modify_ratio.json} and {@code ex_ranks.json} are not checked in. Everything else, the skill rows included, must be generated before the
  * engine can start; when a file is missing this class throws {@link IllegalStateException} carrying the file name and
  * the generation hint - see {@link #fromJSON(String, Type)}.
  *

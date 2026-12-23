@@ -410,8 +410,9 @@ public final class GameData {
      * definite value:
      * <ul>
      *   <li><b>Attack modifier</b>: this data set does not export tbgd's {@code AttackModifyRatio}
-     *   (444 of the 2649 monsters are not 1), so it is merged from the patch file
-     *   {@code monster_attack_modify_ratio.json}; anything not in the table is 1.0.</li>
+     *   (444 of the 2649 monsters are not 1), so it is merged from the generated companion table
+     *   {@code monster_attack_modify_ratio.json} (written from MonsterConfig.AttackModifyRatio by the generator);
+     *   anything not in the table is 1.0.</li>
      *   <li>Other missing ratios are 1.0 (game semantics = no modification).</li>
      *   <li>{@code stance_weak} missing (102 monster entries do not have this item) to empty list;
      *   {@code damage_resistance} to empty map.</li>

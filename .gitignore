@@ -6,8 +6,7 @@ build
 # ignored. The rule used to be a blanket directory ignore, which cannot be un-ignored per file, so a clone silently
 # depended on files the rule claimed were not there.
 #
-# Four files in data/ ARE source and stay tracked:
-#   monster_attack_modify_ratio.json  hand-written patch table (the design's original exception)
+# Three files in data/ ARE source and stay tracked:
 #   skill_effects.json                hand-maintained: the generator cannot produce "how to read a non-damaging skill"
 #   skill_effects_rules.json          hand-written whitelist: the slots the generator must NOT generate (the rule
 #                                     table delivers those, or a hand key changes how the row is read)
@@ -16,7 +15,8 @@ build
 src/main/resources/data/*
 # EX ranks come from AvatarExRankConfig through the generator, like the other generated data tables.
 src/main/resources/data/ex_ranks.json
-!src/main/resources/data/monster_attack_modify_ratio.json
+# The attack ratio table is generated from MonsterConfig.AttackModifyRatio.
+src/main/resources/data/monster_attack_modify_ratio.json
 !src/main/resources/data/skill_effects.json
 !src/main/resources/data/skill_effects_rules.json
 !src/main/resources/data/enemy_skills.json
