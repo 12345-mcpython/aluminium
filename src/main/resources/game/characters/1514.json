@@ -9,7 +9,7 @@
   },
   "_status": "partial",
   "_gaps": [
-    "⛔ 咬合力封顶后一次获得多点时的「每额外获得1点 → 行动提前10%（每回合至多2次）」目前只按一次 RESOURCE_CHANGED 触发一次：满6点时星魂1回合开始+4、秘技+3、星魂6+6 应分别按点数计算，但事件只带实际入账的变化量（封顶时为0），无法区分请求量/被截断量，于是每次封顶变化只 +10%。单点获取（普攻/战技/终结技/鲨牙布）不受影响。另：4.8 实录是无星魂试用，星魂1–6的星级数值/触发仍缺同版本实测交叉核对。"
+    "⛔ 本次4.8实录是无星魂试用：E0+签名光锥已由捕获核对（含咬合力溢出每点行动提前、每回合至多两次、回合结束重置），星魂1–6的数值与触发目前只有文本/数据推导与引擎判据，仍缺同版本带星魂实测交叉核对。"
   ],
   "resources": [
     {
@@ -206,21 +206,63 @@
     {
       "on": "RESOURCE_CHANGED",
       "id": "dive_cap_overflow_advances",
-      "per_turn": 2,
       "when": [
         "resource_changed:char:1514/bite",
-        "self_resource_before:char:1514/bite >= 6",
-        "self_resource:char:1514/bite >= 6"
+        "resource_overflow_amount >= 1",
+        "self_stacks:internal:1514/overflow_advance_used < 2"
       ],
       "do": [
         {
+          "op": "REMOVE_STATE",
+          "buff": "internal:1514/overflow_pending",
+          "target": "self"
+        },
+        {
+          "op": "ADD_STACK",
+          "buff": "internal:1514/overflow_pending",
+          "max_stacks": 2,
+          "permanent": true,
+          "target": "self",
+          "value": {
+            "type": "min",
+            "inputs": [
+              {
+                "type": "resource_overflow_amount"
+              },
+              {
+                "type": "sub",
+                "left": {
+                  "type": "const",
+                  "value": 2
+                },
+                "right": {
+                  "type": "stacks",
+                  "buff": "internal:1514/overflow_advance_used"
+                }
+              }
+            ]
+          }
+        },
+        {
           "op": "ADVANCE",
           "percent": 0.1,
+          "times_from": "steps:self_stacks:internal:1514/overflow_pending/1",
           "target": "self"
+        },
+        {
+          "op": "ADD_STACK",
+          "buff": "internal:1514/overflow_advance_used",
+          "max_stacks": 2,
+          "permanent": true,
+          "target": "self",
+          "value": {
+            "type": "stacks",
+            "buff": "internal:1514/overflow_pending"
+          }
         }
       ],
       "source": "1514 艾莲 行迹 潜水状态 (1514102): 「当【咬合力】达到上限后，艾莲每额外获得#1[i]点【咬合力】，使艾莲行动提前#2[i]%，该效果艾莲每回合可触发#3[i]次，艾莲自身回合结束时重置该次数。」 参数 = [3, 0.1, 2]",
-      "_note": "「达到上限后每额外获得 1 点」= GAIN_RESOURCE 在 6 层封顶后仍发出 RESOURCE_CHANGED，此刻变化前后都是 6（实际入账 0）⇒ 用 self_resource_before >= 6 与当前 >= 6 同时成立识别这一次“溢出获取”。每回合最多 2 次（per_turn: 2）；「自身回合结束时重置」由下一条 TURN_END 规则用 RESET_TRIGGER_LIMIT 显式清零。"
+      "_note": "「达到上限后每额外获得1点」的额外点数由 GAIN_RESOURCE 在 RESOURCE_CHANGED 上带出（resource_overflow_amount = 请求量 − 实际入账量；4.8 版的差值 0 仍留给 event_amount）。一次满层再获得 4 点时 overflow=4；规则先算这次可用的点数 = min(overflow, 2 − 本回合已用)，写进 pending；ADVANCE 按 pending 重放（每点 10%），再把同样数目加到本回合 used。used 到 2 即封顶；TURN_END 把 used/pending 归零（原句「自身回合结束时重置」）。不再用 per_turn 数“事件次数”：一次多点获取现在按点数推进，且与后续事件共享 2 次额度。"
     },
     {
       "on": "TURN_END",
@@ -230,12 +272,18 @@
       ],
       "do": [
         {
-          "op": "RESET_TRIGGER_LIMIT",
-          "rule": "dive_cap_overflow_advances"
+          "op": "REMOVE_STATE",
+          "buff": "internal:1514/overflow_advance_used",
+          "target": "self"
+        },
+        {
+          "op": "REMOVE_STATE",
+          "buff": "internal:1514/overflow_pending",
+          "target": "self"
         }
       ],
       "source": "1514 艾莲 行迹 潜水状态 (1514102): 「该效果艾莲每回合可触发#3[i]次，艾莲自身回合结束时重置该次数。」",
-      "_note": "引擎的 per_turn 在持有者回合开始时清零；原句说的是「回合结束时重置」，所以在她的 TURN_END 上再显式重置一次同名规则的限次。"
+      "_note": "原句说的是「回合结束时重置」：在她自己的 TURN_END 上取下本回合的 overflow_advance_used 与 pending 计数。下一个回合从 0 开始，多点获取与后续事件共用同一额度。"
     },
     {
       "on": "ALLY_ATTACK",

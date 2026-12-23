@@ -9,15 +9,15 @@
   },
   "_status": "partial",
   "_gaps": [
-    "⛔ 星魂6的终结技回能目前按第4/8/12…次终结技触发（计数初值4），【切分音】每层按独立的3回合计时；这两条尚未用带星魂的4.8实录核对（本次4.8捕获是无星魂试用，只能验证 E0+签名光锥）。"
+    "⛔ 星魂6终结技回能的原始 Ability 用 DV_UltraCountdown<=1 触发再设为4；本实现按文案「可再次触发」推定为第1/5/9…次（ult_count 初值3，清0后每4次再触发），但没有带星魂的4.8实录可直接核对。E0 的【切分音】已由本次捕获确认是单一 Layer modifier + 共享3回合计时。"
   ],
   "resources": [
     {
       "id": "char:1515/ult_count",
       "max": 4,
-      "initial": 0,
+      "initial": 3,
       "source": "1515 耀嘉音 星魂 6: 「每施放#3[i]次终结技后可再次触发该效果」",
-      "note": "计数到 4 触发星魂6的固定回能并清零。"
+      "note": "初值3：第一次终结技就计数到4触发固定回能，清0后每4次再触发（第1/5/9…次）。原 Ability：DV_UltraCountdown<=1 时给240并重置为4，否则减1。"
     },
     {
       "id": "char:1514/bite",
@@ -186,18 +186,25 @@
           "buff": "char:1515/syncopation",
           "amount": 10,
           "max_stacks": 10,
+          "permanent": true,
+          "target": "self"
+        },
+        {
+          "op": "APPLY_BUFF",
+          "buff": "char:1515/syncopation_timer",
           "turns": 3,
           "target": "self"
         }
       ],
       "source": "1515 耀嘉音 星魂 6 直到舞台亮灯: 「战斗开始时，耀嘉音获得#4[i]个【切分音】。」 参数 = [0.2, 240, 4, 10]",
-      "_note": "开场直接拿 10 个【切分音】（上限 10）；每个层仍是天赋的 3 回合寿命。"
+      "_note": "开场直接拿 10 个【切分音】（上限 10），并开始共享的 3 回合计时（syncopation_timer）。4.8 捕获的 G_MAstra_00_MusicNote 是单个带 Layer 的 modifier、只有一个 turns_left，因此层数用 permanent 的栈，寿命由独立的 StateBuff 承担。"
     },
     {
-      "on": "ALLY_ATTACK",
+      "on": "DEALING_DAMAGE",
       "id": "talent_syncopation_on_ally_attack",
       "when": [
-        "actor is_ally"
+        "actor is_ally",
+        "hit_index == 0"
       ],
       "do": [
         {
@@ -205,19 +212,26 @@
           "buff": "char:1515/syncopation",
           "amount": 1,
           "max_stacks": 10,
+          "permanent": true,
+          "target": "self"
+        },
+        {
+          "op": "APPLY_BUFF",
+          "buff": "char:1515/syncopation_timer",
           "turns": 3,
           "target": "self"
         }
       ],
       "source": "1515 耀嘉音 天赋 弹奏银河的讯息 (151504): 「我方目标攻击敌方时，耀嘉音获得1个【切分音】，…该效果持续#2[i]回合…最多可获得#3[i]个【切分音】。」",
-      "_note": "ALLY_ATTACK 每个我方单位的攻击各发一次（含她自己，含强化普攻与追击规则伤害所触发的攻击）。每次 +1 层，最多 10，每层持续 3 回合（逐层独立的 StackBuff 计时，对应原技能每个【切分音】各有生命周期）。"
+      "_note": "4.8 捕获：8→9→10 层的行动前快照是 3→4→6→8→10（高歌/终结技/高歌/利齿…）；天赋按每次攻击施放一次，且在本次伤害前的 DEALING_DAMAGE 第一发（hit_index==0）。层数用 permanent 的栈（上限10），持续3回合的共享寿命记在 syncopation_timer 上，每次获得都 APPLY_BUFF 刷新为3（含已满10层时，对应捕获里 G_MAstra_00_MusicNote 单个 modifier 的 Layer/turns_left 一起刷新）；STATE_ENDED 清空层数。"
     },
     {
-      "on": "ALLY_ATTACK",
+      "on": "DEALING_DAMAGE",
       "id": "trace_nevernight_extra_syncopation_on_basic",
       "when": [
         "actor is_ally",
-        "from_skill COMMON"
+        "from_skill COMMON",
+        "hit_index == 0"
       ],
       "do": [
         {
@@ -225,12 +239,36 @@
           "buff": "char:1515/syncopation",
           "amount": 1,
           "max_stacks": 10,
+          "permanent": true,
+          "target": "self"
+        },
+        {
+          "op": "APPLY_BUFF",
+          "buff": "char:1515/syncopation_timer",
           "turns": 3,
           "target": "self"
         }
       ],
       "source": "1515 耀嘉音 行迹 不夜巡演 (1515103): 「我方目标施放普攻时，耀嘉音额外获得#2[i]个【切分音】…」",
-      "_note": "「施放普攻时」= from_skill COMMON（强化普攻的 AttackType 也是 Normal，同样计入）。与天赋那条各给 1 个，所以普攻一共 +2。"
+      "_note": "「施放普攻时」= from_skill COMMON（强化普攻的 AttackType 也是 Normal，同样计入）；OnBeforeSkillUse 语义 ⇒ DEALING_DAMAGE 第一发（hit_index==0）先加这1层再结算本发伤害。与天赋那条各给1个，所以普攻一共+2，且这两层都参与本次普攻的加成；捕获 cast8 的伤害快照已含这1层（3而不是2）。"
+    },
+    {
+      "on": "STATE_ENDED",
+      "id": "syncopation_timer_ends_clears_stacks",
+      "when": [
+        "actor == self",
+        "self state_ended char:1515/syncopation_timer"
+      ],
+      "do": [
+        {
+          "op": "REMOVE_STACK",
+          "buff": "char:1515/syncopation",
+          "amount": 10,
+          "target": "self"
+        }
+      ],
+      "source": "1515 耀嘉音 天赋 弹奏银河的讯息 (151504): 「…该效果持续#2[i]回合，自身每回合开始时持续回合数减1。」",
+      "_note": "捕获里 G_MAstra_00_MusicNote 只有一个带 Layer 的 modifier 和一个 turns_left（每次获得都刷新为3）——3回合是整个层组共享的寿命：共享计时状态结束时一次清掉所有层。不能再把每层写成独立3回合的 StackBuff。"
     },
     {
       "on": "DEALING_DAMAGE",
@@ -688,7 +726,7 @@
         }
       ],
       "source": "1515 耀嘉音 星魂 6: 「耀嘉音施放终结技后固定恢复#2[i]点能量，每施放#3[i]次终结技后可再次触发该效果。」 参数 = [0.2, 240, 4, 10]",
-      "_note": "每施放一次终结技把 ult_count +1（上限 4 在资源声明）。"
+      "_note": "每施放一次终结技把 ult_count +1（上限 4 在资源声明；初值3，因此第一次终结技就触发一次，随后每4次再触发）。"
     },
     {
       "on": "RESOURCE_CHANGED",
@@ -714,7 +752,7 @@
         }
       ],
       "source": "1515 耀嘉音 星魂 6: 「耀嘉音施放终结技后固定恢复#2[i]点能量，每施放#3[i]次终结技后可再次触发该效果。」 参数 = [0.2, 240, 4, 10]",
-      "_note": "「每施放 4 次终结技后」按数据实现为计数到 4 时触发：固定恢复 240 点能量（fixed: true，不吃回能效率）并把计数清零。"
+      "_note": "「每施放 4 次终结技后可再次触发」：ult_count 初值3，第一次施放后到4触发；清零后每4次再触发（第1/5/9…次）。固定恢复240（fixed:true，不吃回能效率）并清零。"
     },
     {
       "on": "ULT_CAST",

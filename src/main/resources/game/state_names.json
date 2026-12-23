@@ -4978,6 +4978,36 @@
       ],
       "zh": "你我的旋律",
       "key": "char:23067/our_melody"
+    },
+    {
+      "name": "internal:1514/overflow_pending",
+      "owner": "1514",
+      "kind": "internal",
+      "used_by": [
+        "1514"
+      ],
+      "zh": "咬合力溢出行动提前本发可用次数",
+      "key": "internal:1514/overflow_pending"
+    },
+    {
+      "name": "internal:1514/overflow_advance_used",
+      "owner": "1514",
+      "kind": "internal",
+      "used_by": [
+        "1514"
+      ],
+      "zh": "咬合力溢出行动提前本回合已用次数",
+      "key": "internal:1514/overflow_advance_used"
+    },
+    {
+      "name": "char:1515/syncopation_timer",
+      "owner": "1515",
+      "kind": "char",
+      "used_by": [
+        "1515"
+      ],
+      "zh": "切分音共享回合计时",
+      "key": "char:1515/syncopation_timer"
     }
   ]
 }
