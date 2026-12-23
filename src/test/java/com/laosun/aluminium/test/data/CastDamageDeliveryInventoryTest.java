@@ -86,6 +86,9 @@ public class CastDamageDeliveryInventoryTest {
             // 1511 终结技「随后造成#3[i]次伤害，每次伤害对敌方随机单体造成#4[i]%的量子属性欢愉伤害」——
             // 5 发**叠加**在技能行那发 AoE 之上（行照打），所以是 EXTRA 而不是交接。
             Map.entry("1511", Set.of("ultimate_five_random_rider_hits")),
+            // 1514 终结技「并对处于【咬痕】状态的敌方目标额外造成等同于艾莲240%攻击力的冰属性伤害」——
+            // 「额外造成」叠在数据行对全体敌人的 400% 之上（行照打），属 EXTRA 而不是交接。
+            Map.entry("1514", Set.of("ult_extra_damage_to_marked")),
             // 8003/8004 星魂 1「施放普攻时，**额外**造成等同于开拓者25%防御力的火属性伤害；施放强化普攻时…50%」——
             // 一段**叠加**在普攻之上的防御力伤害，不是接管那一发（普攻行仍然要打），所以是 EXTRA 而不是交接。
             Map.entry("8003", Set.of("eidolon1_plain_basic_adds_defence_damage",

@@ -43,6 +43,8 @@ public class UnitDisciplineTest {
             // condition belongs in BOTH -- that is the fifth place a condition name lives (closed set, switch, this list, and the docs that describe them).
             "damage_skill_key",
             "target_hp_percent_before", "enemy_count", "ally_count",
+            // 1514 艾莲 行迹 漫游模式: how many DISTINCT other allied units source a removable buff the owner carries.
+            "other_ally_buff_source_count",
             // 「敌方目标当前韧性 ≥ 其上限的 50%」 (1214 雪衣 行迹 摧锋轴承): a bar FRACTION, so it belongs in FRACTION below as
             // well - the engine answers `stance / maxStance`, i.e. the same 0..1 scale as `hp_percent`.
             "target_toughness_percent",

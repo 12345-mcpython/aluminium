@@ -53,7 +53,11 @@ public class EidolonNumbersComeFromTheDataTest {
             // reads eidolons.json / skills.json only; the 30 lives in enhanced_ranks.json rank 2 param [1, 30], which is
             // the data the enhanced text is written from.
             "1307 eidolon2_enters_with_thirty_arcana 30.0",
-            "1307 eidolon2_newcomer_enters_with_thirty_arcana 30.0");
+            "1307 eidolon2_newcomer_enters_with_thirty_arcana 30.0",
+            // 1515's file also voices the other half of the Zoned-in-on-Zero chain: after ASTRA's Ultimate the link
+            // finishes by consuming ELLEN's 【狂宴时刻】 and giving Ellen 6 咬合力 - a number from 1514's Eidolon 6
+            // param [1, 2, 6, 0.2], so it is not in 1515's own pool. The counterpart rule in 1514 reads its own data.
+            "1515 feast_after_astra_zero_link 6.0");
     private static final double EPS = 1e-9;
 
     @Test

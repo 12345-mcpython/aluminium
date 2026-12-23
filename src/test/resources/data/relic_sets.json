@@ -2306,6 +2306,63 @@
     ],
     "is_planar": false
   },
+  "135": {
+    "set_id": 135,
+    "name": {
+      "chinese": "赤心护梦的女皇卫队",
+      "english": "Loyal Dreamward Empressguard"
+    },
+    "release_version": "4.8",
+    "parts": [
+      {
+        "type": "HEAD",
+        "type_cn": "头部",
+        "rarity": 5,
+        "max_level": 15
+      },
+      {
+        "type": "HAND",
+        "type_cn": "手部",
+        "rarity": 5,
+        "max_level": 15
+      },
+      {
+        "type": "BODY",
+        "type_cn": "躯干",
+        "rarity": 5,
+        "max_level": 15
+      },
+      {
+        "type": "FOOT",
+        "type_cn": "脚部",
+        "rarity": 5,
+        "max_level": 15
+      }
+    ],
+    "effects": [
+      {
+        "require": 2,
+        "desc": {
+          "chinese": "",
+          "english": ""
+        },
+        "param": [],
+        "properties": [],
+        "ability": ""
+      },
+      {
+        "require": 4,
+        "desc": {
+          "chinese": "",
+          "english": ""
+        },
+        "param": [],
+        "properties": [],
+        "ability": ""
+      }
+    ],
+    "is_planar": false
+  },
   "301": {
     "set_id": 301,
     "name": {
