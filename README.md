@@ -107,6 +107,8 @@ let a rule say "per projectile" or "after this specific ability".
 Current enemy-owned content is deliberately partial and states its gaps in each file.
 `2012010` has its sourced skill 201201001 retarget/debuffs and the 烛花 deathrattle;
 `2022050` and `2022051` apply their sourced electric-charge DOT after 狼餐;
-`8003020` adds one fire-burn layer for every connected 咆哮之火 or 净炎之雨 projectile.
+`8003020` adds one fire-burn layer for every connected 咆哮之火 or 净炎之雨 projectile;
+`2023030` adds its windshear layer after every connected hit from the three damaging moves,
+with the sourced 3-turn duration and five-layer tick ceiling.
 Enemy AI priorities, phases, summoning, stance and many status interactions remain
 unimplemented; each file's `_gaps` array records its own missing work.
