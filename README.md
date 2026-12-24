@@ -38,8 +38,10 @@ loudly with its own file name.
 
 `src/main/resources/game/endgame_modes.json` is checked in beside the hand-authored `game/` content. It lists the four
 endgame modes (Memory of Chaos / Pure Fiction / Apocalyptic Shadow / Anomaly Arbitration), their seasons, entries,
-node stage ids and, where the game has one, the Starward variant of an entry. It is derived from the game's
+node stage ids and, where the game has one, the Starward variant of an entry. Each entry and Starward variant also
+records the round limit the game's table states and the MazeBuff ids the stage runs with; the buff texts (with
+their parameters filled in) live once under `buffs`. It is derived from the game's
 `ChallengeMazeConfig`, `ChallengeStoryMazeConfig`, `ChallengeBossMazeConfig` and `ChallengePeakConfig` families
-(and the matching `Tierce` tables); the per-stage monster tables it points into stay in the generated
+(and the matching `Tierce` tables) plus `MazeBuff.json`; the per-stage monster tables it points into stay in the generated
 `data/stage.json`. It lives in the repository because the engine catalog and the web stage picker must agree on the
 same ids even when the generated data has not been rebuilt yet.
