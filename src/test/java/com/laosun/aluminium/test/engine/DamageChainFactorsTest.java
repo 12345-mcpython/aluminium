@@ -116,12 +116,21 @@ public class DamageChainFactorsTest {
     }
 
     /**
-     * Break / super break / true damage keep their own formulas: none of the boost-side factors apply, and neither
-     * does absorb.
+     * Break / break-applied DoT use the pure-damage chain: they skip the additive boost, final boost, combo and absorb,
+     * but still multiply by BaseDamageMultiRatio. Capture 20261224_165717_154 has a Break (ratio 1.5) and a break-DoT
+     * tick (2.0) whose game value matches engine x ratio only. Super break and true damage keep their old no-chain
+     * behaviour (no capture evidence for BaseDamageMultiRatio on them).
      */
     @Test
-    public void breakAndTrueDamageSkipTheBoostSide() {
-        for (DamageType type : List.of(DamageType.BREAK, DamageType.SUPER_BREAK, DamageType.TRUE)) {
+    public void breakAndBreakDotTakeTheBaseMultiplierButNotTheBoostSide() {
+        for (DamageType type : List.of(DamageType.BREAK, DamageType.BREAK_DOT)) {
+            Damage damage = new Damage(attacker(), defender(), DamageElement.WIND, type, 1000)
+                    .addBoost(0.2).addFinalBoost(1).addComboBoost(1).addBaseMulti(0.5).addAbsorb(500);
+
+            Assertions.assertEquals(1500, damage.toValue(), EPS,
+                    type + " takes only BaseDamageMultiRatio (1 + 0.5), and skips the rest of the boost side");
+        }
+        for (DamageType type : List.of(DamageType.SUPER_BREAK, DamageType.TRUE)) {
             Damage damage = new Damage(attacker(), defender(), DamageElement.WIND, type, 1000)
                     .addBoost(0.2).addFinalBoost(1).addComboBoost(1).addBaseMulti(1).addAbsorb(500);
 

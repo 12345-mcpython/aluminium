@@ -1245,7 +1245,11 @@ public class Damage {
             // MULTIPLY_DAMAGE is an explicit per-instance "damage multiplier" amendment, not part of the additive
             // DMG-boost bucket. Elation has already folded its own formula into the base, so the factor still belongs
             // to its settled value (1505's slot 29 raises the next Ultimate and its Talent Elation riders by 150%).
-            return type.isBoostable() || type == DamageType.ELATION;
+            // Break and break-applied DoT use the game's pure-damage chain: they skip the additive boost / final boost
+            // / fatigue, but BaseDamageMultiRatio is still multiplied in (capture 20261224_165717_154: a Break with
+            // base_damage_multi_ratio 1.5 and a break-DoT tick with 2.0 both match only as engine x ratio).
+            return type.isBoostable() || type == DamageType.ELATION
+                    || type == DamageType.BREAK || type == DamageType.BREAK_DOT;
         }
 
         public BaseMultiArea add(double pct) {

@@ -2388,24 +2388,29 @@ public final class TriggerInterpreter {
                     settledBase);
             return;
         }
-        if (Boolean.TRUE.equals(args.ordinary())) {
-            // An ORDINARY instance: the public `applyDamage` settles it as the main instance of a hit, so the
-            // victim is credited energy and the instance is an attack -- exactly what "deal Physical damage equal to ..." means, and what the
-            // additional-damage path (KILL_ONLY, not-an-attack) could not express.
-            Damage ordinaryDamage = new Damage(attacker, victim,
-                    TriggerMagnitudes.elementOf(magnitude, skill, attacker),
-                    damageType == null ? DamageType.NORMAL : damageType, settledBase);
-            ordinaryDamage.setJointAttack(args.jointAttack());
-            battle.applyDamage(victim, ordinaryDamage);
-            return;
-        }
         // "天赋的追加攻击**无视弱点属性**削减敌方韧性" (1214's Eidolon 2 / Ultimate): a rule-driven instance never touched
         // toughness before, so a clause that wants it to had no spelling. Opt-in through the effect, and the weakness
-        // gate is lifted only when the author says so.
+        // gate is lifted only when the author says so. NOTE: this used to sit after the `ordinary` early return, so an
+        // ordinary DAMAGE silently dropped its `stance` (1408's last hit carries 60 stance).
         if (args.stance() != null && victim instanceof com.laosun.aluminium.entity.Enemy enemy
                 && battle != null && battle.enemies().contains(enemy)) {
             battle.reduceToughness(attacker, enemy, TriggerMagnitudes.elementOf(magnitude, skill, attacker),
                     args.stance(), null, Boolean.TRUE.equals(args.ignoreWeakness()));
+        }
+        if (Boolean.TRUE.equals(args.ordinary())) {
+            // An ORDINARY instance: the public `applyDamage` settles it as the main instance of a hit, so the
+            // victim is credited energy and the instance is an attack -- exactly what "deal Physical damage equal to ..." means, and what the
+            // additional-damage path (KILL_ONLY, not-an-attack) could not express. The cast category belongs to this
+            // path too (1408's last hit is an ULTRA-category ordinary hit): use the constructor that carries it.
+            com.laosun.aluminium.enums.SkillCategory ordinaryCategory = args.castCategory() == null
+                    || args.castCategory().isBlank() ? null
+                    : com.laosun.aluminium.enums.SkillCategory.fromString(args.castCategory().trim());
+            Damage ordinaryDamage = new Damage(attacker, victim,
+                    TriggerMagnitudes.elementOf(magnitude, skill, attacker),
+                    damageType == null ? DamageType.NORMAL : damageType, settledBase, ordinaryCategory);
+            ordinaryDamage.setJointAttack(args.jointAttack());
+            battle.applyDamage(victim, ordinaryDamage);
+            return;
         }
         battle.applyAdditionalDamage(attacker, victim, TriggerMagnitudes.elementOf(magnitude, skill, attacker), settledBase,
                 args.critRate(), args.critDamage(), damageType, args.castCategory() == null
