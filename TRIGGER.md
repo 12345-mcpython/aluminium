@@ -271,6 +271,9 @@ _note  _source  _status  _gaps  _divergences  _changelog  _literal_reason  _comm
 ⚠ `DAMAGE_SETTLED` 不沿伤害链；`KILL` 会沿链（击破/超击破致死的施放也算）。
 ⚠ `ATTACK_FINISHED` 虽属“携带施放”一族，但它的 `fromCast` 是 null：只带技能槽（`from_skill_id`），不带施放类别。
 “某个技能打完之后”请写 `from_skill_id == <槽位>`，不要写 `from_skill <类别>`（读者 1205 行迹 无尽形寿的槽 3）。
+⚠ `DOT` 在引擎里分两种：`DOT` 是技能/规则施加的可增伤持续伤害，`BREAK_DOT` 是弱点击破附带的持续伤害
+（每跳基数就是那次击破伤害的 base，持续 2 回合；不吃普通增伤桶，也不吃 `fatigue`）。`damage_is_dot` 和
+`damage_type_is DOT` 对两者都为真；`damage_type_is BREAK_DOT` 只匹配击破持续伤害。
 
 ### 3.5 数值变量
 
