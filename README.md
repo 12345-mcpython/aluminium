@@ -65,4 +65,6 @@ into `data/elite_groups.json`, resolves each monster's per-phase `CharacterPhase
 into `data/monster_phase_hp.json`, and adds the per-wave `elite_groups` from
 `StageInfiniteGroup → StageInfiniteMonsterGroup` to `data/stage.json` where those wave lists match the stage's
 `MonsterList`. The engine has no phase-transition state machine yet; an enemy's max HP is the sum of all its
-phase bars.
+phase bars. A dynamic `PhaseMaxHPRatio` that reads a `SkillParam` uses the monster's
+`OverrideSkillParams` value when one exists (`-1` keeps that base slot). For example, the level-120 king's
+third-phase ratio is 2.35, not the 2.222222 in the base skill table.
