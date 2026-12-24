@@ -1,11 +1,13 @@
 package com.laosun.aluminium.battle;
 
 import com.laosun.aluminium.content.GameData;
+import com.laosun.aluminium.data.EliteGroups;
 import com.laosun.aluminium.engine.Battle;
 import com.laosun.aluminium.entity.CanHit;
 import com.laosun.aluminium.entity.Enemy;
 import com.laosun.aluminium.entity.EnemyFactory;
 import com.laosun.aluminium.enums.TriggerEvent;
+import com.laosun.aluminium.model.EliteGroup;
 import com.laosun.aluminium.model.StageBean;
 import com.laosun.aluminium.trigger.TriggerPayload;
 import lombok.Getter;
@@ -127,8 +129,10 @@ public class WaveManager {
         // Before the spawn, not at `beginWave()`: that runs AFTER it and would erase the wave that just arrived.
         battle.forgetWaveMonsters();
         preparedEnemies.clear();
+        Integer eliteId = stage.eliteGroupId(waveIndex);
+        EliteGroup elite = eliteId == null ? EliteGroups.NONE : EliteGroups.of(eliteId);
         for (int monsterId : stage.monsterIds(waveIndex)) {
-            Enemy enemy = EnemyFactory.create(data, monsterId, stage.level(), stage.hardLevelGroup());
+            Enemy enemy = EnemyFactory.create(data, monsterId, stage.level(), stage.hardLevelGroup(), elite);
             preparedEnemies.add(enemy);
             // Visible to opening rules that pick an enemy, but not queued and not announced until it enters.
             battle.parkWaveEnemy(enemy);

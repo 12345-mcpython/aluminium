@@ -1,11 +1,14 @@
 package com.laosun.aluminium.entity;
 
 import com.laosun.aluminium.content.GameData;
+import com.laosun.aluminium.data.EliteGroups;
+import com.laosun.aluminium.data.MonsterPhaseHp;
 import com.laosun.aluminium.enums.DamageElement;
 import com.laosun.aluminium.enums.DamageType;
 import com.laosun.aluminium.enums.SkillEffectType;
 import com.laosun.aluminium.enums.SkillType;
 import com.laosun.aluminium.model.EnemySkillData;
+import com.laosun.aluminium.model.EliteGroup;
 import com.laosun.aluminium.model.HardLevelGroup;
 import com.laosun.aluminium.model.MonsterConfig;
 import com.laosun.aluminium.model.MonsterTemplate;
@@ -110,6 +113,19 @@ public final class EnemyFactory {
     }
 
     /**
+     * Builds an enemy at the given elite group against the default data pack.
+     *
+     * @param monsterId      the instance id
+     * @param level          the stage level
+     * @param hardLevelGroup the stage's hard level group
+     * @param elite          the wave's elite group multipliers
+     * @return the enemy
+     */
+    public static Enemy create(int monsterId, int level, int hardLevelGroup, EliteGroup elite) {
+        return create(GameData.DEFAULT, monsterId, level, hardLevelGroup, elite);
+    }
+
+    /**
      * Builds an enemy from a chosen data pack.
      *
      * @param data           the data pack
@@ -119,17 +135,40 @@ public final class EnemyFactory {
      * @return the enemy
      */
     public static Enemy create(GameData data, int monsterId, int level, int hardLevelGroup) {
+        return create(data, monsterId, level, hardLevelGroup, EliteGroups.NONE);
+    }
+
+    /**
+     * Builds an enemy with the elite-group multipliers of its wave and the monster's phase HP bars.
+     *
+     * <p>The engine has no phase state machine yet, so the max HP is the sum of every phase's bar
+     * ({@code HPBase x level group x instance ratio x elite group x sum(PhaseMaxHPRatio)}).
+     *
+     * @param data           the data pack
+     * @param monsterId      the instance id
+     * @param level          the stage level
+     * @param hardLevelGroup the stage's hard level group
+     * @param elite          the wave's elite group multipliers
+     * @return the enemy
+     */
+    public static Enemy create(GameData data, int monsterId, int level, int hardLevelGroup, EliteGroup elite) {
         Resolved resolved = resolve(data, monsterId, level, hardLevelGroup);
         MonsterConfig config = resolved.config();
         MonsterTemplate template = resolved.template();
+        HardLevelGroup group = data.hardLevelGroups().getOrDefault(hardLevelGroup, Map.of()).get(level);
+        EnemyStats base = EnemyScaler.scale(template, config, group,
+                elite == null ? EliteGroups.NONE : elite);
+        double phases = MonsterPhaseHp.totalHpMultiplier(monsterId);
+        EnemyStats stats = new EnemyStats(base.hp() * phases, base.attack(), base.defence(), base.speed(),
+                base.stance(), base.effectHitRate(), base.effectResistance());
 
-        Enemy enemy = new Enemy(displayName(config, monsterId), statSheet(resolved.stats()).build());
+        Enemy enemy = new Enemy(displayName(config, monsterId), statSheet(stats).build());
         enemy.setLevel(level);                                  // level enters the defence zone
         enemy.setDamageResist(config.damageResistance());       // the resistance zone takes effect directly
         enemy.setDebuffResist(config.debuffResistance());        // specific debuff resistance
         enemy.setStanceWeak(MapUtils.orderedSet(config.stanceWeak()));   // weaknesses (used by the toughness-reduction check)
-        enemy.setStance(resolved.stats().stance());
-        enemy.setMaxStance(resolved.stats().stance());
+        enemy.setStance(stats.stance());
+        enemy.setMaxStance(stats.stance());
         enemy.setStanceCount(template.stanceCount());
         enemy.setStanceType(template.stanceType());
         enemy.setSummonIds(List.copyOf(config.summonIds()));    // what this monster may bring in

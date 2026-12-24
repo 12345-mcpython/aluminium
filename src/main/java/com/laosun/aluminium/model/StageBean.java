@@ -42,7 +42,33 @@ public record StageBean(
         String type,
         @SerializedName("hard_level_group") int hardLevelGroup,
         int level,
-        List<Map<String, Integer>> monster) {
+        List<Map<String, Integer>> monster,
+        @SerializedName("elite_groups") List<Integer> eliteGroups) {
+
+    /** Keeps the four-argument shape the tests and callers already use. */
+    public StageBean(String type, int hardLevelGroup, int level, List<Map<String, Integer>> monster) {
+        this(type, hardLevelGroup, level, monster, List.of());
+    }
+
+    /** Normalises the two list fields. */
+    public StageBean {
+        monster = monster == null ? List.of() : monster;
+        eliteGroups = eliteGroups == null ? List.of() : List.copyOf(eliteGroups);
+    }
+
+    /**
+     * The elite group id of one wave, when the game data named one.
+     *
+     * @param index the wave index (starting from 0)
+     * @return the elite group id, or {@code null} when the wave has none (or the data is absent)
+     */
+    public Integer eliteGroupId(int index) {
+        if (index < 0 || index >= eliteGroups.size()) {
+            return null;
+        }
+        Integer id = eliteGroups.get(index);
+        return id == null || id == 0 ? null : id;
+    }
 
     /**
      * The number of waves (the element count of {@code monster}). Zero when the data is missing.
