@@ -1,0 +1,32 @@
+{
+  "schema": 1,
+  "enemy": 2022050,
+  "_status": "partial",
+  "_source": "Monster_W2_Beast01_01_Config SkillList=[202205001,202205002,202205003]; Skill01_Phase02 adds MCommon_DOT_Electric Chance=1.0, LifeTime=3, MDF_Electric_DamagePercentage=1.5. AIFlag 2->1, then >=4 teammates uses Skill01 else Skill02; flag1 uses Skill01 and sets flag2. Skill02 summons 2022051 inheriting CurrentHP and MaxHP if AllTeamMember<=4, DelayRatio .8, first when caster is left side else last.",
+  "_gaps": [
+    "狼餐200%雷单攻与触电已接线。",
+    "啸聚202205002的召唤、继承当前/最大生命、DelayRatio 0.8、站位与AI的AIFlag判断尚未实现；202205003为纯表现。"
+  ],
+  "rules": [
+    {
+      "on": "ENEMY_HIT",
+      "id": "kui_wolf_meal_electric_shock",
+      "when": [
+        "from_skill_id == 202205001"
+      ],
+      "do": [
+        {
+          "op": "APPLY_DOT",
+          "target": "target",
+          "buff": "MCommon_DOT_Electric",
+          "element": "Thunder",
+          "scale": "self_attr:ATTACK",
+          "percent": 1.5,
+          "turns": 3,
+          "base_chance": 1.0
+        }
+      ],
+      "_note": "The applied lightning charge has the same source-sheet parameters as the dire shade: 150% ATK per tick, 3 turns, fixed 100% base chance."
+    }
+  ]
+}

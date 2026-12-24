@@ -1,0 +1,80 @@
+{
+  "schema": 1,
+  "enemy": 2012010,
+  "_status": "partial",
+  "_source": "Monster_W2_Mecha02_00_Initiate.OnDeathrattle -> Monster_W2_Mecha02_00_SkillP01_Insert; skill 201201002; ParamList [0.4, 1, 0.3, 2, 30].",
+  "_gaps": [
+    "死亡时清状态、退出击破与专用死亡动画不改变战斗数值，未单独建模。"
+  ],
+  "rules": [
+    {
+      "on": "DEATH",
+      "id": "lantern_dragonfish_candle_bloom",
+      "when": [
+        "target == self"
+      ],
+      "do": [
+        {
+          "op": "DAMAGE",
+          "target": "other_allies",
+          "scale": "owner_max_hp",
+          "percent": 0.4,
+          "element": "Fire",
+          "damage_type": "NORMAL",
+          "stance": 30,
+          "ignoreWeakness": true
+        },
+        {
+          "op": "MODIFY_ATTR",
+          "target": "other_allies",
+          "attribute": "DEFENCE",
+          "percent": -0.3,
+          "turns": 2,
+          "base_chance": 1.0,
+          "buff": "MCommon_DefenceRatioDown"
+        }
+      ],
+      "_note": "AllTeammate is the caster's own monster camp, excluding the fallen caster. 40% is the exploding dragonfish's MaxHP; the same hit also reduces stance by 30. The defence debuff belongs to the same event and lasts 2 turns."
+    },
+    {
+      "on": "ENEMY_ATTACK",
+      "id": "lantern_dragonfish_brilliant_night_many_targets",
+      "when": [
+        "from_skill_id == 201201001",
+        "enemy_count > 2"
+      ],
+      "do": [
+        {
+          "op": "MODIFY_ATTR",
+          "target": "random_enemies_without_state:MCommon_DefenceRatioDown:2",
+          "attribute": "DEFENCE",
+          "percent": -0.3,
+          "turns": 2,
+          "base_chance": 0.8,
+          "buff": "MCommon_DefenceRatioDown"
+        }
+      ],
+      "_note": "With more than two living opponents, retarget AllEnemy by random to at most two distinct targets that do not already hold MCommon_DefenceRatioDown. Each selected target rolls the 80% base chance independently."
+    },
+    {
+      "on": "ENEMY_ATTACK",
+      "id": "lantern_dragonfish_brilliant_night_one_target",
+      "when": [
+        "from_skill_id == 201201001",
+        "enemy_count <= 2"
+      ],
+      "do": [
+        {
+          "op": "MODIFY_ATTR",
+          "target": "random_enemy",
+          "attribute": "DEFENCE",
+          "percent": -0.3,
+          "turns": 2,
+          "base_chance": 0.8,
+          "buff": "MCommon_DefenceRatioDown"
+        }
+      ],
+      "_note": "With two or fewer living opponents the raw failed branch retargets exactly one random AllEnemy without the exclusion predicate. The damage itself is the Fire 150% AoE row 201201001 in enemy_kits.json."
+    }
+  ]
+}

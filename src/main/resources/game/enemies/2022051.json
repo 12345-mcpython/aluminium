@@ -1,0 +1,31 @@
+{
+  "schema": 1,
+  "enemy": 2022051,
+  "_status": "partial",
+  "_source": "Monster_W2_Beast01_02_Config SkillList=[202205101]; Skill01_Phase02: 200% Thunder single target, then AddModifier MCommon_DOT_Electric Chance=1.0, LifeTime=3, MDF_Electric_DamagePercentage=1.5. Monster_Common_SequenceThree_AI repeatedly uses the sole sequence skill.",
+  "_gaps": [
+    "狈影的普通攻击和触电已接线；召唤它所需的奎木召唤、位置与行动时序仍缺。"
+  ],
+  "rules": [
+    {
+      "on": "ENEMY_HIT",
+      "id": "dire_shade_wolf_meal_electric_shock",
+      "when": [
+        "from_skill_id == 202205101"
+      ],
+      "do": [
+        {
+          "op": "APPLY_DOT",
+          "target": "target",
+          "buff": "MCommon_DOT_Electric",
+          "element": "Thunder",
+          "scale": "self_attr:ATTACK",
+          "percent": 1.5,
+          "turns": 3,
+          "base_chance": 1.0
+        }
+      ],
+      "_note": "Per-hit lightning charge: each tick is 150% of the applier's ATK for 3 turns. The direct damage is the 200% single-target row in enemy_kits.json."
+    }
+  ]
+}

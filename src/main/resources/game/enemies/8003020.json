@@ -1,0 +1,53 @@
+{
+  "schema": 1,
+  "enemy": 8003020,
+  "_status": "partial",
+  "_source": "Monster_XP_Elite01_00 Skill01 800302001 and Skill05 800302003: each connected projectile adds MMonster_XP_Elite01_00_Burn with Chance=1, LifeTime=2 and MDF_DamagePercentage_Layer=.5. Skill03 800302002 adds XP_Fire_Elite_Burning_Modifier_2 max3 to caster and sets StanceBreak_Sign; Skill07 800302004 adds XP_Elite_Fire_Skill07_AttackUp_Modifier +30% ATK per layer max3.",
+  "_gaps": [
+    "每一段的实际焚烧施加已实现（按伤害实例追加1层，Fire，施加者ATK×0.5×层数，2回合）。",
+    "自燃状态、熔聚攻击力层数、击破解除与AIFlag切换尚未由实际行动接线；普通参考rotation只有800302001与800302003，尚无自燃阶段的800302005/800302007。",
+    "OneMorePerTurn、破韧/抗性联动、目标生命比例每发检查和隐藏HUD/动画未建模。"
+  ],
+  "rules": [
+    {
+      "on": "ENEMY_HIT",
+      "id": "outer_flame_bellowing_fire_burn",
+      "when": [
+        "from_skill_id == 800302001"
+      ],
+      "do": [
+        {
+          "op": "APPLY_DOT",
+          "target": "target",
+          "buff": "MMonster_XP_Elite01_00_Burn",
+          "element": "Fire",
+          "scale": "self_attr:ATTACK",
+          "percent": 0.5,
+          "turns": 2,
+          "base_chance": 1.0
+        }
+      ],
+      "_note": "The 250% Fire hit first settles, then its connected projectile adds one Burn layer. Each tick is 50% of the applier's ATK times current layers for 2 turns. The raw modifier writes no explicit MaxLayer, so the engine's DOT is left uncapped rather than assigning an invented cap."
+    },
+    {
+      "on": "ENEMY_HIT",
+      "id": "outer_flame_rain_of_purifying_fire_burn",
+      "when": [
+        "from_skill_id == 800302003"
+      ],
+      "do": [
+        {
+          "op": "APPLY_DOT",
+          "target": "target",
+          "buff": "MMonster_XP_Elite01_00_Burn",
+          "element": "Fire",
+          "scale": "self_attr:ATTACK",
+          "percent": 0.5,
+          "turns": 2,
+          "base_chance": 1.0
+        }
+      ],
+      "_note": "This is per projectile, not once per action: five hits on the same player add five layers, and five hits on different players add one to each."
+    }
+  ]
+}
