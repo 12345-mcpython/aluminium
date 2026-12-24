@@ -1,0 +1,20 @@
+[
+  {
+    "on": "ROUND_START",
+    "id": "memory_turbulence_high_hp_attack_up",
+    "do": [
+      {
+        "op": "MODIFY_ATTR",
+        "attribute": "ATTACK",
+        "percent": 0.5,
+        "turns": 1,
+        "target": "all_allies",
+        "target_when": [
+          "target_hp_percent > 0.8"
+        ]
+      }
+    ],
+    "source": "记忆紊流（混沌回忆关卡效果）：「每个轮开始时，使当前生命值百分比大于80%的我方目标攻击力提高50%，持续1回合。」",
+    "_note": "Round start (including the opening round 1): every ally above 80% current HP gets +50% ATK for 1 turn. 0.8 and 0.5 are the game's filled parameters. The rule is stage-owned: it fires once per round, not once per party member."
+  }
+]

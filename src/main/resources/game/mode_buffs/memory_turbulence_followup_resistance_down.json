@@ -1,0 +1,20 @@
+[
+  {
+    "on": "FOLLOW_UP",
+    "id": "memory_turbulence_followup_resistance_down",
+    "when": [
+      "actor is_ally"
+    ],
+    "do": [
+      {
+        "op": "MODIFY_ATTR",
+        "attribute": "ALL_TYPE_RESISTANCE",
+        "percent": -0.3,
+        "turns": 2,
+        "target": "target"
+      }
+    ],
+    "source": "记忆紊流（混沌回忆关卡效果）：「我方角色施放追加攻击后，使受到攻击的敌方目标全属性抗性降低30%，持续2回合。」",
+    "_note": "FOLLOW_UP carries the ally who launched the follow-up as actor and the enemy it hit as target; the target loses 30% all-type RES for 2 turns. A follow-up from the enemy side does not trigger it (actor is_ally)."
+  }
+]
