@@ -18,12 +18,12 @@ python /path/to/generate_data.py
 
 ## what is checked in
 
-`src/main/resources/data` is ignored by `.gitignore`, with three exceptions. The generator does not produce
-`enemy_skills.json` at all; the other two are hand-maintained inputs that the generator must not overwrite.
+`src/main/resources/data` is ignored by `.gitignore`, with a few exceptions. The generator does not produce
+`enemy_skills.json` at all; the other hand-maintained inputs must not be overwritten.
 
 | file | why it is source |
 |---|---|
-| `enemy_skills.json` | self-built: the game data has no enemy skill table, so the generator never writes it |
+| `enemy_skills.json` | legacy guessed enemy actions, never written by the generator; sourced moves live in `game/enemy_kits.json` |
 | `skill_effects_rules.json` | hand-written whitelist `{ "<cid>": [slot, ...] }`: the slots the generator must **not** generate. They are either delivered by the rule table (`"effect": "Rules"`) or read differently because of a hand key |
 | `skill_effects.json` | generated, and the generator writes each row as its **pure** derivation (`SkillDesc` + `ConfigAbility`); it inherits nothing from the previous row. Hand decisions live in `skill_effects_rules.json` above, so no row can end up with a hand `_note` next to a regenerated `effect` |
 
@@ -68,3 +68,15 @@ into `data/monster_phase_hp.json`, and adds the per-wave `elite_groups` from
 phase bars. A dynamic `PhaseMaxHPRatio` that reads a `SkillParam` uses the monster's
 `OverrideSkillParams` value when one exists (`-1` keeps that base slot). For example, the level-120 king's
 third-phase ratio is 2.35, not the 2.222222 in the base skill table.
+
+### enemy action kits (`game/enemy_kits.json`)
+
+`game/enemy_kits.json` is the hand-authored action layer for monsters whose skills have been read
+from `MonsterSkillConfig`, the named ability tasks and the raw character config. A kit lists
+`moves` and the `rotation` the reference battle policy tries on normal turns. Each move carries
+its real skill id, trigger key, element, damage type, share, hit or pack counts, formation
+(`sweep` for a three-target sweep from one edge, `packet_multipliers` for unequal packs), and
+`guessed: false`. This is an action layer, not a complete monster model: conditional AI, phases,
+debuffs, summons and death triggers are only present where their kits say so. The load-once
+loader fails loudly on a missing or malformed file and falls back to the legacy `COMMON` attack
+for monsters without a kit.
