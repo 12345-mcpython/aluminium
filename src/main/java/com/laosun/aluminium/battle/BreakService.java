@@ -113,7 +113,9 @@ public final class BreakService {
         breakHit.setCausedByCast(fromCast);
         double breakDamage = damage.applyDamage(enemy, breakHit, DamageService.EnergyGrant.KILL_ONLY);
         delayMovePercent(enemy, Constant.BREAK_DELAY_RATIO);
-        BattleDamage.attachBreakDot(battle, attacker, enemy, element);
+        // Capture 20261224_121633_776: the bleed's per-tick base equals this break hit's own base (which already carries
+        // (1 + break effect) and the target's toughness-scaled share), and it lasts two turns.
+        BattleDamage.attachBreakDot(battle, attacker, enemy, element, breakHit.getSkillBaseValue());
         BattleDamage.attachBreakControl(battle, enemy, element);
         battle.gainBreakEnergy(attacker, enemy);
         return new Battle.StanceResult(consumed, overkill, breakDamage, true);

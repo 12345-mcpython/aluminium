@@ -136,8 +136,9 @@ public final class BattleDamage {
         //     cap, and per-element absorb, which is a SUBTRACTION after every multiplier (not a zone).
         damage.addMonsterTaken(defender.getAttribute(AttributeType.MONSTER_DAMAGE_TAKEN).get());
         // 1d) 「虚弱」: the attacker's fatigue, floored by the defender's minimum. Its own zone because it is a separate
-        //     factor in the game's chain (FatigueRatio 0x540 / MinimumFatigueRatio 0x508), and because the capture driver can
-        //     then state the two numbers the payload reports instead of declaring the hit out of scope.
+        //     factor in the game's chain (FatigueRatio 0x540 / MinimumFatigueRatio 0x508). FatigueArea.applies gates it to
+        //     the boostable damage types: capture 20261224_121633_776 has attacker_fatigue_ratio=0.1 on all 491 events and
+        //     it multiplies only the direct hits, never Elation, break, break-DoT or DoT.
         damage.addFatigue(attacker.getAttribute(AttributeType.FATIGUE_RATIO).get(),
                 defender.getAttribute(AttributeType.MINIMUM_FATIGUE_RATIO).get());
         AttributeType absorbOf = AttributeType.getAbsorbByElement(damage.getElement());
@@ -267,13 +268,14 @@ public final class BattleDamage {
      * @param enemy    the target that was broken
      * @param element  the break element
      */
-    public static void attachBreakDot(Battle battle, CanHit attacker, Enemy enemy, DamageElement element) {
+    public static void attachBreakDot(Battle battle, CanHit attacker, Enemy enemy, DamageElement element,
+                                      double baseDamage) {
         Constant.BreakEffect effect = Constant.BREAK_EFFECTS.get(element);
         if (effect == null || !effect.hasDot()) {
             return;
         }
         enemy.getBuffManager().addBuff(new DotBuff(attacker, element,
-                BreakDamageCalculator.breakBaseOf(attacker) * effect.dotRatio(), effect.dotTurns()));
+                baseDamage, effect.dotTurns()).markBreakDot());
     }
 
     /**

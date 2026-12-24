@@ -189,7 +189,7 @@ public final class DamageService {
         // zero-settled hit, not the 1% reduction floor. The caller still fires TAKING_HIT (so an attack lands and the
         // trace's own removal rule sees it), but no HP is lost and no damage events are raised for a resisted hit.
         if (defender.getBuffManager().hasState(Battle.IMMUNE_TO_ALL_DAMAGE_EXCEPT_DOT_STATE)
-                && damage.getType() != DamageType.DOT) {
+                && !damage.getType().isDot()) {
             return 0.0;
         }
 
@@ -291,4 +291,3 @@ public final class DamageService {
         return cause == null ? SkillCategory.UNSPECIFIED : cause;
     }
 }
-

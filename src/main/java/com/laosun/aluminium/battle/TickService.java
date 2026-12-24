@@ -52,8 +52,9 @@ public final class TickService {
             if (target.isDeath()) {
                 break;
             }
+            DamageType type = dot.isBreakDot() ? DamageType.BREAK_DOT : DamageType.DOT;
             Damage instance = new Damage(dot.getSource(), target, dot.getElement(),
-                    DamageType.DOT, dot.damagePerTick());
+                    type, dot.damagePerTick());
             total += damage.applyDamage(target, instance, DamageService.EnergyGrant.KILL_ONLY);
         }
         return total;
@@ -84,7 +85,8 @@ public final class TickService {
             if (dot.getMaxStacks() > 0 && paid > dot.getMaxStacks()) {
                 continue;
             }
-            Damage instance = new Damage(dot.getSource(), target, dot.getElement(), DamageType.DOT,
+            DamageType type = dot.isBreakDot() ? DamageType.BREAK_DOT : DamageType.DOT;
+            Damage instance = new Damage(dot.getSource(), target, dot.getElement(), type,
                     dot.damagePerTick() * percent);
             total += damage.applyDamage(target, instance, DamageService.EnergyGrant.KILL_ONLY);
         }

@@ -2259,7 +2259,7 @@ final class TriggerConditionParser {
         @Override
         public boolean test(TriggerContext ctx) {
             return ctx.damage() != null
-                    && ctx.damage().getType() == com.laosun.aluminium.enums.DamageType.DOT;
+                    && ctx.damage().getType().isDot();
         }
 
         @Override
@@ -2372,7 +2372,14 @@ final class TriggerConditionParser {
 
         @Override
         public boolean test(TriggerContext ctx) {
-            return ctx.damage() != null && ctx.damage().getType() == type;
+            if (ctx.damage() == null) {
+                return false;
+            }
+            // A break's DOT is still ["持续伤害"]: `damage_type_is DOT` matches both
+            // DOT kinds, while a rule naming a concrete other type is exact.
+            return type == com.laosun.aluminium.enums.DamageType.DOT
+                    ? ctx.damage().getType().isDot()
+                    : ctx.damage().getType() == type;
         }
 
         @Override
@@ -3633,5 +3640,4 @@ final class TriggerConditionParser {
             8001, 8002, 8003, 8004, 8005, 8006, 8007, 8008, 8009, 8010,
             1001, 1002, 1003, 1004, 1213, 1224, 1313, 1413, 1414, 1510);
 }
-
 

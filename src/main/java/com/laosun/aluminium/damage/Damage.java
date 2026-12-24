@@ -1320,6 +1320,18 @@ public class Damage {
         private double fatigue;
         private double minimum;
 
+        /**
+         * Fatigue multiplies only the boostable direct-damage types. Capture
+         * {@code 20261224_121633_776} sets {@code attacker_fatigue_ratio=0.1} on all
+         * 491 events and it is present on the 145 direct hits (Basic/Skill/Ultimate/
+         * Follow-Up/Technique), but absent from the 328 Elation, 5 Break and 3 DoT
+         * events (whose residual is exactly the reduction zone, not 0.9 x that).
+         */
+        @Override
+        public boolean applies(DamageType type) {
+            return type.isBoostable();
+        }
+
         FatigueArea set(double fatigue, double minimum) {
             this.fatigue = fatigue;
             this.minimum = minimum;

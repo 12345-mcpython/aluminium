@@ -404,28 +404,25 @@ public final class Constant {
     public static final double SUPER_BREAK_BOOST = 0.4;
 
     /**
-     * Base damage of one weakness break DOT tick = break base value  x  this ratio (example value, TODO data:
-     * HSR.md §2 only says "the base multiplier is determined by level and break effect (look it up in the value
-     * table)" - the per-element multipliers have not been obtained yet).
+     * Number of turns a weakness break's DOT lasts.
+     *
+     * <p>Measured from capture {@code 20261224_121633_776}: the bleed applied by
+     * the break carries {@code turns_left=2} and the same enemy ticks twice
+     * (its damage events 285 and 337). One tick's base equals the break damage
+     * base itself, so there is no second per-element ratio here.
      */
-    public static final double DOT_RATIO = 0.5;
-
-    /**
-     * Number of weakness break DOT ticks (example value, TODO data).
-     */
-    public static final int DOT_TURNS = 3;
+    public static final int DOT_TURNS = 2;
 
     /**
      * One element's weakness-break effect (structure and control).
      *
-     * <p>Note: <b>Still structure over data.</b> The four damaging elements reuse {@link #DOT_RATIO} /
-     * {@link #DOT_TURNS} so this table reproduces the pre-table behaviour exactly, and the numbers of the
-     * three control elements are <b>example values marked {@code TODO data}</b> - see
-     * {@link #CONTROL_EFFECTS}. What is real here is the <b>shape</b>: every element now says what it does
-     * (a DOT, an extra delay, a control state, or none of those) in one place, instead of the call site
-     * testing set membership and then reaching for loose scalars.
+     * <p>The four damaging elements carry a DOT for {@link #DOT_TURNS} turns: its
+     * per-tick base is the break damage base itself (see {@code BreakService} and
+     * {@code BattleDamage.attachBreakDot}), including the breaker's break effect
+     * and the target's toughness-scaled share. The three control elements' numbers
+     * remain <b>example values marked {@code TODO data}</b> - see
+     * {@link #CONTROL_EFFECTS}.
      *
-     * @param dotRatio     per-tick DOT damage as a fraction of the break base value (0 = no DOT)
      * @param dotTurns     how many ticks it lasts (0 = no DOT)
      * @param delayPercent extra action delay on top of the fixed {@link #BREAK_DELAY_RATIO}
      *                     (0 = the plain 25% only)
@@ -433,12 +430,12 @@ public final class Constant {
      *                     no control part. A string rather than an enum on purpose: the key is also what the
      *                     data's own {@code STAT_*} resistance vocabulary is keyed by.
      */
-    public record BreakEffect(double dotRatio, int dotTurns, double delayPercent, String control) {
+    public record BreakEffect(int dotTurns, double delayPercent, String control) {
         /**
          * Whether this element attaches a damage-over-time when it breaks.
          */
         public boolean hasDot() {
-            return dotRatio > 0 && dotTurns > 0;
+            return dotTurns > 0;
         }
 
         /**
@@ -591,16 +588,16 @@ public final class Constant {
      */
     public static final java.util.Map<DamageElement, BreakEffect> BREAK_EFFECTS =
             java.util.Map.ofEntries(
-                    java.util.Map.entry(DamageElement.FIRE, new BreakEffect(DOT_RATIO, DOT_TURNS, 0, null)),
-                    java.util.Map.entry(DamageElement.THUNDER, new BreakEffect(DOT_RATIO, DOT_TURNS, 0, null)),
-                    java.util.Map.entry(DamageElement.PHYSICAL, new BreakEffect(DOT_RATIO, DOT_TURNS, 0, null)),
-                    java.util.Map.entry(DamageElement.WIND, new BreakEffect(DOT_RATIO, DOT_TURNS, 0, null)),
+                    java.util.Map.entry(DamageElement.FIRE, new BreakEffect(DOT_TURNS, 0, null)),
+                    java.util.Map.entry(DamageElement.THUNDER, new BreakEffect(DOT_TURNS, 0, null)),
+                    java.util.Map.entry(DamageElement.PHYSICAL, new BreakEffect(DOT_TURNS, 0, null)),
+                    java.util.Map.entry(DamageElement.WIND, new BreakEffect(DOT_TURNS, 0, null)),
                     java.util.Map.entry(DamageElement.ICE,
-                            new BreakEffect(0, 0, FREEZE_EXTRA_DELAY, "FROZEN")),
+                            new BreakEffect(0, FREEZE_EXTRA_DELAY, "FROZEN")),
                     java.util.Map.entry(DamageElement.QUANTUM,
-                            new BreakEffect(0, 0, ENTANGLE_EXTRA_DELAY, "ENTANGLED")),
+                            new BreakEffect(0, ENTANGLE_EXTRA_DELAY, "ENTANGLED")),
                     java.util.Map.entry(DamageElement.IMAGINARY,
-                            new BreakEffect(0, 0, IMPRISON_EXTRA_DELAY, "IMPRISONED")));
+                            new BreakEffect(0, IMPRISON_EXTRA_DELAY, "IMPRISONED")));
 
     /**
      * Break elements that carry a damage-over-time effect: fire = burn, lightning = shock, physical = bleed,

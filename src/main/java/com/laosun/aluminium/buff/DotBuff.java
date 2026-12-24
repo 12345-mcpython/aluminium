@@ -69,15 +69,30 @@ public class DotBuff extends AbstractBuff {
     private final DamageElement element;
 
     /**
-     * Base damage per settlement (break base  x  {@code BreakEffect.dotRatio()}, which the four DOT
-     * elements of {@code Constant.BREAK_EFFECTS} currently all fill with {@code Constant.DOT_RATIO}).
+     * Base damage per settlement, before the zones.
      *
-     * <p>"Base" is literal: it has not been through the zones yet. It takes DMG boost and the
-     * DEF / RES / vulnerability zones when settled, and it can never crit - expressed by
-     * {@link com.laosun.aluminium.enums.DamageType#DOT}'s own {@code (crittable=false,
-     * boostable=true)}, not by anything in this class.
+     * <p>A skill-applied DOT keeps the old contract: it takes DMG boost and the
+     * DEF / RES / vulnerability zones, and never crits ({@link com.laosun.aluminium.enums.DamageType#DOT}).
+     * A weakness-break DOT instead carries the break hit's own base (break base x
+     * (1 + break effect) x the target's toughness-scaled share); it is settled as
+     * {@link com.laosun.aluminium.enums.DamageType#BREAK_DOT} and takes no DMG-boost bucket and no fatigue.
      */
     private final double baseDamage;
+
+    /**
+     * Whether this instance is the DOT a weakness break attached. Capture
+     * {@code 20261224_121633_776}: the bleed's tick base equals the break base and
+     * it takes neither the element-boost bucket nor the attacker's fatigue zone.
+     */
+    private boolean breakDot;
+
+    /**
+     * Marks this instance as the DOT of a weakness break, returning itself for chaining.
+     */
+    public DotBuff markBreakDot() {
+        this.breakDot = true;
+        return this;
+    }
 
     /**
      * A multiplier applied on top of {@link #baseDamage}, or {@code 1.0} for none: 「她施加的灼烧状态的**伤害倍率提升 40%**」 (1210

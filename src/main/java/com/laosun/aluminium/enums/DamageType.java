@@ -61,6 +61,11 @@ public enum DamageType {
     TALENT("talent", true, true),
     BREAK("break", false, false), SUPER_BREAK("super_break", false, false),
     DOT("dot", false, true), EXTRA("extra", true, true),
+    // The periodic damage attached by a weakness break. It is still "a DOT" for
+    // `damage_is_dot` / `damage_type_is DOT`, but it takes neither the DMG-boost
+    // bucket nor the fatigue zone (capture 20261224: raw x zones equals the game's
+    // number without added_ratio or attacker_fatigue_ratio).
+    BREAK_DOT("break_dot", false, false),
     // Maze Skill
     TECHNIQUE("technique", true, true), MEMORY("memory", true, true),
     ELATION("elation", true, false), TRUE("true", false, false);
@@ -82,6 +87,7 @@ public enum DamageType {
             Map.entry("super_break", SUPER_BREAK),
             Map.entry("dot", DOT),
             Map.entry("extra", EXTRA),
+            Map.entry("break_dot", BREAK_DOT),
             // Maze Skill
             Map.entry("technique", TECHNIQUE),
             Map.entry("memory", MEMORY),
@@ -108,5 +114,15 @@ public enum DamageType {
             throw new IllegalArgumentException("Unknown DamageType: " + string);
         }
         return type;
+    }
+
+    /**
+     * Whether this type is periodic damage, including the damage over time a
+     * weakness break applies. `damage_is_dot` and `damage_type_is DOT` read this:
+     * a break's bleed is still ["持续伤害"] even though its zones differ from a
+     * skill-applied DOT.
+     */
+    public boolean isDot() {
+        return this == DOT || this == BREAK_DOT;
     }
 }
