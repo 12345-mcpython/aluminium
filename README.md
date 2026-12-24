@@ -55,3 +55,14 @@ Each modelled stage effect is a bare JSON array of trigger-DSL rules, the same v
 (after the party and warehouse listeners) with the first living ally as its rule owner, and `ROUND_START` marks the
 beginning of each round (round 1 included; extra turns do not advance the round). A key with no rule file is display
 text only; the catalog marks which effects are modelled.
+
+### enemy HP scaling
+
+An enemy's max HP follows the full game chain:
+`HPBase × HardLevelGroup.HPRatio × MonsterConfig.HPModifyRatio × elite-group HPRatio × Σ PhaseMaxHPRatio`.
+`generate_enemy_scaling.py`, kept beside the main generator, merges `EliteGroup` and `InfiniteEliteGroup`
+into `data/elite_groups.json`, resolves each monster's per-phase `CharacterPhaseConfig.PhaseMaxHPRatio`
+into `data/monster_phase_hp.json`, and adds the per-wave `elite_groups` from
+`StageInfiniteGroup → StageInfiniteMonsterGroup` to `data/stage.json` where those wave lists match the stage's
+`MonsterList`. The engine has no phase-transition state machine yet; an enemy's max HP is the sum of all its
+phase bars.
