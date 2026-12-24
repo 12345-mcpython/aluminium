@@ -2,11 +2,14 @@ package com.laosun.aluminium.test.data;
 
 import com.laosun.aluminium.content.Constant;
 import com.laosun.aluminium.data.EndgameModes;
+import com.laosun.aluminium.engine.Battle;
+import com.laosun.aluminium.utils.StageFactory;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Assumptions;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
+import java.util.Random;
 
 /**
  * The endgame catalog: the four modes exist with every node's stage present in the stage table, and
@@ -119,5 +122,52 @@ public class EndgameModesTest {
                 "the king's normal difficulty is selectable too");
         Assertions.assertEquals(5, last.entries().size(),
                 "three knights, the king, and the king's Desperate stage");
+    }
+
+    @Test
+    public void entriesCarryTheirBuffTextAndRoundLimit() {
+        assumeStageData();
+        EndgameModes.Mode memory = EndgameModes.mode("memory");
+        EndgameModes.Season lastSeason = memory.seasons().get(memory.seasons().size() - 1);
+        EndgameModes.Entry entry = lastSeason.entries().get(lastSeason.entries().size() - 1);
+        Assertions.assertEquals(30, entry.rounds(), "Memory of Chaos states a 30-round limit here");
+        Assertions.assertEquals(45, entry.rounds(true), "its Starward variant states 45 rounds");
+        Assertions.assertFalse(entry.buffs().isEmpty(), "the entry names the MazeBuff it runs with");
+        EndgameModes.BuffText buff = EndgameModes.buff(entry.buffs().get(0));
+        Assertions.assertEquals("记忆紊流", buff.name());
+        Assertions.assertFalse(buff.desc().isBlank(), "the buff text is filled from the game's own table");
+        Assertions.assertTrue(buff.desc().contains("记忆紊流"));
+        Assertions.assertFalse(buff.desc().contains("#1[i]"), "the parameters are filled into the text");
+
+        int normalStage = entry.nodes().get(0);
+        int starwardStage = entry.nodes(true).get(0);
+        Assertions.assertEquals(30, EndgameModes.roundsOf(normalStage));
+        Assertions.assertEquals(45, EndgameModes.roundsOf(starwardStage));
+
+        EndgameModes.Mode fiction = EndgameModes.mode("fiction");
+        EndgameModes.Entry fictionLast = fiction.seasons().get(fiction.seasons().size() - 1)
+                .entries().get(3);
+        Assertions.assertNull(fictionLast.rounds(), "Pure Fiction's table states no round limit");
+        Assertions.assertFalse(fictionLast.buffs().isEmpty());
+    }
+
+    @Test
+    public void aCatalogStageBattleCarriesItsRoundLimitAndLosesOnceItPasses() {
+        assumeStageData();
+        int stageId = 30128121;
+        Battle battle = StageFactory.load(stageId, StageFactory.realTeam(), new Random(3));
+        Assertions.assertEquals(30, battle.getRoundLimit(),
+                "the stage factory applies the catalog's round limit");
+        Assertions.assertThrows(IllegalArgumentException.class, () -> battle.setRoundLimit(0));
+
+        battle.setRoundLimit(1);
+        int guard = 0;
+        while (battle.getRound() <= 1 && guard++ < 50) {
+            battle.stepForward();
+            battle.queue().setTopZero();
+        }
+        Assertions.assertTrue(battle.getRound() > 1, "the action bar advanced past round 1");
+        Assertions.assertEquals(Battle.Status.LOSE, battle.checkResult(),
+                "a new round after the limit is a loss");
     }
 }
