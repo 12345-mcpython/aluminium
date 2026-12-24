@@ -219,6 +219,10 @@ public final class AutoPolicy implements SkillPolicy {
 
         Skill skill = actor instanceof Enemy enemy ? enemy.activeSkill() : null;
         String note = "phase skill";
+        if (skill == null && actor instanceof Enemy enemy && !enemy.getActionRotation().isEmpty()) {
+            skill = enemy.nextActionSkill();
+            note = "authored rotation";
+        }
         if (skill == null) {
             skill = actor.getSkills().get(SkillType.COMMON);
             note = "basic attack";

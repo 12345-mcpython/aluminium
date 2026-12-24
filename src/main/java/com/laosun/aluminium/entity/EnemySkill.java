@@ -14,7 +14,7 @@ import java.util.List;
 import java.util.Set;
 
 /**
- * Enemy skill: data-driven from {@code enemy_skills.json}, not hard-coded.
+ * Enemy skill: data-driven from an enemy action row, not hard-coded.
  *
  * <p>Difference from character skills: it does not go through {@link SkillData}/the multiplier
  * table (that is the character-skill structure); instead it deals damage directly as
@@ -31,8 +31,11 @@ import java.util.Set;
  * 冰属性伤害" - so the only thing that had to change was naming the attribute ({@link #getBaseAttribute()})
  * and taking the target side from the caster's camp rather than assuming "the enemy is casting".
  *
- * <p>Note: For the origin of the multipliers see {@link com.laosun.aluminium.model.EnemySkillData}: the data source has no enemy
- * skill table, so these values are guesses.
+ * <p>Rows come from either the old guessed {@code enemy_skills.json} or the sourced
+ * current-arbitration kits in {@code game/enemy_kits.json}; see
+ * {@link com.laosun.aluminium.model.EnemySkillData}. Shape dispatch covers single target,
+ * all opponents, blast, a redrawn victim per bounce shot, and a three-target sweep from either
+ * formation edge. A row can also carry unequal pack shares.
  */
 public class EnemySkill extends Skill {
 
@@ -42,7 +45,9 @@ public class EnemySkill extends Skill {
     private final double multiplier;
     @Getter
     private final int hits;
+    @Getter
     private final DamageType type;
+    @Getter
     private final SkillEffectType effect;
     /**
      * Which of the user's attributes the multiplier applies to ({@link #getBaseAttribute()}).
@@ -64,6 +69,7 @@ public class EnemySkill extends Skill {
      * <p>Reader: 1402's 忆灵技能 1 - 「对敌方单体造成等同于…110%…，对其相邻目标造成 66%…」. One {@code multiplier} would
      * over-hit every neighbour, which is a wrong number with no symptom (the aimed enemy is right).
      */
+    @Getter
     private final Double neighbourMultiplier;
 
     /**
@@ -71,7 +77,22 @@ public class EnemySkill extends Skill {
      *
      * <p>Reader: the same sentence's 破韧值 单体 30 / 扩散 15.
      */
+    @Getter
     private final Double neighbourStanceDamage;
+
+    /**
+     * "left" or "right" for an attack that sweeps three consecutive enemies from one end of the
+     * opposing formation. {@code null} keeps the ordinary shape behaviour.
+     */
+    @Getter
+    private final String sweep;
+
+    /**
+     * The per-pack shares of an attack whose packs are not all equal, or {@code null} for the
+     * ordinary "same share {@link #hits} times" rule. The list's length is the number of packs.
+     */
+    @Getter
+    private final List<Double> packetMultipliers;
 
     /**
      * @param element    damage element (already resolved at construction time from the data / the
@@ -121,6 +142,28 @@ public class EnemySkill extends Skill {
     public EnemySkill(DamageElement element, double multiplier, int hits, DamageType type,
                       SkillEffectType effect, AttributeType baseAttribute, double stanceDamage,
                       Double neighbourMultiplier, Double neighbourStanceDamage) {
+        this(element, multiplier, hits, type, effect, baseAttribute, stanceDamage,
+                neighbourMultiplier, neighbourStanceDamage, null);
+    }
+
+    /**
+     * @param sweep "left"/"right" for a sweep from that end of the opposing formation, or
+     *              {@code null} for the ordinary skill shape
+     */
+    public EnemySkill(DamageElement element, double multiplier, int hits, DamageType type,
+                      SkillEffectType effect, AttributeType baseAttribute, double stanceDamage,
+                      Double neighbourMultiplier, Double neighbourStanceDamage, String sweep) {
+        this(element, multiplier, hits, type, effect, baseAttribute, stanceDamage,
+                neighbourMultiplier, neighbourStanceDamage, sweep, null);
+    }
+
+    /**
+     * @param packetMultipliers per-pack shares when they differ, or {@code null} for equal hits
+     */
+    public EnemySkill(DamageElement element, double multiplier, int hits, DamageType type,
+                      SkillEffectType effect, AttributeType baseAttribute, double stanceDamage,
+                      Double neighbourMultiplier, Double neighbourStanceDamage, String sweep,
+                      List<Double> packetMultipliers) {
         this.element = element == null ? DamageElement.PHYSICAL : element;
         this.multiplier = multiplier;
         this.hits = Math.max(1, hits);
@@ -130,6 +173,8 @@ public class EnemySkill extends Skill {
         this.stanceDamage = stanceDamage;
         this.neighbourMultiplier = neighbourMultiplier;
         this.neighbourStanceDamage = neighbourStanceDamage;
+        this.sweep = sweep;
+        this.packetMultipliers = packetMultipliers == null ? null : List.copyOf(packetMultipliers);
     }
 
     @Override
@@ -181,7 +226,28 @@ public class EnemySkill extends Skill {
         }
         Set<CanHit> hitTargets = new LinkedHashSet<>();
         double total = 0;
+        CanHit announcedTarget = victim;
+        if (effect == SkillEffectType.BOUNCE) {
+            // Every shot draws a living victim again; it is not one target receiving N segments.
+            for (int i = 0; i < hits; i++) {
+                CanHit shot = battle.randomOpponent(user);
+                if (shot == null || shot.isDeath() || shot.isUntargetable()) {
+                    break;
+                }
+                if (i == 0) {
+                    announcedTarget = shot;
+                }
+                total += strike(battle, user, shot, hitTargets, multiplier, stanceDamage);
+            }
+        }
         for (CanHit struck : struckBy(victim, user, battle)) {
+            if (effect == SkillEffectType.BOUNCE) {
+                break;
+            }
+            if (packetMultipliers != null) {
+                total += strikePackets(battle, user, struck, hitTargets, packetMultipliers, stanceDamage);
+                continue;
+            }
             // "the aimed enemy takes 110%, the neighbours 66%": a Blast's neighbours may state their own numbers, and
             // anything else (single target, AOE with no neighbour share) keeps the one multiplier it always had.
             boolean neighbour = struck != victim;
@@ -193,7 +259,7 @@ public class EnemySkill extends Skill {
         // every segment has been settled -- the same notification a character's skill raises. Otherwise a
         // memosprite's attack tells nobody, so a buff on the memosprite itself
         // ({@code "target": "summon"} + {@code "until": "next_attack"}) is never consumed and simply stays.
-        battle.fireAfterAttack(user, victim, hitTargets, total);
+        battle.fireAfterAttack(user, announcedTarget, hitTargets, total);
         // ...and the data-facing half of the same fact: a rule can subscribe to "a summon attacked"
         // (TriggerEvent.SUMMON_ATTACK), which is what "装备者的忆灵攻击时" needs. Fired for a summon of
         // either camp -- it is delivered to every character's table, so `actor == summon` is what narrows it
@@ -208,7 +274,7 @@ public class EnemySkill extends Skill {
             // (unlike the summon event, which passes null), because "an enemy attacked ME" is the clause that gets
             // written; a memosprite attacking through this same class raises SUMMON_ATTACK only.
             if (user instanceof com.laosun.aluminium.entity.Enemy) {
-                battle.fire(TriggerPayload.Simple.of(TriggerEvent.ENEMY_ATTACK, user, victim,
+                battle.fire(TriggerPayload.Simple.of(TriggerEvent.ENEMY_ATTACK, user, announcedTarget,
                         hitTargets.size(), 0));
             }
         }
@@ -234,6 +300,14 @@ public class EnemySkill extends Skill {
             if (unit != null && !unit.isUntargetable()) {
                 team.add(unit);
             }
+        }
+        if ("left".equals(sweep) || "right".equals(sweep)) {
+            if (team.isEmpty()) {
+                return List.of();
+            }
+            int from = "left".equals(sweep) ? 0 : Math.max(0, team.size() - 3);
+            int to = "left".equals(sweep) ? Math.min(team.size(), 3) : team.size();
+            return List.copyOf(team.subList(from, to));
         }
         return switch (effect) {
             case AOE_ATTACK -> List.copyOf(team);
@@ -287,6 +361,31 @@ public class EnemySkill extends Skill {
             // After the damage, like SkillExecutor.hit does: the bar comes off a hit that landed, and a break it
             // causes is settled by Battle.reduceToughness itself. Only a real toughness bar takes one -- an attack
             // on a character has none, which is why the enemy path has always carried 0 here.
+            if (stance > 0 && victim instanceof Enemy enemy) {
+                battle.reduceToughness(user, enemy, element, stance);
+            }
+        }
+        return total;
+    }
+
+    /**
+     * Lands one pack for each listed share. This is the enemy data's variable-hit form: the
+     * individual packs can differ (for example 100% followed by 400%), so there is no one
+     * multiplier to repeat.
+     */
+    private double strikePackets(Battle battle, CanHit user, CanHit victim, Set<CanHit> hitTargets,
+                                 List<Double> shares, double stance) {
+        if (victim == null || victim.isDeath()) {
+            return 0;
+        }
+        hitTargets.add(victim);
+        double total = 0;
+        for (double share : shares) {
+            if (victim.isDeath()) {
+                break;
+            }
+            double base = user.damageBase(baseAttribute) * share;
+            total += battle.applyDamage(victim, new Damage(user, victim, element, type, base));
             if (stance > 0 && victim instanceof Enemy enemy) {
                 battle.reduceToughness(user, enemy, element, stance);
             }

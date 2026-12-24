@@ -2,12 +2,14 @@ package com.laosun.aluminium.entity;
 
 import com.laosun.aluminium.content.GameData;
 import com.laosun.aluminium.data.EliteGroups;
+import com.laosun.aluminium.data.EnemyKits;
 import com.laosun.aluminium.data.MonsterPhaseHp;
 import com.laosun.aluminium.enums.DamageElement;
 import com.laosun.aluminium.enums.DamageType;
 import com.laosun.aluminium.enums.SkillEffectType;
 import com.laosun.aluminium.enums.SkillType;
 import com.laosun.aluminium.model.EnemySkillData;
+import com.laosun.aluminium.model.EnemyKit;
 import com.laosun.aluminium.model.EliteGroup;
 import com.laosun.aluminium.model.HardLevelGroup;
 import com.laosun.aluminium.model.MonsterConfig;
@@ -16,6 +18,7 @@ import com.laosun.aluminium.skill.Skill;
 import com.laosun.aluminium.utils.AttributeBuilder;
 import com.laosun.aluminium.utils.MapUtils;
 
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -172,7 +175,18 @@ public final class EnemyFactory {
         enemy.setStanceCount(template.stanceCount());
         enemy.setStanceType(template.stanceType());
         enemy.setSummonIds(List.copyOf(config.summonIds()));    // what this monster may bring in
-        enemy.setSkill(SkillType.COMMON, enemySkillFor(data, monsterId, template));
+        EnemyKit kit = EnemyKits.of(monsterId);
+        if (!kit.isEmpty()) {
+            Map<Integer, EnemySkill> byId = new LinkedHashMap<>();
+            for (EnemySkillData row : kit.moves()) {
+                byId.put(row.id(), skillOf(row, template));
+            }
+            List<EnemySkill> rotation = kit.rotation().stream().map(byId::get).toList();
+            enemy.setActionRotation(rotation);
+            enemy.setSkill(SkillType.COMMON, rotation.getFirst());
+        } else {
+            enemy.setSkill(SkillType.COMMON, enemySkillFor(data, monsterId, template));
+        }
         return enemy;
     }
 
@@ -227,6 +241,20 @@ public final class EnemyFactory {
      */
     static Skill enemySkillFor(GameData data, int monsterId, MonsterTemplate template) {
         EnemySkillData dataRow = data.enemySkills().get(monsterId);
+        if (dataRow == null) {
+            DamageElement element = template.stanceType() == null ? DamageElement.PHYSICAL : template.stanceType();
+            return new EnemySkill(element, 1.0, 1, DamageType.NORMAL);
+        }
+        return skillOf(dataRow, template);
+    }
+
+    /**
+     * Builds one runtime skill from a data row.
+     *
+     * <p>The element falls back to the monster's toughness element when the row does not name
+     * one. The damage type, hit count, shape and blast-neighbour share are the row's own values.
+     */
+    private static EnemySkill skillOf(EnemySkillData dataRow, MonsterTemplate template) {
         DamageElement element = dataRow == null ? null : dataRow.element();
         if (element == null) {
             element = template.stanceType() == null ? null : template.stanceType();
@@ -242,7 +270,8 @@ public final class EnemyFactory {
         SkillEffectType effect = dataRow == null || dataRow.effect() == null
                 ? SkillEffectType.SINGLE_ATTACK
                 : SkillEffectType.fromString(dataRow.effect());
-        return new EnemySkill(element, multiplier, hits, type, effect);
+        return new EnemySkill(element, multiplier, hits, type, effect, ATTACK, 0,
+                dataRow.neighbourMultiplier(), null, dataRow.sweep(), dataRow.packetMultipliers());
     }
 
     private static String displayName(MonsterConfig config, int monsterId) {

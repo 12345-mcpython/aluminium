@@ -142,6 +142,15 @@ public class Enemy extends CanHit {
     private final List<PhaseSkill> phases = new ArrayList<>();
 
     /**
+     * Authored normal-turn actions. The default battle policy takes the next entry on each enemy
+     * turn; an empty list keeps the old single {@code COMMON} skill behaviour.
+     */
+    private List<EnemySkill> actionRotation = List.of();
+
+    /** How many entries of {@link #actionRotation} have already been handed to the policy. */
+    private int actionRotationIndex;
+
+    /**
      * One phase: at or below {@code hpRatio} of max HP, {@code skill} is what this enemy acts with.
      */
     public record PhaseSkill(double hpRatio, Skill skill) {
@@ -186,6 +195,20 @@ public class Enemy extends CanHit {
             }
         }
         return null;
+    }
+
+    /**
+     * Takes the next authored action, advancing the rotation.
+     *
+     * @return the next skill, or {@code null} when this enemy has no authored rotation
+     */
+    public EnemySkill nextActionSkill() {
+        if (actionRotation == null || actionRotation.isEmpty()) {
+            return null;
+        }
+        EnemySkill next = actionRotation.get(actionRotationIndex % actionRotation.size());
+        actionRotationIndex++;
+        return next;
     }
 
     public Enemy(String name, Camp camp, DoubleValue[] attributes) {
