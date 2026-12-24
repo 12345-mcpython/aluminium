@@ -33,6 +33,17 @@ public class DamageScenario {
     private Target target;
 
     /**
+     * An optional engine damage-type override ({@code ELATION}, {@code BREAK}, {@code BREAK_DOT} ...).
+     *
+     * <p>A captured hit of one of these types cannot be driven through a stand-in COMMON cast: the
+     * cast would be a NORMAL hit and take the DMG-boost bucket the game did not apply. When stated,
+     * {@link DamageComparator#measure(DamageScenario)} settles the captured base directly with this
+     * type instead of executing the skill (same panels, same target buffs, same zones). Absent keeps
+     * the ordinary skill-cast driver.
+     */
+    private String damageType;
+
+    /**
      * Force the crit roll: {@code true} = this hit crits, {@code false} = it does not, absent = leave the dice alone.
      *
      * <p>The game's number already includes its own crit decision, so a comparison that leaves the roll to chance

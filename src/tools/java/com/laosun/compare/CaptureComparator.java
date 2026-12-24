@@ -231,6 +231,17 @@ public final class CaptureComparator {
         scenario.setInstance(0);
         scenario.setInstances(1);
         scenario.setTolerance(1e-6);
+        // The stand-in COMMON cast would settle a NORMAL hit: Elation takes no DMG-boost bucket, and the
+        // break-applied DOT takes neither it nor the attacker's fatigue. State the captured event's own type
+        // so the driver settles the payload's base through that type's zones (capture 20261224_121633_776:
+        // 328 Elation + 3 break-bleed DoT; before this they tripped the comparator's normal-hit path by
+        // exactly (1 + added_ratio) * fatigue: the engine's NORMAL hit applied the boost and the 0.9
+        // fatigue factor the game did not apply to these types.
+        if ("Elation".equalsIgnoreCase(type)) {
+            scenario.setDamageType("ELATION");
+        } else if ("DoT".equalsIgnoreCase(type)) {
+            scenario.setDamageType("BREAK_DOT");
+        }
         Map<String, Double> expect = new LinkedHashMap<>();
         expect.put("base", base);
         expect.put("final", damage);

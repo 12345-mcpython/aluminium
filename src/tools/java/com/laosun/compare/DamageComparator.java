@@ -234,8 +234,6 @@ public final class DamageComparator {
         battle.addDamageObserver((damage, applied, hpLoss, shieldAbsorbed, died) -> settled.add(damage));
 
         Skill skill = attacker.getSkills().get(slot);
-        SkillExecutor.execute(battle, skill, attacker, List.of(enemy));
-
         String inputs = "attacker=" + stated.getCid() + "@" + stated.getLevel()
                 + (stated.getEidolon() == null || stated.getEidolon() == 0 ? "" : " E" + stated.getEidolon())
                 + " " + slot + " Lv" + effectiveLevel
@@ -244,6 +242,23 @@ public final class DamageComparator {
                 + " | enemy=" + targetSpec.getMonsterId() + "@" + targetSpec.getLevel()
                 + " DEF=" + num(enemy.getAttribute(AttributeType.DEFENCE).get())
                 + " crit=" + (scenario.getCrit() == null ? "left to the dice" : scenario.getCrit());
+        if (scenario.getDamageType() != null && !scenario.getDamageType().isBlank()) {
+            // A capture event of a special damage type (Elation, Break, break-applied DOT) settles its own
+            // base: a stand-in NORMAL cast would wrongly take the ordinary DMG-boost bucket and fatigue.
+            com.laosun.aluminium.enums.DamageType type =
+                    com.laosun.aluminium.enums.DamageType.fromString(scenario.getDamageType());
+            if (stated.getBase() == null) {
+                throw new IllegalArgumentException("attacker.base is required when attacker.damageType is stated");
+            }
+            Damage damage = new Damage(attacker, enemy, skillElement(skill), type, stated.getBase());
+            if (scenario.getCrit() != null) {
+                damage.fixedCrit(scenario.getCrit(), attacker.getAttribute(AttributeType.CRIT_ATTACK).get());
+            }
+            battle.applyDamage(enemy, damage);
+            return new Result(inputs, settled, scenario.getInstance() == null ? 0 : scenario.getInstance());
+        }
+        SkillExecutor.execute(battle, skill, attacker, List.of(enemy));
+
         return new Result(inputs, settled, scenario.getInstance() == null ? 0 : scenario.getInstance());
     }
 
