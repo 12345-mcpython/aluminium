@@ -33,3 +33,13 @@ python /path/to/generate_data.py
 `data_path.txt` is ignored on purpose - it records where `turnbasedgamedata` lives on *this* machine, and the generator
 writes its output next to it. Everything else must be generated before the engine can start, and a missing table fails
 loudly with its own file name.
+
+## endgame catalog
+
+`src/main/resources/game/endgame_modes.json` is checked in beside the hand-authored `game/` content. It lists the four
+endgame modes (Memory of Chaos / Pure Fiction / Apocalyptic Shadow / Anomaly Arbitration), their seasons, entries,
+node stage ids and, where the game has one, the Starward variant of an entry. It is derived from the game's
+`ChallengeMazeConfig`, `ChallengeStoryMazeConfig`, `ChallengeBossMazeConfig` and `ChallengePeakConfig` families
+(and the matching `Tierce` tables); the per-stage monster tables it points into stay in the generated
+`data/stage.json`. It lives in the repository because the engine catalog and the web stage picker must agree on the
+same ids even when the generated data has not been rebuilt yet.
