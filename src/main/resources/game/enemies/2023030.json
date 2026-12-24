@@ -1,0 +1,75 @@
+{
+  "schema": 1,
+  "enemy": 2023030,
+  "_status": "partial",
+  "_source": "Monster_XP_Elite02_02 Skill01/02/03 each add MCommon_DOT_Poison with Chance=1, LifeTime=3 and Modifier_Poison_DamagePercentage=.7. The global modifier is Wind, snapshot of applier ATK, MaxLayer=5, LayerAddWhenStack=1, ReplaceByCaster; each tick is .7 x applier ATK x current layers. Skill01 is four independent random single-target shots; Skill02 is a 2.0 Blast whose neighbours are also 2.0; Skill03 is a 3.0 single-target hit.",
+  "_gaps": [
+    "三个伤害技能的逐段风化施加已接线；每段独立施加、每层ATK×0.7、3回合、每跳最多5层。",
+    "若木化生仪祷/导引巽风/若木棘的伤害在 enemy_kits.json。玄气咒厌法202303004的持咒、玄气噬身202303005的全体噬命及可回复生命上限-30%、击破清除、OneMorePerTurn、AIFlag/SpecialFlag决定表与真实轮转未实现；当前rotation仅三招参考循环。"
+  ],
+  "rules": [
+    {
+      "on": "ENEMY_HIT",
+      "id": "arbor_ritual_poison_wind",
+      "when": [
+        "from_skill_id == 202303001"
+      ],
+      "do": [
+        {
+          "op": "APPLY_DOT",
+          "target": "target",
+          "buff": "MCommon_DOT_Poison",
+          "element": "Wind",
+          "scale": "self_attr:ATTACK",
+          "percent": 0.7,
+          "turns": 3,
+          "max_stacks": 5,
+          "base_chance": 1.0
+        }
+      ],
+      "_note": "Four random shots, one poison roll per connected shot. Repeated hits on one player each add a layer; the tick formula uses at most five layers."
+    },
+    {
+      "on": "ENEMY_HIT",
+      "id": "arbor_guiding_wind_poison_wind",
+      "when": [
+        "from_skill_id == 202303002"
+      ],
+      "do": [
+        {
+          "op": "APPLY_DOT",
+          "target": "target",
+          "buff": "MCommon_DOT_Poison",
+          "element": "Wind",
+          "scale": "self_attr:ATTACK",
+          "percent": 0.7,
+          "turns": 3,
+          "max_stacks": 5,
+          "base_chance": 1.0
+        }
+      ],
+      "_note": "Main target and each Blast neighbour are separate hits and each receives the windshear rider independently. Neighbours deal the same 200% damage and the same DOT."
+    },
+    {
+      "on": "ENEMY_HIT",
+      "id": "arbor_thorns_poison_wind",
+      "when": [
+        "from_skill_id == 202303003"
+      ],
+      "do": [
+        {
+          "op": "APPLY_DOT",
+          "target": "target",
+          "buff": "MCommon_DOT_Poison",
+          "element": "Wind",
+          "scale": "self_attr:ATTACK",
+          "percent": 0.7,
+          "turns": 3,
+          "max_stacks": 5,
+          "base_chance": 1.0
+        }
+      ],
+      "_note": "The single-target 300% Wind hit then adds one layer of the same named windshear DOT."
+    }
+  ]
+}
