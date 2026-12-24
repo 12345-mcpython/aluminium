@@ -1,1 +1,637 @@
-{"monsters":{}}
+{
+  "_comment": "Hand-authored current-arbitration enemy action kits. Moves are read from MonsterSkillConfig and the named ability tasks. Shares are normalized per pack when the ability splits one number (see packet_multipliers); only directly verified damage actions are admitted so far. Conditional AI, states, summons and phases remain documented gaps.",
+  "monsters": {
+    "2013010": {
+      "moves": [
+        {
+          "id": 201301002,
+          "trigger_key": "Skill01",
+          "name": {
+            "chinese": "儆惧",
+            "english": "Dread"
+          },
+          "multiplier": 1.5,
+          "element": "Imaginary",
+          "hits": 1,
+          "damage_type": "normal",
+          "effect": "AoEAttack",
+          "guessed": false
+        },
+        {
+          "id": 201301003,
+          "trigger_key": "Skill02",
+          "name": {
+            "chinese": "戒退",
+            "english": "Restraint"
+          },
+          "multiplier": 3,
+          "element": "Imaginary",
+          "hits": 1,
+          "damage_type": "normal",
+          "guessed": false
+        },
+        {
+          "id": 201301004,
+          "trigger_key": "Skill03",
+          "name": {
+            "chinese": "缚束",
+            "english": "Enchainment"
+          },
+          "multiplier": 1.0,
+          "element": "Imaginary",
+          "hits": 2,
+          "damage_type": "normal",
+          "packet_multipliers": [
+            1.0,
+            4.0
+          ],
+          "guessed": false
+        }
+      ],
+      "rotation": [
+        201301002,
+        201301003,
+        201301004
+      ]
+    },
+    "2012010": {
+      "moves": [
+        {
+          "id": 201201001,
+          "trigger_key": "Skill01",
+          "name": {
+            "chinese": "宵明",
+            "english": "Nightly Luminosity"
+          },
+          "multiplier": 1.5,
+          "element": "Fire",
+          "hits": 1,
+          "damage_type": "normal",
+          "effect": "AoEAttack",
+          "guessed": false
+        }
+      ],
+      "rotation": [
+        201201001
+      ]
+    },
+    "3013010": {
+      "moves": [
+        {
+          "id": 301301001,
+          "trigger_key": "Skill01",
+          "name": {
+            "chinese": "怀恨礼",
+            "english": "Grudging Courtesy"
+          },
+          "multiplier": 3,
+          "element": "Quantum",
+          "hits": 1,
+          "damage_type": "normal",
+          "guessed": false
+        },
+        {
+          "id": 301301003,
+          "trigger_key": "Skill06",
+          "name": {
+            "chinese": "宿怨如浪翻涌",
+            "english": "Tide of Enduring Grudges"
+          },
+          "multiplier": 1.8,
+          "element": "Quantum",
+          "hits": 1,
+          "damage_type": "normal",
+          "guessed": false
+        }
+      ],
+      "rotation": [
+        301301001,
+        301301003
+      ]
+    },
+    "3024020": {
+      "moves": [
+        {
+          "id": 302402001,
+          "trigger_key": "Skill01",
+          "name": {
+            "chinese": "BHF-轰炎推进",
+            "english": "BHF: Fiery Advance"
+          },
+          "multiplier": 2,
+          "element": "Fire",
+          "hits": 1,
+          "damage_type": "normal",
+          "guessed": false
+        },
+        {
+          "id": 302402002,
+          "trigger_key": "Skill02",
+          "name": {
+            "chinese": "BHF-天火",
+            "english": "BHF: Heavenly Fire"
+          },
+          "multiplier": 2.2,
+          "element": "Fire",
+          "hits": 1,
+          "damage_type": "normal",
+          "effect": "Blast",
+          "neighbour_multiplier": 1.6,
+          "guessed": false
+        },
+        {
+          "id": 302402003,
+          "trigger_key": "Skill03",
+          "name": {
+            "chinese": "BBHF-焦土作战",
+            "english": "BBHF: Scorched Earth"
+          },
+          "multiplier": 1.8,
+          "element": "Fire",
+          "hits": 1,
+          "damage_type": "normal",
+          "effect": "AoEAttack",
+          "guessed": false
+        },
+        {
+          "id": 302402005,
+          "trigger_key": "Skill05",
+          "name": {
+            "chinese": "DHGDR-超新星过载",
+            "english": "DHGDR: Supernova Overload"
+          },
+          "multiplier": 2.7,
+          "element": "Fire",
+          "hits": 1,
+          "damage_type": "normal",
+          "effect": "AoEAttack",
+          "guessed": false
+        }
+      ],
+      "rotation": [
+        302402001,
+        302402002,
+        302402003,
+        302402005
+      ]
+    },
+    "2023030": {
+      "moves": [
+        {
+          "id": 202303001,
+          "trigger_key": "Skill01",
+          "name": {
+            "chinese": "若木化生仪祷",
+            "english": "Rite of Great Arbor Metamorphosis"
+          },
+          "multiplier": 1,
+          "element": "Wind",
+          "hits": 4,
+          "damage_type": "normal",
+          "effect": "Bounce",
+          "guessed": false
+        },
+        {
+          "id": 202303002,
+          "trigger_key": "Skill02",
+          "name": {
+            "chinese": "导引巽风",
+            "english": "Guiding Vulturnus"
+          },
+          "multiplier": 2,
+          "element": "Wind",
+          "hits": 1,
+          "damage_type": "normal",
+          "effect": "Blast",
+          "neighbour_multiplier": 2.0,
+          "guessed": false
+        },
+        {
+          "id": 202303003,
+          "trigger_key": "Skill03",
+          "name": {
+            "chinese": "若木棘",
+            "english": "Arboreal Thorns"
+          },
+          "multiplier": 3,
+          "element": "Wind",
+          "hits": 1,
+          "damage_type": "normal",
+          "guessed": false
+        }
+      ],
+      "rotation": [
+        202303001,
+        202303002,
+        202303003
+      ]
+    },
+    "2022040": {
+      "moves": [
+        {
+          "id": 202204001,
+          "trigger_key": "Skill01",
+          "name": {
+            "chinese": "角牴",
+            "english": "Horn Gore"
+          },
+          "multiplier": 2.5,
+          "element": "Wind",
+          "hits": 1,
+          "damage_type": "normal",
+          "guessed": false
+        }
+      ],
+      "rotation": [
+        202204001
+      ]
+    },
+    "2022050": {
+      "moves": [
+        {
+          "id": 202205001,
+          "trigger_key": "Skill01",
+          "name": {
+            "chinese": "狼餐",
+            "english": "Wolf Predation"
+          },
+          "multiplier": 2,
+          "element": "Thunder",
+          "hits": 1,
+          "damage_type": "normal",
+          "guessed": false
+        }
+      ],
+      "rotation": [
+        202205001
+      ]
+    },
+    "2022051": {
+      "moves": [
+        {
+          "id": 202205101,
+          "trigger_key": "Skill01",
+          "name": {
+            "chinese": "狼餐",
+            "english": "Wolf Predation"
+          },
+          "multiplier": 2,
+          "element": "Thunder",
+          "hits": 1,
+          "damage_type": "normal",
+          "guessed": false
+        }
+      ],
+      "rotation": [
+        202205101
+      ]
+    },
+    "4012010": {
+      "moves": [
+        {
+          "id": 401201001,
+          "trigger_key": "Skill01",
+          "name": {
+            "chinese": "第三轨道的冲撞",
+            "english": "Collision of the Third Orbit"
+          },
+          "multiplier": 3,
+          "element": "Physical",
+          "hits": 1,
+          "damage_type": "normal",
+          "guessed": false
+        }
+      ],
+      "rotation": [
+        401201001
+      ]
+    },
+    "402201001": {
+      "moves": [
+        {
+          "id": 402201001,
+          "trigger_key": "Skill01",
+          "name": {
+            "chinese": "划破夜空",
+            "english": "Pierce the Night Sky"
+          },
+          "multiplier": 2,
+          "element": "Wind",
+          "hits": 1,
+          "damage_type": "normal",
+          "guessed": false
+        }
+      ],
+      "rotation": [
+        402201001
+      ]
+    },
+    "8003020": {
+      "moves": [
+        {
+          "id": 800302001,
+          "trigger_key": "Skill01",
+          "name": {
+            "chinese": "咆哮之火",
+            "english": "Bellowing Inferno"
+          },
+          "multiplier": 2.5,
+          "element": "Fire",
+          "hits": 1,
+          "damage_type": "normal",
+          "guessed": false
+        },
+        {
+          "id": 800302003,
+          "trigger_key": "Skill05",
+          "name": {
+            "chinese": "净炎之雨",
+            "english": "Rain of Purifying Flames"
+          },
+          "multiplier": 1,
+          "element": "Fire",
+          "hits": 5,
+          "damage_type": "normal",
+          "effect": "Bounce",
+          "guessed": false
+        }
+      ],
+      "rotation": [
+        800302001,
+        800302003
+      ]
+    },
+    "4013010": {
+      "moves": [
+        {
+          "id": 401301001,
+          "trigger_key": "Skill01",
+          "name": {
+            "chinese": "从天帷斩向黎明",
+            "english": "From Skyveil to Dawn"
+          },
+          "multiplier": 2.8,
+          "element": "Imaginary",
+          "hits": 1,
+          "damage_type": "normal",
+          "effect": "Blast",
+          "sweep": "left",
+          "guessed": false
+        },
+        {
+          "id": 401301002,
+          "trigger_key": "Skill02",
+          "name": {
+            "chinese": "从黎明杀往天帷",
+            "english": "From Dawn to Skyveil"
+          },
+          "multiplier": 2.8,
+          "element": "Imaginary",
+          "hits": 1,
+          "damage_type": "normal",
+          "effect": "Blast",
+          "sweep": "right",
+          "guessed": false
+        }
+      ],
+      "rotation": [
+        401301001,
+        401301002
+      ]
+    },
+    "2023020": {
+      "moves": [
+        {
+          "id": 202302001,
+          "trigger_key": "Skill01",
+          "name": {
+            "chinese": "猱击",
+            "english": "Simian Strike"
+          },
+          "multiplier": 4.75,
+          "element": "Quantum",
+          "hits": 1,
+          "damage_type": "normal",
+          "guessed": false
+        }
+      ],
+      "rotation": [
+        202302001
+      ]
+    },
+    "2013020": {
+      "moves": [
+        {
+          "id": 201302001,
+          "trigger_key": "Skill01",
+          "name": {
+            "chinese": "剖判",
+            "english": "Adjudicate"
+          },
+          "multiplier": 1.5,
+          "element": "Physical",
+          "hits": 2,
+          "damage_type": "normal",
+          "guessed": false
+        },
+        {
+          "id": 201302002,
+          "trigger_key": "Skill02",
+          "name": {
+            "chinese": "镇魂",
+            "english": "Subdue"
+          },
+          "multiplier": 3.6,
+          "element": "Physical",
+          "hits": 1,
+          "damage_type": "normal",
+          "guessed": false
+        },
+        {
+          "id": 201302003,
+          "trigger_key": "Skill03",
+          "name": {
+            "chinese": "转阴阳",
+            "english": "Revert Yin and Yang"
+          },
+          "multiplier": 1.5,
+          "element": "Physical",
+          "hits": 2,
+          "damage_type": "normal",
+          "effect": "AoEAttack",
+          "guessed": false
+        },
+        {
+          "id": 201302004,
+          "trigger_key": "Skill04",
+          "name": {
+            "chinese": "天坠",
+            "english": "Heaven's Fall"
+          },
+          "multiplier": 1.0,
+          "element": "Physical",
+          "hits": 5,
+          "damage_type": "normal",
+          "packet_multipliers": [
+            1.0,
+            1.0,
+            1.0,
+            1.0,
+            2.0
+          ],
+          "guessed": false
+        }
+      ],
+      "rotation": [
+        201302001,
+        201302002,
+        201302003,
+        201302004
+      ]
+    },
+    "402301001": {
+      "moves": [
+        {
+          "id": 402301001,
+          "trigger_key": "Skill01",
+          "name": {
+            "chinese": "穿透黑暗",
+            "english": "Through the Darkness"
+          },
+          "multiplier": 3,
+          "element": "Fire",
+          "hits": 1,
+          "damage_type": "normal",
+          "guessed": false
+        },
+        {
+          "id": 402301002,
+          "trigger_key": "Skill02",
+          "name": {
+            "chinese": "降示黎明",
+            "english": "Heralding the Dawn"
+          },
+          "multiplier": 2.6,
+          "element": "Fire",
+          "hits": 1,
+          "damage_type": "normal",
+          "effect": "Blast",
+          "sweep": "left",
+          "guessed": false
+        },
+        {
+          "id": 402301004,
+          "trigger_key": "Skill04",
+          "name": {
+            "chinese": "赞美艾格勒",
+            "english": "Praise Aquila"
+          },
+          "multiplier": 1.0,
+          "element": "Fire",
+          "hits": 4,
+          "damage_type": "normal",
+          "effect": "Blast",
+          "neighbour_multiplier": 0.75,
+          "guessed": false
+        }
+      ],
+      "rotation": [
+        402301001,
+        402301002,
+        402301004
+      ]
+    },
+    "5024010": {
+      "moves": [
+        {
+          "id": 502401001,
+          "trigger_key": "Skill01",
+          "name": {
+            "chinese": "空裂刺蕊",
+            "english": "Rift Pistil"
+          },
+          "multiplier": 4,
+          "element": "Thunder",
+          "hits": 1,
+          "damage_type": "normal",
+          "guessed": false
+        }
+      ],
+      "rotation": [
+        502401001
+      ]
+    },
+    "503501202": {
+      "moves": [
+        {
+          "id": 503501201,
+          "trigger_key": "Skill01",
+          "name": {
+            "chinese": "命运手偶演出",
+            "english": "Puppet Show of Destiny"
+          },
+          "multiplier": 2.5,
+          "element": "Quantum",
+          "hits": 1,
+          "damage_type": "normal",
+          "effect": "AoEAttack",
+          "guessed": false
+        },
+        {
+          "id": 503501202,
+          "trigger_key": "Skill02",
+          "name": {
+            "chinese": "咀嚼圣餐仪式",
+            "english": "Sacrament-Chewing Ceremony"
+          },
+          "multiplier": 3,
+          "element": "Quantum",
+          "hits": 1,
+          "damage_type": "normal",
+          "effect": "AoEAttack",
+          "guessed": false
+        }
+      ],
+      "rotation": [
+        503501201,
+        503501202
+      ]
+    },
+    "5035021": {
+      "moves": [
+        {
+          "id": 503502101,
+          "trigger_key": "Skill09",
+          "name": {
+            "chinese": "乐园坠落的嗤笑",
+            "english": "Sneering of Fallen Arcadia"
+          },
+          "multiplier": 4,
+          "element": "Quantum",
+          "hits": 1,
+          "damage_type": "normal",
+          "effect": "AoEAttack",
+          "guessed": false
+        },
+        {
+          "id": 503502103,
+          "trigger_key": "Skill11",
+          "name": {
+            "chinese": "谵妄痴愚，寰宇笑剧",
+            "english": "Delirious Farce of Universal Folly"
+          },
+          "multiplier": 7,
+          "element": "Quantum",
+          "hits": 1,
+          "damage_type": "normal",
+          "effect": "AoEAttack",
+          "guessed": false
+        }
+      ],
+      "rotation": [
+        503502101,
+        503502103
+      ]
+    }
+  }
+}
