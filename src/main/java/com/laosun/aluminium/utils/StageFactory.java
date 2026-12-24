@@ -4,6 +4,7 @@ import com.laosun.aluminium.battle.WaveManager;
 import com.laosun.aluminium.content.Constant;
 import com.laosun.aluminium.content.GameData;
 import com.laosun.aluminium.data.EndgameModes;
+import com.laosun.aluminium.data.StageBuffs;
 import com.laosun.aluminium.engine.Battle;
 import com.laosun.aluminium.entity.Character;
 import com.laosun.aluminium.entity.Enemy;
@@ -208,7 +209,7 @@ public final class StageFactory {
     }
 
     /**
-     * Applies the catalog rules that belong to a stage battle: today, the stage's round limit.
+     * Applies the catalog rules that belong to a stage battle: its round limit and its trigger-DSL effect tables.
      *
      * @param battle  the battle being assembled
      * @param stageId the stage it was assembled from
@@ -216,6 +217,12 @@ public final class StageFactory {
     public static void applyStageRules(Battle battle, int stageId) {
         if (EndgameModes.hasStage(stageId)) {
             battle.setRoundLimit(EndgameModes.roundsOf(stageId));
+            for (String effect : EndgameModes.effectsOf(stageId)) {
+                com.laosun.aluminium.trigger.TriggerTable table = StageBuffs.of(effect);
+                if (!table.isEmpty()) {
+                    battle.registerStageTable(table);
+                }
+            }
         }
     }
 

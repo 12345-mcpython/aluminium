@@ -505,6 +505,14 @@ public enum TriggerEvent {
      */
     WAVE_START("WAVE_START", true),
     /**
+     * A new round (cycle) has begun: the action bar's round counter changed, or the battle just opened on round 1.
+     *
+     * <p>Fired before the first actor of that round moves, with no actor and no target: a round beginning is a fact
+     * about the battle, the same shape as {@code WAVE_START}. The stage rules read it for "at the start of each
+     * round ...". An extra or inserted action does not advance the clock, so it does not fire this event again.
+     */
+    ROUND_START("ROUND_START", true),
+    /**
      * A <b>resource changed</b> (cone 20024's "when the [笑点] held is >= 10 ...").
      *
      * <p>Fired by {@code GAIN_RESOURCE} / {@code SPEND_RESOURCE} with the <b>holder</b> as the actor: a battle is at hand
@@ -631,4 +639,3 @@ public enum TriggerEvent {
         return raw == null ? null : BY_NAME.get(raw.trim().toUpperCase(java.util.Locale.ROOT));
     }
 }
-

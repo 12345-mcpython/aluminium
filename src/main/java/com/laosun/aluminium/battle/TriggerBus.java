@@ -28,6 +28,12 @@ public final class TriggerBus {
     private final WarehouseListeners warehouse = new WarehouseListeners();
     private final DeferredTriggers deferred = new DeferredTriggers();
     private final TriggerFiring firing = new TriggerFiring();
+    /**
+     * Tables owned by the stage rather than by a unit: each is asked once per event, with the first living ally
+     * as the rule owner ("self"). Stage rules are written as team-wide clauses (actor is_ally, all_allies, ...),
+     * so one owner-less table must not be asked once per character or a round-start damage would land four times.
+     */
+    private final java.util.List<TriggerTable> stageTables = new java.util.ArrayList<>();
 
     /**
      * @param battle the battle whose characters are asked
@@ -51,6 +57,18 @@ public final class TriggerBus {
      */
     public void registerWarehouseListener(Character listener) {
         warehouse.register(listener);
+    }
+
+    /**
+     * Registers a battle-wide rule table (a stage effect). It is asked once per event, after the party and the
+     * warehouse listeners, with the first living ally as the owner.
+     *
+     * @param table the stage rules; {@code null} or empty is ignored
+     */
+    public void registerStageTable(TriggerTable table) {
+        if (table != null && !table.isEmpty()) {
+            stageTables.add(table);
+        }
     }
 
     /**
@@ -118,6 +136,16 @@ public final class TriggerBus {
                         new TriggerTable.TriggerContext(listener, actor, target, hitCount, amount, damage, battle,
                                 fromCast).withCastFacts(castFacts));
             }
+            if (!stageTables.isEmpty()) {
+                Character stageOwner = firstLivingCharacter();
+                if (stageOwner != null) {
+                    for (TriggerTable table : stageTables) {
+                        fired += TriggerInterpreter.fire(battle, table, event,
+                                new TriggerTable.TriggerContext(stageOwner, actor, target, hitCount, amount, damage,
+                                        battle, fromCast).withCastFacts(castFacts));
+                    }
+                }
+            }
             if (event == TriggerEvent.WAVE_START && !deferred.isEmpty()) {
                 for (DeferredTriggers.Held trigger : deferred.release()) {
                     TriggerInterpreter.apply(battle, trigger.rule(), trigger.context());
@@ -137,6 +165,16 @@ public final class TriggerBus {
     public int fire(TriggerPayload.Cast payload) {
         return fire(payload.event(), payload.actor(), payload.target(), payload.hitCount(), payload.amount(),
                 null, payload.fromCast(), payload.skillId(), payload.weakHitCount(), payload.attackHitTargets());
+    }
+
+    /** The rule owner of a stage table: the first living character, or {@code null} when nobody is left. */
+    private Character firstLivingCharacter() {
+        for (Character ally : battle.characters()) {
+            if (ally != null && !ally.isDeath()) {
+                return ally;
+            }
+        }
+        return null;
     }
 
     /**

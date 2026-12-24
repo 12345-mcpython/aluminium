@@ -1046,6 +1046,18 @@ public class Battle implements BattlePort {
         triggerBus.registerWarehouseListener(listener);
     }
 
+    /**
+     * Registers a battle-wide rule table: the rules of a stage effect, asked once per event.
+     *
+     * <p>It is not a unit in either camp, so it never acts and is never targeted; it is heard after the party and
+     * the warehouse listeners, with the first living ally as its rule owner.
+     *
+     * @param table the stage rule table
+     */
+    public void registerStageTable(TriggerTable table) {
+        triggerBus.registerStageTable(table);
+    }
+
 
     /**
      * The per-battle home of PARTY-scoped resources (the shared [笑点] (laughs) counter). A resource like
@@ -1915,6 +1927,9 @@ public class Battle implements BattlePort {
             fire(TriggerPayload.Simple.of(TriggerEvent.WAVE_START));
         }
         processRequests();
+        announcedRound = getRound();
+        fire(TriggerPayload.Simple.of(TriggerEvent.ROUND_START));
+        processRequests();
         checkResult();
     }
 
@@ -2012,10 +2027,25 @@ public class Battle implements BattlePort {
         boolean startingExtraTurn = queue.hasPendingExtraTurn() || queue.hasPendingInsertedAction();
         queue.move();
         currentMove = queue.getCurrentActor();
+        announceRoundIfChanged();
         if (startingExtraTurn && currentMove != null) {
             extraTurns.begin(currentMove.getCanHit());
             fire(TriggerPayload.Simple.of(TriggerEvent.EXTRA_TURN_STARTED, extraTurns.actor(),
                     extraTurns.actor(), 0, 0));
+        }
+    }
+
+    /**
+     * Fires {@code ROUND_START} the first time this battle sees a new round value.
+     *
+     * <p>The first round is announced at the end of {@code startBattle()}; later ones are announced as soon as the
+     * action bar's clock enters them. An extra or inserted action does not move the clock, so it announces nothing.
+     */
+    private void announceRoundIfChanged() {
+        int round = getRound();
+        if (round != announcedRound) {
+            announcedRound = round;
+            fire(TriggerPayload.Simple.of(TriggerEvent.ROUND_START));
         }
     }
 
@@ -2237,6 +2267,9 @@ public class Battle implements BattlePort {
 
     /** The stage's round limit, or {@code null} when the battle is not limited. */
     private Integer roundLimit;
+
+    /** The last round whose {@code ROUND_START} has been announced; 0 before the opening. */
+    private int announcedRound;
 
     /**
      * The stage's round limit, or {@code null} when the battle is not limited.

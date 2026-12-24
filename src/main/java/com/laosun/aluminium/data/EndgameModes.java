@@ -14,16 +14,14 @@ import java.util.Map;
  * The four endgame modes and every stage they can send a party into: Memory of Chaos, Pure Fiction,
  * Apocalyptic Shadow and Anomaly Arbitration.
  *
- * <p><b>Where the data comes from.</b> {@code /game/endgame_modes.json} is generated from the game's
- * {@code ChallengeMazeConfig} / {@code ChallengeStoryMazeConfig} / {@code ChallengeBossMazeConfig} /
- * {@code ChallengePeakConfig} families (and their {@code Tierce} tables for Starward mode). It is checked in
- * beside the other {@code game/} content because it is the catalog the screen and the engine must agree on;
- * the huge per-stage monster tables stay under the generated {@code data/} directory.
+ * <p><b>Where the data comes from.</b> {@code /game/endgame_modes.json} is generated from the game's challenge
+ * tables. It is checked in beside the other {@code game/} content because it is the catalog the screen and the
+ * engine must agree on; the huge per-stage monster tables stay under the generated {@code data/} directory.
  *
- * <p><b>What one selection is.</b> A mode holds seasons; a season holds entries (one difficulty or floor);
- * an entry holds the stage ids of its nodes. An entry may additionally carry a Starward variant, which is
- * the same floor / difficulty replayed in Starward mode. The free switch between the two variants is a
- * caller-side choice: both directions are always available here, with no unlock state to satisfy.
+ * <p><b>Effects are project keys, not game ids.</b> An entry lists its stage effects as keys such as
+ * {@code memory_turbulence_high_hp_attack_up}. A key names the rule file under {@code /game/mode_buffs/} when
+ * the effect is modelled, and always names the display text in this catalog. Nothing in code branches on a
+ * game's MazeBuff number.
  *
  * <p>Anomaly Arbitration has no Starward mode in the game. Its king level additionally offers the
  * "Desperate" stage, represented here as its own entry.
@@ -31,52 +29,40 @@ import java.util.Map;
 public final class EndgameModes {
 
     /**
-     * The display text of one MazeBuff the game's challenge tables attach to a stage.
+     * The display text of one stage effect, addressed by its project key.
      *
-     * @param id   the MazeBuff id
-     * @param name the Chinese name, or empty when the game's text table has no entry for it
-     * @param desc its effect, with the buff's own parameters already filled in; empty when unknown
+     * @param key      the project-internal effect key
+     * @param name     the Chinese name, or empty when the game's text table has no entry for it
+     * @param desc     its effect text, with parameters filled in; empty when unknown
+     * @param modelled whether the project has a trigger-DSL rule file for this effect
      */
-    public record BuffText(int id, String name, String desc) {
+    public record EffectText(String key, String name, String desc, boolean modelled) {
     }
 
     /**
      * One selectable stage, with an optional Starward variant.
      *
-     * @param id       the game's entry id (a ChallengeMazeConfig / ChallengeStoryMazeConfig / ChallengeBossMazeConfig /
-     *                 ChallengePeakConfig id)
+     * @param id       the game's entry id
      * @param name     the Chinese display name from the TextMap
      * @param nodes    the stage ids of the normal nodes, in node order
      * @param starward the Starward variant, or {@code null} when this entry has none
      * @param rounds   the game's round limit for this entry, or {@code null} when the data states none
-     * @param buffs    the MazeBuff ids the game attaches to this entry (for Anomaly Arbitration these are the
-     *                 adjudication choices and tags)
+     * @param effects  the project-internal effect keys attached to this entry
      */
     public record Entry(int id, String name, List<Integer> nodes, Starward starward, Integer rounds,
-                        List<Integer> buffs) {
-
-        /** Copies the two lists so a caller cannot change the catalog. */
+                        List<String> effects) {
+        /** Copies the lists so a caller cannot change the catalog. */
         public Entry {
             nodes = nodes == null ? List.of() : List.copyOf(nodes);
-            buffs = buffs == null ? List.of() : List.copyOf(buffs);
+            effects = effects == null ? List.of() : List.copyOf(effects);
         }
 
-        /**
-         * Whether this entry can be played in Starward mode.
-         *
-         * @return {@code true} when a Starward variant exists
-         */
+        /** @return whether a Starward variant exists */
         public boolean hasStarward() {
             return starward != null;
         }
 
-        /**
-         * The stage ids of the variant being played.
-         *
-         * @param inStarward whether the Starward variant is chosen
-         * @return the stage ids, never null
-         * @throws IllegalArgumentException when Starward was asked for but this entry has no such variant
-         */
+        /** @throws IllegalArgumentException when Starward was asked for but this entry has no such variant */
         public List<Integer> nodes(boolean inStarward) {
             if (!inStarward) {
                 return nodes == null ? List.of() : nodes;
@@ -87,41 +73,30 @@ public final class EndgameModes {
             return starward.nodes();
         }
 
-        /**
-         * The round limit of the variant being played.
-         *
-         * @param inStarward whether the Starward variant is chosen
-         * @return the limit, or {@code null} when the data states none
-         */
+        /** @return the round limit of the chosen variant, or {@code null} */
         public Integer rounds(boolean inStarward) {
             return inStarward && starward != null ? starward.rounds() : rounds;
         }
 
-        /**
-         * The MazeBuff ids of the variant being played.
-         *
-         * @param inStarward whether the Starward variant is chosen
-         * @return the buff ids, never null
-         */
-        public List<Integer> buffs(boolean inStarward) {
-            return inStarward && starward != null ? starward.buffs() : buffs;
+        /** @return the effect keys of the chosen variant, never null */
+        public List<String> effects(boolean inStarward) {
+            return inStarward && starward != null ? starward.effects() : effects;
         }
     }
 
     /**
      * A Starward variant of one entry.
      *
-     * @param name  its display name
-     * @param nodes the stage ids of its nodes
-     * @param rounds the round limit, or {@code null}
-     * @param buffs the MazeBuff ids it shares with the normal entry
+     * @param name    its display name
+     * @param nodes   the stage ids of its nodes
+     * @param rounds  the round limit, or {@code null}
+     * @param effects the project-internal effect keys
      */
-    public record Starward(String name, List<Integer> nodes, Integer rounds, List<Integer> buffs) {
-
-        /** Copies the two lists so a caller cannot change the catalog. */
+    public record Starward(String name, List<Integer> nodes, Integer rounds, List<String> effects) {
+        /** Copies the lists so a caller cannot change the catalog. */
         public Starward {
             nodes = nodes == null ? List.of() : List.copyOf(nodes);
-            buffs = buffs == null ? List.of() : List.copyOf(buffs);
+            effects = effects == null ? List.of() : List.copyOf(effects);
         }
     }
 
@@ -132,10 +107,7 @@ public final class EndgameModes {
      * @param entries the entries of this season, in file order
      */
     public record Season(int id, List<Entry> entries) {
-
         /**
-         * One entry by id.
-         *
          * @param entryId the entry id
          * @return the entry
          * @throws IllegalArgumentException when the season has no such entry
@@ -162,10 +134,7 @@ public final class EndgameModes {
      * @param seasons  its seasons, in file order
      */
     public record Mode(String id, String name, String english, boolean starward, List<Season> seasons) {
-
         /**
-         * One season by id.
-         *
          * @param seasonId the category id
          * @return the season
          * @throws IllegalArgumentException when the mode has no such season
@@ -183,25 +152,27 @@ public final class EndgameModes {
     }
 
     /** The wrapper the JSON file uses. */
-    private record Catalog(List<Mode> modes, Map<String, BuffText> buffs) {
+    private record Catalog(List<Mode> modes, Map<String, EffectText> effects) {
     }
 
     private static final List<Mode> MODES;
     private static final Map<String, Mode> BY_ID = new LinkedHashMap<>();
     private static final java.util.Set<Integer> STAGES = new java.util.HashSet<>();
-    private static final Map<Integer, BuffText> BUFF_BY_ID = new LinkedHashMap<>();
+    private static final Map<String, EffectText> EFFECT_BY_KEY = new LinkedHashMap<>();
     private static final Map<Integer, Integer> STAGE_ROUNDS = new java.util.HashMap<>();
+    private static final Map<Integer, List<String>> STAGE_EFFECTS = new java.util.HashMap<>();
 
     static {
         Catalog catalog = load();
         MODES = List.copyOf(catalog.modes());
-        if (catalog.buffs() != null) {
-            for (Map.Entry<String, BuffText> entry : catalog.buffs().entrySet()) {
-                int id = Integer.parseInt(entry.getKey());
-                BuffText text = entry.getValue();
-                BUFF_BY_ID.put(id, new BuffText(id,
+        if (catalog.effects() != null) {
+            for (Map.Entry<String, EffectText> entry : catalog.effects().entrySet()) {
+                EffectText text = entry.getValue();
+                String key = entry.getKey();
+                EFFECT_BY_KEY.put(key, new EffectText(key,
                         text == null || text.name() == null ? "" : text.name(),
-                        text == null || text.desc() == null ? "" : text.desc()));
+                        text == null || text.desc() == null ? "" : text.desc(),
+                        text != null && text.modelled()));
             }
         }
         for (Mode mode : MODES) {
@@ -210,6 +181,7 @@ public final class EndgameModes {
                 for (Entry entry : season.entries()) {
                     for (int stage : entry.nodes()) {
                         STAGES.add(stage);
+                        STAGE_EFFECTS.put(stage, entry.effects());
                         if (entry.rounds() != null) {
                             STAGE_ROUNDS.put(stage, entry.rounds());
                         }
@@ -217,6 +189,7 @@ public final class EndgameModes {
                     if (entry.starward() != null) {
                         for (int stage : entry.starward().nodes()) {
                             STAGES.add(stage);
+                            STAGE_EFFECTS.put(stage, entry.starward().effects());
                             if (entry.starward().rounds() != null) {
                                 STAGE_ROUNDS.put(stage, entry.starward().rounds());
                             }
@@ -248,18 +221,13 @@ public final class EndgameModes {
     }
 
     /**
-     * Every endgame mode, in the catalog's order (Memory of Chaos, Pure Fiction, Apocalyptic Shadow,
-     * Anomaly Arbitration).
-     *
-     * @return the modes
+     * @return every endgame mode, in catalog order
      */
     public static List<Mode> modes() {
         return MODES;
     }
 
     /**
-     * One mode by its stable id.
-     *
      * @param id {@code memory}, {@code fiction}, {@code apocalyptic} or {@code arbitration}
      * @return the mode
      * @throws IllegalArgumentException when no mode has that id
@@ -273,7 +241,7 @@ public final class EndgameModes {
     }
 
     /**
-     * Resolves one selection to the stage id the engine's {@code StageFactory} loads.
+     * Resolves one selection to the stage id {@code StageFactory} loads.
      *
      * @param modeId    the mode id
      * @param seasonId  the season / period id
@@ -293,19 +261,15 @@ public final class EndgameModes {
     }
 
     /**
-     * Whether a stage id belongs to one of the endgame entries or Starward variants.
-     *
      * @param stageId the stage id
-     * @return {@code true} when this catalog names it
+     * @return whether this catalog names it
      */
     public static boolean hasStage(int stageId) {
         return STAGES.contains(stageId);
     }
 
     /**
-     * Every stage id named by the catalog, for validation and tests.
-     *
-     * @return a fresh sorted list
+     * @return a fresh sorted list of every stage id in the catalog
      */
     public static List<Integer> stageIds() {
         List<Integer> ids = new ArrayList<>(STAGES);
@@ -314,41 +278,48 @@ public final class EndgameModes {
     }
 
     /**
-     * The round limit the game's data states for one catalog stage.
-     *
      * @param stageId a stage id named by the catalog
-     * @return the limit, or {@code null} when the stage has none (or is not in the catalog)
+     * @return the round limit, or {@code null} when the stage has none (or is not in the catalog)
      */
     public static Integer roundsOf(int stageId) {
         return STAGE_ROUNDS.get(stageId);
     }
 
     /**
-     * The display text of one MazeBuff referenced by the catalog.
+     * The project-internal effect keys attached to one stage.
      *
-     * @param buffId the MazeBuff id
-     * @return its text
-     * @throws IllegalArgumentException when the catalog carries no text for that id
+     * @param stageId a stage id named by the catalog
+     * @return the keys, never null; empty when the stage has none
      */
-    public static BuffText buff(int buffId) {
-        BuffText text = BUFF_BY_ID.get(buffId);
+    public static List<String> effectsOf(int stageId) {
+        List<String> keys = STAGE_EFFECTS.get(stageId);
+        return keys == null ? List.of() : keys;
+    }
+
+    /**
+     * @param key the project-internal effect key
+     * @return its text
+     * @throws IllegalArgumentException when the catalog carries no text for that key
+     */
+    public static EffectText effect(String key) {
+        EffectText text = EFFECT_BY_KEY.get(key);
         if (text == null) {
-            throw new IllegalArgumentException("unknown endgame buff: " + buffId);
+            throw new IllegalArgumentException("unknown endgame effect: " + key);
         }
         return text;
     }
 
     /**
-     * Resolves a list of MazeBuff ids to their text, skipping ids missing from the text table.
+     * Resolves a list of effect keys to their texts, skipping keys missing from the catalog.
      *
-     * @param buffIds the ids
+     * @param keys the keys
      * @return the texts, in the same order
      */
-    public static List<BuffText> buffs(List<Integer> buffIds) {
-        List<BuffText> out = new ArrayList<>();
-        if (buffIds != null) {
-            for (int id : buffIds) {
-                BuffText text = BUFF_BY_ID.get(id);
+    public static List<EffectText> effects(List<String> keys) {
+        List<EffectText> out = new ArrayList<>();
+        if (keys != null) {
+            for (String key : keys) {
+                EffectText text = EFFECT_BY_KEY.get(key);
                 if (text != null) {
                     out.add(text);
                 }
