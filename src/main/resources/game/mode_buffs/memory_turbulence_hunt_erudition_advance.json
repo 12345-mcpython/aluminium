@@ -1,0 +1,23 @@
+[
+  {
+    "on": "ROUND_START",
+    "id": "memory_turbulence_hunt_erudition_advance",
+    "pick": "random_ally_of_path:hunt,erudition",
+    "do": [
+      {
+        "op": "MODIFY_ATTR",
+        "attribute": "ALL_DAMAGE_TYPE_BOOST",
+        "percent": 0.5,
+        "turns": 1,
+        "target": "pick"
+      },
+      {
+        "op": "ADVANCE",
+        "percent": 1,
+        "target": "pick"
+      }
+    ],
+    "source": "记忆紊流（混沌回忆关卡效果）：「每个轮开始时，随机使1名我方「巡猎」或「智识」命途目标立即行动，并使其造成的伤害提高50%，持续1回合。」",
+    "_note": "One seeded draw among living Hunt or Erudition allies at each round start; the same pick both gets +50% all-damage boost for 1 turn and is pulled to act now (ADVANCE 100%). No qualifying ally means the rule does nothing."
+  }
+]

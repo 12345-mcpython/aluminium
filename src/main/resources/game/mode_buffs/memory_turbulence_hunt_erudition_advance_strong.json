@@ -1,0 +1,23 @@
+[
+  {
+    "on": "ROUND_START",
+    "id": "memory_turbulence_hunt_erudition_advance_strong",
+    "pick": "random_ally_of_path:hunt,erudition",
+    "do": [
+      {
+        "op": "MODIFY_ATTR",
+        "attribute": "ALL_DAMAGE_TYPE_BOOST",
+        "percent": 0.8,
+        "turns": 1,
+        "target": "pick"
+      },
+      {
+        "op": "ADVANCE",
+        "percent": 1,
+        "target": "pick"
+      }
+    ],
+    "source": "记忆紊流（混沌回忆关卡效果）：「每个轮开始时，随机使1名我方「巡猎」或「智识」命途目标立即行动，并使其造成的伤害提高80%，持续1回合。」",
+    "_note": "Same as memory_turbulence_hunt_erudition_advance with the game's 80% parameter instead of 50%."
+  }
+]
