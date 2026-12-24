@@ -39,9 +39,19 @@ loudly with its own file name.
 `src/main/resources/game/endgame_modes.json` is checked in beside the hand-authored `game/` content. It lists the four
 endgame modes (Memory of Chaos / Pure Fiction / Apocalyptic Shadow / Anomaly Arbitration), their seasons, entries,
 node stage ids and, where the game has one, the Starward variant of an entry. Each entry and Starward variant also
-records the round limit the game's table states and the MazeBuff ids the stage runs with; the buff texts (with
-their parameters filled in) live once under `buffs`. It is derived from the game's
+records the round limit the game's table states and the stage effects it runs with. Effects are named by
+project-internal keys, never by a game's buff number: the key is the rule file's name under
+`game/mode_buffs/<key>.json` when the effect is modelled in the trigger DSL, and its display text (with parameters
+filled in) always lives under `effects` in the catalog. It is derived from the game's
 `ChallengeMazeConfig`, `ChallengeStoryMazeConfig`, `ChallengeBossMazeConfig` and `ChallengePeakConfig` families
 (and the matching `Tierce` tables) plus `MazeBuff.json`; the per-stage monster tables it points into stay in the generated
 `data/stage.json`. It lives in the repository because the engine catalog and the web stage picker must agree on the
 same ids even when the generated data has not been rebuilt yet.
+
+### stage effects (`game/mode_buffs/`)
+
+Each modelled stage effect is a bare JSON array of trigger-DSL rules, the same vocabulary as
+`game/characters/<cid>.json` (see `TRIGGER.md`). Rules are battle-wide: an `ALL` stage table is asked once per event
+(after the party and warehouse listeners) with the first living ally as its rule owner, and `ROUND_START` marks the
+beginning of each round (round 1 included; extra turns do not advance the round). A key with no rule file is display
+text only; the catalog marks which effects are modelled.
