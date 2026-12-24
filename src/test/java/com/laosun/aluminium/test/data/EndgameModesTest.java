@@ -132,8 +132,8 @@ public class EndgameModesTest {
         EndgameModes.Entry entry = lastSeason.entries().get(lastSeason.entries().size() - 1);
         Assertions.assertEquals(30, entry.rounds(), "Memory of Chaos states a 30-round limit here");
         Assertions.assertEquals(45, entry.rounds(true), "its Starward variant states 45 rounds");
-        Assertions.assertFalse(entry.buffs().isEmpty(), "the entry names the MazeBuff it runs with");
-        EndgameModes.BuffText buff = EndgameModes.buff(entry.buffs().get(0));
+        Assertions.assertFalse(entry.effects().isEmpty(), "the entry names the stage effect it runs with");
+        EndgameModes.EffectText buff = EndgameModes.effect(entry.effects().get(0));
         Assertions.assertEquals("记忆紊流", buff.name());
         Assertions.assertFalse(buff.desc().isBlank(), "the buff text is filled from the game's own table");
         Assertions.assertTrue(buff.desc().contains("记忆紊流"));
@@ -148,7 +148,7 @@ public class EndgameModesTest {
         EndgameModes.Entry fictionLast = fiction.seasons().get(fiction.seasons().size() - 1)
                 .entries().get(3);
         Assertions.assertNull(fictionLast.rounds(), "Pure Fiction's table states no round limit");
-        Assertions.assertFalse(fictionLast.buffs().isEmpty());
+        Assertions.assertFalse(fictionLast.effects().isEmpty());
     }
 
     @Test
