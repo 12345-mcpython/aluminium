@@ -395,6 +395,42 @@ public class CyreneCombatTest {
                 "知更鸟•晴歌 has NO ode of its own, so the count her Eidolon reads is three, not four");
     }
 
+    /**
+     * Capture 20261224_165717_154's team is 1408 / 1412 / 1415 / 1512. Her Eidolon 2's rider goes 24% -> 36% -> 42%
+     * there (24% + 6% x 0/2/3), so the count is of real recipients (1408, 1412, 1415), not only the three old ode
+     * marker states (1409 / 1413 / 1415). The generic mark is placed by the memosprite's skill-2 route on a golden
+     * heir; the non-heir 1512 stays uncounted (the game gives it the normal damage buff, not an AmazingBuff).
+     */
+    @Test
+    public void theEidolonTwoCountsGenericAlliesWhoReceivedTheMemospriteGift() {
+        Character cyrene = CharacterFactory.create(CYRENE, 80, false, null, null, 2);
+        Character phainon = CharacterFactory.create(1408, 80);
+        Character cerydra = CharacterFactory.create(1412, 80);
+        Character robin = CharacterFactory.create(1512, 80);
+        Battle battle = BattleFixture.started(new ArrayList<>(List.of(cyrene, phainon, cerydra, robin)),
+                new ArrayList<>(List.of(dummy())), noCrit());
+        battle.processRequests();
+        Summon demiurge = battle.summonMemosprite(cyrene);
+        Assertions.assertNotNull(demiurge, "precondition: 德谬歌 is on the field");
+        battle.processRequests();
+        Assertions.assertTrue(cyrene.getBuffManager().hasState("char:1415/ode_received"),
+                "the summoner gets the generic gift mark when her memosprite arrives");
+        Skill support = demiurge.skillAt(2);
+        Assertions.assertNotNull(support, "precondition: memosprite skill 2");
+        SkillExecutor.execute(battle, support, demiurge, List.of(cerydra));
+        battle.processRequests();
+        Assertions.assertTrue(cerydra.getBuffManager().hasState("char:1415/ode_received"),
+                "1412 receives the memosprite gift and is counted even though it is neither 1409 nor 1413");
+        SkillExecutor.execute(battle, support, demiurge, List.of(phainon));
+        battle.processRequests();
+        Assertions.assertTrue(phainon.getBuffManager().hasState("char:1415/ode_received"),
+                "1408 likewise receives the generic mark");
+        SkillExecutor.execute(battle, support, demiurge, List.of(robin));
+        battle.processRequests();
+        Assertions.assertFalse(robin.getBuffManager().hasState("char:1415/ode_received"),
+                "1512 is not a golden heir: the non-heir branch is not one of the Eidolon 2's counted gifts");
+    }
+
     // ---------------------------------------------------------------------------------------------------------------
     // Former CyreneZoneRiderTest: the skill's barrier pays a 24%-of-the-hit true instance alongside every ally hit.
     // ---------------------------------------------------------------------------------------------------------------
@@ -500,7 +536,7 @@ public class CyreneCombatTest {
         cyrene.getBuffManager().addBuff(new com.laosun.aluminium.buff.StateBuff("char:1415/barrier", 99));
         for (int i = 0; i < markedAllies; i++) {
             allies.get(i).getBuffManager()
-                    .addBuff(new com.laosun.aluminium.buff.StateBuff("char:1409/ode_to_sky", 99));
+                    .addBuff(new com.laosun.aluminium.buff.StateBuff("char:1415/ode_received", 99));
         }
         List<Damage> settled = new ArrayList<>();
         battle.addDamageObserver((damage, applied, hpLoss, shieldAbsorbed, died) -> settled.add(damage));

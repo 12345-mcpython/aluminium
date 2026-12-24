@@ -32,9 +32,10 @@ public class WorldOdeFireSeedCritTest {
         // Differences cancel whatever his OWN transformation grants, so each difference is purely the sentence's steps.
         // ANCHORED to `baseline` rather than compared with each other: a difference is blind to a uniform shift, which is exactly what a missing step looks
         // like -- measured, the mutation that disabled step 1 moved all three readings together and the difference-only version of this judge still passed.
-        Assertions.assertEquals(steps(twelve[1]) * 0.06, twelve[0] - baseline[0], 1e-6, "at the threshold, nothing is over it");
-        Assertions.assertEquals(steps(thirteen[1]) * 0.06, thirteen[0] - baseline[0], 1e-6, "one seed past the threshold is one step");
-        Assertions.assertEquals(steps(fifteen[1]) * 0.06, fifteen[0] - baseline[0], 1e-6, "and four seeds past it, four steps");
+        double step = 0.12;     // 1415's memosprite skill 21 at Lv6: #6 = 0.12, cap #7 = 0.72 (six steps)
+        Assertions.assertEquals(steps(twelve[1]) * step, twelve[0] - baseline[0], 1e-6, "at the threshold, nothing is over it");
+        Assertions.assertEquals(steps(thirteen[1]) * step, thirteen[0] - baseline[0], 1e-6, "one seed past the threshold is one step");
+        Assertions.assertEquals(steps(fifteen[1]) * step, fifteen[0] - baseline[0], 1e-6, "three seeds past it, three steps");
     }
 
     /**
@@ -53,14 +54,22 @@ public class WorldOdeFireSeedCritTest {
                 List.of(BattleFixture.monster()), BattleFixture.seeded());
         battle.processRequests();
         him = battle.characters().getFirst();
+        // The step's value lives in 1415's memosprite skill row: cast the world ode on him first (it also grants +6 seeds),
+        // then set the seed count to the chosen total. 1415's skill_levels.COMMON is 6 in the shipped data, so the row
+        // under test is the Lv6 row (#6 = 0.12, #7 = 0.72), not the Lv1 literal the old content hardcoded.
+        var odeSprite = battle.summonServant(CharacterFactory.create(1415, LEVEL));
+        battle.processRequests();
+        var ode = odeSprite.skillAt(21);
+        Assertions.assertNotNull(ode, "precondition: slot 21");
+        SkillExecutor.execute(battle, ode, odeSprite, List.of(him));
+        battle.processRequests();
         // Give him the seeds DIRECTLY. A hand-built table REPLACES his loaded one -- the trap this project has hit six times -- and that would delete
         // the very rules under test, along with his own transformation.
-        him.getResources().gain(FIRE_SEED, seeds);
+        him.getResources().get(FIRE_SEED).setExactValue(seeds);
         battle.processRequests();
-        // His own kit already grants a seed at battle start (`trace_worlds_end_one_seed_at_battle_start`), so the judge reads the TOTAL and derives the step count from
-        // it -- the engine's own number, never a hard-coded expectation.
+        // The total is the chosen seed count (the ode's +6 is overwritten above); read it back as the engine sees it.
         int total = him.getResources().value(FIRE_SEED);
-        Assertions.assertTrue(total >= seeds, "precondition: at least the seeds under test are in place, got " + total);
+        Assertions.assertEquals(seeds, total, "precondition: the seed count under test is in place");
 
         double before = him.getAttribute(AttributeType.CRIT_ATTACK).get();
         var ult = him.getSkills().get(com.laosun.aluminium.enums.SkillType.ULTRA);

@@ -12,9 +12,9 @@ import org.junit.jupiter.api.Test;
 import java.util.List;
 
 /**
- * 1415's memosprite skill 21, the ever-burning clause: "且在变身时获得[永续的燃烧]…持有[永续的燃烧]时，卡厄斯兰那的暴击率提高 #1%" (#1 = 0.08).
+ * 1415's memosprite skill 21, the ever-burning clause: "且在变身时获得[永续的燃烧]…持有[永续的燃烧]时，卡厄斯兰那的暴击率提高 #1%" (Lv6 row: #1 = 0.16).
  * <p>
- * Two-sided: his ultimate grants the state AND raises his CRIT RATE by exactly 0.08; before he transforms he has neither.
+ * Two-sided: his ultimate grants the state AND raises his CRIT RATE by exactly 0.16; before he transforms he has neither.
  */
 public class WorldOdeEverburningTest {
     private static final int LEVEL = 80;
@@ -27,7 +27,7 @@ public class WorldOdeEverburningTest {
         double[] without = run(false);
         System.out.println("[everburning] after his ultimate the state is " + with[2] + " and CRIT RATE gained +" + with[0]
                 + " ; before it the state is " + without[2] + " and the gain is +" + without[0]);
-        Assertions.assertEquals(0.08, with[0], 1e-6, "holding it raises his CRIT RATE by #1");
+        Assertions.assertEquals(0.16, with[0], 1e-6, "holding it raises his CRIT RATE by the Lv6 #1 = 0.16 (capture 20261224)");
         Assertions.assertTrue(with[2] > 0, "and the state itself is there");
         Assertions.assertEquals(0.0, without[0], 1e-9, "before the transformation there is no gain");
         Assertions.assertEquals(0, without[2], "and no state");
