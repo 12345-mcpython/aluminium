@@ -21,7 +21,8 @@ import java.util.Map;
 import java.util.Set;
 
 /**
- * Loads character trigger tables from {@code resources/game/characters/<cid>.json}.
+ * Loads character trigger tables from {@code resources/game/characters/<cid>.json} and
+ * enemy-owned tables from {@code resources/game/enemies/<monsterId>.json}.
  *
  * <p>This is the "character content is data" side of the three-way split: a character's
  * mechanics live in a JSON file next to the code, and the engine only interprets them.
@@ -55,6 +56,11 @@ import java.util.Set;
  *   "resources": [ { "id": "充能", "max": 3 } ],
  *   "rules":     [ { "on": "BREAK", ... } ] }         // a character with a resource
  * </pre>
+ *
+ * <p>An enemy file is always an object and declares {@code "enemy"} instead of
+ * {@code "character"}. The two owner keys are mutually exclusive. Enemy tables may declare
+ * resources too and are loaded lazily through {@link #enemy(int)}; the same rule compiler
+ * and validator apply to both directories.
  *
  * <p><b>Why the array stays.</b> Wrapping thirteen shipped files in an object that adds nothing to
  * them would be churn with a real cost (every one of those files carries a long {@code note} block,
@@ -102,6 +108,7 @@ public final class TriggerTables {
 
     /** EX-rank rules live in their own directory and are merged only when the EX rank is equipped. */
     private static final Map<Integer, TriggerTable> EX_RANK_CACHE = new HashMap<>();
+    private static final Map<Integer, TriggerTable> ENEMY_CACHE = new HashMap<>();
 
 
     /**
@@ -153,7 +160,7 @@ public final class TriggerTables {
      * next to {@code rules} rather than inside one - see {@link #skillLevels(int)}.
      */
     private static final Set<String> OBJECT_KEYS =
-            withAnnotations("resources", "rules", "schema", "character", "skill_levels", "ultra_modes",
+            withAnnotations("resources", "rules", "schema", "character", "enemy", "skill_levels", "ultra_modes",
                     "enhanced_skills", "performance_order");
 
     private static Set<String> withAnnotations(String... keys) {
@@ -257,6 +264,26 @@ public final class TriggerTables {
             }
             TriggerTable loaded = load(cid, "/game/ex_ranks/" + cid + ".json");
             EX_RANK_CACHE.put(cid, loaded);
+            return loaded;
+        }
+    }
+
+    /**
+     * Enemy-owned mechanics from {@code game/enemies/<monsterId>.json}. These files use the same
+     * rule language as character files, but declare {@code "enemy"} as their owner. A missing
+     * file is the ordinary empty table; an invalid one fails loudly.
+     *
+     * @param monsterId the monster instance id (for example 2012010)
+     * @return the table, or {@link TriggerTable#EMPTY} when this monster has no file
+     */
+    public static TriggerTable enemy(int monsterId) {
+        synchronized (ENEMY_CACHE) {
+            TriggerTable cached = ENEMY_CACHE.get(monsterId);
+            if (cached != null) {
+                return cached;
+            }
+            TriggerTable loaded = load(monsterId, "/game/enemies/" + monsterId + ".json", "enemy");
+            ENEMY_CACHE.put(monsterId, loaded);
             return loaded;
         }
     }
@@ -390,6 +417,7 @@ public final class TriggerTables {
     public static void clearCache() {
         synchronized (CACHE) {
             CACHE.clear();
+            ENEMY_CACHE.clear();
 
             loadCount = 0;
         }
@@ -470,6 +498,10 @@ public final class TriggerTables {
     }
 
     private static TriggerTable load(int cid, String path) {
+        return load(cid, path, "character");
+    }
+
+    private static TriggerTable load(int cid, String path, String ownerKey) {
         if (path == null) {
             return TriggerTable.EMPTY;          // not data-ised yet -- an ordinary state
         }
@@ -506,7 +538,14 @@ public final class TriggerTables {
                                             .toList());
                         }
                     }
-                    requireFileHeader(object, cid);
+                    for (String otherOwner : List.of("character", "enemy")) {
+                        if (!otherOwner.equals(ownerKey) && object.has(otherOwner)) {
+                            throw new IllegalArgumentException(
+                                    "a " + ownerKey + " trigger table must declare \""
+                                            + ownerKey + "\" as its owner, not \"" + otherOwner + "\"");
+                        }
+                    }
+                    requireFileHeader(object, ownerKey, cid, ownerKey + " " + cid);
                     levels = skillLevelsOf(object, cid);
                     order = performanceOrderOf(object, cid);
                     ultraModes = ultraModesOf(object, cid);

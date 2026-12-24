@@ -224,6 +224,44 @@ public final class TriggerTargets {
     }
 
     static List<CanHit> resolveTargetsUnfiltered(BattlePort battle, EffectSpec effect, TriggerContext ctx) {
+        String written = effect.getTarget() == null ? "" : effect.getTarget().trim();
+        if (written.startsWith(RANDOM_ENEMIES_WITHOUT_STATE_PREFIX)) {
+            if (battle == null) {
+                throw new IllegalStateException(
+                        "Effect targets \"" + written + "\" but no battle was supplied to read the opposing side");
+            }
+            String arguments = written.substring(RANDOM_ENEMIES_WITHOUT_STATE_PREFIX.length());
+            int lastColon = arguments.lastIndexOf(':');
+            if (lastColon <= 0 || lastColon == arguments.length() - 1) {
+                throw new IllegalStateException(
+                        "Effect targets \"" + written + "\"; the spelling is \""
+                                + RANDOM_ENEMIES_WITHOUT_STATE_PREFIX + "<STATE>:<count>\"");
+            }
+            String excludedState = arguments.substring(0, lastColon).trim();
+            int count;
+            try {
+                count = Integer.parseInt(arguments.substring(lastColon + 1).trim());
+            } catch (NumberFormatException e) {
+                throw new IllegalStateException(
+                        "Effect targets \"" + written + "\" with a non-numeric count");
+            }
+            if (excludedState.isEmpty() || count < 1) {
+                throw new IllegalStateException(
+                        "Effect targets \"" + written + "\"; name a state and a positive count");
+            }
+            List<CanHit> candidates = new ArrayList<>();
+            for (CanHit candidate : battle.getOpponents(ctx.owner())) {
+                if (candidate != null && !candidate.isDeath() && !candidate.isUntargetable()
+                        && !candidate.getBuffManager().hasState(excludedState)) {
+                    candidates.add(candidate);
+                }
+            }
+            java.util.Random random = battle.getRng();
+            if (random != null) {
+                java.util.Collections.shuffle(candidates, random);
+            }
+            return List.copyOf(candidates.subList(0, Math.min(count, candidates.size())));
+        }
         String selector = normalizeTarget(effect);
         if (selector.startsWith(ENEMIES_WITH_STATE_PREFIX)) {
             // "对所有被标上【反击标记】的敌方目标…": the enemy side, filtered by a STATE. Reader: 1107 Clara's Skill.
@@ -394,7 +432,13 @@ public final class TriggerTargets {
                                 + "\" but no battle was supplied to take the party from");
             }
             List<CanHit> party = new ArrayList<>();
-            for (CanHit ally : battle.allies()) {
+            // "Allies" is the rule owner's camp. Character and stage rules keep reading the
+            // player roster; an enemy-owned rule reads the monster roster, including enemy
+            // summons. This is what lets a deathrattle say "other allies" without naming a cid.
+            List<CanHit> ownCamp = ctx.owner() != null
+                    && ctx.owner().getCamp() == com.laosun.aluminium.enums.Camp.ENEMY
+                    ? battle.enemies() : battle.allies();
+            for (CanHit ally : ownCamp) {
                 // `other_allies` is the same camp minus the rule's owner ("other than oneself"); the order is the
                 // roster's either way, so a group effect reaches units in a stable order.
                 if (TriggerVocabulary.TARGET_OTHER_ALLIES.equals(selector) && ally == ctx.owner()) {

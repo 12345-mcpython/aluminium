@@ -4,6 +4,7 @@ import com.laosun.aluminium.damage.Damage;
 import com.laosun.aluminium.engine.Battle;
 import com.laosun.aluminium.entity.CanHit;
 import com.laosun.aluminium.entity.Character;
+import com.laosun.aluminium.entity.Enemy;
 import com.laosun.aluminium.enums.Camp;
 import com.laosun.aluminium.enums.SkillCategory;
 import com.laosun.aluminium.enums.TriggerEvent;
@@ -119,6 +120,24 @@ public final class TriggerBus {
                 }
                 fired += TriggerInterpreter.fire(battle, table, event,
                         new TriggerTable.TriggerContext(ally, actor, target, hitCount, amount, damage, battle,
+                                fromCast).withCastFacts(castFacts));
+            }
+            // Enemy-owned tables see the same event stream. In particular a DEATH event must
+            // still reach the owner that just fell: its rule is a deathrattle, not a living-unit
+            // reaction. Monster actions use the table's owner for every "self"/"all_allies" read.
+            for (Enemy enemy : battle.enemyUnits()) {
+                if (enemy == null) {
+                    continue;
+                }
+                if (enemy.isDeath() && (event != TriggerEvent.DEATH || enemy != target)) {
+                    continue;
+                }
+                TriggerTable table = enemy.getTriggerTable();
+                if (table == null || table.isEmpty()) {
+                    continue;
+                }
+                fired += TriggerInterpreter.fire(battle, table, event,
+                        new TriggerTable.TriggerContext(enemy, actor, target, hitCount, amount, damage, battle,
                                 fromCast).withCastFacts(castFacts));
             }
             // Warehouse listeners are asked separately: they are owned but not deployed, so they must not be

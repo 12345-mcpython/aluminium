@@ -4,6 +4,7 @@ import com.laosun.aluminium.enums.Camp;
 import com.laosun.aluminium.enums.DamageElement;
 import com.laosun.aluminium.model.DoubleValue;
 import com.laosun.aluminium.skill.Skill;
+import com.laosun.aluminium.trigger.TriggerTable;
 import com.laosun.aluminium.utils.AttributeBuilder;
 import lombok.Getter;
 import lombok.Setter;
@@ -149,6 +150,12 @@ public class Enemy extends CanHit {
 
     /** How many entries of {@link #actionRotation} have already been handed to the policy. */
     private int actionRotationIndex;
+
+    /**
+     * Sourced, enemy-owned mechanics. Unlike the reference action rotation above this table is
+     * delivered by the ordinary trigger bus, with the monster itself as the rule owner.
+     */
+    private TriggerTable triggerTable = TriggerTable.EMPTY;
 
     /**
      * One phase: at or below {@code hpRatio} of max HP, {@code skill} is what this enemy acts with.

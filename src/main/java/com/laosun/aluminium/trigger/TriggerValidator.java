@@ -781,7 +781,8 @@ public final class TriggerValidator {
                 && !selector.startsWith(SelectorPrefix.LOWEST_STACKS_ENEMY_PREFIX)
                 && !selector.startsWith(SelectorPrefix.HIGHEST_STACKS_ENEMY_PREFIX)
                 && !selector.startsWith(SelectorPrefix.ALLIES_OF_PATH_EXCEPT_PREFIX)
-                && !selector.startsWith(SelectorPrefix.ENEMIES_WITH_STATE_PREFIX)) {
+                && !selector.startsWith(SelectorPrefix.ENEMIES_WITH_STATE_PREFIX)
+                && !selector.startsWith(SelectorPrefix.RANDOM_ENEMIES_WITHOUT_STATE_PREFIX)) {
             throw new IllegalArgumentException(
                     "Op " + op + " names an unknown \"" + field + "\" selector '" + value
                             + "' (known: " + String.join(" / ", TriggerVocabulary.TARGET_SELECTORS.stream().sorted().toList())

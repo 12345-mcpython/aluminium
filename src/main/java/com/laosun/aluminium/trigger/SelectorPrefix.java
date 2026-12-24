@@ -345,6 +345,13 @@ final class SelectorPrefix {
     static final String ENEMIES_WITH_STATE_PREFIX = "all_enemies_with_state:";
 
     /**
+     * {@code random_enemies_without_state:<STATE>:<count>}: up to {@code count} distinct living
+     * opponents that do not carry the named state. The count is a positive whole number. The
+     * state suffix is read from the original (case-preserving) target spelling.
+     */
+    static final String RANDOM_ENEMIES_WITHOUT_STATE_PREFIX = "random_enemies_without_state:";
+
+    /**
      * The prefix of the <b>state-holder</b> selector: {@code "target": "holder_of:同袍"} - "the character holding [同袍]"
      * (1414 丹恒-腾荒's trace 神秀, and the aim of his technique's auto-cast).
      *

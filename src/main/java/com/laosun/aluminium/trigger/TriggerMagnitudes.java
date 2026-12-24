@@ -967,7 +967,13 @@ public final class TriggerMagnitudes {
             double points = ctx.battle() == null ? 0 : ctx.battle().countedLaughPoints();
             return shareOf(effect, ctx) * points + constantTerm(effect, ctx);
         }
-        com.laosun.aluminium.entity.Character owner = requireCharacterOwner(effect, ctx);
+        // Attribute, resource and stack scales are facts any combatant owns. Only the branches that
+        // genuinely need a Character (skill rows, a memosprite, max energy) narrow the owner below.
+        CanHit owner = ctx.owner();
+        if (owner == null) {
+            throw new IllegalStateException("Op " + effect.getOp()
+                    + " derives a scale but the firing has no rule owner");
+        }
         // Note: `stackScale` takes a primitive, so handing it `effect.getPercent()` unboxes a null the moment a rule states
         // its share as `percent_from_cast_param` instead. The share is what the counter multiplies, so ask for it the one way.
         Double fromStacks = stackScale(effect.getScale(), shareOf(effect, ctx), ctx);
@@ -1014,6 +1020,7 @@ public final class TriggerMagnitudes {
                     + constantTerm(effect, ctx);
         }
         if (effect.getScale().trim().startsWith(SelectorPrefix.SKILL_PARAM_PREFIX)) {
+            requireCharacterOwner(effect, ctx);
             return shareOf(effect, ctx) * ownerSkillParamValue(effect, ctx) + constantTerm(effect, ctx);
         }
         if (effect.getScale().trim().startsWith(SelectorPrefix.HOLDER_ATTR_PREFIX)) {
@@ -1034,7 +1041,8 @@ public final class TriggerMagnitudes {
         if (effect.getScale().trim().startsWith(SelectorPrefix.SUMMON_ATTR_PREFIX)) {
             // The owner's MEMOSPRITE (1415 memosprite skill 10). Resolved through `Battle.summonOf`, the same accessor the `summon`
             // target selector reads, and before the attribute branch because the subject here is not the owner.
-            CanHit fielded = ctx.battle() == null ? null : ctx.battle().summonOf(owner);
+            com.laosun.aluminium.entity.Character characterOwner = requireCharacterOwner(effect, ctx);
+            CanHit fielded = ctx.battle() == null ? null : ctx.battle().summonOf(characterOwner);
             if (fielded == null) {
                 throw new IllegalStateException("the scale \"" + effect.getScale()
                         + "\" reads the owner's memosprite, but " + owner.getName()
@@ -1154,9 +1162,10 @@ public final class TriggerMagnitudes {
                     + constantTerm(effect, ctx);
         }
         if (TriggerInterpreter.SELF_MAX_ENERGY.equals(effect.getScale().trim())) {
+            com.laosun.aluminium.entity.Character characterOwner = requireCharacterOwner(effect, ctx);
             // "for each 1 point above" where the points are MAX ENERGY: the same derived shape, off a value the attribute
             // table has no slot for (see the `self_max_energy` condition variable).
-            return shareOf(effect, ctx) * owner.getMaxEnergy() + constantTerm(effect, ctx);
+            return shareOf(effect, ctx) * characterOwner.getMaxEnergy() + constantTerm(effect, ctx);
         }
         // 「等同于损失的生命值#1[i]%」 (4.7's 阿哈正传): the HP the EVENT'S TARGET lost in the instance being settled, as a
         // magnitude. Routed through `resolveScale` for the same reason the two counter branches above are - that reader is
@@ -1201,10 +1210,9 @@ public final class TriggerMagnitudes {
     /**
      * The rule's owner, as the {@code Character} a memosprite spec is keyed by.
      *
-     * <p>Why this can be a cast rather than a check worth worrying about: trigger tables only ever live on
-     * characters ({@code Battle.fireTriggers} walks {@code battle.characters}), so anything else here means
-     * the engine grew a second kind of table owner and this op needs a story for it. That is worth an
-     * exception rather than a silent skip - {@code SUMMON} would otherwise simply do nothing.
+     * <p>Enemy tables are valid rule owners for combatant attributes and resources. Operations
+     * that specifically need character skill data, a character's memosprite or max energy still
+     * call this guard and refuse an enemy owner explicitly rather than silently doing nothing.
      */
     public static com.laosun.aluminium.entity.Character requireCharacterOwner(Magnitude effect, TriggerContext ctx) {
         if (ctx.owner() instanceof com.laosun.aluminium.entity.Character character) {
@@ -1442,5 +1450,3 @@ public final class TriggerMagnitudes {
         return ctx.battle().settledDamageThisEvent();
     }
 }
-
-

@@ -387,6 +387,15 @@ public enum TriggerEvent {
      */
     ENEMY_ATTACK("ENEMY_ATTACK", true),
     /**
+     * One damage instance of an enemy action connected. Fired by {@code EnemySkill} immediately
+     * after that instance settles, with the attacking monster as actor, the victim as target,
+     * the settled amount as magnitude and the sourced ability row as {@code from_skill_id}.
+     * An AoE raises one event per victim and a multi-hit action one event per hit, so a
+     * per-projectile rider (not merely a once-per-action rider) has a faithful hook. Only
+     * monster casters raise it; memosprites keep using their own attack events.
+     */
+    ENEMY_HIT("ENEMY_HIT", true),
+    /**
      * An <b>enemy actively cast a skill</b>: fired once by {@code EnemySkill.execute} for an
      * {@link com.laosun.aluminium.entity.Enemy} caster, before any of its hits settle and whether or not
      * the skill hits anything. Its subject is the caster and its target is the aimed victim (which may be

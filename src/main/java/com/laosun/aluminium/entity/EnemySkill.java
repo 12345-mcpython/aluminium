@@ -7,6 +7,7 @@ import com.laosun.aluminium.enums.*;
 import com.laosun.aluminium.skill.Skill;
 import com.laosun.aluminium.trigger.TriggerPayload;
 import lombok.Getter;
+import lombok.Setter;
 
 import java.util.ArrayList;
 import java.util.LinkedHashSet;
@@ -38,6 +39,15 @@ import java.util.Set;
  * formation edge. A row can also carry unequal pack shares.
  */
 public class EnemySkill extends Skill {
+
+    /**
+     * The monster ability row this action came from, or {@code 0} for a hand-built skill. It is
+     * carried as {@code from_skill_id} on ENEMY_SKILL_CAST / ENEMY_ATTACK so an enemy-owned rule
+     * can say "after this particular move" without branching on the monster's id.
+     */
+    @Getter
+    @Setter
+    private int sourceId;
 
     @Getter
     private final DamageElement element;
@@ -222,7 +232,8 @@ public class EnemySkill extends Skill {
         // one is the act of casting itself, so it fires once before any hit settles and for every enemy
         // skill (a buff or a skill aimed at another ally connects with nobody yet was still cast).
         if (user instanceof com.laosun.aluminium.entity.Enemy) {
-            battle.fire(TriggerPayload.Simple.of(TriggerEvent.ENEMY_SKILL_CAST, user, victim, 0, 0));
+            battle.fire(TriggerPayload.Cast.of(TriggerEvent.ENEMY_SKILL_CAST, user, victim, 0, 0,
+                    null, sourceId, 0, List.of()));
         }
         Set<CanHit> hitTargets = new LinkedHashSet<>();
         double total = 0;
@@ -237,7 +248,9 @@ public class EnemySkill extends Skill {
                 if (i == 0) {
                     announcedTarget = shot;
                 }
-                total += strike(battle, user, shot, hitTargets, multiplier, stanceDamage);
+                // `hits` already counts the projectiles: this loop draws one victim per projectile.
+                // Each shot is ONE instance of the per-hit share, not the whole volley again.
+                total += strike(battle, user, shot, hitTargets, multiplier, stanceDamage, 1);
             }
         }
         for (CanHit struck : struckBy(victim, user, battle)) {
@@ -274,8 +287,8 @@ public class EnemySkill extends Skill {
             // (unlike the summon event, which passes null), because "an enemy attacked ME" is the clause that gets
             // written; a memosprite attacking through this same class raises SUMMON_ATTACK only.
             if (user instanceof com.laosun.aluminium.entity.Enemy) {
-                battle.fire(TriggerPayload.Simple.of(TriggerEvent.ENEMY_ATTACK, user, announcedTarget,
-                        hitTargets.size(), 0));
+                battle.fire(TriggerPayload.Cast.of(TriggerEvent.ENEMY_ATTACK, user, announcedTarget,
+                        hitTargets.size(), 0, null, sourceId, 0, List.copyOf(hitTargets)));
             }
         }
     }
@@ -347,23 +360,30 @@ public class EnemySkill extends Skill {
      */
     private double strike(Battle battle, CanHit user, CanHit victim, Set<CanHit> hitTargets,
                           double share, double stance) {
+        return strike(battle, user, victim, hitTargets, share, stance, hits);
+    }
+
+    private double strike(Battle battle, CanHit user, CanHit victim, Set<CanHit> hitTargets,
+                          double share, double stance, int instances) {
         if (victim == null || victim.isDeath()) {
             return 0;
         }
         hitTargets.add(victim);
         double base = user.damageBase(baseAttribute) * share;
         double total = 0;
-        for (int i = 0; i < hits; i++) {
+        for (int i = 0; i < instances; i++) {
             if (victim.isDeath()) {
                 break;                               // once killed mid-way, stop hitting (no overkill on a corpse)
             }
-            total += battle.applyDamage(victim, new Damage(user, victim, element, type, base));
+            double applied = battle.applyDamage(victim, new Damage(user, victim, element, type, base));
+            total += applied;
             // After the damage, like SkillExecutor.hit does: the bar comes off a hit that landed, and a break it
             // causes is settled by Battle.reduceToughness itself. Only a real toughness bar takes one -- an attack
             // on a character has none, which is why the enemy path has always carried 0 here.
             if (stance > 0 && victim instanceof Enemy enemy) {
                 battle.reduceToughness(user, enemy, element, stance);
             }
+            announceEnemyHit(battle, user, victim, applied);
         }
         return total;
     }
@@ -385,11 +405,24 @@ public class EnemySkill extends Skill {
                 break;
             }
             double base = user.damageBase(baseAttribute) * share;
-            total += battle.applyDamage(victim, new Damage(user, victim, element, type, base));
+            double applied = battle.applyDamage(victim, new Damage(user, victim, element, type, base));
+            total += applied;
             if (stance > 0 && victim instanceof Enemy enemy) {
                 battle.reduceToughness(user, enemy, element, stance);
             }
+            announceEnemyHit(battle, user, victim, applied);
         }
         return total;
+    }
+
+    /**
+     * Reports the individual connected instance, before the next hit of the same action. Enemy
+     * tables use this for "on projectile hit" riders; memosprite casters do not raise it.
+     */
+    private void announceEnemyHit(Battle battle, CanHit user, CanHit victim, double applied) {
+        if (user instanceof Enemy) {
+            battle.fire(TriggerPayload.Cast.of(TriggerEvent.ENEMY_HIT, user, victim, 1, applied,
+                    null, sourceId, 0, List.of(victim)));
+        }
     }
 }

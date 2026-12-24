@@ -17,6 +17,8 @@ import com.laosun.aluminium.model.MonsterTemplate;
 import com.laosun.aluminium.skill.Skill;
 import com.laosun.aluminium.utils.AttributeBuilder;
 import com.laosun.aluminium.utils.MapUtils;
+import com.laosun.aluminium.data.TriggerTables;
+import com.laosun.aluminium.trigger.TriggerTable;
 
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -187,6 +189,12 @@ public final class EnemyFactory {
         } else {
             enemy.setSkill(SkillType.COMMON, enemySkillFor(data, monsterId, template));
         }
+        TriggerTable mechanics = TriggerTables.enemy(monsterId);
+        enemy.setTriggerTable(mechanics);
+        for (var spec : mechanics.resources()) {
+            enemy.getResources().register(spec.id(), spec.max(), spec.initial(),
+                    spec.overflow() == null ? 0 : spec.overflow());
+        }
         return enemy;
     }
 
@@ -270,8 +278,10 @@ public final class EnemyFactory {
         SkillEffectType effect = dataRow == null || dataRow.effect() == null
                 ? SkillEffectType.SINGLE_ATTACK
                 : SkillEffectType.fromString(dataRow.effect());
-        return new EnemySkill(element, multiplier, hits, type, effect, ATTACK, 0,
+        EnemySkill skill = new EnemySkill(element, multiplier, hits, type, effect, ATTACK, 0,
                 dataRow.neighbourMultiplier(), null, dataRow.sweep(), dataRow.packetMultipliers());
+        skill.setSourceId(dataRow.id());
+        return skill;
     }
 
     private static String displayName(MonsterConfig config, int monsterId) {

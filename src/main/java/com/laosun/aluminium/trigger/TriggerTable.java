@@ -15,9 +15,11 @@ import lombok.Getter;
 import java.util.*;
 
 /**
- * A character's compiled trigger table: the data form of its mechanics.
+ * A combatant's compiled trigger table: the data form of its mechanics. Both character and
+ * enemy-owned tables use this representation.
  *
- * <p>Loadable from {@code resources/game/characters/<cid>.json}; an unregistered character simply has an
+ * <p>Loadable from {@code resources/game/characters/<cid>.json} or
+ * {@code resources/game/enemies/<monsterId>.json}; an unregistered unit simply has an
  * <b>empty table</b>, which is normal rather than an error (there are 93 characters and only a
  * handful are data-ised so far).
  *
@@ -2669,8 +2671,11 @@ public class TriggerTable {
          * second one has no symptom. The dead are skipped, which is what "场上" means.
          */
         private static double enemyCount(TriggerContext ctx) {
-            if (ctx.battle() == null || ctx.battle().enemyUnits() == null) {
+            if (ctx.battle() == null) {
                 return Double.NaN;
+            }
+            if (ctx.owner() != null && ctx.owner().getCamp() == com.laosun.aluminium.enums.Camp.ENEMY) {
+                return ctx.battle().allies().stream().filter(other -> other != null && !other.isDeath()).count();
             }
             return ctx.battle().enemyUnits().stream().filter(enemy -> !enemy.isDeath()).count();
         }
@@ -2761,8 +2766,11 @@ public class TriggerTable {
          * "there are none" are different answers, and only one of them has a symptom.
          */
         private static double allyCount(TriggerContext ctx) {
-            if (ctx.battle() == null || ctx.battle().allies() == null) {
+            if (ctx.battle() == null) {
                 return Double.NaN;
+            }
+            if (ctx.owner() != null && ctx.owner().getCamp() == com.laosun.aluminium.enums.Camp.ENEMY) {
+                return ctx.battle().enemies().stream().filter(other -> other != null && !other.isDeath()).count();
             }
             return ctx.battle().allies().stream().filter(ally -> ally != null && !ally.isDeath()).count();
         }
