@@ -8,8 +8,10 @@ import com.laosun.aluminium.battle.WaveManager;
 import com.laosun.aluminium.entity.Character;
 import com.laosun.aluminium.enums.AttributeType;
 import com.laosun.aluminium.enums.TriggerEvent;
+import com.laosun.aluminium.enums.Path;
 import com.laosun.aluminium.model.StageBean;
 import com.laosun.aluminium.trigger.TriggerPayload;
+import com.laosun.aluminium.utils.CharacterFactory;
 import com.laosun.aluminium.utils.StageFactory;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Assumptions;
@@ -28,6 +30,7 @@ public class StageBuffDslTest {
     /** The key the catalog uses for the round-start attack buff (it is the rule file's name, not a game id). */
     private static final String EFFECT = "memory_turbulence_high_hp_attack_up";
     private static final String FOLLOW_UP_EFFECT = "memory_turbulence_followup_resistance_down";
+    private static final String ADVANCE_EFFECT = "memory_turbulence_hunt_erudition_advance";
 
     private static int catalogStageWith(String effectKey) {
         for (EndgameModes.Mode mode : EndgameModes.modes()) {
@@ -89,7 +92,11 @@ public class StageBuffDslTest {
     }
 
     private static int buffRateCount(Character hero, double rate) {
-        return (int) hero.getAttribute(AttributeType.ATTACK)
+        return buffCount(hero, AttributeType.ATTACK, rate);
+    }
+
+    private static int buffCount(Character hero, AttributeType attribute, double rate) {
+        return (int) hero.getAttribute(attribute)
                 .filterBySource(com.laosun.aluminium.model.DoubleValue.Modifier.ModifierSource.BUFF)
                 .stream().filter(m -> Math.abs(m.rate() - rate) < 1e-9).count();
     }
@@ -106,5 +113,31 @@ public class StageBuffDslTest {
         double after = enemy.getAttribute(AttributeType.ALL_TYPE_RESISTANCE).get();
         Assertions.assertEquals(before - 0.3, after, 1e-9,
                 "the hit enemy loses 30% all-type RES when an ally launches a follow-up");
+    }
+
+    @Test
+    public void atRoundStartOneHuntOrEruditionAllyIsBuffedAndAdvanced() {
+        Assumptions.assumeFalse(Constant.stages().isEmpty(), "missing stage.json");
+        int stageId = catalogStageWith(ADVANCE_EFFECT);
+        Battle battle = StageFactory.load(stageId, StageFactory.realTeam(), new Random(5));
+        List<Character> buffed = battle.characters().stream()
+                .filter(hero -> buffCount(hero, AttributeType.ALL_DAMAGE_TYPE_BOOST, 0.5) > 0)
+                .toList();
+        Assertions.assertEquals(1, buffed.size(),
+                "exactly one qualifying ally gets the round-start damage boost");
+        Character chosen = buffed.get(0);
+        Assertions.assertTrue(chosen.getPath() == Path.HUNT || chosen.getPath() == Path.ERUDITION,
+                "the chosen ally is a Hunt or Erudition path character");
+        Assertions.assertSame(chosen, battle.queue().peekNext(),
+                "the same ally is advanced to act immediately");
+
+        // With nobody on those paths the rule skips cleanly instead of failing the round.
+        Battle noPath = StageFactory.load(stageId,
+                List.of(CharacterFactory.create(1107, 80, true), CharacterFactory.create(1105, 80, true)),
+                new Random(5));
+        for (Character hero : noPath.characters()) {
+            Assertions.assertEquals(0, buffCount(hero, AttributeType.ALL_DAMAGE_TYPE_BOOST, 0.5),
+                    "no qualifying ally means no buff");
+        }
     }
 }
