@@ -185,6 +185,8 @@ public final class EnemyFactory {
             }
             List<EnemySkill> rotation = kit.rotation().stream().map(byId::get).toList();
             enemy.setActionRotation(rotation);
+            enemy.setActionMoves(Map.copyOf(byId));
+            enemy.setActionModes(kit.modes());
             enemy.setSkill(SkillType.COMMON, rotation.getFirst());
         } else {
             enemy.setSkill(SkillType.COMMON, enemySkillFor(data, monsterId, template));
@@ -281,6 +283,7 @@ public final class EnemyFactory {
         EnemySkill skill = new EnemySkill(element, multiplier, hits, type, effect, ATTACK, 0,
                 dataRow.neighbourMultiplier(), null, dataRow.sweep(), dataRow.packetMultipliers());
         skill.setSourceId(dataRow.id());
+        skill.setNonDamaging(Boolean.TRUE.equals(dataRow.nonDamaging()));
         return skill;
     }
 

@@ -151,6 +151,14 @@ public class Enemy extends CanHit {
     /** How many entries of {@link #actionRotation} have already been handed to the policy. */
     private int actionRotationIndex;
 
+    /** Counter-gated sequences from the kit; empty keeps the ordinary rotation. */
+    private List<com.laosun.aluminium.model.EnemyKitMode> actionModes = List.of();
+    /** Every authored move by its raw skill row id, used when a mode selects a sequence. */
+    private Map<Integer, EnemySkill> actionMoves = Map.of();
+    /** Which mode currently owns the sequence, and how far that mode has advanced. */
+    private String activeActionMode;
+    private int activeActionModeIndex;
+
     /**
      * Sourced, enemy-owned mechanics. Unlike the reference action rotation above this table is
      * delivered by the ordinary trigger bus, with the monster itself as the rule owner.
@@ -210,6 +218,31 @@ public class Enemy extends CanHit {
      * @return the next skill, or {@code null} when this enemy has no authored rotation
      */
     public EnemySkill nextActionSkill() {
+        if (actionModes != null && !actionModes.isEmpty()) {
+            for (var mode : actionModes) {
+                boolean applies = true;
+                for (var required : mode.whileAtLeast().entrySet()) {
+                    if (getResources().value(required.getKey()) < required.getValue()) {
+                        applies = false;
+                        break;
+                    }
+                }
+                if (!applies) {
+                    continue;
+                }
+                if (!mode.id().equals(activeActionMode)) {
+                    activeActionMode = mode.id();
+                    activeActionModeIndex = 0;
+                }
+                EnemySkill next = actionMoves.get(mode.rotation().get(
+                        activeActionModeIndex % mode.rotation().size()));
+                activeActionModeIndex++;
+                actionRotationIndex++;
+                return next;
+            }
+            activeActionMode = null;
+            activeActionModeIndex = 0;
+        }
         if (actionRotation == null || actionRotation.isEmpty()) {
             return null;
         }

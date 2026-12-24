@@ -12,15 +12,17 @@ import java.util.List;
  *
  * @param moves    the authored skill rows, in source order
  * @param rotation skill ids in the order the reference policy cycles through them
+ * @param modes    optional counter-gated action sequences, tried in file order before the fallback
  */
-public record EnemyKit(List<EnemySkillData> moves, List<Integer> rotation) {
+public record EnemyKit(List<EnemySkillData> moves, List<Integer> rotation, List<EnemyKitMode> modes) {
 
     /** The answer for a monster with no hand-authored kit. */
-    public static final EnemyKit EMPTY = new EnemyKit(List.of(), List.of());
+    public static final EnemyKit EMPTY = new EnemyKit(List.of(), List.of(), List.of());
 
     public EnemyKit {
         moves = moves == null ? List.of() : List.copyOf(moves);
         rotation = rotation == null ? List.of() : List.copyOf(rotation);
+        modes = modes == null ? List.of() : List.copyOf(modes);
     }
 
     public boolean isEmpty() {

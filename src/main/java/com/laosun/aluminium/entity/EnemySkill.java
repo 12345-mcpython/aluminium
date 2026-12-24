@@ -49,6 +49,16 @@ public class EnemySkill extends Skill {
     @Setter
     private int sourceId;
 
+    /**
+     * A cast whose raw monster row has no damage task. It still announces ENEMY_SKILL_CAST with
+     * its real source id, so the monster's own rules can apply a buff or form change; it must not
+     * enter the hit path (which would turn a missing multiplier into minimum damage and would
+     * raise an attack event the source does not have).
+     */
+    @Getter
+    @Setter
+    private boolean nonDamaging;
+
     @Getter
     private final DamageElement element;
     @Getter
@@ -234,6 +244,9 @@ public class EnemySkill extends Skill {
         if (user instanceof com.laosun.aluminium.entity.Enemy) {
             battle.fire(TriggerPayload.Cast.of(TriggerEvent.ENEMY_SKILL_CAST, user, victim, 0, 0,
                     null, sourceId, 0, List.of()));
+        }
+        if (nonDamaging) {
+            return;
         }
         Set<CanHit> hitTargets = new LinkedHashSet<>();
         double total = 0;

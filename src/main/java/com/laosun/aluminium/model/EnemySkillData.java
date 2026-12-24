@@ -29,6 +29,8 @@ import java.util.List;
  * @param neighbourMultiplier a Blast neighbour's share, or {@code null} to use {@link #multiplier()}
  * @param sweep      {@code left}/{@code right} for a three-target sweep from that end, else {@code null}
  * @param packetMultipliers per-pack shares when they differ, else {@code null} for equal hits
+ * @param nonDamaging     true for an action that is still cast and followed by its trigger rules but has no damage row;
+ *                        its multiplier is zero and it never calls damage, toughness reduction or attack events
  *
  *                   <p>Note: <b>{@code hits} means segments here, not targets.</b> The plan for a future
  *                   enemy skill table gives its {@code hits} field the meaning "how many targets, 0 = all". The two must
@@ -49,5 +51,6 @@ public record EnemySkillData(int id,
                              @SerializedName("trigger_key") String triggerKey,
                              @SerializedName("neighbour_multiplier") Double neighbourMultiplier,
                              @SerializedName("sweep") String sweep,
-                             @SerializedName("packet_multipliers") List<Double> packetMultipliers) {
+                             @SerializedName("packet_multipliers") List<Double> packetMultipliers,
+                             @SerializedName("non_damaging") Boolean nonDamaging) {
 }

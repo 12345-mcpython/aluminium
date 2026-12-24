@@ -92,9 +92,14 @@ public final class EnemyKits {
             if (!ids.add(move.id())) {
                 throw new IllegalArgumentException("monster " + monsterId + " repeats move " + move.id());
             }
-            if (move.multiplier() <= 0 || move.hits() <= 0) {
+            if (Boolean.TRUE.equals(move.nonDamaging())) {
+                if (move.multiplier() != 0 || move.hits() != 1) {
+                    throw new IllegalArgumentException("monster " + monsterId + " non-damaging move " + move.id()
+                            + " needs multiplier 0 and an action count of 1 (hits is not a target count)");
+                }
+            } else if (move.multiplier() <= 0 || move.hits() <= 0) {
                 throw new IllegalArgumentException("monster " + monsterId + " move " + move.id()
-                        + " needs a positive multiplier and hit count");
+                        + " needs a positive multiplier and hit count unless it states non_damaging");
             }
         }
         if (kit.rotation().isEmpty()) {
@@ -102,6 +107,26 @@ public final class EnemyKits {
         }
         if (!ids.containsAll(kit.rotation())) {
             throw new IllegalArgumentException("monster " + monsterId + " rotates through unknown moves");
+        }
+        Set<String> modeIds = new HashSet<>();
+        for (var mode : kit.modes()) {
+            if (mode == null || mode.id() == null) {
+                throw new IllegalArgumentException("monster " + monsterId + " has an unnamed action mode");
+            }
+            if (!modeIds.add(mode.id())) {
+                throw new IllegalArgumentException("monster " + monsterId + " repeats action mode " + mode.id());
+            }
+            if (mode.rotation().isEmpty() || !ids.containsAll(mode.rotation())) {
+                throw new IllegalArgumentException("monster " + monsterId + " action mode " + mode.id()
+                        + " has an empty rotation or an unknown move");
+            }
+            for (var required : mode.whileAtLeast().entrySet()) {
+                if (required.getKey() == null || required.getKey().isBlank()
+                        || required.getValue() == null || required.getValue() <= 0) {
+                    throw new IllegalArgumentException("monster " + monsterId + " action mode " + mode.id()
+                            + " needs a nonblank resource name and a positive threshold");
+                }
+            }
         }
     }
 
