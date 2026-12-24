@@ -168,6 +168,48 @@ public class EnemyOwnedRulesTest {
         Assertions.assertTrue(burn(victim).stream().allMatch(dot -> dot.getSource() == outerFlame));
     }
 
+    @Test
+    public void eachArborElderHitAddsOneCappedWindshearApplication() {
+        Character victim = Character.fromAttributes("windsheared", 10_000_000, 100, 100, 100);
+        Enemy elder = EnemyFactory.create(2023030, 90, 1);
+        Battle battle = BattleFixture.started(List.of(victim), List.of(elder), BattleFixture.alwaysRoll(0.0));
+
+        EnemySkill ritual = elder.nextActionSkill();
+        Assertions.assertEquals(202303001, ritual.getSourceId());
+        ritual.execute(battle, elder, List.of(victim));
+        Assertions.assertEquals(4, poison(victim).size(),
+                "four random single-target projectiles all hit the sole player and each applies its own layer");
+        for (DotBuff layer : poison(victim)) {
+            Assertions.assertEquals(DamageElement.WIND, layer.getElement());
+            Assertions.assertEquals("MCommon_DOT_Poison", layer.getBuffName());
+            Assertions.assertEquals(elder, layer.getSource());
+            Assertions.assertEquals(0.7 * elder.getAttribute(AttributeType.ATTACK).get(),
+                    layer.damagePerTick(), 1e-6, "each layer ticks for 70% of the applier's frozen ATK");
+            Assertions.assertEquals(3, layer.remainingTurns());
+            Assertions.assertEquals(5, layer.getMaxStacks(), "only five of the applications may deal damage on one tick");
+        }
+        double beforeTick = victim.getCurrentHp();
+        battle.tickDots(victim);
+        Assertions.assertTrue(victim.getCurrentHp() < beforeTick, "the wind damage actually settles on a tick");
+
+        EnemySkill guiding = elder.nextActionSkill();
+        Assertions.assertEquals(202303002, guiding.getSourceId());
+        guiding.execute(battle, elder, List.of(victim));
+        Assertions.assertEquals(5, poison(victim).size(), "the Blast main target takes the direct rider too");
+
+        EnemySkill thorns = elder.nextActionSkill();
+        Assertions.assertEquals(202303003, thorns.getSourceId());
+        thorns.execute(battle, elder, List.of(victim));
+        Assertions.assertEquals(6, poison(victim).size(), "the next single-target hit adds its own layer");
+        Assertions.assertTrue(poison(victim).stream().allMatch(dot -> dot.getMaxStacks() == 5),
+                "every application carries the sourced five-layer tick ceiling");
+    }
+
+    private static List<DotBuff> poison(Character victim) {
+        return victim.getBuffManager().allBuffsOf(DotBuff.class).stream()
+                .filter(dot -> "MCommon_DOT_Poison".equals(dot.getBuffName())).toList();
+    }
+
     private static List<DotBuff> burn(Character victim) {
         return victim.getBuffManager().allBuffsOf(DotBuff.class).stream()
                 .filter(dot -> "MMonster_XP_Elite01_00_Burn".equals(dot.getBuffName())).toList();
