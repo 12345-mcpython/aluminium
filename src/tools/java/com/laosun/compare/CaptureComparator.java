@@ -275,11 +275,13 @@ public final class CaptureComparator {
             attributes.put(each.toUpperCase(Locale.ROOT) + "_DAMAGE_BOOST", 0.0);
         }
         attributes.put(element.toUpperCase(Locale.ROOT) + "_DAMAGE_BOOST", addedRatio(zones, element));
-        attributes.put("ALL_DAMAGE_TYPE_BOOST", numberOr(zones, "all_damage_type_added_ratio", 0)
-                + numberOr(zones, "all_damage_added_ratio", 0));
+        // `all_damage_added_ratio` is Level_FinalDamageAddedRatio: the game's separate (1 + delta) final-boost factor,
+        // not another term in the additive all-type bucket. Folding it into ALL_DAMAGE_TYPE_BOOST made every direct hit
+        // with this stage buff read low by 1 - (B - x)(1 + x) / B (capture 20261224_165717_154: x = 0.042, 197 events).
+        attributes.put("ALL_DAMAGE_TYPE_BOOST", numberOr(zones, "all_damage_type_added_ratio", 0));
         attributes.put("DOT_DAMAGE_BOOST", numberOr(zones, "dot_damage_added_ratio", 0));
         attributes.put("COMBO_DAMAGE_BOOST", numberOr(zones, "combo_damage_added_ratio", 0));
-        attributes.put("FINAL_DAMAGE_BOOST", 0.0);
+        attributes.put("FINAL_DAMAGE_BOOST", numberOr(zones, "all_damage_added_ratio", 0));
         attributes.put("BASIC_ATTACK_DAMAGE_BOOST", 0.0);
         attributes.put("SKILL_DAMAGE_BOOST", 0.0);
         attributes.put("BASE_DAMAGE_MULTI_RATIO", numberOr(zones, "base_damage_multi_ratio", 1.0) - 1.0);
