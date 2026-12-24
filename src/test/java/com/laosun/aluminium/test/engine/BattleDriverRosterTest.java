@@ -1,6 +1,7 @@
 package com.laosun.aluminium.test.engine;
 
 import com.laosun.aluminium.engine.Battle;
+import com.laosun.aluminium.enums.AttributeType;
 import com.laosun.aluminium.enums.SkillType;
 import com.laosun.aluminium.entity.CanHit;
 import com.laosun.aluminium.entity.Character;
@@ -9,6 +10,7 @@ import com.laosun.aluminium.battle.BattleDriver;
 import com.laosun.aluminium.battle.BattleListener;
 import com.laosun.aluminium.battle.SkillPolicy;
 import com.laosun.aluminium.entity.EnemyFactory;
+import com.laosun.aluminium.model.DoubleValue;
 import com.laosun.aluminium.test.support.BattleFixture;
 import com.laosun.aluminium.utils.CharacterFactory;
 import org.junit.jupiter.api.Assertions;
@@ -108,11 +110,16 @@ public class BattleDriverRosterTest {
     @Test
     void anUltimateIsCastOnceTheEngineSaysItIsReady() {
         List<String> ultimates = new ArrayList<>();
+        var enemy = EnemyFactory.create(1002011, LEVEL, 1);
+        // The real break DOT (which equals the break hit's base) would otherwise finish this one-target fight before the
+        // ultimate becomes ready; the subject here is the driver's ultimate branch, so give it room to happen.
+        enemy.setAttribute(AttributeType.HEALTH, new DoubleValue(5_000_000));
+        enemy.heal(enemy.getMaxHp());
 
         BattleDriver driver = new BattleDriver(
                 BattleFixture.battle(
                         List.of(CharacterFactory.create(1222, LEVEL, false, null, null, 0)),
-                        List.of(EnemyFactory.create(1002011, LEVEL, 1))),
+                        List.of(enemy)),
                 new AutoPolicy())
                 .withListener(new BattleListener() {
                     @Override

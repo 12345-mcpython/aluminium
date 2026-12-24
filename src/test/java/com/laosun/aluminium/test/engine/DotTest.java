@@ -3,6 +3,7 @@ package com.laosun.aluminium.test.engine;
 
 import com.laosun.aluminium.engine.Battle;
 import com.laosun.aluminium.content.Constant;
+import com.laosun.aluminium.damage.Damage;
 import com.laosun.aluminium.enums.AttributeType;
 import com.laosun.aluminium.enums.DamageElement;
 import com.laosun.aluminium.enums.DamageType;
@@ -141,13 +142,16 @@ public class DotTest {
 
     /**
      * Breaking with Fire attaches a real burn: 1 DOT instance of the breaking element, owned by the
-     * breaker, for {@code Constant.DOT_TURNS} turns, at the break's own base damage.
+     * breaker, for {@code Constant.DOT_TURNS} turns, at the break damage's own base (which already
+     * carries 1 + break effect and the target's toughness-scaled share; capture 20261224).
      */
     @Test
     public void breakingWithFireAttachesABurn() {
         Character himeko = character("himeko", 0.0);
         Enemy iceEdge = EnemyFactory.create(1002011, 90, 1);   // weak to Fire, toughness 60
         Battle battle = new Battle(List.of(himeko), List.of(iceEdge), BattleFixture.seeded());
+        List<DamageType> tickTypes = new ArrayList<>();
+        battle.addDamageObserver((damage, applied, hpLoss, shield, died) -> tickTypes.add(damage.getType()));
 
         battle.castImmediate(new DefaultSkill(1003, 1, 1), himeko, List.of(iceEdge));
         battle.castImmediate(new DefaultSkill(1003, 1, 1), himeko, List.of(iceEdge));   // drains it empty to break
@@ -158,7 +162,44 @@ public class DotTest {
         Assertions.assertEquals(DamageElement.FIRE, dot.getElement());
         Assertions.assertEquals(himeko, dot.getSource());
         Assertions.assertEquals(Constant.DOT_TURNS, dot.duration());
-        Assertions.assertEquals(376.75535 * Constant.DOT_RATIO, dot.getBaseDamage(), 1e-6);
+        Assertions.assertTrue(dot.isBreakDot(), "this is a break-applied DOT, not an ability-applied one");
+        double breakBase = 376.75535
+                * (1 + himeko.getAttribute(AttributeType.BREAKING_EFFECT).get())
+                * 30;   // the second basic's 30 toughness points emptied the 60-point bar
+        Assertions.assertEquals(breakBase, dot.getBaseDamage(), 1e-6,
+                "the tick base equals the break damage base, not a second placeholder ratio");
+
+        List<DamageType> before = List.copyOf(tickTypes);
+        battle.tickDots(iceEdge);
+        tickTypes.removeAll(before);
+        Assertions.assertEquals(List.of(DamageType.BREAK_DOT), tickTypes,
+                "a break's DOT settles as BREAK_DOT, not as the boostable ability DOT type");
+    }
+
+    /**
+     * Capture 20261224: the bleed's damage equals break base x zones without the attacker's
+     * element boost (1 + added_ratio) and without the 10% fatigue zone. Both are set here at a
+     * value that would visibly move the result if either gate were missing.
+     */
+    @Test
+    public void breakDotSkipsBoostAndFatigueLikeBreakDamage() {
+        Character source = character("source", 0.0);
+        source.setAttribute(AttributeType.ALL_DAMAGE_TYPE_BOOST, new DoubleValue(1.0)); // +100% DMG if it applied
+        source.setAttribute(AttributeType.FATIGUE_RATIO, new DoubleValue(0.1));
+        Enemy dummy = dummy(100_000, 100, 100);
+        dummy.setAttribute(AttributeType.MINIMUM_FATIGUE_RATIO, new DoubleValue(0.2));
+        Battle battle = new Battle(List.of(source), List.of(dummy), BattleFixture.seeded());
+
+        Damage dot = new Damage(source, dummy, DamageElement.FIRE, DamageType.BREAK_DOT, 1000);
+        double settled = battle.applyDamage(dummy, dot);
+        double expected = 1000 * 1000.0 / (100 + 1000.0);
+        Assertions.assertEquals(expected, settled, 1e-6,
+                "BREAK_DOT takes DEF/RES but neither +100% DMG boost nor the 0.9 fatigue factor");
+
+        Damage normalDot = new Damage(source, dummy, DamageElement.FIRE, DamageType.DOT, 1000);
+        double normalSettled = battle.applyDamage(dummy, normalDot);
+        Assertions.assertEquals(expected * 2.0 * 0.9, normalSettled, 1e-6,
+                "an ability DOT still takes the boost bucket and the fatigue zone");
     }
 
     /**

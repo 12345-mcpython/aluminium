@@ -5,14 +5,14 @@ import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 
 /**
- * acceptance: the 12 damage types, the two game rules they carry, and lookup.
+ * acceptance: the damage types, the two game rules they carry, and lookup.
  */
 public class DamageTypeTest {
     @Test
     public void valueCount() {
-        // ⚠ 13 since TALENT: a Talent's follow-up had been indistinguishable from a counter and from an ultimate's extra hits,
-        // and the type is what names it. Raising this number is the point of the guard.
-        Assertions.assertEquals(13, DamageType.values().length);
+        // ⚠ BREAK_DOT since capture 20261224: a weakness break's DOT takes neither the boost bucket nor fatigue, unlike a
+        // skill-applied DOT. Raising this number is the point of the guard.
+        Assertions.assertEquals(14, DamageType.values().length);
     }
 
     @Test
@@ -29,6 +29,7 @@ public class DamageTypeTest {
         Assertions.assertFalse(DamageType.BREAK.isCrittable(), "break damage never crits");
         Assertions.assertFalse(DamageType.SUPER_BREAK.isCrittable(), "super break damage never crits");
         Assertions.assertFalse(DamageType.DOT.isCrittable(), "DOT never crits");
+        Assertions.assertFalse(DamageType.BREAK_DOT.isCrittable(), "break's DOT never crits");
         Assertions.assertFalse(DamageType.TRUE.isCrittable(), "true damage never crits");
     }
 
@@ -42,6 +43,7 @@ public class DamageTypeTest {
         Assertions.assertFalse(DamageType.SUPER_BREAK.isBoostable(), "super break damage is not boosted");
         Assertions.assertFalse(DamageType.TRUE.isBoostable(), "true damage is not boosted");
         Assertions.assertFalse(DamageType.ELATION.isBoostable(), "elation damage is unaffected by damage-increasing effects (HSR.md §6.5)");
+        Assertions.assertFalse(DamageType.BREAK_DOT.isBoostable(), "break's DOT takes no DMG-boost bucket");
     }
 
     @Test
@@ -49,6 +51,15 @@ public class DamageTypeTest {
         Assertions.assertEquals(DamageType.BREAK, DamageType.fromString("break"));
         Assertions.assertEquals(DamageType.BREAK, DamageType.fromString("BREAK"));
         Assertions.assertEquals(DamageType.SUPER_BREAK, DamageType.fromString("Super_Break"));
+        Assertions.assertEquals(DamageType.BREAK_DOT, DamageType.fromString("break_dot"));
+    }
+
+    @Test
+    public void bothDotKindsAnswerIsDot() {
+        Assertions.assertTrue(DamageType.DOT.isDot(), "an ability-applied DOT");
+        Assertions.assertTrue(DamageType.BREAK_DOT.isDot(), "a weakness break's DOT");
+        Assertions.assertFalse(DamageType.NORMAL.isDot(), "a normal hit is not a DOT");
+        Assertions.assertFalse(DamageType.BREAK.isDot(), "the break hit itself is not its DOT tick");
     }
 
     @Test

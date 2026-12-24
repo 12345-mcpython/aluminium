@@ -2,7 +2,9 @@ package com.laosun.aluminium.test.content.characters.serval;
 
 
 import com.laosun.aluminium.engine.Battle;
+import com.laosun.aluminium.enums.AttributeType;
 import com.laosun.aluminium.model.EffectSpec;
+import com.laosun.aluminium.model.DoubleValue;
 import com.laosun.aluminium.model.TriggerSpec;
 import com.laosun.aluminium.buff.StateBuff;
 import com.laosun.aluminium.enums.SkillType;
@@ -194,6 +196,11 @@ public class ServalTest {
         private final Battle battle;
 
         private Fixture(double roll) {
+            // The Skill empties Ice Edge's 60-point bar by the Skill's own 60 points, so the enemy also carries the
+            // break's Shock. Capture 20261224 made that break DOT's base its real value (the break hit's base), so give
+            // the monster room to survive the ticks this judge counts (six enemy turns).
+            enemy.setAttribute(AttributeType.HEALTH, new DoubleValue(1_000_000));
+            enemy.heal(enemy.getMaxHp());
             battle = BattleFixture.started(List.of(serval, CharacterFactory.create(ALLY, LEVEL)), List.of(enemy), roll(roll));
         }
 
