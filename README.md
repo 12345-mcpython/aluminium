@@ -80,3 +80,33 @@ its real skill id, trigger key, element, damage type, share, hit or pack counts,
 debuffs, summons and death triggers are only present where their kits say so. The load-once
 loader fails loudly on a missing or malformed file and falls back to the legacy `COMMON` attack
 for monsters without a kit.
+
+### enemy-owned rules (`game/enemies/<monsterId>.json`)
+
+An enemy can own a trigger table, in the same rule language as a character file. These
+hand-written files live under `src/main/resources/game/enemies/`. They are objects of the form
+`{ "schema": 1, "enemy": 2012010, "rules": [...] }`; optional `resources` are registered on
+the monster. `EnemyFactory` loads the table once per monster id and `TriggerBus` delivers
+battle events to it. A missing file is an empty table, while a malformed file fails loudly.
+The reference policy is still the `rotation` in `enemy_kits.json`: a rule table records the
+mechanics that happen around those actions, not a replacement AI.
+
+The owner is the monster, so `self` and owner-relative selectors/conditions read the monster's
+camp. `all_allies`, `party`, `other_allies`, `ally_count`, `enemy_count` and `random_enemy`
+mean the monster's side when the table belongs to an enemy. `scale: "self_attr:ATTACK"` reads
+the monster's own attack. `from_skill_id` in an enemy rule is the real monster ability row
+(for example `201201001`), not a player skill slot.
+
+The monster events are `ENEMY_SKILL_CAST` (once before the hits), `ENEMY_HIT` (once after each
+settled damage instance, with its victim as `target`) and `ENEMY_ATTACK` (once after a
+connecting action, with its identity victims as `attack_hit_targets`). The first two carry
+their `from_skill_id`. `random_enemies_without_state:<STATE>:<count>` selects up to `count`
+distinct living opponents that do not already hold that named state. These hooks are what
+let a rule say "per projectile" or "after this specific ability".
+
+Current enemy-owned content is deliberately partial and states its gaps in each file.
+`2012010` has its sourced skill 201201001 retarget/debuffs and the 烛花 deathrattle;
+`2022050` and `2022051` apply their sourced electric-charge DOT after 狼餐;
+`8003020` adds one fire-burn layer for every connected 咆哮之火 or 净炎之雨 projectile.
+Enemy AI priorities, phases, summoning, stance and many status interactions remain
+unimplemented; each file's `_gaps` array records its own missing work.

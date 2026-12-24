@@ -391,13 +391,13 @@ _note  _source  _status  _gaps  _divergences  _changelog  _literal_reason  _comm
 
 ---
 
-## 4. 事件（共 49 个）
+## 4. 事件（共 50 个）
 
 | 分类 | 事件 |
 |---|---|
 | 战斗流程 | `BATTLE_READY` `BATTLE_START` `WAVE_START` `ROUND_START`（一个新轮开始，开战为第 1 轮） `TURN_START` `TURN_END` `EXTRA_TURN_STARTED` `EXTRA_TURN_ENDED` `COUNTDOWN_TURN` |
 | 施放 | `CAST_SETUP` `SKILL_CAST` `BASIC_ATTACK` `ULT_CAST` `INSERTED_CAST_END` `ATTACK_FINISHED` |
-| 攻击与受击 | `ALLY_ATTACK` `ENEMY_ATTACK` `ENEMY_SKILL_CAST`（敌方主动施放技能，命中前一次，无论是否命中） `SUMMON_ATTACK` `TAKING_HIT` `DEALING_DAMAGE` `DAMAGE_SETTLED` `FOLLOW_UP` `CRIT_DEALT` |
+| 攻击与受击 | `ALLY_ATTACK` `ENEMY_ATTACK` `ENEMY_HIT`（怪物动作的每一段实际命中结算后一次，`target` 为该段受害者，`from_skill_id` 为真实技能行） `ENEMY_SKILL_CAST`（敌方主动施放技能，命中前一次，无论是否命中） `SUMMON_ATTACK` `TAKING_HIT` `DEALING_DAMAGE` `DAMAGE_SETTLED` `FOLLOW_UP` `CRIT_DEALT` |
 | 伤害与生命 | `HP_LOST` `HP_CONSUMED` `LETHAL_DAMAGE` `HEALED` `OVERHEAL` `SHIELD_GRANTED` `DEATH` `KILL` |
 | 击破与控制 | `BREAK` `BREAK_RECOVERING`（击破的敌人只剩最后一回合、即将恢复前） `TOUGHNESS_REDUCED` `WEAKNESS_ADDED` `DEBUFF_APPLIED` `STATE_ENDED` |
 | 资源 | `ENERGY_GAINED` `SKILL_POINT_GAINED` `SKILL_POINT_SPENT` `SKILL_POINT_OVERFLOWED` `RESOURCE_CHANGED` `STACK_GAINED`（层名随事件走）`ELATION_GIFT_GAINED`（某单位**到手**【好活当赏】；`actor` = 拿到的那位，点数在 amount 里）|
