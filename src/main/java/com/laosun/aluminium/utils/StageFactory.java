@@ -5,6 +5,7 @@ import com.laosun.aluminium.content.Constant;
 import com.laosun.aluminium.content.GameData;
 import com.laosun.aluminium.engine.Battle;
 import com.laosun.aluminium.entity.Character;
+import com.laosun.aluminium.entity.Enemy;
 import com.laosun.aluminium.enums.Path;
 import com.laosun.aluminium.equipment.RelicSuit;
 import com.laosun.aluminium.equipment.Weapon;
@@ -15,6 +16,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Random;
+import java.util.function.BiConsumer;
 
 /**
  * Stage factory: given a {@code stage_id}, assemble a {@link Battle} that is ready to fight.
@@ -162,18 +164,43 @@ public final class StageFactory {
      * @return the battle
      */
     public static Battle load(GameData data, int stageId, List<Character> team, Random rng) {
+        return load(data, stageId, team, rng, null, null);
+    }
+
+    /**
+     * Assembles a stage battle with stated technique releases and a hook that runs after the first wave's
+     * monsters exist but before the opening hooks.
+     *
+     * <p>The hook exists for a caller that must declare the entrance: a map basic attack has to name the very
+     * monster object that is about to enter, and the declaration is read durably by {@code startBattle()}.
+     * The wave is prepared first and entered after the opening, so its monsters receive the same
+     * {@code ENEMY_ENTERED} and {@code WAVE_START} events as in any other stage battle.
+     *
+     * @param data        the data pack
+     * @param stageId     the stage id
+     * @param team        our team (must not be empty)
+     * @param rng         the random source; a fixed seed makes the battle reproducible
+     * @param techniques  which characters released their technique, or {@code null} for none
+     * @param beforeStart called with the battle and the prepared first-wave monsters, or {@code null}
+     * @return a battle that is already under way
+     */
+    public static Battle load(GameData data, int stageId, List<Character> team, Random rng,
+                              Battle.Techniques techniques, BiConsumer<Battle, List<Enemy>> beforeStart) {
         StageBean stage = requireStage(stageId);
         if (team == null || team.isEmpty()) {
             throw new IllegalArgumentException("the team must not be empty (stage " + stageId + ")");
         }
-        // the enemy team starts as an empty list: monsters are appended wave by wave by WaveManager
-        Battle battle = new Battle(team, new ArrayList<>(), rng == null ? new Random() : rng, data);
+        // the enemy team starts as an empty list: monsters are prepared by the WaveManager and enter after the opening
+        Battle battle = new Battle(team, new ArrayList<>(), rng == null ? new Random() : rng, data, techniques);
         WaveManager waves = new WaveManager(battle, stage, data);
-
-        battle.startBattle();
-        if (!waves.nextWave()) {
+        if (!waves.prepareNextWave()) {
             throw new IllegalArgumentException("stage " + stageId + " has no monsters in any wave");
         }
+        if (beforeStart != null) {
+            beforeStart.accept(battle, waves.preparedEnemies());
+        }
+        battle.startBattle();
+        waves.enterPreparedWave();
         battle.processRequests();          // monsters entering is a "queued entry": it MUST be settled once before they go on the action bar
         return battle;
     }

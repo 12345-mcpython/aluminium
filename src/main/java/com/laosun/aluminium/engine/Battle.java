@@ -1204,6 +1204,25 @@ public class Battle implements BattlePort {
     }
 
     /**
+     * A battle whose techniques, random source and data pack are all stated up front.
+     *
+     * <p>Used by a stage battle that has to read the monsters from a chosen data pack while still carrying the
+     * caller's technique declarations into the opening hooks.
+     *
+     * @param characterQueue our side
+     * @param enemyQueue     the enemy camp
+     * @param rng            the random source
+     * @param data           the data pack skills and summons are read from
+     * @param techniques     which characters released a technique; {@code null} means none did
+     */
+    public Battle(List<Character> characterQueue, List<? extends CanHit> enemyQueue, Random rng,
+                  GameData data, Techniques techniques) {
+        this(characterQueue, enemyQueue, rng, data);
+        this.techniques = techniques;
+        applyStatedTechniques();
+    }
+
+    /**
      * Turns the construction-time technique flags into the units that will be given the {@code 秘技} state.
      *
      * <p>Resolution is by character id against {@link #characters}, and the enemy camp is deliberately not
@@ -4034,6 +4053,46 @@ public class Battle implements BattlePort {
                 fire(TriggerPayload.Simple.of(TriggerEvent.ENEMY_ENTERED, enemy, enemy, 0, 0));
             }
         }
+    }
+
+    /**
+     * Parks a monster of a coming wave on the enemy roster without queueing it or announcing its entry.
+     *
+     * <p>A wave prepared before {@link #startBattle()} has to be visible to opening rules that pick a target
+     * ("at the start of battle, pick an enemy"), yet it must not act or receive {@code ENEMY_ENTERED} until
+     * its wave is entered. {@link #admitWaveEnemy(Enemy)} is the second half, called by {@code WaveManager}
+     * when the wave enters.
+     *
+     * @param enemy the prepared monster
+     */
+    public void parkWaveEnemy(Enemy enemy) {
+        if (enemy == null) {
+            throw new IllegalArgumentException("a wave cannot park a null monster");
+        }
+        if (!enemyRoster.contains(enemy)) {
+            enemyRoster.add(enemy);
+        }
+    }
+
+    /**
+     * Admits a parked monster when its wave enters: it joins the action bar and {@code ENEMY_ENTERED} fires.
+     *
+     * <p>Called once per monster by {@code WaveManager.enterPreparedWave()}, in the same order the old
+     * {@code addCombatant} path did.
+     *
+     * @param enemy the monster entering with a wave
+     */
+    public void admitWaveEnemy(Enemy enemy) {
+        if (enemy == null) {
+            throw new IllegalArgumentException("a wave cannot admit a null monster");
+        }
+        if (!enemyRoster.contains(enemy)) {
+            enemyRoster.add(enemy);
+        }
+        pendingCombatants.add(enemy);
+        enemy.setSpeedChangeListener(this::onSpeedChanged);
+        enemy.getBuffManager().setBattle(this);
+        fire(TriggerPayload.Simple.of(TriggerEvent.ENEMY_ENTERED, enemy, enemy, 0, 0));
     }
 
     /**

@@ -10,6 +10,7 @@ import com.laosun.aluminium.model.StageBean;
 import com.laosun.aluminium.trigger.TriggerPayload;
 import lombok.Getter;
 
+import java.util.ArrayList;
 import java.util.List;
 
 /**
@@ -50,6 +51,16 @@ public class WaveManager {
     private int waveIndex = -1;
 
     /**
+     * Whether a wave has been prepared but not yet entered. A prepared wave's monsters exist as objects (so a
+     * caller can name one as the target of an entrance declared before the battle starts), but they are not on
+     * the field and have fired no event yet.
+     */
+    private boolean preparedWave;
+
+    /** The monsters of the prepared wave, in spawn order; empty when nothing is prepared. */
+    private final List<Enemy> preparedEnemies = new ArrayList<>();
+
+    /**
      * @param battle the target battle (it registers itself with
      *               {@link Battle#setWaveManager}, so the victory judgement can query it)
      * @param stage  the stage data
@@ -88,16 +99,73 @@ public class WaveManager {
      * @return {@code true} = a wave was entered; {@code false} if there is no next wave
      */
     public boolean nextWave() {
+        if (preparedWave) {
+            return enterPreparedWave();
+        }
+        return prepareNextWave() && enterPreparedWave();
+    }
+
+    /**
+     * Creates the monsters of the next wave without putting them on the field yet.
+     *
+     * <p>This exists for a battle whose entrance must be declared before {@code Battle.startBattle()}: a map
+     * basic attack names one of the wave's monsters as its target, and that has to be the same object that
+     * later enters. {@link #preparedEnemies()} hands those objects out; {@link #enterPreparedWave()} then
+     * puts them in and announces the wave, in the same order {@link #nextWave()} always did.
+     *
+     * @return {@code true} when a wave was prepared; {@code false} when there is no next wave
+     * @throws IllegalStateException when a wave is already prepared
+     */
+    public boolean prepareNextWave() {
+        if (preparedWave) {
+            throw new IllegalStateException("a wave is already prepared; enter it before preparing another");
+        }
         if (!hasNextWave()) {
             return false;
         }
         waveIndex++;
         // Before the spawn, not at `beginWave()`: that runs AFTER it and would erase the wave that just arrived.
         battle.forgetWaveMonsters();
-        spawnWave(waveIndex);
+        preparedEnemies.clear();
+        for (int monsterId : stage.monsterIds(waveIndex)) {
+            Enemy enemy = EnemyFactory.create(data, monsterId, stage.level(), stage.hardLevelGroup());
+            preparedEnemies.add(enemy);
+            // Visible to opening rules that pick an enemy, but not queued and not announced until it enters.
+            battle.parkWaveEnemy(enemy);
+        }
+        preparedWave = true;
+        return true;
+    }
+
+    /**
+     * The monsters of a prepared wave, before they enter the field.
+     *
+     * @return a copy of the prepared monsters; empty when nothing is prepared
+     */
+    public List<Enemy> preparedEnemies() {
+        return List.copyOf(preparedEnemies);
+    }
+
+    /**
+     * Enters the prepared wave: puts its monsters on the field and in the action bar, begins the wave, fires
+     * {@code WAVE_START} and judges the battle again.
+     *
+     * @return {@code true} when a prepared wave was entered; {@code false} when nothing was prepared
+     */
+    public boolean enterPreparedWave() {
+        if (!preparedWave) {
+            return false;
+        }
+        List<Enemy> entering = List.copyOf(preparedEnemies);
+        preparedEnemies.clear();
+        preparedWave = false;
         // The wave is on the field: tell the tables (cones 23011 / 23064 grant per-wave effects). Fired with no actor
         // and no subject, exactly like BATTLE_START -- a wave is a fact about the battle, not about one unit. Before
         // checkResult on purpose: the wave's own rules must see a battle that is still running.
+        for (Enemy enemy : entering) {
+            battle.noteWaveMonster(enemy);
+            battle.admitWaveEnemy(enemy);                // queued entry + ENEMY_ENTERED; processRequests schedules it
+        }
         battle.beginWave();
         battle.fire(TriggerPayload.Simple.of(TriggerEvent.WAVE_START));
         // A new wave came in to judge again (the checkResult before spawning may have
@@ -122,7 +190,7 @@ public class WaveManager {
      * deliberately named separately so the two cannot be confused later.
      */
     public boolean hasPendingWaves() {
-        return hasNextWave();
+        return preparedWave || hasNextWave();
     }
 
     /**
@@ -153,11 +221,4 @@ public class WaveManager {
         return battle.enemies().stream().filter(e -> !e.isDeath()).toList();
     }
 
-    private void spawnWave(int index) {
-        for (int monsterId : stage.monsterIds(index)) {
-            Enemy enemy = EnemyFactory.create(data, monsterId, stage.level(), stage.hardLevelGroup());
-            battle.noteWaveMonster(enemy);
-            battle.addCombatant(enemy);                  // camp + pending entry; processRequests schedules it
-        }
-    }
 }
