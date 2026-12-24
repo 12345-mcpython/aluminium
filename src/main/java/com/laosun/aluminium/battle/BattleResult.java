@@ -59,7 +59,9 @@ public final class BattleResult {
             return status;
         }
         boolean pendingWaves = battle.getWaveManager() != null && battle.getWaveManager().hasPendingWaves();
-        if (battle.allies().stream().allMatch(CanHit::isDeath)) {
+        Integer roundLimit = battle.getRoundLimit();
+        boolean outOfRounds = roundLimit != null && battle.getRound() > roundLimit;
+        if (battle.allies().stream().allMatch(CanHit::isDeath) || outOfRounds) {
             status = Battle.Status.LOSE;
         } else if (battle.enemies().stream().allMatch(CanHit::isDeath) && !pendingWaves) {
             status = Battle.Status.WIN;

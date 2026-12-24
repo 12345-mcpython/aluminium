@@ -3,6 +3,7 @@ package com.laosun.aluminium.utils;
 import com.laosun.aluminium.battle.WaveManager;
 import com.laosun.aluminium.content.Constant;
 import com.laosun.aluminium.content.GameData;
+import com.laosun.aluminium.data.EndgameModes;
 import com.laosun.aluminium.engine.Battle;
 import com.laosun.aluminium.entity.Character;
 import com.laosun.aluminium.entity.Enemy;
@@ -192,6 +193,7 @@ public final class StageFactory {
         }
         // the enemy team starts as an empty list: monsters are prepared by the WaveManager and enter after the opening
         Battle battle = new Battle(team, new ArrayList<>(), rng == null ? new Random() : rng, data, techniques);
+        applyStageRules(battle, stageId);
         WaveManager waves = new WaveManager(battle, stage, data);
         if (!waves.prepareNextWave()) {
             throw new IllegalArgumentException("stage " + stageId + " has no monsters in any wave");
@@ -203,6 +205,18 @@ public final class StageFactory {
         waves.enterPreparedWave();
         battle.processRequests();          // monsters entering is a "queued entry": it MUST be settled once before they go on the action bar
         return battle;
+    }
+
+    /**
+     * Applies the catalog rules that belong to a stage battle: today, the stage's round limit.
+     *
+     * @param battle  the battle being assembled
+     * @param stageId the stage it was assembled from
+     */
+    public static void applyStageRules(Battle battle, int stageId) {
+        if (EndgameModes.hasStage(stageId)) {
+            battle.setRoundLimit(EndgameModes.roundsOf(stageId));
+        }
     }
 
     /**

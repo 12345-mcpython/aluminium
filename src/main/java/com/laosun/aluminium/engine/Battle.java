@@ -2235,11 +2235,40 @@ public class Battle implements BattlePort {
     }
 
 
+    /** The stage's round limit, or {@code null} when the battle is not limited. */
+    private Integer roundLimit;
+
+    /**
+     * The stage's round limit, or {@code null} when the battle is not limited.
+     *
+     * <p>A stage challenge is lost once a new round opens after the limit: the battle is judged against
+     * {@code getRound() > limit} (the first round counts as round 1). The limit is a fact of the stage, so
+     * {@code StageFactory} sets it from the endgame catalog; a hand-built battle may set it directly.
+     *
+     * @return the limit, or {@code null}
+     */
+    public Integer getRoundLimit() {
+        return roundLimit;
+    }
+
+    /**
+     * Sets the stage's round limit.
+     *
+     * @param roundLimit the limit (at least 1), or {@code null} to remove it
+     * @throws IllegalArgumentException when a non-null limit is below 1
+     */
+    public void setRoundLimit(Integer roundLimit) {
+        if (roundLimit != null && roundLimit < 1) {
+            throw new IllegalArgumentException("a round limit must be at least 1; got " + roundLimit);
+        }
+        this.roundLimit = roundLimit;
+    }
+
     /**
      * The current round: derived from the action bar's accumulated action value; the first round = 1.
      *
      * <p>One round = 100 action value, the first round = 150 (see {@code Queue.initialize()}).
-     * This is only a query point; the real round driving (outcome decision, stage round limit) happens elsewhere.
+     * This is only a query point; the stage round limit is judged in {@code BattleResult.check()}.
      *
      * @return the round, starting from 1
      */

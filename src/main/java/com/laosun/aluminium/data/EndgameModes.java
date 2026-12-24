@@ -31,6 +31,16 @@ import java.util.Map;
 public final class EndgameModes {
 
     /**
+     * The display text of one MazeBuff the game's challenge tables attach to a stage.
+     *
+     * @param id   the MazeBuff id
+     * @param name the Chinese name, or empty when the game's text table has no entry for it
+     * @param desc its effect, with the buff's own parameters already filled in; empty when unknown
+     */
+    public record BuffText(int id, String name, String desc) {
+    }
+
+    /**
      * One selectable stage, with an optional Starward variant.
      *
      * @param id       the game's entry id (a ChallengeMazeConfig / ChallengeStoryMazeConfig / ChallengeBossMazeConfig /
@@ -38,8 +48,18 @@ public final class EndgameModes {
      * @param name     the Chinese display name from the TextMap
      * @param nodes    the stage ids of the normal nodes, in node order
      * @param starward the Starward variant, or {@code null} when this entry has none
+     * @param rounds   the game's round limit for this entry, or {@code null} when the data states none
+     * @param buffs    the MazeBuff ids the game attaches to this entry (for Anomaly Arbitration these are the
+     *                 adjudication choices and tags)
      */
-    public record Entry(int id, String name, List<Integer> nodes, Starward starward) {
+    public record Entry(int id, String name, List<Integer> nodes, Starward starward, Integer rounds,
+                        List<Integer> buffs) {
+
+        /** Copies the two lists so a caller cannot change the catalog. */
+        public Entry {
+            nodes = nodes == null ? List.of() : List.copyOf(nodes);
+            buffs = buffs == null ? List.of() : List.copyOf(buffs);
+        }
 
         /**
          * Whether this entry can be played in Starward mode.
@@ -66,6 +86,26 @@ public final class EndgameModes {
             }
             return starward.nodes();
         }
+
+        /**
+         * The round limit of the variant being played.
+         *
+         * @param inStarward whether the Starward variant is chosen
+         * @return the limit, or {@code null} when the data states none
+         */
+        public Integer rounds(boolean inStarward) {
+            return inStarward && starward != null ? starward.rounds() : rounds;
+        }
+
+        /**
+         * The MazeBuff ids of the variant being played.
+         *
+         * @param inStarward whether the Starward variant is chosen
+         * @return the buff ids, never null
+         */
+        public List<Integer> buffs(boolean inStarward) {
+            return inStarward && starward != null ? starward.buffs() : buffs;
+        }
     }
 
     /**
@@ -73,8 +113,16 @@ public final class EndgameModes {
      *
      * @param name  its display name
      * @param nodes the stage ids of its nodes
+     * @param rounds the round limit, or {@code null}
+     * @param buffs the MazeBuff ids it shares with the normal entry
      */
-    public record Starward(String name, List<Integer> nodes) {
+    public record Starward(String name, List<Integer> nodes, Integer rounds, List<Integer> buffs) {
+
+        /** Copies the two lists so a caller cannot change the catalog. */
+        public Starward {
+            nodes = nodes == null ? List.of() : List.copyOf(nodes);
+            buffs = buffs == null ? List.of() : List.copyOf(buffs);
+        }
     }
 
     /**
@@ -135,23 +183,44 @@ public final class EndgameModes {
     }
 
     /** The wrapper the JSON file uses. */
-    private record Catalog(List<Mode> modes) {
+    private record Catalog(List<Mode> modes, Map<String, BuffText> buffs) {
     }
 
     private static final List<Mode> MODES;
     private static final Map<String, Mode> BY_ID = new LinkedHashMap<>();
     private static final java.util.Set<Integer> STAGES = new java.util.HashSet<>();
+    private static final Map<Integer, BuffText> BUFF_BY_ID = new LinkedHashMap<>();
+    private static final Map<Integer, Integer> STAGE_ROUNDS = new java.util.HashMap<>();
 
     static {
         Catalog catalog = load();
         MODES = List.copyOf(catalog.modes());
+        if (catalog.buffs() != null) {
+            for (Map.Entry<String, BuffText> entry : catalog.buffs().entrySet()) {
+                int id = Integer.parseInt(entry.getKey());
+                BuffText text = entry.getValue();
+                BUFF_BY_ID.put(id, new BuffText(id,
+                        text == null || text.name() == null ? "" : text.name(),
+                        text == null || text.desc() == null ? "" : text.desc()));
+            }
+        }
         for (Mode mode : MODES) {
             BY_ID.put(mode.id(), mode);
             for (Season season : mode.seasons()) {
                 for (Entry entry : season.entries()) {
-                    STAGES.addAll(entry.nodes());
+                    for (int stage : entry.nodes()) {
+                        STAGES.add(stage);
+                        if (entry.rounds() != null) {
+                            STAGE_ROUNDS.put(stage, entry.rounds());
+                        }
+                    }
                     if (entry.starward() != null) {
-                        STAGES.addAll(entry.starward().nodes());
+                        for (int stage : entry.starward().nodes()) {
+                            STAGES.add(stage);
+                            if (entry.starward().rounds() != null) {
+                                STAGE_ROUNDS.put(stage, entry.starward().rounds());
+                            }
+                        }
                     }
                 }
             }
@@ -242,5 +311,49 @@ public final class EndgameModes {
         List<Integer> ids = new ArrayList<>(STAGES);
         ids.sort(Integer::compareTo);
         return ids;
+    }
+
+    /**
+     * The round limit the game's data states for one catalog stage.
+     *
+     * @param stageId a stage id named by the catalog
+     * @return the limit, or {@code null} when the stage has none (or is not in the catalog)
+     */
+    public static Integer roundsOf(int stageId) {
+        return STAGE_ROUNDS.get(stageId);
+    }
+
+    /**
+     * The display text of one MazeBuff referenced by the catalog.
+     *
+     * @param buffId the MazeBuff id
+     * @return its text
+     * @throws IllegalArgumentException when the catalog carries no text for that id
+     */
+    public static BuffText buff(int buffId) {
+        BuffText text = BUFF_BY_ID.get(buffId);
+        if (text == null) {
+            throw new IllegalArgumentException("unknown endgame buff: " + buffId);
+        }
+        return text;
+    }
+
+    /**
+     * Resolves a list of MazeBuff ids to their text, skipping ids missing from the text table.
+     *
+     * @param buffIds the ids
+     * @return the texts, in the same order
+     */
+    public static List<BuffText> buffs(List<Integer> buffIds) {
+        List<BuffText> out = new ArrayList<>();
+        if (buffIds != null) {
+            for (int id : buffIds) {
+                BuffText text = BUFF_BY_ID.get(id);
+                if (text != null) {
+                    out.add(text);
+                }
+            }
+        }
+        return List.copyOf(out);
     }
 }
