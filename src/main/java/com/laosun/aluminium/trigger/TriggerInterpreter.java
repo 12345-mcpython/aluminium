@@ -205,8 +205,14 @@ public final class TriggerInterpreter {
         boolean pickEntered = false;
         try {
             if (picked) {
-                battle.beginRulePick(TriggerTargets.resolveSelector(
-                        TriggerTargets.normalizeSelector(rule.pick()), null, ctx));
+                CanHit chosen = TriggerTargets.resolveSelector(
+                        TriggerTargets.normalizeSelector(rule.pick()), null, ctx);
+                if (chosen == null) {
+                    // A draw over an empty pool (e.g. no ally of the named paths is alive): there is no pick to run,
+                    // so the rule does nothing instead of turning "nobody qualifies" into an error.
+                    return;
+                }
+                battle.beginRulePick(chosen);
                 pickEntered = true;
             }
             // Every effect of every rule passes through here, so this is the one seam that can name the rule a failure came
@@ -2477,5 +2483,4 @@ public final class TriggerInterpreter {
         return category;
     }
 }
-
 

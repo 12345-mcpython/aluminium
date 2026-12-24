@@ -87,6 +87,9 @@ public final class TriggerTargets {
             int cid = Integer.parseInt(selector.substring(ALLY_CID_PREFIX.length()).trim());
             return require(allyWithCid(ctx, cid), selector, ctx);
         }
+        if (selector.startsWith(SelectorPrefix.RANDOM_ALLY_OF_PATH_PREFIX)) {
+            return randomAllyOfPath(ctx, selector);
+        }
         return switch (selector) {
             // The teammate who actually entered the fight (by their technique or a map basic attack). At a
             // BATTLE_START this is the holder a technique mark lands on, even when another teammate cast it.
@@ -888,6 +891,42 @@ public final class TriggerTargets {
         }
         return eligible.isEmpty() ? null
                 : eligible.get(battle.getRng().nextInt(eligible.size()));
+    }
+
+    /**
+     * One living, targetable ally on any of the comma-separated paths after the prefix, chosen with the battle's
+     * seeded RNG. Returns {@code null} when nobody qualifies (the caller skips the rule rather than failing).
+     */
+    static CanHit randomAllyOfPath(TriggerContext ctx, String selector) {
+        String rest = selector.substring(SelectorPrefix.RANDOM_ALLY_OF_PATH_PREFIX.length()).trim();
+        if (rest.isEmpty()) {
+            throw new IllegalStateException("Effect targets \"" + selector
+                    + "\" but names no path after the prefix");
+        }
+        List<Path> wanted = new ArrayList<>();
+        for (String piece : rest.split(",")) {
+            String name = piece.trim();
+            if (name.isEmpty()) {
+                continue;
+            }
+            Path path = pathNamed(name);
+            if (path == null) {
+                throw new IllegalStateException("Effect targets \"" + selector + "\" but \"" + name
+                        + "\" is not a path (write its Chinese name, or the enum's)");
+            }
+            wanted.add(path);
+        }
+        if (ctx.battle() == null || wanted.isEmpty()) {
+            return null;
+        }
+        List<CanHit> eligible = new ArrayList<>();
+        for (com.laosun.aluminium.entity.Character ally : ctx.battle().characters()) {
+            if (ally != null && !ally.isDeath() && !ally.isUntargetable() && wanted.contains(ally.getPath())) {
+                eligible.add(ally);
+            }
+        }
+        return eligible.isEmpty() ? null
+                : eligible.get(ctx.battle().getRng().nextInt(eligible.size()));
     }
 
     /**

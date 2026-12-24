@@ -317,6 +317,16 @@ final class SelectorPrefix {
     static final String ALLIES_OF_PATH_PREFIX = "allies_of_path:";
 
     /**
+     * ONE living ally of one of the named paths, drawn with the battle's seeded RNG:
+     * {@code random_ally_of_path:<path>[,<path>...]}.
+     *
+     * <p>Used as a rule's {@code pick} (for example "at the start of each round, choose one of our Hunt or
+     * Erudition allies"). Unlike {@code allies_of_path:} this resolves to a single unit and consumes no RNG when
+     * nobody qualifies (the rule simply has no pick to run).
+     */
+    static final String RANDOM_ALLY_OF_PATH_PREFIX = "random_ally_of_path:";
+
+    /**
      * The same family with an <b>exclusion list</b>: {@code allies_of_path_except:<PATH>:<WHO>,<WHO>}.
      *
      * <p>Reader: 1503 Pearl (真珠)'s Eidolon 2 - 「使除真珠和【美学底本】外的其他我方「欢愉」命途角色也触发行动提前效果」 - "the

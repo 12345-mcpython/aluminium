@@ -760,6 +760,23 @@ public final class TriggerValidator {
      */
     static void requireSelectorSpelling(String value, String field, String op, TriggerSpec spec) {
         String selector = value.trim().toLowerCase(Locale.ROOT);
+        if (selector.startsWith(SelectorPrefix.RANDOM_ALLY_OF_PATH_PREFIX)) {
+            String rest = selector.substring(SelectorPrefix.RANDOM_ALLY_OF_PATH_PREFIX.length()).trim();
+            if (rest.isEmpty()) {
+                throw new IllegalArgumentException(
+                        "Op " + op + " names \"" + value + "\" with no path after \""
+                                + SelectorPrefix.RANDOM_ALLY_OF_PATH_PREFIX + "\" (source: " + spec.getSource() + ")");
+            }
+            for (String piece : rest.split(",")) {
+                String name = piece.trim();
+                if (name.isEmpty() || TriggerTargets.pathNamed(name) == null) {
+                    throw new IllegalArgumentException(
+                            "Op " + op + " names \"" + value + "\", whose path \"" + name
+                                    + "\" is not a known path (source: " + spec.getSource() + ")");
+                }
+            }
+            return;
+        }
         if (!TriggerVocabulary.TARGET_SELECTORS.contains(selector) && !selector.startsWith(SelectorPrefix.HOLDER_OF_PREFIX)
                 && !selector.startsWith(SelectorPrefix.LOWEST_STACKS_ENEMY_PREFIX)
                 && !selector.startsWith(SelectorPrefix.HIGHEST_STACKS_ENEMY_PREFIX)
@@ -1688,4 +1705,3 @@ public final class TriggerValidator {
             "next_turn_start", "next_elation_skill");
 
 }
-

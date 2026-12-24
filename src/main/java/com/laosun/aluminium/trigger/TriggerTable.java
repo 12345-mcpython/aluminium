@@ -1219,12 +1219,23 @@ public class TriggerTable {
                 || selector.startsWith(SelectorPrefix.ALLY_CID_PREFIX)
                 || selector.startsWith(SelectorPrefix.HOLDER_OF_PREFIX)
                 || selector.startsWith(SelectorPrefix.HIGHEST_STACKS_ENEMY_PREFIX)
-                || selector.startsWith(SelectorPrefix.LOWEST_STACKS_ENEMY_PREFIX);
+                || selector.startsWith(SelectorPrefix.LOWEST_STACKS_ENEMY_PREFIX)
+                || selector.startsWith(SelectorPrefix.RANDOM_ALLY_OF_PATH_PREFIX);
         if (!known) {
             throw new IllegalArgumentException(
                     "rule states \"pick\": \"" + written + "\", which is not a target selector; known: "
                             + TriggerVocabulary.TARGET_SELECTORS.stream().sorted().toList()
                             + " (source: " + spec.getSource() + ")");
+        }
+        if (selector.startsWith(SelectorPrefix.RANDOM_ALLY_OF_PATH_PREFIX)) {
+            String rest = selector.substring(SelectorPrefix.RANDOM_ALLY_OF_PATH_PREFIX.length());
+            for (String piece : rest.split(",")) {
+                if (TriggerTargets.pathNamed(piece.trim()) == null) {
+                    throw new IllegalArgumentException(
+                            "rule states \"pick\": \"" + written + "\", whose \"" + piece.trim()
+                                    + "\" is not a known path (source: " + spec.getSource() + ")");
+                }
+            }
         }
         return selector;
     }
