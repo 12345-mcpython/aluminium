@@ -133,6 +133,16 @@ public class DamageScenario {
          */
         private Boolean broken;
 
+        /**
+         * The toughness bar to install ({@code MaxStance} and current stance), or {@code null} to keep
+         * the monster's own. A break event's captured {@code all_damage_reduce} already states whether
+         * the 10% toughness reduction applied (it is 0 on the captured Break after the boss's
+         * {@code MonsterAllDamageReduce} was removed), so the capture driver sets this to 0 and lets
+         * the reduction modifier alone carry that fact. Without it the engine's own Break rule would
+         * add another 0.9.
+         */
+        private Double toughness;
+
         /** Damage-side state on the target: vulnerability and/or reduction, exactly as the capture reports them. */
         private List<Modifier> buffs;
 

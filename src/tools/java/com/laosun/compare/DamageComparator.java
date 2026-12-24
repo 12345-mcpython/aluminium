@@ -223,6 +223,10 @@ public final class DamageComparator {
             attacker.setAttribute(AttributeType.ATTACK, new DoubleValue(stated.getBase() / multiplier));
         }
         applyOverrides(enemy, targetSpec.getAttributes());
+        if (targetSpec.getToughness() != null) {
+            enemy.setMaxStance(targetSpec.getToughness());
+            enemy.setStance(targetSpec.getToughness());
+        }
         if (Boolean.TRUE.equals(targetSpec.getBroken())) {
             // Before the cast: an unbroken enemy carries the extra toughness reduction, and a capture that reports a
             // single reduction number has already accounted for it.

@@ -210,6 +210,12 @@ public final class CaptureComparator {
         target.setMonsterId(monsterWithResistance(zones, element));
         target.setLevel((int) numberOr(zones, "target_level", 90));
         target.setBroken(true);
+        if ("Break".equalsIgnoreCase(type)) {
+            // The payload's all_damage_reduce already carries the whole reduction: 0.1 on the
+            // unbroken-break events, and 0 after the boss's MonsterAllDamageReduce is gone. With a
+            // zero-stance target the engine's BREAK rule does not add a second 0.9 of its own.
+            target.setToughness(0.0);
+        }
         Map<String, Double> targetAttributes = new LinkedHashMap<>();
         targetAttributes.put("DEFENCE", zones.has("target_defence") ? number(zones, "target_defence") : number(zones, "target_defence_effective"));
         targetAttributes.put("HEALTH", Math.max(1.0e9, numberOr(zones, "target_max_hp", 1.0e9) * 4));
@@ -241,6 +247,8 @@ public final class CaptureComparator {
             scenario.setDamageType("ELATION");
         } else if ("DoT".equalsIgnoreCase(type)) {
             scenario.setDamageType("BREAK_DOT");
+        } else if ("Break".equalsIgnoreCase(type)) {
+            scenario.setDamageType("BREAK");
         }
         Map<String, Double> expect = new LinkedHashMap<>();
         expect.put("base", base);
@@ -250,18 +258,12 @@ public final class CaptureComparator {
     }
 
     /**
-     * Why an event cannot go through this driver.
-     *
-     * <p>Break damage is the one: its chain does NOT take the element / all-type boost bucket (verified on two
-     * captures: folding the boost in turns the residual from 1.147 into 0.387, which is impossible), while the cast
-     * this driver installs is a normal hit that does. The break path is verified separately - see the audit in
-     * {@code scenarios/README.md}: {@code 3767.553 x break_damage_percentage x (1 + break_damage_added_ratio)}.
+     * Why an event cannot go through this driver: it has no numeric base or element the zones can
+     * start from. Break events used to be skipped here because the driver's stand-in cast was a
+     * NORMAL hit that took the boost bucket; they now settle with {@code damageType: BREAK} like
+     * Elation and {@code BREAK_DOT}.
      */
     private static String skipReason(JsonObject zones) {
-        int formula = (int) numberOr(zones, "attack_formula_type", 0);
-        if (formula == 7) {
-            return "break damage: its chain skips the boost bucket this driver's cast applies";
-        }
         return "no base or element";
     }
 
@@ -305,11 +307,8 @@ public final class CaptureComparator {
     /** The payload's base layer: {@code raw_damage_before_modifiers}, or the stat row when it is absent. */
     private static double baseOf(JsonObject zones, String element) {
         int formula = (int) numberOr(zones, "attack_formula_type", 1);
-        if (formula == 7) {
-            // Break damage takes its own bucket (see skipReason); a normal cast would apply the wrong one.
-            return Double.NaN;
-        }
         if (zones.has("raw_damage_before_modifiers")) {
+            // Includes Break: its base is the break damage base already, stated by the payload.
             return number(zones, "raw_damage_before_modifiers");
         }
         String stat = switch (formula) {
