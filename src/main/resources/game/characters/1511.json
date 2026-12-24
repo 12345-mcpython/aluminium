@@ -547,7 +547,8 @@
       "id": "moment_damage_accumulates",
       "when": [
         "actor is_ally",
-        "self has_state elation:aha_instant"
+        "any_ally has_state elation:aha_instant",
+        "damage_is_not_true"
       ],
       "do": [
         {
@@ -558,13 +559,13 @@
         }
       ],
       "source": "1511 欢愉技 (槽 20): 「基于**本次阿哈时刻**我方目标造成的**非真实伤害总和**的#2[i]%造成真实伤害」—— 累计的就是这句话里的「总和」",
-      "_note": "⭐ 两个条件各管一件事：`actor is_ally`（我方造成的）、`self has_state elation:aha_instant`（**阿哈自己的时刻之内** —— 用 `self` 而不是 `any_ally`：1511 与 1513 会各挂一份同名状态，`any_ally` 会把别人的时刻算进来）。⭐ 累加量用 `amountFromEvent` / `amountPercent`（**必须驼峰** —— `EffectSpec` 对这两个字段没有 `@SerializedName`，蛇形键会被 Gson 静默丢弃；1312 的注释记过这个坑）；`DAMAGE_SETTLED` 的 `amount` 就是这一发**已结算**的值。⚠ **「非真实伤害」排除不了**：`damage_type_is` 只吃一个类型且不能取反（`!damage_type_is TRUE` 被装载器拒绝），所以真伤也计入 —— 实测影响可忽略：本时刻只有一发骑手，它在**读取之后**才结算，累计又在时刻结束时清零 ⇒ 不漏进下一个时刻。⚠ 护盾吸收的那一段也在 `settled` 里，与负债那条同一处差异。判据：`AhaMomentTest`。"
+      "_note": "⭐【2026-12-24 录制 20261224_121633_776 校正】条件读 `any_ally has_state elation:aha_instant` 而不是 `self has_state`：录制里每次阿哈时刻都是 1502→1505→1511 同一时刻内连续施放（cast 3/4/5 等），1502/1505 造成伤害时 1511 还没有 `aha_instant`，`self` 门读到 0（探针：aha_damage=0，1511 的 True 只有 1.0 地板）；改成 `any_ally` 后 1511 自己在 cast 5 施放时能看到 1502/1505 的伤害。`damage_is_not_true` 补上原文「非真实伤害」这一半，真伤骑手不再被写回累计。判据：`AhaMomentCaptureTest`。"
     },
     {
       "on": "STATE_ENDED",
       "id": "moment_total_resets_when_it_ends",
       "when": [
-        "self state_ended elation:aha_instant"
+        "actor state_ended elation:aha_instant"
       ],
       "do": [
         {
@@ -574,10 +575,10 @@
         }
       ],
       "source": "阿哈时刻的边界：时刻结束时把累计清零，下一次时刻从 0 开始（文档：「本次阿哈时刻」）",
-      "_note": "⭐ 清零挂在状态的**结束**上（`STATE_ENDED` + `self state_ended`），与 1501/1513 读同一时刻用同一事件 ✓。⚠ `spendAll: true` 读的是**队伍**计数器（`scope: PARTY`）⇒ 不需要 `target`。判据：`AhaMomentTest`。"
+      "_note": "⭐【2026-12-24 录制校正】用 `actor state_ended elation:aha_instant`：时刻可能由别的角色（1502/1505）打开，并由 `closeAhaMoment` 给每个持有者各广播一次结束；若还用 `self`，1511 在该时刻没持有状态时收不到结束事件，累计值会漏进下一次时刻。`spendAll` 幂等，第一次清空后其余是 0。判据：`AhaMomentCaptureTest`。"
     },
     {
-      "on": "CAST_SETUP",
+      "on": "ALLY_ATTACK",
       "id": "elation_skill_true_damage_rider",
       "when": [
         "actor == self",
@@ -595,7 +596,7 @@
         }
       ],
       "source": "1511 欢愉技 满月，是神在的时间 (槽 20): 「对敌方全体造成#1[i]%的量子属性欢愉伤害，并基于本次阿哈时刻我方目标造成的非真实伤害总和的#2[i]%造成真实伤害，由敌方全体均分。」—— `skills.json` 槽 20 Lv10 param = [0.6, 0.2]",
-      "_note": "⭐ 两个量：前方 #1 = 0.6 那一发由**技能数据**结算（槽 20 的 `skill_effect` 是 `AoEAttack`）⇒ 不写；本条只写「基于总和的 #2」那一段真实伤害。⭐ `split: true` = 「由敌方全体均分」。⭐ 份额读技能行（`ELATION_SKILL:1` = #2 = 0.2，实测该槽位可作 `percent_from_skill_param` 的槽名）；基数读队伍计数器 `party_resource:elation:aha_damage`（`DAMAGE` 的 `literalBase` 本轮新增这条基数，与 `max_party_resource:` 走同一个解析器）。⚠ 「真实伤害」= `damage_type: TRUE`。⚠ **挂在 `CAST_SETUP` 而不是伤害事件上**：`from_skill ELATION_SKILL` 被装载器拒绝（「not an in-battle cast」），`from_category ElationDamage` 在 `DEALING_DAMAGE` 上又匹配不到那一发，而 `CAST_SETUP` 能匹配（时刻状态就挂在那里）。**代价已登记**：基数因此是**施放之前**的累计，不含本次欢愉技那一发 AoE。判据：`AhaMomentTest`。"
+      "_note": "⭐【2026-12-24 录制校正】挂 `ALLY_ATTACK` 而非 `CAST_SETUP`：录制的真伤发生在 1511 先对每个存活敌人打出首轮欢愉技之后（cast 5：2 发 Elation → 2 发 True → 其余；cast 18/30/46/57/67 同），基数包含本次施放的前几发。`CAST_SETUP` 早于 `resolveHits`，会漏掉它们（六次 True 低 1.64%–7.79%）。`ALLY_ATTACK` 每次施放只发一次且携带 category：既满足 `from_category ElationDamage`，又能等本次伤害结算入账后再读 `party_resource:elation:aha_damage`。⚠ 引擎的 1511 欢愉技当前只结算 AoE 段（额外 Bounce 段见 `_gaps`），所以在这里 `ALLY_ATTACK` 等价于录制的「首轮之后」。判据：`AhaMomentCaptureTest`。"
     },
     {
       "on": "BATTLE_START",
