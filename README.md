@@ -76,8 +76,15 @@ from `MonsterSkillConfig`, the named ability tasks and the raw character config.
 `moves` and the `rotation` the reference battle policy tries on normal turns. Each move carries
 its real skill id, trigger key, element, damage type, share, hit or pack counts, formation
 (`sweep` for a three-target sweep from one edge, `packet_multipliers` for unequal packs), and
-`guessed: false`. This is an action layer, not a complete monster model: conditional AI, phases,
-debuffs, summons and death triggers are only present where their kits say so. The load-once
+`guessed: false`. A raw row with no damage task is an authored turn that still announces its
+real cast, but has `non_damaging: true`, `multiplier: 0` and an action count (`hits`) of 1; it
+reaches its owner's trigger rules without damage, toughness reduction, `ENEMY_HIT` or
+`ENEMY_ATTACK`. A kit may also list `modes`, each with an `id`, a `while_at_least` map of the
+monster's own resources and a `rotation`. The first mode whose resources all meet their
+thresholds owns an independent action sequence; changing the active mode restarts that
+sequence at its first entry, while no matching mode falls back to the kit's `rotation`.
+This is an action layer, not a complete monster model: phases, debuffs, summons and death
+triggers are only present where their kits say so. The load-once
 loader fails loudly on a missing or malformed file and falls back to the legacy `COMMON` attack
 for monsters without a kit.
 
@@ -88,8 +95,9 @@ hand-written files live under `src/main/resources/game/enemies/`. They are objec
 `{ "schema": 1, "enemy": 2012010, "rules": [...] }`; optional `resources` are registered on
 the monster. `EnemyFactory` loads the table once per monster id and `TriggerBus` delivers
 battle events to it. A missing file is an empty table, while a malformed file fails loudly.
-The reference policy is still the `rotation` in `enemy_kits.json`: a rule table records the
-mechanics that happen around those actions, not a replacement AI.
+The reference policy still chooses actions from `enemy_kits.json` (its conditional `modes` or
+fallback `rotation`): a rule table records the mechanics that happen around those actions,
+not a replacement for their sequencing.
 
 The owner is the monster, so `self` and owner-relative selectors/conditions read the monster's
 camp. `all_allies`, `party`, `other_allies`, `ally_count`, `enemy_count` and `random_enemy`
@@ -107,7 +115,9 @@ let a rule say "per projectile" or "after this specific ability".
 Current enemy-owned content is deliberately partial and states its gaps in each file.
 `2012010` has its sourced skill 201201001 retarget/debuffs and the 烛花 deathrattle;
 `2022050` and `2022051` apply their sourced electric-charge DOT after 狼餐;
-`8003020` adds one fire-burn layer for every connected 咆哮之火 or 净炎之雨 projectile;
+`8003020` adds one fire-burn layer for every connected 咆哮之火 or 净炎之雨 projectile,
+models 汲取炎华 and 熔聚 as non-damaging casts, accumulates up to three +30% ATK layers in
+the ignited phase and clears the ignition, sign and attack layers on a sign-bearing break;
 `2023030` adds its windshear layer after every connected hit from the three damaging moves,
 with the sourced 3-turn duration and five-layer tick ceiling.
 Enemy AI priorities, phases, summoning, stance and many status interactions remain
