@@ -2,11 +2,29 @@
   "schema": 1,
   "enemy": 8003020,
   "_status": "partial",
-  "_source": "Monster_XP_Elite01_00 Skill01 800302001 and Skill05 800302003: each connected projectile adds MMonster_XP_Elite01_00_Burn with Chance=1, LifeTime=2 and MDF_DamagePercentage_Layer=.5. Skill03 800302002 adds XP_Fire_Elite_Burning_Modifier_2 max3 to caster and sets StanceBreak_Sign; Skill07 800302004 adds XP_Elite_Fire_Skill07_AttackUp_Modifier +30% ATK per layer max3.",
+  "_source": "Monster_XP_Elite01_00 Skill01 800302001 and Skill05 800302003: each connected projectile adds MMonster_XP_Elite01_00_Burn with Chance=1, LifeTime=2 and MDF_DamagePercentage_Layer=.5. Skill03 800302002 adds xp_fire_elite_burning_modifier_2 max3 to caster and sets stance_break_sign; Skill07 800302004 adds XP_Elite_Fire_Skill07_AttackUp_Modifier +30% ATK per layer max3.",
   "_gaps": [
     "每一段的实际焚烧施加已实现（按伤害实例追加1层，Fire，施加者ATK×0.5×层数，2回合）。",
-    "自燃状态、熔聚攻击力层数、击破解除与AIFlag切换尚未由实际行动接线；普通参考rotation只有800302001与800302003，尚无自燃阶段的800302005/800302007。",
-    "OneMorePerTurn、破韧/抗性联动、目标生命比例每发检查和隐藏HUD/动画未建模。"
+    "汲取炎华与熔聚现为有真实技能行的无伤害动作；自燃阶段计数器、熔聚每层+30%攻击（最多3层）及有stance_break_sign时的击破清攻击buff/自燃并回到开场策略已接线。",
+    "当前条件是依据源AI决策表推得的循环：phase_flag与AIFlag初值1在原始配置中未显式初始化，需要运行时抓取确认；AIFlag3分支和OneMore额外行动尚未建模。",
+    "破韧后的NoWeakAndResistance移除/恢复、对焚烧的免疫字段、目标生命比例每发检查、隐藏HUD/动画及Skill03中语义不明的韧性参数未建模。"
+  ],
+  "resources": [
+    {
+      "id": "phase_flag",
+      "max": 2,
+      "initial": 1
+    },
+    {
+      "id": "xp_fire_elite_burning_modifier_2",
+      "max": 3,
+      "initial": 0
+    },
+    {
+      "id": "stance_break_sign",
+      "max": 1,
+      "initial": 0
+    }
   ],
   "rules": [
     {
@@ -48,6 +66,100 @@
         }
       ],
       "_note": "This is per projectile, not once per action: five hits on the same player add five layers, and five hits on different players add one to each."
+    },
+    {
+      "on": "ENEMY_SKILL_CAST",
+      "id": "outer_flame_draw_essence_self_ignition",
+      "when": [
+        "from_skill_id == 800302002"
+      ],
+      "do": [
+        {
+          "op": "GAIN_RESOURCE",
+          "resource": "xp_fire_elite_burning_modifier_2",
+          "amount": 1,
+          "target": "self"
+        },
+        {
+          "op": "GAIN_RESOURCE",
+          "resource": "phase_flag",
+          "amount": 1,
+          "target": "self"
+        },
+        {
+          "op": "GAIN_RESOURCE",
+          "resource": "stance_break_sign",
+          "amount": 1,
+          "target": "self"
+        }
+      ],
+      "_note": "汲取炎华 has no damage task. Its sourced effect adds 自燃 to the caster (max3, one layer per cast), and that modifier's OnStack sets phase_flag=2. stance_break_sign is set to 1 at the end of the same action. No unknown stance number is turned into extra toughness damage."
+    },
+    {
+      "on": "ENEMY_SKILL_CAST",
+      "id": "outer_flame_molten_convergence_attack_up",
+      "when": [
+        "from_skill_id == 800302004"
+      ],
+      "do": [
+        {
+          "op": "MODIFY_ATTR",
+          "attribute": "ATTACK",
+          "percent": 0.3,
+          "permanent": true,
+          "max_stacks": 3,
+          "buff": "XP_Elite_Fire_Skill07_AttackUp_Modifier",
+          "target": "self"
+        },
+        {
+          "op": "ADD_STACK",
+          "buff": "internal:8003020/molten_layers",
+          "amount": 1,
+          "max_stacks": 3,
+          "permanent": true,
+          "target": "self"
+        }
+      ],
+      "_note": "熔聚 is a zero-damage cast. Each application adds one stackable +30% ATK modifier (native max_stacks 3) and one visible layer counter, so three applications give +90% and a fourth changes neither attack nor count. The raw modifier has no lifetime; the named engine modifier is permanent and the sourced break rule below removes it exactly."
+    },
+    {
+      "on": "BREAK",
+      "id": "outer_flame_break_burns_away_its_form",
+      "when": [
+        "target == self",
+        "self_resource:stance_break_sign >= 1"
+      ],
+      "do": [
+        {
+          "op": "REMOVE_STATE",
+          "buff": "XP_Elite_Fire_Skill07_AttackUp_Modifier",
+          "target": "self"
+        },
+        {
+          "op": "REMOVE_RESOURCE",
+          "resource": "xp_fire_elite_burning_modifier_2",
+          "amount": 3,
+          "target": "self"
+        },
+        {
+          "op": "REMOVE_RESOURCE",
+          "resource": "phase_flag",
+          "amount": 1,
+          "target": "self"
+        },
+        {
+          "op": "REMOVE_RESOURCE",
+          "resource": "stance_break_sign",
+          "amount": 1,
+          "target": "self"
+        },
+        {
+          "op": "REMOVE_STATE",
+          "buff": "internal:8003020/molten_layers",
+          "target": "self"
+        }
+      ],
+      "_note": "Only a break with stance_break_sign still set removes 自燃 and the attack-up modifier; the modifier's OnDestroy resets phase_flag and AIFlag to 1. The burner's layer counter and attack-layer count return to zero as well, so the next authored action comes from 咆哮之火→汲取炎华 again. Conditional policy uses the phase_flag resource (1 calm, 2 burning) rather than a monster-id hardcode."
     }
   ]
 }

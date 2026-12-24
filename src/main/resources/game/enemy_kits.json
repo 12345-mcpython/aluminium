@@ -342,6 +342,20 @@
           "guessed": false
         },
         {
+          "id": 800302002,
+          "trigger_key": "Skill03",
+          "name": {
+            "chinese": "汲取炎华",
+            "english": "Absorb Blazing Essence"
+          },
+          "multiplier": 0,
+          "element": "Fire",
+          "hits": 1,
+          "damage_type": "normal",
+          "non_damaging": true,
+          "guessed": false
+        },
+        {
           "id": 800302003,
           "trigger_key": "Skill05",
           "name": {
@@ -354,11 +368,37 @@
           "damage_type": "normal",
           "effect": "Bounce",
           "guessed": false
+        },
+        {
+          "id": 800302004,
+          "trigger_key": "Skill07",
+          "name": {
+            "chinese": "熔聚",
+            "english": "Molten Convergence"
+          },
+          "multiplier": 0,
+          "element": "Fire",
+          "hits": 1,
+          "damage_type": "normal",
+          "non_damaging": true,
+          "guessed": false
         }
       ],
       "rotation": [
         800302001,
-        800302003
+        800302002
+      ],
+      "modes": [
+        {
+          "id": "burning_phase",
+          "while_at_least": {
+            "phase_flag": 2
+          },
+          "rotation": [
+            800302003,
+            800302004
+          ]
+        }
       ]
     },
     "4013010": {

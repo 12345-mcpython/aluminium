@@ -35,8 +35,8 @@ import java.util.stream.Stream;
  * <ul>
  *   <li>{@code battle} - the battle model's own vocabulary: controls, DoT kinds, break, the technique state, and the
  *       Elation subsystem's counters. Shared by everybody, so no owner;</li>
- *   <li>a cid ({@code 1202}) - that character's term, whether it is a proper noun (「赐福」) or a reused general word
- *       (「充能」, 「结界」);</li>
+ *   <li>a content id ({@code 1202}, or a seven-digit monster such as {@code 8003020}) - that owner's term, whether
+ *       it is a proper noun (「赐福」) or a reused general word (「充能」, 「结界」);</li>
  *   <li>{@code internal} - this project's bookkeeping counter, which has no display meaning at all.</li>
  * </ul>
  *
@@ -153,9 +153,10 @@ public class StateNameRegistryTest {
         List<String> problems = new ArrayList<>();
         Map<String, String> keyOwners = new TreeMap<>();
         for (Entry entry : entries()) {
-            if (!"battle".equals(entry.owner) && !entry.owner.matches("\\d{3,6}")) {
+            if (!"battle".equals(entry.owner) && !entry.owner.matches("\\d{3,7}")) {
                 problems.add(entry.name + ": owner must be \"battle\" or a content id "
-                        + "(3-6 digits: a character, a light cone or a relic set), got \"" + entry.owner + "\"");
+                        + "(3-7 digits: a character, a light cone, a relic set or a monster), got \""
+                        + entry.owner + "\"");
             }
             if (entry.kind == null || !Set.of("battle", "char", "internal").contains(entry.kind)) {
                 problems.add(entry.name + " (" + entry.owner + "): kind must be battle / char / internal, got \""

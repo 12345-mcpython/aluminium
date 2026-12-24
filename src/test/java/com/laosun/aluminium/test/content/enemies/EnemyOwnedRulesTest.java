@@ -159,6 +159,17 @@ public class EnemyOwnedRulesTest {
         Assertions.assertEquals(outerFlame.getAttribute(AttributeType.ATTACK).get() * 0.5,
                 burn.damagePerTick(), 1e-6, "one burn layer ticks for 50% of the applier's ATK");
 
+        EnemySkill drawEssence = outerFlame.nextActionSkill();
+        Assertions.assertEquals(800302002, drawEssence.getSourceId());
+        Assertions.assertTrue(drawEssence.isNonDamaging(), "汲取炎华 is a real cast with no damage task");
+        double hpBeforeUtilityCast = victim.getCurrentHp();
+        drawEssence.execute(battle, outerFlame, List.of(victim));
+        Assertions.assertEquals(hpBeforeUtilityCast, victim.getCurrentHp(), 0,
+                "a non-damaging action must not enter the minimum-damage hit path");
+        Assertions.assertEquals(1, outerFlame.getResources().value("xp_fire_elite_burning_modifier_2"));
+        Assertions.assertEquals(2, outerFlame.getResources().value("phase_flag"));
+        Assertions.assertEquals(1, outerFlame.getResources().value("stance_break_sign"));
+
         EnemySkill rain = outerFlame.nextActionSkill();
         Assertions.assertEquals(800302003, rain.getSourceId());
         rain.execute(battle, outerFlame, List.of(victim));
@@ -166,6 +177,61 @@ public class EnemyOwnedRulesTest {
         Assertions.assertEquals(6, burnLayers(victim),
                 "five projectiles all landed, and each connected instance added one separate burn layer");
         Assertions.assertTrue(burn(victim).stream().allMatch(dot -> dot.getSource() == outerFlame));
+    }
+
+    @Test
+    public void outerFlameAlternatesItsBurningPhaseAndBreakClearsTheStackedAttackBuffs() {
+        Character victim = Character.fromAttributes("durable", 100_000_000, 100, 100, 100);
+        Enemy outerFlame = EnemyFactory.create(8003020, 90, 1);
+        Battle battle = BattleFixture.started(List.of(victim), List.of(outerFlame), BattleFixture.alwaysRoll(0.0));
+        double baseAttack = outerFlame.getAttribute(AttributeType.ATTACK).get();
+
+        EnemySkill opening = outerFlame.nextActionSkill();
+        Assertions.assertEquals(800302001, opening.getSourceId());
+        opening.execute(battle, outerFlame, List.of(victim));
+        EnemySkill drawEssence = outerFlame.nextActionSkill();
+        Assertions.assertEquals(800302002, drawEssence.getSourceId());
+        drawEssence.execute(battle, outerFlame, List.of(victim));
+
+        for (int layer = 1; layer <= 3; layer++) {
+            EnemySkill rain = outerFlame.nextActionSkill();
+            Assertions.assertEquals(800302003, rain.getSourceId(), "the burning phase starts again with 净炎之雨");
+            rain.execute(battle, outerFlame, List.of(victim));
+
+            EnemySkill molten = outerFlame.nextActionSkill();
+            Assertions.assertEquals(800302004, molten.getSourceId(), "each rain is followed by 熔聚");
+            Assertions.assertTrue(molten.isNonDamaging());
+            molten.execute(battle, outerFlame, List.of(victim));
+            Assertions.assertEquals(layer,
+                    outerFlame.getBuffManager().stacksOf("internal:8003020/molten_layers"));
+            Assertions.assertEquals(baseAttack * (1 + 0.3 * layer),
+                    outerFlame.getAttribute(AttributeType.ATTACK).get(), 1e-6,
+                    "each 熔聚 application adds 30% of base ATK, not 30% of the current panelled value");
+        }
+
+        EnemySkill rainAgain = outerFlame.nextActionSkill();
+        Assertions.assertEquals(800302003, rainAgain.getSourceId());
+        rainAgain.execute(battle, outerFlame, List.of(victim));
+        EnemySkill cappedMolten = outerFlame.nextActionSkill();
+        Assertions.assertEquals(800302004, cappedMolten.getSourceId());
+        cappedMolten.execute(battle, outerFlame, List.of(victim));
+        Assertions.assertEquals(3, outerFlame.getBuffManager().stacksOf("internal:8003020/molten_layers"),
+                "a fourth 熔聚 does not create a fourth layer");
+        Assertions.assertEquals(baseAttack * 1.9,
+                outerFlame.getAttribute(AttributeType.ATTACK).get(), 1e-6);
+
+        DamageElement breakElement = outerFlame.getStanceWeak().stream().findFirst()
+                .orElseThrow(() -> new AssertionError("8003020 must have a weakness for the break path"));
+        battle.reduceToughness(victim, outerFlame, breakElement, outerFlame.getMaxStance(), null);
+        Assertions.assertTrue(outerFlame.isBroken(), "the actual break event must have fired");
+        Assertions.assertEquals(1, outerFlame.getResources().value("phase_flag"));
+        Assertions.assertEquals(0, outerFlame.getResources().value("xp_fire_elite_burning_modifier_2"));
+        Assertions.assertEquals(0, outerFlame.getResources().value("stance_break_sign"));
+        Assertions.assertEquals(0, outerFlame.getBuffManager().stacksOf("internal:8003020/molten_layers"));
+        Assertions.assertEquals(baseAttack, outerFlame.getAttribute(AttributeType.ATTACK).get(), 1e-6,
+                "break removes the named attack-up modifier together with all of its layers");
+        Assertions.assertEquals(800302001, outerFlame.nextActionSkill().getSourceId(),
+                "after break the enemy opens again on the calm-phase rotation");
     }
 
     @Test

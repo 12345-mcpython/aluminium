@@ -1,6 +1,6 @@
 {
   "schema": 2,
-  "_note": "状态 / 层数 / 资源名的**身份表**（唯一声明点，守卫是 `StateNameRegistryTest`）。⚠ 身份是 **(owner, name)**，不是 name：实测「充能」被 **8 个互不相同的机制**用着（上限 3/3/4/8/8/10/10/100/无上限），「结界」是 7 个角色各自的领域 —— 只按名字建表会把它们合成一个，而这正是本地化层最受不了的混淆。\n\n`owner` 三选一：`battle`（战斗模型自己的词汇：控制类、持续伤害、击破、秘技、欢愉子系统 —— 谁上场都用，所以没有归属）、一个 4 位 cid（该角色的术语，**专名与复用词都算**）、`internal`（本项目自造的记账计数器，没有显示语义）。`kind` 跟随 owner（battle / char / internal）。`used_by` 列出真正用到这条身份的文件（跨文件借用，如 1415 用 1412 的「充能」）。`key` 是将来取代中文名的 ASCII 身份：`battle` 现在就必须有，其余等该族迁移时再补；**键一旦等于名字，必须保留 `zh`**。\n\n守卫逐文件**结构化**扫描（只读 `when` 与 `do` 的字段，不读 `_note` / `source` / `_gaps` 散文），每个 (文件, 名字) 必须**恰好**对应一条身份。",
+  "_note": "状态 / 层数 / 资源名的**身份表**（唯一声明点，守卫是 `StateNameRegistryTest`）。⚠ 身份是 **(owner, name)**，不是 name：实测「充能」被 **8 个互不相同的机制**用着（上限 3/3/4/8/8/10/10/100/无上限），「结界」是 7 个角色各自的领域 —— 只按名字建表会把它们合成一个，而这正是本地化层最受不了的混淆。\n\n`owner` 三选一：`battle`（战斗模型自己的词汇：控制类、持续伤害、击破、秘技、欢愉子系统 —— 谁上场都用，所以没有归属）、一个 content id（4 位角色/光锥/遗器或 7 位敌人的术语，**专名与复用词都算**）、`internal`（本项目自造的记账计数器，没有显示语义）。`kind` 跟随 owner（battle / char / internal）。`used_by` 列出真正用到这条身份的文件（跨文件借用，如 1415 用 1412 的「充能」）。`key` 是将来取代中文名的 ASCII 身份：`battle` 现在就必须有，其余等该族迁移时再补；**键一旦等于名字，必须保留 `zh`**。\n\n守卫逐文件**结构化**扫描（只读 `when` 与 `do` 的字段，不读 `_note` / `source` / `_gaps` 散文），每个 (文件, 名字) 必须**恰好**对应一条身份。",
   "entries": [
     {
       "name": "break:weakness",
@@ -5048,6 +5048,56 @@
       ],
       "zh": "献予「负世」之诗读到的每点溢出暴伤基点",
       "key": "char:1408/ode_crit_damage_step"
+    },
+    {
+      "name": "phase_flag",
+      "owner": "8003020",
+      "kind": "char",
+      "used_by": [
+        "8003020"
+      ],
+      "zh": "灼煌自燃阶段",
+      "key": "monster:8003020/phase_flag"
+    },
+    {
+      "name": "xp_fire_elite_burning_modifier_2",
+      "owner": "8003020",
+      "kind": "char",
+      "used_by": [
+        "8003020"
+      ],
+      "zh": "灼煌自燃",
+      "key": "monster:8003020/self_ignition"
+    },
+    {
+      "name": "stance_break_sign",
+      "owner": "8003020",
+      "kind": "char",
+      "used_by": [
+        "8003020"
+      ],
+      "zh": "灼煌击破标志",
+      "key": "monster:8003020/stance_break_sign"
+    },
+    {
+      "name": "XP_Elite_Fire_Skill07_AttackUp_Modifier",
+      "owner": "8003020",
+      "kind": "char",
+      "used_by": [
+        "8003020"
+      ],
+      "zh": "灼煌熔聚攻击力提高",
+      "key": "monster:8003020/molten_attack_up"
+    },
+    {
+      "name": "internal:8003020/molten_layers",
+      "owner": "8003020",
+      "kind": "internal",
+      "used_by": [
+        "8003020"
+      ],
+      "zh": "灼煌熔聚攻击力提高层数记账",
+      "key": "internal:8003020/molten_layers"
     }
   ]
 }
