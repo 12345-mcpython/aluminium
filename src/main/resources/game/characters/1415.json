@@ -1,7 +1,12 @@
 {
   "schema": 1,
   "character": 1415,
-  "skill_levels": {"COMMON": 6, "SKILL": 10, "TALENT": 10, "ULTRA": 10},
+  "skill_levels": {
+    "COMMON": 6,
+    "SKILL": 10,
+    "TALENT": 10,
+    "ULTRA": 10
+  },
   "_status": "implemented",
   "_note": "本文件说明自己的数字来自哪一行（M-32）。`skill_levels`：COMMON 6（普攻），SKILL/TALENT/ULTRA 10。\n本角色（忆灵 + 结界）的规则主体已落地：终结技（召唤德谬歌/立即额外回合/激活队友终结技/进入往昔的涟漪/强化普攻/暴击率/永久结界/单场一次）与强化终结技、天赋的追忆阈值与未来循环及溢出、战技结界与真伤骑手、秘技展开结界、三条行迹、六个星魂、忆灵技能 1（花与箭的舞曲）与真我弹射、忆灵技能 2 的非黄金裔增伤分支与黄金裔专属 Ode 路由、忆灵技能 3 的生命上限光环、生命值百分比联动、界外（`out_of_bounds`：双方无法主动选中）与持续效果减 1；黄金裔的专属 Ode 技能由目标侧规则实现。每个条款的写法、出处与判据见对应规则。\n所有条款均已落地；`_gaps` 为空。",
   "resources": [
@@ -232,6 +237,50 @@
       "_note": "「**结界持续期间**，我方全体目标**每造成 1 次伤害**，都会再额外造成 1 次**等同于原伤害 24%** 的**真实伤害**」—— ① 事件 **`DAMAGE_SETTLED`** ✓（结算**之后** ✓、**施加侧** ✓、双阵营 ✓ ⇒ 打敌人时我方读得到 ✓）；② 条件 **`self has_state 结界`** ✓（结界在**她自己**身上 ✓ —— 不是 `target` ✗）＋ **`actor is_ally`** ✓（「**我方全体**目标」✓）；③ 份额 **`scale: original_damage`** ✓ ＋ **`percent_from_skill_param: \"SKILL:0\"`**（从昔涟自己的战技行读；Lv10 = 24%，E5 的 +2 级读到 Lv12 = 26.4%）✓（= amount ÷ 触发实例自己的区因子 ✓，一条除法，2026-10-02 验证 ✓）；④ ⭐ **`damage_type: \"TRUE\"`** ✓ ⇒ **真实伤害真的跳过所有区** ✓（`applyTrueDamage` ✓，2026-10-02 接上 ✓）—— ⚠ `element` 是**必填** ✓（这条不指任何技能行 ✓），而真伤害**不看元素区** ✓ ⇒ 写她的冰属性 ✓；⑤ **`damage_is_attack` 是承重护栏** ✓：这 1 次是**附加伤害** ✓ 而它**自己**也满足前两条 ✓ ⇒ 没有它就会**递归到 8 层** ✓（与 1003 星魂 6 那条不同：那条另有 `from_skill ULTRA` 可以独立排除骑手 ✓，本条**没有** ⇒ 这条护栏在这里**不可省** ✓）。✅ 「达到上限后还可最多溢出至 27 点」已由资源 `char:1415/remembrance` 的 `max: 24, overflow: 3` 落地。 `percent_per_ally_state` / `ally_state_cap` / `ally_states` 现在只属于星魂 2 的 `eidolon2_zone_pays_six_per_marked_ally`（`min_eidolon: 2`）；本规则是 E0/E1 的 24% 基准（`max_eidolon: 1`）。此前这组字段误挂在基准规则上，导致 E0 也按每名标记 +6%；本轮拆开并各自加门。判据 `CyreneCombatTest#everyAllyHitGetsATrueRiderOfTwentyFourPercent`（基准）与 `CyreneCombatTest#theZoneRiderStaysAtTwentyFourPercentBeforeEidolonTwo`（E0 对照）；E2 的 0/1/2/3/4 标记判据在 `CyreneCombatTest#theZonePaysSixPercentPerMarkedAlly`；E5 的 +2 级从行读出的 0.264 加两标记 0.12 = 0.384 由 `CyreneCombatTest#theEidolonTwoZoneRiderFollowsTheRaisedSkillRow` 判。"
     },
     {
+      "id": "memosprite_skill_two_marks_its_recipient",
+      "_status": "implemented",
+      "on": "CAST_SETUP",
+      "when": [
+        "actor is_my_summon",
+        "from_skill_id == 2",
+        "target is_ally",
+        "!target is_summon",
+        {
+          "type": "entity",
+          "entity": "target",
+          "json": {
+            "cid_in": [
+              1402,
+              1403,
+              1404,
+              1405,
+              1406,
+              1407,
+              1408,
+              1409,
+              1410,
+              1412,
+              1413,
+              1414,
+              1415,
+              8007,
+              8008
+            ]
+          }
+        }
+      ],
+      "do": [
+        {
+          "op": "APPLY_BUFF",
+          "buff": "char:1415/ode_received",
+          "permanent": true,
+          "target": "target"
+        }
+      ],
+      "source": "1415 昔涟 星魂2 十三种光彩，倒映明天: 「每有1名不同的我方角色获得德谬歌忆灵技的增益效果，我方目标通过战技的结界造成的真实伤害倍率提高6%，最多提高24%。」原 Ability 的 `MServant_CyreneServant_00_AmazingBuff` OnStack 在 `ByRankActivated(523552506)` 下给持有者加 `MServant_Cyrene_00_Rank02_ThanksGift`，其 OnCreate 把忆灵上的 `CurAmazingCount` +1（同时给昔涟重新挂 Rank02_1）；星魂2 的计数就是这个跨角色的『获得过增益』人数，不是固定几位角色。",
+      "_note": "⭐ 2026-12-24 录制 20261224_165717_154 的修法：原实现只用三个写死的状态 `char:1409/ode_to_sky` / `char:1415/ode_to_years` / `char:1415/ode_to_true_self`（旧录制队伍恰好 1409/1413/1415 三人），碰到 1408/1412/1515/1512 这类队伍就数不到别人（录制里 True 骑手在 cast39 后是 36% = 24 + 6×2、cast42 后是 42% = 24 + 6×3；那些是 1412/1408 拿到了德谬歌忆灵技的增益）。现在给『目标是被技能2施加增益的黄金裔队友』挂通用标记 `char:1415/ode_received`；eidolon2 的 ally_states 同时认它和旧三态（旧测试/旧队仍按旧态）。判据 `CyreneCombatTest#theEidolonTwoCountsGenericAlliesWhoReceivedTheMemospriteGift`。"
+    },
+    {
       "on": "DAMAGE_SETTLED",
       "id": "eidolon2_zone_pays_six_per_marked_ally",
       "_status": "implemented",
@@ -270,13 +319,14 @@
           "ally_states": [
             "char:1409/ode_to_sky",
             "char:1415/ode_to_years",
-            "char:1415/ode_to_true_self"
+            "char:1415/ode_to_true_self",
+            "char:1415/ode_received"
           ],
           "percent_from_skill_param": "SKILL:0"
         }
       ],
       "source": "1415 昔涟 星魂 2 十三种光彩，倒映明天:「每有1名不同的我方角色获得德谬歌忆灵技的增益效果，我方目标通过战技的结界造成的真实伤害倍率提高6%，最多提高24%。」 参数 = [12, 0, 0.06, 0.24]",
-      "_note": "「每有 1 名**不同的我方角色**获得德谬歌忆灵技的**增益效果**，我方目标通过战技的结界造成的**真实伤害倍率提高 6%**，最多提高 **24%**」—— 本条是**星魂 2**（`min_eidolon: 2`）：基准份额与 `zone_true_damage_rider` 同样从 `SKILL:0` 读（Lv10 = 24%，E5 的 +2 级 = 26.4%），每名不同同伴 +6%，封顶 4 人。计数状态 `char:1409/ode_to_sky` / `char:1415/ode_to_years` / `char:1415/ode_to_true_self` 由 `memosprite_ode_marks_the_allies_it_buffs` 在德谬歌施放忆灵技槽 1 时挂上；`percent_per_ally_state` / `ally_state_cap` 是计数读数。⚠ 拆门理由：这组字段原先误挂在基准规则上 ⇒ E0 也会按标记提高，本轮修正。判据 `CyreneCombatTest#theZonePaysSixPercentPerMarkedAlly`，E0 对照 `CyreneCombatTest#theZoneRiderStaysAtTwentyFourPercentBeforeEidolonTwo`；E5 的 +2 级由 `CyreneCombatTest#theEidolonTwoZoneRiderFollowsTheRaisedSkillRow` 判（引擎的 `percent_per_ally_state` 现在从行/提供者解析基础份额，再加每名同伴的份额）。"
+      "_note": "「每有 1 名**不同的我方角色**获得德谬歌忆灵技的**增益效果**，我方目标通过战技的结界造成的**真实伤害倍率提高 6%**，最多提高 **24%**」—— 本条是**星魂 2**（`min_eidolon: 2`）：基准份额与 `zone_true_damage_rider` 同样从 `SKILL:0` 读（Lv10 = 24%，E5 的 +2 级 = 26.4%），每名不同同伴 +6%，封顶 4 人。计数状态 `char:1409/ode_to_sky` / `char:1415/ode_to_years` / `char:1415/ode_to_true_self` 由 `memosprite_ode_marks_the_allies_it_buffs` 在德谬歌施放忆灵技槽 1 时挂上；`percent_per_ally_state` / `ally_state_cap` 是计数读数。⚠ 拆门理由：这组字段原先误挂在基准规则上 ⇒ E0 也会按标记提高，本轮修正。判据 `CyreneCombatTest#theZonePaysSixPercentPerMarkedAlly`，E0 对照 `CyreneCombatTest#theZoneRiderStaysAtTwentyFourPercentBeforeEidolonTwo`；E5 的 +2 级由 `CyreneCombatTest#theEidolonTwoZoneRiderFollowsTheRaisedSkillRow` 判（引擎的 `percent_per_ally_state` 现在从行/提供者解析基础份额，再加每名同伴的份额）。  ⭐ 2026-12-24：加入通用 `char:1415/ode_received`（技能2给黄金裔队友 / 召来忆灵给昔涟挂）；原先只认三个固定 cid 状态，遇到录制 20261224_165717_154 的 1408/1412/1415/1512 队伍数不到 1412/1408。"
     },
     {
       "on": "BATTLE_START",
@@ -401,7 +451,7 @@
         }
       ],
       "source": "1415 昔涟 终结技 诗的「◦」誓约的「∞」 (141503/141504): 「召唤忆灵 德谬歌…单场战斗中只能施放 1 次。」",
-        "_note": "「**召唤忆灵 德谬歌**」⇒ `ULT_CAST` ⇒ **`SUMMON`** ✓；面板在 `resources/memosprites/1415.json` ✓。⭐ 同句的其余从句已由 `ult_enters_the_ripple_and_sharpens` 逐条落地：额外回合（`INSERT_ACTION`，判据 `CyreneCombatTest#theUltimateGivesDemiurgeItsExtraTurnImmediately`）、激活全体队友的终结技、进入【往昔的涟漪】与强化普攻、双方暴击率提高、展开无持续时间的结界；本规则只负责召唤。单场一次由终结技的 once-per-battle 门实现（判据 `CyreneCombatTest#theUltimateIsCastableOnceInABattle`）。"
+      "_note": "「**召唤忆灵 德谬歌**」⇒ `ULT_CAST` ⇒ **`SUMMON`** ✓；面板在 `resources/memosprites/1415.json` ✓。⭐ 同句的其余从句已由 `ult_enters_the_ripple_and_sharpens` 逐条落地：额外回合（`INSERT_ACTION`，判据 `CyreneCombatTest#theUltimateGivesDemiurgeItsExtraTurnImmediately`）、激活全体队友的终结技、进入【往昔的涟漪】与强化普攻、双方暴击率提高、展开无持续时间的结界；本规则只负责召唤。单场一次由终结技的 once-per-battle 门实现（判据 `CyreneCombatTest#theUltimateIsCastableOnceInABattle`）。"
     },
     {
       "on": "INSERTED_CAST_END",
@@ -422,7 +472,9 @@
       "id": "summoned_clears_every_control",
       "_status": "implemented",
       "on": "SUMMONED",
-      "when": ["actor is_my_summon"],
+      "when": [
+        "actor is_my_summon"
+      ],
       "do": [
         {
           "op": "DISPEL",
@@ -434,10 +486,30 @@
       "_note": "⭐ 原句**没有任何数值**（参数表是空的）。⭐ 门是 `actor is_my_summon`（**实测**：`SUMMONED` 的 `actor` 是**被召唤者**，而本文件的 `self` 是它的**主人** —— 所以 `actor == self` 永远不成立）。⭐ “**所有**控制类”是**按类别扫**（`AbstractBuff.debuffClass()`）。"
     },
     {
+      "id": "memosprite_arrival_marks_cyrene",
+      "_status": "implemented",
+      "on": "SUMMONED",
+      "when": [
+        "actor is_my_summon"
+      ],
+      "do": [
+        {
+          "op": "APPLY_BUFF",
+          "buff": "char:1415/ode_received",
+          "permanent": true,
+          "target": "self"
+        }
+      ],
+      "source": "1415 昔涟 忆灵技能 01「你好，世界♪」的 PassiveSkill01.OnStart 给 CasterSummoner 加了 `MServant_CyreneServant_00_AmazingBuff`（其 OnStack 在星魂2 下同样把 CurAmazingCount +1）。",
+      "_note": "⭐ 录制里 1415 在忆灵被她自身召唤（cast19 终结技）之后也被计入星魂2 的人数（cast39 时 24%→36% 的 +12 是 1412 与她两位）；但她尚未召唤忆灵前不计数（最早的 True 仍是 24%）。在 SUMMONED 时给自己挂通用标记即可。"
+    },
+    {
       "id": "after_it_casts_every_ongoing_effect_shortens_by_one",
       "_status": "implemented",
       "on": "CAST_SETUP",
-      "when": ["actor is_my_summon"],
+      "when": [
+        "actor is_my_summon"
+      ],
       "do": [
         {
           "op": "EXTEND_BUFF",
@@ -453,7 +525,10 @@
       "id": "memosprite_ode_of_sky_stacks_hyacine_when_it_casts",
       "_status": "implemented",
       "on": "CAST_SETUP",
-      "when": ["actor is_my_summon", "from_skill_id == 19"],
+      "when": [
+        "actor is_my_summon",
+        "from_skill_id == 19"
+      ],
       "do": [
         {
           "op": "ADD_STACK",
@@ -471,7 +546,11 @@
       "id": "true_self_ode_marks_cyrene",
       "_status": "implemented",
       "on": "CAST_SETUP",
-      "when": ["target == self", "actor is_my_summon", "from_skill_id == 26"],
+      "when": [
+        "target == self",
+        "actor is_my_summon",
+        "from_skill_id == 26"
+      ],
       "do": [
         {
           "op": "APPLY_BUFF",
@@ -731,7 +810,10 @@
       "id": "true_self_ode_extra_ice_hit",
       "_status": "implemented",
       "on": "CAST_SETUP",
-      "when": ["actor is_my_summon", "from_skill_id == 1"],
+      "when": [
+        "actor is_my_summon",
+        "from_skill_id == 1"
+      ],
       "do": [
         {
           "op": "DAMAGE",
@@ -958,7 +1040,10 @@
       "id": "memosprite_ode_marks_the_allies_it_buffs",
       "_status": "implemented",
       "on": "CAST_SETUP",
-      "when": ["actor is_my_summon", "from_skill_id == 1"],
+      "when": [
+        "actor is_my_summon",
+        "from_skill_id == 1"
+      ],
       "do": [
         {
           "op": "ADD_STACK",
@@ -982,7 +1067,7 @@
         }
       ],
       "source": "1415 忆灵技能 11/16/18：「德谬歌施放忆灵技时，使风堇获得 2 层【献予「天空」之诗】」（§11）、「整场生效，对长夜月施放后…」（§16）、「…德谬歌被召唤时，使德谬歌获得 1 点【故事】」（§18）。星魂 2 数「每有 1 名不同的我方角色获得德谬歌忆灵技的增益效果」⇒ 这里按 cid 施加三份**已存在的** ode 状态，**不给知更鸟•晴歌**（他没有对应的诗）。",
-      "_note": "⚠ 这三份 ode 各自的**效果**由别的规则负责（`sky_ode_*` 在 1409、`time_ode_*` 在 1413、`true_self_ode_*` 在 1415）；本条只负责「谁拿到过」，供星魂 2 计数。⚠ 「献予「天空」之诗」本来就是可叠层的（2 层/次），所以计数时按`hasState || stacksOf > 0` 任一成立即可。"
+      "_note": "⚠ 这三份 ode 各自的**效果**由别的规则负责（`sky_ode_*` 在 1409、`time_ode_*` 在 1413、`true_self_ode_*` 在 1415）；本条只负责「谁拿到过」，供星魂 2 计数。⚠ 「献予「天空」之诗」本来就是可叠层的（2 层/次），所以计数时按`hasState || stacksOf > 0` 任一成立即可。  ⚠ 2026-12-24：本条是旧的三态 mark（仍保留给旧判据/1409/1413 的旧态）；星魂2 的『不同角色』泛化计数现在由 `memosprite_skill_two_marks_its_recipient` + `memosprite_arrival_marks_cyrene` 的 `char:1415/ode_received` 提供。"
     },
     {
       "on": "BATTLE_START",
@@ -1333,7 +1418,10 @@
       "id": "eidolon4_minuet_raises_the_bounce_multiplier",
       "_status": "implemented",
       "min_eidolon": 4,
-      "when": ["actor is_my_summon", "from_skill_id == 1"],
+      "when": [
+        "actor is_my_summon",
+        "from_skill_id == 1"
+      ],
       "do": [
         {
           "op": "GAIN_RESOURCE",
@@ -1349,7 +1437,10 @@
       "on": "ULT_CAST",
       "id": "enhanced_ultimate_gives_demiurge_an_extra_turn",
       "_status": "implemented",
-      "when": ["actor == self", "from_skill_id == 14"],
+      "when": [
+        "actor == self",
+        "from_skill_id == 14"
+      ],
       "do": [
         {
           "op": "INSERT_ACTION",
@@ -1363,7 +1454,9 @@
       "on": "SUMMONED",
       "id": "memosprite_presence_raises_health_caps",
       "_status": "implemented",
-      "when": ["actor is_my_summon"],
+      "when": [
+        "actor is_my_summon"
+      ],
       "do": [
         {
           "op": "MODIFY_ATTR",
@@ -1408,7 +1501,23 @@
             "type": "entity",
             "entity": "target",
             "json": {
-              "cid_in": [1402, 1403, 1404, 1405, 1406, 1407, 1408, 1409, 1410, 1412, 1413, 1414, 1415, 8007, 8008]
+              "cid_in": [
+                1402,
+                1403,
+                1404,
+                1405,
+                1406,
+                1407,
+                1408,
+                1409,
+                1410,
+                1412,
+                1413,
+                1414,
+                1415,
+                8007,
+                8008
+              ]
             }
           }
         }

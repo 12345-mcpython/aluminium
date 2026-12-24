@@ -5008,6 +5008,46 @@
       ],
       "zh": "切分音共享回合计时",
       "key": "char:1515/syncopation_timer"
+    },
+    {
+      "name": "char:1415/ode_received",
+      "owner": "1415",
+      "kind": "char",
+      "used_by": [
+        "1415"
+      ],
+      "zh": "获得过德谬歌忆灵技的增益效果",
+      "key": "char:1415/ode_received"
+    },
+    {
+      "name": "char:1408/ode_crit_rate",
+      "owner": "1408",
+      "kind": "char",
+      "used_by": [
+        "1408"
+      ],
+      "zh": "献予「负世」之诗读到的暴击率基点",
+      "key": "char:1408/ode_crit_rate"
+    },
+    {
+      "name": "char:1408/ode_fire_share",
+      "owner": "1408",
+      "kind": "char",
+      "used_by": [
+        "1408"
+      ],
+      "zh": "献予「负世」之诗读到的火附伤份额基点",
+      "key": "char:1408/ode_fire_share"
+    },
+    {
+      "name": "char:1408/ode_crit_damage_step",
+      "owner": "1408",
+      "kind": "char",
+      "used_by": [
+        "1408"
+      ],
+      "zh": "献予「负世」之诗读到的每点溢出暴伤基点",
+      "key": "char:1408/ode_crit_damage_step"
     }
   ]
 }

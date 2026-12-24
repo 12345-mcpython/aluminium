@@ -8,7 +8,7 @@
     "ULTRA": 10
   },
   "_status": "partial",
-  "_note": "（原 `level_convention` 规则的 `_note`，2026-12-02 随 `skill_levels` 迁移并入 `_gaps`：其中「本文件说明自己的数字来自哪一行」那部分已由 `skill_levels` 取代，其余是登记。）\n本文件说明自己的数字来自哪一行（M-32）。⭐⭐ **CORRECTED（2026-10-19 逐句核）这张登记表曾经整片过时** ✗ —— 它写于那几批出货**之前**，而其中多项此后**已经落地** ✓（各条 note 里都记着 ✓）⇒ 现在按**逐项核过的现状**重写 ✓：点了规则 id 的 = 已出货 ✓，没点的 = **仍开** ✓。① **变身** ✓ 已出货（`ult_transformation`：`APPLY_BUFF 变身` ＋ 倒计时 ＋ 属性块 ＋ 免疫控制 ✓）—— ⚠ 仍开：境界【时墟铁墓】✗、**其他队友离场且无法行动** ✗、**敌方全体始终拥有物理属性弱点** ✗。② **额外回合** ✓ 已出货：「**8 个**」由**资源「额外回合计数」（上限 8）** ＋ `countdown_turn_counts` 数它 ＋ `last_countdown_turn_ends_the_transformation` 在第 8 次结束变身表达 ✓（⚠ 「永续的燃烧」在场时不结束 ✓，见那条的否定门 ✓）—— ⚠ 仍开：「**不会进入自己的回合**」✗、**速度基数可改写** ✗（现在是字面量 `speed: 59.4` ＝ 面板 99 × 60% ✓，而星魂 1 要抬到 66% ⇒ **不跟随** ✗）。③ **最后一击** ✗ 仍开（960% 均分 ✗ ＋ 触发时机 ✗ ＋ 「每剩余 1 个额外回合减少原倍率的 12.50%」✗）。④ **天赋的进入条件** ✓ 两半都已出货（`talent_coreflame_on_being_targeted` ＋ `talent_crit_damage_when_ally_targets_her` ✓）—— ⚠ **近似**：「成为技能目标」用 `SKILL_CAST` ＋ `target == self` ✓（引擎**没有**「我被某个技能指为目标」这个事件 ✗）。⑤ **强化天赋** ✓ 已出货：攻击力 +80% ／ 生命上限 +270% ／ 穿透 +20% ／ 免疫控制（`ult_transformation` ✓）、施放攻击后回复 20% 生命上限（`transformation_heals_on_attack` ✓）、**受到致命攻击时回复 25%**（`transformation_survives_a_lethal_hit` ✓ —— 数值由**本会话**从 20% 订正为 25% ✓）、变身结束时我方全体速度 +15% 持续 1 回合（`transformation_end_speeds_the_party` ✓）—— ⚠ 仍开：「**并立即发动最后一击**」✗、12.50% 的衰减 ✗。⑥ **行迹**：文档列了**三条** ✓（`:376`~`:378`）—— 1408101 【行向世界终点】✓ 已出货（`trace_worlds_end_one_seed_at_battle_start` ＋ `trace_worlds_end_three_seeds` ✓）、1408103 【照见英雄本色】✓ 已出货（`trace_hero_true_colors_*` 两条 ✓）、1408102 【身承炎炬万千】**前半** ✓ 已出货（`trace_bide_in_flames_raises_his_damage`，2026-10-19 补 ✓）、**后半**（受队友回能时获得 1 点火种）✗ 仍开 —— `ENERGY_GAINED` 不带「谁给的」✓，见那条的 note ✓。⑦ **星魂**（2026-10-19 第三批：E1~E6 逐条核过 ✓；点了规则 id 的 = 已出货，没点的 = **仍开**）：\n  · **E1 后半** ✓ 已出货（`ult_transformation` 的暴伤效果，效果级 `min_eidolon: 1` ✓ —— **本会话**补的，此前 0 星魂也白拿 +50% ✗）；**E1 前半** ✗ 仍开（倒计时速度继承比例 66% 起、每消灭 1 个敌方目标 +1.5%、上限 84% —— 倒计时的速度是**字面量** ✓，词表没有「倒计时速度 = 基础速度 × 一个会变的份额」✗）。\n  · **E2 前半** ✓ 已出货（`ult_transformation` 的穿透效果，效果级 `min_eidolon: 2` ✓ —— **本批次**补的，此前记成行迹 ⇒ 0 星魂白拿 +20% ✗）；**E2 后半** ✗ 仍开（「单次施放【支柱•死星天裁】消耗【毁伤】达到 4 点时获得 1 个额外回合」—— 引擎没有「这次施放花掉多少【毁伤】」这个读数 ✗）。\n  · **E3** ✓ 已出货（`eidolon3_ultra_and_common_levels`）；`140808`（槽 8 强化普攻 +1）**写不了** ✗ （槽 8 没有 `SkillType` ✗）。\n  · **E4** ✗ **仍开，且不是「少一句」而是整条依赖未建模** ✓：「施放【灾厄•弑魂焚诏】时，额外获得 #1 = 4 层【弑魂之炽】」—— 【弑魂之炽】本身（`skills.json` 140809 那一句的四条从句：受伤 -75%、每次敌方行动 +1 层、行动完毕的反击与其额外 4 次伤害、解除）**一条规则都没有** ✗，全库**一次**都没出现过「弑魂之炽」这个名字 ✓（`characters/` 与 `memosprites/` 全扫 ✓）⇒ 「额外获得 4 层」无处可加 ✓，**如实登记** ✓。\n  · **E5** ✓ 已出货（`eidolon5_skill_and_talent_levels`）；`140805`／`140809`／`140811` **写不了** ✗（三者都没有 `SkillType` ✗）。\n  · **E6** ✓ **三句全部已出货**（`eidolon6_unbounded_coreflame_overflow` ／ `eidolon6_six_coreflame_at_battle_start` ／ `eidolon6_stardeath_verdict_true_damage`）—— 判据 `PhainonEidolonSixTest`（三条各一端 ＋ 变异验证 ✓）。 ⚠ **普攻钉第 6 行，其余三槽第 10 行**：文档里每个角色的普攻都写「100% 攻击力」，而普攻表的**第 6 行**才是 1.0（第 10 行是 1.4）—— 逐角色比对，文档数值全部等于第 6 行（AGENT §0.2 第 29 条）。",
+  "_note": "（原 `level_convention` 规则的 `_note`，2026-12-02 随 `skill_levels` 迁移并入 `_gaps`：其中「本文件说明自己的数字来自哪一行」那部分已由 `skill_levels` 取代，其余是登记。）\n本文件说明自己的数字来自哪一行（M-32）。⭐⭐ **CORRECTED（2026-10-19 逐句核）这张登记表曾经整片过时** ✗ —— 它写于那几批出货**之前**，而其中多项此后**已经落地** ✓（各条 note 里都记着 ✓）⇒ 现在按**逐项核过的现状**重写 ✓：点了规则 id 的 = 已出货 ✓，没点的 = **仍开** ✓。① **变身** ✓ 已出货（`ult_transformation`：`APPLY_BUFF 变身` ＋ 倒计时 ＋ 属性块 ＋ 免疫控制 ✓）—— ⚠ 仍开：境界【时墟铁墓】✗、**其他队友离场且无法行动** ✗、**敌方全体始终拥有物理属性弱点** ✗。② **额外回合** ✓ 已出货：「**8 个**」由**资源「额外回合计数」（上限 8）** ＋ `countdown_turn_counts` 数它 ＋ `last_countdown_turn_ends_the_transformation` 在第 8 次结束变身表达 ✓（⚠ 「永续的燃烧」在场时不结束 ✓，见那条的否定门 ✓）—— ⚠ 仍开：「**不会进入自己的回合**」✗、**速度基数可改写** ✗（现在是字面量 `speed: 59.4` ＝ 面板 99 × 60% ✓，而星魂 1 要抬到 66% ⇒ **不跟随** ✗）。③ **最后一击** ✓ 2026-12-24 录制落地（`last_extra_turn_last_hit` ＋ `transformation_survives_a_lethal_hit` 的后半；`split:true` 均分、`ordinary:true`、`cast_category:ULTRA`；伤害倍率 = #1 × (1−0.125×剩余额外回合)，最后额外回合时剩余 0 ⇒ 满倍率；`skills.json` 140803 的即时伤害由 `skill_effects.json` 的 `Rules` 关掉）。④ **天赋的进入条件** ✓ 两半都已出货（`talent_coreflame_on_being_targeted` ＋ `talent_crit_damage_when_ally_targets_her` ✓）—— ⚠ **近似**：「成为技能目标」用 `SKILL_CAST` ＋ `target == self` ✓（引擎**没有**「我被某个技能指为目标」这个事件 ✗）。⑤ **强化天赋** ✓ 已出货：攻击力 +80% ／ 生命上限 +270% ／ 穿透 +20% ／ 免疫控制（`ult_transformation` ✓）、施放攻击后回复 20% 生命上限（`transformation_heals_on_attack` ✓）、**受到致命攻击时回复 25%**（`transformation_survives_a_lethal_hit` ✓ —— 数值由**本会话**从 20% 订正为 25% ✓）、变身结束时我方全体速度 +15% 持续 1 回合（`transformation_end_speeds_the_party` ✓）—— ✅ 「立即发动最后一击」与每剩余 1 个额外回合 −12.5% 已由 `transformation_survives_a_lethal_hit` 落地（2026-12-24）。⑥ **行迹**：文档列了**三条** ✓（`:376`~`:378`）—— 1408101 【行向世界终点】✓ 已出货（`trace_worlds_end_one_seed_at_battle_start` ＋ `trace_worlds_end_three_seeds` ✓）、1408103 【照见英雄本色】✓ 已出货（`trace_hero_true_colors_*` 两条 ✓）、1408102 【身承炎炬万千】**前半** ✓ 已出货（`trace_bide_in_flames_raises_his_damage`，2026-10-19 补 ✓）、**后半**（受队友回能时获得 1 点火种）✗ 仍开 —— `ENERGY_GAINED` 不带「谁给的」✓，见那条的 note ✓。⑦ **星魂**（2026-10-19 第三批：E1~E6 逐条核过 ✓；点了规则 id 的 = 已出货，没点的 = **仍开**）：\n  · **E1 后半** ✓ 已出货（`ult_transformation` 的暴伤效果，效果级 `min_eidolon: 1` ✓ —— **本会话**补的，此前 0 星魂也白拿 +50% ✗）；**E1 前半** ✗ 仍开（倒计时速度继承比例 66% 起、每消灭 1 个敌方目标 +1.5%、上限 84% —— 倒计时的速度是**字面量** ✓，词表没有「倒计时速度 = 基础速度 × 一个会变的份额」✗）。\n  · **E2 前半** ✓ 已出货（`ult_transformation` 的穿透效果，效果级 `min_eidolon: 2` ✓ —— **本批次**补的，此前记成行迹 ⇒ 0 星魂白拿 +20% ✗）；**E2 后半** ✗ 仍开（「单次施放【支柱•死星天裁】消耗【毁伤】达到 4 点时获得 1 个额外回合」—— 引擎没有「这次施放花掉多少【毁伤】」这个读数 ✗）。\n  · **E3** ✓ 已出货（`eidolon3_ultra_and_common_levels`）；`140808`（槽 8 强化普攻 +1）**写不了** ✗ （槽 8 没有 `SkillType` ✗）。\n  · **E4** ✗ **仍开，且不是「少一句」而是整条依赖未建模** ✓：「施放【灾厄•弑魂焚诏】时，额外获得 #1 = 4 层【弑魂之炽】」—— 【弑魂之炽】本身（`skills.json` 140809 那一句的四条从句：受伤 -75%、每次敌方行动 +1 层、行动完毕的反击与其额外 4 次伤害、解除）**一条规则都没有** ✗，全库**一次**都没出现过「弑魂之炽」这个名字 ✓（`characters/` 与 `memosprites/` 全扫 ✓）⇒ 「额外获得 4 层」无处可加 ✓，**如实登记** ✓。\n  · **E5** ✓ 已出货（`eidolon5_skill_and_talent_levels`）；`140805`／`140809`／`140811` **写不了** ✗（三者都没有 `SkillType` ✗）。\n  · **E6** ✓ **三句全部已出货**（`eidolon6_unbounded_coreflame_overflow` ／ `eidolon6_six_coreflame_at_battle_start` ／ `eidolon6_stardeath_verdict_true_damage`）—— 判据 `PhainonEidolonSixTest`（三条各一端 ＋ 变异验证 ✓）。 ⚠ **普攻钉第 6 行，其余三槽第 10 行**：文档里每个角色的普攻都写「100% 攻击力」，而普攻表的**第 6 行**才是 1.0（第 10 行是 1.4）—— 逐角色比对，文档数值全部等于第 6 行（AGENT §0.2 第 29 条）。",
   "_gaps": [
     "⭐ **秘技的战斗内效果已全部落地，只余地图层（不建模）**：`technique_energy_and_skill_point` 补上获得 2 点【毁伤】，并把回能 / 毁伤 / 战技点三个数改为读秘技行（`TECHNIQUE:2/1/3`）；`technique_hits_every_enemy_each_wave` 在每波 `WAVE_START` 且持有 `sys:technique` 时对敌方全体造成槽7 #1 的 200% 攻击力物理伤害并按槽7 `stance_list.single` 的 60 削韧（受弱点门限制）。判据 `PhainonKitTest`。⭐ 剩余仅大地图层：队伍中时秘技点上限 +3（是地图秘技点，不是战斗战技点，`RAISE_SKILL_POINT_CAP` 不适用；引擎没有地图秘技点系统）、主动施放耗 2 秘技点、普通敌人立即消灭、未击中不耗点——项目惯例不建模。",
     "⛔ 变身/终结技：境界【时墟铁墓】、其他队友离场且无法行动、敌方始终拥有物理弱点未写",
@@ -35,6 +35,21 @@
       "id": "char:1408/ravage",
       "max": 2147483647,
       "source": "【毁伤】（TextMap 哈希 13175321313076641604 = 毁伤）。⚠ **数据没给上限**（只读到名字与 #9 = 4）⇒ `max` 用 **`Integer.MAX_VALUE`** 表示**不设上限**，不臆造游戏数值。"
+    },
+    {
+      "id": "char:1408/ode_crit_rate",
+      "max": 100000,
+      "source": "1415 昔涟 忆灵技能21「献予「负世」之诗」施放时读到的 #1（暴击率）基点；同一技能的 params[0]。"
+    },
+    {
+      "id": "char:1408/ode_fire_share",
+      "max": 100000,
+      "source": "1415 昔涟 忆灵技能21「献予「负世」之诗」施放时读到的 #4（五发火属性附伤每发份额）基点；同一技能的 params[3]。"
+    },
+    {
+      "id": "char:1408/ode_crit_damage_step",
+      "max": 100000,
+      "source": "1415 昔涟 忆灵技能21「献予「负世」之诗」施放时读到的 #6（每超出1点火种的暴击伤害）基点；同一技能的 params[5]。"
     }
   ],
   "rules": [
@@ -302,6 +317,82 @@
       "_note": "⭐ 2026-10-02：⭐ **倒计时**自己没有剩余回合计数器** ✓（读了 `Countdown` 全文 ✓ 与 `Battle` 的倒计时回合处 ✓）⇒ “钟走完了”**不是引擎时刻** ✗，必须由**内容自己数** ✓（用一个**资源** ✓ —— 它可在条件里读 ✓）。"
     },
     {
+      "id": "last_extra_turn_last_hit",
+      "_status": "implemented",
+      "on": "COUNTDOWN_TURN",
+      "when": [
+        "actor == countdown",
+        "self has_state char:1408/transformation",
+        "self_resource:internal:1408/extra_turn_count >= 8"
+      ],
+      "do": [
+        {
+          "op": "DAMAGE",
+          "scale": "self_attr:ATTACK",
+          "element": "Physical",
+          "target": "all_enemies",
+          "split": true,
+          "ordinary": true,
+          "cast_category": "ULTRA",
+          "stance": 60,
+          "percent_from": {
+            "type": "mul",
+            "inputs": [
+              {
+                "type": "skill_param",
+                "skill": "ULTRA",
+                "index": 0
+              },
+              {
+                "type": "sub",
+                "left": {
+                  "type": "const",
+                  "value": 1
+                },
+                "right": {
+                  "type": "mul",
+                  "inputs": [
+                    {
+                      "type": "const",
+                      "value": 0.125
+                    },
+                    {
+                      "type": "sub",
+                      "left": {
+                        "type": "const",
+                        "value": 8
+                      },
+                      "right": {
+                        "type": "resource",
+                        "resource": "internal:1408/extra_turn_count"
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        },
+        {
+          "op": "DAMAGE",
+          "times": 5,
+          "scale": "self_attr:ATTACK",
+          "percent_from": {
+            "type": "resource",
+            "resource": "char:1408/ode_fire_share",
+            "basis_points": true
+          },
+          "element": "Fire",
+          "target": "random_enemy",
+          "when": [
+            "self has_state char:1408/everlasting_burn"
+          ]
+        }
+      ],
+      "source": "1408 白厄 终结技 永劫燔世，其将背负 (140803): 「…最后的卡厄斯兰那的额外回合开始时立即发动最后一击，造成等同于卡厄斯兰那 #1% 攻击力的物理属性终结技伤害，由敌方全体均分。」",
+      "_note": "⭐ 2026-12-24 录制 20261224_165717_154 落地：index 1451 是 type=Ultimate、damage_percentage=9.6 (=140803 L10 #1)、raw=9.6×ATK、由全体均分（cast62 三敌每敌 26025.60 = 8133×9.6/3）、stance 60（录制余 30 所以 stance_reduced 30）。`split:true` 取全体均分、`ordinary:true` 让它算一次攻击并吃 1415 的 True 骑手、`cast_category:ULTRA` 让它算终结技伤害。这里跑在 `countdown_turn_counts` 之后（count=8）、`last_countdown_turn_ends_the_transformation` / `world_ode_refreshes_the_extra_turns` 之前，所以两个分支都会打且都能看到 count=8。⭐ 「每剩余 1 个额外回合 -12.5%」由 `percent_from` 表达式读 `8 - extra_turn_count`：在最后额外回合开始时剩余 0 ⇒ 满倍率；致命一击分支还剩 8-count 个 ⇒ 按 12.5%×剩余减。最后击杀后还补 5 发世界颂歌火附伤（效果级 when 有永续燃烧才发，因为 ATTACK_FINISHED 不会由规则 DAMAGE 发出）。"
+    },
+    {
       "on": "COUNTDOWN_TURN",
       "id": "last_countdown_turn_ends_the_transformation",
       "when": [
@@ -316,8 +407,8 @@
           "target": "self"
         }
       ],
-      "source": "1408 白厄（文档）：「最后 1 个倒计时回合…**结束变身**」✓（同句的“960% 由敌方全体**均分**”已登记 ✗）",
-      "_note": "⭐ 2026-10-02：用 **`REMOVE_STATE`** ✓ —— 它是**显式移除**那条路 ✓，⭐ **会公告 `STATE_ENDED`** ✓（第 1619 轮实测 ✓）⇒ 所以目标 ① 的“**1408 变身结束**”读者到这里**真正接上** ✓。⚠ 本条规则**必须在计数规则之后** ✓（同一事件上按文件顺序 ✓），否则第 8 次读不到 8 ✗。  ⭐ **2026-10-02 补上的否定门**：「在卡厄斯兰那的额外回合耗尽后**不会结束变身**」。"
+      "source": "1408 白厄（文档）：「最后 1 个倒计时回合…**结束变身**」✓（同句的“960% 由敌方全体**均分**”已由 `last_extra_turn_last_hit` 于 2026-12-24 落地）",
+      "_note": "⭐ 2026-10-02：用 **`REMOVE_STATE`** ✓ —— 它是**显式移除**那条路 ✓，⭐ **会公告 `STATE_ENDED`** ✓（第 1619 轮实测 ✓）⇒ 所以目标 ① 的“**1408 变身结束**”读者到这里**真正接上** ✓。⚠ 本条规则**必须在计数规则之后** ✓（同一事件上按文件顺序 ✓），否则第 8 次读不到 8 ✗。  ⭐ **2026-10-02 补上的否定门**：「在卡厄斯兰那的额外回合耗尽后**不会结束变身**」。  ⭐ 2026-12-24：同句的 960% 均分最后一击已由 `last_extra_turn_last_hit` 在第 8 个倒计时回合开始时（本条 REMOVE_STATE 之前）打出。"
     },
     {
       "on": "CAST_SETUP",
@@ -349,10 +440,72 @@
           "scale": "owner_max_hp",
           "percent": 0.25,
           "target": "self"
+        },
+        {
+          "op": "DAMAGE",
+          "scale": "self_attr:ATTACK",
+          "element": "Physical",
+          "target": "all_enemies",
+          "split": true,
+          "ordinary": true,
+          "cast_category": "ULTRA",
+          "stance": 60,
+          "percent_from": {
+            "type": "mul",
+            "inputs": [
+              {
+                "type": "skill_param",
+                "skill": "ULTRA",
+                "index": 0
+              },
+              {
+                "type": "sub",
+                "left": {
+                  "type": "const",
+                  "value": 1
+                },
+                "right": {
+                  "type": "mul",
+                  "inputs": [
+                    {
+                      "type": "const",
+                      "value": 0.125
+                    },
+                    {
+                      "type": "sub",
+                      "left": {
+                        "type": "const",
+                        "value": 8
+                      },
+                      "right": {
+                        "type": "resource",
+                        "resource": "internal:1408/extra_turn_count"
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        },
+        {
+          "op": "DAMAGE",
+          "times": 5,
+          "scale": "self_attr:ATTACK",
+          "percent_from": {
+            "type": "resource",
+            "resource": "char:1408/ode_fire_share",
+            "basis_points": true
+          },
+          "element": "Fire",
+          "target": "random_enemy",
+          "when": [
+            "self has_state char:1408/everlasting_burn"
+          ]
         }
       ],
-      "source": "1408 白厄（文档 `:189`，卡厄斯兰那的天赋）：「卡厄斯兰那受到**致命攻击**时不会陷入**无法战斗状态**，而是**回复等同于自身生命上限 25%** 的生命值**并立即发动最后一击**。每剩余 1 个卡厄斯兰那的额外回合，最后一击的伤害倍率减少原倍率的 **12.50%**。」—— ⚠ 25% 与数据对上 ✓：强化天赋那一行（`skills.json` 1408 槽 5）的 **#2 = 0.25** ✓，而 **#7 = 0.2** 是**另一句**（「施放攻击后回复 20%」✓，由 `transformation_heals_on_attack` 出货 ✓）",
-      "_note": "⭐ 2026-10-02：触发用**新建的 `LETHAL_DAMAGE`** ✓（它在 `Battle.applyDamage` 里发 ✓，❗ **而且目标先被扣到 0 但**不判死**** ✓ —— 否则满血时回血是空操作 ✗）。⚠ **绑到【变身】** ✓⇒“卡厄斯兰那”的作用域 ✓。⭐⭐ **CORRECTED（2026-10-19 逐句核）20% → 25%** ✓：文档 `:189` 写的是 **25%** ✓，而上一版把原文**引成了 20%** ✗（那一版把强化天赋那一行的 **#7 = 0.2**（「施放攻击后回复 20%」✓，属于 `transformation_heals_on_attack` ✓）当成了这一句的数 ✓，**两句的数字对调了** ✗）。数据对得上 ✓：同一行的 **#2 = 0.25** ✓ 就是这一句 ✓。判据 `PhainonEidolonOneTest` 钉住**致命一击后她回到生命上限的 25%** ✓（变异回 0.2 会红 ✓）。⚠⚠ **仍开（同句的后半）**：「**并立即发动最后一击**」✗ 与「每剩余 1 个额外回合，最后一击倍率减少原倍率的 **12.50%**」✗ —— 最后一击本身（960% 均分）也**没有落地** ✗，见 `level_convention` 的登记 ✓。"
+      "source": "1408 白厄（文档 `:189`，卡厄斯兰那的天赋）：「卡厄斯兰那受到**致命攻击**时不会陷入**无法战斗状态**，而是**回复等同于自身生命上限 25%** 的生命值**并立即发动最后一击**。每剩余 1 个卡厄斯兰那的额外回合，最后一击的伤害倍率减少原倍率的 **12.50%**。」",
+      "_note": "⭐ 2026-10-02：触发用 `LETHAL_DAMAGE`；⚠ 绑到【变身】。25% 来自槽5 #2。⭐⭐ 2026-12-24 录制 20261224_165717_154：补上同句后半「立即发动最后一击」——HEAL 之后追加与最后额外回合相同的 DAMAGE（percent_from 读 8−extra_turn_count，所以每剩余 1 个额外回合减 12.5%）；有永续燃烧时再补 5 发世界颂歌火附伤。判据 `PhainonLastHitTest`。"
     },
     {
       "on": "STATE_ENDED",
@@ -515,6 +668,39 @@
       "_note": "⭐⭐ **为什么是「一条规则、两个事件」** ✓：`per_turn` 是**规则级**的 ✓ ⇒ 拆成两条会变成「一次治疗 ＋ 一次护盾 = 两次触发」✗，而原句是「该效果**单个回合内不可重复触发**」✓ ⇒ `on: HEALED` ＋ `on_any: [SHIELD_GRANTED]` ✓（`on_any` 的现成用法：1205 星魂 2 ✓），两个事件的 `actor` / `target` 含义一致 ✓（`HEALED` 的 actor = 治疗者 ✓、`SHIELD_GRANTED` 的 actor = 提供者 ✓，两处的 target 都是接受者 ✓）。⚠ **门 `actor is_other_ally`** = 「我方且**不是**自己」✓ —— 少了它，白厄**自己**的治疗/护盾也会触发 ✓（原句是「队友提供的」✗）；⚠ 口径：我方**忆灵也在 `battle.allies` 里** ✓ ⇒ 队友的忆灵给的东西也算「队友提供的」✓（这一条是**选择**，不是数据说的 ✓）；同理，敌人给的护盾不会触发 ✓（不在我方 ✓）。⚠ 数值 **0.45 / 4** 直接取自**行迹参数行** `[0.45, 4, 1]` ✓ —— 行迹没有 `SkillType` ⇒ 只能写常量 ✓（与 `trace_hero_true_colors_*` 同一手法 ✓）。⚠⚠ **`coexist` 的取舍（故意的）** ✓：不加它 ⇒ 同属性的**其它来源**会被这条顶掉 ✗（§3.7l 那一族的已知形状 ✓）；加它 ⇒ 这条**自己**会叠成 0.90 ✗（`keepsSiblings` 连自己的扫除也跳过 ✓），而原句是**刷新**不是叠层 ⇒ 选**默认（刷新）** ✓。⚠⚠ **`per_turn: 1` 在本条上不可观测** ✓：同一回合的第二次施加是**同值刷新** ✓ ⇒ 读数一模一样 ✓。⇒ 该字段的判据是**引擎级**的 `TriggerLimitTest` ✓，本条的判据钉的是「真的加了 0.45 ✓／持续 4 回合 ✓／自己治自己不算 ✓／护盾也算 ✓」（`PhainonTraceBideInFlamesTest` ✓）。⚠⚠ **第二句「受到队友提供的能量恢复的技能效果时，获得 1 点【火种】」没有写** ✗：`ENERGY_GAINED` 的 `actor` **就是收能量的那位**（`Battle.applyEnergyGain` → `fireTriggersForAlly(ENERGY_GAINED, target, target, added)` ✓），**事件不带「谁给的」** ✗（`EnergyGain` 只有 `amount` ＋ `affectedByEfficiency` ✓，`applyEnergyGain` 也不收授予者 ✓）⇒ 「来自队友的技能」这一半**今天判不了** ✓，**不拿**「任何人给我回能」冒充 ✗（那会连自己的普攻回能一起算 ✓）。⚠ 要开这个口子得先给事件加一个「授予者」事实 ✓，而 **4 条出货规则都押在 `actor = 收能量的那位`** 上 ✓（1207 星魂 2 `actor is_ally`、1310 天赋 `actor == self`、1505 两条无条件 ✓）⇒ 那是**另一批**的改动 ✓。"
     },
     {
+      "on": "CAST_SETUP",
+      "id": "world_ode_captures_level_parameters",
+      "when": [
+        "target == self",
+        "from_skill_id == 21"
+      ],
+      "do": [
+        {
+          "op": "GAIN_RESOURCE",
+          "resource": "char:1408/ode_crit_rate",
+          "scale": "cast_skill_param:0",
+          "percent": 10000,
+          "target": "self"
+        },
+        {
+          "op": "GAIN_RESOURCE",
+          "resource": "char:1408/ode_fire_share",
+          "scale": "cast_skill_param:3",
+          "percent": 10000,
+          "target": "self"
+        },
+        {
+          "op": "GAIN_RESOURCE",
+          "resource": "char:1408/ode_crit_damage_step",
+          "scale": "cast_skill_param:5",
+          "percent": 10000,
+          "target": "self"
+        }
+      ],
+      "source": "1415 昔涟 忆灵技能21「献予「负世」之诗」的施放时刻（from_skill_id==21）：把该行 #1 / #4 / #6 按当前等级捕获成基点，供后来自 1408 的 ULT_CAST / DAMAGE_SETTLED 读者使用。",
+      "_note": "⭐ 这些数随 1415 忆灵技等级变（Lv1 是 0.08/0.05/0.06，Lv6 是 0.16/0.10/0.12）。1408 自己读不到别人的忆灵技能行，所以在 CAST_SETUP（本次施放还在）用 `cast_skill_param:<index>` 乘 10000 存进 1408 自己的资源；后面用 `NumberProvider {type:resource, basis_points:true}` 读。判据 `WorldOdeFireSeedCritTest / WorldOdeEverburningTest / WorldOdeAddedFireHitsTest`。"
+    },
+    {
       "id": "world_ode_grants_fire_seed",
       "on": "CAST_SETUP",
       "when": [
@@ -543,15 +729,19 @@
         {
           "op": "MODIFY_ATTR",
           "attribute": "CRIT_ATTACK",
-          "percent": 0.06,
           "permanent": true,
           "target": "self",
           "coexist": true,
-          "max_stacks": 6
+          "max_stacks": 6,
+          "percent_from": {
+            "type": "resource",
+            "resource": "char:1408/ode_crit_damage_step",
+            "basis_points": true
+          }
         }
       ],
-      "source": "1415 昔涟 忆灵技能 21：「…变身时若【火种】**大于 #5 点，每超出 1 点，卡厄斯兰那的暴击伤害提高 #6%**，最多可提高 #7%」（#5 = 12、#6 = 0.06、#7 = 0.36）—— 这是第 1 级台阶。",
-      "_note": "⭐ **为何是六条**：`#7 / #6 = 0.36 / 0.06 = 6`，所以“超出 12 点、每点 0.06、上限 0.36”**恰好是六步** ⇒ 六条各自由 `self_resource:火种 >= 13` 把门，上限天然成立。⭐ 门用**条件**拼法 `self_resource:`（已出货），因为 `stackScale` 读的是 **buff 层数**、不是资源。  ⭐ `coexist: true`（2026-10-02）：同属性修饰符**默认叠代**，而这六步必须**同时存在**。"
+      "source": "1415 昔涟 忆灵技能 21：「…变身时若【火种】**大于 #5 点，每超出 1 点，卡厄斯兰那的暴击伤害提高 #6%**，最多可提高 #7%」（#5 = 12；#6 / #7 随该技能等级：Lv6 是 0.12 / 0.72）—— 这是第 1 级台阶。",
+      "_note": "⭐ **为何是六条**：`#7 / #6 = 6` ⇒ 六步各自由 `self_resource:char:1408/ember >= 13` 把门，上限天然成立。⭐ 份额 #6 随 1415 忆灵技等级变（Lv1 是 0.06、Lv6 是 0.12），由 `world_ode_captures_level_parameters` 在 ode 施放时捕获进 `char:1408/ode_crit_damage_step`（基点）再读。判据 `WorldOdeFireSeedCritTest`。"
     },
     {
       "id": "world_ode_fire_seed_crit_step_2",
@@ -564,15 +754,19 @@
         {
           "op": "MODIFY_ATTR",
           "attribute": "CRIT_ATTACK",
-          "percent": 0.06,
           "permanent": true,
           "target": "self",
           "coexist": true,
-          "max_stacks": 6
+          "max_stacks": 6,
+          "percent_from": {
+            "type": "resource",
+            "resource": "char:1408/ode_crit_damage_step",
+            "basis_points": true
+          }
         }
       ],
-      "source": "1415 昔涟 忆灵技能 21：「…变身时若【火种】**大于 #5 点，每超出 1 点，卡厄斯兰那的暴击伤害提高 #6%**，最多可提高 #7%」（#5 = 12、#6 = 0.06、#7 = 0.36）—— 这是第 2 级台阶。",
-      "_note": "⭐ **为何是六条**：`#7 / #6 = 0.36 / 0.06 = 6`，所以“超出 12 点、每点 0.06、上限 0.36”**恰好是六步** ⇒ 六条各自由 `self_resource:火种 >= 14` 把门，上限天然成立。⭐ 门用**条件**拼法 `self_resource:`（已出货），因为 `stackScale` 读的是 **buff 层数**、不是资源。  ⭐ `coexist: true`（2026-10-02）：同属性修饰符**默认叠代**，而这六步必须**同时存在**。"
+      "source": "1415 昔涟 忆灵技能 21：「…变身时若【火种】**大于 #5 点，每超出 1 点，卡厄斯兰那的暴击伤害提高 #6%**，最多可提高 #7%」（#5 = 12；#6 / #7 随该技能等级：Lv6 是 0.12 / 0.72）—— 这是第 2 级台阶。",
+      "_note": "⭐ **为何是六条**：`#7 / #6 = 6` ⇒ 六步各自由 `self_resource:char:1408/ember >= 14` 把门，上限天然成立。⭐ 份额 #6 随 1415 忆灵技等级变（Lv1 是 0.06、Lv6 是 0.12），由 `world_ode_captures_level_parameters` 在 ode 施放时捕获进 `char:1408/ode_crit_damage_step`（基点）再读。判据 `WorldOdeFireSeedCritTest`。"
     },
     {
       "id": "world_ode_fire_seed_crit_step_3",
@@ -585,15 +779,19 @@
         {
           "op": "MODIFY_ATTR",
           "attribute": "CRIT_ATTACK",
-          "percent": 0.06,
           "permanent": true,
           "target": "self",
           "coexist": true,
-          "max_stacks": 6
+          "max_stacks": 6,
+          "percent_from": {
+            "type": "resource",
+            "resource": "char:1408/ode_crit_damage_step",
+            "basis_points": true
+          }
         }
       ],
-      "source": "1415 昔涟 忆灵技能 21：「…变身时若【火种】**大于 #5 点，每超出 1 点，卡厄斯兰那的暴击伤害提高 #6%**，最多可提高 #7%」（#5 = 12、#6 = 0.06、#7 = 0.36）—— 这是第 3 级台阶。",
-      "_note": "⭐ **为何是六条**：`#7 / #6 = 0.36 / 0.06 = 6`，所以“超出 12 点、每点 0.06、上限 0.36”**恰好是六步** ⇒ 六条各自由 `self_resource:火种 >= 15` 把门，上限天然成立。⭐ 门用**条件**拼法 `self_resource:`（已出货），因为 `stackScale` 读的是 **buff 层数**、不是资源。  ⭐ `coexist: true`（2026-10-02）：同属性修饰符**默认叠代**，而这六步必须**同时存在**。"
+      "source": "1415 昔涟 忆灵技能 21：「…变身时若【火种】**大于 #5 点，每超出 1 点，卡厄斯兰那的暴击伤害提高 #6%**，最多可提高 #7%」（#5 = 12；#6 / #7 随该技能等级：Lv6 是 0.12 / 0.72）—— 这是第 3 级台阶。",
+      "_note": "⭐ **为何是六条**：`#7 / #6 = 6` ⇒ 六步各自由 `self_resource:char:1408/ember >= 15` 把门，上限天然成立。⭐ 份额 #6 随 1415 忆灵技等级变（Lv1 是 0.06、Lv6 是 0.12），由 `world_ode_captures_level_parameters` 在 ode 施放时捕获进 `char:1408/ode_crit_damage_step`（基点）再读。判据 `WorldOdeFireSeedCritTest`。"
     },
     {
       "id": "world_ode_fire_seed_crit_step_4",
@@ -606,15 +804,19 @@
         {
           "op": "MODIFY_ATTR",
           "attribute": "CRIT_ATTACK",
-          "percent": 0.06,
           "permanent": true,
           "target": "self",
           "coexist": true,
-          "max_stacks": 6
+          "max_stacks": 6,
+          "percent_from": {
+            "type": "resource",
+            "resource": "char:1408/ode_crit_damage_step",
+            "basis_points": true
+          }
         }
       ],
-      "source": "1415 昔涟 忆灵技能 21：「…变身时若【火种】**大于 #5 点，每超出 1 点，卡厄斯兰那的暴击伤害提高 #6%**，最多可提高 #7%」（#5 = 12、#6 = 0.06、#7 = 0.36）—— 这是第 4 级台阶。",
-      "_note": "⭐ **为何是六条**：`#7 / #6 = 0.36 / 0.06 = 6`，所以“超出 12 点、每点 0.06、上限 0.36”**恰好是六步** ⇒ 六条各自由 `self_resource:火种 >= 16` 把门，上限天然成立。⭐ 门用**条件**拼法 `self_resource:`（已出货），因为 `stackScale` 读的是 **buff 层数**、不是资源。  ⭐ `coexist: true`（2026-10-02）：同属性修饰符**默认叠代**，而这六步必须**同时存在**。"
+      "source": "1415 昔涟 忆灵技能 21：「…变身时若【火种】**大于 #5 点，每超出 1 点，卡厄斯兰那的暴击伤害提高 #6%**，最多可提高 #7%」（#5 = 12；#6 / #7 随该技能等级：Lv6 是 0.12 / 0.72）—— 这是第 4 级台阶。",
+      "_note": "⭐ **为何是六条**：`#7 / #6 = 6` ⇒ 六步各自由 `self_resource:char:1408/ember >= 16` 把门，上限天然成立。⭐ 份额 #6 随 1415 忆灵技等级变（Lv1 是 0.06、Lv6 是 0.12），由 `world_ode_captures_level_parameters` 在 ode 施放时捕获进 `char:1408/ode_crit_damage_step`（基点）再读。判据 `WorldOdeFireSeedCritTest`。"
     },
     {
       "id": "world_ode_fire_seed_crit_step_5",
@@ -627,15 +829,19 @@
         {
           "op": "MODIFY_ATTR",
           "attribute": "CRIT_ATTACK",
-          "percent": 0.06,
           "permanent": true,
           "target": "self",
           "coexist": true,
-          "max_stacks": 6
+          "max_stacks": 6,
+          "percent_from": {
+            "type": "resource",
+            "resource": "char:1408/ode_crit_damage_step",
+            "basis_points": true
+          }
         }
       ],
-      "source": "1415 昔涟 忆灵技能 21：「…变身时若【火种】**大于 #5 点，每超出 1 点，卡厄斯兰那的暴击伤害提高 #6%**，最多可提高 #7%」（#5 = 12、#6 = 0.06、#7 = 0.36）—— 这是第 5 级台阶。",
-      "_note": "⭐ **为何是六条**：`#7 / #6 = 0.36 / 0.06 = 6`，所以“超出 12 点、每点 0.06、上限 0.36”**恰好是六步** ⇒ 六条各自由 `self_resource:火种 >= 17` 把门，上限天然成立。⭐ 门用**条件**拼法 `self_resource:`（已出货），因为 `stackScale` 读的是 **buff 层数**、不是资源。  ⭐ `coexist: true`（2026-10-02）：同属性修饰符**默认叠代**，而这六步必须**同时存在**。"
+      "source": "1415 昔涟 忆灵技能 21：「…变身时若【火种】**大于 #5 点，每超出 1 点，卡厄斯兰那的暴击伤害提高 #6%**，最多可提高 #7%」（#5 = 12；#6 / #7 随该技能等级：Lv6 是 0.12 / 0.72）—— 这是第 5 级台阶。",
+      "_note": "⭐ **为何是六条**：`#7 / #6 = 6` ⇒ 六步各自由 `self_resource:char:1408/ember >= 17` 把门，上限天然成立。⭐ 份额 #6 随 1415 忆灵技等级变（Lv1 是 0.06、Lv6 是 0.12），由 `world_ode_captures_level_parameters` 在 ode 施放时捕获进 `char:1408/ode_crit_damage_step`（基点）再读。判据 `WorldOdeFireSeedCritTest`。"
     },
     {
       "id": "world_ode_fire_seed_crit_step_6",
@@ -648,15 +854,19 @@
         {
           "op": "MODIFY_ATTR",
           "attribute": "CRIT_ATTACK",
-          "percent": 0.06,
           "permanent": true,
           "target": "self",
           "coexist": true,
-          "max_stacks": 6
+          "max_stacks": 6,
+          "percent_from": {
+            "type": "resource",
+            "resource": "char:1408/ode_crit_damage_step",
+            "basis_points": true
+          }
         }
       ],
-      "source": "1415 昔涟 忆灵技能 21：「…变身时若【火种】**大于 #5 点，每超出 1 点，卡厄斯兰那的暴击伤害提高 #6%**，最多可提高 #7%」（#5 = 12、#6 = 0.06、#7 = 0.36）—— 这是第 6 级台阶。",
-      "_note": "⭐ **为何是六条**：`#7 / #6 = 0.36 / 0.06 = 6`，所以“超出 12 点、每点 0.06、上限 0.36”**恰好是六步** ⇒ 六条各自由 `self_resource:火种 >= 18` 把门，上限天然成立。⭐ 门用**条件**拼法 `self_resource:`（已出货），因为 `stackScale` 读的是 **buff 层数**、不是资源。  ⭐ `coexist: true`（2026-10-02）：同属性修饰符**默认叠代**，而这六步必须**同时存在**。"
+      "source": "1415 昔涟 忆灵技能 21：「…变身时若【火种】**大于 #5 点，每超出 1 点，卡厄斯兰那的暴击伤害提高 #6%**，最多可提高 #7%」（#5 = 12；#6 / #7 随该技能等级：Lv6 是 0.12 / 0.72）—— 这是第 6 级台阶。",
+      "_note": "⭐ **为何是六条**：`#7 / #6 = 6` ⇒ 六步各自由 `self_resource:char:1408/ember >= 18` 把门，上限天然成立。⭐ 份额 #6 随 1415 忆灵技等级变（Lv1 是 0.06、Lv6 是 0.12），由 `world_ode_captures_level_parameters` 在 ode 施放时捕获进 `char:1408/ode_crit_damage_step`（基点）再读。判据 `WorldOdeFireSeedCritTest`。"
     },
     {
       "id": "world_ode_everburning_raises_his_crit_rate",
@@ -669,20 +879,23 @@
         {
           "op": "MODIFY_ATTR",
           "attribute": "CRIT_CHANCE",
-          "percent": 0.08,
           "permanent": true,
-          "target": "self"
+          "target": "self",
+          "percent_from": {
+            "type": "resource",
+            "resource": "char:1408/ode_crit_rate",
+            "basis_points": true
+          }
         }
       ],
-      "source": "1415 昔涟 忆灵技能 21：「…且在**变身时获得【永续的燃烧】**，…**持有【永续的燃烧】时，卡厄斯兰那的暴击率提高 #1%**」（#1 = 0.08）。",
-      "_note": "⭐ **2026-10-02 修正**：状态的**授予**已移到诗的施放（原话里它是「整场生效，对白厄施放后…且在变身时获得【永续的燃烧】」的一部分）；本条只管**它带来的暴击率**，并由状态把门。"
+      "source": "1415 昔涟 忆灵技能 21：「…**持有【永续的燃烧】时，卡厄斯兰那的暴击率提高 #1%**」（#1 随等级：Lv6 = 0.16）。",
+      "_note": "⭐ 2026-10-02 修正：状态的授予已移到诗的施放；本条只管它带来的暴击率，并由状态把门。⭐ #1 随 1415 忆灵技等级变（Lv1 是 0.08、Lv6 是 0.16），改由 `world_ode_captures_level_parameters` 捕获的 `char:1408/ode_crit_rate` 基点读取；录制 20261224 的 `critical_chance` 正好 +0.16。判据 `WorldOdeEverburningTest`。"
     },
     {
       "id": "world_ode_adds_five_fire_hits",
-      "on": "DAMAGE_SETTLED",
+      "on": "ATTACK_FINISHED",
       "when": [
         "actor == self",
-        "damage_is_attack",
         "self has_state char:1408/everlasting_burn"
       ],
       "do": [
@@ -690,13 +903,17 @@
           "op": "DAMAGE",
           "times": 5,
           "scale": "self_attr:ATTACK",
-          "percent": 0.05,
           "element": "Fire",
-          "target": "random_enemy"
+          "target": "random_enemy",
+          "percent_from": {
+            "type": "resource",
+            "resource": "char:1408/ode_fire_share",
+            "basis_points": true
+          }
         }
       ],
-      "source": "1415 昔涟 忆灵技能 21：「…**施放攻击后，造成 #3 次附加伤害，每次伤害对敌方随机单体造成等同于卡厄斯兰那 #4% 攻击力的火属性附加伤害**」（#3 = 5、#4 = 0.05）。",
-      "_note": "⭐ **为何用 `DAMAGE` 而不是 `ADD_DAMAGE`**（实测）：`ADD_DAMAGE` 自己拒绝 `times`，原话是“「额外造成 #1 次附加伤害」counts INSTANCES, and this op adds ONE amount to the damage being settled”。⭐ 而 `DAMAGE` 的出货读者是 1003 姬子星魂 6：`times` + `target: random_enemy` + `element`。⭐ 门里的 `self has_state 永续的燃烧` 就是**同段原文的前一句**（第 96 轮出货）。"
+      "source": "1415 昔涟 忆灵技能 21：「…**施放攻击后，造成 #3 次附加伤害，每次伤害对敌方随机单体造成等同于卡厄斯兰那 #4% 攻击力的火属性附加伤害**」（#3 = 5；#4 随等级：Lv6 = 0.10）。",
+      "_note": "⭐ 为何用 `DAMAGE` 而不是 `ADD_DAMAGE`（实测）：`ADD_DAMAGE` 拒绝 `times`。⭐ 触发事件用 `ATTACK_FINISHED`（每攻击一次发一次）而不是 `DAMAGE_SETTLED`+once_per_attack：原句是「**施放攻击后**」一次；录制的 cast45 是 19 段 Skill 命中之后只出 5 发 Additional 火伤。（曾加 once_per_attack，但那样最后 1 次 last-hit 的 ordinary DAMAGE 会把同一个 attackSequence 用掉，使紧随其后的真实攻击漏发）。⭐ #4 随 1415 忆灵技等级变（Lv1 是 0.05、Lv6 是 0.10），读 `world_ode_captures_level_parameters` 捕获的 `char:1408/ode_fire_share` 基点。判据 `WorldOdeAddedFireHitsTest`。"
     },
     {
       "id": "world_ode_refreshes_the_extra_turns",
