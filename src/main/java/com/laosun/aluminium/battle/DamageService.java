@@ -126,6 +126,7 @@ public final class DamageService {
         double hpBefore = target.getCurrentHp();
         boolean lethal = settled >= hpBefore;
         boolean died;
+        boolean advancedBar = false;
         if (lethal) {
             target.takeDamage(settled, false);
             marks.markLethal(target);
@@ -135,6 +136,14 @@ public final class DamageService {
             // riders land on it); without this the first lethal instance marked it dead and every later one was forfeited.
             if (target.getHpFloor() > 0 && target.getCurrentHp() < target.getHpFloor()) {
                 target.setCurrentHpForEffect(target.getHpFloor());
+            }
+            // A multi-HP-bar enemy (PhaseMaxHPRatio): a bar that empties is not a death while another bar waits.
+            // The next bar is opened at its own ceiling and full; this hit's excess is NOT carried into it. The HP
+            // floor above runs first, so a locked bar is not opened by a blow the lock kept from emptying it.
+            if (target.getCurrentHp() <= 0 && target instanceof Enemy enemy && enemy.advanceHpBar()) {
+                advancedBar = true;
+                bus.fire(TriggerPayload.Simple.of(TriggerEvent.ENEMY_PHASE_CHANGED, target, target, 0,
+                        enemy.getHpBarIndex() + 1));
             }
             died = target.getCurrentHp() <= 0 && !target.getBuffManager().defersDeath();
             if (died) {
@@ -146,7 +155,9 @@ public final class DamageService {
                 target.setCurrentHpForEffect(target.getHpFloor());
             }
         }
-        double hpLoss = hpBefore - target.getCurrentHp();
+        // On a bar change the HP has been refilled to the next bar's ceiling. What THIS hit took away is only
+        // the remainder of the drained bar, not "before minus the new, larger current value".
+        double hpLoss = advancedBar ? hpBefore : hpBefore - target.getCurrentHp();
         double shieldAbsorbed = target.getLastShieldAbsorbed();
         // Every settled instance writes the per-instance loss, including the fully-shielded one (0): a rule that asks "how
         // much did THIS hit take off" must not be able to read the previous hit's number.
@@ -155,7 +166,9 @@ public final class DamageService {
                 settled));
         if (hpLoss > 0) {
             marks.markLostHp(target, hpLoss);
-            hpLossSink.accept(target, hpBefore, target.getCurrentHp(), damage.getAttacker(), hpLoss);
+            // The "after" reported with the loss is the end of the drained bar. A refill that opens the next bar
+            // is a bar change, not healing, so HP_LOST's before - after = amount stays true across it.
+            hpLossSink.accept(target, hpBefore, hpBefore - hpLoss, damage.getAttacker(), hpLoss);
             bus.fireForAlly(TriggerPayload.AllySubject.of(TriggerEvent.HP_LOST, damage.getAttacker(), target,
                     hpLoss));
         }

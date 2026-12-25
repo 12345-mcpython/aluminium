@@ -2027,6 +2027,11 @@ public class Battle implements BattlePort {
         boolean startingExtraTurn = queue.hasPendingExtraTurn() || queue.hasPendingInsertedAction();
         queue.move();
         currentMove = queue.getCurrentActor();
+        // An enemy's per-turn extra-action allowance is reset by its ordinary turn and carried across the extra
+        // turns that allowance pays for. "Acted" is closed on every turn boundary; only a real cast reopens it.
+        if (currentMove != null && currentMove.getCanHit() instanceof Enemy enemy) {
+            enemy.beginEnemyTurn(startingExtraTurn);
+        }
         announceRoundIfChanged();
         if (startingExtraTurn && currentMove != null) {
             extraTurns.begin(currentMove.getCanHit());
@@ -2524,6 +2529,30 @@ public class Battle implements BattlePort {
             fire(TriggerPayload.Simple.of(TriggerEvent.EXTRA_TURN_ENDED, actor, actor, 0, 0));
         }
         processRequests();
+        grantEarnedEnemyExtraAction(actor);
+    }
+
+    /**
+     * Appends an enemy's earned extra action (the kit's {@code extra_actions_per_turn} allowance).
+     *
+     * <p>This sits after the ordinary turn has completely ended - {@code setTopZero()} and
+     * {@code processRequests()} included - for the reason {@link #grantExtraTurn} exists at all: a grant made
+     * in the middle of an action would be consumed by the very move that is still running. Only an enemy
+     * that really cast a skill spends one unit of its allowance, and only while some is left; an ordinary
+     * turn resets the allowance to the quota and an extra turn continues it.
+     *
+     * @param actor the unit whose move just ended
+     */
+    private void grantEarnedEnemyExtraAction(CanHit actor) {
+        if (isOver() || actor.isDeath() || !(actor instanceof Enemy enemy)) {
+            return;
+        }
+        if (!enemy.wantsExtraAction() || !queue.isInActionOrder(enemy)) {
+            return;
+        }
+        if (grantExtraTurn(enemy)) {
+            enemy.consumeExtraAction();
+        }
     }
 
     /**

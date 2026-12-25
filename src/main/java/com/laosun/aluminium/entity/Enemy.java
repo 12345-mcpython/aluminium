@@ -133,14 +133,39 @@ public class Enemy extends CanHit {
      * kept in <b>ascending</b> threshold order.
      *
      * <p>{@link #activeSkill()} reads the current HP every time it is asked, so a phase change needs no
-     * bookkeeping at all - no flag to flip, no transition to schedule. That is deliberate: the alternative
-     * ("hold the HP bar at 1 and advance the phase when it would have died") is the approach this project
-     * deliberately avoids, because {@code CanHit.takeDamage} sets {@code death = true} the moment HP reaches 0, so
-     * a locked bar either skips the phase or lets the enemy be hit after it is already down. A
-     * <b>multi-HP-bar</b> boss does need locking, and the safe way is {@code setInvulnerable(true)}
-     * followed by an explicit HP reset - that is not implemented here and stays registered as its own item.
+     * bookkeeping at all - no flag to flip, no transition to schedule.
+     *
+     * <p>This threshold skill table is <b>not</b> the multi-HP-bar state. The bars live in {@link #hpBars}:
+     * they are the source's {@code PhaseMaxHPRatio} rows, drained one at a time. A skill threshold is read
+     * against the bar that is current right now.
      */
     private final List<PhaseSkill> phases = new ArrayList<>();
+
+    /**
+     * The maximum HP of each HP bar, in order: the source's {@code PhaseMaxHPRatio} times the same scaled
+     * base HP. Empty means the ordinary single pool.
+     *
+     * <p>A bar is not a heal or a shield: when damage empties the current bar the unit stays on the field,
+     * the next bar is opened at its own ceiling, and the excess of that one hit is not carried into it.
+     * The ceiling of every bar is written into the HEALTH attribute as its base, so max-HP modifiers on
+     * the enemy keep applying to whichever bar is current.
+     */
+    private List<Double> hpBars = List.of();
+
+    /** Zero-based index of the bar currently being depleted (0 for a single-pool enemy). */
+    private int hpBarIndex;
+
+    /**
+     * The kit's allowance of extra actions appended to this enemy's ordinary turn ({@code OneMorePerTurn}).
+     * Reset when the ordinary turn opens; an extra turn continues the same allowance and does not reset it.
+     */
+    private int extraActionsPerTurn;
+
+    /** Extra actions still available in the current turn chain. */
+    private int extraActionsRemaining;
+
+    /** Whether this enemy actually cast a skill in the turn currently running. */
+    private boolean actedThisTurn;
 
     /**
      * Authored normal-turn actions. The default battle policy takes the next entry on each enemy
@@ -210,6 +235,110 @@ public class Enemy extends CanHit {
             }
         }
         return null;
+    }
+
+    /**
+     * Installs the per-bar HP ceilings (the scaled base HP times each phase's ratio), puts the HEALTH
+     * attribute on the first bar and fills it.
+     *
+     * <p>The factory calls this from the source's {@code PhaseMaxHPRatio}; a judge may use it to state a
+     * small bar shape directly. A single-element list is the ordinary pool and behaves like no list at all.
+     *
+     * @param maxima the ceiling of each bar in order; positive and non-empty
+     */
+    public void installHpBars(List<Double> maxima) {
+        if (maxima == null || maxima.isEmpty()) {
+            throw new IllegalArgumentException("an enemy needs at least one HP bar");
+        }
+        List<Double> copy = new ArrayList<>();
+        for (Double each : maxima) {
+            if (each == null || !(each > 0) || !Double.isFinite(each)) {
+                throw new IllegalArgumentException("every HP bar needs a positive finite ceiling: " + maxima);
+            }
+            copy.add(each);
+        }
+        hpBars = List.copyOf(copy);
+        hpBarIndex = 0;
+        getAttribute(HEALTH).base(hpBars.getFirst());
+        setCurrentHpForEffect(getMaxHp());
+    }
+
+    /**
+     * @return how many HP bars this enemy has (1 for an ordinary single-pool enemy)
+     */
+    public int getHpBarCount() {
+        return Math.max(1, hpBars.size());
+    }
+
+    /**
+     * @return the zero-based index of the bar currently being depleted
+     */
+    public int getHpBarIndex() {
+        return hpBarIndex;
+    }
+
+    /**
+     * @return whether another HP bar is waiting behind the current one
+     */
+    public boolean hasNextHpBar() {
+        return hpBarIndex + 1 < hpBars.size();
+    }
+
+    /**
+     * Opens the next HP bar after the current one was emptied: it becomes current at its own ceiling and is
+     * filled to it. The HEALTH attribute's base is the new ceiling; modifiers that were on the attribute
+     * keep applying, so "max HP down" does not silently come off at a bar change.
+     *
+     * <p>Does nothing unless the current bar is really empty and a next one exists. The caller (damage
+     * settlement) is the one that prevents the empty bar from meaning death, and announces the change.
+     *
+     * @return whether the bar advanced
+     */
+    public boolean advanceHpBar() {
+        if (getCurrentHp() > 0 || hpBarIndex + 1 >= hpBars.size()) {
+            return false;
+        }
+        hpBarIndex++;
+        getAttribute(HEALTH).base(hpBars.get(hpBarIndex));
+        setCurrentHpForEffect(getMaxHp());
+        return true;
+    }
+
+    /**
+     * Opens one of this enemy's own turns.
+     *
+     * @param extraTurn {@code true} for an extra / inserted turn (the allowance is carried over),
+     *                  {@code false} for an ordinary turn (the allowance is reset to the kit's quota)
+     */
+    public void beginEnemyTurn(boolean extraTurn) {
+        if (!extraTurn) {
+            extraActionsRemaining = Math.max(0, extraActionsPerTurn);
+        }
+        actedThisTurn = false;
+    }
+
+    /**
+     * Records that this enemy really cast a skill in the turn currently running. A skipped turn (broken,
+     * controlled, or a policy that declined) never calls this, so it does not earn an extra action.
+     */
+    public void noteActionTaken() {
+        actedThisTurn = true;
+    }
+
+    /**
+     * @return whether the turn just acted out has both a real action and allowance left for one more
+     */
+    public boolean wantsExtraAction() {
+        return actedThisTurn && extraActionsRemaining > 0;
+    }
+
+    /**
+     * Spends one unit of the per-turn extra-action allowance.
+     */
+    public void consumeExtraAction() {
+        if (extraActionsRemaining > 0) {
+            extraActionsRemaining--;
+        }
     }
 
     /**

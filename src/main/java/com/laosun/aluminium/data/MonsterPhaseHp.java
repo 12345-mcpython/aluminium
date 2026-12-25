@@ -13,10 +13,10 @@ import java.util.Map;
 /**
  * Per-phase max-HP ratios of multi-phase monsters ({@code /data/monster_phase_hp.json}).
  *
- * <p>The game's {@code CharacterPhaseConfig.PhaseMaxHPRatio} says how many "bars" each phase has; a
- * phase without the field is 1. The engine has no phase state machine, so the enemy's max HP is the
- * sum of all phase bars (each phase's own HP is its ratio times the same base). The list is kept
- * intact for a later phase-transition model.
+ * <p>The game's {@code CharacterPhaseConfig.PhaseMaxHPRatio} says how big each of a monster's HP bars
+ * is; a phase without the field is 1. Each bar's ceiling is its ratio times the same scaled base HP,
+ * and {@link com.laosun.aluminium.entity.Enemy} drains them in order: a drained bar opens the next one
+ * instead of killing the monster, and the damage does not carry over.
  */
 public final class MonsterPhaseHp {
 
@@ -52,10 +52,12 @@ public final class MonsterPhaseHp {
     }
 
     /**
-     * The factor from the per-phase HP bars to the whole enemy max HP: the sum of the ratios.
+     * The sum of every bar's ratio: the factor the whole HP pool of all bars comes to. This is a
+     * reference figure and not the current max HP - the max HP is the current bar's ratio times the
+     * scaled base HP.
      *
      * @param monsterId the MonsterConfig id
-     * @return the total max-HP multiplier
+     * @return the total max-HP multiplier across all bars
      */
     public static double totalHpMultiplier(int monsterId) {
         double sum = 0;

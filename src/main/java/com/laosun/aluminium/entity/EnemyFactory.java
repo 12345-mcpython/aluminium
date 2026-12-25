@@ -146,8 +146,9 @@ public final class EnemyFactory {
     /**
      * Builds an enemy with the elite-group multipliers of its wave and the monster's phase HP bars.
      *
-     * <p>The engine has no phase state machine yet, so the max HP is the sum of every phase's bar
-     * ({@code HPBase x level group x instance ratio x elite group x sum(PhaseMaxHPRatio)}).
+     * <p>Each bar's ceiling is {@code HPBase x level group x instance ratio x elite group x its
+     * PhaseMaxHPRatio}; the first one is where the enemy starts, and draining it opens the next at its own
+     * ceiling (the damage does not carry over). A monster without phase data has the ordinary single pool.
      *
      * @param data           the data pack
      * @param monsterId      the instance id
@@ -163,11 +164,15 @@ public final class EnemyFactory {
         HardLevelGroup group = data.hardLevelGroups().getOrDefault(hardLevelGroup, Map.of()).get(level);
         EnemyStats base = EnemyScaler.scale(template, config, group,
                 elite == null ? EliteGroups.NONE : elite);
-        double phases = MonsterPhaseHp.totalHpMultiplier(monsterId);
-        EnemyStats stats = new EnemyStats(base.hp() * phases, base.attack(), base.defence(), base.speed(),
+        List<Double> phaseRatios = MonsterPhaseHp.ratios(monsterId);
+        List<Double> hpBars = phaseRatios.stream().map(ratio -> base.hp() * ratio).toList();
+        EnemyStats stats = new EnemyStats(hpBars.getFirst(), base.attack(), base.defence(), base.speed(),
                 base.stance(), base.effectHitRate(), base.effectResistance());
 
         Enemy enemy = new Enemy(displayName(config, monsterId), statSheet(stats).build());
+        if (hpBars.size() > 1) {
+            enemy.installHpBars(hpBars);
+        }
         enemy.setLevel(level);                                  // level enters the defence zone
         enemy.setDamageResist(config.damageResistance());       // the resistance zone takes effect directly
         enemy.setDebuffResist(config.debuffResistance());        // specific debuff resistance
@@ -187,6 +192,7 @@ public final class EnemyFactory {
             enemy.setActionRotation(rotation);
             enemy.setActionMoves(Map.copyOf(byId));
             enemy.setActionModes(kit.modes());
+            enemy.setExtraActionsPerTurn(kit.extraActionsPerTurn());
             enemy.setSkill(SkillType.COMMON, rotation.getFirst());
         } else {
             enemy.setSkill(SkillType.COMMON, enemySkillFor(data, monsterId, template));

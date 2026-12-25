@@ -602,7 +602,17 @@ public enum TriggerEvent {
      * or {@code CanHit.setAttribute(SPEED, ...)} when the value differs. A live speed modifier whose share
      * changes in place without a new announcement does not emit it (the same boundary the queue refresh has).
      */
-    SPEED_CHANGED("SPEED_CHANGED", true);
+    SPEED_CHANGED("SPEED_CHANGED", true),
+
+    /**
+     * A multi-HP-bar enemy emptied its current bar and opened the next one, so it is still on the field.
+     *
+     * <p>Emitted from damage settlement after the next bar is current and full and before that hit's
+     * {@code HP_LOST} / {@code DAMAGE_SETTLED} announcements. {@code actor} and {@code target} are both the
+     * enemy; the event's {@code amount} is the one-based number of the bar that is now current. The final
+     * bar is not announced here - emptying it takes the ordinary {@code DEATH} / {@code KILL} path.
+     */
+    ENEMY_PHASE_CHANGED("ENEMY_PHASE_CHANGED", true);
 
     private static final Map<String, TriggerEvent> BY_NAME = new HashMap<>();
 
