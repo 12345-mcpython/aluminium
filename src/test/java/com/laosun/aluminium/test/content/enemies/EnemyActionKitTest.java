@@ -1,5 +1,6 @@
 package com.laosun.aluminium.test.content.enemies;
 
+import com.google.gson.Gson;
 import com.laosun.aluminium.battle.AutoPolicy;
 import com.laosun.aluminium.data.EnemyKits;
 import com.laosun.aluminium.engine.Battle;
@@ -44,6 +45,20 @@ public class EnemyActionKitTest {
                 Assertions.assertEquals(move.packetMultipliers(), skill.getPacketMultipliers());
             }
         }
+    }
+
+    @Test
+    public void aKitMayDeclareItsPerTurnExtraActionAllowance() {
+        Gson gson = new Gson();
+        EnemyKit absent = gson.fromJson("{\"moves\":[],\"rotation\":[],\"modes\":[]}", EnemyKit.class);
+        Assertions.assertEquals(0, absent.extraActionsPerTurn(),
+                "the allowance is optional and defaults to none for every existing kit");
+        EnemyKit declared = gson.fromJson(
+                "{\"moves\":[],\"rotation\":[],\"modes\":[],\"extra_actions_per_turn\":2}",
+                EnemyKit.class);
+        Assertions.assertEquals(2, declared.extraActionsPerTurn());
+        Assertions.assertEquals(0, EnemyKit.EMPTY.extraActionsPerTurn(),
+                "sanity: the empty kit starts at zero, so the declared value came from the JSON name");
     }
 
     @Test
