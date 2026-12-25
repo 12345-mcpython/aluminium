@@ -1,6 +1,7 @@
 package com.laosun.aluminium.test.content.characters.pearl;
 
 import com.laosun.aluminium.engine.Battle;
+import com.laosun.aluminium.battle.EntryMethod;
 import com.laosun.aluminium.model.DoubleValue;
 import com.laosun.aluminium.engine.Signal;
 import com.laosun.aluminium.damage.Damage;
@@ -457,15 +458,12 @@ public class PearlKitTest {
     }
 
     /**
-     * Without the technique, the technique's own rule does nothing: no 深度学习 and no counter - while the MAP still
-     * decides who holds the mark, so naming a holder is enough, and the engine applies it.
-     *
-     * <p>⭐ One scenario: both halves are the SAME fixture, {@code techniqueBattle(false, true)} - the mark named, the
-     * 秘技 marker absent - and both read the same objects (the holder's 【美学底本】 / 【深度学习】 states and Pearl's
-     * counter), so they are the two sides of the one 秘技 gate.
+     * Without the technique nothing of the technique happens, even when the caller declared an entrant: no 【美学底本】,
+     * no 深度学习 and no counter. This is the generic rule shape of 1412/1414 - the mark is granted by the technique rule
+     * to the entrant, not applied by a Pearl-only engine path that would ignore the technique gate.
      */
     @Test
-    public void theNamedHolderKeepsTheMarkButTheTechniqueGateStaysOff() {
+    public void withoutTheTechniqueEvenTheDeclaredEntrantGetsNoMark() {
         Battle battle = techniqueBattle(false, true);
         Character pearl = battle.characters().get(0);
         Character archetype = battle.characters().get(1);
@@ -481,8 +479,8 @@ public class PearlKitTest {
                         "[the gate] 「并【char:1503/deep_learning】持有【char:1503/aesthetic_original】的角色」 is gated on the 秘技 marker, which is not"
                                 + " there"),
                 () -> Assertions.assertEquals(0, counter, "[the counter] and no counter either"),
-                () -> Assertions.assertTrue(marked,
-                        "[the mark] the unit the caller named holds 【char:1503/aesthetic_original】 - that IS the map's answer"),
+                () -> Assertions.assertFalse(marked,
+                        "[the mark] 【char:1503/aesthetic_original】 is granted by the technique rule to the entrant, and no technique was used"),
                 () -> Assertions.assertFalse(deep,
                         "[the mark] while char:1503/deep_learning still needs the technique rule, whose gate is the 秘技 marker"));
     }
@@ -856,13 +854,17 @@ public class PearlKitTest {
     private static Battle techniqueBattle(boolean techniqueUsed, boolean archetypeNamed) {
         Character pearl = CharacterFactory.create(PEARL, 80);
         Character archetype = CharacterFactory.create(ELATION_ALLY, 80);
+        Enemy enemy = BattleFixture.monster();
         Battle battle = new Battle(List.of(pearl, archetype, CharacterFactory.create(OTHER, 80)),
-                List.of(BattleFixture.monster()), BattleFixture.seeded());
+                List.of(enemy), BattleFixture.seeded());
         if (techniqueUsed) {
             battle.markTechniqueUsed(pearl);
         }
         if (archetypeNamed) {
-            battle.markArchetypeHolder(archetype);
+            // The one generic entrance declaration 1412/1414 also read: the teammate who opened the fight holds the
+            // technique's mark. A MAP_ATTACK entrance is the same shape the session layer declares.
+            battle.declareMapAttack(archetype, enemy);
+            battle.declareEntrant(archetype, EntryMethod.MAP_ATTACK);
         }
         battle.startBattle();
         battle.processRequests();
