@@ -1,7 +1,12 @@
 {
   "schema": 1,
   "character": 1308,
-  "skill_levels": {"COMMON": 6, "SKILL": 10, "TALENT": 10, "ULTRA": 10},
+  "skill_levels": {
+    "COMMON": 6,
+    "SKILL": 10,
+    "TALENT": 10,
+    "ULTRA": 10
+  },
   "_status": "partial",
   "_note": "（原 `level_convention` 规则的 `_note`，2026-12-02 随 `skill_levels` 迁移并入 `_gaps`：其中「本文件说明自己的数字来自哪一行」那部分已由 `skill_levels` 取代，其余是登记。）\n本文件说明自己的数字来自哪一行（M-32）。⚠⚠ **第 229 轮实测结论：本条**无法写** ✓**：**不写 `max_stacks` 时，层数读出的是 1** ✗（十次施放仍读 1 ✓）⇒ **缺省字段不是\"无上限\"，而是\"上限为 1\"** ✗ ⇒ **这个引擎里没有\"无上限层数\"的写法** ✗。两边都不对：填一个数就是**文档里没有的数** ✗；不写则会出一个**永远不长的层数** ✗ ⇒ **整条登记** ✓。\\n⚠⚠ **登记（终结技是一串连招，天赋挂在\"有人上了负面效果\"上）**：① **终结技**「依次发动 **3 次**【啼泽雨斩】和 **1 次**【黄泉返渡】，对指定敌方单体最多造成 372% 攻击力雷伤，对其他目标最多 300%」✗（**多段连招与逐段结算** ✗ + 逐段累计 ✗；⭐ 其中【啼泽雨斩】的「24.00%」与【黄泉返渡】的「120%」**数值本身可写** ✓ 但**没有一个事件宣告\"某一斩\"被施放** ✗ ⇒ 写出**不会触发** ✗）；② **天赋的进入条件** ✗ —— 「**任意单位施放技能期间使敌方目标陷入负面效果**，黄泉获得 1 点【残梦】并为目标附上 1 层【集真赤】…**该效果每次施放技能最多触发 1 次**」✗ —— ⭐ **没有任何事件宣告\"某个负面效果被施加了\"** ✗（引擎有 `APPLY_BUFF` ✓ 作为 **op** ✓，但没有对应的 **事件** ✗）⇒ 条件无从表达 ✓；③ **转移** ✗ —— 「敌方目标**离场或被消灭**后，其持有的【集真赤】会**转移**至**全场最多**的敌方目标」✗（**把一个单位的层数搬到另一个** ✗ + **取全场最多** ✗）；④ **终结技期间的加成** ✗ —— 「无视弱点属性削减敌方韧性」✗ 与「敌方全体**全属性抗性降低 20%**，持续**至终结技结束**」✗（**无视弱点削韧** ✗ + **全属性抗性**是一个引擎没有的**属性** ✗ + 时长\"到终结技结束\" ✗）；⑤ **秘技**「**每个波次开始时**获得【四相断我】，对敌方全体造成 200% 攻击力雷伤…**施放终结技后**黄泉获得 1 点【残梦】，并为敌方**随机单体**附上 1 层【集真赤】」✗（**按波次** ✗ + **随机目标** ✗ + **施放终结技后**的触发点 ✗）；⑥ **行迹**段落**为空** ✓（文档未列 ✓）⇒ 无可写 ✓；⑦ **星魂**未读 ✗。 ⚠ **普攻钉第 6 行，其余三槽第 10 行**：文档里每个角色的普攻都写「100% 攻击力」，而普攻表的**第 6 行**才是 1.0（第 10 行是 1.4）—— 逐角色比对，文档数值全部等于第 6 行（AGENT §0.2 第 29 条）。",
   "_gaps": [
@@ -9,7 +14,8 @@
     "✅ **天赋的核心句已落地（2026-11-09）**：「**任意单位**施放技能期间使敌方目标陷入负面效果，黄泉获得 1 点【残梦】并为目标附上 1 层【集真赤】」= `talent_a_debuff_pays_a_dream_and_a_mark`（`DEBUFF_APPLIED` + `actor is_ally` + **`per_turn: 1`** → `GAIN_RESOURCE 残梦 1` + `ADD_STACK 集真赤 1`）。⭐ `DEBUFF_APPLIED` 是 `Battle.tryApplyDebuff` 的唯一出口（控制与持续伤害都走它），**此前语料里只有两个光锥用过**；而它**敌方给我们上负面时也发**，所以 `actor is_ally` 不能省。⚠ **两处近似已写进规则注记**：(a) 「**每次施放技能**最多 1 次」用 `per_turn: 1`（按**回合**计）—— 常规节奏等价，额外回合/队友连放时会少触发；(b) 「若使多个目标陷入负面，则为其中【集真赤】**最多**的目标附上 1 层」的动作**未实现**（`per_turn: 1` 只让第一次效，不挑层数最多的）。",
     "⛔ 【集真赤】：离场/死亡后转移到全场最多目标未写",
     "✅ **终结技的全属性抗性 −20% 已落地（2026-11-09）**：`ult_lowers_all_resistance_for_its_duration`（`ULT_CAST` + `actor == self` → `MODIFY_ATTR RESISTANCE_REDUCTION 0.2` + `turns: 1` + `all_enemies`）。⚠ 寿命是**近似**：引擎没有「到本次施放结束」的刻度 ⇒ 用 `turns: 1`（到她下个回合）。⛔ **同句前半仍开**：「**无视弱点属性**削减敌方韧性」—— 终结技的伤害与削韧由**技能行**交付，`ignoreWeakness` 只能写在 `DAMAGE` 效果上，内容层拿不到那一发。",
-    "✅ **星魂 6 的第一句已落地（2026-11-09）**：`eidolon6_ultimates_pierce_further`（`DEALING_DAMAGE` + `actor == self` + **`from_category ULTRA`** + `min_eidolon: 6` → `MODIFY_ATTR RESISTANCE_REDUCTION 0.2` + `instance: true`）。⛔ **同句后半仍未写**：「施放普攻、战技造成的伤害**同时视为终结技伤害**」（要把一发实例的类别**改写**，而 `Damage.castCategory` 构造时定死）与「**无视弱点属性**削减敌方韧性」（要改**技能行交付的那一发**）。⛔ 星魂 2 前半（按命途数算行迹档位）同样未写。"
+    "✅ **星魂 6 的第一句已落地（2026-11-09）**：`eidolon6_ultimates_pierce_further`（`DEALING_DAMAGE` + `actor == self` + **`from_category ULTRA`** + `min_eidolon: 6` → `MODIFY_ATTR RESISTANCE_REDUCTION 0.2` + `instance: true`）。⛔ **同句后半仍未写**：「施放普攻、战技造成的伤害**同时视为终结技伤害**」（要把一发实例的类别**改写**，而 `Damage.castCategory` 构造时定死）与「**无视弱点属性**削减敌方韧性」（要改**技能行交付的那一发**）。⛔ 星魂 2 前半（按命途数算行迹档位）同样未写。",
+    "✅ **【集真赤】层数与行迹【奈落】基础三段已落地（2026-12-25）**：原始 Ability 的 `MAvatar_Acheron_00_PassiveFlag01` 计数没有上限（`AddModifier` 传动态 Count，无 MaxCount）⇒ 三处基础 `ADD_STACK` 与 EX 规则的 `ADD_STACK` 都写 `unbounded_stacks: true`，删掉 EX 原来临时的 `max_stacks: 99`。行迹【奈落】对基础普攻/战技/终结技的 115%/160% 由 `trace_the_abyss_boosts_*` 六条规则（`damage_type_is NORMAL` + `from_category` + `allies_with_path:nihility >= 2 / >= 3` 两档互斥）乘算；EX 追加攻击的 `damage_type: ULTRA` 仍由 `ex_ranks/1308.json` 两条 `damage_type_is ULTRA` 规则负责，二者不叠乘。判据 `AcheronExRankTest`。"
   ],
   "resources": [
     {
@@ -70,6 +76,7 @@
           "buff": "char:1308/true_red",
           "amount": 1,
           "permanent": true,
+          "unbounded_stacks": true,
           "target": "target"
         }
       ],
@@ -135,6 +142,7 @@
           "buff": "char:1308/true_red",
           "amount": 1,
           "permanent": true,
+          "unbounded_stacks": true,
           "target": "random_enemy"
         }
       ],
@@ -160,6 +168,7 @@
           "buff": "char:1308/true_red",
           "amount": 1,
           "permanent": true,
+          "unbounded_stacks": true,
           "target": "highest_stacks_enemy:char:1308/true_red"
         }
       ],
@@ -267,6 +276,117 @@
       "source": "1308 星魂 5: 等级加成（数据 skill_add_level: 130802=SKILL+2, 130804=TALENT+2）",
       "_note": "「等级 +N」取自 eidolons.json 的 `skill_add_level` ✓；⚠ 只映射 1/2/3/4 号槽，8/9/10/12 是强化行、没有 `SkillType` ⇒ 未写（见缺口）。",
       "_status": "implemented"
+    },
+    {
+      "on": "DEALING_DAMAGE",
+      "id": "trace_the_abyss_boosts_basic_with_one_other_nihility_ally",
+      "when": [
+        "actor == self",
+        "damage_type_is NORMAL",
+        "from_category NORMAL",
+        "allies_with_path:nihility >= 2",
+        "allies_with_path:nihility < 3"
+      ],
+      "do": [
+        {
+          "op": "MULTIPLY_DAMAGE",
+          "percent": 0.15
+        }
+      ],
+      "source": "1308 黄泉 行迹 奈落：「我方队伍中存在1名/2名除黄泉之外的「虚无」命途角色时，使黄泉普攻、战技、终结技造成的伤害为原伤害的115%/160%。」",
+      "_note": "基础三段（DamageType.NORMAL + cast category）中的普攻；除黄泉外 1 名虚无队友时 ×1.15。EX 追加攻击是 `damage_type: ULTRA`，由 `ex_ranks/1308.json` 的两条专属规则乘算，本条的 `damage_type_is NORMAL` 把它排除，不会叠乘。"
+    },
+    {
+      "on": "DEALING_DAMAGE",
+      "id": "trace_the_abyss_boosts_basic_with_two_or_more_other_nihility_allies",
+      "when": [
+        "actor == self",
+        "damage_type_is NORMAL",
+        "from_category NORMAL",
+        "allies_with_path:nihility >= 3"
+      ],
+      "do": [
+        {
+          "op": "MULTIPLY_DAMAGE",
+          "percent": 0.6
+        }
+      ],
+      "source": "1308 黄泉 行迹 奈落：「我方队伍中存在1名/2名除黄泉之外的「虚无」命途角色时，使黄泉普攻、战技、终结技造成的伤害为原伤害的115%/160%。」",
+      "_note": "基础普攻；除黄泉外 2 名或更多虚无队友时 ×1.6。与上一条互斥。"
+    },
+    {
+      "on": "DEALING_DAMAGE",
+      "id": "trace_the_abyss_boosts_skill_with_one_other_nihility_ally",
+      "when": [
+        "actor == self",
+        "damage_type_is NORMAL",
+        "from_category BPSKILL",
+        "allies_with_path:nihility >= 2",
+        "allies_with_path:nihility < 3"
+      ],
+      "do": [
+        {
+          "op": "MULTIPLY_DAMAGE",
+          "percent": 0.15
+        }
+      ],
+      "source": "1308 黄泉 行迹 奈落：「我方队伍中存在1名/2名除黄泉之外的「虚无」命途角色时，使黄泉普攻、战技、终结技造成的伤害为原伤害的115%/160%。」",
+      "_note": "基础战技；除黄泉外 1 名虚无队友时 ×1.15。"
+    },
+    {
+      "on": "DEALING_DAMAGE",
+      "id": "trace_the_abyss_boosts_skill_with_two_or_more_other_nihility_allies",
+      "when": [
+        "actor == self",
+        "damage_type_is NORMAL",
+        "from_category BPSKILL",
+        "allies_with_path:nihility >= 3"
+      ],
+      "do": [
+        {
+          "op": "MULTIPLY_DAMAGE",
+          "percent": 0.6
+        }
+      ],
+      "source": "1308 黄泉 行迹 奈落：「我方队伍中存在1名/2名除黄泉之外的「虚无」命途角色时，使黄泉普攻、战技、终结技造成的伤害为原伤害的115%/160%。」",
+      "_note": "基础战技；除黄泉外 2 名或更多虚无队友时 ×1.6。"
+    },
+    {
+      "on": "DEALING_DAMAGE",
+      "id": "trace_the_abyss_boosts_ultimate_with_one_other_nihility_ally",
+      "when": [
+        "actor == self",
+        "damage_type_is NORMAL",
+        "from_category ULTRA",
+        "allies_with_path:nihility >= 2",
+        "allies_with_path:nihility < 3"
+      ],
+      "do": [
+        {
+          "op": "MULTIPLY_DAMAGE",
+          "percent": 0.15
+        }
+      ],
+      "source": "1308 黄泉 行迹 奈落：「我方队伍中存在1名/2名除黄泉之外的「虚无」命途角色时，使黄泉普攻、战技、终结技造成的伤害为原伤害的115%/160%。」",
+      "_note": "基础终结技；除黄泉外 1 名虚无队友时 ×1.15。EX 追加攻击的 `cast_category` 同为 ULTRA，但它的 `damage_type` 是 ULTRA 而非 NORMAL，由 EX 文件的两条规则负责。"
+    },
+    {
+      "on": "DEALING_DAMAGE",
+      "id": "trace_the_abyss_boosts_ultimate_with_two_or_more_other_nihility_allies",
+      "when": [
+        "actor == self",
+        "damage_type_is NORMAL",
+        "from_category ULTRA",
+        "allies_with_path:nihility >= 3"
+      ],
+      "do": [
+        {
+          "op": "MULTIPLY_DAMAGE",
+          "percent": 0.6
+        }
+      ],
+      "source": "1308 黄泉 行迹 奈落：「我方队伍中存在1名/2名除黄泉之外的「虚无」命途角色时，使黄泉普攻、战技、终结技造成的伤害为原伤害的115%/160%。」",
+      "_note": "基础终结技；除黄泉外 2 名或更多虚无队友时 ×1.6。"
     }
   ]
 }

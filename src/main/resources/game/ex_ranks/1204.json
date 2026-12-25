@@ -11,14 +11,23 @@
           "op": "RAISE_STACK_MAX",
           "buff": "internal:1204/attack_segments",
           "value": {
-            "type": "ex_param",
-            "index": 5
+            "type": "add",
+            "inputs": [
+              {
+                "type": "const",
+                "value": 10
+              },
+              {
+                "type": "ex_param",
+                "index": 5
+              }
+            ]
           },
           "target": "summon"
         }
       ],
       "source": "1204 景元 奇缘星魂 万钧入盏，风静灯明：「【神君】攻击段数上限提高#6层」",
-      "_note": "「【神君】攻击段数上限提高 #6 层」= `RAISE_STACK_MAX` 对神君已有的 `internal:1204/attack_segments` 计数器 + `ex_param` #6 = 20（基础 10 -> 30）。用活计数器抬上限，之后原有的 +2/+3 与秘技 +3 仍按原值叠加但不会再把封顶拉回 10；判据 `JingYuanExRankTest`。"
+      "_note": "「【神君】攻击段数上限提高 #6 层」= `RAISE_STACK_MAX` 把神君 `internal:1204/attack_segments` 计数器的上限声明为「基础 10 + `ex_param` #6 = 20」= 30。`RAISE_STACK_MAX` 的参数是目标上限（不是增量），所以这里给出最终值；之后原有的 +2/+3 与秘技 +3 仍按原值叠加但不会再把封顶拉回 10；判据 `JingYuanExRankTest`。"
     },
     {
       "on": "BATTLE_START",

@@ -19,14 +19,23 @@
           "op": "RAISE_STACK_MAX",
           "buff": "char:1213/reverse_scale",
           "value": {
-            "type": "ex_param",
-            "index": 4
+            "type": "add",
+            "inputs": [
+              {
+                "type": "const",
+                "value": 3
+              },
+              {
+                "type": "ex_param",
+                "index": 4
+              }
+            ]
           },
           "target": "self"
         }
       ],
       "source": "1213 丹恒•饮月 奇缘星魂 沧溟间，月落潮平：「逆鳞上限增加#5个。」",
-      "_note": "「逆鳞上限增加 #5 个」——EX 参数 #5 = 1，把 `char:1213/reverse_scale` 这个层数计数器（终结技与 EX 追加攻击共用）的活上限提前抬 1；第一次实际加层时从原来的 3 变成 4。`RAISE_STACK_MAX` 在还没有任何层时记下待生效加额，首次落层后消费该加额，不会重复叠加。"
+      "_note": "「逆鳞上限增加 #5 个」——`RAISE_STACK_MAX` 直接把 `char:1213/reverse_scale`（终结技与 EX 追加攻击共用）的上限声明为「基础 3 + EX 参数 #5 = 1」= 4。没有层时记下目标上限，首次落层取声明上限与目标的较大者并消费目标；不会按各条规则的临时 `max_stacks` 相加，所以 EX 追加攻击的 `max_stacks` 保持真实基础值 3 也不会把首个落层压到 3。"
     },
     {
       "on": "SKILL_POINT_SPENT",

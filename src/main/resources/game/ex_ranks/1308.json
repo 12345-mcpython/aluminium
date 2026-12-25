@@ -9,7 +9,7 @@
       "when": [
         "actor is_other_ally",
         "target has_state char:1308/true_red",
-        "damage_is_attack"
+        "damage_is_attack_or_follow_up"
       ],
       "pick": "highest_stacks_enemy:char:1308/true_red",
       "per_turn": 1,
@@ -56,13 +56,13 @@
             "type": "ex_param",
             "index": 1
           },
-          "max_stacks": 99,
+          "unbounded_stacks": true,
           "permanent": true,
           "target": "pick"
         }
       ],
       "source": "1308 黄泉 奇缘星魂：「队友攻击带有【集真赤】的敌方目标后，黄泉发动追加攻击，对敌方全体造成等同于黄泉#1%攻击力的雷属性伤害，随后造成6次伤害，每次伤害对敌方随机单体造成等同于黄泉#4%攻击力的雷属性伤害，获得#2点残梦并为【集真赤】最多的敌方目标附上#2层【集真赤】。本次追加攻击造成伤害时，被视为造成了终结技伤害。该效果每回合最多触发#3次。黄泉回合开始时重置可触发次数。」",
-      "_note": "队友攻击命中带 `char:1308/true_red` 的敌方后（`DAMAGE_SETTLED` 后置触发；`damage_is_attack` 排除持续伤害），黄泉发动一次追加攻击：全体 `ex_param` #1 = 3（300%）攻击力雷伤（原始 Ability 该段 StanceValue 30），随后 6 次随机单体各 `ex_param` #4 = 0.8（80%）；然后 +`#2`=1 残梦、给集真赤最多的敌人 +1 层（`max_stacks: 99`，活层数会被后续叠层继承防止旧规则 1 层上限卡死）。两段 `damage_type: ULTRA, cast_category: ULTRA` = 本次追加攻击视为终结技伤害，会命中既有 E2/E4/E6 的 ULTRA 门。`per_turn: 1`（EX #3）由黄泉的回合开始清零。判据 `AcheronExRankTest`。"
+      "_note": "队友攻击命中带 `char:1308/true_red` 的敌方后（`DAMAGE_SETTLED` 后置触发），黄泉发动一次追加攻击：全体 `ex_param` #1 = 3（300%）攻击力雷伤（原始 Ability 该段 StanceValue 30），随后 6 次随机单体各 `ex_param` #4 = 0.8（80%）；然后 +`#2`=1 残梦、给集真赤最多的敌人 +1 层。触发门用 `damage_is_attack_or_follow_up`：普通攻击与规则生成的追加攻击都算「攻击」，队友的 DoT 跳动 / 击破 / 真伤不算。`ADD_STACK` 写 `unbounded_stacks: true` —— 原始 Ability 的计数没有上限（见 `characters/1308.json` 三处基础规则的注记），EX 不再用临时的 `max_stacks: 99`。两段 `damage_type: ULTRA, cast_category: ULTRA` = 本次追加攻击视为终结技伤害，会命中既有 E2/E4/E6 的 ULTRA 门。`per_turn: 1`（EX #3）由黄泉的回合开始清零。判据 `AcheronExRankTest`。"
     },
     {
       "on": "DEALING_DAMAGE",
