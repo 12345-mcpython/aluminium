@@ -1,0 +1,287 @@
+{
+  "levels": {
+    "1": {
+      "killThreshold": 0.4,
+      "maxHpRatio": 0.2,
+      "normalConvertRatio": 1,
+      "elationConvertRatio": 1,
+      "multiBarMaxHpRatio": 0.4
+    },
+    "2": {
+      "killThreshold": 0.4,
+      "maxHpRatio": 0.4,
+      "normalConvertRatio": 1,
+      "elationConvertRatio": 1,
+      "multiBarMaxHpRatio": 0.72
+    },
+    "3": {
+      "killThreshold": 0.6,
+      "maxHpRatio": 0.8,
+      "normalConvertRatio": 1,
+      "elationConvertRatio": 3,
+      "multiBarMaxHpRatio": 1.44
+    },
+    "4": {
+      "killThreshold": 0.77,
+      "maxHpRatio": 1.2,
+      "normalConvertRatio": 1,
+      "elationConvertRatio": 3,
+      "multiBarMaxHpRatio": 1.8
+    }
+  },
+  "stages": {
+    "30509012": {
+      "level": 2,
+      "monsters": [
+        5013010,
+        5014010
+      ]
+    },
+    "420503": {
+      "level": 2,
+      "monsters": [
+        202206017,
+        202303203
+      ]
+    },
+    "420504": {
+      "level": 2,
+      "monsters": [
+        202206018,
+        202303204
+      ]
+    },
+    "30324032": {
+      "level": 2,
+      "monsters": [
+        2032020,
+        2002030,
+        8012020
+      ]
+    },
+    "30324042": {
+      "level": 2,
+      "monsters": [
+        5012100,
+        4062020,
+        2012010
+      ]
+    },
+    "30510011": {
+      "level": 3,
+      "monsters": [
+        5014020,
+        5013040
+      ]
+    },
+    "420533": {
+      "level": 2,
+      "monsters": [
+        800302201,
+        300301401
+      ]
+    },
+    "420534": {
+      "level": 3,
+      "monsters": [
+        800302201,
+        300301401
+      ]
+    },
+    "30325032": {
+      "level": 2,
+      "monsters": [
+        300305007,
+        1002030,
+        2002030
+      ]
+    },
+    "30325042": {
+      "level": 3,
+      "monsters": [
+        300302007,
+        5012120,
+        2032010
+      ]
+    },
+    "30125112": {
+      "level": 2,
+      "monsters": [
+        4063010
+      ]
+    },
+    "30125121": {
+      "level": 3,
+      "monsters": [
+        5014010,
+        8003010
+      ]
+    },
+    "30126112": {
+      "level": 2,
+      "monsters": [
+        802401106
+      ]
+    },
+    "30126123": {
+      "level": 3,
+      "monsters": [
+        4064010,
+        4062010,
+        4063010
+      ]
+    },
+    "30127112": {
+      "level": 2,
+      "monsters": [
+        1003010,
+        4034010
+      ]
+    },
+    "30127123": {
+      "level": 3,
+      "monsters": [
+        5014020,
+        5012120
+      ]
+    },
+    "30511012": {
+      "level": 4,
+      "monsters": [
+        5014030,
+        5023020,
+        502302001
+      ]
+    },
+    "30511021": {
+      "level": 4,
+      "monsters": [
+        801503006,
+        801204002,
+        801505001
+      ]
+    },
+    "30511022": {
+      "level": 4,
+      "monsters": [
+        801503006,
+        801204002,
+        801505001
+      ]
+    },
+    "420563": {
+      "level": 2,
+      "monsters": [
+        5013052,
+        5013042,
+        5013072
+      ]
+    },
+    "420564": {
+      "level": 3,
+      "monsters": [
+        5013052,
+        5013042,
+        5013072
+      ]
+    },
+    "30326032": {
+      "level": 2,
+      "monsters": [
+        8032020,
+        2032010
+      ]
+    },
+    "30326043": {
+      "level": 3,
+      "monsters": [
+        8012040,
+        5012020
+      ]
+    },
+    "205710700": {
+      "level": 2,
+      "monsters": [
+        5032040,
+        5033010
+      ]
+    },
+    "205710701": {
+      "level": 2,
+      "monsters": [
+        5032040,
+        5033010
+      ]
+    },
+    "205710702": {
+      "level": 2,
+      "monsters": [
+        5032040,
+        5033010
+      ]
+    },
+    "205710703": {
+      "level": 2,
+      "monsters": [
+        5032040,
+        5033010
+      ]
+    },
+    "205710704": {
+      "level": 2,
+      "monsters": [
+        5032040,
+        5033010
+      ]
+    },
+    "205710705": {
+      "level": 2,
+      "monsters": [
+        5032040,
+        5033010
+      ]
+    },
+    "205710706": {
+      "level": 2,
+      "monsters": [
+        5032040,
+        5033010
+      ]
+    },
+    "30128122": {
+      "level": 3,
+      "monsters": [
+        5013050,
+        5024010
+      ]
+    },
+    "30327043": {
+      "level": 3,
+      "monsters": [
+        5032010,
+        5012020,
+        5012010
+      ]
+    },
+    "420614": {
+      "level": 3,
+      "monsters": [
+        501401404,
+        501203107,
+        501301003
+      ]
+    }
+  },
+  "unique": {
+    "503501202": {
+      "phase": 2,
+      "params": {
+        "killThreshold": 0.77,
+        "maxHpRatio": 1,
+        "normalConvertRatio": 1,
+        "elationConvertRatio": 3,
+        "multiBarMaxHpRatio": 1
+      }
+    }
+  }
+}
