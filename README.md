@@ -78,11 +78,33 @@ and target set to the enemy and `amount` equal to the one-based number of the ne
 attribute's base moves to the new bar's ceiling, so max-HP modifiers keep applying to every bar. An `hpFloor`
 lock runs first, so a locked bar is not advanced by a blow it kept from emptying.
 
-Boss-specific scripts around the bars are still not modelled (for example 贪饕's `LockTargetHP` / `DirtyHP` /
-`WaveTransition` sequence and shared-HP groups), nor is a generic "lock at a fraction, then transition"
-trigger. `Enemy.setPhaseSkill` / `activeSkill()` is a separate threshold-gated skill table; it reads the ratio
-of whichever bar is current. Multiple toughness bars (`stanceCount`) remain a separate mechanic and are not
-HP bars.
+### 贪饕侵蚀 (gluttony HP)
+
+`game/stage_invasions.json` is the checked-in snapshot of `StageMonsterInvasionParam` (invasion levels 1–4) and
+the 33 `StageInvasionConfig` stage bindings. `StageFactory.load` gives a wave monster the five parameters of
+its stage's invasion level only when its id is on that stage's `MonsterInvasionList`; an id absent from the
+static wave (for example a script-spawned monster) is never guessed, and there is no "whole stage" fallback.
+The source has no level-1 stage binding, but level 1 is authored and implemented. `EnemyFactory.create` always
+installs 贪欢的神颅 (`503501202`)'s own `MCommon_Gluttony_Unique` rule, independent of stage invasion: its
+overridden parameters are `[0.77, 1, 1, 3, 1]` and it runs only on phase 2 (the second of its three HP bars).
+
+`Enemy.installGluttony(params, activePhase)` / `hasGluttony()` / `getGluttony()` expose the state.
+`GluttonyHp` models the observable HP: before the first trigger there is only ordinary damage; the first mortal
+hit rescales the current ceiling by `MaxHPRatio` (single bar) or `MaxHPRatioForMultHP` (multi-bar, including
+ratios above 1) and refills. After that, damaging hits lose their main damage plus a converted loss
+`min(D*c, H*c/(1+c))`, and `DirtyHPRatio` grows by that converted loss over the current Max HP (`c` is the
+normal or Elation conversion coefficient). Reaching `KillThresh` releases the lock immediately, so the next
+mortal hit takes the ordinary death path. A mortal hit below the threshold is stopped and refilled without
+charging progress. See `GluttonyHp` and `DamageService.settleUnderGluttony` for the exact damage-path hooks;
+`HSR.md` §9 records the source values and the capture-verified arithmetic.
+
+The model does not reproduce the task graph's visuals, inserted boss action/extra turns, the delayed full-heal
+window at 1 HP, or the interruption of the remaining hits of a multi-hit cast on level 2+. It also lacks the
+`Modifier_ChallengePeakBattle_BaseAbility_Plugins_0032_02` state that makes a normal attack count as Elation in
+one Unique branch. Other boss-specific scripts around the bars remain unmodelled (for example `WaveTransition`
+sequences and shared-HP groups), and there is no generic "lock at a fraction, then transition" trigger.
+`Enemy.setPhaseSkill` / `activeSkill()` is a separate threshold-gated skill table; it reads the ratio of whichever
+bar is current. Multiple toughness bars (`stanceCount`) remain a separate mechanic and are not HP bars.
 
 ### enemy action kits (`game/enemy_kits.json`)
 

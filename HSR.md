@@ -389,176 +389,80 @@
 
 ---
 
-## 9. 贪饕（污染）
+## 9. 贪饕（污染与敌人自己的贪饕）
 
-> 贪饕让敌人多出一条可被压制的生命条：部分伤害在扣血的同时降低可回复的生命上限。三级污染共用同一套规则，只是数值不同。
+> 贪饕让一条本来会清空的敌方血条变成一条特殊血条：第一次见底不会击杀，当前血条的上限改为原上限乘以本档的贪饕血条倍率并回满；之后伤害会同时扣血并积累灰条（`DirtyHPRatio`），灰条达到阈值后锁才解除，下一次致命伤害才真正击杀。
 
-### 9.1 触发与识别
+### 9.1 两类来源
 
-- 关卡通过 `StageInvasionConfig.json` 按 `StageID` 指定 `InvasionID`，符合条件的敌人可能被「贪饕」侵蚀。
-- 被侵蚀的敌人带有 `MCommon_Gluttony_LV{1,2,3}`，数字即污染等级；我方对应获得 `MCommon_Gluttony_BUFF_LV{1,2,3}`。
-- 可用实体身上的状态名判断：名称含 `Gluttony` 即被侵蚀，后缀 `LV{n}` 表示等级。
-- 被侵蚀敌人的血条为品红色。
+- **关卡污染（StageInvasion）**：`StageInvasionConfig.json` 按 `StageID` 记录 `InvasionID` 和 `MonsterInvasionList`。列表里每个怪物 id 的等级就是该行的 `InvasionID`，参数取 `StageMonsterInvasionParam.json`。源表 33 行只有等级 2、3、4，没有等级 1 的关卡绑定；引擎仍实现完整的 1–4 参数并可用测试直接装配任意等级。
+- 匹配是**按怪物 id**，不是「这个关卡的所有怪」。`MonsterInvasionList` 里有些 id 不在 `StageConfig.MonsterList` 的静态波次中（它们可能由关卡脚本另召）；引擎只给当前真正生成的、在列表里的怪物安装，列表与静态波次完全无交集时不会退回「全关都装」。普通 `StageFactory.load(stageId)` 已接上此绑定，后续波次生成时同样生效。
+- **敌人自己的贪饕**：`贪欢的神颅`（MonsterID `503501202`）用自己的 `MCommon_Gluttony_Unique`，不取任何 `StageInvasion` 档位。`MonsterConfig` 的 `OverrideSkillParams` 对 PassiveSkill01 / SkillID `503501210` 给出 `[-1,1,-1,-1,1]`：`-1` 保留 `MonsterSkillConfig` 的基础值 `[0.77,1.6,1,3,1.6]`，因此实际为 **[0.77, 1, 1, 3, 1]**。`EnemyFactory.create` 只要创建该怪物就安装它，不要求该关卡在 `StageInvasionConfig` 中。它只在怪物的 **第 2 阶段（phase 2，三条血条中的第二条）** 生效，不是「最后一个阶段」；第 1 阶段没有锁/灰条累积，进入第 3 阶段后机制失活。
 
-### 9.2 参数
+两类机制共用转换与阈值规则；数值与生效阶段分别按各自来源。
 
-`StageMonsterInvasionParam.json` 按污染等级给出以下参数（`InvasionID` 与等级相同）：
+### 9.2 参数（五行依次是实际读取的 P1–P5）
 
-| 污染等级 | KillThresh | MaxHPRatio（单阶段） | MaxHPRatioForMultHP（多阶段） | NormalDamageConvertRatio | ElationDamageConvertRatio |
-|---:|---:|---:|---:|---:|---:|
-| 1 | 0.4 | 0.2 | 0.4 | 1 | 1 |
-| 2 | 0.4 | 0.4 | 0.72 | 1 | 1 |
-| 3 | 0.6 | 0.8 | 1.44 | 1 | 3 |
+| 等级 / 对象 | KillThresh P1 | MaxHPRatio P2（单血条） | NormalDamageConvertRatio P3 | ElationDamageConvertRatio P4 | MaxHPRatioForMultHP P5（多血条） |
+|---|---:|---:|---:|---:|---:|
+| StageInvasion 1 | 0.4 | 0.2 | 1 | 1 | 0.4 |
+| StageInvasion 2 | 0.4 | 0.4 | 1 | 1 | 0.72 |
+| StageInvasion 3 | 0.6 | 0.8 | 1 | 3 | 1.44 |
+| StageInvasion 4 | 0.77 | 1.2 | 1 | 3 | 1.8 |
+| 贪欢的神颅 Unique | 0.77 | 1 | 1 | 3 | 1 |
 
-- `KillThresh`：压制进度的击杀阈值。
-- `MaxHPRatio`、`MaxHPRatioForMultHP`：单阶段 / 多阶段敌人的**贪饕血条**生命上限倍率，不是常规血条倍率。
-- `NormalDamageConvertRatio`、`ElationDamageConvertRatio`：普通伤害 / 欢愉伤害转为压制进度的系数，下文记为 `c`。
+- `StageInvasion` 的这几列来自 `StageMonsterInvasionParam`，不是 `MazeBuff 3034001..3034004`；后者那组数值属于通用 `ChallengePeakBattle` 增益，不能拿来算关卡里的贪饕。
+- P2/P5 **不是**把已有 HP 往下压的比例，而是第一次致命后留下的新血条上限倍率。第一次触发时游戏把 `BaseHP`、`HPDelta`、`HPConvert` 同乘这个倍率并回满。引擎没有另外两个属性（只对 `HEALTH` 的 base 乘倍率）。倍率可以大于 1：1–4 级里多血条敌人的贪饕血条常比原最后一条血条更厚（3 级 144%，4 级 180%）。是否用 P5 只看 `MaxMonsterPhase > 1` / 血条数，不看当前是哪一条。
+- P3 是普通伤害的转化系数，P4 是欢愉伤害的转化系数。1、2 级两者都是 1；3、4 级欢愉是 3 倍效率。Unique 的 P3/P4 同为 1/3。
+- 引擎判断欢愉伤害用最终实例的 `DamageType.ELATION` 或技能类别 `SkillCategory.ELATION_DAMAGE`。源 Unique 里还有一条给普通攻击临时按欢愉结算的插件 modifier 判定（`Modifier_ChallengePeakBattle_BaseAbility_Plugins_0032_02`），引擎没有该 modifier 状态，未覆盖这一特例。
 
-### 9.3 敌人生命上限
+### 9.3 第一次致命：贪饕血条与回满
 
-常规生命值沿用 §1.2：
+- 触发前仍走普通伤害：掉多少血就是多少，**没有**额外流失或灰条累积。
+- 第一次让当前血条见底的伤害不会击杀。怪物的 `FirstTriggered` 置 1，先把当前 HP 留在 1 点（源 `LockTargetHP(Threshold=0)` 的实际地板），再把当前血条上限乘以本档 P2（单血条）或 P5（多血条）并回满。
+- 这次致命伤害本身不增加 `DirtyHPRatio`。贪饕血条只有这一次换挡；以后再次被锁血救回只回满，不再改上限。
+- StageInvasion 1 级源配置不设锁血、不打断攻击，只是见底后立即续上；2–4 级会真正锁血并打断当前攻击进程。Unique 也锁血，并通过插入 boss 能力再触发回满。引擎在同一个伤害实例内折叠成「见底→保留1点→缩放并回满」，没有回放插入行动/动画延迟，也没有实现 2 级以上对多段技能剩余段的中断。
+- StageInvasion 的多血条怪只在**最后一条**血条启用；前面的血条正常清空、正常换条。Unique 例外，固定只在第 2 阶段。
 
-```
-正常 HP = 模板生命 × 等级组生命系数 × health_modify_ratio × Π精英组生命系数
-```
+### 9.4 触发后的伤害：主伤害 + 隐藏血量流失（灰条）
 
-清空常规血条后，敌人回满一条**贪饕血条**，上限如下：
-
-| 敌人形态 | 常规血条 | 贪饕血条上限 |
-|---|---:|---:|
-| 单阶段（单条血条） | 正常 HP | 正常 HP × `MaxHPRatio` |
-| 多阶段（多条血条） | 正常 HP | 正常 HP × `MaxHPRatioForMultHP` |
-
-- `MaxHPRatioForMultHP` 只用于多阶段敌人，单阶段使用 `MaxHPRatio`。同关卡、同污染等级下不同敌人血量不同，可能只是阶段形态不同。
-- 污染三的单阶段贪饕血条为正常 HP 的 80%，多阶段为 144%。
-- 贪饕血条只回复**一次**。例如苍翼的正常 HP 上限为 3,142,420.21，贪饕血条上限为 2,513,936.17，即 80%。
-
-### 9.4 伤害转化与压制进度
-
-官方描述：
-
-> 被污染的怪物获得了「贪饕」的力量，受到致命攻击后**不会被消灭**，而是**立即回复一定比例的生命值**。
-> 对其造成伤害可**不断压制其生命上限**，压制到**一定比例**后，可将敌人**彻底消灭**。
-
-贪饕阶段中，一次原始值为 `D` 的伤害会同时产生两部分效果：
+设本次命中的主伤害实际扣掉 `D` 点 HP（不含盾吸收），命中前 HP 为 `H`，当前上限为 `M`，本击转化系数为 `c`（普通取 P3，欢愉取 P4）。第一次致命触发之后，每次普通/真实/欢愉伤害先照常扣主伤害，然后：
 
 ```
-c = 本次伤害对应的转化系数
-实际伤害 = D × 1 / (1 + c)
-血量流失 = D × c / (1 + c)
+血量流失 CVD = min(D × c, H × c / (1 + c))
+灰条进度增量 = CVD / M
+DirtyHPRatio = clamp(DirtyHPRatio + CVD / M, 0, 1)
+实际 HP = H − D − CVD            （不越过 0；碰撞边界见下）
 ```
 
-- 实际伤害和血量流失共同扣除当前生命；血量流失还会降低可回复的生命上限，并累加为压制进度。两者合计不超过本条当前生命条的上限。
-- 普通伤害的 `c = NormalDamageConvertRatio`（三级均为 1）。
-- 欢愉伤害的 `c = ElationDamageConvertRatio`（污染一 / 二为 1，污染三为 3）。
-- 清空一条血条带来的压制增量恒为 `c / (1 + c)`：普通伤害为 **50%**；污染三的欢愉伤害为 **75%**。污染三的欢愉伤害下，「实际伤害 : 血量流失 = 1 : 3」，即只有 1/4 是实际伤害，其余 3/4 用于削减可回复上限。
-- **压制进度就是属性 `DirtyHPRatio`**，在血条上显示为灰条；可回复生命上限比例为 `1 − DirtyHPRatio`。
-- `DirtyHP = MaxHP × DirtyHPRatio + DirtyHPDelta`；灰条显示值为 `clamp(DirtyHP / MaxHP, 0, 1)`。
-- 回复生命时，回复后的生命值被限制在 `MaxHP − DirtyHP`。这就是状态说明中的「可回复的生命上限降低 X%」。
+- 所以 `c = 1` 时小伤害总共掉 `2D`：游戏 `OnDamage` 报的 `damage` 是 `D`，随后隐藏的 `LoseHP` 再扣同样多。Unique 实战捕获里 `damage=254,983.27458` 的一击让 HP 从 `25,851,235.13` 掉到 `25,341,268.58`（掉 `509,966.55 = 2D`），同帧 `DirtyHPRatio` 增加 `0.009863485 = D/M`。`c=3` 时 D 的主伤害最多带出 `3D` 的隐藏流失，三倍速累积灰条；上界 `H×c/(1+c)` 防止残血时虚拟流失超过本条血条。
+- 这一隐藏流失**不是**面板上的额外伤害统计：`OnDamage` 报的值仍是主伤害 `D`。引擎的 `HP_LOST` / 伤害观察者的 HP 损失会包含实际掉掉的总 HP（有救回治疗时以最终净损失为准），但不另发一次伤害实例。
+- `DirtyHPRatio` 就是灰条进度。它会跨回满保留；回满只回 HP，不回灰条。
+- 若 `D + CVD` 把该条打到 0：灰条达到 KillThresh 时锁已解除，按正常致命处理；未达阈值时这次见底被拦下，回满并保留刚增加的灰条进度。源任务里隐藏流失通过 `LoseHp_Mark` 防重入，不会对同一笔 CVD 再算一遍转化。
+- 若主伤害本身就是致命（`D ≥ H`）：未达阈值时 `OnBeforeMortallyWonded` 的判定失败，重新上锁/回满，**不增加灰条**。捕获中灰条停在 0.5、HP 一直被压在地板 1，之后连续多次命中（包括显示 `damage` 的大数字）HP 与 `DirtyHPRatio` 都不动；插入了回血行动后才回到满血并重新累积。达到阈值后顶层监听已经解禁，下一次致命伤害正常击杀。引擎把这笔致命拦截折叠为回满，所以不会保留那一段持续 1 HP 的延迟。
 
-### 9.5 击杀阈值与血条显示
+### 9.5 阈值、解禁与死亡
 
-```
-KillMarkRatio = 1 − KillThresh
-```
+- 当 `DirtyHPRatio ≥ KillThresh`（源属性变化监听用 `P1 <= (M × DirtyHPRatio + DirtyHPDelta + …) / max(1,M)`，浮点比较留 1e-12 容差）时立即解禁并把锁永久禁用：当前这一击仍然结算完，但**下一次**致命伤害不再拦截。
+- 阈值比较的是灰条进度，不是当前 HP；回满不清进度，被拦下的致命伤害也不推进度。达到阈值后机制不重新上锁，也不再把伤害算作灰条。
+- 血条界面上的 `KillMarkRatio` 是 `1 − KillThresh` 的分界位置；灰条左边到达它只表示可以彻底击杀了，真正死亡仍要等下一发致命伤。
+- 捕获的 Unique 时间线可作对照：约 146.85s 第一次见底留在 1 HP，约 148.01s 首次满血（P2=P5=1，`MaxHP/BaseHP` 始终 `25,851,235.1334` 不变）；约 156.69s 起 `DirtyHPRatio` 随伤害增长，167s 在 0.5 处被地板卡住，回满后继续到 187.47s 的 `0.776368 ≥ 0.77` 解禁；198.12s 的致命伤才真正清空 phase 2。随后 boss 自己的脚本进入 phase 3，新上限约 `60,750,402.57 = 2.35 × 25,851,235.13`，与 `MCommon_Gluttony_Unique` 无关。
+- 引擎把这条 boss 时间线压缩成同步状态；`GluttonyHp.isActive()`、`isFirstTriggered()`、`isDisabled()`、`getDirtyRatio()` 暴露状态供测试和前端读取；`Enemy.hasGluttony()` / `getGluttony()` 是入口，`Enemy.installGluttony(params, activePhase)`（`0` 表示最后一条血条）用于手动装配。
 
-- `KillThresh` 是**压制进度**的阈值；`KillMarkRatio` 是它在血条上对应的**剩余可回复上限比例**位置。
-- 判定条件：**压制进度 > `KillThresh`**，等价于**剩余可回复上限比 < `KillMarkRatio`**。
-- 污染一 / 二：`KillThresh = 0.4`，`KillMarkRatio = 0.6`。
-- 污染三：`KillThresh = 0.6`，`KillMarkRatio = 0.4`。
-
-血条从左到右分为三段：
-
-```
-[ 品红：剩余可回复上限 ][ ◆ KillMarkRatio 分界线 ][ 灰：已压制 DirtyHPRatio ]
-```
-
-- 灰条从右向左填充，分界线的位置为 `KillMarkRatio`。
-- 灰条左边缘到达分界线时满足阈值，但真正死亡要等**下一次致命伤**。因此死亡时灰条会越过分界线：污染一 / 二停在 50%，污染三可停在 75%。
-
-### 9.6 复活与彻底死亡
-
-- **常规血条清空**：敌人不死亡，回满一条贪饕血条，上限见 §9.3。不计入击败，也不触发击败效果；贪饕血条只回这一次。
-- **污染一的复活**：不锁血，不打断攻击。
-- **污染二、三的复活**：锁血并打断攻击。
-- **继续输出**：每次伤害按 §9.4 转化为实际伤害与血量流失，压制进度上升。
-- **压制进度 > `KillThresh` 后**，下一次致命伤害会使敌人彻底消灭。
-- 三级敌人都是「常规血条 + 一条贪饕血条」。单阶段与多阶段的死亡压制百分比相同，差别只在贪饕血条的绝对生命值。
-
-### 9.7 三级对照
-
-| 项目 | 污染一 | 污染二 | 污染三 |
-|---|---:|---:|---:|
-| 贪饕血条（单 / 多阶段） | 20% / 40% | 40% / 72% | 80% / **144%** |
-| 压制效率（非欢愉 / 欢愉） | 100% / 100% | 100% / 100% | 100% / **300%** |
-| 一条贪饕血条清空时的压制增量 | +50% | +50% | +75% |
-| 死亡时的压制进度 | 50% | 50% | 75% |
-| 总伤害（单 / 多阶段，相对正常 HP） | 1.2× / 1.4× | 1.4× / 1.72× | 1.8× / 2.44× |
-| 复活锁血 | 否 | 是 | 是 |
-| 我方加成含速度 | 否 | 是 | 是 |
-| 愿力（每只怪） | 4 | 10 | 40 |
-
-说明：
-
-- 表中污染三的 +75% 压制增量和 75% 死亡点对应欢愉伤害（`c = 3`）；普通伤害的 `c = 1`，增量仍为 +50%。
-- 三级我方加成都有攻击力、防御力、生命上限、暴击伤害；只有污染二、三额外包含速度。
-- 污染三是唯一把欢愉伤害转化系数提高到 3 的等级。
-
-### 9.8 验算样例（污染三）
-
-关卡 `30510011`：`HardLevelGroup = 3`、`Level = 95`、`_StageInfiniteGroup`；`hard_level_group[3][95].health = 375.4385`，两名敌人的 `health_modify_ratio` 均为 1。
-
-| 敌人 | 阶段 | 正常 HP | 贪饕血条上限 | 倍率 | 精英组（HPRatio） |
-|---|---|---:|---:|---:|---|
-| 破晓战队·苍翼（5013040） | 单阶段 | 3,142,420.21 | 2,513,936.17 | 80% | 361（6.0） |
-| 合金机铠·帕姆王（5014020） | 多阶段 | 7,332,313.83 | 10,558,531.91 | 144% | 358（5.6） |
-
-正常 HP 验算：
-
-```
-苍翼   : 1395   × 375.4385 × 1 × 6.0 = 3,142,420.21
-帕姆王 : 3487.5 × 375.4385 × 1 × 5.6 = 7,332,313.83
-```
-
-贪饕血条验算：
-
-```
-苍翼   : 3,142,420.21 × 0.80 = 2,513,936.17
-帕姆王 : 7,332,313.83 × 1.44 = 10,558,531.91
-```
-
-两只敌人的精英组来自无限波次：`361 → InfiniteEliteGroup.HPRatio = 6.0`，`358 → HPRatio = 5.6`。在该污染三样本中，灰条最终停在 `DirtyHPRatio = 0.75`；总伤害量为正常 HP 的 1.8 倍（苍翼）和 2.44 倍（帕姆王）。
-
-### 9.9 相关状态
-
-| 状态 | 作用 |
-|---|---|
-| `MCommon_Gluttony_LV{1,2,3}` | 敌人侵蚀标记与等级 |
-| `MCommon_Gluttony_DirtyHp` | 压制过程中的 DirtyHP 血层 |
-| `MCommon_LockHPThresholdReached_Mark` | 达到击杀阈值的标记 |
-| `MCommon_Gluttony_PendingLockHP_Mark` | 待锁定标记 |
-| `MCommon_Gluttony_BUFF_LV{1,2,3}` | 我方对应的等级加成 |
-
-### 9.10 数据表与参考
+### 9.6 数据表与参考
 
 | 文件 | 内容 |
 |---|---|
-| `StageMonsterInvasionParam.json` | 各污染等级的五个参数 |
-| `StageInvasionConfig.json` | 关卡 → 污染等级 |
-| `StageInvasionBuff.json` | 污染等级 → 我方增益与机制文案 |
-| `EliteGroup.json` / `InfiniteEliteGroup.json` | 精英组生命倍率 |
-| `StageInfiniteGroup.json` / `StageInfiniteMonsterGroup.json` | 波次 → 精英组 |
-| `StatusConfig.json` | `MCommon_Gluttony_*` 状态的名称、图标与读取参数 |
-| `TextMapCHS.json` | 机制文案 |
-| `BattleEventAbility_ChallengePeakBattle.json` | 污染能力与参数写入 |
-| `GameCoreUISetting.json` | 血条配色 |
+| `StageMonsterInvasionParam.json` | 1–4 级的五行实际参数 |
+| `StageInvasionConfig.json` | 33 个 `StageID → InvasionID + MonsterInvasionList` 绑定 |
+| `StageInvasionBuff.json` | 级别对应文案与另一套通用 MazeBuff id |
+| `MonsterSkillConfig.json` / `MonsterConfig.json` | boss PassiveSkill01 `503501210` 的基础五参数及 `OverrideSkillParams` |
+| `GlobalModifier_Common_Gluttony.json` | `MCommon_Gluttony_LV1..4`、`DirtyHp`、`Unique`、`Unique_Servant` 的原始任务图 |
+| `Monster_W5_Gluttony_00_Ability.json` | 贪欢的神颅插入能力 `Monster_W5_Gluttony_00_Invasion02`，设置 `MDF_LockActive` 并触发 Unique 模板 |
+| `Test config / captures` | 本轮用 20261224 的 normal 贪欢神颅战斗捕获核验 `OnDamage`、`OnStatChange CurrentHP/MaxHP/BaseHP/DirtyHPRatio`、`OnHeal` |
 
-上述数据表中的一部分位于 `ExcelOutput/`，能力配置位于 `Config/`。
-
-延伸阅读：
-
-- [bwiki《贪饕污染》](https://wiki.biligame.com/sr/%E8%B4%AA%E9%A5%95%E6%B1%A1%E6%9F%93)：数值表、压制条件与双结算算例。
-- [showgamer《Gluttony Suppression》](https://showgamer.com/en/guides/6106-usmirenie-nenasytnosti-v-honkai-star-rail-hsr-gde-nayti-prispeshnikov)：愿力数值与各玩法的污染等级分布。
+- 本轮定稿以原始 `GlobalModifier` 任务字节码/表达式、`MonsterSkillConfig`、`StageMonsterInvasionParam` 以及 20261224 捕获的实际 HP/属性变化为准。社区 wiki 的「原始伤害先按 `1/(1+c)` 与 `c/(1+c)` 拆分」是另一种汇总口径，和这里的 `OnDamage` 报主伤害 `D`、再隐藏流失 `cD` 的捕获数值不一致，不能用作实现公式。
+- 延伸阅读：[bwiki《贪饕污染》](https://wiki.biligame.com/sr/%E8%B4%AA%E9%A5%95%E6%B1%A1%E6%9F%93) 的等级/血条上限与机制概览；具体伤害公式以上面的实测与源配置为准。
 
 ---
 
