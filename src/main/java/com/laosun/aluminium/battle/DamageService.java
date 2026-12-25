@@ -6,6 +6,7 @@ import com.laosun.aluminium.damage.Damage;
 import com.laosun.aluminium.engine.Battle;
 import com.laosun.aluminium.entity.CanHit;
 import com.laosun.aluminium.entity.Enemy;
+import com.laosun.aluminium.entity.GluttonyHp;
 import com.laosun.aluminium.enums.AttributeType;
 import com.laosun.aluminium.enums.DamageType;
 import com.laosun.aluminium.enums.SkillCategory;
@@ -124,6 +125,12 @@ public final class DamageService {
         settled = BattleDamage.absorbsInto(battle, target, settled);
         bus.addSettledDamage(settled);
         double hpBefore = target.getCurrentHp();
+        if (target instanceof Enemy gluttonyTarget) {
+            var gluttony = gluttonyTarget.getGluttony();
+            if (gluttony != null && gluttony.isActive()) {
+                return settleUnderGluttony(target, gluttony, damage, settled, grant, hpBefore);
+            }
+        }
         boolean lethal = settled >= hpBefore;
         boolean died;
         boolean advancedBar = false;
@@ -186,6 +193,66 @@ public final class DamageService {
             observer.onDamageSettled(damage, applied, hpLoss, shieldAbsorbed, died);
         }
         return applied;
+    }
+
+    /**
+     * Settles a hit against a monster whose 贪饕 lock is live. The ordinary part is always taken
+     * without committing death first; {@link GluttonyHp} then decides
+     * whether the hit is converted into grey-HP progress, stopped by the lock, or allowed to kill.
+     *
+     * <p>The ordinary shield and the observer/HP_LOST book-keeping stay the same as the ordinary
+     * path. The converted loss is part of the victim's HP loss (but not of the damage instance's
+     * settled number); the remaining HP is what the loser actually lost after any rescue heal.
+     */
+    private double settleUnderGluttony(CanHit target, GluttonyHp gluttony,
+                                       Damage damage, double settled, EnergyGrant grant, double hpBefore) {
+        boolean lethal = settled >= hpBefore;
+        target.takeDamage(settled, false);
+        if (lethal) {
+            marks.markLethal(target);
+            bus.fireForAlly(TriggerPayload.AllySubject.of(TriggerEvent.LETHAL_DAMAGE, target, target, 0));
+        }
+        gluttony.afterOrdinaryDamage(hpBefore, isElationDamage(damage));
+        boolean advancedBar = false;
+        if (target.getCurrentHp() <= 0 && target instanceof Enemy enemy && enemy.advanceHpBar()) {
+            advancedBar = true;
+            bus.fire(TriggerPayload.Simple.of(TriggerEvent.ENEMY_PHASE_CHANGED, target, target, 0,
+                    enemy.getHpBarIndex() + 1));
+        }
+        double hpLoss = advancedBar ? hpBefore : Math.max(0, hpBefore - target.getCurrentHp());
+        boolean died = target.getCurrentHp() <= 0 && !target.getBuffManager().defersDeath();
+        if (died) {
+            target.perish();
+        }
+        double shieldAbsorbed = target.getLastShieldAbsorbed();
+        marks.recordInstanceLoss(target, hpLoss);
+        bus.fireForAlly(TriggerPayload.AllySubject.of(TriggerEvent.TAKING_HIT, damage.getAttacker(), target,
+                settled));
+        if (hpLoss > 0) {
+            marks.markLostHp(target, hpLoss);
+            hpLossSink.accept(target, hpBefore, hpBefore - hpLoss, damage.getAttacker(), hpLoss);
+            bus.fireForAlly(TriggerPayload.AllySubject.of(TriggerEvent.HP_LOST, damage.getAttacker(), target,
+                    hpLoss));
+        }
+        bus.fire(TriggerPayload.DamagePayload.of(TriggerEvent.DAMAGE_SETTLED, damage.getAttacker(), target,
+                settled, damage, damage.getCastCategory(), 0, List.of()));
+        if (died) {
+            killSink.accept(damage.getAttacker(), target);
+            bus.fire(TriggerPayload.DamagePayload.of(TriggerEvent.DEATH, target, target, 0.0, damage,
+                    damage.getCastCategory(), 0, List.of()));
+            bus.fire(TriggerPayload.Subject.of(TriggerEvent.KILL, damage.getAttacker(), target, 0, castOf(damage)));
+        }
+        grantHitAndKillEnergy(target, damage, died, grant);
+        double applied = shieldAbsorbed + hpLoss;
+        for (Battle.DamageObserver observer : observers.damageObservers()) {
+            observer.onDamageSettled(damage, applied, hpLoss, shieldAbsorbed, died);
+        }
+        return applied;
+    }
+
+    private static boolean isElationDamage(Damage damage) {
+        return damage != null
+                && (damage.getType() == DamageType.ELATION || castOf(damage) == SkillCategory.ELATION_DAMAGE);
     }
 
     /**

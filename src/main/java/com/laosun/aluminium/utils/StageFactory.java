@@ -4,6 +4,7 @@ import com.laosun.aluminium.battle.WaveManager;
 import com.laosun.aluminium.content.Constant;
 import com.laosun.aluminium.content.GameData;
 import com.laosun.aluminium.data.EndgameModes;
+import com.laosun.aluminium.data.GluttonyRules;
 import com.laosun.aluminium.data.StageBuffs;
 import com.laosun.aluminium.engine.Battle;
 import com.laosun.aluminium.entity.Character;
@@ -195,7 +196,8 @@ public final class StageFactory {
         // the enemy team starts as an empty list: monsters are prepared by the WaveManager and enter after the opening
         Battle battle = new Battle(team, new ArrayList<>(), rng == null ? new Random() : rng, data, techniques);
         applyStageRules(battle, stageId);
-        WaveManager waves = new WaveManager(battle, stage, data);
+        WaveManager waves = new WaveManager(battle, stage, data,
+                GluttonyRules.stage(stageId));
         if (!waves.prepareNextWave()) {
             throw new IllegalArgumentException("stage " + stageId + " has no monsters in any wave");
         }

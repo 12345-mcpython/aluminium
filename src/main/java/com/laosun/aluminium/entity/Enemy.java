@@ -1,5 +1,6 @@
 package com.laosun.aluminium.entity;
 
+import com.laosun.aluminium.data.GluttonyRules;
 import com.laosun.aluminium.enums.Camp;
 import com.laosun.aluminium.enums.DamageElement;
 import com.laosun.aluminium.model.DoubleValue;
@@ -155,6 +156,11 @@ public class Enemy extends CanHit {
     /** Zero-based index of the bar currently being depleted (0 for a single-pool enemy). */
     private int hpBarIndex;
 
+    /** 贪饕侵蚀 state, or {@code null} for an ordinary monster. Installed by {@link #installGluttony}. */
+    @Getter(lombok.AccessLevel.NONE)
+    @Setter(lombok.AccessLevel.NONE)
+    private GluttonyHp gluttony;
+
     /**
      * The kit's allowance of extra actions appended to this enemy's ordinary turn ({@code OneMorePerTurn}).
      * Reset when the ordinary turn opens; an extra turn continues the same allowance and does not reset it.
@@ -302,6 +308,33 @@ public class Enemy extends CanHit {
         getAttribute(HEALTH).base(hpBars.get(hpBarIndex));
         setCurrentHpForEffect(getMaxHp());
         return true;
+    }
+
+    /**
+     * Gives this enemy a 贪饕侵蚀 life: an extra bar that opens after the first mortal hit, extra
+     * HP loss converted from damage, and an execution threshold. See {@link GluttonyHp} for the
+     * exact model. The rule is independent of the existing HP-bar list; it runs on top of whichever
+     * bar is current.
+     *
+     * @param params      the five invasion parameters
+     * @param activePhase 0 = this enemy's last phase, otherwise an exact 1-based monster phase
+     * @throws IllegalStateException when the enemy already has such a rule
+     */
+    public void installGluttony(GluttonyRules.Params params, int activePhase) {
+        if (gluttony != null) {
+            throw new IllegalStateException("enemy already has a gluttony rule");
+        }
+        gluttony = new GluttonyHp(this, params, activePhase);
+    }
+
+    /** @return whether this enemy carries a 贪饕侵蚀 rule */
+    public boolean hasGluttony() {
+        return gluttony != null;
+    }
+
+    /** @return this enemy's 贪饕侵蚀 state, or {@code null} when it has no such rule */
+    public GluttonyHp getGluttony() {
+        return gluttony;
     }
 
     /**

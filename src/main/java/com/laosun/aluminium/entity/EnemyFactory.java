@@ -3,6 +3,7 @@ package com.laosun.aluminium.entity;
 import com.laosun.aluminium.content.GameData;
 import com.laosun.aluminium.data.EliteGroups;
 import com.laosun.aluminium.data.EnemyKits;
+import com.laosun.aluminium.data.GluttonyRules;
 import com.laosun.aluminium.data.MonsterPhaseHp;
 import com.laosun.aluminium.enums.DamageElement;
 import com.laosun.aluminium.enums.DamageType;
@@ -202,6 +203,10 @@ public final class EnemyFactory {
         for (var spec : mechanics.resources()) {
             enemy.getResources().register(spec.id(), spec.max(), spec.initial(),
                     spec.overflow() == null ? 0 : spec.overflow());
+        }
+        GluttonyRules.Unique unique = GluttonyRules.unique(monsterId);
+        if (unique != null) {
+            enemy.installGluttony(unique.params(), unique.phase());
         }
         return enemy;
     }

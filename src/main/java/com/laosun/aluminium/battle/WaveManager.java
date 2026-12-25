@@ -2,6 +2,7 @@ package com.laosun.aluminium.battle;
 
 import com.laosun.aluminium.content.GameData;
 import com.laosun.aluminium.data.EliteGroups;
+import com.laosun.aluminium.data.GluttonyRules;
 import com.laosun.aluminium.engine.Battle;
 import com.laosun.aluminium.entity.CanHit;
 import com.laosun.aluminium.entity.Enemy;
@@ -45,6 +46,8 @@ public class WaveManager {
     private final Battle battle;
     private final StageBean stage;
     private final GameData data;
+    /** This stage's 贪饕侵蚀 binding, or {@code null} when the stage has none. */
+    private final GluttonyRules.Stage invasion;
     /**
      * Which wave has been entered already (starting from 0). {@code -1} = not even one wave
      * has been entered.
@@ -77,6 +80,16 @@ public class WaveManager {
      * @param data   the data pack the spawned monsters are read from
      */
     public WaveManager(Battle battle, StageBean stage, GameData data) {
+        this(battle, stage, data, null);
+    }
+
+    /**
+     * @param battle   the target battle
+     * @param stage    the stage data
+     * @param data     the data pack the spawned monsters are read from
+     * @param invasion the stage's 贪饕 invasion, or {@code null} for an ordinary stage
+     */
+    public WaveManager(Battle battle, StageBean stage, GameData data, GluttonyRules.Stage invasion) {
         if (battle == null) {
             throw new IllegalArgumentException("battle must not be null");
         }
@@ -86,6 +99,7 @@ public class WaveManager {
         this.battle = battle;
         this.stage = stage;
         this.data = java.util.Objects.requireNonNull(data, "data");
+        this.invasion = invasion;
         battle.setWaveManager(this);
     }
 
@@ -133,6 +147,9 @@ public class WaveManager {
         EliteGroup elite = eliteId == null ? EliteGroups.NONE : EliteGroups.of(eliteId);
         for (int monsterId : stage.monsterIds(waveIndex)) {
             Enemy enemy = EnemyFactory.create(data, monsterId, stage.level(), stage.hardLevelGroup(), elite);
+            if (invasion != null && invasion.taints(monsterId) && !enemy.hasGluttony()) {
+                enemy.installGluttony(GluttonyRules.params(invasion.level()), 0);
+            }
             preparedEnemies.add(enemy);
             // Visible to opening rules that pick an enemy, but not queued and not announced until it enters.
             battle.parkWaveEnemy(enemy);
