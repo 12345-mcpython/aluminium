@@ -9,8 +9,7 @@ import java.util.List;
 
 /**
  * What the caller declared before the battle started: which units used a technique, who actually
- * entered the battle and how, who holds the technique archetype mark, and which map basic attacks
- * landed.
+ * entered the battle and how, and which map basic attacks landed.
  *
  * <p><b>Why this is a separate object.</b> These facts happen on the map, before a {@code Battle}
  * exists, so the engine cannot observe them - it has to be told. They are also consumed once, during
@@ -21,7 +20,6 @@ public final class PreBattle {
 
     private final List<CanHit> techniqueUsers = new ArrayList<>();
     private final List<MapAttack> mapAttacks = new ArrayList<>();
-    private CanHit archetypeHolder;
     private CanHit entrant;
     private EntryMethod entryMethod;
 
@@ -90,22 +88,6 @@ public final class PreBattle {
             return entryMethod;
         }
         return entrant() == null ? null : EntryMethod.MAP_ATTACK;
-    }
-
-    /**
-     * Records the unit that 【美学底本】 sat on when the battle began.
-     *
-     * @param unit the holder, or {@code null} for none
-     */
-    public void markArchetypeHolder(CanHit unit) {
-        archetypeHolder = unit;
-    }
-
-    /**
-     * @return the technique archetype holder, or {@code null}
-     */
-    public CanHit archetypeHolder() {
-        return archetypeHolder;
     }
 
     /**

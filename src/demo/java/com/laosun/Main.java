@@ -93,7 +93,7 @@ public class Main {
         switch (which) {
             case "battle" -> battleDemo();
             case "technique" -> battleDemo(new Battle.Techniques(
-                    java.util.Map.of(MARCH_7TH_CID, Boolean.TRUE), null));
+                    java.util.Map.of(MARCH_7TH_CID, Boolean.TRUE)));
             case "driven" -> drivenBattleDemo();
             case "mechanics" -> mechanicsDemo();
             case "all" -> {
