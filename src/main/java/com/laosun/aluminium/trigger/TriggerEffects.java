@@ -874,8 +874,9 @@ public final class TriggerEffects {
         for (CanHit target : ctx.targets()) {
             // A live counter whose ceiling was raised keeps that higher ceiling on later additions,
             // even when the adding rule was authored with the base cap. Reader: Jing Yuan EX rank.
-            boolean pendingRaise = target.getBuffManager().stackMaxOf(name) == 0
-                    && target.getBuffManager().stackCapFor(name, cap) > cap;
+            // A target declared before the first mark may be no higher than this authored cap (the cap was
+            // already generous); it still has to be consumed here, or a stale target would resurface after
+            // the counter was emptied and give the NEXT counter a ceiling nobody declared.
             int targetCap = target.getBuffManager().stackCapFor(name, cap);
             int attempts = repeatFactor == null ? 1 : 99;
             double attemptChance = repeatChance == null ? 1.0 : repeatChance;
@@ -929,10 +930,7 @@ public final class TriggerEffects {
                         continue;                   // the roll failed: no layer, and no STACK_GAINED to announce
                     }
                     appliedAny = true;
-                    if (pendingRaise) {
-                        target.getBuffManager().consumeStackCapBonus(name);
-                        pendingRaise = false;
-                    }
+                    target.getBuffManager().consumeStackCapBonus(name);
                     // 「每获得 1 层【X】」: one firing PER LAYER, so a rule that pays "3 energy each" needs no arithmetic.
                     // ⚠ A rule that adds a counter itself must not listen to its own event without a guard.
                     if (ctx.battle() != null) {

@@ -35,8 +35,8 @@ import java.util.Map;
 public class BuffManager {
     private CanHit instance;
     private final List<AbstractBuff> buffs = new ArrayList<>();
-    /** Ceilings raised before any mark of that counter exists; consumed by the first attached mark. */
-    private final Map<String, Integer> stackCapBonuses = new java.util.LinkedHashMap<>();
+    /** Absolute ceilings declared before any mark of that counter exists; consumed by the first attached mark. */
+    private final Map<String, Integer> stackCapTargets = new java.util.LinkedHashMap<>();
     private boolean blocked = false;
 
     public BuffManager(CanHit instance) {
@@ -141,27 +141,33 @@ public class BuffManager {
     }
 
     /**
-     * Raises the ceiling of every attached {@link StackBuff} with this name by {@code delta}.
+     * Raises the ceiling of every attached {@link StackBuff} with this name to {@code target}.
      *
      * <p>Reader: Jing Yuan's EX rank raises Lightning-Lord's {@code internal:1204/attack_segments} cap.
+     * <p>The argument is the ceiling the counter should REACH, not an increment: a second raise after the
+     * counter already reached a higher ceiling is a no-op rather than a second addition. Before any mark
+     * exists the target is remembered and the first attached mark receives the larger of its own authored
+     * cap and that target; this does not depend on the adding effect declaring a smaller temporary cap.
      * An earlier mark's ceiling is the one later {@code ADD_STACK}s inherit, so every existing mark has
      * to move together - otherwise a later authoring with the old cap would silently stop the counter
      * at ten again.
      *
      * @param name  the counter's buff name
-     * @param delta how much to raise its ceiling
+     * @param target the absolute ceiling to reach; an existing higher ceiling is left untouched
      * @return how many attached marks were updated
      */
-    public int raiseStackMax(String name, int delta) {
+    public int raiseStackMax(String name, int target) {
         int raised = 0;
         for (AbstractBuff buff : buffs) {
             if (buff instanceof StackBuff stack && name.equals(stack.getBuffName())) {
-                stack.raiseMaxStacks(delta);
-                raised++;
+                if (target > stack.maxStacks()) {
+                    stack.raiseMaxStacks(target - stack.maxStacks());
+                    raised++;
+                }
             }
         }
-        if (raised == 0) {
-            stackCapBonuses.merge(name, delta, Integer::sum);
+        if (stackMaxOf(name) == 0) {
+            stackCapTargets.merge(name, target, Math::max);
         }
         return raised;
     }
@@ -186,7 +192,7 @@ public class BuffManager {
 
     /**
      * The ceiling the next mark of a named counter should receive: the larger of the authored cap
-     * and an already attached mark's cap, plus any ceiling raised before the first mark existed.
+     * and an already attached mark's cap, or the ceiling declared before the first mark existed.
      *
      * @param name        the counter's buff name
      * @param authoredCap the cap stated by the adding effect
@@ -197,17 +203,17 @@ public class BuffManager {
         if (existing > 0) {
             return Math.max(authoredCap, existing);
         }
-        return authoredCap + stackCapBonuses.getOrDefault(name, 0);
+        return Math.max(authoredCap, stackCapTargets.getOrDefault(name, 0));
     }
 
     /**
-     * Removes a ceiling raise that was waiting for this counter's first mark. Called once that
+     * Removes a ceiling target that was waiting for this counter's first mark. Called once that
      * first mark has actually landed, so a failed roll does not lose the raise.
      *
      * @param name the counter's buff name
      */
     public void consumeStackCapBonus(String name) {
-        stackCapBonuses.remove(name);
+        stackCapTargets.remove(name);
     }
 
     /**

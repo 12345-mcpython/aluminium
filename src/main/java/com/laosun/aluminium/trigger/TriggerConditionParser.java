@@ -461,6 +461,20 @@ final class TriggerConditionParser {
             return new DamageIsAttack(raw);
         }
 
+        // `damage_is_attack_or_follow_up`: an attack instance and the follow-up attacks a rule settles as additional
+        // damage are both "being attacked"; a DoT tick is not. See DAMAGE_IS_ATTACK_OR_FOLLOW_UP.
+        if (text.trim().equalsIgnoreCase(DAMAGE_IS_ATTACK_OR_FOLLOW_UP)) {
+            TriggerEvent event = TriggerEvent.fromString(spec.getOn());
+            if (event == null || !DAMAGE_CARRYING_EVENTS.contains(event)) {
+                throw new IllegalArgumentException(
+                        "Condition '" + raw + "' asks whether the instance is an attack or a follow-up attack, but "
+                                + spec.getOn()
+                                + " carries no damage instance; it belongs on an event that settles one "
+                                + "(source: " + spec.getSource() + ")");
+            }
+            return new DamageIsAttackOrFollowUp(raw);
+        }
+
         // `damage_is_joint_attack`: a bare keyword on the settled instance - "this instance is part of a joint attack".
         if (text.trim().equalsIgnoreCase(DAMAGE_IS_JOINT_ATTACK)) {
             TriggerEvent event = TriggerEvent.fromString(spec.getOn());
@@ -2490,6 +2504,53 @@ final class TriggerConditionParser {
     }
 
     /**
+     * {@code damage_is_attack_or_follow_up}: the settled instance is an attack, including the follow-up attacks a rule
+     * settles through {@code Battle.applyAdditionalDamage}. Those carry {@code countsAsAttack == false} (they are not
+     * the main instance of a hit), yet a follow-up attack is still an attack that can trigger "hit by an ally".
+     *
+     * <p>What is included: an ordinary attack ({@code countsAsAttack}); a skill-row instance explicitly treated as a
+     * follow-up ({@code countsAsFollowUp}); and the rule-delivered follow-up types - {@code ADDITIONAL} / {@code TALENT}
+     * are the engine's follow-up types, and a rule-driven {@code ELATION} instance is announced through the same
+     * {@code FOLLOW_UP} event. What is excluded: periodic damage ({@code DOT} / {@code BREAK_DOT}), break damage and
+     * true damage. Those are damage instances too, but they are not an attack and must not satisfy "after being
+     * attacked" (a teammate's DoT tick would otherwise spend Acheron's once-per-turn EX trigger).
+     */
+    static final class DamageIsAttackOrFollowUp implements Condition {
+        private final String raw;
+
+        DamageIsAttackOrFollowUp(String raw) {
+            this.raw = raw;
+        }
+
+        @Override
+        public boolean test(TriggerContext ctx) {
+            com.laosun.aluminium.damage.Damage damage = ctx.damage();
+            if (damage == null) {
+                return false;
+            }
+            com.laosun.aluminium.enums.DamageType type = damage.getType();
+            // DOT ticks and break damage carry countsAsAttack == true by construction (they are the main instance of
+            // their own settlement), so the predicate has to reject the periodic/break types explicitly.
+            if (type.isDot() || type == com.laosun.aluminium.enums.DamageType.BREAK
+                    || type == com.laosun.aluminium.enums.DamageType.SUPER_BREAK
+                    || type == com.laosun.aluminium.enums.DamageType.TRUE) {
+                return false;
+            }
+            if (damage.isCountsAsAttack() || damage.isCountsAsFollowUp()) {
+                return true;
+            }
+            return type == com.laosun.aluminium.enums.DamageType.ADDITIONAL
+                    || type == com.laosun.aluminium.enums.DamageType.TALENT
+                    || type == com.laosun.aluminium.enums.DamageType.ELATION;
+        }
+
+        @Override
+        public String source() {
+            return raw;
+        }
+    }
+
+    /**
      * {@code damage_is_joint_attack}: the settled instance carries the game's joint-attack tag ({@code DamageTag
      * 3:40}) - see {@link #DAMAGE_IS_JOINT_ATTACK}.
      */
@@ -3401,6 +3462,18 @@ final class TriggerConditionParser {
     static final String DAMAGE_IS_ATTACK = "damage_is_attack";
 
     /**
+     * The bare keyword {@code damage_is_attack_or_follow_up}: "the instance being settled is an attack, counting the
+     * follow-up attacks a rule settles as additional damage".
+     *
+     * <p>Why this exists beside {@link #DAMAGE_IS_ATTACK}: a follow-up attack delivered by a rule is settled through
+     * {@code Battle.applyAdditionalDamage}, which sets {@code countsAsAttack = false} (it must not grant the victim
+     * energy or reduce toughness) and announces {@code FOLLOW_UP}. A trigger phrased "an ally attacked this target"
+     * means to see that hit too, while a teammate's DoT tick is not an attack. This keyword says exactly that: ordinary
+     * attacks, the follow-up types and the explicit follow-up classification count; DoT, break and true damage do not.
+     */
+    static final String DAMAGE_IS_ATTACK_OR_FOLLOW_UP = "damage_is_attack_or_follow_up";
+
+    /**
      * The bare keyword {@code damage_is_joint_attack}: "the instance being settled is part of a joint attack".
      * Reader: 1402 Aglaea (阿格莱雅)'s Eidolon 6 boosts the damage of 连携攻击 by 10%/30%/60% at 160/240/320 Speed.
      * The flag is set by a DAMAGE rule's {@code joint_attack: true} (the Garmentmaker's half) or, for the data-driven
@@ -3640,4 +3713,3 @@ final class TriggerConditionParser {
             8001, 8002, 8003, 8004, 8005, 8006, 8007, 8008, 8009, 8010,
             1001, 1002, 1003, 1004, 1213, 1224, 1313, 1413, 1414, 1510);
 }
-
