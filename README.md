@@ -69,6 +69,15 @@ phase bars. A dynamic `PhaseMaxHPRatio` that reads a `SkillParam` uses the monst
 `OverrideSkillParams` value when one exists (`-1` keeps that base slot). For example, the level-120 king's
 third-phase ratio is 2.35, not the 2.222222 in the base skill table.
 
+The implemented boundary for phase HP is the scaling above only. The phase ratios are summed
+into one current HP pool: the engine does not keep a separate current/max HP per bar, clamp a
+hit at a bar boundary, lock the next bar, prevent death during a transition, reset HP to the
+next bar or emit phase-transition events. `Enemy` does have threshold-gated phase skills
+(`setPhaseSkill` / `activeSkill`), but that only switches which skill an enemy uses as its
+HP ratio falls; it is not a multi-HP-bar state machine. The saved phase ratio list is the
+input for that future work. Multiple toughness bars (`stanceCount`) are a separate mechanic
+and do not provide multi-HP-bar support.
+
 ### enemy action kits (`game/enemy_kits.json`)
 
 `game/enemy_kits.json` is the hand-authored action layer for monsters whose skills have been read
