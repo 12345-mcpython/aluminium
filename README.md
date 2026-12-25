@@ -58,25 +58,31 @@ text only; the catalog marks which effects are modelled.
 
 ### enemy HP scaling
 
-An enemy's max HP follows the full game chain:
-`HPBase × HardLevelGroup.HPRatio × MonsterConfig.HPModifyRatio × elite-group HPRatio × Σ PhaseMaxHPRatio`.
+An enemy's HP follows the full game chain:
+`HPBase × HardLevelGroup.HPRatio × MonsterConfig.HPModifyRatio × elite-group HPRatio × PhaseMaxHPRatio`.
 `generate_enemy_scaling.py`, kept beside the main generator, merges `EliteGroup` and `InfiniteEliteGroup`
 into `data/elite_groups.json`, resolves each monster's per-phase `CharacterPhaseConfig.PhaseMaxHPRatio`
 into `data/monster_phase_hp.json`, and adds the per-wave `elite_groups` from
 `StageInfiniteGroup → StageInfiniteMonsterGroup` to `data/stage.json` where those wave lists match the stage's
-`MonsterList`. The engine has no phase-transition state machine yet; an enemy's max HP is the sum of all its
-phase bars. A dynamic `PhaseMaxHPRatio` that reads a `SkillParam` uses the monster's
+`MonsterList`. A dynamic `PhaseMaxHPRatio` that reads a `SkillParam` uses the monster's
 `OverrideSkillParams` value when one exists (`-1` keeps that base slot). For example, the level-120 king's
 third-phase ratio is 2.35, not the 2.222222 in the base skill table.
 
-The implemented boundary for phase HP is the scaling above only. The phase ratios are summed
-into one current HP pool: the engine does not keep a separate current/max HP per bar, clamp a
-hit at a bar boundary, lock the next bar, prevent death during a transition, reset HP to the
-next bar or emit phase-transition events. `Enemy` does have threshold-gated phase skills
-(`setPhaseSkill` / `activeSkill`), but that only switches which skill an enemy uses as its
-HP ratio falls; it is not a multi-HP-bar state machine. The saved phase ratio list is the
-input for that future work. Multiple toughness bars (`stanceCount`) are a separate mechanic
-and do not provide multi-HP-bar support.
+Each `PhaseMaxHPRatio` entry is the ceiling of one HP bar: the scaled base HP times that entry. The enemy
+starts on the first bar; `Enemy.getMaxHp()` / `getCurrentHp()` read the bar that is current.
+`Enemy.getHpBarCount()` / `getHpBarIndex()` expose the bar shape. A hit that empties a non-final bar is
+clamped to the remainder of that bar (the excess neither carries into the next bar nor opens more than one
+bar); the next bar becomes current at its own ceiling and is filled, and the enemy stays alive. Emptying the
+final bar is the ordinary death. `ENEMY_PHASE_CHANGED` is fired for a non-final bar change with both actor
+and target set to the enemy and `amount` equal to the one-based number of the new current bar. The HEALTH
+attribute's base moves to the new bar's ceiling, so max-HP modifiers keep applying to every bar. An `hpFloor`
+lock runs first, so a locked bar is not advanced by a blow it kept from emptying.
+
+Boss-specific scripts around the bars are still not modelled (for example 贪饕's `LockTargetHP` / `DirtyHP` /
+`WaveTransition` sequence and shared-HP groups), nor is a generic "lock at a fraction, then transition"
+trigger. `Enemy.setPhaseSkill` / `activeSkill()` is a separate threshold-gated skill table; it reads the ratio
+of whichever bar is current. Multiple toughness bars (`stanceCount`) remain a separate mechanic and are not
+HP bars.
 
 ### enemy action kits (`game/enemy_kits.json`)
 
@@ -92,14 +98,18 @@ reaches its owner's trigger rules without damage, toughness reduction, `ENEMY_HI
 monster's own resources and a `rotation`. The first mode whose resources all meet their
 thresholds owns an independent action sequence; changing the active mode restarts that
 sequence at its first entry, while no matching mode falls back to the kit's `rotation`.
-Enemy extra actions are not modelled yet. The engine's generic action queue can give a
-queued unit an `EXTRA_TURN` and announces its start and end, but enemy kits have no
-`OneMorePerTurn` / `OneMore` allowance: they do not grant, consume or reset one, and no
-enemy content currently emits `EXTRA_TURN`. Under its own content and default automatic
-policy an enemy therefore still takes only its ordinary queued actions. The source AI is
-not universally "one normal plus one extra action": some monsters attach
-`OneMorePerTurn` on entry, some only during a state, and some remove or restore it in
-specific skills.
+A kit may also set `extra_actions_per_turn` (an optional non-negative integer; absent means 0): the
+source's per-turn `OneMorePerTurn` allowance. The ordinary turn opens with that many extra actions and
+`AutoPolicy` takes the next move from the same rotation/mode sequence. Each extra action is a real extra
+turn (`EXTRA_TURN_STARTED` / `EXTRA_TURN_ENDED`; the clock and round do not advance and buff durations do not
+tick), not a second cast inside the same turn. Only a real enemy skill cast - the path that fires
+`ENEMY_SKILL_CAST` - earns one; a turn skipped without casting spends nothing and earns nothing. The next
+ordinary turn resets the allowance to the quota, while an extra turn continues it, so a quota of N appends
+at most N extra turns. `Enemy.getExtraActionsPerTurn()` / `getExtraActionsRemaining()` read the state.
+No shipped kit sets this to a non-zero value yet: the per-monster source conditions (which skills add or
+remove `OneMorePerTurn`, whether the AI sees `OneMore`, and the `AIFlag` branches that use it) are still
+missing. The source AI is not universally "one normal plus one extra action": some monsters attach
+`OneMorePerTurn` on entry, some only during a state, and some remove or restore it in specific skills.
 This is an action layer, not a complete monster model: phases, debuffs, summons and death
 triggers are only present where their kits say so. The load-once
 loader fails loudly on a missing or malformed file and falls back to the legacy `COMMON` attack
@@ -137,5 +147,5 @@ models 汲取炎华 and 熔聚 as non-damaging casts, accumulates up to three +3
 the ignited phase and clears the ignition, sign and attack layers on a sign-bearing break;
 `2023030` adds its windshear layer after every connected hit from the three damaging moves,
 with the sourced 3-turn duration and five-layer tick ceiling.
-Enemy AI priorities, phases, summoning, stance and many status interactions remain
+Enemy AI priorities, per-monster phase scripts, summoning, stance and many status interactions remain
 unimplemented; each file's `_gaps` array records its own missing work.
