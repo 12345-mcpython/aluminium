@@ -2,7 +2,13 @@
   "schema": 1,
   "character": 1503,
   "performance_order": 104,
-  "skill_levels": {"COMMON": 6, "ELATION_SKILL": 10, "SKILL": 10, "TALENT": 10, "ULTRA": 10},
+  "skill_levels": {
+    "COMMON": 6,
+    "ELATION_SKILL": 10,
+    "SKILL": 10,
+    "TALENT": 10,
+    "ULTRA": 10
+  },
   "_status": "implemented",
   "_note": "（原 `level_convention` 规则的 `_note`，2026-12-02 随 `skill_levels` 迁移并入 `_gaps`：其中「本文件说明自己的数字来自哪一行」那部分已由 `skill_levels` 取代，其余是登记。）\n⭐ 同 `1310.json` 的 `level_convention` 同法（同一组四个槽位、同一个 `amount: 9`）。⭐ **为什么必须有它**：本文件其它规则里的数字（战技的 12%+240）取自语料的 **Lv10** 行；若技能停在 Lv1，那些数字就描述了一个单位不在的等级。⭐ 这条让口径自洽：文档引 Lv10 ⇒ 技能在 Lv10。  PROVEN 2026-10-02 by `PearlKitTest` plus its mutant. The observable is `CanHit.skillLevel(Skill)` -- the EFFECTIVE level -- because `RAISE_SKILL_LEVEL` writes into `CanHit.skillLevelBonus` and `CanHit.skillLevel(...)` is where the base level and the raises are added together (its own comment says so). My first judge read `Skill.getLevel()`, which is the BASE level and excludes raises by design, so it saw a flat 1 and the rule looked dead. Measured: E0 -> ULTRA 10 / COMMON 10; E3 -> ULTRA 12 / COMMON 11; E5 -> SKILL 12 / TALENT 12. ⚠ **普攻钉第 6 行，其余三槽第 10 行**：文档里每个角色的普攻都写「100% 攻击力」，而普攻表的**第 6 行**才是 1.0（第 10 行是 1.4）—— 逐角色比对，文档数值全部等于第 6 行（AGENT §0.2 第 29 条）。",
   "_gaps": [
@@ -98,7 +104,24 @@
         }
       ],
       "source": "1503 真珠 秘技 凝润珠光，复刻真迹 (150307): 「下一次战斗开始时，真珠获得 20 点【好活当赏】，并【深度学习】持有【美学底本】的角色」。",
-      "_note": "⭐ 开局类规则的惯例拼法：`BATTLE_START` ✓ 加 `self has_state 秘技` ✓（秘技状态在每条 `BATTLE_START` 之前已经就位，见 `Battle.startBattle`）。⚠ 同句的【深度学习】与【美学底本】**本文件未写**，登记在下。"
+      "_note": "开局类规则：`BATTLE_START` + `self has_state sys:technique` → `GAIN_RESOURCE elation:certified_banger 20`（#2=20）。【美学底本】与【深度学习】分别见 `technique_grants_the_aesthetic_archetype_to_entrant` 和 `technique_deep_studies_the_archetype_holder`；三条都只读同一 `sys:technique` 门。"
+    },
+    {
+      "on": "BATTLE_START",
+      "id": "technique_grants_the_aesthetic_archetype_to_entrant",
+      "when": [
+        "self has_state sys:technique"
+      ],
+      "do": [
+        {
+          "op": "APPLY_BUFF",
+          "buff": "char:1503/aesthetic_original",
+          "permanent": true,
+          "target": "entrant"
+        }
+      ],
+      "source": "1503 真珠 秘技 凝润珠光，复刻真迹 (150307): 「使用秘技后获得【美学底本】，切换行动角色时【美学底本】转移至当前行动角色。下一次战斗开始时，真珠获得 #2[i] 点【好活当赏】，并【深度学习】持有【美学底本】的角色…」",
+      "_note": "与 1412【军功】、1414【同袍】同一泛例：`BATTLE_START` + `self has_state sys:technique` → `APPLY_BUFF … target: entrant`。引擎不认角色，只提供 `entrant`（实际入场者）；「切换行动角色时转移至当前行动角色」由调用方声明入场者表达。随后 `technique_deep_studies_the_archetype_holder` 读 `holder_of:char:1503/aesthetic_original` 找到同一持有者。判据 `PearlKitTest`。"
     },
     {
       "on": "LETHAL_DAMAGE",
@@ -1096,7 +1119,7 @@
         }
       ],
       "source": "1503 真珠 秘技 凝润珠光，复刻真迹 (150307): 「使用秘技后获得【美学底本】，切换行动角色时【美学底本】转移至当前行动角色。下一次战斗开始时，真珠获得 #2[i] 点【好活当赏】，并【深度学习】持有【美学底本】的角色，该【深度学习】具有 #1[i] 点充能」—— #2 = 20、#1 = 2。",
-      "_note": "⭐⭐ **补上秘技缺失的那一半** ✓：此前这条秘技**只给了 20 点【好活当赏】** ✓，而原文还说「获得【美学底本】」＋「并【深度学习】**持有【美学底本】的角色**」✓ ⇒ **她的招牌效果（开局就把【深度学习】落到队友身上）根本没有发生** ✓，而且秘技给的那个【美学底本】**也不存在** ✓ —— 那是一个**沉默缺口** ✓。⚠ **两件事分别落地** ✓：① 【美学底本】由引擎在**战前**挂上 ✓（`Battle.markArchetypeHolder` ＋ `applyTechniqueStates` ✓）—— 因为「**切换行动角色**」发生在**地图上** ✓，引擎**观察不到它** ✓，与秘技本身同形 ✓（秘技也是调用方用 `markTechniqueUsed` 告知的 ✓）；② 【深度学习】由**本条规则**挂到**持有底本的那个单位**上 ✓。⭐ 目标用 `holder_of:美学底本` ✓ —— 它读的是**谁持有那个状态** ✓，与量值拼法 `holder_attr:` 共用同一处查找 ✓。⚠ `turns: 2` 来自秘技行的 `#1 = 2`（原文说的是「**充能**」2 点 ✓）—— ⚠ 这是一个**登记在案的近似** ✓：引擎暂无「按使用次数」的时长 ✓，而回合数是它现在表达时长的唯一方式 ✓。"
+      "_note": "「并【深度学习】持有【美学底本】的角色」：`APPLY_BUFF char:1503/deep_learning` + `target: holder_of:char:1503/aesthetic_original`。这个持有者不再是引擎单独声明的特例：上一条 `technique_grants_the_aesthetic_archetype_to_entrant` 已按 1412/1414 的泛例把【美学底本】挂到 `entrant`，本条读同一份状态找到他；没有使用秘技就没有状态、也就没有深度学习。`turns: 2` 来自秘技行 #1=2（「2 点充能」的回合近似，已登记）。"
     },
     {
       "on": "ULT_CAST",
