@@ -18,8 +18,10 @@ import org.junit.jupiter.api.Test;
  * trick - which is the approach the roadmap forbids, because {@code takeDamage} marks the enemy dead the
  * moment HP reaches 0, so a locked bar either skips the phase or lets a corpse be hit.
  *
- * <p>Note: This covers <b>threshold switching only</b>. A multi-HP-bar boss additionally needs its bar locked
- * and explicitly reset ({@code setInvulnerable(true)} then set HP), which is a separate item.
+ * <p>Note: This covers <b>threshold switching only</b>. An enemy whose data has several
+ * {@code PhaseMaxHPRatio} entries gets those bars from {@code EnemyFactory} / {@code Enemy.installHpBars};
+ * that separate bar state machine is pinned by {@code EnemyHpBarTest}. Threshold switching itself still does
+ * not hold a bar at 1 HP.
  */
 public class EnemyPhaseTest {
 
