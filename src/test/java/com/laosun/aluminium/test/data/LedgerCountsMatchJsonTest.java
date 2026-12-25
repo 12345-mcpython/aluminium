@@ -145,6 +145,38 @@ public class LedgerCountsMatchJsonTest {
     }
 
     /**
+     * The EX-rank rules live in their own {@code game/ex_ranks} files, so the per-character row cannot see them.
+     * The ledger's EX table states each file's own rule count; this guard keeps that table honest (the same
+     * reason the character counts above are guarded). A new EX file without a row, or a stale count, fails.
+     */
+    @Test
+    public void everyExRankRowStatesTheFilesOwnRuleCount() throws IOException {
+        Path exRanks = Path.of("src", "main", "resources", "game", "ex_ranks");
+        Map<String, Integer> actual = new LinkedHashMap<>();
+        try (var stream = Files.list(exRanks)) {
+            for (Path file : stream.filter(p -> p.getFileName().toString().endsWith(".json")).sorted().toList()) {
+                String cid = file.getFileName().toString().replace(".json", "");
+                JsonObject object = JsonParser.parseString(Files.readString(file, StandardCharsets.UTF_8)).getAsJsonObject();
+                JsonArray rules = object.has("rules") && object.get("rules").isJsonArray()
+                        ? object.getAsJsonArray("rules") : new JsonArray();
+                actual.put(cid, rules.size());
+            }
+        }
+        Pattern exRow = Pattern.compile("^\\|\\s*EX(\\d{4})\\s*\\|");
+        Map<String, Integer> stated = new LinkedHashMap<>();
+        for (String line : Files.readAllLines(LEDGER, StandardCharsets.UTF_8)) {
+            Matcher row = exRow.matcher(line);
+            if (!row.find()) {
+                continue;
+            }
+            Matcher rules = RULES.matcher(line);
+            Assertions.assertTrue(rules.find(), "EX row for " + row.group(1) + " states no rule count: " + line);
+            stated.put(row.group(1), Integer.parseInt(rules.group(1)));
+        }
+        Assertions.assertEquals(actual, stated, "CONTENT-STATUS.md's EX table must state every ex_ranks file's own rule count");
+    }
+
+    /**
      * {@code cid -> is its file implemented} for every character file that exists.
      */
     private static Map<String, Boolean> statusByCid() throws IOException {
