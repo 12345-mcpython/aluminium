@@ -275,9 +275,11 @@ public final class CaptureFlow {
      */
     static List<Cast> groupByCastIndex(JsonArray events) {
         List<Group> groups = new ArrayList<>();
-        ArrayDeque<Group> pending = new ArrayDeque<>();
-        Group current = null;
-        int currentCast = Integer.MIN_VALUE;
+        // The companion is delivered with the same cast_index as the hit it belongs to. Pairing it with the oldest
+        // still-unpaired hit of THAT cast keeps a rider from landing on an older cast whose hit is still waiting
+        // (measured: 1511's True riders were attached to cast 14's Technique when one queue was shared by all casts).
+        Map<Integer, ArrayDeque<Group>> pending = new LinkedHashMap<>();
+        Map<String, Group> byKey = new LinkedHashMap<>();
         for (int i = 0; i < events.size(); i++) {
             JsonObject event = events.get(i).getAsJsonObject();
             JsonObject zones = event.getAsJsonObject("zones");
@@ -285,22 +287,30 @@ public final class CaptureFlow {
             int attackType = (int) Math.rint(numberOr(zones, "attack_type", 0));
             int castIndex = (int) Math.rint(numberOr(event, "cast_index", 0));
             if (attackType == 13) {
-                Group waiting = pending.poll();
+                ArrayDeque<Group> queue = pending.get(castIndex);
+                Group waiting = queue == null ? null : queue.poll();
                 if (waiting != null) {
                     waiting.companion += numberOr(event, "damage", 0);
                     waiting.covered++;
                 }
                 continue;
             }
-            if (current == null || currentCast != castIndex || current.actor != actor
-                    || current.attackType != attackType) {
-                String kind = text(event, "type");
+            String kind = text(event, "type");
+            long skillId = (long) numberOr(event, "skill_id", 0);
+            boolean derivedKind = isDerivedType(kind);
+            // One cast_index holds one skill's own hits even when the game labels their attack type differently
+            // (1505's Ultimate alternates Ultimate / Elation / Follow-Up instances under one skill row). Group by the
+            // skill row, not by the label; a zero skill id falls back to the kind so unrelated unnamed rows stay apart.
+            String key = castIndex + "|" + actor + "|" + skillId + "|"
+                    + (derivedKind ? kind : (skillId == 0 ? kind : "cast"));
+            Group current = byKey.get(key);
+            if (current == null) {
                 current = new Group(castIndex, actor, kind,
-                        isDerivedType(kind) ? ("Break".equals(kind) ? "break" : "derived") : classify(attackType),
+                        derivedKind ? ("Break".equals(kind) ? "break" : "derived") : classify(attackType),
                         attackType);
-                current.skillId = (long) numberOr(event, "skill_id", 0);
+                current.skillId = skillId;
                 groups.add(current);
-                currentCast = castIndex;
+                byKey.put(key, current);
             }
             double base = numberOr(zones, "raw_damage_before_modifiers", 0);
             if (current.hits == 0) {
@@ -320,7 +330,7 @@ public final class CaptureFlow {
             current.damage += numberOr(event, "damage", 0);
             current.targets.add(numberOr(zones, "target_max_hp", 0));
             current.covered++;
-            pending.add(current);
+            pending.computeIfAbsent(castIndex, ignored -> new ArrayDeque<>()).add(current);
         }
         List<Cast> casts = new ArrayList<>(groups.size());
         for (Group group : groups) {
@@ -352,7 +362,8 @@ public final class CaptureFlow {
      * @return whether it is a derived instance
      */
     private static boolean isDerivedType(String type) {
-        return "DoT".equals(type) || "True".equals(type) || "Additional".equals(type) || "Break".equals(type);
+        return "DoT".equals(type) || "True".equals(type) || "Additional".equals(type) || "Break".equals(type)
+                || "Follow-Up".equals(type);
     }
 
     private static String text(JsonObject object, String key) {

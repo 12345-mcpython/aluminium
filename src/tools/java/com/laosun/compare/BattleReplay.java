@@ -1003,7 +1003,16 @@ public final class BattleReplay {
             return slot == null ? null : summon.skillAt(slot);
         }
         Character character = byCid.get(spec.getActor());
-        if (character == null || spec.getSlot() == null) {
+        if (character == null) {
+            return null;
+        }
+        if (spec.getSlotNumber() != null) {
+            // A character row with no SkillType spelling (1408's enhanced Skill at data slot 11, for example) is read
+            // straight from its (cid, data slot) identity - the same row the payload's skill_id resolved to.
+            int level = spec.getLevel() != null ? spec.getLevel() : 1;
+            return new DefaultSkill(spec.getActor(), spec.getSlotNumber(), level);
+        }
+        if (spec.getSlot() == null) {
             return null;
         }
         try {
@@ -1568,31 +1577,43 @@ public final class BattleReplay {
                     case "Ultimate" -> 3;
                     case "Basic" -> 1;
                     case "Skill" -> 2;
+                    case "Technique" -> 7;
+                    case "Elation" -> 20;
                     default -> 0;
                 };
-                spec.setSlot(switch (resolved) {
+                String slotName = switch (resolved) {
                     case 1 -> "COMMON";
                     case 2 -> "SKILL";
                     case 3 -> "ULTRA";
                     case 4 -> "TALENT";
+                    case 6 -> "MAZE";
+                    case 7 -> "TECHNIQUE";
                     // Slot 8 is 1415's 强化普攻: her ultimate REPLACE_SKILLs it into COMMON, which is the slot the engine
                     // finds it in while 【往昔的涟漪】 is up. The capture reads it at the character's basic level.
                     case 8 -> "COMMON";
+                    case 20 -> "ELATION_SKILL";
+                    case 21 -> "ELATION_EXTRA";
                     default -> null;
-                });
-        if (resolved == 8 && ultimates.add(-(int) group.actor())) {
-            PreludeSpec prelude = new PreludeSpec();
-            prelude.setBefore(group.index());
-            prelude.setActor((int) group.actor());
-            prelude.setSlot("ULTRA");
-            prelude.setTargetUid(mainTargetOf(capture, group));
-            prelude.setNote("the window opens with this ultimate already cast: it installs the enhanced basic into COMMON"
-                    + " (REPLACE_SKILL) and deals no damage, so no event names it");
-            plan.getPreludes().add(prelude);
-        }
-        if (resolved == 3) {
-            ultimates.remove(-(int) group.actor());
-        }
+                };
+                spec.setSlot(slotName);
+                if (slotName == null && resolved > 0) {
+                    // A data slot with no SkillType spelling (1408's enhanced Skill at slot 11, for example): drive the
+                    // row directly as (cid, data slot) instead of pretending it has an enum name.
+                    spec.setSlotNumber(resolved);
+                }
+                if (resolved == 8 && ultimates.add(-(int) group.actor())) {
+                    PreludeSpec prelude = new PreludeSpec();
+                    prelude.setBefore(group.index());
+                    prelude.setActor((int) group.actor());
+                    prelude.setSlot("ULTRA");
+                    prelude.setTargetUid(mainTargetOf(capture, group));
+                    prelude.setNote("the window opens with this ultimate already cast: it installs the enhanced basic into COMMON"
+                            + " (REPLACE_SKILL) and deals no damage, so no event names it");
+                    plan.getPreludes().add(prelude);
+                }
+                if (resolved == 3) {
+                    ultimates.remove(-(int) group.actor());
+                }
             }
             // The plan states the level the TRAINING gave, not the one the capture read: the engine applies its own Eidolon
             // raise on top (1409 E6's 「忆灵技等级+1」), so storing the captured 7 here would have the engine raise it again to
@@ -1601,10 +1622,17 @@ public final class BattleReplay {
             // A cast of slot 8 (1415's enhanced basic) means her ultimate has already been cast: it REPLACE_SKILLs slot 8 into
         // COMMON and settles no damage, so a window that opens after it carries no event naming it. Without the prelude the
         // replay drives her PLAIN basic and settles one instance where the capture has eleven (measured, cast 76).
-        if (plan.getLevels() != null && plan.getLevels().containsKey(group.index())) {
+            if (plan.getLevels() != null && plan.getLevels().containsKey(group.index())) {
                 spec.setLevel(plan.getLevels().get(group.index()));
             } else {
-                spec.setLevel(accountLevel(spec.getActor(), spec.getCaster(), slot));
+                Integer level = accountLevel(spec.getActor(), spec.getCaster(), slot);
+                if (level == null && !servant && spec.getSlotNumber() != null) {
+                    // The account archive names only slots 1/2/3/4 (and memo skill/talent). Rows such as 1408's
+                    // enhanced Skill at data slot 11 or an Elation skill at 20 carry the level the fight actually
+                    // read in the event itself; the payload is the authority for those rows.
+                    level = group.skillLevel() > 0 ? group.skillLevel() : null;
+                }
+                spec.setLevel(level);
             }
             Long main = mainTargetOf(capture, group);
             double mainPercentage = mainPercentageOf(capture, group, main);
