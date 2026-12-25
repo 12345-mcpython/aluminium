@@ -92,6 +92,14 @@ reaches its owner's trigger rules without damage, toughness reduction, `ENEMY_HI
 monster's own resources and a `rotation`. The first mode whose resources all meet their
 thresholds owns an independent action sequence; changing the active mode restarts that
 sequence at its first entry, while no matching mode falls back to the kit's `rotation`.
+Enemy extra actions are not modelled yet. The engine's generic action queue can give a
+queued unit an `EXTRA_TURN` and announces its start and end, but enemy kits have no
+`OneMorePerTurn` / `OneMore` allowance: they do not grant, consume or reset one, and no
+enemy content currently emits `EXTRA_TURN`. Under its own content and default automatic
+policy an enemy therefore still takes only its ordinary queued actions. The source AI is
+not universally "one normal plus one extra action": some monsters attach
+`OneMorePerTurn` on entry, some only during a state, and some remove or restore it in
+specific skills.
 This is an action layer, not a complete monster model: phases, debuffs, summons and death
 triggers are only present where their kits say so. The load-once
 loader fails loudly on a missing or malformed file and falls back to the legacy `COMMON` attack
