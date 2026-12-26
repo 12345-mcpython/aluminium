@@ -1,6 +1,7 @@
 package com.laosun.aluminium.entity;
 
 import com.laosun.aluminium.content.Constant;
+import com.laosun.aluminium.data.TriggerTables;
 import com.laosun.aluminium.enums.Camp;
 import com.laosun.aluminium.enums.DamageElement;
 import com.laosun.aluminium.enums.Path;
@@ -320,7 +321,7 @@ public class Character extends CanHit {
          * replay harness, a test that builds with {@code builder()}). A test can replace it.
          */
         private java.util.function.IntFunction<java.util.Map<SkillType, Integer>> skillLevels =
-                cid -> com.laosun.aluminium.data.TriggerTables.skillLevels(cid);
+                TriggerTables::skillLevels;
 
 
         private final EnumMap<SkillType, Skill> customSkills = new EnumMap<>(SkillType.class);
@@ -615,7 +616,7 @@ public class Character extends CanHit {
             }
             Skill base = character.getSkills().get(SkillType.ULTRA);
             if (base == null || base.getData() == null || !base.getData().isLoaded()
-                    || !isUltraAttack(base)) {
+                    || isNotUltraAttack(base)) {
                 throw new IllegalArgumentException(
                         "ultra_modes is declared but the character has no loaded Ultra row for its primary Ultimate"
                                 + " (cid " + character.getCid() + ")");
@@ -634,7 +635,7 @@ public class Character extends CanHit {
                             "ultra_modes names slot " + slot + ", but the primary Ultimate cannot resolve that row"
                                     + " (cid " + character.getCid() + ")", unsupported);
                 }
-                if (mode == null || mode.getData() == null || !mode.getData().isLoaded() || !isUltraAttack(mode)) {
+                if (mode == null || mode.getData() == null || !mode.getData().isLoaded() || isNotUltraAttack(mode)) {
                     throw new IllegalArgumentException(
                             "ultra_modes names slot " + slot + ", which is not a loaded Ultra attack row (cid "
                                     + character.getCid() + ")");
@@ -642,9 +643,9 @@ public class Character extends CanHit {
             }
         }
 
-        private static boolean isUltraAttack(Skill skill) {
-            return skill != null && skill.getData() != null
-                    && "Ultra".equalsIgnoreCase(skill.getData().getSkillType());
+        private static boolean isNotUltraAttack(Skill skill) {
+            return skill == null || skill.getData() == null
+                    || !"Ultra".equalsIgnoreCase(skill.getData().getSkillType());
         }
 
         private CharacterData validateAndGet(int cid) {
